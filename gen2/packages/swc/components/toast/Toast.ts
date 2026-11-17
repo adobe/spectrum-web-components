@@ -11,18 +11,24 @@
  */
 
 import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
+import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
 import { ToastBase } from '@adobe/spectrum-wc-core/components/toast/Toast.base.js';
-import { SWC_TOAST_ACTION_EVENT } from '@adobe/spectrum-wc-core/components/toast/Toast.types.js';
+import {
+  SWC_TOAST_ACTION_EVENT,
+  SWC_TOAST_EXPAND_EVENT,
+} from '@adobe/spectrum-wc-core/components/toast/Toast.types.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 import { Icon_CheckmarkCircle } from '@adobe/spectrum-wc-icons/CheckmarkCircle.js';
 import { Icon_InfoCircle } from '@adobe/spectrum-wc-icons/InfoCircle.js';
 
+import { ActionButton } from '../action-button/ActionButton.js';
 import { Button } from '../button/Button.js';
 import { CloseButton } from '../close-button/CloseButton.js';
 import { Icon } from '../icon/Icon.js';
+import { UiIcon } from '../ui-icons/UiIcon.js';
 
 import styles from './toast.css';
 
@@ -34,15 +40,24 @@ import styles from './toast.css';
  *
  * @slot - Toast message text.
  *
+ * @cssprop --swc-toast-focus-indicator-color - Color of the focus indicator. The container sets it to white in the expanded view, for contrast against the scrim.
+ *
  * @fires swc-open - Dispatched when the toast begins to open.
  * @fires swc-after-open - Dispatched after the toast finishes opening.
  * @fires swc-close - Cancelable event dispatched when the toast begins to close.
  * @fires swc-after-close - Dispatched after the toast finishes closing.
  * @fires swc-toast-action - Dispatched when the optional action button is activated.
+ * @fires swc-toast-expand - Dispatched when the Show all control is activated.
  */
 export class Toast extends ToastBase {
   public static override readonly tagName = 'swc-toast';
-  public static override readonly dependencies = [Button, CloseButton, Icon];
+  public static override readonly dependencies = [
+    ActionButton,
+    Button,
+    CloseButton,
+    Icon,
+    UiIcon,
+  ];
 
   public static override get styles(): CSSResultArray {
     return [styles];
@@ -57,10 +72,28 @@ export class Toast extends ToastBase {
   }
 
   protected override render(): TemplateResult {
+    const action = this.actionLabel
+      ? html`
+          <swc-button
+            class="swc-Toast-action"
+            size="m"
+            variant="secondary"
+            fill-style="outline"
+            static-color="white"
+            @click=${this.requestAction}
+          >
+            ${this.actionLabel}
+          </swc-button>
+        `
+      : nothing;
     return html`
       <div class="swc-Toast">
         <div class="swc-Toast-main">
-          <div class="swc-Toast-body" role="alert" aria-atomic="true">
+          <div
+            class="swc-Toast-body"
+            role=${ifDefined(this.announces ? 'alert' : undefined)}
+            aria-atomic=${ifDefined(this.announces ? 'true' : undefined)}
+          >
             ${this.contentRevealed
               ? html`
                   ${this.renderIcon()}
@@ -68,20 +101,30 @@ export class Toast extends ToastBase {
                 `
               : nothing}
           </div>
-          ${this.actionLabel
+          ${this.showAllLabel
             ? html`
-                <swc-button
-                  class="swc-Toast-action"
-                  size="m"
-                  variant="secondary"
-                  fill-style="outline"
-                  static-color="white"
-                  @click=${this.requestAction}
-                >
-                  ${this.actionLabel}
-                </swc-button>
+                <div class="swc-Toast-footer">
+                  <swc-action-button
+                    class="swc-Toast-showAll"
+                    quiet
+                    static-color="white"
+                    @click=${this.requestExpand}
+                  >
+                    <swc-ui-icon
+                      slot="icon"
+                      class=${classMap({
+                        ['swc-Toast-showAllIcon']: true,
+                        ['swc-Toast-showAllIcon--down']:
+                          this.showAllDirection === 'down',
+                      })}
+                      icon="chevron"
+                    ></swc-ui-icon>
+                    ${this.showAllLabel}
+                  </swc-action-button>
+                  ${action}
+                </div>
               `
-            : nothing}
+            : action}
         </div>
         <swc-close-button
           class="swc-Toast-close"
@@ -97,6 +140,12 @@ export class Toast extends ToastBase {
   private readonly requestAction = (): void => {
     this.dispatchEvent(
       new Event(SWC_TOAST_ACTION_EVENT, { bubbles: true, composed: true })
+    );
+  };
+
+  private readonly requestExpand = (): void => {
+    this.dispatchEvent(
+      new Event(SWC_TOAST_EXPAND_EVENT, { bubbles: true, composed: true })
     );
   };
 
