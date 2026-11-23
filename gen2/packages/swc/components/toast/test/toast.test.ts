@@ -23,7 +23,7 @@ import {
   SWC_TOAST_ACTION_EVENT,
   TOAST_VARIANTS,
   type ToastVariant,
-} from '@adobe/spectrum-wc-core/components/toast-container/Toast.types.js';
+} from '@adobe/spectrum-wc-core/components/toast/Toast.types.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 import { Icon_CheckmarkCircle } from '@adobe/spectrum-wc-icons/CheckmarkCircle.js';
 import { Icon_InfoCircle } from '@adobe/spectrum-wc-icons/InfoCircle.js';
@@ -32,11 +32,11 @@ import '../swc-toast.js';
 
 import { Toast } from '../Toast.js';
 
-// These tests cover standalone Toast only; queue and container behavior is tested in toast-container.
+// These tests cover standalone Toast only; queue and container behavior is tested in toast-region.
 // TODO(SWC-2654): add expanded-view tests: Show all, scrim, Escape, Collapse, Clear all, focus management.
 
 export default {
-  title: 'Toast container/Tests/Toast',
+  title: 'Toast region/Tests/Toast',
   component: 'swc-toast',
   parameters: {
     docs: { disable: true, page: null },

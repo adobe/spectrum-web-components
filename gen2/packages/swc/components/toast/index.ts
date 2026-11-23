@@ -10,12 +10,12 @@
  * governing permissions and limitations under the License.
  */
 export * from './Toast.js';
-export * from './ToastContainer.js';
-export { ToastQueue } from '@adobe/spectrum-wc-core/components/toast-container/ToastQueue.js';
+export * from './ToastRegion.js';
+export { ToastQueue } from '@adobe/spectrum-wc-core/components/toast/ToastQueue.js';
 export {
-  TOAST_CONTAINER_PLACEMENTS,
-  type ToastContainerPlacement,
+  TOAST_REGION_PLACEMENTS,
+  type ToastRegionPlacement,
   type ToastQueueEntry,
   type ToastQueueItem,
   type ToastQueueOptions,
-} from '@adobe/spectrum-wc-core/components/toast-container/ToastContainer.types.js';
+} from '@adobe/spectrum-wc-core/components/toast/ToastRegion.types.js';
