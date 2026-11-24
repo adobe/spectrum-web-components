@@ -450,7 +450,7 @@ Planned rendering shape:
 #### Visual model and regressions
 
 - [x] Verify i18n size modifiers (`:lang(ja)`, `:lang(ko)`, `:lang(zh)`) if present in S2 source
-- [ ] Add `@cssprop` JSDoc tag for every exposed `--swc-*` property; revisit after the container is built
+- [x] Verify `@cssprop` JSDoc for every exposed `--swc-*` property: `--swc-toast-focus-indicator-color` is documented on `Toast`, including its default token and expanded-list override. See the documentation validation note for the plan discrepancy
 - [x] Pass stylelint (property order, `no-descending-specificity`, token validation)
 - [x] Set `overflow-wrap: anywhere` on the message content wrapper so long unbroken words wrap within the toast bounds
 - [x] The open transition starts transparent for at least the two frames before the message renders (Q11), so the empty live region is never painted. Do not reserve height: it comes from the slot. Manually verified by the implementer.
@@ -523,18 +523,22 @@ Checklist items for the full migration; Q9 settles naming. The initial container
 
 #### General
 
-- [x] JSDoc on all current public props and slots; no public CSS custom properties are exposed
+- [x] JSDoc on all current public props and slots; verify the exposed focus-indicator property as described in the documentation validation note
 - [x] Storybook stories for each variant, with/without action; icon-label overrides are available through Playground controls
 - [x] Storybook story demonstrating text wrapping with a long message
-- [ ] Storybook story demonstrating the container: multiple queued toasts, the peek stack, expand/collapse, and clear-all
-- [ ] Container focus docs: cover the full set of focus rules in one pass. Adding a toast (`add()` or `addAll()`) while focus is inside the region moves keyboard focus to the new front toast, and a pointer user returns to the element focused before the region. Before the collapsed stack work, focus dropped to the page instead. `toast-region.mdx` has a short note on this, to expand in the docs pass
-- [ ] Restore demo for the container docs: a story with buttons that add several toasts, save `ToastQueue.entries` (data only), clear the queue, and restore it with `ToastQueue.addAll()`, reattaching `onAction` and `onClose`. A canvas cannot reload the page, so the buttons stand in for the reload, and the story shows the restored stack coming back in the same order. It backs the "Restoring toasts" section in `toast-region.mdx`
+- [x] Storybook story demonstrating the container: multiple queued toasts, the peek stack, expand/collapse, and clear-all
+- [x] Container focus docs: `toast-region.mdx` covers collapsed replacement for both `add()` and `addAll()`, keyboard/pointer branching, expanded additions preserving focus, nearest-neighbor focus on dismissal, collapse-to-region, and focus restoration after the last exit
+- [x] Restore demo for the container docs: buttons add several toasts, save `ToastQueue.entries` (data only), wait for the queue to clear, and restore with `ToastQueue.addAll()`. Its play function verifies saved order, new keys, reattached `onAction`/`onClose`, and no close callback from `clear()`. The buttons stand in for a page reload
 
 #### Breaking changes
 
-- [ ] Consumer migration guide includes the WCAG 2.2.1 timing guidance verbatim: "Auto-dismissing content must be visible long enough for users to read and interact with it. The minimum is 6 seconds; add 1 second per 120 words beyond the first 120. The timer must pause on focus and hover."
-- [ ] Consumer migration guide states that auto-dismiss runs only for the collapsed front toast, and that no toast auto-dismisses in the expanded view (Q12)
-- [ ] Document the `error`/`warning` → `negative` variant consolidation in the consumer migration guide
+- [x] Consumer migration guide includes the WCAG 2.2.1 timing guidance verbatim: "Auto-dismissing content must be visible long enough for users to read and interact with it. The minimum is 6 seconds; add 1 second per 120 words beyond the first 120. The timer must pause on focus and hover."
+- [x] Consumer migration guide states that auto-dismiss runs only for the collapsed front toast, and that no toast auto-dismisses in the expanded view (Q12)
+- [x] Document the `error`/`warning` → `negative` variant consolidation in the consumer migration guide
+
+Documentation organization follows the team direction confirmed during this documentation pass: the whole family lives under Patterns → Toast. [Toast](../../../../gen2/packages/swc/patterns/toast/toast/toast.mdx) is the individual element reference, [Toast region](../../../../gen2/packages/swc/patterns/toast/toast-region/toast-region.mdx) documents the notification pattern, and [the consumer migration guide](../../../../gen2/packages/swc/patterns/toast/toast/migration-guide.mdx) is nested under the individual Toast reference. The region documentation and Playground cover the full experience without a duplicate top-level overview or Playground. Runtime family directories and the unsupported standalone-use decision (Q15) are unchanged. Existing documentation and story IDs remain stable.
+
+Documentation validation note: the production Storybook build, gen2 build and type-check, documentation structure checks, scoped ESLint, and 28 documentation-story tests pass. Browser checks cover all three docs pages and expand/collapse/clear with desktop motion and mobile RTL reduced motion. Phase 7 is not finalized: existing toast test failures are being repaired on another branch and were not fixed or rerun here; the manual default-icon-label announcement checks in Q11 remain open. The current implementation exposes `--swc-toast-focus-indicator-color`, unlike the earlier "no properties" statement in P1 and the CSS custom properties subsection of [Public API](#public-api). Earlier two-layer-only descriptions also predate the transparent third motion layer already recorded in Styling. These discrepancies are flagged for review, not treated as newly approved design changes.
 
 ### Review
 

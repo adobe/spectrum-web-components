@@ -91,6 +91,8 @@
 | Tray                | |                                                                                     |                                                                       |                                                                       |                                                                  |                                                                      |                                                                        |
 | Underlay            | |                                                                                     |                                                                       |                                                                       |                                                                  |                                                                      |                                                                        |
 
+Toast's separate element reference, Toast region pattern documentation, consumer migration guide, and expanded/restore/motion stories are grouped under Patterns → Toast and documentation-scoped checks pass. This does not advance the migration phase: finalization remains pending the toast test repairs on another branch and the manual announcement checks recorded in the [Toast migration plan](../../03_components/toast/migration-plan.md#documentation). The existing Add Stories checkmark records the earlier scaffold, not completion of these outstanding gates.
+
 ## Utility components (no standalone SWC)
 
 Components that have Spectrum CSS and migration analysis but are not standalone SWC components; they are used by other components (e.g. thumbnail, color picker).
