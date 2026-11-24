@@ -399,6 +399,23 @@ const config: StorybookConfig = {
         ['Overview', 'Controllers'],
         'Components',
         [
+          'Toast',
+          [
+            'Overview',
+            'Docs',
+            'Playground',
+            'Migration guide',
+            'Tests',
+            '*',
+            'VRT',
+            [
+              'Permutations',
+              'Forced Colors',
+              'Global Styles',
+              'Custom Properties',
+              '*',
+            ],
+          ],
           '*',
           [
             'Docs',

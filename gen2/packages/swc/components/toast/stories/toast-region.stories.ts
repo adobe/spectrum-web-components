@@ -9,7 +9,7 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { html } from 'lit';
+import { html, type TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { createRef, ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
@@ -32,14 +32,14 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/toast/swc-toast.js';
 import '@adobe/spectrum-wc/components/toast/swc-toast-region.js';
 
-import type { Button } from '../../../../components/button/Button.js';
-import * as ToastStories from '../../toast/stories/toast.stories.js';
+import type { Button } from '../../button/Button.js';
+import * as ToastStories from './toast.stories.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-type ToastRegionArgs = ToastQueueOptions & {
+export type ToastRegionArgs = ToastQueueOptions & {
   message: string;
   placement: ToastRegionPlacement;
   'show-all-label'?: string;
@@ -77,6 +77,7 @@ const meta: Meta<ToastRegionArgs> = {
   id: 'components-toast-region',
   component: 'swc-toast-region',
   tags: ['migrated'],
+  excludeStories: ['renderNotificationExample', 'variantMessages'],
   args: {
     placement: 'bottom',
     message: 'File saved',
@@ -150,17 +151,8 @@ const meta: Meta<ToastRegionArgs> = {
     ToastQueue.clear();
     return () => ToastQueue.clear();
   },
-  render: (args) => {
-    const addOne = (): void => {
-      addToast(args, nextMessageSuffix());
-    };
-    const clear = (): void => ToastQueue.clear();
-    return html`
-      <swc-button variant="secondary" @click=${addOne}>Add toast</swc-button>
-      <swc-button variant="secondary" @click=${clear}>Clear</swc-button>
-      ${renderRegion(args)}
-    `;
-  },
+  render: (args) =>
+    renderNotificationExample(args, () => addToast(args, nextMessageSuffix())),
 };
 
 export default meta;
@@ -185,12 +177,20 @@ const variantLabels = {
   negative: 'Negative',
 } as const satisfies Record<ToastVariant, string>;
 
-const variantMessages = {
+export const variantMessages = {
   neutral: 'Draft moved to archive',
   info: 'A new version is available',
   positive: 'File saved',
   negative: 'File could not be saved',
 } as const satisfies Record<ToastVariant, string>;
+
+export const renderNotificationExample = (
+  args: ToastRegionArgs,
+  onAdd: () => void
+): TemplateResult => html`
+  <swc-button variant="secondary" @click=${onAdd}>Add toast</swc-button>
+  ${renderRegion(args)}
+`;
 
 // Numbers every message after the first so queued toasts are distinguishable.
 const nextMessageSuffix = (): string =>
@@ -230,7 +230,7 @@ const addToast = (args: ToastRegionArgs, suffix = ''): string =>
 // ────────────────────
 
 export const Playground: Story<ToastRegionArgs> = {
-  tags: ['dev'],
+  tags: ['!dev'],
   render: (args) => {
     const clear = (): void => ToastQueue.clear();
     const addOne = (): void => {
@@ -311,8 +311,13 @@ export const Playground: Story<ToastRegionArgs> = {
 
 export const Overview: Story<ToastRegionArgs> = {
   tags: ['overview'],
-  play: ({ args }) => {
+  play: async ({ args, canvasElement }) => {
     addToast(args);
+    await expect(
+      [...canvasElement.querySelectorAll('swc-button')].map((button) =>
+        button.textContent?.trim()
+      )
+    ).not.toContain('Clear');
   },
 };
 

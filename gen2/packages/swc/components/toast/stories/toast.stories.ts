@@ -19,9 +19,9 @@ import {
   type ToastVariant,
 } from '@adobe/spectrum-wc-core/components/toast/index.js';
 
-import '../../../../components/toast/swc-toast.js';
+import '../swc-toast.js';
 
-import { uniqueId } from '../../../../utils/id.js';
+import { uniqueId } from '../../../utils/id.js';
 
 // ────────────────
 //    METADATA
@@ -54,7 +54,7 @@ const controls = {
 /**
  * A toast is the individual notification surface: a message, an optional
  * variant icon and action, and a close button. These examples show its parts.
- * Use the [Toast region pattern](../?path=/docs/components-toast-region--docs)
+ * Use the [Toast region](../?path=/docs/components-toast-region--docs)
  * to deliver notifications with queueing, placement, timing, and focus management.
  */
 const meta: Meta<ToastArgs> = {

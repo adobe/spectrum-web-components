@@ -41,7 +41,8 @@ import type { Toast } from '../Toast.js';
 import type { ToastRegion } from '../ToastRegion.js';
 
 export default {
-  title: 'Toast region/Tests/Region',
+  title: 'Toast/Toast region/Tests',
+  id: 'components-toast-region-tests-region',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <button id="trigger">Add notification</button>
