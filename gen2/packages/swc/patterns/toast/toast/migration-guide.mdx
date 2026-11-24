@@ -1,0 +1,174 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta
+  title="Toast/Toast/Migration guide"
+  id="components-toast-migration-guide"
+/>
+
+# Toast migration guide
+
+Replace standalone `<sp-toast>` markup with one `<swc-toast-region>` and add notifications through `ToastQueue`; see the [Toast region pattern](../?path=/docs/components-toast-region--docs) for the full notification experience.
+
+## What changed
+
+### Renamed
+
+| Area             | Spectrum 1                                   | Spectrum 2                                                              |
+| ---------------- | -------------------------------------------- | ----------------------------------------------------------------------- |
+| Registration     | `@spectrum-web-components/toast/sp-toast.js` | `@adobe/spectrum-wc/components/toast/swc-toast-region.js`               |
+| Neutral variant  | Empty or omitted `variant`                   | `neutral` (default)                                                     |
+| Lifecycle events | Cancelable `close`                           | `swc-open`, `swc-after-open`, cancelable `swc-close`, `swc-after-close` |
+
+### Added in Spectrum 2
+
+| Addition                | Notes                                                                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Region and queue        | `ToastQueue.add()` returns a key; `close(key)` closes one notification and `clear()` closes all                                                                    |
+| Batch restoration       | `addAll()` preserves the supplied order; save data, not keys or callbacks                                                                                          |
+| Stack and expanded list | Newest toast appears in front; Show all opens every notification in a modal list with Clear all and Collapse                                                       |
+| Placement               | Set `bottom`, `bottom-end`, `top`, or `top-end` on the region; `-end` follows text direction                                                                       |
+| Label overrides         | Queue options `closeLabel` and `iconLabel`; region attributes `show-all-label`, `collapse-label`, `clear-all-label`, and function property `getRegionLabel(count)` |
+| Close callback          | Queue option `onClose` runs after individual removal, but not for `clear()` or canceled closure                                                                    |
+
+### Removed in Spectrum 2
+
+| Removed                                               | Replacement                                                                 |
+| ----------------------------------------------------- | --------------------------------------------------------------------------- |
+| Standalone toast usage and hand-authored message slot | Add a message string through `ToastQueue`; use one region per app view      |
+| `slot="action"`                                       | Queue options `actionLabel`, `onAction`, and optional `shouldCloseOnAction` |
+| Deprecated `error` and `warning` variants             | `negative`                                                                  |
+| `--mod-toast-*` overrides                             | Remove them; only the focus-indicator hook below is exposed                 |
+
+## Update your code
+
+### 1. Update imports and message rendering
+
+Install `@adobe/spectrum-wc` and replace the toast registration. Connect a region before showing notifications. Pass message text to the queue, not HTML.
+
+```javascript
+// Before
+import '@spectrum-web-components/toast/sp-toast.js';
+const toast = document.createElement('sp-toast');
+toast.textContent = 'File saved';
+document.body.append(toast);
+toast.open = true;
+
+// After
+import '@adobe/spectrum-wc/components/toast/swc-toast-region.js';
+import { ToastQueue } from '@adobe/spectrum-wc/components/toast/index.js';
+document.body.append(document.createElement('swc-toast-region'));
+const key = ToastQueue.add('File saved', { variant: 'positive' });
+```
+
+Use `ToastQueue.close(key)` instead of finding the element and changing `open`. Place the region in your application shell.
+
+### 2. Replace deprecated variants
+
+```javascript
+// Before
+toast.variant = 'error';
+
+// After (also replaces variant="warning")
+ToastQueue.add('File could not be saved', { variant: 'negative' });
+```
+
+`info` and `positive` retain their names. Omit the variant, or use `neutral`, for an icon-free toast.
+
+### 3. Replace slotted actions
+
+```javascript
+// Before
+const action = document.createElement('sp-button');
+action.slot = 'action';
+action.textContent = 'Undo';
+action.addEventListener('click', undoArchive);
+toast.append(action);
+
+// After
+ToastQueue.add('Report archived', {
+  actionLabel: 'Undo',
+  onAction: undoArchive,
+  shouldCloseOnAction: true,
+});
+```
+
+The queue requires both `actionLabel` and `onAction` to disable auto-dismiss. `shouldCloseOnAction` defaults to `false`; set it to close after the callback runs. The action is a toast-owned button with a fixed treatment, not consumer-provided markup.
+
+### 4. Update close handling
+
+Listen on the region for toast lifecycle events. `close()` now requests cancelable closure rather than closing without an event.
+
+```javascript
+// Before
+toast.addEventListener('close', (event) => {
+  if (mustKeepNotification) event.preventDefault();
+});
+toast.close();
+
+// After
+region.addEventListener('swc-close', (event) => {
+  if (mustKeepNotification) event.preventDefault();
+});
+ToastQueue.close(key);
+```
+
+Use an entry's `onClose` for completed removal. A rendered toast calls it after its exit transition; an unrendered entry calls it immediately. `clear()` does not call `onClose` and still respects canceled closure.
+
+## Accessibility
+
+- Auto-dismissing content must be visible long enough for users to read and interact with it. The minimum is 6 seconds; add 1 second per 120 words beyond the first 120. The timer must pause on focus and hover.
+- Set `timeout` explicitly for auto-dismiss. Positive values have a 6000ms minimum; omitted, `null`, zero, and negative values disable it. Only the collapsed front toast counts down, including when it is the last notification. Demotion discards the remaining time; promotion starts a full timeout. No toast auto-dismisses in the expanded view.
+- Provide both action options as shown in [step 3](#3-replace-slotted-actions) so the notification remains available for interaction.
+- Translate the region controls and queue `closeLabel` and `iconLabel`. Semantic icons default to "Information", "Success", and "Error"; use an empty `iconLabel` when the message already states the status.
+- Expect focus to remain where it is when a notification arrives outside the region. Replacing the focused collapsed toast moves keyboard focus to the new front toast, but returns pointer users to their previous element. Explicit collapse focuses the region. Emptying a focused region returns focus to the previously focused, still-connected element.
+- Use <kbd>F6</kbd> or <kbd>Shift</kbd> + <kbd>F6</kbd> to enter and leave the collapsed region. The expanded view traps focus until collapsed with its control, the scrim, or <kbd>Escape</kbd>.
+- A modal dialog elsewhere on the page can make an outside toast region inert. If notifications must be interactive inside your dialog, connect the single region there instead of connecting a second region alongside the application region.
+
+## Styling
+
+Spectrum 2 uses Spectrum 2 tokens and does not carry forward the Spectrum 1 modifier surface.
+
+{/* @todo Replace the inline-styled callouts in this section with `<swc-inline-alert>` once it is migrated to Spectrum 2. */}
+
+<div
+  style={{
+    borderLeft: '4px solid #dba842',
+    background: 'rgba(219, 168, 66, 0.12)',
+    padding: '12px 16px',
+    margin: '16px 0',
+    borderRadius: '4px',
+  }}
+>
+  <strong>Breaking change.</strong> Spectrum 1 <code>{'--mod-toast-*'}</code>{' '}
+  properties <strong>do not apply</strong> to <code>{'<swc-toast>'}</code>.
+  Remove these overrides. There are no replacement hooks for variant colors,
+  height, typography, or internal spacing.
+</div>
+
+| Custom property                     | Description                                                                                                                                                                               |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--swc-toast-focus-indicator-color` | Color of the toast host's focus indicator. Defaults to `focus-indicator-color`; the region sets `static-white-focus-indicator-color` in the expanded list for contrast against the scrim. |
+
+<div
+  style={{
+    borderLeft: '4px solid #e34850',
+    background: 'rgba(227, 72, 80, 0.10)',
+    padding: '12px 16px',
+    margin: '16px 0',
+    borderRadius: '4px',
+  }}
+>
+  <strong>Do not target internals.</strong> Internal classes,{' '}
+  <code>{'--_swc-toast-*'}</code> private properties, and shadow DOM are{' '}
+  <strong>not public API</strong>. Styling applied to them can break without
+  warning on minor releases.
+</div>
+
+## Checklist
+
+- [ ] Replace the import and standalone markup with one region and queue calls.
+- [ ] Replace `error` and `warning` with `negative`.
+- [ ] Replace slotted actions with `actionLabel` and `onAction`.
+- [ ] Update close listeners and dismissal calls.
+- [ ] Set accessible timeouts and translate labels.
+- [ ] Remove Spectrum 1 modifier overrides and private styling targets.

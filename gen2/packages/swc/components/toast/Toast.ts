@@ -40,9 +40,17 @@ import styles from './toast.css';
  * @element swc-toast
  * @since 2.0.0
  *
- * @slot - Toast message text.
+ * @slot - Message element created by the toast region from the queued message text.
  *
- * @cssprop --swc-toast-focus-indicator-color - Color of the focus indicator. The region sets it to white in the expanded view, for contrast against the scrim.
+ * @cssprop [--swc-toast-focus-indicator-color=var(--swc-focus-indicator-color)] - Color of the toast host's focus indicator. Defaults to `focus-indicator-color`; the region sets `static-white-focus-indicator-color` in the expanded list for contrast against the scrim.
+ *
+ * @example
+ * ```javascript
+ * import '@adobe/spectrum-wc/components/toast/swc-toast-region.js';
+ * import { ToastQueue } from '@adobe/spectrum-wc/components/toast/index.js';
+ *
+ * ToastQueue.add('File saved', { variant: 'positive' });
+ * ```
  *
  * @fires swc-open - Dispatched when the toast begins to open.
  * @fires swc-after-open - Dispatched after the toast finishes opening.

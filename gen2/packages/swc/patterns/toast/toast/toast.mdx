@@ -1,0 +1,97 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import { DocsFooter, DocsHeader } from '../../../.storybook/blocks';
+
+import * as ToastStories from './stories/toast.stories';
+
+<Meta of={ToastStories} />
+
+<DocsHeader />
+
+The toast is a building block of the [Toast region pattern](../?path=/docs/components-toast-region--docs). Use the region and `ToastQueue` to show notifications. The examples on this page isolate the element for inspection; standalone use does not supply placement, auto-dismiss, or queue focus management.
+
+## Anatomy
+
+- **Message**: text supplied by the region through an ID-bearing element in the default slot
+- **Variant icon**: shown for `info`, `positive`, and `negative`
+- **Action**: one optional toast-owned button configured with `action-label`
+- **Close button**: requests cancelable dismissal
+- **Show all**: supplied by the region when more notifications are queued
+
+<Canvas of={ToastStories.Anatomy} />
+
+## Options
+
+### Variants
+
+`neutral` is the default and has no icon. Use `negative` for an error or failure, `positive` for a successful action or completed task, and `info` for an informative message. Each semantic variant has a corresponding icon.
+
+<Canvas of={ToastStories.Variants} />
+
+### Labels
+
+`icon-label` overrides the variant icon's default English label: "Information", "Success", or "Error". An empty string makes the icon decorative; `neutral` ignores the label because it has no icon. `close-label` names the close button and falls back to "Close" when omitted or empty.
+
+When adding notifications through `ToastQueue`, use the `iconLabel` and `closeLabel` queue options.
+
+## States
+
+An open toast is visible and focusable. When closed, it has `aria-hidden="true"` and is not interactive; its exit transition completes before the region removes it.
+
+The closed example below occupies no visible space. The region, not the toast, manages collapsed and expanded states.
+
+<Canvas of={ToastStories.States} />
+
+## Behaviors
+
+### Actions
+
+`action-label` renders one secondary, outline button with white static color. Activating it dispatches `swc-toast-action`; the element does not own an application callback or close itself.
+
+Configure both `actionLabel` and `onAction` through the queue for a working action. The queue disables auto-dismiss when both are supplied. `shouldCloseOnAction` defaults to `false`; set it to close after the callback runs.
+
+<Canvas of={ToastStories.Actions} />
+
+### Text wrapping
+
+Messages wrap within the toast's maximum width, including long unbroken text. An action moves below a message that needs additional space. Height follows the message and controls; there is no size or height attribute.
+
+<Canvas of={ToastStories.TextWrapping} />
+
+### Lifecycle events
+
+`swc-open` and `swc-close` signal the beginning of the toast's visibility transition; `swc-after-open` and `swc-after-close` signal its completion. `swc-close` is cancelable. The `close()` method and direct changes to `open` use this lifecycle. Events bubble and cross shadow boundaries.
+
+`swc-toast-action` signals action activation. `swc-toast-expand` signals activation of the region-supplied Show all control. These events are not cancelable.
+
+Listen on the region for events from the notifications it renders. Use `ToastQueue.close(key)` for application-driven dismissal, and `onClose` for completed removal.
+
+### Timing and motion
+
+`timeout` holds a configured duration, not remaining time. Positive values have a 6000ms minimum; omitted, `null`, zero, and negative values disable it. The region owns countdowns, pause/resume behavior, and transitions between the stack and expanded list.
+
+See [Toast region behaviors](../?path=/docs/components-toast-region--docs#behaviors) for timer, focus, animation, and restoration examples.
+
+## Accessibility
+
+### Features
+
+An open toast has `role="alertdialog"`, `aria-modal="false"`, and `tabindex="0"`. Opening does not move focus. The message and any labeled variant icon supply its accessible name. The region creates the message wrapper and opens the toast after connection so its live region is exposed before the content appears.
+
+<kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> reach the host and buttons.
+<kbd>Enter</kbd> and <kbd>Space</kbd> activate buttons. The region supplies
+landmark shortcuts and expanded-view focus handling.
+
+The host's focus indicator uses `--swc-toast-focus-indicator-color`, defaulting to `focus-indicator-color`. The region sets `static-white-focus-indicator-color` in the expanded list for contrast against the scrim. Private motion properties are not styling API.
+
+### Best practices
+
+- Use the region rather than hand-authoring standalone notifications.
+- Translate icon and close labels for the page's language.
+- Use an empty `iconLabel` when the message already communicates the status.
+- Provide meaningful action text and an application callback through the queue.
+- Verify announcements with supported screen readers; icon labels have been observed to repeat in Chrome and Edge with VoiceOver.
+
+<Canvas of={ToastStories.Accessibility} />
+
+<DocsFooter />
