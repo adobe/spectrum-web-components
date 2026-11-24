@@ -1,0 +1,83 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import * as ToastFamilyStories from '../stories/toast-family.stories';
+
+<Meta title="Toast/Build a toast" id="components-toast-build-a-toast" />
+
+{/* page-type: tutorial */}
+
+# Build a toast
+
+Connect a toast region and trigger notifications from your application.
+
+- **For:** application developers adding toast notifications
+- **Time:** about 10 minutes across 4 steps
+- **Before you start:** an application configured with [Spectrum Web Components](../?path=/docs/learn-about-swc-get-started--docs) and familiarity with the [Toast overview](../?path=/docs/components-toast-family--overview)
+
+Use one `<swc-toast-region>` to display notifications and the shared `ToastQueue` to add them. The region creates each `<swc-toast>` and manages placement, stacking, timing, and focus.
+
+## Step 1: Register the region
+
+Add these imports to your application's JavaScript module. The region registration also registers the individual toast element.
+
+```javascript
+import '@adobe/spectrum-wc/components/toast/swc-toast-region.js';
+import { ToastQueue } from '@adobe/spectrum-wc/components/toast/index.js';
+```
+
+You should see your application load without unresolved module errors.
+
+## Step 2: Connect one region
+
+Place one region in your application's themed page.
+
+```html
+<swc-toast-region placement="bottom"></swc-toast-region>
+```
+
+Keep the region mounted while notifications are in use. Do not add toast elements as children; the region renders queued messages itself.
+
+You should see no notification until your application adds one.
+
+## Step 3: Add a notification
+
+In your existing save handler, add the notification after the save succeeds. Here, `saveChanges()` represents an application save operation that resolves on success and rejects on failure. Pass message text to the queue, not HTML.
+
+```javascript
+await saveChanges();
+ToastQueue.add('Your changes have been saved.', {
+  variant: 'positive',
+  timeout: 6000,
+});
+```
+
+The front toast counts down while the region is collapsed. Hovering or focusing the region pauses it; leaving both resumes it.
+
+You should see one positive notification at the bottom of the viewport after saving changes successfully.
+
+## Step 4: Try the full experience
+
+Use the Playground below to add several notifications. Select **Show all** to open the expanded list, then **Collapse** to return to the stack.
+
+Try **Show toast with action** to add an Undo button, or **Show toast with timeout** to try auto-dismiss. The **Controls** panel in the [family Playground](../?path=/story/components-toast-family--playground) configures new notifications.
+
+With the stack collapsed, press <kbd>F6</kbd> to focus the region, then <kbd>Tab</kbd> to reach its controls. Press <kbd>F6</kbd> again to return focus to the page.
+
+<Canvas
+  of={ToastFamilyStories.Playground}
+  story={{ inline: false, height: '480px' }}
+/>
+
+You should see the newest notification in front, with the remaining messages available through Show all.
+
+## Troubleshooting
+
+| Symptom                                  | Cause                                             | Fix                                                                              |
+| ---------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Notifications do not appear              | No region is connected                            | Mount one `<swc-toast-region>` before adding notifications.                      |
+| Each notification appears twice          | More than one region is connected                 | Keep one region in the application page.                                         |
+| A notification with an action stays open | An action label and callback disable auto-dismiss | Let users dismiss it, or set `shouldCloseOnAction` to close it after the action. |
+
+## Next step
+
+Read [Toast region](../?path=/docs/components-toast-region--docs) to configure actions, localization, placement, and queue restoration.

@@ -1,6 +1,6 @@
 import { Canvas, Meta } from '@storybook/addon-docs/blocks';
 
-import { DocsFooter, DocsHeader } from '../../../.storybook/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks';
 
 import * as ToastRegionStories from './stories/toast-region.stories';
 
@@ -8,7 +8,7 @@ import * as ToastRegionStories from './stories/toast-region.stories';
 
 <DocsHeader />
 
-This pattern combines a [Toast](../?path=/docs/components-toast--docs), a shared queue, and a region to deliver notifications. The Toast page documents the individual surface; this page covers the notification experience. Avoid triggering multiple notifications simultaneously where possible.
+The toast region combines a [Toast](../?path=/docs/components-toast--docs) with a shared queue to deliver notifications. See the [Toast overview](../?path=/docs/components-toast-family--overview) for the family map, or follow [Build a toast](../?path=/docs/components-toast-build-a-toast--docs) to connect the components. This page documents the region's behavior and API, including examples of individual notifications, stacking, and expansion.
 
 ## Anatomy
 
@@ -265,6 +265,7 @@ Each `<swc-toast>` has `role="alertdialog"`, `aria-modal="false"`, and `tabindex
 - Provide a descriptive `actionLabel` for the action button.
 - Configure both `actionLabel` and `onAction` for actionable notifications.
 - Allow enough time to read long messages; use at least six seconds and increase the duration with message length, or omit `timeout`.
+- A modal dialog elsewhere on the page can make an outside toast region inert. If notifications must be interactive inside your dialog, connect the single region there instead of connecting a second region alongside the application region.
 - Avoid triggering multiple notifications simultaneously where possible.
 - Verify announcements with your supported screen readers. Icon labels have been observed to repeat in Chrome and Edge with VoiceOver; an empty `iconLabel` makes the icon decorative when the message already states its status.
 

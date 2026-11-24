@@ -35,7 +35,8 @@ import { Toast } from '../Toast.js';
 // These tests cover standalone Toast only; queue and region behavior is tested in toast-region.
 
 export default {
-  title: 'Toast region/Tests/Toast',
+  title: 'Toast/Toast/Tests',
+  id: 'components-toast-region-tests-toast',
   component: 'swc-toast',
   parameters: {
     docs: { disable: true, page: null },

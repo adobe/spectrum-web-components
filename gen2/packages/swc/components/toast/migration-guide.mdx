@@ -1,13 +1,10 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-<Meta
-  title="Toast/Toast/Migration guide"
-  id="components-toast-migration-guide"
-/>
+<Meta title="Toast/Migration guide" id="components-toast-migration-guide" />
 
 # Toast migration guide
 
-Replace standalone `<sp-toast>` markup with one `<swc-toast-region>` and add notifications through `ToastQueue`; see the [Toast region pattern](../?path=/docs/components-toast-region--docs) for the full notification experience.
+Replace standalone `<sp-toast>` markup with one `<swc-toast-region>` and add notifications through `ToastQueue`; see the [Toast region](../?path=/docs/components-toast-region--docs) for the full notification experience.
 
 ## What changed
 
@@ -25,7 +22,7 @@ Replace standalone `<sp-toast>` markup with one `<swc-toast-region>` and add not
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Region and queue        | `ToastQueue.add()` returns a key; `close(key)` closes one notification and `clear()` closes all                                                                    |
 | Batch restoration       | `addAll()` preserves the supplied order; save data, not keys or callbacks                                                                                          |
-| Stack and expanded list | Newest toast appears in front; Show all opens every notification in a modal list with Clear all and Collapse                                                       |
+| Stack and expanded list | Newest toast appears in front; the **Show all** button opens every notification in a modal list with **Clear all** and **Collapse** buttons                        |
 | Placement               | Set `bottom`, `bottom-end`, `top`, or `top-end` on the region; `-end` follows text direction                                                                       |
 | Label overrides         | Queue options `closeLabel` and `iconLabel`; region attributes `show-all-label`, `collapse-label`, `clear-all-label`, and function property `getRegionLabel(count)` |
 | Close callback          | Queue option `onClose` runs after individual removal, but not for `clear()` or canceled closure                                                                    |
@@ -116,13 +113,13 @@ Use an entry's `onClose` for completed removal. A rendered toast calls it after 
 
 ## Accessibility
 
+- **Standalone `<swc-toast>` use is not supported.** Use one `<swc-toast-region>` and `ToastQueue` for accessible announcements and focus management, as shown in [step 1](#1-update-imports-and-message-rendering).
 - Auto-dismissing content must be visible long enough for users to read and interact with it. The minimum is 6 seconds; add 1 second per 120 words beyond the first 120. The timer must pause on focus and hover.
-- Set `timeout` explicitly for auto-dismiss. Positive values have a 6000ms minimum; omitted, `null`, zero, and negative values disable it. Only the collapsed front toast counts down, including when it is the last notification. Demotion discards the remaining time; promotion starts a full timeout. No toast auto-dismisses in the expanded view.
+- Set `timeout` explicitly for auto-dismiss. Only the collapsed front toast counts down; no toast auto-dismisses in the expanded view.
 - Provide both action options as shown in [step 3](#3-replace-slotted-actions) so the notification remains available for interaction.
-- Translate the region controls and queue `closeLabel` and `iconLabel`. Semantic icons default to "Information", "Success", and "Error"; use an empty `iconLabel` when the message already states the status.
-- Expect focus to remain where it is when a notification arrives outside the region. Replacing the focused collapsed toast moves keyboard focus to the new front toast, but returns pointer users to their previous element. Explicit collapse focuses the region. Emptying a focused region returns focus to the previously focused, still-connected element.
-- Use <kbd>F6</kbd> or <kbd>Shift</kbd> + <kbd>F6</kbd> to enter and leave the collapsed region. The expanded view traps focus until collapsed with its control, the scrim, or <kbd>Escape</kbd>.
-- A modal dialog elsewhere on the page can make an outside toast region inert. If notifications must be interactive inside your dialog, connect the single region there instead of connecting a second region alongside the application region.
+- Translate the region controls, notification count label, and queue `closeLabel` and `iconLabel`.
+
+See [Toast region accessibility](../?path=/docs/components-toast-region--docs#accessibility) for keyboard navigation, announcements, focus management, and dialog placement, and [Auto-dismiss](../?path=/docs/components-toast-region--docs#auto-dismiss) for timer behavior.
 
 ## Styling
 

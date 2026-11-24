@@ -30,7 +30,8 @@ import {
 // Metadata
 
 const meta: Meta = {
-  title: 'Toast region/Region VRT',
+  title: 'Toast/Toast region/VRT',
+  id: 'components-toast-region-region-vrt',
   component: 'swc-toast-region',
   tags: ['dev'],
   beforeEach: () => {
