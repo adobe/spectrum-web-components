@@ -4,6 +4,8 @@ These [Design System Documentation Spec (DSDS)](https://designsystemdocspec.org/
 
 The goal is to maintain component requirements in DSDS, review implementation-specific details during planning, and eventually generate MDX documentation from the specs. No generator, upstream import, or build integration is included in this proof of concept. Existing component documentation remains unchanged.
 
+Start with the [experiment plan](experiment-plan.md) for proposed next steps and review checkpoints. The [exploration log](exploration-log.md) records what changed and why, for use in a later presentation.
+
 ## Files
 
 | File                                              | Purpose                                                                                                         |
@@ -12,6 +14,8 @@ The goal is to maintain component requirements in DSDS, review implementation-sp
 | [Status light](components/status-light.dsds.yaml) | Status light traits and usage guidelines                                                                        |
 | [Tabs](components/tabs.dsds.yaml)                 | Tabs, tab, and tab-panel entries, including keyboard and event definitions                                      |
 | [Decisions log](dsds-decisions.md)                | Cross-component modeling decisions, proposals, and unresolved questions                                         |
+| [Experiment plan](experiment-plan.md)             | Scope, content ownership proposals, and phased evaluation                                                       |
+| [Exploration log](exploration-log.md)             | Work completed and reasons for the choices made                                                                 |
 
 Specs live outside the `core` and `swc` packages so each component family has one specification. The system document's `metadata.sourceRoot` resolves to the repository root; `sourceFiles` paths are relative to that root.
 
