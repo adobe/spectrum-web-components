@@ -12,7 +12,8 @@
 
 :host {
   display: inline-block;
-  max-inline-size: 100%;
+  inline-size: fit-content;
+  block-size: fit-content;
 }
 
 *,
@@ -118,9 +119,11 @@
 }
 
 /* The label sits inline after the box instead of in the shared fragment's
-   label row. */
+   label row. Its minimum is its longest word, so under shrink pressure it
+   wraps between words instead of breaking inside them. */
 .swc-FormFieldLabel {
   grid-area: label;
+  min-inline-size: min-content;
   margin-block-end: 0;
   margin-inline-start: var(--swc-checkbox-text-to-control, token("form-item-gap-medium"));
   font-style: token("default-font-style");
