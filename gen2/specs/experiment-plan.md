@@ -6,7 +6,9 @@ The [exploration log](exploration-log.md) records work completed and choices mad
 
 ## Purpose and scope
 
-Use status light and tabs to investigate whether a component specification can replace repeated requirements in migration planning, while preserving the rationale and implementation context that maintainers need later. Planning would focus on reviewing the desired contract, checking SWC-specific details, and identifying the work needed to meet it rather than rewriting the contract in several documents.
+Use tabs to investigate whether a component specification can replace repeated requirements in migration planning, while preserving the rationale and implementation context that maintainers need later. Planning would focus on reviewing the desired contract, checking SWC-specific details, and identifying the work needed to meet it rather than rewriting the contract in several documents.
+
+Tabs is the migration-planning trial because it has a plan produced through the washing machine workflow. Status light did not use that workflow and has no migration plan to restructure. Retain its spec as a simpler input for the later MDX-generation probe, not as evidence for the migration-planning trial.
 
 This is a retrospective proof of concept using already-migrated components. It can expose duplication, missing information, and generation constraints. It cannot establish how well the proposed workflow supports a new migration or an upstream specification that we do not yet consume.
 
@@ -30,17 +32,17 @@ Do not redesign their format, move their content into DSDS, rename or consolidat
 
 The [status light](components/status-light.dsds.yaml) and [tabs](components/tabs.dsds.yaml) DSDS documents and [supporting system document](system.dsds.yaml) are committed as draft samples. [Modeling decisions](dsds-decisions.md) records unresolved schema and representation questions.
 
-There are three primary planning documents to inventory and two accessibility specifications to retain as reference inputs:
+The primary inventory is the tabs migration plan, with its rendering and styling placeholder accounted for alongside it. Status light documents are background for the later documentation probe, not Phase 1 inventory targets:
 
 | Component    | Existing document                                                                                                                                   | Role in this experiment                                                                                                                            |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status light | [Rendering and styling analysis](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/status-light/rendering-and-styling-migration-analysis.md) | Primary inventory: legacy comparisons, proposed changes, and uncertain variant scope                                                               |
+| Status light | [Rendering and styling analysis](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/status-light/rendering-and-styling-migration-analysis.md) | Background for the later documentation probe; excluded from the migration-planning inventory                                                       |
 | Tabs         | [Migration plan](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md)                                                   | Primary inventory: API, decisions, deferred scope, and migration tasks; flag accessibility-specific dependencies without redesigning that guidance |
 | Tabs         | [Rendering and styling analysis](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/rendering-and-styling-migration-analysis.md)         | Primary inventory: placeholder, not a completed analysis                                                                                           |
 | Status light | [Accessibility specification](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/status-light/component-accessibility-specification.md)       | Reference input; maintained by the separate accessibility-spec workstream                                                                          |
 | Tabs         | [Accessibility specification](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md)               | Reference input; maintained by the separate accessibility-spec workstream                                                                          |
 
-Status light does not have a standalone `migration-plan.md` in its planning directory. Do not invent a completed plan or claim equivalent source material for the two components.
+Do not create a retrospective migration plan for status light to make it fit the trial. A second migration-planning candidate is not required for this first pass.
 
 ## Proposed content ownership
 
@@ -62,7 +64,7 @@ Separate a requirement from its justification. For example, the spec can state t
 
 ### Supporting document shape and lifecycle
 
-Start by testing one `component-plan.md` per component in its existing contributor planning directory, with distinct sections for active work, durable decisions, and migration history. A decision entry needs a stable identifier, status, decision, rationale, rejected alternative, evidence, and reconsideration conditions. This is a proposed shape, not a required new template.
+Start by testing a `component-plan.md` for tabs in its existing contributor planning directory, with distinct sections for active work, durable decisions, and migration history. A decision entry needs a stable identifier, status, decision, rationale, rejected alternative, evidence, and reconsideration conditions. This is a proposed shape, not a required new template.
 
 Keep migration execution checklists separate from ongoing requirements even if they initially share a file. Once migration completion is verified, archive or collapse completed migration tasks; do not leave them looking like active work. Do not mark historical tasks complete merely because the component exists. Preserve deferred work, useful validation evidence, and the decision rationale.
 
@@ -74,7 +76,7 @@ If the combined plan becomes hard to scan after the pilot, split durable rationa
 
 For the first comparison, leave component planning in `CONTRIBUTOR-DOCS/03_project-planning/03_components/` and keep the specifications in `gen2/specs/`. This reuses the locations contributors and skills already know. Co-location beside each spec is an alternative to evaluate, not a prerequisite for the experiment.
 
-Directory separation is manageable if links are explicit. Each component needs a context entry point linking its spec, supporting plan, core and SWC source, tests, stories, MDX, and consumer migration guide. Include related child entries for tabs. Test that a fresh reader can follow those links without knowing a filename from chat history.
+Directory separation is manageable if links are explicit. Trial a tabs context entry point linking its spec, supporting plan, core and SWC source, tests, stories, MDX, and consumer migration guide, including related child entries. Test that a fresh reader can follow those links without knowing a filename from chat history.
 
 If a plan is renamed, update inbound links and generated contributor navigation in the same change. A rename is justified only if the resulting document has an ongoing purpose beyond migration; it is not an automatic cleanup step.
 
@@ -82,12 +84,12 @@ If a plan is renamed, update inbound links and generated contributor navigation 
 
 ### Phase 1: Inventory and reconcile
 
-- [ ] Classify the substantive content of the three primary planning documents using the ownership table above. Record each source section's destination or reason for retention; keep the two accessibility specifications as linked inputs.
+- [ ] Classify the substantive content of the tabs migration plan using the ownership table above, and account for the tabs rendering and styling placeholder. Record each source section's destination or reason for retention; keep the tabs accessibility specification as a linked input.
 - [ ] Compare in-scope proposed requirements with current TypeScript, tests, stories, and MDX. Classify conflicts as unresolved design questions, implementation differences, or stale documentation rather than silently treating either side as authoritative. Flag accessibility-specific conflicts for coordination.
 - [ ] Identify metadata whose ownership or evidence needs clarification, including existing accessibility-related `checkedBy` claims, without auditing or changing those claims in this experiment.
-- [ ] Select concrete examples of durable rationale and temporary tasks from both components. Account for gaps in the current DSDS samples.
+- [ ] Select concrete examples of durable rationale and temporary tasks from tabs. Account for gaps in the tabs DSDS sample.
 
-Output: a reviewable source-to-destination inventory for the three primary planning documents, with an explicit disposition for every substantive section and links to reference inputs and coordination dependencies. Review it before editing or removing existing plans.
+Output: a reviewable source-to-destination inventory for the tabs migration plan and its styling placeholder, with an explicit disposition for every substantive section and links to reference inputs and coordination dependencies. Review it before editing or removing existing plans.
 
 ### Phase 2: Agree on the supporting assets
 
@@ -96,16 +98,16 @@ Output: a reviewable source-to-destination inventory for the three primary plann
 - [ ] Define the component context entry point and verify that it reaches both implementation layers and the whole tabs family.
 - [ ] Record which schema questions remain unresolved instead of hiding them in generator-specific behavior.
 
-Output: an approved example structure for each component, including the checklist lifecycle and link strategy. Keep the existing workflow unchanged.
+Output: an approved supporting-document structure for tabs, including the checklist lifecycle and link strategy. Keep the existing workflow unchanged.
 
-### Phase 3: Restructure the two component planning sets
+### Phase 3: Restructure the tabs planning set
 
 - [ ] Update the specs and in-scope supporting documents according to the reviewed inventory. Preserve meaningful rationale, references, and deferred work; leave accessibility specifications and their requirements unchanged.
 - [ ] Replace repeated requirements with links where practical. Do not force content into a DSDS field that cannot represent it accurately.
 - [ ] Repair inbound links and regenerate contributor navigation if the restructure requires it.
 - [ ] Validate DSDS, review in-scope content accuracy, and compare the result with the original inventory for lost information. Record accessibility-related questions as coordination dependencies rather than conducting a separate review.
 
-Output: two worked examples and an account of what became clearer, what became harder, and what still requires judgment. Do not present this as a proven end-to-end migration workflow.
+Output: one worked tabs planning example and an account of what became clearer, what became harder, and what still requires judgment. Leave status light's planning documents unchanged. Do not present this as a proven end-to-end migration workflow.
 
 ### Phase 4: Probe documentation and metadata generation
 
