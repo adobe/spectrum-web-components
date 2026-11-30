@@ -185,3 +185,80 @@ export const FocusTest: Story = {
     });
   },
 };
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Shared inline inset
+// ──────────────────────────────────────────────────────────────
+
+export const InlineInsetTest: Story = {
+  ...Anatomy,
+  play: async ({ canvasElement, step }) => {
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const separator = await getComponent<MenuSeparator>(
+      canvasElement,
+      'swc-menu-separator'
+    );
+    const item = canvasElement.querySelector('swc-menu-item') as HTMLElement;
+    const line = separator.shadowRoot?.querySelector(
+      '.swc-MenuSeparator'
+    ) as HTMLElement;
+
+    const settle = async (): Promise<void> => {
+      await menu.updateComplete;
+      await separator.updateComplete;
+    };
+    const rowPadding = (): [string, string] => {
+      const style = getComputedStyle(
+        item.shadowRoot?.querySelector('.swc-MenuItem') as HTMLElement
+      );
+      return [style.paddingInlineStart, style.paddingInlineEnd];
+    };
+    const separatorInset = (): [string, string] => {
+      const style = getComputedStyle(line);
+      return [style.marginInlineStart, style.marginInlineEnd];
+    };
+
+    await step(
+      'row padding and separator inset match at every menu size',
+      async () => {
+        const seen = new Set<string>();
+        for (const size of ['s', 'm', 'l', 'xl'] as const) {
+          menu.setAttribute('size', size);
+          await settle();
+          await waitFor(() =>
+            expect(item.getAttribute('size'), `item is size ${size}`).toBe(size)
+          );
+          const [start, end] = rowPadding();
+          expect(start, `${size}: symmetric row padding`).toBe(end);
+          expect(separatorInset(), `${size}: inset matches row`).toEqual([
+            start,
+            end,
+          ]);
+          seen.add(start);
+        }
+        expect(seen.size, 'inset differs across sizes').toBeGreaterThan(1);
+      }
+    );
+
+    await step('overriding the property on the menu moves both', async () => {
+      menu.setAttribute('size', 'm');
+      menu.style.setProperty('--swc-menu-item-padding-inline', '30px');
+      await settle();
+      expect(rowPadding(), 'row follows the override').toEqual([
+        '30px',
+        '30px',
+      ]);
+      expect(separatorInset(), 'separator follows the override').toEqual([
+        '30px',
+        '30px',
+      ]);
+
+      menu.style.removeProperty('--swc-menu-item-padding-inline');
+      await settle();
+      expect(separatorInset(), 'inset returns to the size default').toEqual(
+        rowPadding()
+      );
+      expect(rowPadding()[0], 'default is restored').not.toBe('30px');
+    });
+  },
+};
