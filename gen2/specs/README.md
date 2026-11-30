@@ -1,0 +1,33 @@
+# Component specs proof of concept
+
+These [Design System Documentation Spec (DSDS)](https://designsystemdocspec.org/) documents explore a spec-first planning workflow for gen2. Status light and tabs are draft samples, not a complete or verified description of the current implementation.
+
+The goal is to maintain component requirements in DSDS, review implementation-specific details during planning, and eventually generate MDX documentation from the specs. No generator, upstream import, or build integration is included in this proof of concept. Existing component documentation remains unchanged.
+
+## Files
+
+| File                                              | Purpose                                                                                                         |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [System](system.dsds.yaml)                        | System metadata and placeholder badge and action-button entries needed by status light's alternative references |
+| [Status light](components/status-light.dsds.yaml) | Status light traits and usage guidelines                                                                        |
+| [Tabs](components/tabs.dsds.yaml)                 | Tabs, tab, and tab-panel entries, including keyboard and event definitions                                      |
+| [Decisions log](dsds-decisions.md)                | Cross-component modeling decisions, proposals, and unresolved questions                                         |
+
+Specs live outside the `core` and `swc` packages so each component family has one specification. The system document's `metadata.sourceRoot` resolves to the repository root; `sourceFiles` paths are relative to that root.
+
+## Planning documents
+
+Keep component-specific decisions, checklists, blockers, and Jira tracking in the existing [status light planning directory](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/status-light/) and [tabs planning directory](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/). These documents explain the work needed to meet the spec; they should link to requirements rather than duplicate them. This import does not replace or restructure those plans.
+
+Spectrum Source may supply shared design requirements later. How to import those requirements and retain SWC-specific details is not decided.
+
+## Validation
+
+Use the validator and documentation linter from a local checkout of the [DSDS repository](https://github.com/somerandomdude/design-system-documentation-schema). The initial samples target schema version `0.23.1`. From the SWC repository root, set `DSDS_ROOT` to that checkout and run:
+
+```sh
+node "$DSDS_ROOT/scripts/validate/validate.js" gen2/specs/system.dsds.yaml gen2/specs/components/*.dsds.yaml
+node "$DSDS_ROOT/scripts/validate/lint-docs.js" gen2/specs/system.dsds.yaml gen2/specs/components/*.dsds.yaml
+```
+
+Validate the system document and component documents together so cross-file references and source paths resolve. The initial expected lint warnings are DSDS-15 (missing when-to-use guidance) on the badge and action-button stubs and the tab and tab-panel entries. Schema validation does not establish that the draft requirements match the implementation or that the referenced tests cover each rule.

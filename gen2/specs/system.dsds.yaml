@@ -1,0 +1,29 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: system
+    id: spectrum-web-components
+    name: Spectrum Web Components
+    description: Adobe's web component implementation of Spectrum 2 (gen2).
+    metadata:
+      status: { status: experimental }
+      organization: Adobe
+      url: https://opensource.adobe.com/spectrum-web-components/
+      platforms: [web-component]
+      license: Apache-2.0
+      sourceRoot: ../..
+
+  # Stubs so cross-file refs resolve. Replace with full entries later.
+  - kind: component
+    id: badge
+    name: Badge
+    description: A small label that shows a category or count.
+    metadata:
+      status: { status: experimental }
+  - kind: component
+    id: action-button
+    name: Action button
+    description: A button for a task-based action.
+    metadata:
+      status: { status: experimental }
