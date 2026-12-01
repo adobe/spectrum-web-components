@@ -1,8 +1,8 @@
 # Tabs planning inventory
 
-Phase 1 review draft for the [spec-first planning experiment](experiment-plan.md). This inventories the existing tabs plan, checks selected claims against current source and documentation, and compares accordion and button plans. It does not approve a new document structure or change any component requirements.
+Phase 1 inventory for the [spec-first planning experiment](experiment-plan.md). This records the original tabs plan, selected source/documentation comparisons, and comparisons with accordion and button. Phase 2 approved the supporting structure; the [Phase 3 context index](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/README.md) links the result.
 
-Evidence reflects repository revision `775e61f7e2`. Source and test definitions show what is implemented and asserted, not that tests passed, accessibility was verified, or a team decision was approved. Existing plans, component specs, implementation, and accessibility specifications remain unchanged.
+Inventory evidence reflects repository revision `775e61f7e2`. Source and test definitions show what is implemented and asserted, not that tests passed, accessibility was verified, or a team decision was approved. The findings below remain a pre-extraction snapshot; original-plan links use its fixed pre-extraction revision rather than the replacement navigation pointer.
 
 The [tabs accessibility specification][a11y-spec] remains a linked input owned by the separate workstream, not an inventory or restructuring target.
 
@@ -87,7 +87,7 @@ Schema basis: DSDS `0.23.1` [component entry][component-schema], [base entry][en
 
 ## 5. Review checkpoint
 
-The inventory supports separating requirements, rationale, and execution tracking. Subsequent review selected one component decision document rather than the initially proposed combined plan. No original document should be renamed or removed yet. Phase 2 should trial that direction and review the remaining dispositions:
+The inventory supports separating requirements, rationale, and execution tracking. Subsequent review selected one component decision document rather than the initially proposed combined plan. The following dispositions informed the approved Phase 2 structure:
 
 - Collect open design questions and settled rationale in one tabs `decisions.md`, distinguished by status. Keep current requirements in the spec and execution tasks in a separate, temporary migration checklist; link to decisions instead of repeating them.
 - Retain only consequential rationale. For tabs, start with the activation-default and overflow decisions; confirm the implemented outcomes of the old blocking questions before recording them as settled.
@@ -95,23 +95,23 @@ The inventory supports separating requirements, rationale, and execution trackin
 - Keep current supporting docs in their contributor-planning location for the trial, linked from the spec context. Reconsider location or naming only after seeing the reduced document.
 - Leave accessibility specifications and their format with the separate workstream. Route identified overlaps there rather than treating this inventory as approval to change requirements.
 
-The immediate next step is human review of these dispositions, then agreement on the supporting-document shape. This retrospective comparison does not yet demonstrate that spec-first planning reduces work on a new migration.
+Phase 3 applied that structure: [spec](components/tabs.dsds.yaml), [decisions](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/decisions.md), [temporary checklist](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-checklist.md), and [context index](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/README.md). Historical API inventories and reusable test procedures remain directly linked at a fixed revision. Both old planning paths remain small navigation pointers, including the styling path referenced by the unchanged accessibility specification. No historical verification or missing approval was inferred. This retrospective comparison does not demonstrate reduced work on a new migration.
 
-[status]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#implementation-status-initial-gen2-ship
-[summary]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#tldr
-[blocking]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#most-blocking-open-questions
-[resolved]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#recently-resolved
-[legacy]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#1st-gen-api-surface
-[dependencies]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#dependencies
-[changes]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#changes-overview
-[api]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#public-api
-[behavior]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#behavioral-semantics
-[aria]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#aria-and-keyboard-contract
-[architecture]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#architecture-core-vs-swc-split
-[checklist]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#migration-checklist
-[questions]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#blockers-and-open-questions
-[references]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#references
-[styling]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/rendering-and-styling-migration-analysis.md
+[status]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#implementation-status-initial-gen2-ship
+[summary]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#tldr
+[blocking]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#most-blocking-open-questions
+[resolved]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#recently-resolved
+[legacy]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#1st-gen-api-surface
+[dependencies]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#dependencies
+[changes]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#changes-overview
+[api]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#public-api
+[behavior]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#behavioral-semantics
+[aria]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#aria-and-keyboard-contract
+[architecture]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#architecture-core-vs-swc-split
+[checklist]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#migration-checklist
+[questions]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#blockers-and-open-questions
+[references]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md#references
+[styling]: https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/rendering-and-styling-migration-analysis.md
 [a11y-spec]: ../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md
 [tabs-source]: ../packages/swc/components/tabs/Tabs.ts
 [tabs-base]: ../packages/core/components/tabs/Tabs.base.ts

@@ -30,6 +30,10 @@ entries:
     refs:
       - href: ../../packages/swc/components/tabs/stories/tabs.stories.ts
         rel: demo
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/README.md
+        rel: relates-to
+        role: SWC planning context
+        note: Links to component decisions, temporary work tracking, implementation, and the separate accessibility input.
 
     traits:
       - traitType: variant
@@ -116,6 +120,26 @@ entries:
               - href: ../../packages/swc/components/tabs/test/tabs.test.ts
 
       - kind: definitions
+        for: all
+        title: SWC contract
+        items:
+          - id: composition
+            term: Composition
+            definition: Use `swc-tab` and `swc-tab-panel` as light-DOM children of `swc-tabs`. Tabs use the default slot. Panels assign themselves to the `tab-panel` slot; authors do not need to add the slot attribute.
+          - id: selection
+            term: Selection
+            definition: The parent's `selected` value identifies a tab by its `tab-id`, not its DOM `id`. Give its panel the same `tab-id`. The parent synchronizes child selection and panel visibility.
+          - id: registration
+            term: Registration
+            definition: The `swc-tabs.js` side-effect entrypoint registers all three elements. Separate child registration imports are not required.
+          - id: customization
+            term: Customization
+            definition: Use documented `--swc-tabs-*` and `--swc-tab-*` custom properties. Internal shadow structure, indicator state, and the legacy `tablist` part are not public styling APIs.
+          - id: scope
+            term: Supported scope
+            definition: The current family does not include an overflow element or public scroll-control API. The legacy `auto`, `compact`, `quiet`, `emphasized`, and `size` configuration APIs are not supported. Use the declared activation and density traits instead of the legacy booleans.
+
+      - kind: definitions
         context: keyboard
         for: all
         title: Keyboard
@@ -137,7 +161,7 @@ entries:
         title: Events
         items:
           - term: change
-            definition: The selected tab changed. Cancelable.
+            definition: Interaction selects a different tab and dispatches a cancelable `change` event. Calling `preventDefault()` restores the previous selection.
 
   - kind: component
     id: tab
@@ -189,6 +213,13 @@ entries:
             checkedBy: automated
             checks:
               - href: ../../packages/swc/components/tabs/test/tabs.test.ts
+
+      - kind: definitions
+        for: all
+        title: Content
+        items:
+          - term: Slots
+            definition: Put the text label in the default slot and an optional leading icon in the `icon` slot.
 
   - kind: component
     id: tab-panel

@@ -1,8 +1,8 @@
 # Spec-first component planning experiment
 
-Status: proposed exploration plan, not an adopted migration workflow.
+Status: retrospective trial through Phase 3, not an adopted migration workflow.
 
-The [exploration log](exploration-log.md) records work completed and choices made so far. The [Phase 1 tabs inventory](tabs-planning-inventory.md) is ready for review. Review it before restructuring any existing component documents.
+The [exploration log](exploration-log.md) records work completed and choices made so far. The [Phase 1 tabs inventory](tabs-planning-inventory.md) and approved [Phase 2 supporting assets trial](tabs-supporting-assets-trial.md) explain the classification and structure. The [Phase 3 tabs context index](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/README.md) links the worked example.
 
 ## Purpose and scope
 
@@ -34,19 +34,19 @@ The [status light](components/status-light.dsds.yaml) and [tabs](components/tabs
 
 The primary inventory is the tabs migration plan, with its rendering and styling placeholder accounted for alongside it. Status light documents are background for the later documentation probe, not Phase 1 inventory targets:
 
-| Component    | Existing document                                                                                                                                   | Role in this experiment                                                                                                                            |
-| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Status light | [Rendering and styling analysis](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/status-light/rendering-and-styling-migration-analysis.md) | Background for the later documentation probe; excluded from the migration-planning inventory                                                       |
-| Tabs         | [Migration plan](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md)                                                   | Primary inventory: API, decisions, deferred scope, and migration tasks; flag accessibility-specific dependencies without redesigning that guidance |
-| Tabs         | [Rendering and styling analysis](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/rendering-and-styling-migration-analysis.md)         | Primary inventory: placeholder, not a completed analysis                                                                                           |
-| Status light | [Accessibility specification](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/status-light/component-accessibility-specification.md)       | Reference input; maintained by the separate accessibility-spec workstream                                                                          |
-| Tabs         | [Accessibility specification](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md)               | Reference input; maintained by the separate accessibility-spec workstream                                                                          |
+| Component    | Existing document                                                                                                                                                                                                                             | Role in this experiment                                                                                             |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Status light | [Rendering and styling analysis](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/status-light/rendering-and-styling-migration-analysis.md)                                                                                           | Background for the later documentation probe; excluded from the migration-planning inventory                        |
+| Tabs         | [Original migration plan](https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md)                                           | Primary inventory: API, decisions, deferred scope, and migration tasks; historical source before Phase 3 extraction |
+| Tabs         | [Original rendering and styling analysis](https://github.com/adobe/spectrum-web-components/blob/db8b019de769fa1c4b0d511e748732404f38ce7c/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/rendering-and-styling-migration-analysis.md) | Primary inventory: placeholder, not a completed analysis                                                            |
+| Status light | [Accessibility specification](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/status-light/component-accessibility-specification.md)                                                                                                 | Reference input; maintained by the separate accessibility-spec workstream                                           |
+| Tabs         | [Accessibility specification](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md)                                                                                                         | Reference input; maintained by the separate accessibility-spec workstream                                           |
 
 Do not create a retrospective migration plan for status light to make it fit the trial. A second migration-planning candidate is not required for this first pass.
 
 ## Proposed content ownership
 
-This is a classification to test, not permission to move content yet.
+This classification is being tested in the approved tabs trial, not adopted as a repository-wide workflow.
 
 Accessibility-specific specification structure and DSDS mapping remain with the separate workstream. The ownership proposals below do not authorize extracting or replacing its documents.
 
@@ -65,6 +65,8 @@ Separate a requirement from its justification. For example, the spec can state t
 ### Supporting document shape and lifecycle
 
 Use one component-level `decisions.md` as the home for tabs design questions and decision rationale, rather than scattering them across top-level blockers, API tables, and a final decision log. Keep open questions and settled decisions distinguishable by status within that document. A decision entry needs a stable identifier, status, decision or question, rationale, rejected alternatives where relevant, evidence, and reconsideration conditions. Other documents link to the entry rather than maintaining another account of the decision. This is the chosen direction for the trial, not an adopted repository-wide template.
+
+Use descriptive identifiers such as `D-activation-default`, where `D-` means decision, rather than opaque numbers such as `Q20`. In prose, links, and agent responses, name the topic rather than citing an identifier alone: “the automatic activation default” or “D-activation-default (automatic activation default).” Readers should not have to memorize identifiers or follow a link just to learn what is being discussed. Retain legacy question numbers only for traceability. The prefix does not create a stable Markdown anchor; heading changes still require updating incoming links.
 
 Trial a separate, temporary migration checklist for execution tasks, linked to requirements and decisions rather than repeating them. Once migration completion is verified, retire or archive completed migration tasks; do not leave them looking like active work. Do not mark historical tasks complete merely because the component exists. Preserve deferred work, useful validation evidence, and the decision rationale.
 
@@ -95,21 +97,29 @@ Review draft: [Tabs planning inventory](tabs-planning-inventory.md), including d
 
 ### Phase 2: Agree on the supporting assets
 
-- [ ] Trial the single component decision record and separate migration checklist against the inventory, keeping intended requirements in the spec and linking rather than duplicating decisions.
-- [ ] Decide whether any in-scope planning document should be renamed and which history should remain visible. Accessibility specifications are excluded.
-- [ ] Define the component context entry point and verify that it reaches both implementation layers and the whole tabs family.
-- [ ] Record which schema questions remain unresolved instead of hiding them in generator-specific behavior.
+- [x] Trial the single component decision record and separate migration checklist against the inventory, keeping intended requirements in the spec and linking rather than duplicating decisions.
+- [x] Review the proposed filenames and history disposition, including extraction rather than a direct rename of the existing plan. Accessibility specifications are excluded.
+- [x] Define the component context entry point and verify that it reaches both implementation layers and the whole tabs family.
+- [x] Record which schema questions remain unresolved instead of hiding them in generator-specific behavior.
 
 Output: an approved supporting-document structure for tabs, including the checklist lifecycle and link strategy. Keep the existing workflow unchanged.
 
+Reviewed on 2026-11-30: [Tabs supporting assets trial](tabs-supporting-assets-trial.md). The supporting-document structure is approved and applied in Phase 3.
+
 ### Phase 3: Restructure the tabs planning set
 
-- [ ] Update the specs and in-scope supporting documents according to the reviewed inventory. Preserve meaningful rationale, references, and deferred work; leave accessibility specifications and their requirements unchanged.
-- [ ] Replace repeated requirements with links where practical. Do not force content into a DSDS field that cannot represent it accurately.
-- [ ] Repair inbound links and regenerate contributor navigation if the restructure requires it.
-- [ ] Validate DSDS, review in-scope content accuracy, and compare the result with the original inventory for lost information. Record accessibility-related questions as coordination dependencies rather than conducting a separate review.
+- [x] Update the specs and in-scope supporting documents according to the reviewed inventory. Preserve meaningful rationale, references, and deferred work; leave accessibility specifications and their requirements unchanged.
+- [x] Replace repeated requirements with links where practical. Do not force content into a DSDS field that cannot represent it accurately.
+- [x] Repair inbound links and regenerate contributor navigation if the restructure requires it.
+- [x] Validate DSDS, review in-scope content accuracy, and compare the result with the original inventory for lost information. Record accessibility-related questions as coordination dependencies rather than conducting a separate review.
 
 Output: one worked tabs planning example and an account of what became clearer, what became harder, and what still requires judgment. Leave status light's planning documents unchanged. Do not present this as a proven end-to-end migration workflow.
+
+Worked example: [Tabs context index](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/README.md). Requirements, rationale, and temporary work now have distinct entry points. Recorded decisions are separated from source-observed outcomes without recovered approval. Both old filenames remain navigation pointers so existing references, especially the separate accessibility input, remain usable.
+
+The smaller active reading surface relies more on links: historical inventories and verification procedures are preserved at a fixed Git revision rather than maintained as live tables. The checklist accounts for all 73 original unchecked entries by group without asserting completion. Human review still needs to confirm unresolved component outcomes and the future location of reusable procedures before checklist retirement. [The exploration log](exploration-log.md) records the structural comparison.
+
+The [conversion notes](migration-plan-conversion-notes.md) capture this extraction as material for a possible future skill, without changing skills now. DSDS validation passed with the four existing documentation warnings. Contributor navigation was regenerated; its 27 pre-existing link errors remain outside this conversion, with no new errors. Scoped path and historical-anchor checks passed. These checks do not verify component behavior or historical migration sign-off.
 
 ### Phase 4: Probe documentation and metadata generation
 
