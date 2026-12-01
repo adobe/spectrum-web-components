@@ -2,7 +2,7 @@
 
 Status: proposed exploration plan, not an adopted migration workflow.
 
-The [exploration log](exploration-log.md) records work completed and choices made so far. The first work item is the content inventory in Phase 1. Review the inventory before restructuring any existing component documents.
+The [exploration log](exploration-log.md) records work completed and choices made so far. The [Phase 1 tabs inventory](tabs-planning-inventory.md) is ready for review. Review it before restructuring any existing component documents.
 
 ## Purpose and scope
 
@@ -50,33 +50,33 @@ This is a classification to test, not permission to move content yet.
 
 Accessibility-specific specification structure and DSDS mapping remain with the separate workstream. The ownership proposals below do not authorize extracting or replacing its documents.
 
-| Content                                                                                         | Proposed owner                                                        | Maintenance rule                                                                                                 |
-| ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Current intended variants, behavior, semantics, usage restrictions, and consumer guidance       | Component DSDS                                                        | Keep requirements in one authored place; use supported DSDS structures, not arbitrary fields                     |
-| Implemented names, types, attribute mappings, defaults, inheritance, and callable API           | TypeScript and Lit declarations; generated CEM for tool consumption   | Compare against intended requirements; do not make unsupported API appear implemented by adding it to a manifest |
-| API descriptions and metadata not reliably inferred from code                                   | JSDoc initially                                                       | Preserve analyzer inputs and in-editor documentation until a replacement is demonstrated                         |
-| Reasons for constraints, rejected approaches, and conditions that would justify reconsideration | Durable component decision record                                     | Link to the corresponding requirement, source, and evidence; keep after migration                                |
-| Tasks, dependencies, blockers, review outcomes, and Jira references                             | Component work plan                                                   | Treat ticket status as a dated snapshot or link; Jira remains authoritative                                      |
-| Legacy API inventories, breaking-change analysis, and completed migration checklists            | Migration history and consumer migration guide, according to audience | Remove from the active work surface only after preserving useful history and live deferred work                  |
-| Story imports, runnable examples, and Storybook-specific wiring                                 | Stories and MDX composition initially                                 | Link from generated guidance where possible; do not duplicate API tables already generated from CEM              |
+| Content                                                                                             | Proposed owner                                                        | Maintenance rule                                                                                                 |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Current intended variants, behavior, semantics, usage restrictions, and consumer guidance           | Component DSDS                                                        | Keep requirements in one authored place; use supported DSDS structures, not arbitrary fields                     |
+| Implemented names, types, attribute mappings, defaults, inheritance, and callable API               | TypeScript and Lit declarations; generated CEM for tool consumption   | Compare against intended requirements; do not make unsupported API appear implemented by adding it to a manifest |
+| API descriptions and metadata not reliably inferred from code                                       | JSDoc initially                                                       | Preserve analyzer inputs and in-editor documentation until a replacement is demonstrated                         |
+| Open design questions, reasons for constraints, rejected approaches, and reconsideration conditions | Single component decision record                                      | Distinguish open and settled entries by status; link requirements and evidence; keep after migration             |
+| Execution tasks, delivery dependencies, implementation blockers, review outcomes, and Jira tracking | Temporary migration checklist or ongoing work tracker                 | Link design questions to the decision record; Jira remains authoritative for ticket status                       |
+| Legacy API inventories, breaking-change analysis, and completed migration checklists                | Migration history and consumer migration guide, according to audience | Remove from the active work surface only after preserving useful history and live deferred work                  |
+| Story imports, runnable examples, and Storybook-specific wiring                                     | Stories and MDX composition initially                                 | Link from generated guidance where possible; do not duplicate API tables already generated from CEM              |
 
-Separate a requirement from its justification. For example, the spec can state the supported activation modes and default. The decision record can explain why automatic activation was chosen and which panel-loading assumptions should be revisited before changing that choice.
+Separate a requirement from its justification. For example, the spec can state the supported activation modes and default. The decision record can explain why automatic activation was chosen and which panel-loading assumptions should be revisited before changing that choice. When a decision changes the intended contract, update the spec and record the reason in the decision record; do not maintain a second API contract in a section called "API decisions."
 
 ### Supporting document shape and lifecycle
 
-Start by testing a `component-plan.md` for tabs in its existing contributor planning directory, with distinct sections for active work, durable decisions, and migration history. A decision entry needs a stable identifier, status, decision, rationale, rejected alternative, evidence, and reconsideration conditions. This is a proposed shape, not a required new template.
+Use one component-level `decisions.md` as the home for tabs design questions and decision rationale, rather than scattering them across top-level blockers, API tables, and a final decision log. Keep open questions and settled decisions distinguishable by status within that document. A decision entry needs a stable identifier, status, decision or question, rationale, rejected alternatives where relevant, evidence, and reconsideration conditions. Other documents link to the entry rather than maintaining another account of the decision. This is the chosen direction for the trial, not an adopted repository-wide template.
 
-Keep migration execution checklists separate from ongoing requirements even if they initially share a file. Once migration completion is verified, archive or collapse completed migration tasks; do not leave them looking like active work. Do not mark historical tasks complete merely because the component exists. Preserve deferred work, useful validation evidence, and the decision rationale.
+Trial a separate, temporary migration checklist for execution tasks, linked to requirements and decisions rather than repeating them. Once migration completion is verified, retire or archive completed migration tasks; do not leave them looking like active work. Do not mark historical tasks complete merely because the component exists. Preserve deferred work, useful validation evidence, and the decision rationale.
 
 Reusable verification procedures are not disposable migration tasks. Preserve links to existing accessibility verification guidance without restructuring it. Git history can preserve obsolete scaffolding, but future contributors should not have to search history to find an active constraint or warning.
 
-If the combined plan becomes hard to scan after the pilot, split durable rationale into `decisions.md` and migration history into an archive. Do not create all of these documents in advance.
+Decide how much migration history needs a visible archive after reconciling the inventory. Do not create extra supporting documents without a distinct purpose. The experiment-wide `dsds-decisions.md` remains separate from component decisions.
 
 ### Where should supporting documents live?
 
 For the first comparison, leave component planning in `CONTRIBUTOR-DOCS/03_project-planning/03_components/` and keep the specifications in `gen2/specs/`. This reuses the locations contributors and skills already know. Co-location beside each spec is an alternative to evaluate, not a prerequisite for the experiment.
 
-Directory separation is manageable if links are explicit. Trial a tabs context entry point linking its spec, supporting plan, core and SWC source, tests, stories, MDX, and consumer migration guide, including related child entries. Test that a fresh reader can follow those links without knowing a filename from chat history.
+Directory separation is manageable if links are explicit. Trial a tabs context entry point linking its spec, decision record, migration checklist, core and SWC source, tests, stories, MDX, and consumer migration guide, including related child entries. Test that a fresh reader can follow those links without knowing a filename from chat history.
 
 If a plan is renamed, update inbound links and generated contributor navigation in the same change. A rename is justified only if the resulting document has an ongoing purpose beyond migration; it is not an automatic cleanup step.
 
@@ -84,17 +84,19 @@ If a plan is renamed, update inbound links and generated contributor navigation 
 
 ### Phase 1: Inventory and reconcile
 
-- [ ] Classify the substantive content of the tabs migration plan using the ownership table above, and account for the tabs rendering and styling placeholder. Record each source section's destination or reason for retention; keep the tabs accessibility specification as a linked input.
-- [ ] Compare in-scope proposed requirements with current TypeScript, tests, stories, and MDX. Classify conflicts as unresolved design questions, implementation differences, or stale documentation rather than silently treating either side as authoritative. Flag accessibility-specific conflicts for coordination.
-- [ ] Identify metadata whose ownership or evidence needs clarification, including existing accessibility-related `checkedBy` claims, without auditing or changing those claims in this experiment.
-- [ ] Select concrete examples of durable rationale and temporary tasks from tabs. Account for gaps in the tabs DSDS sample.
+- [x] Classify the substantive content of the tabs migration plan using the ownership table above, and account for the tabs rendering and styling placeholder. Record each source section's destination or reason for retention; keep the tabs accessibility specification as a linked input.
+- [x] Compare in-scope proposed requirements with current TypeScript, tests, stories, and MDX. Classify conflicts as unresolved design questions, implementation differences, or stale documentation rather than silently treating either side as authoritative. Flag accessibility-specific conflicts for coordination.
+- [x] Identify metadata whose ownership or evidence needs clarification, including existing accessibility-related `checkedBy` claims, without auditing or changing those claims in this experiment.
+- [x] Select concrete examples of durable rationale and temporary tasks from tabs. Account for gaps in the tabs DSDS sample.
 
 Output: a reviewable source-to-destination inventory for the tabs migration plan and its styling placeholder, with an explicit disposition for every substantive section and links to reference inputs and coordination dependencies. Review it before editing or removing existing plans.
 
+Review draft: [Tabs planning inventory](tabs-planning-inventory.md), including document comparisons with accordion and button. These checks record inventory work, not approval of the dispositions or verification of historical migration completion.
+
 ### Phase 2: Agree on the supporting assets
 
-- [ ] Trial the proposed combined component plan against the inventory, including decision entries, active work, and historical tasks.
-- [ ] Decide whether any in-scope planning document should be renamed, which history should remain visible, and whether a separate rationale document is necessary. Accessibility specifications are excluded.
+- [ ] Trial the single component decision record and separate migration checklist against the inventory, keeping intended requirements in the spec and linking rather than duplicating decisions.
+- [ ] Decide whether any in-scope planning document should be renamed and which history should remain visible. Accessibility specifications are excluded.
 - [ ] Define the component context entry point and verify that it reaches both implementation layers and the whole tabs family.
 - [ ] Record which schema questions remain unresolved instead of hiding them in generator-specific behavior.
 

@@ -8,14 +8,15 @@ Start with the [experiment plan](experiment-plan.md) for proposed next steps and
 
 ## Files
 
-| File                                              | Purpose                                                                                                         |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| [System](system.dsds.yaml)                        | System metadata and placeholder badge and action-button entries needed by status light's alternative references |
-| [Status light](components/status-light.dsds.yaml) | Status light traits and usage guidelines                                                                        |
-| [Tabs](components/tabs.dsds.yaml)                 | Tabs, tab, and tab-panel entries, including keyboard and event definitions                                      |
-| [Decisions log](dsds-decisions.md)                | Cross-component modeling decisions, proposals, and unresolved questions                                         |
-| [Experiment plan](experiment-plan.md)             | Scope, content ownership proposals, and phased evaluation                                                       |
-| [Exploration log](exploration-log.md)             | Work completed and reasons for the choices made                                                                 |
+| File                                                  | Purpose                                                                                                         |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [System](system.dsds.yaml)                            | System metadata and placeholder badge and action-button entries needed by status light's alternative references |
+| [Status light](components/status-light.dsds.yaml)     | Status light traits and usage guidelines                                                                        |
+| [Tabs](components/tabs.dsds.yaml)                     | Tabs, tab, and tab-panel entries, including keyboard and event definitions                                      |
+| [Decisions log](dsds-decisions.md)                    | Cross-component modeling decisions, proposals, and unresolved questions                                         |
+| [Experiment plan](experiment-plan.md)                 | Scope, content ownership proposals, and phased evaluation                                                       |
+| [Tabs planning inventory](tabs-planning-inventory.md) | Phase 1 section dispositions, source reconciliation, and comparison with accordion and button plans             |
+| [Exploration log](exploration-log.md)                 | Work completed and reasons for the choices made                                                                 |
 
 Specs live outside the `core` and `swc` packages so each component family has one specification. The system document's `metadata.sourceRoot` resolves to the repository root; `sourceFiles` paths are relative to that root.
 
