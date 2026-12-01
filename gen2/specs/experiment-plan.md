@@ -123,12 +123,14 @@ The [conversion notes](migration-plan-conversion-notes.md) capture this extracti
 
 ### Phase 4: Probe documentation and metadata generation
 
-- [ ] Define a field-ownership map for DSDS, source declarations, JSDoc, CEM, stories, and MDX before generating anything.
+- [x] Define a field-ownership map for DSDS, source declarations, JSDoc, CEM, stories, and MDX before generating anything.
 - [ ] Produce a parallel MDX draft for status light, then tabs. Cover usage, options, and behavior where the spec has sufficient information. Preserve existing accessibility guidance or reference it unchanged; do not generate new accessibility requirements. Preserve story references and existing CEM-backed API rendering; show missing content explicitly.
 - [ ] Audit JSDoc duplication with concrete examples. Keep compiler/runtime declarations, analyzer-required tags, and useful editor descriptions unless a replacement preserves those consumers.
 - [ ] Generate and inspect the CEM using the existing pipeline. Compare intended spec information with extracted implementation data and decide whether validation, documentation generation, or narrowly scoped enrichment addresses each gap.
 
 Output: side-by-side documentation examples and a metadata ownership recommendation. Evaluate readable output, deterministic regeneration, preservation of examples and API information, and failure behavior for missing or conflicting data. Keep generated drafts separate from maintained docs until reviewed.
+
+First-item review draft: [Documentation field ownership](documentation-field-ownership.md). It distinguishes authored requirements, implemented facts, API annotations, generated metadata, executable examples, and page composition. The pipeline was inspected without producing a CEM or MDX draft. Review the map and its recorded gaps before proceeding to generation; the checked item records a completed draft, not adoption or approval of its proposals.
 
 ### Phase 5: Evaluate before changing the workflow
 

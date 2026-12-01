@@ -46,3 +46,7 @@ The tabs context index demonstrates a post-migration reading path, including lin
 ### Observation: Decision references need human-readable context
 
 Review surfaced a previously unstated pain point: agents cite identifiers such as `Q20` without explaining the topic, leaving the reader to remember the number or look it up. Descriptive IDs such as `D-activation-default` help address this. Recorded the convention in the experiment plan: name the topic in prose, links, and agent responses rather than citing an ID alone; keep legacy numbers only for traceability.
+
+### Phase 4: Map ownership before generating
+
+Drafted a [field-ownership map](documentation-field-ownership.md) after tracing the current analyzer, Storybook blocks, and status light/tabs inputs. Existing pages already combine story metadata, CEM-backed API tables, and MDX prose; a spec-to-MDX probe should preserve those boundaries rather than duplicate the whole page. Recorded missing spec prose and a tabs registration claim that disagrees with source. No MDX or CEM was generated, and no JSDoc or skills were changed.

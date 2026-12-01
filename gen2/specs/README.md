@@ -21,6 +21,8 @@ Start with the [experiment plan](experiment-plan.md) for proposed next steps and
 
 Specs live outside the `core` and `swc` packages so each component family has one specification. The system document's `metadata.sourceRoot` resolves to the repository root; `sourceFiles` paths are relative to that root.
 
+The [documentation field-ownership map](documentation-field-ownership.md) is the Phase 4 first-item review draft: what belongs in DSDS, declarations, JSDoc, CEM, stories, and MDX before trying generation.
+
 ## Planning documents
 
 The worked tabs example starts at its [context index](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/README.md). It links the draft spec, one [component decision record](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/decisions.md), and a [temporary migration checklist](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-checklist.md). The old plan and styling-placeholder paths are navigation pointers; the index links the complete historical plan and verification procedures at a fixed revision.
