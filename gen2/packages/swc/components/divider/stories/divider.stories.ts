@@ -34,9 +34,6 @@ const template = createTemplate('swc-divider');
 const meta: Meta = {
   title: 'Divider',
   component: 'swc-divider',
-  args: {
-    size: 'm',
-  },
   argTypes: {
     'static-color': {
       control: { type: 'select' },

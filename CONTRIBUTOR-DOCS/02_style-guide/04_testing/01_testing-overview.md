@@ -82,7 +82,7 @@ yarn workspace @adobe/spectrum-wc exec playwright test patterns/forms/test/forms
 The `'!test'` tag excludes a story from all three automated test runners at once:
 
 - **Vitest play functions** — the story's `play` function is not executed
-- **aXe WCAG compliance** (addon-a11y in Vitest, `yarn workspace @adobe/swc test`) — axe does not analyze the story
+- **aXe WCAG compliance** (addon-a11y in Vitest, `yarn workspace @adobe/spectrum-wc test`) — axe does not analyze the story
 - **Visual regression tests** — the story is not captured in VRT snapshots
 
 Use `'!test'` only when automated testing would produce **false positives** — results that appear as failures but do not reflect real defects. The most common case is static-color stories: axe evaluates contrast against the page background, not the decorator's gradient, so a `static-color="white"` button fails contrast thresholds in isolation even though it passes in real usage on a dark background.

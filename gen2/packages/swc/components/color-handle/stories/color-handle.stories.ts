@@ -34,10 +34,6 @@ const template = createTemplate('swc-color-handle');
 const meta: Meta = {
   title: 'Color handle',
   component: 'swc-color-handle',
-  args: {
-    color: 'rgba(255, 0, 0, 0.5)',
-    fill: true,
-  },
   parameters: {
     docs: {
       subtitle: `Draggable dot marking the picked color on a color area, slider, or wheel`,

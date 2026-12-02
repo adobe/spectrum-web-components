@@ -138,7 +138,7 @@ export default mergeConfig(
           plugins: [
             storybookTest({
               configDir: path.join(dirname, '.storybook'),
-              storybookScript: 'yarn storybook --no-open',
+              storybookScript: 'yarn storybook',
             }),
           ],
           resolve: {

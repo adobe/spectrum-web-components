@@ -164,7 +164,7 @@ export const AccessibleLabelUpdatesOwnAppliedNameTest: Story = {
     </swc-asset>
   `,
   parameters: {
-    // Deliberate negative fixture: the play clears accessible-label, leaving the img with no alt, so axe's `image-alt` fails by design.
+    // reason: the play clears accessible-label, leaving the img with no alt, so axe's `image-alt` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {
@@ -214,7 +214,7 @@ export const MissingAccessibleNameWarningTest: Story = {
     <swc-asset><img src="./images/avatar-preview.png" /></swc-asset>
   `,
   parameters: {
-    // Deliberate negative fixture: an img with no alt, accessible-label, or decorative, so axe's `image-alt` fails by design.
+    // reason: an img with no alt, accessible-label, or decorative, so axe's `image-alt` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {
@@ -293,7 +293,7 @@ export const SlotChangeReResolvesTest: Story = {
     </swc-asset>
   `,
   parameters: {
-    // Deliberate negative fixture: the play swaps in an img with no alt, so axe's `image-alt` fails by design.
+    // reason: the play swaps in an img with no alt, so axe's `image-alt` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {

@@ -44,12 +44,6 @@ export default {
 
 export const OverviewTest: Story = {
   ...Overview,
-  parameters: {
-    ...Overview.parameters,
-    // TODO(a11y flake): axe sometimes scans the popover mid open-fade under
-    // full-suite load and reports color-contrast on its text.
-    a11y: { test: 'todo' },
-  },
   play: async ({ canvasElement, step }) => {
     const popover = await getComponent<Popover>(canvasElement, 'swc-popover');
 

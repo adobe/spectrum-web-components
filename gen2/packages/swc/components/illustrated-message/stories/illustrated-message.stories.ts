@@ -45,10 +45,6 @@ const template = createTemplate('swc-illustrated-message');
 export const meta: Meta = {
   title: 'Illustrated message',
   component: 'swc-illustrated-message',
-  args: {
-    size: 'm',
-    orientation: 'vertical',
-  },
   render: (args) => template(args),
   parameters: {
     docs: {

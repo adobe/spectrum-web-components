@@ -25,7 +25,7 @@ import type {
 } from 'custom-elements-manifest/schema';
 import React from 'react';
 
-import customElements from '../../dist/custom-elements.json' with { type: 'json' };
+import manifest from '../../dist/custom-elements.json' with { type: 'json' };
 
 // ────────────────────────────
 //   CEM helpers
@@ -473,8 +473,8 @@ export function ApiTable({
     ? {}
     : (resolvedOf.preparedMeta?.argTypes ?? meta?.argTypes ?? {});
 
-  const cem = customElements as Package;
-  if (!cem || !tagName) {
+  const cem = manifest as Package;
+  if (!tagName) {
     return <p className="swc-Body swc-Body--sizeM">No API data available.</p>;
   }
 

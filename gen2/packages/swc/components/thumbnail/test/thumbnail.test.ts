@@ -585,7 +585,7 @@ export const DecorativeToggleRemovesAppliedAltTest: Story = {
     <swc-thumbnail decorative><img src="a.png" /></swc-thumbnail>
   `,
   parameters: {
-    // Deliberate negative fixture: the play unsets decorative, leaving the img with no alt, so axe's `image-alt` fails by design.
+    // reason: the play unsets decorative, leaving the img with no alt, so axe's `image-alt` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {
@@ -719,7 +719,7 @@ export const NotFocusableTest: Story = {
 export const MissingAltWarningTest: Story = {
   render: () => '',
   parameters: {
-    // Deliberate negative fixture: an img with no alt and no decorative, so axe's `image-alt` fails by design.
+    // reason: an img with no alt and no decorative, so axe's `image-alt` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {

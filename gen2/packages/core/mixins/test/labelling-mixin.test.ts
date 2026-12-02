@@ -191,7 +191,7 @@ export const NoControlLabelTest: Story = {
     </demo-labelling-host>
   `,
   parameters: {
-    // Deliberate negative fixture: the `no-control` host keeps its inner input but renders an unlinked `<span>` label, so axe's `label` fails by design.
+    // reason: the `no-control` host keeps its inner input but renders an unlinked `<span>` label, so axe's `label` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {

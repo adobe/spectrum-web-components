@@ -11,11 +11,8 @@
  */
 
 import { html } from 'lit';
-import type {
-  ArgTypes,
-  Meta,
-  StoryObj as Story,
-} from '@storybook/web-components';
+import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import '@adobe/spectrum-wc/components/accordion/swc-accordion.js';
 import '@adobe/spectrum-wc/components/accordion/swc-accordion-item.js';
@@ -30,7 +27,10 @@ import {
   SWC_ACCORDION_ITEM_OPEN_EVENT,
   SWC_ACCORDION_ITEM_TOGGLE_EVENT,
 } from '../../../../core/components/accordion/Accordion.types.js';
-import { createTemplate } from '../../../.storybook/helpers/index.js';
+import {
+  createTemplate,
+  cssPropertyArgTypes,
+} from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
@@ -40,38 +40,12 @@ const template = createTemplate('swc-accordion');
 
 // swc-accordion-item exposes its styling hooks as CSS custom properties. They
 // inherit, so setting them on an ancestor of the items cascades to every item.
-// The item's CSS custom properties (mirroring its `@cssprop` docs) get
-// controls under their own category. They are attached to the Playground story
-// and applied via an inheriting wrapper in its render, so they affect all items
-// uniformly.
-const itemCssProperties = {
-  '--swc-accordion-item-focus-indicator-corner-radius':
-    'Corner radius of the focus ring drawn around the header button.',
-  '--swc-accordion-item-header-corner-radius':
-    'Corner radius of the header button background.',
-  '--swc-accordion-item-padding-top':
-    'Block-start padding of the header button.',
-  '--swc-accordion-item-padding-bottom':
-    'Block-end padding of the header button.',
-  '--swc-accordion-item-disclosure-indicator-gap':
-    'Gap between the chevron indicator and the header label.',
-  '--swc-accordion-item-edge-to-content-area':
-    'Inline padding of the header button.',
-  '--swc-accordion-item-header-font-size': 'Font size of the header label.',
-  '--swc-accordion-item-content-padding-inline':
-    'Inline padding of the content panel.',
-  '--swc-accordion-item-divider-color':
-    "Color of the item's top and bottom divider borders.",
-};
-const itemCssArgTypes: ArgTypes = Object.fromEntries(
-  Object.entries(itemCssProperties).map(([name, description]) => [
-    name,
-    {
-      description,
-      control: { type: name.includes('color') ? 'color' : 'text' },
-      table: { category: 'css properties (item)' },
-    },
-  ])
+// The item's CSS custom properties, read from the manifest, get controls under
+// their own category. They are attached to the Playground story and applied
+// via an inheriting wrapper in its render, so they affect all items uniformly.
+const itemCssArgTypes = cssPropertyArgTypes(
+  'swc-accordion-item',
+  'css properties (item)'
 );
 
 // Seed each item CSS custom property with an empty string so Storybook renders
@@ -130,6 +104,11 @@ const meta: Meta = {
   args: {
     level: 3,
     density: 'regular',
+    [`${SWC_ACCORDION_ITEM_TOGGLE_EVENT}-event`]: fn(),
+    [`${SWC_ACCORDION_ITEM_OPEN_EVENT}-event`]: fn(),
+    [`${SWC_ACCORDION_ITEM_CLOSE_EVENT}-event`]: fn(),
+    [`${SWC_ACCORDION_ITEM_AFTER_OPEN_EVENT}-event`]: fn(),
+    [`${SWC_ACCORDION_ITEM_AFTER_CLOSE_EVENT}-event`]: fn(),
   },
   argTypes: {
     size: {
@@ -143,22 +122,12 @@ const meta: Meta = {
       control: { type: 'number', min: 2, max: 6 },
       table: {
         category: 'attributes',
-        defaultValue: { summary: '3' },
       },
     },
   },
   render: (args) => template(args, defaultItems),
   parameters: {
     layout: 'padded',
-    actions: {
-      handles: [
-        SWC_ACCORDION_ITEM_TOGGLE_EVENT,
-        SWC_ACCORDION_ITEM_OPEN_EVENT,
-        SWC_ACCORDION_ITEM_CLOSE_EVENT,
-        SWC_ACCORDION_ITEM_AFTER_OPEN_EVENT,
-        SWC_ACCORDION_ITEM_AFTER_CLOSE_EVENT,
-      ],
-    },
     docs: {
       subtitle: 'Groups related content sections behind expandable headers.',
     },

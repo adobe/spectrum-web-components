@@ -212,7 +212,7 @@ export const AccessibleLabelTest: Story = {
     </swc-infield-button>
   `,
   parameters: {
-    // Deliberate negative fixture: an icon-only button that starts and ends with no accessible-label, so axe's `button-name` fails by design.
+    // reason: an icon-only button that starts and ends with no accessible-label, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {
@@ -535,7 +535,7 @@ export const IconOnlyMissingLabelWarningTest: Story = {
     </swc-infield-button>
   `,
   parameters: {
-    // Deliberate negative fixture: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
+    // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {

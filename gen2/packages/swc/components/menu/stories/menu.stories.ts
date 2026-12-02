@@ -13,7 +13,7 @@
 import { html, type TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { expect, waitFor } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
 import '@adobe/spectrum-wc-icons/swc-icon-cut.js';
@@ -43,9 +43,10 @@ const meta: Meta = {
   title: 'Menu',
   component: 'swc-menu',
   args: {
-    size: 'm',
-    placement: 'bottom-start',
-    'should-flip': true,
+    'swc-open-event': fn(),
+    'swc-after-open-event': fn(),
+    'swc-close-event': fn(),
+    'swc-after-close-event': fn(),
   },
   argTypes: {
     // Internal CSS-only state `Menu` sets itself; hidden so a control value

@@ -32,7 +32,6 @@ const meta: Meta = {
   title: 'AI Toolkit/Pixel loader',
   component: 'swc-pixel-loader',
   args: {
-    icon: 'aiLogo',
     label: 'Loading',
   },
   argTypes: {

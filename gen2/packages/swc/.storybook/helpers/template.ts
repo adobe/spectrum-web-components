@@ -23,38 +23,72 @@ import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 
 type TemplateArgs = Record<string, unknown>;
 
-const SLOT_SUFFIX = '-slot';
-const EVENT_SUFFIX = '-event';
 const DEFAULT_SLOT = 'default-slot';
+const SUFFIXES = {
+  slot: '-slot',
+  event: '-event',
+  part: '-part',
+  state: '-state',
+  method: '-method',
+} as const;
 
-type Binding =
+type SuffixKind = keyof typeof SUFFIXES;
+
+/** What an element looked like before an arg was first bound to it. */
+type Original = {
+  property: unknown;
+  attribute: string | null;
+  style: string;
+};
+
+type Binding = { value: unknown; original: Original } & (
   | { kind: 'cssProperty' }
-  | { kind: 'event'; listener: EventListener }
+  | { kind: 'event'; eventName: string; listener: EventListener }
   | { kind: 'property' }
-  | { kind: 'attribute' };
+  | { kind: 'attribute' }
+);
+
+const suffixOf = (key: string): SuffixKind | undefined =>
+  (Object.keys(SUFFIXES) as SuffixKind[]).find((kind) =>
+    key.endsWith(SUFFIXES[kind])
+  );
+
+const nameWithoutSuffix = (key: string, kind: SuffixKind): string =>
+  key.slice(0, -SUFFIXES[kind].length);
 
 const isPrimitive = (value: unknown): boolean =>
   value === null || (typeof value !== 'object' && typeof value !== 'function');
 
-const observedAttributesOf = (element: Element): Set<string> => {
+const isUnset = (value: unknown): boolean => value == null || value === '';
+
+const observedAttributesOf = (tagName: string): Set<string> => {
   const observed = (
-    customElements.get(element.localName) as
-      | { observedAttributes?: string[] }
-      | undefined
+    customElements.get(tagName) as { observedAttributes?: string[] } | undefined
   )?.observedAttributes;
   return new Set(Array.isArray(observed) ? observed : []);
+};
+
+// A key the element declares (a property or an observed attribute) binds to
+// the element even when it happens to end in a category suffix.
+const isElementKey = (tagName: string, key: string): boolean => {
+  const prototype = customElements.get(tagName)?.prototype;
+  return (
+    (prototype !== undefined && key in prototype) ||
+    observedAttributesOf(tagName).has(key)
+  );
 };
 
 /**
  * Binds story args to the element it sits on, following the arg key rules of
  * Storybook 11's web components render: `--*` keys set CSS custom
- * properties, `<name>-event` keys add listeners, and `*-slot` keys are left
- * to `template()`, which renders them as children.
+ * properties, `<name>-event` keys add listeners, and `-slot`, `-part`,
+ * `-state`, and `-method` keys are left to `createTemplate()`.
  *
  * Primitive values for observed attributes, and for keys the element has no
  * property for (such as `role` or `aria-label`), are set as attributes, so
- * the docs code panel shows them. That matches
- * `@wc-toolkit/storybook-helpers`. Everything else is set as a property.
+ * the docs code panel shows them. Everything else is set as a property. A
+ * key whose value is unchanged since the last render is left alone, and an
+ * arg that is removed restores what the element had before it was bound.
  */
 class BindArgsDirective extends Directive {
   private bound = new Map<string, Binding>();
@@ -79,16 +113,24 @@ class BindArgsDirective extends Directive {
       }
     }
 
-    const observed = observedAttributesOf(element);
+    const observed = observedAttributesOf(element.localName);
     for (const [key, value] of Object.entries(args)) {
-      if (value == null || key.endsWith(SLOT_SUFFIX)) {
+      if (value == null || isRenderedByTemplate(element.localName, key)) {
         continue;
       }
       const previous = this.bound.get(key);
-      if (previous) {
-        this.unbind(element, key, previous);
+      if (previous && Object.is(previous.value, value)) {
+        continue;
       }
-      this.bound.set(key, this.bind(element, key, value, observed));
+      if (previous?.kind === 'event') {
+        element.removeEventListener(previous.eventName, previous.listener);
+      }
+      const original = previous?.original ?? {
+        property: element[key],
+        attribute: element.getAttribute(key),
+        style: element.style.getPropertyValue(key),
+      };
+      this.bound.set(key, this.bind(element, key, value, observed, original));
     }
 
     return nothing;
@@ -98,20 +140,26 @@ class BindArgsDirective extends Directive {
     element: HTMLElement & Record<string, unknown>,
     key: string,
     value: unknown,
-    observed: Set<string>
+    observed: Set<string>,
+    original: Original
   ): Binding {
     if (key.startsWith('--')) {
       element.style.setProperty(key, String(value));
-      return { kind: 'cssProperty' };
+      return { kind: 'cssProperty', value, original };
     }
-    if (key.endsWith(EVENT_SUFFIX) && typeof value === 'function') {
+    if (
+      suffixOf(key) === 'event' &&
+      typeof value === 'function' &&
+      !(key in element)
+    ) {
+      const eventName = nameWithoutSuffix(key, 'event');
       const listener = value as EventListener;
-      element.addEventListener(key.slice(0, -EVENT_SUFFIX.length), listener);
-      return { kind: 'event', listener };
+      element.addEventListener(eventName, listener);
+      return { kind: 'event', eventName, listener, value, original };
     }
     if (key in element && !(observed.has(key) && isPrimitive(value))) {
       element[key] = value;
-      return { kind: 'property' };
+      return { kind: 'property', value, original };
     }
     if (isPrimitive(value)) {
       if (value === false) {
@@ -119,10 +167,10 @@ class BindArgsDirective extends Directive {
       } else {
         element.setAttribute(key, value === true ? '' : String(value));
       }
-      return { kind: 'attribute' };
+      return { kind: 'attribute', value, original };
     }
     element[key] = value;
-    return { kind: 'property' };
+    return { kind: 'property', value, original };
   }
 
   private unbind(
@@ -130,21 +178,27 @@ class BindArgsDirective extends Directive {
     key: string,
     binding: Binding
   ): void {
+    const { original } = binding;
     switch (binding.kind) {
       case 'cssProperty':
-        element.style.removeProperty(key);
+        if (original.style) {
+          element.style.setProperty(key, original.style);
+        } else {
+          element.style.removeProperty(key);
+        }
         break;
       case 'event':
-        element.removeEventListener(
-          key.slice(0, -EVENT_SUFFIX.length),
-          binding.listener
-        );
+        element.removeEventListener(binding.eventName, binding.listener);
         break;
       case 'attribute':
-        element.removeAttribute(key);
+        if (original.attribute === null) {
+          element.removeAttribute(key);
+        } else {
+          element.setAttribute(key, original.attribute);
+        }
         break;
       case 'property':
-        element[key] = undefined;
+        element[key] = original.property;
         break;
     }
     this.bound.delete(key);
@@ -153,6 +207,15 @@ class BindArgsDirective extends Directive {
 
 const bindArgs = directive(BindArgsDirective);
 
+// Slot, part, state, and method keys are rendered by `createTemplate()` (or,
+// for methods, ignored) unless the element declares the key itself.
+const isRenderedByTemplate = (tagName: string, key: string): boolean => {
+  const kind = suffixOf(key);
+  return kind !== undefined && kind !== 'event' && !isElementKey(tagName, key);
+};
+
+// Gives each top-level node of `markup` the slot `name`; text nodes are
+// wrapped in a span so they can carry the attribute.
 const namedSlotMarkup = (name: string, markup: string): string => {
   const container = document.createElement('template');
   container.innerHTML = markup;
@@ -163,30 +226,70 @@ const namedSlotMarkup = (name: string, markup: string): string => {
         return node.outerHTML;
       }
       const text = node.textContent?.trim();
-      return text ? `<span slot="${name}">${text}</span>` : '';
+      if (!text) {
+        return '';
+      }
+      const span = document.createElement('span');
+      span.slot = name;
+      span.textContent = text;
+      return span.outerHTML;
     })
     .join('');
 };
 
-const slotContent = (args: TemplateArgs): unknown[] =>
+const slotContent = (tagName: string, args: TemplateArgs): unknown[] =>
   Object.entries(args)
-    .filter(([key, value]) => key.endsWith(SLOT_SUFFIX) && value != null)
+    .filter(
+      ([key, value]) =>
+        suffixOf(key) === 'slot' && value != null && !isElementKey(tagName, key)
+    )
     .map(([key, value]) => {
       if (typeof value !== 'string') {
         return value;
       }
       return key === DEFAULT_SLOT
         ? unsafeHTML(value)
-        : unsafeHTML(namedSlotMarkup(key.slice(0, -SLOT_SUFFIX.length), value));
+        : unsafeHTML(namedSlotMarkup(nameWithoutSuffix(key, 'slot'), value));
     });
+
+// `<name>-part` and `<name>-state` args hold CSS declarations for
+// `::part(<name>)` and `:state(<name>)`. They are scoped, as in Storybook's
+// own render, to the element that follows the style element.
+const scopedStyles = (tagName: string, args: TemplateArgs): unknown => {
+  const rules = Object.entries(args).flatMap(([key, value]) => {
+    const kind = suffixOf(key);
+    if (isUnset(value) || isElementKey(tagName, key)) {
+      return [];
+    }
+    if (kind === 'part') {
+      return [
+        `${tagName}::part(${nameWithoutSuffix(key, 'part')}) { ${String(value)} }`,
+      ];
+    }
+    if (kind === 'state') {
+      return [
+        `${tagName}:state(${nameWithoutSuffix(key, 'state')}) { ${String(value)} }`,
+      ];
+    }
+    return [];
+  });
+  if (rules.length === 0) {
+    return nothing;
+  }
+  const scoped = rules.map((rule) => `:scope > style + ${rule}`).join(' ');
+  return unsafeHTML(`<style>@scope { ${scoped} }</style>`);
+};
 
 /**
  * Returns a render function for `tagName` that turns story args into a Lit
  * template, for stories that render the element several times with different
- * args. `default-slot` and `<name>-slot` args render as children; `slot`
- * renders after them.
+ * args. `default-slot` and `<name>-slot` args render as children, followed by
+ * `children`; `<name>-part` and `<name>-state` args render as a scoped style
+ * element before the element.
  *
  * @param tagName - The custom element tag, for example `swc-badge`.
+ * @returns A function taking story args, plus optional extra children, that
+ *   returns the element's template.
  *
  * @example
  * const template = createTemplate('swc-badge');
@@ -194,6 +297,6 @@ const slotContent = (args: TemplateArgs): unknown[] =>
  */
 export const createTemplate = (tagName: string) => {
   const tag = unsafeStatic(tagName);
-  return (args: TemplateArgs = {}, slot?: unknown): TemplateResult =>
-    staticHtml`<${tag} ${bindArgs(args)}>${slotContent(args)}${slot ?? nothing}</${tag}>`;
+  return (args: TemplateArgs = {}, children?: unknown): TemplateResult =>
+    staticHtml`${scopedStyles(tagName, args)}<${tag} ${bindArgs(args)}>${slotContent(tagName, args)}${children ?? nothing}</${tag}>`;
 };

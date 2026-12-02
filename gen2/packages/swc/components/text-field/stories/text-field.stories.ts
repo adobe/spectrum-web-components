@@ -12,13 +12,9 @@
 
 import { html, type TemplateResult } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
-import {
-  TEXT_FIELD_LABEL_POSITIONS,
-  TEXT_FIELD_NECESSITY_INDICATORS,
-  TEXT_FIELD_STATUSES,
-  TEXT_FIELD_VALID_SIZES,
-} from '@adobe/spectrum-wc-core/components/text-field';
+import { TEXT_FIELD_STATUSES } from '@adobe/spectrum-wc-core/components/text-field';
 
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
@@ -39,31 +35,13 @@ const meta: Meta = {
   title: 'Text field',
   component: 'swc-text-field',
   args: {
-    size: 'm',
-    type: 'text',
-    'label-position': 'top',
-    'necessity-indicator': 'icon',
-    'field-status': undefined,
+    'change-event': fn(),
+    'input-event': fn(),
+    'invalid-event': fn(),
   },
   argTypes: {
-    'label-position': {
-      control: { type: 'inline-radio' },
-      options: TEXT_FIELD_LABEL_POSITIONS,
-      table: {
-        defaultValue: { summary: 'top' },
-      },
-    },
-    'necessity-indicator': {
-      control: { type: 'inline-radio' },
-      options: TEXT_FIELD_NECESSITY_INDICATORS,
-      table: {
-        defaultValue: { summary: 'icon' },
-      },
-    },
-    size: {
-      control: { type: 'select' },
-      options: TEXT_FIELD_VALID_SIZES,
-    },
+    'label-position': { control: { type: 'inline-radio' } },
+    'necessity-indicator': { control: { type: 'inline-radio' } },
     'field-status': {
       control: { type: 'select' },
       options: [undefined, ...TEXT_FIELD_STATUSES],
@@ -73,9 +51,6 @@ const meta: Meta = {
   },
   render: (args) => template(args),
   parameters: {
-    actions: {
-      handles: ['change', 'input', 'invalid'],
-    },
     docs: {
       subtitle: `Single-line text field for entering and editing text`,
     },
@@ -324,8 +299,10 @@ export const Labelling: Story = {
       // axe-core false positive: it can't read the `ariaLabelledByElements`
       // reflection LabellingMixin uses for `accessible-labelledby`, so it flags
       // a missing label that resolves fine in browsers/AT. See the forms-strategy
-      // RFC axe-core policy (CONTRIBUTOR-DOCS, "3.4 axe-core policy"). addon-a11y
-      // can only exclude a node from every rule, not from `label` alone.
+      // RFC axe-core policy (CONTRIBUTOR-DOCS, "3.4 axe-core policy"). These
+      // hosts are excluded from every axe rule, not only `label`: axe-core has
+      // no per-rule exclusion, and a rule `selector` override replaces the
+      // rule's built-in selector.
       context: {
         exclude: [
           '#labelling-labelledby-field',

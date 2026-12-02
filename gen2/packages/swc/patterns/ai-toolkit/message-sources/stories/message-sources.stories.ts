@@ -12,6 +12,7 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import '../swc-message-sources.js';
 
@@ -36,6 +37,7 @@ const meta: Meta = {
   args: {
     label: 'Sources',
     'default-slot': defaultListItems,
+    'swc-message-sources-toggle-event': fn(),
   },
   render: (args) => template(args),
   parameters: {

@@ -59,17 +59,9 @@ export const OptionControlsTest: Story = {
       () => {
         expect(meta.argTypes?.['label-position']).toMatchObject({
           control: { type: 'inline-radio' },
-          options: ['top', 'side'],
-          table: { defaultValue: { summary: 'top' } },
         });
         expect(meta.argTypes?.['necessity-indicator']).toMatchObject({
           control: { type: 'inline-radio' },
-          options: ['icon', 'label'],
-          table: { defaultValue: { summary: 'icon' } },
-        });
-        expect(meta.argTypes?.size).toMatchObject({
-          control: { type: 'select' },
-          options: ['s', 'm', 'l', 'xl'],
         });
         expect(meta.argTypes?.['field-status']).toMatchObject({
           control: { type: 'select' },

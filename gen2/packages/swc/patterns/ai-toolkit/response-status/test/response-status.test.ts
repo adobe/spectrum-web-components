@@ -982,7 +982,7 @@ export const DetailOverflowVisibilityTest: Story = {
 
 export const DescriptionOverflowUpdatesTest: Story = {
   parameters: {
-    // Renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
+    // reason: renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
   },
   render: () => html`
@@ -1055,7 +1055,7 @@ export const DescriptionOverflowUpdatesTest: Story = {
 
 export const StepCodeToggleTest: Story = {
   parameters: {
-    // Renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
+    // reason: renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
   },
   render: () => html`

@@ -24,7 +24,6 @@ import {
   theme,
 } from '../../../../.storybook/helpers/index.js';
 import {
-  AI_BUTTON_ICONS,
   AI_BUTTON_VALID_SIZES,
   type AiButton,
   type AiButtonIcon,
@@ -48,19 +47,9 @@ const meta: Meta = {
   title: 'AI Toolkit/AI button',
   component: 'swc-ai-button',
   args: {
-    icon: 'ai-mark',
-    size: 'm',
     'default-slot': 'Ask AI',
   },
   argTypes: {
-    size: {
-      control: { type: 'select' },
-      options: AI_BUTTON_VALID_SIZES,
-    },
-    icon: {
-      control: { type: 'select' },
-      options: AI_BUTTON_ICONS,
-    },
     // The API table lists the `icon` slot, but it has no control, so the
     // Playground steers consumers to the `icon` attribute.
     'icon-slot': {

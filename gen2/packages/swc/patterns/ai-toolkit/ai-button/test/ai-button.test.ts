@@ -787,7 +787,7 @@ export const AccessibleNameTest: Story = {
   ...Accessibility,
   parameters: {
     ...Accessibility.parameters,
-    // Deliberate negative fixture: clears the icon-only button's accessible-label, so axe's `button-name` fails by design.
+    // reason: clears the icon-only button's accessible-label, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {

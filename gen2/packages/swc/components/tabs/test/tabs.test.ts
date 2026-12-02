@@ -2289,7 +2289,7 @@ export const UnmatchedTabControlsTest: Story = {
 
 export const ConsumerMatchingAriaTest: Story = {
   parameters: {
-    // Renders swc-tab without its swc-tabs tablist (the play moves it out) to test it alone, so axe's `aria-required-parent` fails by design.
+    // reason: renders swc-tab without its swc-tabs tablist (the play moves it out) to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
   },
   render: () => html`
@@ -2390,7 +2390,7 @@ export const ConsumerReplacedAriaTest: Story = {
 
 export const ReplacedTabsAndPanelsConsumerAriaTest: Story = {
   parameters: {
-    // Deliberate negative fixture: removes the panel the tab's consumer aria-controls points at, so axe's `aria-valid-attr-value` fails by design.
+    // reason: removes the panel the tab's consumer aria-controls points at, so axe's `aria-valid-attr-value` fails by design.
     a11y: { test: 'todo' },
   },
   render: () => html`

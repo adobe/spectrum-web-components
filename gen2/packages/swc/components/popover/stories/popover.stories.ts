@@ -13,6 +13,7 @@
 import { html } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import { Popover } from '@adobe/spectrum-wc/popover';
 
@@ -49,9 +50,10 @@ const meta: Meta = {
   title: 'Popover',
   component: 'swc-popover',
   args: {
-    placement: 'bottom',
-    offset: 8,
-    'should-flip': true,
+    'swc-open-event': fn(),
+    'swc-after-open-event': fn(),
+    'swc-close-event': fn(),
+    'swc-after-close-event': fn(),
   },
   argTypes: {
     // The `undefined` option is a sentinel, not a size: it clears `size` so the
@@ -70,9 +72,6 @@ const meta: Meta = {
   },
   render: (args) => template(args),
   parameters: {
-    actions: {
-      handles: ['swc-open', 'swc-after-open', 'swc-close', 'swc-after-close'],
-    },
     docs: {
       subtitle: `An overlay element positioned relative to a trigger`,
     },

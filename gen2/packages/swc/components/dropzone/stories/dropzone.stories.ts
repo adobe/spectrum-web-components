@@ -45,10 +45,6 @@ const meta: Meta = {
   component: 'swc-dropzone',
   args: {
     size: 'm',
-    'dragged-message': 'File ready to drop',
-    'filled-message': 'File accepted',
-    'replace-message': 'Drop to replace existing file',
-    'drop-effect': 'copy',
   },
   argTypes: {
     // Playground renders real illustrated-message/browse/file-input markup so drag-and-drop and

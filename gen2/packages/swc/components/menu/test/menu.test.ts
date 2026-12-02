@@ -1516,7 +1516,7 @@ const threeRows = html`
 
 export const ItemDefaultsTest: Story = {
   parameters: {
-    // Renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
+    // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
   },
   render: () => html`
@@ -1569,7 +1569,7 @@ const contentClasses = (row: MenuItem): string[] =>
 // is a class on the content element, which is deterministic to read.
 export const ItemLayoutClassesTest: Story = {
   parameters: {
-    // Renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
+    // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
   },
   render: () => html`
@@ -1638,7 +1638,7 @@ export const ItemLayoutClassesTest: Story = {
 
 export const ItemPropertyMutationTest: Story = {
   parameters: {
-    // Renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
+    // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
   },
   render: () => html`
@@ -1686,7 +1686,7 @@ const ariaOf = (row: MenuItem): ElementInternals =>
 
 export const ItemAriaTextWiringTest: Story = {
   parameters: {
-    // Renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
+    // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
   },
   render: () => html`
@@ -1868,7 +1868,7 @@ export const ItemMissingLabelWarningTest: Story = {
 
 export const ItemRoleIsAlwaysMenuitemTest: Story = {
   parameters: {
-    // Renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
+    // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
   },
   render: () => html`
