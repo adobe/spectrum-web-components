@@ -11,8 +11,8 @@
  */
 
 import { css, html, LitElement } from 'lit';
-import { STORY_CHANGED } from '@storybook/core-events';
-import { addons } from '@storybook/manager-api';
+import { STORY_CHANGED } from 'storybook/internal/core-events';
+import { addons } from 'storybook/manager-api';
 
 import ScreenReader from '../screen-reader/screenReader.js';
 

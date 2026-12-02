@@ -1,0 +1,52 @@
+diff --git a/dist/_browser-chunks/chunk-O7EWXBAZ.js b/dist/_browser-chunks/chunk-O7EWXBAZ.js
+index f3ec1f5c91970e60a58773b3db16748a42ad9525..9e73095d952d3aa7c2752b4e8b2ca508e7ddf7f8 100644
+--- a/dist/_browser-chunks/chunk-O7EWXBAZ.js
++++ b/dist/_browser-chunks/chunk-O7EWXBAZ.js
+@@ -1617,7 +1617,7 @@ var StoryRender = class {
+       }, onUnhandledRejection = (event) => {
+         event.reason && unhandledErrors.add(event.reason);
+       };
+-      if (this.renderOptions.autoplay && forceRemount && playFunction && this.phase !== "errored") {
++      if (this.renderOptions.autoplay && (initial ? this.story?.parameters?.autoplay ?? false : true) && forceRemount && playFunction && this.phase !== "errored") {
+         window?.addEventListener?.("error", onError), window?.addEventListener?.("unhandledrejection", onUnhandledRejection), this.disableKeyListeners = !0;
+         try {
+           if (isMountDestructured ? await playFunction(hookContext) : (context.mount = async () => {
+diff --git a/dist/manager/globals-runtime.js b/dist/manager/globals-runtime.js
+index 69c66f29e4ea12ab54e05e3836e6c8931e30b471..ad1d8ca12b6103e952752fe5aba60dca25744294 100644
+--- a/dist/manager/globals-runtime.js
++++ b/dist/manager/globals-runtime.js
+@@ -1928,7 +1928,7 @@ var init_tags = __esmMin((() => {
+ 		return (item) => {
+ 			const tags = item.tags ?? [];
+ 			const isCsfAutodocsEntry = item.type === "docs" && !tags.includes(Tag.ATTACHED_MDX) && !tags.includes(Tag.UNATTACHED_MDX);
+-			return (tags.includes(Tag.DEV) || isCsfAutodocsEntry) && tags.filter((tag) => staticExcludeTags[tag]).length === 0;
++			return (tags.includes(Tag.DEV) || item.type === "docs") && tags.filter((tag) => staticExcludeTags[tag]).length === 0;
+ 		};
+ 	};
+ 	computeTagsFilterFn = (includedTagFilters, excludedTagFilters) => {
+diff --git a/dist/manager-api/index.js b/dist/manager-api/index.js
+index 0fc85773d5e7661f68e698920a9d687700066300..22d6b3e0abb09411e3b6ba8afc1add0313894428 100644
+--- a/dist/manager-api/index.js
++++ b/dist/manager-api/index.js
+@@ -2244,7 +2244,7 @@ var BUILT_IN_URL_TAG_MAP = {
+   );
+   return (item) => {
+     let tags = item.tags ?? [], isCsfAutodocsEntry = item.type === "docs" && !tags.includes(Tag.ATTACHED_MDX) && !tags.includes(Tag.UNATTACHED_MDX);
+-    return (tags.includes(Tag.DEV) || isCsfAutodocsEntry) && tags.filter((tag) => staticExcludeTags[tag]).length === 0;
++    return (tags.includes(Tag.DEV) || item.type === "docs") && tags.filter((tag) => staticExcludeTags[tag]).length === 0;
+   };
+ }, computeTagsFilterFn = (includedTagFilters, excludedTagFilters) => {
+   let computeFilterFunctions = (set2) => Object.values(
+diff --git a/dist/preview/_chunks/runtime-D0rb_m3B.js b/dist/preview/_chunks/runtime-D0rb_m3B.js
+index a5bd6b9d62e1b436bb3d6c669ac7ad9aa4bb468f..48e7d1696bf48a005ad73ac5fbc6a786baf607bd 100644
+--- a/dist/preview/_chunks/runtime-D0rb_m3B.js
++++ b/dist/preview/_chunks/runtime-D0rb_m3B.js
+@@ -2726,7 +2726,7 @@ var init_StoryRender = __esmMin((() => {
+ 				const onUnhandledRejection = (event) => {
+ 					if (event.reason) unhandledErrors.add(event.reason);
+ 				};
+-				if (this.renderOptions.autoplay && forceRemount && playFunction && this.phase !== "errored") {
++				if (this.renderOptions.autoplay && (initial ? this.story?.parameters?.autoplay ?? false : true) && forceRemount && playFunction && this.phase !== "errored") {
+ 					window?.addEventListener?.("error", onError);
+ 					window?.addEventListener?.("unhandledrejection", onUnhandledRejection);
+ 					this.disableKeyListeners = true;

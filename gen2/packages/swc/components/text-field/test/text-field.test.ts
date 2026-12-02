@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html, type PropertyValues } from 'lit';
-import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
@@ -18,6 +17,7 @@ import {
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { TextField } from '@adobe/spectrum-wc/text-field';
 

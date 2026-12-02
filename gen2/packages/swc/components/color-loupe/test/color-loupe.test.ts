@@ -10,9 +10,9 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import { ColorLoupe } from '@adobe/spectrum-wc/color-loupe';
 import { computeBorderAlpha } from '@adobe/spectrum-wc-core/components/color-handle';
