@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   BUTTON_FILL_STYLES,
@@ -26,18 +25,16 @@ import {
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc-icons/swc-icon-add.js';
 
-import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import {
+  createTemplate,
+  SIZE_LABELS,
+} from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-button');
-
-args['default-slot'] = 'Button';
-args.variant = 'primary';
-args['fill-style'] = 'fill';
-args.size = 'm';
+const template = createTemplate('swc-button');
 
 /**
  * Buttons trigger actions when activated. Use a button when users need to take an
@@ -56,8 +53,12 @@ const meta: Meta = {
       url: 'https://stackblitz.com/edit/vitejs-vite-efws3xzp?file=src%2Fmy-element.ts',
     },
   },
-  args,
-  argTypes,
+  args: {
+    variant: 'primary',
+    size: 'm',
+    'fill-style': 'fill',
+    'default-slot': 'Button',
+  },
   render: (args) => template(args),
   tags: ['migrated'],
 };

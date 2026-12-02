@@ -12,21 +12,19 @@
 
 import { html, type TemplateResult } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '../../conversation-turn/swc-conversation-turn.js';
 import '../../upload-attachment/swc-upload-attachment.js';
 import '../swc-user-message.js';
 
+import { createTemplate } from '../../../../.storybook/helpers/index.js';
 import { renderAttachmentPreview } from '../../stories/attachment-preview.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-user-message');
-delete (args as Record<string, unknown>).content;
-delete (argTypes as Record<string, unknown>).content;
+const template = createTemplate('swc-user-message');
 
 /**
  * User-authored message bubble. Use inside `<swc-conversation-turn type="user">` for thread alignment.
@@ -36,8 +34,9 @@ delete (argTypes as Record<string, unknown>).content;
 const meta: Meta = {
   title: 'AI Toolkit/User message',
   component: 'swc-user-message',
-  args,
-  argTypes,
+  args: {
+    type: 'copy',
+  },
   render: (args) => template(args),
   parameters: {
     docs: {
@@ -86,7 +85,7 @@ const attachments = (type: unknown, count: number) => html`
 `;
 
 const renderWithAttachments = (
-  storyArgs: typeof args,
+  storyArgs: Record<string, unknown>,
   content: TemplateResult
 ) =>
   template(

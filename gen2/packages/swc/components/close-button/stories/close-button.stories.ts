@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   BUTTON_STATIC_COLORS,
@@ -21,23 +20,13 @@ import {
 
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-close-button');
-
-argTypes['static-color'] = {
-  ...argTypes['static-color'],
-  control: 'select',
-  options: ['', ...BUTTON_STATIC_COLORS],
-  table: {
-    ...argTypes['static-color']?.table,
-    category: 'attributes',
-  },
-};
-
-args['accessible-label'] = 'Close';
+const template = createTemplate('swc-close-button');
 
 /**
  * Close buttons dismiss dialogs, banners, toasts, and similar surfaces. They
@@ -48,8 +37,19 @@ args['accessible-label'] = 'Close';
 const meta: Meta = {
   title: 'Close button',
   component: 'swc-close-button',
-  args,
-  argTypes,
+  args: {
+    size: 'm',
+    'accessible-label': 'Close',
+  },
+  argTypes: {
+    'static-color': {
+      control: 'select',
+      options: ['', ...BUTTON_STATIC_COLORS],
+      table: {
+        category: 'attributes',
+      },
+    },
+  },
   render: (args) => template(args),
   parameters: {
     docs: {

@@ -11,7 +11,6 @@
  */
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   ICON_VALID_SIZES,
@@ -20,11 +19,13 @@ import {
 
 import '@adobe/spectrum-wc/components/icon/swc-icon.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-icon');
+const template = createTemplate('swc-icon');
 
 /**
  * The `<swc-icon>` frame renders a custom, non-Spectrum SVG that you slot in,
@@ -36,8 +37,9 @@ const { args, argTypes, template } = getStorybookHelpers('swc-icon');
 const meta: Meta = {
   title: 'Icon',
   component: 'swc-icon',
-  args,
-  argTypes,
+  args: {
+    size: 'm',
+  },
   render: (args) => template(args),
   parameters: {
     docs: {

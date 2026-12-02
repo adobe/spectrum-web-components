@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   METER_VARIANTS,
@@ -28,38 +27,16 @@ import {
 
 import '@adobe/spectrum-wc/components/meter/swc-meter.js';
 
-import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import {
+  createTemplate,
+  SIZE_LABELS,
+} from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-meter');
-
-argTypes['label-position'] = {
-  ...argTypes['label-position'],
-  control: { type: 'inline-radio' },
-  options: LINEAR_PROGRESS_LABEL_POSITIONS,
-  table: {
-    ...argTypes['label-position']?.table,
-    defaultValue: { summary: 'top' },
-  },
-};
-
-argTypes['static-color'] = {
-  ...argTypes['static-color'],
-  control: { type: 'select' },
-  options: [undefined, ...LINEAR_PROGRESS_STATIC_COLORS],
-};
-
-argTypes.value = {
-  ...argTypes.value,
-  control: { type: 'number', min: 0, max: 100, step: 1 },
-  table: {
-    ...argTypes.value?.table,
-    defaultValue: { summary: '0' },
-  },
-};
+const template = createTemplate('swc-meter');
 
 /**
  * A `<swc-meter>` is a non-focusable, read-only bar that shows a value inside a
@@ -83,8 +60,31 @@ const meta: Meta = {
     },
     styles: { minInlineSize: '250px' },
   },
-  args,
-  argTypes,
+  args: {
+    variant: 'informative',
+    size: 'm',
+    'max-value': 100,
+    'label-position': 'top',
+  },
+  argTypes: {
+    'label-position': {
+      control: { type: 'inline-radio' },
+      options: LINEAR_PROGRESS_LABEL_POSITIONS,
+      table: {
+        defaultValue: { summary: 'top' },
+      },
+    },
+    'static-color': {
+      control: { type: 'select' },
+      options: [undefined, ...LINEAR_PROGRESS_STATIC_COLORS],
+    },
+    value: {
+      control: { type: 'number', min: 0, max: 100, step: 1 },
+      table: {
+        defaultValue: { summary: '0' },
+      },
+    },
+  },
   render: (args) => template(args),
   tags: ['migrated'],
 };

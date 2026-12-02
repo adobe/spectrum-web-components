@@ -13,23 +13,18 @@
 import { html } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import { Divider } from '@adobe/spectrum-wc/divider';
 
 import '@adobe/spectrum-wc/components/divider/swc-divider.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { events, args, argTypes, template } = getStorybookHelpers('swc-divider');
-
-argTypes['static-color'] = {
-  ...argTypes['static-color'],
-  control: { type: 'select' },
-  options: [undefined, ...Divider.STATIC_COLORS],
-};
+const template = createTemplate('swc-divider');
 
 /**
  * A divider is a visual separator that brings clarity to a layout by grouping and dividing
@@ -39,15 +34,19 @@ argTypes['static-color'] = {
 const meta: Meta = {
   title: 'Divider',
   component: 'swc-divider',
-  args,
-  argTypes,
+  args: {
+    size: 'm',
+  },
+  argTypes: {
+    'static-color': {
+      control: { type: 'select' },
+      options: [undefined, ...Divider.STATIC_COLORS],
+    },
+  },
   render: (args) => html`
     ${template({ ...args })}
   `,
   parameters: {
-    actions: {
-      handles: events,
-    },
     docs: {
       subtitle: `Visual separator for grouping and dividing content`,
     },

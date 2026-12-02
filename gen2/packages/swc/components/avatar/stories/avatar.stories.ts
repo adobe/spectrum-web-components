@@ -12,18 +12,19 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import { AVATAR_VALID_SIZES } from '@adobe/spectrum-wc-core/components/avatar/index.js';
 
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-avatar');
+const template = createTemplate('swc-avatar');
 
 /**
  * An avatar displays a circular profile image representing a person or entity.
@@ -31,8 +32,9 @@ const { args, argTypes, template } = getStorybookHelpers('swc-avatar');
 const meta: Meta = {
   title: 'Avatar',
   component: 'swc-avatar',
-  args,
-  argTypes,
+  args: {
+    size: 100,
+  },
   render: (args) => template(args),
   parameters: {
     docs: {

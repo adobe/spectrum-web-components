@@ -28,6 +28,7 @@ export { SIZE_LABELS } from './size-labels.js';
 export type { SizeLabelKey } from './size-labels.js';
 export { sourceLocation } from './source-location.js';
 export type { SourceLocation } from './source-location.js';
+export { createTemplate } from './template.js';
 export {
   captioned,
   coveredCustomProperties,

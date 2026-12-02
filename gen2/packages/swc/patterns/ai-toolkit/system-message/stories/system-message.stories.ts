@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '../swc-system-message.js';
 import '../../conversation-turn/swc-conversation-turn.js';
@@ -22,11 +21,13 @@ import '../../suggestion/swc-suggestion-group.js';
 import '../../suggestion-item/swc-suggestion-item.js';
 import '../../response-status/swc-response-status.js';
 
+import { createTemplate } from '../../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-system-message');
+const template = createTemplate('swc-system-message');
 
 const slotStatusRich = `<swc-response-status slot="status" status="complete"><span slot="label">I used the prompt and source context to draft a concise, presentation-ready response structure.</span></swc-response-status>`;
 
@@ -60,10 +61,8 @@ const meta: Meta = {
   title: 'AI Toolkit/System message',
   component: 'swc-system-message',
   args: {
-    ...args,
     ...richSlots,
   },
-  argTypes,
   render: (args) => template(args),
   parameters: {
     docs: {

@@ -11,15 +11,9 @@
  */
 /** @type { import('@storybook/web-components').Preview } */
 import type { DocsContainerProps } from '@storybook/addon-docs/blocks';
-import { setCustomElementsManifest } from '@storybook/web-components';
-import {
-  type Options,
-  setStorybookHelpersConfig,
-} from '@wc-toolkit/storybook-helpers';
 import isChromatic from 'chromatic/isChromatic';
 import { createElement, lazy, type PropsWithChildren, Suspense } from 'react';
 
-import customElements from '../dist/custom-elements.json';
 import { docsMdxComponents } from './blocks/DocsElements.js';
 import { withContext } from './decorators/contexts.js';
 import { withFlexLayout, withStaticColorsDemo } from './decorators/index.js';
@@ -34,25 +28,6 @@ import '../stylesheets/typography.css';
 import '../stylesheets/link.css';
 import '../stylesheets/global/global-elements.css';
 import './assets/preview.css';
-
-const storybookHelperOptions: Options = {
-  categoryOrder: [
-    'attributes',
-    'properties',
-    'slots',
-    'cssProps',
-    'cssParts',
-    'events',
-    'methods',
-  ],
-  hideArgRef: true,
-  renderDefaultValues: true,
-};
-
-setStorybookHelpersConfig(storybookHelperOptions);
-
-// Set the Custom Elements Manifest for automatic controls generation
-setCustomElementsManifest(customElements);
 
 // Loaded on demand because it imports addon-docs, which Vitest doesn't load.
 const SpectrumDocsContainer = lazy(() =>

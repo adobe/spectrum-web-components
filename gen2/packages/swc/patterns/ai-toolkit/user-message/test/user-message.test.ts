@@ -11,9 +11,9 @@
  */
 
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { ensureDocumentHasFocus, getComponent } from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 import '../../upload-attachment/swc-upload-attachment.js';
@@ -45,7 +45,6 @@ export const ContentTest: Story = {
     expect(stories).toHaveProperty('Accessibility.tags', ['a11y']);
     expect(stories).toHaveProperty('Anatomy.tags', ['anatomy']);
     expect(stories).toHaveProperty('Playground.tags', ['dev']);
-    expect(meta.argTypes?.type?.options).toEqual(['copy', 'card', 'media']);
     const message = await getComponent<UserMessage>(
       canvasElement,
       'swc-user-message'

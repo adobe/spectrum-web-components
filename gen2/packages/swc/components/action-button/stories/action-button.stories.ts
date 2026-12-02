@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import { ACTION_BUTTON_VALID_SIZES } from '@adobe/spectrum-wc-core/components/action-button';
 
@@ -21,19 +20,16 @@ import '@adobe/spectrum-wc-icons/swc-icon-edit.js';
 import '@adobe/spectrum-wc-icons/swc-icon-settings.js';
 import '@adobe/spectrum-wc-icons/swc-icon-upload.js';
 
-import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import {
+  createTemplate,
+  SIZE_LABELS,
+} from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-action-button');
-
-// These are programmatic attributes set by parent components (action-group,
-// action-menu) — not user-facing controls.
-argTypes['aria-disabled'] = { table: { disable: true } };
-argTypes['aria-haspopup'] = { table: { disable: true } };
-argTypes['aria-expanded'] = { table: { disable: true } };
+const template = createTemplate('swc-action-button');
 
 /**
  * A compact action button for toolbars, action groups, and icon-first chrome.
@@ -44,8 +40,16 @@ argTypes['aria-expanded'] = { table: { disable: true } };
 const meta: Meta = {
   title: 'Action button',
   component: 'swc-action-button',
-  args,
-  argTypes,
+  args: {
+    size: 'm',
+  },
+  argTypes: {
+    // These are programmatic attributes set by parent components (action-group,
+    // action-menu) — not user-facing controls.
+    'aria-disabled': { table: { disable: true } },
+    'aria-haspopup': { table: { disable: true } },
+    'aria-expanded': { table: { disable: true } },
+  },
   render: (args) => template(args),
   parameters: {
     docs: {

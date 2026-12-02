@@ -13,19 +13,18 @@
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers(
-  'swc-illustrated-message'
-);
+const template = createTemplate('swc-illustrated-message');
 
 /**
  * An illustrated message displays an illustration alongside a heading and
@@ -46,8 +45,10 @@ const { args, argTypes, template } = getStorybookHelpers(
 export const meta: Meta = {
   title: 'Illustrated message',
   component: 'swc-illustrated-message',
-  args,
-  argTypes,
+  args: {
+    size: 'm',
+    orientation: 'vertical',
+  },
   render: (args) => template(args),
   parameters: {
     docs: {
