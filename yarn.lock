@@ -258,7 +258,6 @@ __metadata:
     "@vitest/browser-playwright": "npm:4.1.7"
     "@vitest/coverage-v8": "npm:4.1.7"
     "@vitest/ui": "npm:4.1.7"
-    "@wc-toolkit/storybook-helpers": "patch:@wc-toolkit/storybook-helpers@npm%3A10.3.0#~/.yarn/patches/@wc-toolkit-storybook-helpers-npm-10.3.0-03023714ff.patch"
     "@wc-toolkit/type-parser": "npm:1.3.1"
     aria-query: "npm:5.3.2"
     autoprefixer: "npm:10.4.21"
@@ -11527,26 +11526,6 @@ __metadata:
     postcss: "npm:^8.5.6"
     typescript: "npm:6.0.3"
   checksum: 10c0/de5ba3e3972dd9d993d93f9caf19ed5902da41a077c4ec4c5d9d9774cd80fcca20e196b20bcd0a4276f292fd77a20caf676b0e3c9fdc8ea6769242d813574013
-  languageName: node
-  linkType: hard
-
-"@wc-toolkit/storybook-helpers@npm:10.3.0":
-  version: 10.3.0
-  resolution: "@wc-toolkit/storybook-helpers@npm:10.3.0"
-  peerDependencies:
-    lit: ^2.0.0 || ^3.0.0
-    storybook: ">=10.1.11-0 <11.0.0-0"
-  checksum: 10c0/f42d47bda7eb1299a2b0eab09b3b0fb08d5221bc6ff226cd674c150996ebd5fd33d01f2db2562c2fb3e9430d8b53571fc729f31fec7bd54313094bc0bd8680bf
-  languageName: node
-  linkType: hard
-
-"@wc-toolkit/storybook-helpers@patch:@wc-toolkit/storybook-helpers@npm%3A10.3.0#~/.yarn/patches/@wc-toolkit-storybook-helpers-npm-10.3.0-03023714ff.patch":
-  version: 10.3.0
-  resolution: "@wc-toolkit/storybook-helpers@patch:@wc-toolkit/storybook-helpers@npm%3A10.3.0#~/.yarn/patches/@wc-toolkit-storybook-helpers-npm-10.3.0-03023714ff.patch::version=10.3.0&hash=5da242"
-  peerDependencies:
-    lit: ^2.0.0 || ^3.0.0
-    storybook: ">=10.1.11-0 <11.0.0-0"
-  checksum: 10c0/9a62cc870eda201b48035597fef132fac658ebd27bc5bec808ab2ccc2948e0243dd0d6f9c393038963c0cae76e51627a1d34680780450f68b66a3e729920d39b
   languageName: node
   linkType: hard
 

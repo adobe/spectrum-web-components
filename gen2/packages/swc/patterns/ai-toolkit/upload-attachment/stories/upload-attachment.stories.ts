@@ -12,19 +12,14 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '../swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 import '@adobe/spectrum-wc/components/badge/swc-badge.js';
 
-const { args, argTypes, template } = getStorybookHelpers(
-  'swc-upload-attachment'
-);
+import { createTemplate } from '../../../../.storybook/helpers/index.js';
 
-// Radio controls instead of the inferred select; options and defaults come from the manifest.
-argTypes.type = { ...argTypes.type, control: { type: 'radio' } };
-argTypes.size = { ...argTypes.size, control: { type: 'radio' } };
+const template = createTemplate('swc-upload-attachment');
 
 /**
  * Shared upload attachment primitive used across AI surfaces such as prompt field and user message.
@@ -36,8 +31,16 @@ argTypes.size = { ...argTypes.size, control: { type: 'radio' } };
 const meta: Meta = {
   title: 'AI Toolkit/Upload attachment',
   component: 'swc-upload-attachment',
-  args,
-  argTypes,
+  args: {
+    type: 'card',
+    size: 'm',
+    'progress-label': 'Uploading',
+  },
+  argTypes: {
+    // Radio controls instead of the inferred select; options come from the manifest.
+    type: { control: { type: 'radio' } },
+    size: { control: { type: 'radio' } },
+  },
   render: (args) => template(args),
   parameters: {
     docs: {

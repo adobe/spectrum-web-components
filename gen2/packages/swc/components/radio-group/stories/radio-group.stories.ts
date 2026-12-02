@@ -12,26 +12,19 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import { RADIO_GROUP_STATUSES } from '@adobe/spectrum-wc-core/components/radio-group/index.js';
 
 import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { events, args, argTypes, template } =
-  getStorybookHelpers('swc-radio-group');
-
-argTypes['field-status'] = {
-  ...argTypes['field-status'],
-  control: { type: 'select' },
-  options: [undefined, ...RADIO_GROUP_STATUSES],
-};
-args['field-status'] = undefined;
+const template = createTemplate('swc-radio-group');
 
 /**
  * Groups `swc-radio` items into a single selection that submits to forms under
@@ -40,14 +33,24 @@ args['field-status'] = undefined;
 const meta: Meta = {
   title: 'Radio group',
   component: 'swc-radio-group',
-  args,
-  argTypes,
+  args: {
+    orientation: 'vertical',
+    'label-position': 'top',
+    'necessity-indicator': 'icon',
+    'field-status': undefined,
+  },
+  argTypes: {
+    'field-status': {
+      control: { type: 'select' },
+      options: [undefined, ...RADIO_GROUP_STATUSES],
+    },
+  },
   render: (args) => html`
     ${group(args, { selected: 'standard' })}
   `,
   parameters: {
     actions: {
-      handles: events,
+      handles: ['change'],
     },
     docs: {
       subtitle: 'A set of options where only one can be selected',

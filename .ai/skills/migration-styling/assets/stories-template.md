@@ -47,7 +47,6 @@ A minimal `[component].stories.ts` file for visual verification of gen2 CSS duri
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '@adobe/spectrum-wc/components/[component]/swc-[component].js';
 
@@ -60,25 +59,13 @@ import {
   // …add other types used in satisfies constraints below
 } from '@adobe/spectrum-wc-core/components/[component]';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-[component]');
-
-// Override argTypes for any attribute that needs explicit options or a control type.
-// Use the constant array from the types file — not a hand-written list.
-argTypes.variant = {
-  ...argTypes.variant,
-  control: { type: 'select' },
-  options: [COMPONENT]_VARIANTS,
-};
-
-argTypes.size = {
-  ...argTypes.size,
-  control: { type: 'select' },
-  options: [COMPONENT]_VALID_SIZES,
-};
+const template = createTemplate('swc-[component]');
 
 /**
  * [One or two sentences describing what the component does and when to use it.
@@ -95,8 +82,15 @@ const meta: Meta = {
     // stackblitz: { url: 'https://stackblitz.com/...' },
     // flexLayout: 'row-wrap', // set here to apply to all stories; use 'row-wrap' if items should wrap
   },
-  args,
-  argTypes,
+  // Starting values the stories read (for example `args.size`). Storybook
+  // shows manifest defaults in the Default column but doesn't set them as args.
+  args: {
+    variant: '[default variant]',
+    size: 'm',
+  },
+  // Storybook generates argTypes from the manifest, including select options
+  // for union types. Add an override only for something the type can't
+  // express, such as a curated order or a "none" option.
   render: (args) => template(args),
   tags: ['migrated'],
 };

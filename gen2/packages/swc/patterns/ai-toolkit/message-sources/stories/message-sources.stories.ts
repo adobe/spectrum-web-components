@@ -12,15 +12,16 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '../swc-message-sources.js';
+
+import { createTemplate } from '../../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-message-sources');
+const template = createTemplate('swc-message-sources');
 
 const defaultListItems =
   '<a href="#">Adobe Experience Manager documentation</a><a href="#">Creative Cloud release notes 2026</a><a href="#">Firefly API getting started guide</a>';
@@ -33,10 +34,9 @@ const meta: Meta = {
   title: 'AI Toolkit/Message sources',
   component: 'swc-message-sources',
   args: {
-    ...args,
+    label: 'Sources',
     'default-slot': defaultListItems,
   },
-  argTypes,
   render: (args) => template(args),
   parameters: {
     docs: {

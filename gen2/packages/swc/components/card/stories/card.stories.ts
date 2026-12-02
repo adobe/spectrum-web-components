@@ -13,7 +13,6 @@
 import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   CARD_DENSITIES,
@@ -33,11 +32,13 @@ import '../../status-light/swc-status-light';
 import '../../badge/swc-badge';
 import '../../avatar/swc-avatar';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-card');
+const template = createTemplate('swc-card');
 
 /**
  * A `<swc-card>` is a flexible container that groups a preview image,
@@ -48,8 +49,11 @@ const { args, argTypes, template } = getStorybookHelpers('swc-card');
 const meta: Meta = {
   title: 'Card',
   component: 'swc-card',
-  args,
-  argTypes,
+  args: {
+    size: 'm',
+    variant: 'primary',
+    density: 'regular',
+  },
   render: (args) => template(args),
   parameters: {
     docs: {

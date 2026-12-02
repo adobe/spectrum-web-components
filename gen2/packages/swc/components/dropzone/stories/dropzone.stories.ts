@@ -14,7 +14,6 @@ import { html } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 import { action } from 'storybook/actions';
 
 import type { Dropzone } from '@adobe/spectrum-wc/dropzone';
@@ -28,25 +27,13 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/dropzone/swc-dropzone.js';
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-dropzone');
-
-// Playground renders real illustrated-message/browse/file-input markup so drag-and-drop and
-// browse-to-upload actually swap the zone into its filled state; the generic slot controls
-// have no effect on that markup, so hide them rather than leave dead controls in the sidebar.
-argTypes['default-slot'] = {
-  ...argTypes['default-slot'],
-  table: { disable: true },
-  control: false,
-};
-argTypes['filled-content-slot'] = {
-  ...argTypes['filled-content-slot'],
-  table: { disable: true },
-  control: false,
-};
+const template = createTemplate('swc-dropzone');
 
 /**
  * A drop zone is a target area that accepts dragged-and-dropped content, typically files,
@@ -56,8 +43,26 @@ argTypes['filled-content-slot'] = {
 const meta: Meta = {
   title: 'Drop zone',
   component: 'swc-dropzone',
-  args,
-  argTypes,
+  args: {
+    size: 'm',
+    'dragged-message': 'File ready to drop',
+    'filled-message': 'File accepted',
+    'replace-message': 'Drop to replace existing file',
+    'drop-effect': 'copy',
+  },
+  argTypes: {
+    // Playground renders real illustrated-message/browse/file-input markup so drag-and-drop and
+    // browse-to-upload actually swap the zone into its filled state; the generic slot controls
+    // have no effect on that markup, so hide them rather than leave dead controls in the sidebar.
+    'default-slot': {
+      table: { disable: true },
+      control: false,
+    },
+    'filled-content-slot': {
+      table: { disable: true },
+      control: false,
+    },
+  },
   render: (args) => template(args),
   parameters: {
     docs: {
@@ -161,8 +166,7 @@ const renderFilledStateExample = (
     () => fileInput,
     () => replaceButton
   );
-  // Custom render bypasses `template(args)`'s automatic event-to-Actions-panel
-  // wiring, so each event is logged explicitly here instead.
+  // Custom render, so each event is logged to the Actions panel explicitly.
   const logAction = (name: string) => (event: Event) => action(name)(event);
   const handleDropAndLog = (event: Event): void => {
     handleDrop(event);

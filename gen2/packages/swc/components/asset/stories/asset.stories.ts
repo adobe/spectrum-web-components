@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   ASSET_BACKGROUND_VALUES,
@@ -23,23 +22,13 @@ import {
 
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const {
-  args,
-  argTypes,
-  template: templateWithLoadState,
-} = getStorybookHelpers('swc-asset');
-
-// Set internally from the slotted <img>'s load/error events; not a consumer input. Hidden
-// from the Controls table, and stripped below before every template() call so it never
-// appears in generated code snippets, which would misleadingly suggest a consumer sets it.
-argTypes['load-state'] = {
-  table: { disable: true },
-  control: false,
-};
+const templateWithLoadState = createTemplate('swc-asset');
 
 const template = (storyArgs: Record<string, unknown>) => {
   const rest = { ...storyArgs };
@@ -59,8 +48,19 @@ const events = ['swc-asset-load', 'swc-asset-error'];
 const meta: Meta = {
   title: 'Asset',
   component: 'swc-asset',
-  args,
-  argTypes,
+  args: {
+    fit: 'cover',
+    background: 'transparent',
+  },
+  argTypes: {
+    // Set internally from the slotted <img>'s load/error events; not a consumer input. Hidden
+    // from the Controls table, and stripped by template() before every render so it never
+    // appears in generated code snippets, which would misleadingly suggest a consumer sets it.
+    'load-state': {
+      table: { disable: true },
+      control: false,
+    },
+  },
   parameters: {
     actions: { handles: events },
     docs: {

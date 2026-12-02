@@ -12,16 +12,16 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '@adobe/spectrum-wc/components/color-loupe/swc-color-loupe.js';
+
+import { createTemplate } from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { events, args, argTypes, template } =
-  getStorybookHelpers('swc-color-loupe');
+const template = createTemplate('swc-color-loupe');
 
 /**
  * An `<swc-color-loupe>` shows the output color that would otherwise be
@@ -33,12 +33,10 @@ const meta: Meta = {
   title: 'Color loupe',
   component: 'swc-color-loupe',
   args: {
-    ...args,
+    color: 'rgba(255, 0, 0, 0.5)',
     open: true,
   },
-  argTypes,
   parameters: {
-    actions: { handles: events },
     docs: {
       subtitle: `Visual magnifier showing the picked color during color selection`,
     },

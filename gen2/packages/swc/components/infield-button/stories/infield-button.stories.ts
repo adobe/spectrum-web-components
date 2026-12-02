@@ -13,7 +13,6 @@
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   INFIELD_BUTTON_VALID_SIZES,
@@ -23,11 +22,13 @@ import {
 import '@adobe/spectrum-wc/components/infield-button/swc-infield-button.js';
 import '@adobe/spectrum-wc/components/ui-icons/swc-ui-icon.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-infield-button');
+const template = createTemplate('swc-infield-button');
 
 // ────────────────────
 //    HELPERS
@@ -184,8 +185,9 @@ const stepperField = (
 const meta: Meta = {
   title: 'Infield button',
   component: 'swc-infield-button',
-  args,
-  argTypes,
+  args: {
+    size: 'm',
+  },
   render: (args) => template(args),
   decorators: [
     (story) => html`

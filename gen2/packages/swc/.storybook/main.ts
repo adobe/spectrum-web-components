@@ -221,7 +221,14 @@ const config: StorybookConfig = {
   docs: {
     defaultName: 'Docs',
   },
-  framework: getAbsolutePath('@storybook/web-components-vite'),
+  framework: {
+    name: getAbsolutePath('@storybook/web-components-vite'),
+    options: {
+      // Our analyzer config adds data Storybook can't read from source, such
+      // as expanded `parsedType` unions; `yarn analyze` writes this file.
+      customElementsManifest: '../dist/custom-elements.json',
+    },
+  },
   core: {
     disableTelemetry: true,
   },
