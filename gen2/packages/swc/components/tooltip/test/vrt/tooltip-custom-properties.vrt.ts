@@ -11,8 +11,8 @@
  */
 
 import { html, nothing } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect, waitFor } from 'storybook/test';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';

@@ -9,12 +9,12 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { readCsf } from '@storybook/core/csf-tools';
-import type { Indexer } from '@storybook/types';
 import type { StorybookConfig } from '@storybook/web-components-vite';
 import { mkdirSync } from 'fs';
 import { dirname, resolve } from 'path';
 import remarkGfm from 'remark-gfm';
+import { readCsf } from 'storybook/internal/csf-tools';
+import type { Indexer } from 'storybook/internal/types';
 import { fileURLToPath } from 'url';
 import { mergeConfig, type PluginOption } from 'vite';
 
@@ -194,7 +194,7 @@ const stories = STORIES_BY_MODE[storybookMode];
  */
 const addons: StorybookConfig['addons'] = [
   {
-    name: '@storybook/addon-docs',
+    name: getAbsolutePath('@storybook/addon-docs'),
     options: {
       transcludeMarkdown: true,
       mdxPluginOptions: {
@@ -221,7 +221,7 @@ const config: StorybookConfig = {
   docs: {
     defaultName: 'Docs',
   },
-  framework: '@storybook/web-components-vite',
+  framework: getAbsolutePath('@storybook/web-components-vite'),
   core: {
     disableTelemetry: true,
   },
@@ -370,6 +370,369 @@ const config: StorybookConfig = {
     check: true,
     reactDocgen: false,
   },
+  storySorts: [
+    {
+      method: 'alphabetical-by-kind',
+      includeNames: true,
+      order: [
+        'Learn about SWC',
+        ['Overview', 'Get started', 'Gen1 vs Gen2'],
+        'Resources',
+        [
+          'Support and compatibility',
+          'Migrate from Gen1',
+          'Build with AI',
+          'Changelog',
+        ],
+        'Core',
+        ['Overview', 'Controllers'],
+        'Components',
+        [
+          '*',
+          [
+            'Docs',
+            'Playground',
+            'Migration guide',
+            'Tests',
+            '*',
+            'VRT',
+            [
+              'Permutations',
+              'Forced Colors',
+              'Global Styles',
+              'Custom Properties',
+              '*',
+            ],
+          ],
+        ],
+        'Patterns',
+        [
+          'Forms',
+          ['Docs', 'Account details', 'Playground', 'Tests', '*'],
+          'AI Toolkit',
+          // Implementation order: input, structure, turns, follow-ups, then
+          // shared primitives. storySort is parsed statically, so each child
+          // order must be repeated inline rather than shared via a constant.
+          [
+            'Conversational pattern overview',
+            'Conversational pattern playground',
+            'Prompt field',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+            'Upload attachment',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+            'Conversation thread',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+            'Conversation turn',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+            'User message',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+            'System message',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+            'Response status',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+            'Message feedback',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+            'Message sources',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+            'Suggestion group',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+            'Pixel loader',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+            '*',
+            [
+              'Docs',
+              'Playground',
+              'Tests',
+              '*',
+              'VRT',
+              [
+                'Permutations',
+                'Forced Colors',
+                'Global Styles',
+                'Custom Properties',
+                '*',
+              ],
+            ],
+          ],
+        ],
+        'Guides',
+        [
+          'Accessibility',
+          [
+            'Overview',
+            'Semantic HTML and ARIA',
+            'Headings and landmarks',
+            'Accessible pattern libraries',
+            'Keyboard testing',
+            'Screen reader testing',
+            'WAVE toolbar testing',
+            'Accessibility resources',
+          ],
+          'Customization',
+          [
+            'Getting started',
+            'Theme and scales',
+            'Fonts',
+            'Component styles',
+            'Global element styling',
+          ],
+        ],
+        'Contributor docs',
+        // GENERATED:CONTRIBUTOR-DOCS-SORT - Do not edit manually. Run `yarn generate:contributor-docs` to update.
+        [
+          'Contributor documentation',
+          'Contributor guides',
+          [
+            'Getting involved',
+            'Using the issue tracker',
+            'Working in the SWC repo',
+            'Making a pull request',
+            'Participating in PR reviews',
+            'Releasing SWC',
+            'Authoring contributor docs',
+            'Patching dependencies',
+            'Accessibility testing',
+            'Using stackblitz',
+            'Gen2 testing',
+            'Tools vs packages',
+            'Writing migration guides',
+            'Focus management',
+            'Changelog strategy',
+            'Gen2 shared resources',
+            'Component status and since',
+          ],
+          'Style guide',
+          [
+            'CSS',
+            [
+              'Component CSS',
+              'Custom properties',
+              'Component CSS PR checklist',
+              'Spectrum SWC migration',
+              'Anti patterns',
+              'Property order quick reference',
+              'Stylesheets',
+            ],
+            'TypeScript',
+            [
+              'File organization',
+              'Class structure',
+              'TypeScript modifiers',
+              'Lit decorators',
+              'Property patterns',
+              'Method patterns',
+              'JSDoc standards',
+              'Component types',
+              'Rendering patterns',
+              'Naming conventions',
+              'Base vs concrete',
+              'Composition patterns',
+              'Mixin composition',
+              'Controller composition',
+              'Directive composition',
+              'Interface composition',
+              'Debug validation',
+            ],
+            'Linting tools',
+            'Testing',
+            [
+              'Testing overview',
+              'Storybook testing',
+              'Playwright accessbility testing',
+              'Visual regresssion testing',
+              'Testing utilities',
+              'Code coverage',
+              'Avoiding flaky tests',
+              'Running tests.',
+              'PR review checklist',
+              'Resources',
+            ],
+          ],
+          'Project planning',
+          [
+            'Objectives and strategy',
+            'Workstreams',
+            [
+              'Gen2 definition and development',
+              'Gen2 component migration',
+              [
+                'Status',
+                'Step by step',
+                [
+                  'Analyze rendering and styling',
+                  'Washing machine workflow',
+                  'Factor rendering out of 1st gen component',
+                  'Move base class to gen2 core',
+                  'Formalize spectrum data model',
+                  'Implement gen2 component',
+                  'Migrate rendering and styles',
+                  'Add stories for gen2 component',
+                ],
+                'Migration project planning',
+              ],
+              'Accessibility improvements',
+              'Component improvements',
+            ],
+            'Components',
+            'Milestones',
+            'Strategies',
+          ],
+        ],
+        // GENERATED:CONTRIBUTOR-DOCS-SORT-END
+      ],
+    },
+  ],
 };
 
 export default config;
+
+/**
+ * This function is used to resolve the absolute path of a package.
+ * It is needed in projects that are set up within a monorepo.
+ */
+function getAbsolutePath(value: string): string {
+  return dirname(fileURLToPath(import.meta.resolve(`${value}/package.json`)));
+}

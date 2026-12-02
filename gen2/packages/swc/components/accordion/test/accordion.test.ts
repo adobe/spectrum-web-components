@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
@@ -19,6 +18,7 @@ import {
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import { Accordion, AccordionItem } from '@adobe/spectrum-wc/accordion';
 
