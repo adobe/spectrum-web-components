@@ -176,6 +176,8 @@ export class TextField extends TextFieldBase {
             )}
             @input=${this.handleInput}
             @change=${this.handleChange}
+            @focus=${this.handleInputFocus}
+            @blur=${this.handleInputBlur}
             @keydown=${this.handleKeydown}
           />
           ${this.fieldStatus === 'invalid' && !this.effectiveDisabled
