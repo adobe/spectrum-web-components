@@ -12,7 +12,6 @@
 
 import { html, type TemplateResult } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   TEXT_FIELD_LABEL_POSITIONS,
@@ -25,49 +24,13 @@ import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 import '@adobe/spectrum-wc-icons/swc-icon-mention.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { events, args, argTypes, template } =
-  getStorybookHelpers('swc-text-field');
-
-argTypes['label-position'] = {
-  ...argTypes['label-position'],
-  control: { type: 'inline-radio' },
-  options: TEXT_FIELD_LABEL_POSITIONS,
-  table: {
-    ...argTypes['label-position']?.table,
-    defaultValue: { summary: 'top' },
-  },
-};
-
-argTypes['necessity-indicator'] = {
-  ...argTypes['necessity-indicator'],
-  control: { type: 'inline-radio' },
-  options: TEXT_FIELD_NECESSITY_INDICATORS,
-  table: {
-    ...argTypes['necessity-indicator']?.table,
-    defaultValue: { summary: 'icon' },
-  },
-};
-
-argTypes.size = {
-  ...argTypes.size,
-  control: { type: 'select' },
-  options: TEXT_FIELD_VALID_SIZES,
-};
-
-argTypes['field-status'] = {
-  ...argTypes['field-status'],
-  control: { type: 'select' },
-  options: [undefined, ...TEXT_FIELD_STATUSES],
-};
-args['field-status'] = undefined;
-
-for (const attribute of ['disabled', 'readonly']) {
-  argTypes[attribute] = { table: { disable: true }, control: false };
-}
+const template = createTemplate('swc-text-field');
 
 /**
  * A single-line text field for entering and editing text.
@@ -75,12 +38,43 @@ for (const attribute of ['disabled', 'readonly']) {
 const meta: Meta = {
   title: 'Text field',
   component: 'swc-text-field',
-  args,
-  argTypes,
+  args: {
+    size: 'm',
+    type: 'text',
+    'label-position': 'top',
+    'necessity-indicator': 'icon',
+    'field-status': undefined,
+  },
+  argTypes: {
+    'label-position': {
+      control: { type: 'inline-radio' },
+      options: TEXT_FIELD_LABEL_POSITIONS,
+      table: {
+        defaultValue: { summary: 'top' },
+      },
+    },
+    'necessity-indicator': {
+      control: { type: 'inline-radio' },
+      options: TEXT_FIELD_NECESSITY_INDICATORS,
+      table: {
+        defaultValue: { summary: 'icon' },
+      },
+    },
+    size: {
+      control: { type: 'select' },
+      options: TEXT_FIELD_VALID_SIZES,
+    },
+    'field-status': {
+      control: { type: 'select' },
+      options: [undefined, ...TEXT_FIELD_STATUSES],
+    },
+    disabled: { table: { disable: true }, control: false },
+    readonly: { table: { disable: true }, control: false },
+  },
   render: (args) => template(args),
   parameters: {
     actions: {
-      handles: events,
+      handles: ['change', 'input', 'invalid'],
     },
     docs: {
       subtitle: `Single-line text field for entering and editing text`,
@@ -330,9 +324,10 @@ export const Labelling: Story = {
       // axe-core false positive: it can't read the `ariaLabelledByElements`
       // reflection LabellingMixin uses for `accessible-labelledby`, so it flags
       // a missing label that resolves fine in browsers/AT. See the forms-strategy
-      // RFC axe-core policy (CONTRIBUTOR-DOCS, "3.4 axe-core policy").
-      exclude: {
-        label: [
+      // RFC axe-core policy (CONTRIBUTOR-DOCS, "3.4 axe-core policy"). addon-a11y
+      // can only exclude a node from every rule, not from `label` alone.
+      context: {
+        exclude: [
           '#labelling-labelledby-field',
           '#labelling-billing-city',
           '#labelling-shipping-street',

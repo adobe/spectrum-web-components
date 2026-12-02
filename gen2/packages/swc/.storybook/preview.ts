@@ -139,12 +139,14 @@ const preview = {
       },
     },
     a11y: {
-      // CI enforces a11y via the custom Storybook test-runner; keep addon-a11y non-blocking here.
-      test: 'todo',
-      config: {
-        rules: [
-          // Customize axe-core rules if needed
-        ],
+      // Fail a story on any WCAG 2.0/2.1 A or AA violation. Deliberate
+      // negative fixtures opt out per story with `a11y: { test: 'todo' }`.
+      test: 'error',
+      options: {
+        runOnly: {
+          type: 'tag',
+          values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+        },
       },
     },
     html: {
