@@ -41,8 +41,7 @@ Four small package-local configs, all `environment: 'node'`, all run via their o
 Do not confuse these with Vitest:
 
 - `1st-gen/**` — uses `web-test-runner` (`wtr`), Karma, and a custom `yarn test:focus unit` setup. Different config files, different glob conventions.
-- `playwright.a11y.config.ts` (repo root) — Playwright drives the `yarn test:a11y*` accessibility suite over the built Storybook. Separate from `vitest`.
-- `test-storybook` (referenced in `swc/package.json` as `test:a11y`) — the Storybook test runner, distinct from Vitest's `storybookTest` plugin.
+- `playwright.a11y.config.ts` (repo root) — Playwright drives the `yarn test:a11y*` ARIA snapshot suite over the built Storybook. Separate from `vitest`. aXe WCAG checks are not here: they run inside Vitest through addon-a11y.
 
 ## Canonical AI-friendly sources
 

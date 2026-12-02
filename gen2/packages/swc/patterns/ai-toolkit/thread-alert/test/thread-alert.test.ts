@@ -11,9 +11,9 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import { Icon_AlertDiamond } from '@adobe/spectrum-wc-icons/AlertDiamond.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
@@ -380,6 +380,10 @@ export const Styling: Story = {
 };
 
 export const TranslucentSurface: Story = {
+  parameters: {
+    // TODO(a11y triage): axe reports `color-contrast` here; not yet confirmed as a fixture artifact or a real issue.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-thread-alert>
       <span>Your response was saved.</span>

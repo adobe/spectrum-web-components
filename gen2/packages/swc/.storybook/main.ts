@@ -174,7 +174,7 @@ const STORIES_BY_MODE: Record<StorybookMode, StorybookConfig['stories']> = {
   // CI accessibility checks: component, pattern, and icon stories.
   // addon-docs stays enabled (see `addons` below) so pattern .mdx still
   // parses, but component docs, core, contributor docs, and guide docs
-  // are all skipped — they're not needed for axe checks.
+  // are all skipped — the Playwright ARIA snapshot tests don't need them.
   'ci-a11y': [
     { ...COMPONENT_STORIES, files: '**/*.stories.ts' },
     { ...PATTERN_STORIES, files: '**/*.stories.ts' },
@@ -188,9 +188,9 @@ const STORIES_BY_MODE: Record<StorybookMode, StorybookConfig['stories']> = {
 const stories = STORIES_BY_MODE[storybookMode];
 
 /**
- * ci-a11y mode needs docs (for MDX parsing); addon-a11y is excluded because
- * the test-runner handles axe analysis directly. Everything else (designs,
- * vitest, chromatic, screen-reader) is unnecessary overhead.
+ * ci-a11y mode needs docs (for MDX parsing). It serves the Playwright ARIA
+ * snapshot tests, and axe runs in Vitest through addon-a11y, so everything
+ * else (a11y, designs, vitest, chromatic, screen-reader) is unnecessary overhead.
  */
 const addons: StorybookConfig['addons'] = [
   {
