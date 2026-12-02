@@ -72,11 +72,11 @@
     "linters/*"
   ],
   "resolutions": {
+    "@storybook/web-components@npm:11.0.0": "patch:@storybook/web-components@npm%3A11.0.0#~/.yarn/patches/@storybook-web-components-npm-11.0.0-3538b1e33c.patch",
     "@web/test-runner-coverage-v8": "patch:@web/test-runner-coverage-v8@npm%3A0.8.0#~/.yarn/patches/@web-test-runner-coverage-v8-npm-0.8.0-b19cf60e5f.patch",
     "@web/test-runner-playwright/playwright": "1.53.1",
     "axe-core": "4.13.0",
-    "basic-ftp": "5.2.0",
-    "@storybook/web-components@npm:11.0.0": "patch:@storybook/web-components@npm%3A11.0.0#~/.yarn/patches/@storybook-web-components-npm-11.0.0-3538b1e33c.patch"
+    "basic-ftp": "5.2.0"
   },
   "dependenciesMeta": {
     "keytar@7.9.0": {
