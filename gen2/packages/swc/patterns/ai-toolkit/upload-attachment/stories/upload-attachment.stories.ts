@@ -12,6 +12,7 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import '../swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
@@ -32,9 +33,7 @@ const meta: Meta = {
   title: 'AI Toolkit/Upload attachment',
   component: 'swc-upload-attachment',
   args: {
-    type: 'card',
-    size: 'm',
-    'progress-label': 'Uploading',
+    'swc-upload-attachment-dismiss-event': fn(),
   },
   argTypes: {
     // Radio controls instead of the inferred select; options come from the manifest.

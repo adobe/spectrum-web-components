@@ -784,7 +784,7 @@ export const IconOnlyMissingLabelWarningTest: Story = {
     </swc-action-button>
   `,
   parameters: {
-    // Deliberate negative fixture: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
+    // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {

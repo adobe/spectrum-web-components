@@ -127,8 +127,10 @@ export const NameSourcePrecedence: Story = {
       // false "Form element does not have a label" ("label" rule) violation
       // on this host even though the name resolves correctly in real
       // browsers and assistive technology. Remove once axe-core adds
-      // ARIAMixin element-reference support (review quarterly). addon-a11y
-      // can only exclude a node from every rule, not from `label` alone.
+      // ARIAMixin element-reference support (review quarterly). The host is
+      // excluded from every axe rule, not only `label`: axe-core has no
+      // per-rule exclusion, and a rule `selector` override replaces the
+      // rule's built-in selector.
       context: {
         exclude: ['#labelling-mixin-labelledby-host'],
       },

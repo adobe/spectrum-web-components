@@ -190,7 +190,7 @@ const stories = STORIES_BY_MODE[storybookMode];
 /**
  * ci-a11y mode needs docs (for MDX parsing). It serves the Playwright ARIA
  * snapshot tests, and axe runs in Vitest through addon-a11y, so everything
- * else (a11y, designs, vitest, chromatic, screen-reader) is unnecessary overhead.
+ * else (a11y, designs, vitest, chromatic) is unnecessary overhead.
  */
 const addons: StorybookConfig['addons'] = [
   {
@@ -204,15 +204,17 @@ const addons: StorybookConfig['addons'] = [
       },
     },
   },
+  // A subpath entry: getAbsolutePath() resolves <package>/package.json, which
+  // this subpath doesn't export, so it stays a plain specifier.
   '@github-ui/storybook-addon-performance-panel/universal',
 ];
 
 if (storybookMode !== 'ci-a11y') {
   addons.push(
-    '@storybook/addon-a11y',
-    '@storybook/addon-designs',
-    '@storybook/addon-vitest',
-    '@chromatic-com/storybook'
+    getAbsolutePath('@storybook/addon-a11y'),
+    getAbsolutePath('@storybook/addon-designs'),
+    getAbsolutePath('@storybook/addon-vitest'),
+    getAbsolutePath('@chromatic-com/storybook')
   );
 }
 

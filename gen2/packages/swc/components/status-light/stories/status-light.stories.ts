@@ -52,9 +52,6 @@ const meta: Meta = {
     },
     flexLayout: 'row-wrap',
   },
-  args: {
-    variant: 'neutral',
-  },
   argTypes: {
     size: {
       table: {

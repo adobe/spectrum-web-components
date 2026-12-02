@@ -12,6 +12,7 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import { ACTION_BUTTON_VALID_SIZES } from '@adobe/spectrum-wc-core/components/action-button';
 
@@ -42,6 +43,7 @@ const meta: Meta = {
   component: 'swc-action-button',
   args: {
     size: 'm',
+    'click-event': fn(),
   },
   argTypes: {
     // These are programmatic attributes set by parent components (action-group,

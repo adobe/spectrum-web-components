@@ -41,12 +41,6 @@ const meta: Meta = {
     'dismiss-slot':
       '<swc-close-button size="s" accessible-label="Dismiss message"></swc-close-button>',
   },
-  argTypes: {
-    variant: {
-      control: 'select',
-      options: ['informative', 'positive', 'notice', 'negative', 'neutral'],
-    },
-  },
   render: (args) => template(args),
   parameters: {
     docs: {

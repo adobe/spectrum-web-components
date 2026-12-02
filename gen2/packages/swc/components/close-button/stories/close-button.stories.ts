@@ -12,6 +12,7 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import {
   BUTTON_STATIC_COLORS,
@@ -40,6 +41,7 @@ const meta: Meta = {
   args: {
     size: 'm',
     'accessible-label': 'Close',
+    'click-event': fn(),
   },
   argTypes: {
     'static-color': {

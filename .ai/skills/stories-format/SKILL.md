@@ -84,10 +84,10 @@ const meta: Meta = {
   component: 'swc-component-name',
   args: {
     size: 'm', // Starting values the stories read; see "Defaults" below
+    'swc-change-event': fn(), // One fn() per event, so it shows in the Actions panel
   },
   render: (args) => template(args),
   parameters: {
-    actions: { handles: ['swc-change'] }, // If events exist: their names
     docs: {
       subtitle: `Component description`, // Required - displayed in Overview, cannot include links
     },
@@ -101,6 +101,7 @@ const meta: Meta = {
 **Important notes:**
 
 - **`template`**: `const template = createTemplate('swc-component-name');`, imported from `.storybook/helpers/index.js`. It renders the element from args, with `default-slot` and `<name>-slot` args as children, and stories call it once per rendered instance.
+- **Events**: for each event the component dispatches, add `'<event-name>-event': fn()` (`fn` from `storybook/test`) to `meta.args`; `createTemplate` adds it as a listener and the Actions panel logs each call. Use the core event-name constant in a computed key when one exists. `parameters.actions.handles` does nothing in this setup.
 - **`argTypes`**: Storybook generates them from the manifest, so `meta.argTypes` holds only your overrides, keyed like Storybook's rows: attributes and properties by name, events, slots, and CSS parts with an `-event`, `-slot`, or `-part` suffix (`default-slot` for the default slot). Omit `argTypes` when there are no overrides.
 - **JSDoc description above meta**: Displayed in the Overview story. Can include markdown links to other components.
 - **`parameters.docs.subtitle`**: Displayed as the subtitle in the Overview story. Cannot include links (plain text only).

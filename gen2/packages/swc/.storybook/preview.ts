@@ -9,7 +9,6 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-/** @type { import('@storybook/web-components').Preview } */
 import type { DocsContainerProps } from '@storybook/addon-docs/blocks';
 import isChromatic from 'chromatic/isChromatic';
 import { createElement, lazy, type PropsWithChildren, Suspense } from 'react';
@@ -22,6 +21,7 @@ import { withStaticColorPlayground } from './decorators/static-color-playground.
 import DocumentTemplate from './DocumentTemplate.mdx';
 import { FontLoader } from './loaders/font-loader.js';
 import { transformDocsSource } from './utils/docs-source-transform.js';
+import { settleAnimations } from './utils/settle-animations.js';
 
 import '../stylesheets/swc.css';
 import '../stylesheets/typography.css';
@@ -41,7 +41,6 @@ const preview = {
     theme: {
       name: 'Theme',
       description: 'Global theme for components',
-      defaultValue: 'adaptive',
       type: 'string',
       toolbar: {
         title: 'Theme',
@@ -58,7 +57,6 @@ const preview = {
       name: 'Language',
       description:
         'Locale for typography (loads the corresponding Adobe Fonts kit on demand)',
-      defaultValue: 'en-US',
       type: 'string',
       toolbar: {
         title: 'Language',
@@ -94,7 +92,6 @@ const preview = {
       name: 'Direction',
       description:
         'Text direction for stories. Auto follows language; LTR/RTL overrides it.',
-      defaultValue: 'auto',
       type: 'string',
       toolbar: {
         title: 'Direction',
@@ -141,7 +138,9 @@ const preview = {
     a11y: {
       // Fail a story on any WCAG 2.0/2.1 A or AA violation. Deliberate
       // negative fixtures opt out per story with `a11y: { test: 'todo' }`.
-      test: 'error',
+      // Firefox reports violations without failing until a CI run confirms
+      // it matches Chromium and WebKit, which were measured with this setup.
+      test: navigator.userAgent.includes('Firefox') ? 'todo' : 'error',
       options: {
         runOnly: {
           type: 'tag',
@@ -186,11 +185,16 @@ const preview = {
       },
       source: {
         excludeDecorators: true,
-        // Prefer serialized DOM so docs code panels show HTML for stories that use
-        // custom render functions; type "auto" often surfaces raw source instead.
+        // `transformDocsSource` renders each story with its current args and
+        // shows the HTML, replacing Storybook 11's server snippets (story
+        // JavaScript that doesn't follow args changes).
         type: 'dynamic',
         language: 'html',
         transform: transformDocsSource,
+        // Storybook only calls `transform` when it has some source for the
+        // story; this placeholder covers stories the server can't snippet.
+        // Story-level source still takes precedence.
+        originalSource: '<!-- rendered from the story -->',
       },
     },
   },
@@ -210,6 +214,9 @@ const preview = {
   // each Storybook upgrade.
   tags: ['!autodocs', '!dev'],
   loaders: [FontLoader],
+  // Runs before addon-a11y's axe scan (Storybook runs afterEach hooks in
+  // reverse), so axe never measures an overlay or transition mid-fade.
+  afterEach: [settleAnimations],
 };
 
 export default preview;

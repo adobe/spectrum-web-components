@@ -214,7 +214,7 @@ __metadata:
     "@adobe/spectrum-wc-core": "npm:2.0.0-beta.8"
     "@adobe/swc-tokens": "workspace:*"
     "@custom-elements-manifest/analyzer": "npm:0.10.8"
-    "@storybook/web-components": "patch:@storybook/web-components@npm%3A11.0.0#~/.yarn/patches/@storybook-web-components-npm-11.0.0-3538b1e33c.patch"
+    "@storybook/web-components": "npm:11.0.0"
     "@vitest/browser-playwright": "npm:4.1.7"
     autoprefixer: "npm:10.4.21"
     chromatic: "npm:13.3.5"

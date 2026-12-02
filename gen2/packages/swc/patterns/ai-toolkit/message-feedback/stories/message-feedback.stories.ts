@@ -13,6 +13,7 @@
 import { html } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import '../swc-message-feedback.js';
 
@@ -38,6 +39,7 @@ const meta: Meta = {
     'group-label': 'Response feedback',
     'positive-label': 'Positive response',
     'negative-label': 'Negative response',
+    'swc-message-feedback-change-event': fn(),
   },
   argTypes: {
     // `status` is intentionally unset by default: the component is controlled, so

@@ -33,7 +33,6 @@ const meta: Meta = {
   title: 'Color loupe',
   component: 'swc-color-loupe',
   args: {
-    color: 'rgba(255, 0, 0, 0.5)',
     open: true,
   },
   parameters: {

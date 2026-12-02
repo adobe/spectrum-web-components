@@ -13,7 +13,7 @@
 import { html } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { expect, userEvent, waitFor } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 import {
   TOOLTIP_VARIANTS,
@@ -118,9 +118,6 @@ const meta: Meta = {
     controls: {
       exclude: ['for'],
     },
-    actions: {
-      handles: ['swc-open', 'swc-close', 'swc-after-open', 'swc-after-close'],
-    },
     docs: {
       subtitle: `Brief contextual message that appears near a trigger element.`,
     },
@@ -141,12 +138,10 @@ const meta: Meta = {
     },
   },
   args: {
-    variant: 'neutral',
-    placement: 'top',
-    delay: 1500,
-    offset: 4,
-    'container-padding': 12,
-    'should-flip': true,
+    'swc-open-event': fn(),
+    'swc-close-event': fn(),
+    'swc-after-open-event': fn(),
+    'swc-after-close-event': fn(),
   },
   argTypes: {
     // `actual-placement` is internal CSS-only state that `Tooltip` manages

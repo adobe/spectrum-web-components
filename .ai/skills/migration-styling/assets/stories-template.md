@@ -87,6 +87,8 @@ const meta: Meta = {
   args: {
     variant: '[default variant]',
     size: 'm',
+    // One fn() per event the component dispatches (`fn` from 'storybook/test'),
+    // so the Actions panel logs it: '[event-name]-event': fn(),
   },
   // Storybook generates argTypes from the manifest, including select options
   // for union types. Add an override only for something the type can't

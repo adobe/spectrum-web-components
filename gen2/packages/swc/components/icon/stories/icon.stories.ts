@@ -37,9 +37,6 @@ const template = createTemplate('swc-icon');
 const meta: Meta = {
   title: 'Icon',
   component: 'swc-icon',
-  args: {
-    size: 'm',
-  },
   render: (args) => template(args),
   parameters: {
     docs: {

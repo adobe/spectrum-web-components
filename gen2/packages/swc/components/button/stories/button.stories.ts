@@ -12,6 +12,7 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import {
   BUTTON_FILL_STYLES,
@@ -58,6 +59,7 @@ const meta: Meta = {
     size: 'm',
     'fill-style': 'fill',
     'default-slot': 'Button',
+    'click-event': fn(),
   },
   render: (args) => template(args),
   tags: ['migrated'],

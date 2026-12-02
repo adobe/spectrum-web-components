@@ -13,6 +13,7 @@
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import {
   INFIELD_BUTTON_VALID_SIZES,
@@ -186,7 +187,7 @@ const meta: Meta = {
   title: 'Infield button',
   component: 'swc-infield-button',
   args: {
-    size: 'm',
+    'click-event': fn(),
   },
   render: (args) => template(args),
   decorators: [

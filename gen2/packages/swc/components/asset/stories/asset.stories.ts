@@ -12,12 +12,15 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import {
   ASSET_BACKGROUND_VALUES,
   ASSET_FIT_VALUES,
   type AssetBackground,
   type AssetFit,
+  SWC_ASSET_ERROR_EVENT,
+  SWC_ASSET_LOAD_EVENT,
 } from '@adobe/spectrum-wc-core/components/asset';
 
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
@@ -36,8 +39,6 @@ const template = (storyArgs: Record<string, unknown>) => {
   return templateWithLoadState(rest);
 };
 
-const events = ['swc-asset-load', 'swc-asset-error'];
-
 /**
  * A general image/media primitive that displays a single slotted `<img>` or
  * `<svg>` element, sized and fit to the space provided.
@@ -51,6 +52,8 @@ const meta: Meta = {
   args: {
     fit: 'cover',
     background: 'transparent',
+    [`${SWC_ASSET_LOAD_EVENT}-event`]: fn(),
+    [`${SWC_ASSET_ERROR_EVENT}-event`]: fn(),
   },
   argTypes: {
     // Set internally from the slotted <img>'s load/error events; not a consumer input. Hidden
@@ -62,7 +65,6 @@ const meta: Meta = {
     },
   },
   parameters: {
-    actions: { handles: events },
     docs: {
       subtitle: `Visually represent an image or media asset in your application`,
     },

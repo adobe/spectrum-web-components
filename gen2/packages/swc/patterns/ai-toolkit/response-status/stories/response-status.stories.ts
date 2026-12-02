@@ -13,6 +13,7 @@
 import { html, LitElement, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import '../swc-response-status.js';
 
@@ -38,8 +39,9 @@ const meta: Meta = {
   component: 'swc-response-status',
   args: {
     status: 'active',
-    loader: 'mega',
     'accessible-label': 'Execution steps',
+    'swc-response-status-toggle-event': fn(),
+    'swc-response-status-step-toggle-event': fn(),
   },
   argTypes: {
     // Ordering only. The manifest lists the 29 icon names before the 5 presets,
@@ -64,8 +66,10 @@ const meta: Meta = {
       // contrast ratio) is nondeterministic frame-to-frame rather than a
       // real accessibility signal. The reduced-motion and forced-colors
       // fallbacks already render this text with a flat, compliant color;
-      // see the media queries in response-status.css. addon-a11y can only
-      // exclude a node from every rule, not from `color-contrast` alone.
+      // see the media queries in response-status.css. The title is excluded
+      // from every axe rule, not only `color-contrast`: axe-core has no
+      // per-rule exclusion, and a rule `selector` override replaces the
+      // rule's built-in selector.
       context: {
         exclude: ['.swc-ResponseStatusStep-title'],
       },

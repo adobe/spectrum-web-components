@@ -42,9 +42,6 @@ const ICON_NAMES = Object.keys(UI_ICONS).sort() as UiIconName[];
 const meta: Meta = {
   title: 'UI icons',
   component: 'swc-ui-icon',
-  args: {
-    size: 'm',
-  },
   render: (args) => template(args),
   parameters: {
     docs: {

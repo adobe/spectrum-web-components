@@ -33,8 +33,6 @@ export const OverviewTest: Story = {
   ...Overview,
   parameters: {
     ...Overview.parameters,
-    // TODO(a11y triage): axe reports `label` here; not yet confirmed as a fixture artifact or a real issue.
-    a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<ConversationThread>(
@@ -147,6 +145,7 @@ export const OverviewTest: Story = {
       async () => {
         const promptField = document.createElement('input');
         promptField.type = 'text';
+        promptField.setAttribute('aria-label', 'Prompt');
         canvasElement.append(promptField);
 
         let currentTurns = Array.from(

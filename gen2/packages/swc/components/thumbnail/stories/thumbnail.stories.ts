@@ -38,10 +38,6 @@ const template = createTemplate('swc-thumbnail');
 const meta: Meta = {
   title: 'Thumbnail',
   component: 'swc-thumbnail',
-  args: {
-    size: 500,
-    fit: 'contain',
-  },
   render: (args) => template(args),
   parameters: {
     docs: {

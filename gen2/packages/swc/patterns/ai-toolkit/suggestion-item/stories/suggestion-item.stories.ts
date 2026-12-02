@@ -12,6 +12,7 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import '../swc-suggestion-item.js';
 
@@ -32,6 +33,7 @@ const meta: Meta = {
   component: 'swc-suggestion-item',
   args: {
     'default-slot': 'Create a slide deck from this',
+    'swc-suggestion-event': fn(),
   },
   render: (args) => template(args),
   parameters: {

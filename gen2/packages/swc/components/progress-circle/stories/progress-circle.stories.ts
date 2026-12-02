@@ -45,9 +45,6 @@ const meta: Meta = {
     },
     flexLayout: 'row-wrap',
   },
-  args: {
-    size: 'm',
-  },
   argTypes: {
     'static-color': {
       control: { type: 'select' },

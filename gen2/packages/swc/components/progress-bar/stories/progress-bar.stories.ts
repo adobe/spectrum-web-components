@@ -51,18 +51,10 @@ const meta: Meta = {
     },
     styles: { 'min-inline-size': '250px' },
   },
-  args: {
-    size: 'm',
-    'max-value': 100,
-    'label-position': 'top',
-  },
   argTypes: {
     'label-position': {
       control: { type: 'inline-radio' },
       options: LINEAR_PROGRESS_LABEL_POSITIONS,
-      table: {
-        defaultValue: { summary: 'top' },
-      },
     },
     'static-color': {
       control: { type: 'select' },
@@ -70,9 +62,6 @@ const meta: Meta = {
     },
     value: {
       control: { type: 'number', min: 0, max: 100, step: 1 },
-      table: {
-        defaultValue: { summary: '0' },
-      },
     },
   },
   render: (args) => template(args),

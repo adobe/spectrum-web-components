@@ -423,7 +423,7 @@ export const NullValueRemovesAttribute: Story = {
     </demo-slot-propagation-optional>
   `,
   parameters: {
-    // Renders a bare `<input>` without a label to test attribute propagation alone, so axe's `label` fails by design.
+    // reason: renders a bare `<input>` without a label to test attribute propagation alone, so axe's `label` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {

@@ -13,6 +13,7 @@
 import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
 import {
   CARD_DENSITIES,
@@ -21,6 +22,7 @@ import {
   type CardDensity,
   type CardSize,
   type CardVariant,
+  SWC_CARD_CLICK_EVENT,
 } from '@adobe/spectrum-wc-core/components/card';
 
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
@@ -50,9 +52,7 @@ const meta: Meta = {
   title: 'Card',
   component: 'swc-card',
   args: {
-    size: 'm',
-    variant: 'primary',
-    density: 'regular',
+    [`${SWC_CARD_CLICK_EVENT}-event`]: fn(),
   },
   render: (args) => template(args),
   parameters: {

@@ -128,7 +128,7 @@ export const AccessibleLabelMutationTest: Story = {
     <swc-close-button accessible-label="Close"></swc-close-button>
   `,
   parameters: {
-    // Deliberate negative fixture: the play clears accessible-label, leaving the button unnamed, so axe's `button-name` fails by design.
+    // reason: the play clears accessible-label, leaving the button unnamed, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {
@@ -179,7 +179,7 @@ export const LightDomTextIgnoredTest: Story = {
     <swc-close-button>Dismiss</swc-close-button>
   `,
   parameters: {
-    // Deliberate negative fixture: light DOM text with no accessible-label, which the button ignores, so axe's `button-name` fails by design.
+    // reason: light DOM text with no accessible-label, which the button ignores, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {
@@ -449,7 +449,7 @@ export const MissingAccessibleLabelWarningTest: Story = {
     <swc-close-button></swc-close-button>
   `,
   parameters: {
-    // Deliberate negative fixture: a close button with no accessible-label, so axe's `button-name` fails by design.
+    // reason: a close button with no accessible-label, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
   play: async ({ canvasElement, step }) => {

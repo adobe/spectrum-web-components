@@ -59,7 +59,6 @@ export const meta: Meta = {
     });
   },
   parameters: {
-    actions: { handles: ['change'] },
     docs: {
       subtitle: 'Organize content into sections navigated by a tab bar',
       source: { type: 'dynamic' },
