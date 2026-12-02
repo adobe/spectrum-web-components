@@ -23,6 +23,10 @@ Specs live outside the `core` and `swc` packages so each component family has on
 
 The [documentation field-ownership map](documentation-field-ownership.md) is the Phase 4 first-item review draft: what belongs in DSDS, declarations, JSDoc, CEM, stories, and MDX before trying generation.
 
+The [parallel MDX drafts](mdx-drafts/README.md) try spec-derived prose for status light and tabs, alongside preserved stories, API blocks, and accessibility guidance. Comparison notes distinguish generated prose, preserved content, missing inputs, and the unresolved tabs registration claim. These drafts are not published Storybook pages.
+
+The [JSDoc and CEM findings](jsdoc-cem-findings.md) record the remaining Phase 4 audits: actual extraction results, duplication and display boundaries, reported user interests, and untested follow-ups. No annotation removals or metadata-enrichment changes are implemented.
+
 ## Planning documents
 
 The worked tabs example starts at its [context index](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/README.md). It links the draft spec, one [component decision record](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/decisions.md), and a [temporary migration checklist](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-checklist.md). The old plan and styling-placeholder paths are navigation pointers; the index links the complete historical plan and verification procedures at a fixed revision.

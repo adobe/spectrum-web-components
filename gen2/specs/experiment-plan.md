@@ -124,13 +124,19 @@ The [conversion notes](migration-plan-conversion-notes.md) capture this extracti
 ### Phase 4: Probe documentation and metadata generation
 
 - [x] Define a field-ownership map for DSDS, source declarations, JSDoc, CEM, stories, and MDX before generating anything.
-- [ ] Produce a parallel MDX draft for status light, then tabs. Cover usage, options, and behavior where the spec has sufficient information. Preserve existing accessibility guidance or reference it unchanged; do not generate new accessibility requirements. Preserve story references and existing CEM-backed API rendering; show missing content explicitly.
-- [ ] Audit JSDoc duplication with concrete examples. Keep compiler/runtime declarations, analyzer-required tags, and useful editor descriptions unless a replacement preserves those consumers.
-- [ ] Generate and inspect the CEM using the existing pipeline. Compare intended spec information with extracted implementation data and decide whether validation, documentation generation, or narrowly scoped enrichment addresses each gap.
+- [x] Produce a parallel MDX draft for status light, then tabs. Cover usage, options, and behavior where the spec has sufficient information. Preserve existing accessibility guidance or reference it unchanged; do not generate new accessibility requirements. Preserve story references and existing CEM-backed API rendering; show missing content explicitly.
+- [x] Audit JSDoc duplication with concrete examples. Keep compiler/runtime declarations, analyzer-required tags, and useful editor descriptions unless a replacement preserves those consumers.
+- [x] Generate and inspect the CEM using the existing pipeline. Compare intended spec information with extracted implementation data and decide whether validation, documentation generation, or narrowly scoped enrichment addresses each gap.
 
 Output: side-by-side documentation examples and a metadata ownership recommendation. Evaluate readable output, deterministic regeneration, preservation of examples and API information, and failure behavior for missing or conflicting data. Keep generated drafts separate from maintained docs until reviewed.
 
 First-item review draft: [Documentation field ownership](documentation-field-ownership.md). It distinguishes authored requirements, implemented facts, API annotations, generated metadata, executable examples, and page composition. The pipeline was inspected without producing a CEM or MDX draft. Review the map and its recorded gaps before proceeding to generation; the checked item records a completed draft, not adoption or approval of its proposals.
+
+Second-item review drafts: [Parallel MDX comparison](mdx-drafts/README.md), with status light followed by tabs. The agent-produced drafts retain existing story/API wiring and accessibility text, label preserved material and missing inputs, and withhold the conflicting tabs registration recipe. They remain outside Storybook discovery. This tests prose drafting, not a deterministic generator or rendered-page integration.
+
+The [comparison findings and questions](mdx-drafts/README.md#comparison-findings-and-questions) record the separate-agent review, recovered provenance, draft-author explanations, and unresolved recommendations. They distinguish incomplete spec input from deliberate content placement and copied material. A clean spec-driven rebuild, spec corrections, and Storybook preview remain proposed follow-ups, not work completed by the checked draft item.
+
+Third/fourth-item evidence: [JSDoc and CEM findings](jsdoc-cem-findings.md). The existing analyzer generated a manifest from source revision `bbb52c1fdd`; scoped inspection exposed annotation precedence, inherited size/default gaps, and extraction/display distinctions. The audit recommends retaining analyzer/editor inputs and evaluating agreement checks, with direct spec-read documentation as a future direction. Checked items record completed investigations, not safe tag deletion or an implemented ownership change. Removal experiments, rendered review, and remaining consumer/lifecycle questions are explicit follow-ups; Phase 5 evaluation remains open.
 
 ### Phase 5: Evaluate before changing the workflow
 
@@ -166,5 +172,9 @@ These are proposed relationships, not an implemented pipeline. Upstream design r
 ## Evidence and presentation record
 
 Add short entries to [the exploration log](exploration-log.md) as work happens: what changed and why, with evidence links where useful. Include unsuccessful attempts when there are some to record. Keep background explanations and proposed work out of the log. Update [the modeling decisions log](dsds-decisions.md) when a DSDS modeling question is actually settled.
+
+Keep detailed probe findings, source evidence, questions, and limitations beside the probe artifacts; for the MDX trial, use the [draft comparison record](mdx-drafts/README.md#comparison-findings-and-questions). Link that record here and summarize only the most useful observations in the exploration log. Findings and recommendations are not settled decisions.
+
+The [JSDoc/CEM record](jsdoc-cem-findings.md) holds the metadata audit evidence, reported user interests and directions, corrections, and completion limits. Keep actual extraction separate from downstream display and proposed future information flow.
 
 The presentation should distinguish what exists, what was observed, what is proposed, and what remains untested. Do not treat a validating YAML file as proof of component correctness, reduced maintenance, or successful documentation generation.

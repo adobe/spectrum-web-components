@@ -1,0 +1,135 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../packages/swc/.storybook/blocks';
+
+import * as StatusLightStories from '../../packages/swc/components/status-light/stories/status-light.stories';
+
+<Meta of={StatusLightStories} />
+
+<DocsHeader />
+
+> **Experiment draft:** Spec-derived prose is mixed with explicitly preserved content below. This file does not replace the maintained docs. See the [comparison notes](README.md) for inputs and limitations.
+
+{/* Preserved: DocsHeader uses the existing story intro, overview, status, and import blocks. No DSDS lifecycle metadata is injected. */}
+
+## Usage
+
+{/* Spec-derived: status-light entry, when-to-use guidelines, alternatives, and human Content guidelines. Accessibility and agent-only guidelines are not converted. */}
+
+Use a status light to show an entity's status, such as "Approved" or "Sync failed".
+
+Do not use it as an interactive or removable label. Use an [action button](?path=/docs/components-action-button--docs) when the status must be clickable, or a tag for a removable label. Use a [badge](?path=/docs/components-badge--docs) for a small label without the dot.
+
+Use specific labels such as "Approved", not color names such as "Green". To communicate an unavailable status, write "Unavailable" in the label; there is no disabled state.
+
+## Anatomy
+
+> **Spec gap:** The spec describes a dot and label but does not provide the full anatomy explanation. The following list is preserved from the maintained MDX, not generated from the spec.
+
+{/* Preserved: maintained status-light.mdx, Anatomy. */}
+
+A status light consists of:
+
+- **Colored dot indicator**: visual representation of a status or category
+- **Text label** (required), provided through the default slot: descriptive text providing context
+
+<Canvas of={StatusLightStories.Anatomy} />
+
+## Options
+
+### Sizes
+
+{/* Spec-derived: size trait descriptions. Display order uses the provisional com.adobe.swc.displayOrder.size extension, not enum order; m remains the implied default. */}
+
+The `size` option changes the size of the dot and label:
+
+- **Small (`s`)**: for inline or space-constrained areas
+- **Medium (`m`)**: default, for typical use
+- **Large (`l`)**: for prominent displays
+- **Extra large (`xl`)**: for high-priority statuses
+
+<Canvas of={StatusLightStories.Sizes} />
+
+### Semantic variants
+
+{/* Spec-derived: variant descriptions. The semantic/color split and Canvas mapping are retained from existing stories, not inferred from enum order. */}
+
+Semantic values of `variant` give the dot a status meaning:
+
+- **`neutral`**: default, for archived, deleted, paused, draft, not started, or ended
+- **`info`**: for active, in use, live, or published
+- **`positive`**: for approved, complete, success, new, purchased, or licensed
+- **`notice`**: for needs approval, pending, scheduled, syncing, indexing, or processing
+- **`negative`**: for error, alert, rejected, or failed
+
+{/* Preserved: maintained MDX's restriction is stronger than the spec's trait description. Keep it visible rather than silently dropping it. */}
+
+> **Spec gap:** The following restriction is preserved from the maintained MDX; the spec does not state it explicitly.
+
+Semantic status lights should never be used for color coding categories or labels, and vice versa.
+
+<Canvas of={StatusLightStories.SemanticVariants} />
+
+### Non-semantic variants
+
+{/* Spec-derived: category-color values and when-to-use category limit. The grouping and matching story remain authored inputs. */}
+
+Use color variants for eight or fewer categories. The category colors are `fuchsia`, `indigo`, `magenta`, `purple`, `seafoam`, `yellow`, `chartreuse`, `celery`, `cyan`, `pink`, `turquoise`, `brown`, `cinnamon`, and `silver`.
+
+The spec marks `pink`, `turquoise`, `brown`, `cinnamon`, and `silver` as new in gen2.
+
+<Canvas of={StatusLightStories.NonSemanticVariants} />
+
+## Behaviors
+
+### Text wrapping
+
+> **Spec gap:** The spec does not describe wrapping or its styling control. The following explanation and story are preserved from the maintained MDX.
+
+{/* Preserved: maintained status-light.mdx, Text wrapping. */}
+
+When the text is too long for the horizontal space available, it wraps to form another line. You can control the wrapping behavior by setting a `max-inline-size` style on the component.
+
+<Canvas of={StatusLightStories.TextWrapping} />
+
+{/* Preserved verbatim: maintained status-light.mdx, Accessibility section, including its Canvas. No accessibility requirements or verification claims are generated from DSDS. */}
+
+## Accessibility
+
+### Features
+
+The `<swc-status-light>` element implements several accessibility features:
+
+#### Visual accessibility
+
+- Status information is conveyed through both color and text labels, not relying on color alone
+- High contrast mode is supported with appropriate color overrides
+- Sufficient color contrast is maintained between the status dot and background
+
+#### Semantic meaning
+
+- Semantic variants provide consistent color associations for common statuses
+- Text labels provide clear context for all users
+- Disabled status lights are deprecated for Spectrum 2. Content like "Unavailable" may be used to communicate that concept instead.
+
+#### Non-interactive element
+
+- Status lights have no interactive behavior and are not focusable
+- Screen readers will announce the status light content as static text
+- No keyboard interaction is required or expected
+
+> ⚠️ **Important:** In focus mode, only interactive elements and their associated labels/descriptions are announced. If content is not a label or description for a focusable element, it will not be read. For non-interactive content, screen reader users must [switch to browse mode](/docs/guides-accessibility-screen-reader-testing--docs#screen-reader-modes). This is expected behavior, not a bug: ensure you test both modes when evaluating component accessibility.
+
+### Best practices
+
+- Always provide a descriptive text label that explains the status
+- Use semantic variants (`neutral` (default), `info`, `positive`, `negative`, `notice`) when the status has specific meaning
+- Status lights are not interactive elements: for interactive status indicators, consider using buttons, tags, or links instead
+- Use meaningful, specific labels (e.g., "Approved" instead of "Green")
+- Ensure sufficient color contrast between the status light and its background
+- For non-semantic variants, ensure the text label provides complete context
+
+<Canvas of={StatusLightStories.Accessibility} />
+
+{/* Preserved: CEM-backed API rendering and feedback. No hand-authored replacement API table. */}
+
+<DocsFooter />

@@ -35,7 +35,7 @@ Changed the trial direction from a combined supporting plan to one component-lev
 
 ### What has not happened yet
 
-Tabs planning has been restructured; status light's planning documents and existing accessibility specification content are unchanged. MDX generation and JSDoc deduplication have not been tried, and no CEM or workflow-skill changes have been made.
+At the end of Phase 3, tabs planning had been restructured; status light's planning documents and existing accessibility specification content were unchanged. MDX generation and JSDoc deduplication had not been tried, and no CEM or workflow-skill changes had been made.
 
 These are already-migrated components. They let us explore the document structure, but do not yet prove that it improves a new migration. Spectrum Source consumption remains future work.
 
@@ -50,3 +50,19 @@ Review surfaced a previously unstated pain point: agents cite identifiers such a
 ### Phase 4: Map ownership before generating
 
 Drafted a [field-ownership map](documentation-field-ownership.md) after tracing the current analyzer, Storybook blocks, and status light/tabs inputs. Existing pages already combine story metadata, CEM-backed API tables, and MDX prose; a spec-to-MDX probe should preserve those boundaries rather than duplicate the whole page. Recorded missing spec prose and a tabs registration claim that disagrees with source. No MDX or CEM was generated, and no JSDoc or skills were changed.
+
+### Phase 4: Try parallel MDX drafts
+
+Produced [status light and tabs drafts](mdx-drafts/README.md) using DSDS for usage and option prose, plus tabs composition and event guidance. Preserved existing stories, header/footer blocks, and accessibility text; marked missing anatomy/wrapping input and withheld the conflicting tabs registration recipe. The trial still needs manually supplied section/story mapping and preservation decisions, so it does not demonstrate deterministic regeneration. Maintained docs, specs, source, JSDoc, and skills are unchanged; no CEM was generated or Storybook route added.
+
+Correction: I first read the drafts' new Usage sections as information the spec added, but the specs were AI-generated from existing documentation, so that claim didn't hold; the section appears because the spec gives the page a different backbone than the skill the maintained MDX follows.
+
+### Phase 4: Record the draft comparison
+
+Recorded the separate-agent review and draft-author answers in the [comparison findings](mdx-drafts/README.md#comparison-findings-and-questions). New Usage sections mainly reorganize existing guidance; copied anatomy and wrapping prose masks incomplete spec inputs. Tabs' omitted direction keys were a deliberate placement choice, not a spec gap. The wrapping story already contains the `max-inline-size` example, and the registration claim traces to an unsupported expansion of historical plan wording. No requirements, drafts, or implementation were changed by this review; grouping, provenance, and a clean spec-driven rebuild remain open.
+
+## 2026-12-02: JSDoc and CEM expose different consumers
+
+Integrated the [JSDoc/CEM audit](jsdoc-cem-findings.md). Most source documentation still serves extraction or editor help; status light's variant tag overrides field wording, and its concrete CEM loses the size default and component-specific size explanation. `@internal` removes members rather than merely labeling them. Corrected the handoff's claim about class descriptions: they exist in CEM but are not rendered by the inspected API table.
+
+The follow-up discussion favored exploring direct spec-read documentation over generated JSDoc, while retaining code/API agreement checks and useful editor descriptions. Questions about examples, release facts, and a public description containing a tentative removal plan exposed separate ownership needs. These are directions to evaluate, not implemented changes; the scoped audits are complete, but rendering and safe-removal experiments remain untested.
