@@ -7,7 +7,7 @@ entries:
   - kind: component
     id: tabs
     name: Tabs
-    description: Groups related content into panels. The user selects one tab at a time to show its panel.
+    description: A tabbed interface with a tablist of tab controls and associated tabpanel regions. The user selects one tab at a time to show its panel.
     metadata:
       status: { status: experimental }
       since: 2.0.0-beta.1
@@ -33,7 +33,7 @@ entries:
       - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/README.md
         rel: relates-to
         role: SWC planning context
-        note: Links to component decisions, temporary work tracking, implementation, and the separate accessibility input.
+        note: Links to component decisions, temporary work tracking, implementation, and supporting accessibility context.
 
     traits:
       - traitType: variant
@@ -82,42 +82,155 @@ entries:
         for: all
         framing: when-to-use
         items:
-          - level: should
+          - id: related-content-views
+            level: should
             statement: Use to switch between related views of the same content without leaving the page.
             checkedBy: manual
-          - level: should-not
+          - id: same-page-section-alternative
+            level: should
+            statement: Prefer a table of contents and in-page links to headings or regions for same-page sections that do not need tabs-widget keyboard semantics; progressive enhancement from links and sections can be simpler and more robust.
+            evidence:
+              - href: https://inclusive-components.design/tabbed-interfaces/
+          - id: application-route-alternative
+            level: should
+            statement: Communicate single-page application views or routes as distinct pages or regions, with appropriate focus management, document titles, and links, rather than tabpanel semantics, unless the interface is explicitly a tabs widget.
+            evidence:
+              - href: https://inclusive-components.design/tabbed-interfaces/
+          - id: site-navigation-exclusion
+            level: should-not
             statement: Do not use for site navigation. Use links.
             checkedBy: manual
-          - level: should-not
+            evidence:
+              - href: https://inclusive-components.design/tabbed-interfaces/
+          - id: command-menu-exclusion
+            level: should-not
             statement: Do not use for a list of commands. Use a menu.
             checkedBy: manual
+            evidence:
+              - href: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
 
       - kind: guidelines
         for: all
         title: Accessibility
         items:
-          - level: must
+          - id: tablist-accessible-name
+            level: must
             statement: Give the tab list an accessible name with `accessible-label`.
-            checkedBy: automated
             evidence:
               - href: https://www.w3.org/TR/WCAG22/#name-role-value
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
+          - id: activation-performance
+            level: should
+            statement: Use automatic activation when panel content is present and can appear without delay; use manual activation for expensive or lazy-rendered content.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#pattern-in-the-apg
+
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements
+        description: Maintained accessibility requirements for the Tabs family, extracted from the historical accessibility analysis. The contributor document retains supporting context rather than a second contract. Internal visibility is SWC metadata, not automatic filtering or access control.
+        tags: [accessibility]
+        $extensions:
+          com.adobe.swc:
+            visibility: internal
+            audience: contributors
+        items:
+          - id: tablist-role-and-name
+            level: must
+            statement: Expose a named `tablist` on the container or its internal wrapper, containing named `tab` controls.
+            checkedBy: automated
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#accessibility-tree-expectations
             checks:
               - href: ../../packages/swc/components/tabs/test/tabs.a11y.spec.ts
-          - level: must
-            statement: Keep `aria-selected` on the tabs the same as the visible panel.
-            checkedBy: automated
+                role: ARIA snapshots of named tablists and tabs in supplied fixtures
+          - id: single-selection
+            level: must
+            statement: Allow only one selected tab at a time.
             evidence:
-              - href: https://www.w3.org/TR/WCAG22/#info-and-relationships
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#automated-tests
             checks:
-              - href: ../../packages/swc/components/tabs/test/tabs.test.ts
-          - level: must
+              - to: tabs#selection-verification
+                role: Required unit-test coverage
+          - id: selection-panel-synchronization
+            level: must
+            statement: When a tab is selected, show its associated panel as the only visible panel.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks:
+              - to: tabs#selection-verification
+                role: Required unit-test coverage
+          - id: resolvable-tab-panel-references
+            level: must
+            statement: Keep tab-panel ID references resolvable in supported compositions, without silent cross-root naming or relationship failures.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#shadow-dom-and-cross-root-aria-issues
+            checks:
+              - to: tabs#aria-verification
+                role: Required ARIA relationship coverage
+          - id: keyboard-operability
+            level: must
             statement: Make all tab selection and navigation work with a keyboard.
-            checkedBy: automated
             evidence:
               - href: https://www.w3.org/TR/WCAG22/#keyboard
-              - href: https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#keyboard-and-focus
+            checks:
+              - to: tabs#keyboard-verification
+                role: Required Playwright keyboard coverage
+          - id: activation-modes
+            level: must
+            statement: Support automatic activation by default and manual activation, where arrows move focus without selecting and Enter, Space, or click selects the focused tab.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks:
+              - to: tabs#selection-verification
+                role: Required activation-state coverage
+              - to: tabs#keyboard-verification
+                role: Required automatic and manual keyboard coverage
+          - id: roving-focus
+            level: must
+            statement: Use a single roving tab stop within an enabled tablist, allowing manual-mode focus to differ from selection until activation.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#keyboard-and-focus
+            checks:
+              - to: tabs#keyboard-verification
+                role: Required focus and selection coverage
+          - id: orientation-semantics
+            level: must
+            statement: Set `aria-orientation="vertical"` on a vertical tablist.
+            checkedBy: automated
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
             checks:
               - href: ../../packages/swc/components/tabs/test/tabs.test.ts
+                role: AriaOrientationTest
+          - id: directional-navigation
+            level: must
+            statement: Map arrow navigation to the declared direction and provide Home and End navigation according to the supported APG keyboard model.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#keyboard-and-focus
+              - href: https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
+            checks:
+              - to: tabs#keyboard-verification
+                role: Required directional and Home/End coverage
+          - id: panel-focus-traversal
+            level: must
+            statement: Let Tab move from the tablist to meaningful content in the active panel and Shift+Tab move back without trapping focus.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#keyboard-and-focus
+            checks:
+              - to: tabs#keyboard-verification
+                role: Required tablist-to-panel traversal coverage
+          - id: shared-focus-navigation
+            level: should
+            statement: Use `FocusgroupNavigationController` for linear arrows and roving tabindex where its model fits, keeping tabs-specific activation and panel traversal in component logic unless deliberately promoted to shared infrastructure.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#extending-focus-infrastructure-vs-component-logic
+          - id: fixed-widget-semantics
+            level: must-not
+            statement: Remap the tabs family to a different ARIA widget, such as a menu or listbox, through author role overrides.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
 
       - kind: definitions
         for: all
@@ -145,7 +258,7 @@ entries:
         title: Keyboard
         items:
           - term: Tab
-            definition: Moves focus into the tab list, to the selected tab. Then moves focus to the panel.
+            definition: Moves focus into the tab list at its roving tab stop, then to the active panel or its first focusable content.
           - term: Left Arrow / Right Arrow
             definition: In horizontal tabs, moves focus to the previous or next tab. In automatic mode, also selects it.
           - term: Up Arrow / Down Arrow
@@ -162,6 +275,71 @@ entries:
         items:
           - term: change
             definition: Interaction selects a different tab and dispatches a cancelable `change` event. Calling `preventDefault()` restores the previous selection.
+
+      - kind: steps
+        for: all
+        title: Contributor accessibility test plan
+        description: Required coverage extracted from the accessibility specification, not implemented tests, completed checks, or a claim of WCAG 2.2 AA compliance.
+        tags: [accessibility]
+        ordered: false
+        $extensions:
+          com.adobe.swc:
+            visibility: internal
+            audience: contributors
+        items:
+          - id: selection-verification
+            title: Unit tests
+            description: Test that only one tab is selected, `aria-selected` mirrors selection, and only its associated panel is visible. Cover the documented activation configuration, including the automatic default and manual activation.
+            uses:
+              - to: tab
+              - to: tab-panel
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: axe-verification
+            title: Axe and Storybook tests
+            description: Run axe WCAG 2.x checks on horizontal and vertical Storybook examples where those directions are supported, and investigate reported violations.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: aria-verification
+            title: Playwright ARIA tests
+            description: Use separate automatic and manual stories or snapshots to verify named tablist, tab, and tabpanel roles, selected versus unselected states, and active-panel exposure. Assert `aria-controls` and `aria-labelledby` relationships and valid ID resolution in supported compositions; snapshots alone do not prove IDREF validity.
+            uses:
+              - to: tab
+              - to: tab-panel
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#automated-tests
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#summary-checklist
+                rel: cites
+          - id: keyboard-verification
+            title: Playwright keyboard tests
+            description: Test Tab entry into the tablist, Tab exit to the active panel or its first focusable content, and Shift+Tab back. Verify orientation-specific arrows and Home/End where implemented. In manual mode, arrows move focus without selection and Space/Enter selects; in automatic mode, arrow navigation moves selection with focus. Cover panel entry with focusable and non-focusable first content according to the chosen APG example.
+            uses:
+              - to: tab
+              - to: tab-panel
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#automated-tests
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#keyboard-and-focus
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#summary-checklist
+                rel: cites
+          - id: contrast-and-focus-verification
+            title: Contrast and focus review
+            description: Verify that selected and unselected tabs are distinguishable and the focus ring is discernible, applying design-system non-text contrast and focus appearance requirements. Record the verification method and findings separately; this step does not establish existing automated coverage.
+            uses:
+              - to: tab
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: assistive-technology-verification
+            title: Manual screen-reader smoke tests
+            description: Perform manual smoke testing with VoiceOver and NVDA, or project-standard alternatives, checking named tablist/tab/tabpanel roles, selected-state announcements, panel exposure, and keyboard focus behavior. Record results separately from this test plan.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#summary-checklist
+                rel: cites
 
   - kind: component
     id: tab
@@ -203,16 +381,54 @@ entries:
       - kind: guidelines
         for: all
         items:
-          - level: must
+          - id: tab-accessible-name
+            level: must
             statement: Give every tab a text label, or an `aria-label` when it shows only an icon.
-            checkedBy: automated
-            checks:
-              - href: ../../packages/swc/components/tabs/test/tabs.a11y.spec.ts
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#accessibility-tree-expectations
           - level: must
             statement: Set the same `tab-id` on a tab and its panel.
             checkedBy: automated
             checks:
               - href: ../../packages/swc/components/tabs/test/tabs.test.ts
+
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements
+        tags: [accessibility]
+        $extensions:
+          com.adobe.swc:
+            visibility: internal
+            audience: contributors
+        items:
+          - id: tab-role
+            level: must
+            statement: Expose `role="tab"` on each tab control.
+            checkedBy: automated
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks:
+              - href: ../../packages/swc/components/tabs/test/tabs.test.ts
+                role: AriaRolesTest
+          - id: tab-selection-state
+            level: must
+            statement: Expose `aria-selected="true"` on the active tab and `aria-selected="false"` on all others, synchronized with panel visibility.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks:
+              - to: tabs#selection-verification
+                role: Required unit-test coverage
+              - to: tabs#aria-verification
+                role: Required selected and unselected ARIA coverage
+          - id: tab-controls-panel
+            level: must
+            statement: Set each tab's `aria-controls` to the DOM `id` of its associated panel.
+            checkedBy: automated
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks:
+              - href: ../../packages/swc/components/tabs/test/tabs.test.ts
+                role: AriaRolesTest relationship assertions in the light-DOM fixture
 
       - kind: definitions
         for: all
@@ -240,3 +456,49 @@ entries:
         id: selected
         name: Selected
         description: The panel is visible. Set by the parent.
+
+    sections:
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements
+        tags: [accessibility]
+        $extensions:
+          com.adobe.swc:
+            visibility: internal
+            audience: contributors
+        items:
+          - id: panel-role
+            level: must
+            statement: Expose `role="tabpanel"` on each panel.
+            checkedBy: automated
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks:
+              - href: ../../packages/swc/components/tabs/test/tabs.test.ts
+                role: AriaRolesTest
+          - id: panel-labelled-by-tab
+            level: must
+            statement: Give each panel an accessible name through `aria-labelledby` referencing its controlling tab's DOM `id`.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks:
+              - to: tabs#aria-verification
+                role: Required panel naming and relationship coverage
+          - id: inactive-panel-hidden
+            level: must
+            statement: Hide inactive panels from sight and assistive technology using `hidden` or an equivalent hiding mechanism, without exposing stale panel state.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks:
+              - to: tabs#selection-verification
+                role: Required panel visibility coverage
+              - to: tabs#aria-verification
+                role: Required inactive-panel exposure coverage
+          - id: panel-focus-entry
+            level: should
+            statement: Give the active panel `tabindex="0"` when its first content is not focusable; the panel tab stop may be omitted when its first child is focusable, according to the chosen APG example.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks:
+              - to: tabs#keyboard-verification
+                role: Required focusable and non-focusable panel-entry coverage
