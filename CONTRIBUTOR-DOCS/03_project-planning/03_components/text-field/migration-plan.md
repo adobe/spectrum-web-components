@@ -11,8 +11,7 @@
 <details open>
 <summary><strong>In this doc</strong></summary>
 
-- [TL;DR](#tldr)
-    - [Blocker status](#blocker-status)
+- [Migration status](#migration-status)
 - [1st-gen API surface](#1st-gen-api-surface)
     - [Properties / attributes](#properties--attributes)
     - [Methods](#methods)
@@ -28,10 +27,6 @@
 - [Changes overview](#changes-overview)
     - [Must ship: breaking or a11y-required](#must-ship-breaking-or-a11y-required)
     - [Additive: ships when ready, zero breakage for consumers already on 2nd-gen](#additive-ships-when-ready-zero-breakage-for-consumers-already-on-2nd-gen)
-- [2nd-gen API decisions](#2nd-gen-api-decisions)
-    - [Public API](#public-api)
-    - [Behavioral semantics](#behavioral-semantics)
-    - [Accessibility semantics notes (2nd-gen)](#accessibility-semantics-notes-2nd-gen)
 - [Architecture: core vs SWC split](#architecture-core-vs-swc-split)
 - [Migration checklist](#migration-checklist)
     - [Preparation (this ticket)](#preparation-this-ticket)
@@ -57,24 +52,13 @@
 >
 > This plan is **provisional**. It was drafted before the Figma `S2 / Web (Desktop scale)` reference and a sibling `spectrum-css@spectrum-two` checkout were available, and before the non-a11y gen1 Jira issue list was pulled. Sections that depend on those inputs are marked. See [Blockers and open questions](#blockers-and-open-questions).
 >
-> This plan provides recommendations, not just observations. It draws heavily on the [component accessibility specification](./component-accessibility-specification.md), which is authoritative for the 2nd-gen semantic and labelling design and was authored against the approved [forms strategy RFC](../../05_strategies/forms-strategy-rfc.md) (SWC-1888).
+The [Text field DSDS](../../../../gen2/specs/components/text-field.dsds.yaml) is the editing home for the extracted Text Field contract, usage guidance, and contributor verification plan. This document retains legacy migration comparisons, architectural rationale, dependencies, unresolved questions, and delivery evidence. The [accessibility context document](./component-accessibility-specification.md) retains unique analysis and the unverified legacy Jira inventory. The [original plan](https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md) preserves the extraction source, including the former API tables and verification expectations. Source declarations and JSDoc remain the home for implemented API metadata. Text Area, Combobox, and other siblings are outside this DSDS extraction.
 
 ---
 
-## TL;DR
+## Migration status
 
-- **Scope narrows to single-line.** 1st-gen `sp-textfield` covers both single-line and multiline (`multiline`/`grows`/`rows`). 2nd-gen splits these: `swc-text-field` is **single-line only**, and multiline moves to a separate **`swc-text-area`** component (per the [a11y analysis](./component-accessibility-specification.md#recommendations-swc-text-field)). `multiline`, `grows`, and `rows` therefore leave this component's surface. **Scope split confirmed (Q6).**
-- **Labelling and description/error move in-shadow.** 2nd-gen does **not** depend on a migrated `swc-field-label`/`swc-help-text`. Shared mixins render the visible label, required indicator, description, and error message inside the field's own shadow root, eliminating 1st-gen's cross-root ARIA reach-in and two-writer hazard: **`LabellingMixin`** (name/label) and **`FieldDescriptionMixin`** (description/error-text). Form participation uses a shared **`FieldAssociationController`** (SWC-2467) via `ElementInternals`. The controller remains a sequenced dependency delivered under epic SWC-2323 (Q8).
-- **Build the controllers iteratively, following the `LinearProgressMixin` precedent.** Progress bar and meter share a single [`LinearProgressMixin`](../../../../2nd-gen/packages/core/mixins/linear-progress-mixin.ts) that owns the typed property surface, `label`/`description` slots (via `SlotPresenceController`), container ids, and the accessible-name dev warning, while staying deliberately silent on each component's own concerns (`role`, animation). The field controllers should be scoped the same way: prove them on `swc-text-field` first, generalize to `number-field`/`color-field`/`text-area`, and refactor toward a richer shared shape only as real similarities surface. Do not over-build the shared abstraction ahead of a second consumer.
-- **Headline breaking changes (must ship):** remove `quiet` (removed in S2, Q1); rename `label` → `accessible-label` and add `accessible-labelledby`/`accessible-describedby`, dropping the placeholder-as-`aria-label` fallback in favor of a dev-warning (Q10); drop the `TruncatedValueTooltipController` and its tooltip dependency entirely (Q9).
-- **A11y is non-negotiable and well-specified.** Add error association via `aria-describedby` when invalid (not `aria-errormessage`; see [Decision log](#decision-log)), `inputmode`, native form association, `delegatesFocus: true`, and `:focus-visible` keyboard-focus differentiation (a WCAG 2.4.7 gap in 1st-gen).
-- **Largest risks / decisions:** now largely settled: the single-line/multiline split (Q6, confirmed), the field-family sharing model (Q7, direction set: shared controllers, iterate), and the sequenced delivery of the two shared controllers (Q8). The remaining architectural work is executing on the controllers, not choosing the approach.
-- **Side-label is core, not additive.** `label-position` (`top`/`side`) is a core layout mode of the field, following the meter/progress-bar precedent in [`LinearProgressMixin`](../../../../2nd-gen/packages/core/mixins/linear-progress-mixin.ts). It is owned by the shared `.swc-FormField` grid, not `field-label`.
-- **Deferred, not dropped:** character count, in-field pending (infield progress circle, not yet built), required-without-asterisk styling, the new inline variant, and in-field ContextualHelp. (`prefix` affix was pulled into scope during implementation; see the [Decision log](#decision-log).)
-
-### Blocker status
-
-No hard blockers remain for the plan. The prior blocker, the field-family sharing model, is directionally resolved (see the controllers bullet above and the [Decision log](#decision-log)). Remaining items are non-blocking design/token confirmations (token extraction Q20, label overflow Q24, contrast Q25) and the sequenced controller delivery (Decision log).
+The plan records no hard blockers. The sharing direction is recorded in the [Decision log](#decision-log). Remaining items include design/token confirmations (token extraction Q20, label overflow Q24, contrast Q25), pending manual screen-reader verification, and unchecked delivery/review work below. This reconciliation does not mark a migration phase complete or reverify historical completion claims.
 
 Settled decisions are recorded in the [Decision log](#decision-log).
 
@@ -256,10 +240,10 @@ Migrate `swc-text-field` **first among the field family**, using it as the provi
 | #   | What changes | 1st-gen behavior | 2nd-gen behavior | Consumer migration path |
 | --- | ------------ | ---------------- | ---------------- | ----------------------- |
 | B1 | Remove `quiet` | `quiet` attribute renders a no-background field | Attribute removed (confirmed by Design; sources: [rendering analysis](../textfield/rendering-and-styling-migration-analysis.md#css-spectrum-2-changes) + Figma matrix) | Remove `quiet`; dense/table use case maps to the inline variant (Q17). |
-| B2 | Rename `label` → `accessible-label` | `label` sets `aria-label` and falls back to `placeholder` | `accessible-label` sets `aria-label`; placeholder fallback removed and dev-warned; visible label is slotted and rendered in-shadow (source: [a11y analysis](./component-accessibility-specification.md#aria-roles-states-and-properties)) | Rename `label` → `accessible-label`, or provide a slotted visible label. Unlabeled fields now dev-warn. |
+| B2 | Rename `label` → `accessible-label` | `label` sets `aria-label` and falls back to `placeholder` | `accessible-label` sets `aria-label`; placeholder fallback removed and dev-warned; visible label is slotted and rendered in-shadow (source: [a11y analysis](https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md)) | Rename `label` → `accessible-label`, or provide a slotted visible label. Unlabeled fields now dev-warn. |
 | B3 | Split multiline into `swc-text-area` | `sp-textfield[multiline]` | `swc-text-field` is single-line only; use `swc-text-area` for multiline | Replace `<sp-textfield multiline>` with `<swc-text-area>`; `grows`/`rows` move there. |
-| B4 | Drop truncated-value tooltip | `TruncatedValueTooltipController` + `tooltip-placement` | Removed; full value reachable natively; optional pointer-only `title` (source: [a11y analysis](./component-accessibility-specification.md#aria-roles-states-and-properties)) | Remove `tooltip-placement`; no replacement needed. |
-| B5 | Narrow `autocomplete` type | Union widened with combobox-only `'list'`/`'none'` | Dedicated `autocomplete` type without combobox tokens (source: [a11y analysis](./component-accessibility-specification.md#aria-roles-states-and-properties)) | Combobox tokens move to the combobox component; ordinary tokens unaffected. |
+| B4 | Drop truncated-value tooltip | `TruncatedValueTooltipController` + `tooltip-placement` | Removed; full value reachable natively; optional pointer-only `title` (source: [a11y analysis](https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md)) | Remove `tooltip-placement`; no replacement needed. |
+| B5 | Narrow `autocomplete` type | Union widened with combobox-only `'list'`/`'none'` | Dedicated `autocomplete` type without combobox tokens (source: [a11y analysis](https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md)) | Combobox tokens move to the combobox component; ordinary tokens unaffected. |
 | B15 | Rename help/error slots | `help-text` / `negative-help-text` slots (from `ManageHelpText`) | `description` / `error-text` slots, matching React Spectrum and the `LinearProgressMixin` precedent | Rename `slot="help-text"` → `slot="description"` and `slot="negative-help-text"` → `slot="error-text"`. |
 | B16 | Consolidate authored statuses | Separate `disabled`, `readonly`, `invalid`, and `valid` booleans | Optional `fieldStatus` / `field-status` with one value: `disabled`, `invalid`, `valid`, or `readonly`; default `undefined`, no aliases | Replace the boolean with its corresponding status value. Clear it with `undefined` or remove the attribute; keep `required` separate. |
 
@@ -290,7 +274,7 @@ Migrate `swc-text-field` **first among the field family**, using it as the provi
 
 | #   | What ships | 2nd-gen behavior | Consumer migration path |
 | --- | ---------- | ---------------- | ----------------------- |
-| C1 | `label-position` (`top`/`side`) | Core layout mode: the visible label renders above (`top`, default) or beside (`side`) the input. Owned by the shared `.swc-FormField` CSS grid, following the meter/progress-bar precedent in [`LinearProgressMixin`](../../../../2nd-gen/packages/core/mixins/linear-progress-mixin.ts), **not** `field-label`. Reclassified from additive to core. | None (new capability; default `top` matches prior single-position behavior). Ships with the shared form-field styles. |
+| C1 | `label-position` (`top`/`side`) | Core layout mode: the visible label renders above (`top`, default) or beside (`side`) the input. Owned by the shared `.swc-FormField` CSS grid, following the meter/progress-bar precedent in [`LinearProgressMixin`](../../../../gen2/packages/core/mixins/linear-progress-mixin.ts), **not** `field-label`. Reclassified from additive to core. | None (new capability; default `top` matches prior single-position behavior). Ships with the shared form-field styles. |
 
 ### Additive: ships when ready, zero breakage for consumers already on 2nd-gen
 
@@ -308,81 +292,11 @@ Migrate `swc-text-field` **first among the field family**, using it as the provi
 
 ---
 
-## 2nd-gen API decisions
-
-These are derived from the 1st-gen implementation, the [component accessibility specification](./component-accessibility-specification.md), the [rendering-and-styling analysis](../textfield/rendering-and-styling-migration-analysis.md), the approved forms strategy (SWC-1888), and React Spectrum. The Figma `S2 / Web (Desktop scale)` visual spec and a `spectrum-css@spectrum-two` checkout were not available while drafting; visual-matrix items are provisional.
-
-- **Confirmed**: directly supported by source material
-- **Inferred**: recommended from multiple signals, not stated in one authoritative source
-- **Open question**: unresolved; see [Blockers and open questions](#blockers-and-open-questions)
-
-### Public API
-
-#### Properties / attributes (2nd-gen)
-
-| Property | Type | Default | Attribute | Notes |
-| -------- | ---- | ------- | --------- | ----- |
-| `accessibleLabel` | `string` | `''` | `accessible-label` | **Confirmed.** Sets `aria-label` on the input. Replaces 1st-gen `label`. |
-| `accessibleLabelledby` | element refs | — | `accessible-labelledby` | **Confirmed.** External labelling via `ariaLabelledByElements` (grid header case). |
-| `accessibleDescribedby` | element refs | — | `accessible-describedby` | **Confirmed.** External description via `ariaDescribedByElements`. |
-| `value` | `string` | `''` | (property) | **Inferred.** Single-line value is a string; drop the `string \| number` base union (that was for `number-field`). |
-| `name` | `string \| undefined` | `undefined` | `name` (reflect) | **Confirmed.** Form control name. |
-| `type` | `'text' \| 'url' \| 'tel' \| 'email' \| 'password'` | `'text'` | `type` (reflect) | **Confirmed.** Closed 1st-gen set; `search` and `number` are intentionally excluded (own components), diverging from React Spectrum's open union (Q27). Unsupported values render and sanitize as `text`, while `validateEnum` warns about the authored value in debug mode; no `_type` backing property (Q13). |
-| `placeholder` | `string` | `''` | `placeholder` | **Confirmed.** Never the accessible name; no `aria-placeholder`. |
-| `pattern` | `string \| undefined` | `undefined` | `pattern` | **Confirmed.** |
-| `inputmode` | `string \| undefined` | `undefined` | `inputmode` | **Confirmed.** New; virtual-keyboard hint. |
-| `autocomplete` | dedicated token type | `undefined` | `autocomplete` (reflect) | **Confirmed.** No combobox tokens. |
-| `maxlength` / `minlength` | `number` | `undefined` | `maxlength` / `minlength` | **Inferred.** Prefer `undefined` over the `-1` sentinel. |
-| `required` | `boolean` | `false` | `required` (reflect) | **Confirmed.** Native `required`; no `aria-required`. Not set on the input while `field-status="readonly"`, because a read-only field is barred from validation. |
-| `fieldStatus` | `'disabled' \| 'invalid' \| 'valid' \| 'readonly' \| undefined` | `undefined` | `field-status` (reflect) | **Confirmed (forms checkpoint).** Replaces the four writable status booleans without aliases. Invalid drives error presentation, `aria-invalid`, description association, and `customError`; valid does not bypass constraints and has no checkmark. Disabled and read-only preserve native form semantics: the component bars them from constraint validation itself (`willValidate` is `false`) and does not mirror `disabled` or `readonly` as host attributes. A `disabled` custom state (`:state(disabled)`, set for the authored status and the `<fieldset disabled>` cascade) is the single styling hook. The status values live in the shared core `FieldStatus` type. `required` remains independent. |
-| `labelPosition` | `'top' \| 'side'` | `'top'` | `label-position` (reflect) | **Confirmed (core).** Places the visible label above (`top`) or beside (`side`) the input. Owned by the shared `.swc-FormField` grid, mirroring the meter/progress-bar `label-position` in `LinearProgressMixin` (C1). |
-| `necessityIndicator` | `'icon' \| 'label'` | `'icon'` | `necessity-indicator` (reflect) | **Confirmed.** Marks the visible label with an asterisk for required fields, or with `(required)` / `(optional)` text when `label` is selected. Only the decorative icon is hidden from assistive technology; text contributes to the accessible name. Native `required` remains unchanged. |
-| `size` | `'s' \| 'm' \| 'l' \| 'xl'` | `'m'` | `size` (reflect) | **Inferred.** Give an explicit default `m` (drop `noDefaultSize`). |
-| `allowedKeys` | `string` | `''` | `allowed-keys` | **Open question (Q11).** Niche 1st-gen quirk; carry forward or drop. |
-| `focused` | — | — | — | **Inferred: remove.** Replace the reflected `focused` attribute with CSS `:focus-visible`/`:focus-within` (Q12). |
-| `quiet`, `multiline`, `grows`, `rows`, `truncatedValueTooltipPlacement` | — | — | — | **Removed** (see B1, B3, B4). |
-
-#### Visual matrix (2nd-gen)
-
-**Visual axes confirmed by the received S2 state matrix (2026-08-18); exact token values still to be extracted from Figma (the source of truth), Q20.** Axes: sizes `s`/`m`/`l`/`xl`; label position **top and side** (both present at every size; a core layout mode, C1, Q2); states default / hover / focus+hover / focus+not-hover / disabled; content empty / value / placeholder; invalid (red border + trailing AlertTriangle + error message). No `quiet` column (removed, Q1). **Not shown in the matrix:** an explicit valid/checkmark state (deferred, A8) and the pending/`Loading` state (A2: documented in Spectrum CSS but absent from the shared Figma matrix and React Spectrum). Read-only intentionally has no distinct visual treatment (follows RS; Q3 resolved). Character count and in-field pending remain additive (A1, A2).
-
-#### Slots (2nd-gen)
-
-| Slot | Content | Notes |
-| ---- | ------- | ----- |
-| `label` | Visible label content | **Inferred.** Rendered in-shadow as a real `<label for>` by `LabellingMixin`. Named `label` slot, matching the `LinearProgressMixin` precedent. |
-| `description` | Guidance / non-error help text | **Confirmed (renamed).** Was 1st-gen `help-text`; renamed to `description` to match React Spectrum and the `LinearProgressMixin` precedent, and to disambiguate from contextual-help content. Associated via same-root `aria-describedby` only when present. |
-| `error-text` | Error message shown when `field-status="invalid"` | **Confirmed (renamed).** Was 1st-gen `negative-help-text`; renamed to `error-text` for simplicity and to match design terminology. Replaces the description in `aria-describedby` while invalid; `aria-errormessage` is intentionally not used (see [Decision log](#decision-log)). |
-
-#### CSS custom properties (2nd-gen)
-
-No `--mod-*` properties will be exposed. New `--swc-*` component-level properties may be introduced where needed; these are additive and not breaking. See [Component Custom Property Exposure](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md#component-custom-property-exposure).
-
-Each exposed `--swc-*` property must be documented with a `@cssprop` JSDoc tag on the primary SWC component class.
-
-Initial expectation for Text field is a small reviewed set (likely field width/min-width).
-
-### Behavioral semantics
-
-- **Validation:** keep native constraint validation via a real `<input>`; `checkValidity()` remains public. Reflect `required`/`pattern`/`minlength`/`maxlength` to the native input. Application-authored `field-status="invalid"` sets `customError` and blocks validation/submission for eligible fields. Its validation message comes from the plain text of `error-text`, with "Enter a valid value." as the missing/empty-text fallback. Observe message edits, replacement content, and slot reassignment. Clearing invalid status clears its derived error without bypassing native constraints. The host does not expose `setCustomValidity()`. Typing and native validation failures do not automatically change `fieldStatus` or error presentation. Disabled and read-only fields remain barred from validation. Recommend `novalidate` with application-controlled checks and inline errors; explicit `reportValidity()` can still request native reporting. Component-level native-bubble suppression and the broader validation-behavior model (RS `native` vs `aria`, custom `validate`, server-error orchestration) remain deferred to the forms-strategy work (Q19).
-- **Form reset:** `TextFieldBase.formResetCallback()` restores the initial `value` attribute, or an empty string when absent, and clears `valid` or `invalid` status. Disabled and read-only status, including inherited fieldset disabling, are preserved. Native constraints still apply, and reset does not emit `input` or `change` events. Browser state restoration remains separate and does not clear application-controlled status.
-- **Form state restoration:** `TextFieldBase.formStateRestoreCallback()` restores saved string state supplied by the browser, including an empty string. It uses the existing value sanitization and form-value synchronization without emitting `input` or `change` events or changing the authored reset value. Non-string state is not applicable to this string-valued field and leaves its value unchanged.
-- **Events:** keep `input` and `change` (composed, bubbling), matching native semantics.
-- **Selection API:** keep `setSelectionRange()` and `select()`.
-- **Focus:** `delegatesFocus: true`; keyboard-only focus ring via JS modality tracking + a `keyboard-focused` custom state (See B12 and the [Decision log](#decision-log)).
-- **Truncated value:** no reveal mechanism; native caret/selection/scroll suffices; optional pointer-only `title` mirroring `value`.
-
-### Accessibility semantics notes (2nd-gen)
-
-Authoritative source: [component accessibility specification](./component-accessibility-specification.md). Key points: host sets no `role` (native `<input>` supplies `textbox`); exactly one accessible-name writer via `LabellingMixin` in precedence order `accessible-labelledby` > `accessible-label` > slotted label; `aria-invalid` only when invalid (never explicit `"false"`); the error replaces the description in `aria-describedby` while invalid (not `aria-errormessage`; see [Decision log](#decision-log)); validation icon stays `aria-hidden`; `readonly` and `disabled` stay distinct in tab order; no default `aria-live="assertive"`.
-
----
-
 ## Architecture: core vs SWC split
 
 > The 1st-gen component is a **reference only**; 2nd-gen is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_2nd-gen-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) for the core/SWC split.
 
 | Layer    | Path                                            | Contains                                                                                                                                                                                                 |
 | -------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -394,11 +308,13 @@ Planned rendering shape:
 - Core owns API normalization, enum/required dev-warnings (via `validateEnum`/`warnIf`), value/validity state, and controller wiring.
 - SWC renders: a `.swc-FormField swc-TextField` wrapper containing the shared mixin output (label, required indicator, description/error), the real `<input class="input">`, and the invalid icon (`aria-hidden`).
 
-**Field-family sharing (Q7, direction confirmed).** The 1st-gen `TextfieldBase` inheritance (used by `number-field`/`color-field`) is expressed in 2nd-gen through shared field resources: `text-area`, `number-field`, and `color-field` compose the same `LabellingMixin`, `FieldDescriptionMixin`, and `FieldAssociationController` rather than deep-inheriting a single class. This mirrors how meter and progress-bar share the [`LinearProgressMixin`](../../../../2nd-gen/packages/core/mixins/linear-progress-mixin.ts) while keeping component-specific concerns (there: `role`/animation; here: `type`/validation/stepper) in each component's own base. Prove the resources on `swc-text-field` first, then generalize; introduce a small shared base only if a second consumer demonstrates the need. Iterate rather than over-engineering the shared abstraction ahead of that second consumer.
+**Field-family sharing (Q7, direction confirmed).** The 1st-gen `TextfieldBase` inheritance (used by `number-field`/`color-field`) motivated a shared-resource direction for gen2. This plan proves `LabellingMixin`, `FieldDescriptionMixin`, and `FieldAssociationController` on `swc-text-field` first; it does not establish a sibling's implementation or contract. The precedent is how meter and progress-bar share the [`LinearProgressMixin`](../../../../gen2/packages/core/mixins/linear-progress-mixin.ts) while keeping component-specific concerns in each component's own base. Generalize only when a second consumer demonstrates the need, rather than designing the shared abstraction ahead of that consumer.
 
 ---
 
 ## Migration checklist
+
+The check marks below are preserved delivery history, not a second current acceptance plan or test results verified during DSDS extraction. Consult the DSDS contributor verification plan for expected scenarios; completed entries remain historical implementation claims. Unchecked work is still live. The pending manual screen-reader check recorded under state verification remains pending even though its containing implementation item was marked complete.
 
 ### Preparation (this ticket)
 
@@ -516,7 +432,7 @@ Planned rendering shape:
 
 ## Blockers and open questions
 
-> **Update: design context received (2026-08-18).** The full S2 state × variant matrix is available (all four sizes × top/side × five states × content/error variants), captured in the Visual matrix (2nd-gen) subsection under Public API. Also received: a separate "Text field (In-line)" component (Q17/A5) and label-overflow guidance (Q24). Not covered: an explicit valid state (deferred, A8). Read-only intentionally has no distinct visual treatment (Q3 resolved). Figma is the source of truth; exact token values still pending extraction (Q20).
+> **Design context received (2026-08-18).** The source-reported visual axes are now captured in the DSDS `visual-matrix` definition. The separate inline component remains Q17/A5 and label-overflow guidance remains Q24. Exact token values are still Q20; this extraction did not independently verify Figma or close those questions.
 
 ### Design
 
@@ -531,7 +447,6 @@ Planned rendering shape:
 | #   | Item | Blocking? | Status | Owner |
 | --- | ---- | --------- | ------ | ----- |
 | Q11 | Carry forward or drop `allowedKeys`. | No | Open; lean drop (niche, undocumented) | API |
-| Q12 | Remove reflected `focused` attribute in favor of `:focus-visible`/`:focus-within`. | No | Inferred | Implementation |
 | Q19 | Remaining validation behavior model: RS `native` vs `aria`, component-level native-bubble suppression, and custom `validate` / server-error orchestration. Native constraints and application-authored invalid with slot-backed validation messages are implemented (see [Decision log](#decision-log)). Use `novalidate` with application-managed checks and inline errors; explicitly calling `reportValidity()` can still request native reporting. | No | Broader model deferred to forms-strategy work | Architecture |
 
 ### Scope and prerequisites
@@ -571,8 +486,9 @@ Settled decisions from planning and PR review, kept here as a historical record 
 | Q16 / A1 | Character count deferred | React Spectrum does not support it yet; deferral confirmed. If added later it needs a dedicated a11y plan (`aria-describedby` alone is insufficient for announcing a live count). |
 | Q22 (naming) | Shared field styles live in a shared `form-fields` stylesheet from the start; the wrapper and emitted classes use `.swc-FormField*` | Text field is the first consumer, but the styles live shared, not authored in text-field. The implemented wrapper is `.swc-FormField`, with `.swc-FormFieldLabel`, `.swc-FormFieldDescription`, and `.swc-FormFieldErrorText` for shared output. `form-fields`/`FormField` (not `forms`/`Form`) reserves `form`/`Form` for a possible future form-wrapper component or utility. Render-template location/ownership remains open (Q22). Consumer contract: the fragment's disabled styling selects on `:host(:state(disabled))`, so every consuming field component must set the `disabled` custom state from its effective disabled state (authored status or fieldset cascade). |
 | Q13 / Q27 | `TextFieldType` stays the closed 1st-gen set (`text/url/tel/email/password`); unsupported values fall back to `text` | Spectrum models search and number as their own components (`Search` / React Spectrum `SearchField`; `number-field`), so they are not `type` values here. Matches 1st-gen `sp-textfield`. Unsupported values use `text` for both native rendering and value sanitization; the authored property remains available to `validateEnum` for debug warnings, without a `_type` backing property. This intentionally diverges from React Spectrum's open union. Native-input implicit-submission blockers also use `TEXT_FIELD_TYPES`. Other native input types do not block submission initiated by this component when no submit button is present. |
-| B9 | Error text is associated via `aria-describedby` only; `aria-errormessage` is not used | **Reverses the [component accessibility specification](./component-accessibility-specification.md) recommendation to set both.** While `invalid`, `FieldDescriptionMixin` replaces the description with supplied `error-text` in the input's `ariaDescribedByElements`. Without an `error-text` slot, the description stays visible and associated in the error color. Rationale: `aria-errormessage` AT support is still inconsistent while `aria-describedby` is universally read, and referencing only the message currently on screen avoids describing the field with hidden text and the duplicate-announcement and ordering ambiguity of pointing at both. WCAG [Error identification (3.3.1)](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html) is still met when an actionable error is supplied (the error is visible and programmatically associated). |
+| B9 | Error text is associated via `aria-describedby` only; `aria-errormessage` is not used | **Reverses the [original accessibility recommendation](https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#aria-roles-states-and-properties) to set both.** The recorded rationale favored `aria-describedby` support and associating only the visible message, avoiding hidden-description and duplicate-announcement ambiguity. The extracted contract retains the description fallback when no error-text slot exists. This records the decision, not a new assistive-technology test result or a compliance finding. |
 | B12 | Focus ring shows on **keyboard focus only**, suppressed on pointer/touch | **Reverses the earlier plan note** ("do not suppress the pointer-focus ring"). Confirmed in PR review after checking with React Spectrum: RSP intentionally hides the ring on pointer, and the focus **border-color** change (shown for both modalities) is a sufficient "field is active" indicator on its own, so suppressing the pointer ring is not an accessibility regression. Because text inputs match `:focus-visible` on pointer clicks too, CSS alone cannot achieve this; modality is tracked in JS (a capture-phase `pointerdown` flag, read on `focusin`) and the ring is keyed off a `keyboard-focused` custom state. |
+| Q12 | Remove reflected `focused`; the CSS-only proposal is superseded by B12 | The API checklist already records removal. Keep the modality rationale with B12 instead of treating the old CSS recipe as an open question. |
 | A6 | `prefix` affix pulled into scope (was deferred) | Originally deferred pending a Design decision (not in the Figma matrix at planning time). Design confirmed doing it now, so it ships in this migration as a non-interactive `prefix` slot for leading content (icon, symbol, avatar); clicking the prefix focuses the input. Reverses the "deferred" disposition recorded for A6. |
 | B7 / A8 | Historical disabled+invalid overlap, superseded for authored statuses by the forms checkpoint | Review originally confirmed preserved errors with disabled styling after checking the [React Spectrum example](https://stackblitz.com/edit/mukkpxnx?file=src%2FExample.tsx) and [S2 field rendering](https://github.com/adobe/react-spectrum/blob/main/packages/@react-spectrum/s2/src/Field.tsx). The new API cannot author disabled and invalid together. Native inherited fieldset disabling still preserves an authored invalid status, visible associated error text, and `aria-invalid="true"` while hiding the icon and suspending validation. Re-enabling restores the error color and icon. Further policy for that inherited overlap remains deferred. |
 
@@ -580,8 +496,8 @@ Settled decisions from planning and PR review, kept here as a historical record 
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_2nd-gen-component-migration/02_step-by-step/01_washing-machine-workflow.md)
-- [2nd-gen migration status table](../../02_workstreams/02_2nd-gen-component-migration/01_status.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md)
 - [Rendering and styling migration analysis](../textfield/rendering-and-styling-migration-analysis.md): currently under the `textfield/` slug; see Q21
 - [Forms strategy RFC (SWC-1888)](../../05_strategies/forms-strategy-rfc.md)
@@ -593,7 +509,7 @@ Settled decisions from planning and PR review, kept here as a historical record 
 - [1st-gen README](../../../../1st-gen/packages/textfield/README.md)
 - [React Spectrum TextField](https://react-spectrum.adobe.com/TextField)
 - [Spectrum CSS: `spectrum-two` branch](https://github.com/adobe/spectrum-css/tree/spectrum-two): replace with the reviewed `spectrum-css/components/textfield/index.css` path once a sibling checkout exists (Q20)
-- [Badge migration reference](../../02_workstreams/02_2nd-gen-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
 - Epic: [SWC-2323](https://jira.corp.adobe.com/browse/SWC-2323), Text field migration epic
 - [SWC-2466](https://jira.corp.adobe.com/browse/SWC-2466), `LabellingController`
 - [SWC-2467](https://jira.corp.adobe.com/browse/SWC-2467), `FieldAssociationController`

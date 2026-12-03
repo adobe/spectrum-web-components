@@ -1,17 +1,21 @@
 ---
 name: dsds-specification
-description: Author, extract, or review gen2 Design System Documentation Spec (DSDS) component requirements. Use when asked to write or update a DSDS YAML spec, reconcile a draft spec with source, or review DSDS content and provenance. Supports explicitly scoped experiments; does not automatically convert migration plans or generate published documentation.
+description: Author, extract, update, or review gen2 Design System Documentation Spec (DSDS) component requirements. DSDS authoring requests use the component accessibility specification and migration documents, then reconcile those sources to remove covered duplication and preserve context, decisions, and live work. Review-only requests remain read-only; published documentation generation is separate.
 ---
 
 # DSDS specification authoring and review
 
-Use this skill for explicitly requested DSDS work. The path-scoped constraints are in [the DSDS rule](../../rules/dsds-specification.md). This skill does not adopt a new migration workflow, replace existing skills, or authorize pipeline changes.
+Use this skill for explicitly requested DSDS work. The path-scoped constraints are in [the DSDS rule](../../rules/dsds-specification.md). Authoring, extracting, or updating DSDS includes reconciling the selected component's source planning documents afterward; do not require a second cleanup request. Respect an explicit read-only or source-preservation constraint. This default does not replace migration-phase skills or authorize pipeline changes.
 
 ## 1. Establish scope and inputs
 
 Read [the specs entry point](../../../gen2/specs/README.md), [experiment plan](../../../gen2/specs/experiment-plan.md), and [modeling decisions](../../../gen2/specs/dsds-decisions.md). Identify the component family, requested output, schema version, draft or agreed status, and workstream boundaries. Do not infer approval from a committed file or checked experiment task.
 
 Start at the component context index when one exists. Follow its spec, decisions, implementation, and relevant test/story/doc links; otherwise locate only the inputs needed for the requested slice. Include core bases and mixins when the SWC class delegates behavior. Read any applicable directory instructions before editing outside `.ai/`.
+
+Always read the selected component's `component-accessibility-specification.md` and migration documents: `migration-plan.md`, available rendering/styling analysis, and any existing split decision record or migration checklist. Extract purpose, usage, semantics, supported options, behavior, and verification expectations from these inputs together. Explicit later decisions can supersede older recommendations; identify that provenance rather than silently treating every source sentence as current. Missing documents are a reported limitation, not permission to invent a plan or expand to unrelated components.
+
+Keep the requested component boundary explicit. Shared mixins, a combined legacy analysis, or sibling references do not authorize specifying or reconciling those siblings. For example, text-field DSDS covers only text field, not text area or combobox. Alternative-component names may explain when not to use the selected component; they do not import those components' contracts or verification plans. Leave sibling specifications and plans for their own DSDS requests.
 
 Use the upstream schema and normative documentation matching the declared version. The current samples use `0.23.1`; the upstream website may describe a newer draft. Do not transplant newer field names or `checkedBy` values into older documents. A version upgrade needs an explicitly scoped migration and matching validation tools.
 
@@ -21,17 +25,17 @@ The system document supplies `metadata.sourceRoot`, which currently resolves to 
 
 Use [the field-ownership map](../../../gen2/specs/documentation-field-ownership.md) and [JSDoc/CEM findings](../../../gen2/specs/jsdoc-cem-findings.md) to distinguish authored intent, implementation evidence, extraction, and display.
 
-| Information                                                                           | Owner or input                                                            |
-| ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Agreed intended purpose, options, states, behavior, and usage restrictions            | DSDS requirements                                                         |
-| Implemented names, types, attribute mappings, defaults, inheritance, and callable API | Source declarations and runtime logic; generated CEM for tool consumption |
-| API explanations and extraction/editor metadata                                       | Source JSDoc until a replacement is demonstrated                          |
-| Questions, reasons, alternatives, and reconsideration conditions                      | One durable component decision record                                     |
-| Delivery actions, dependencies, and completion evidence                               | Temporary checklist or verified work tracker                              |
-| Runnable examples, interactions, and visual fixtures                                  | Stories and existing example helpers                                      |
-| Page composition and API rendering                                                    | MDX, story metadata, and existing CEM-backed blocks                       |
-| Consumer upgrade instructions                                                         | Migration guide informed by verified legacy/current differences           |
-| Accessibility requirements and verification claims                                    | Separate workstream by default; scoped DSDS ownership only with approval  |
+| Information                                                                           | Owner or input                                                                     |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Agreed intended purpose, options, states, behavior, and usage restrictions            | DSDS requirements                                                                  |
+| Implemented names, types, attribute mappings, defaults, inheritance, and callable API | Source declarations and runtime logic; generated CEM for tool consumption          |
+| API explanations and extraction/editor metadata                                       | Source JSDoc until a replacement is demonstrated                                   |
+| Questions, reasons, alternatives, and reconsideration conditions                      | One durable component decision record                                              |
+| Delivery actions, dependencies, and completion evidence                               | Temporary checklist or verified work tracker                                       |
+| Runnable examples, interactions, and visual fixtures                                  | Stories and existing example helpers                                               |
+| Page composition and API rendering                                                    | MDX, story metadata, and existing CEM-backed blocks                                |
+| Consumer upgrade instructions                                                         | Migration guide informed by verified legacy/current differences                    |
+| Accessibility requirements and verification expectations                              | DSDS for the requested extraction; unique analysis stays in accessibility Markdown |
 
 Split mixed passages rather than copying whole API or planning tables into traits. CSS-only hover/focus states are not necessarily attributes or CEM properties. Keep intended defaults, runtime defaults, automatic attribute presence, and display order distinct. Treat sample lifecycle values as provisional until confirmed.
 
@@ -47,17 +51,17 @@ When inputs disagree, classify the issue as a possible draft-spec error, impleme
 
 Do not remove JSDoc based on apparent prose duplication or absent Storybook display. Analyzer precedence, inherited metadata, editor consumers, and rendered API tables need separate evidence. Never hand-edit CEM or overwrite extracted types/defaults to hide disagreement.
 
-Preserve existing accessibility guidance within the agreed scope. Flag overlap or conflict for coordination; do not relocate accessibility specifications, generate new requirements, or infer coverage from referenced tests as part of this skill alone.
+Preserve existing accessibility guidance within the selected scope, transferring covered requirements into DSDS before source cleanup. Flag unresolved conflicts for coordination; do not invent new semantic decisions or infer coverage from referenced tests. Keep the existing accessibility document as context rather than relocating it or maintaining a second contract.
 
 ### Component purpose and usage guidance
 
 Include the source's "What it is", "When to use something else", and "What it is not" content in an explicitly requested accessibility extraction. Map the concise component identity to the owning entry's `description`. Map appropriate uses, conditional alternatives, and exclusions to public `kind: guidelines` with `framing: when-to-use`, stable IDs, and supporting `evidence`. Preserve qualifiers and obligation strength, and state the alternative rather than only saying not to use the component. Reuse existing guidelines instead of duplicating them or inventing purpose/usage schema fields.
 
-Keep detailed roles, relationships, and interaction outcomes in the existing accessibility guidelines rather than repeating the full contract in the description. Consumer selection guidance is not internal contributor-only content. When source-document deduplication is explicitly approved, remove the covered Markdown passages and their now-empty headings, retain one DSDS pointer in the overview, preserve original evidence, update incoming anchors, and regenerate navigation. Use immutable original-document references or appropriate supporting standards for extracted evidence, not rewritten sections that point back to DSDS. Follow the [accessibility context-document exception](../component-accessibility-specification/SKILL.md#approved-dsds-owned-context-documents); do not recreate removed sections as repeated DSDS pointers.
+Keep detailed roles, relationships, and interaction outcomes in the existing accessibility guidelines rather than repeating the full contract in the description. Consumer selection guidance is not internal contributor-only content. During the default source-document reconciliation, remove covered Markdown passages and their now-empty headings, retain one DSDS pointer in the overview, preserve original evidence, update incoming anchors, and regenerate navigation. Use immutable original-document references or appropriate supporting standards for extracted evidence, not rewritten sections that point back to DSDS. Follow the [accessibility context-document exception](../component-accessibility-specification/SKILL.md#approved-dsds-owned-context-documents); do not recreate removed sections as repeated DSDS pointers.
 
 ### Internal contributor accessibility requirements
 
-When explicitly asked to extract a component accessibility specification into DSDS, read that specification and preserve it as the authoritative accessibility input unless a separate ownership change is approved. Capture its requirements as ordinary `guidelines` on the owning family entries, with stable item IDs and `evidence` links to the originating sections. Retain unresolved decisions and historical verification claims as context, not newly approved requirements or passing test results.
+For DSDS authoring, read the accessibility specification alongside the migration documents as the accessibility input. Capture its requirements as ordinary `guidelines` on the owning family entries, with stable item IDs and `evidence` links to the originating sections. Reconcile explicit superseding decisions before extraction. DSDS becomes the editing home for the extracted requirements; this does not make draft claims agreed requirements. Retain unresolved decisions and historical verification claims as context, not newly approved requirements or passing test results.
 
 Mark contributor-only sections with the following section-level extension, after confirming that the declared schema supports it:
 
@@ -77,6 +81,8 @@ Separate testable outcomes from implementation recipes, rationale, consumer resp
 
 Use `checks` for concrete verification assets: inspected test assertions or an explicitly authored verification step. Label expected test-plan coverage separately from implemented tests. `checkedBy` declares a verification method, not a result; omit it when the method has not been established. An existing test path, an unchecked checklist, or an historical completion claim does not establish coverage or compliance. Keep manual assistive-technology review separate from automated checks.
 
+In DSDS `0.23.1`, `checkedBy: automated` requires an executable `checks.href`; a `checks.to` pointing only at a planned step is not enough. Do not add an uninspected test path or change the method just to silence validation or lint. Leave the method unset and report the advisory when only expected automation is available.
+
 ### Accessibility test plans
 
 An accessibility extraction includes the source's testing section and applicable verification checklist items, not only its behavioral requirements. Preserve each stated test category, scenario, activation mode, orientation, applicability condition, and expected outcome. Do not discard a test expectation because no implementation was found. Leave historical completion marks and test results in their original evidence records.
@@ -93,9 +99,17 @@ When asked to include the accessibility document's Jira issues, inspect each lin
 
 Add the regression scenario to the existing internal contributor test plan, reusing a step when it already covers the same scenario rather than duplicating it. Use a descriptive behavioral ID, not the Jira number as the test name. Preserve the issue number and URL as provenance: on a step, use `refs` with `rel: cites` and the issue key in `role`; on a guideline, use `evidence` with the issue URL and key in `role`. Link the guideline's `checks` to the step where applicable. Closed or resolved issues are not evidence of implemented coverage, passing tests, or compliance.
 
-## 4. Preserve optional probe boundaries
+## 4. Reconcile source documents, then preserve probe boundaries
 
-Authoring a spec does not authorize planning conversion or documentation generation. If either is separately requested, establish its scope and review checkpoint first.
+After validating the extracted coverage, update the selected component's accessibility specification and migration documents in the same task. Before deleting a source passage, assign each requirement, usage statement, test expectation, decision, question, dependency, and completion claim a destination. Preserve a concrete immutable Git revision containing the original passages, or direct supporting evidence, before rewriting DSDS provenance links; never cite a deleted heading or a rewritten pointer as the evidence for the requirement it now references.
+
+Use the accessibility context-document format: one DSDS link in the overview, unique supporting analysis, unresolved accessibility questions, useful legacy history, and context-only references. Put foundational patterns and standards supporting the extracted contract in DSDS references or guideline evidence, not a duplicated bibliography. Remove covered purpose/usage prose, recommendation tables, test matrices, checklists, and headings left empty or containing only repeated DSDS pointers. Preserve unread Jira issues as explicitly unverified context until their descriptions and applicability can be inspected.
+
+In migration documents, replace covered current-contract tables and repeated verification expectations with links to the relevant DSDS sections or item IDs. Keep legacy comparisons and any API detail not yet represented in DSDS; extract missing in-scope requirements before deleting them. Keep settled rationale and rejected alternatives in the existing decision record, and unresolved questions, dependencies, live delivery actions, and execution/completion evidence in the plan or existing tracker. Do not duplicate decision tables, invent a new tracker, change historical check marks, or retire a checklist without a verified destination for every remaining item. Collapse redundant pointer-only subsections instead of preserving the old outline with repeated links.
+
+Update incoming links to removed anchors and regenerate contributor navigation. A DSDS pointer is an editing-home change, not proof of implementation agreement, test execution, accessibility compliance, or migration completion. If coverage or evidence cannot be established, retain that source material and report the specific limit.
+
+Full planning-file conversion, relocation, tracker retirement, and documentation generation still require a separately scoped request and review checkpoint.
 
 For planning extraction, use [the conversion notes](../../../gen2/specs/migration-plan-conversion-notes.md) and [supporting assets trial](../../../gen2/specs/tabs-supporting-assets-trial.md) as evidence from one retrospective example, not an adopted template. Inventory content before replacing files; review destinations and preserve unresolved work, historical evidence, reusable verification procedures, and incoming links. Do not mechanically rename a plan or infer historical completion from source agreement. Retire a checklist only after every remaining item has an explicit disposition and live work has a verified destination.
 
