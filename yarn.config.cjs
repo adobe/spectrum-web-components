@@ -221,7 +221,8 @@ module.exports = defineConfig({
      */
     function validatePackageJson(workspace) {
       const isRoot = workspace.cwd === '.';
-      const isComponent = components.includes(workspace.cwd);
+      const isComponent =
+        components.includes(workspace.cwd) && !workspace.manifest.private;
 
       /**
        * -------------- GLOBAL --------------
