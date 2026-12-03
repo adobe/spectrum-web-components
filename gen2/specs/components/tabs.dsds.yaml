@@ -1,0 +1,242 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+# One file, three entries. All share metadata.group: tabs.
+# The parent lists its children in `uses`; the proposed MDX generator would nest them under it.
+entries:
+  - kind: component
+    id: tabs
+    name: Tabs
+    description: Groups related content into panels. The user selects one tab at a time to show its panel.
+    metadata:
+      status: { status: experimental }
+      since: 2.0.0-beta.1
+      group: tabs
+      tags: [navigation, layout]
+
+    sourceFiles:
+      - platform: web-component
+        file: gen2/packages/swc/components/tabs/Tabs.ts
+
+    imports:
+      - platform: web-component
+        code: import '@adobe/spectrum-wc/components/tabs/swc-tabs.js';
+        package: '@adobe/spectrum-wc'
+
+    uses:
+      - to: tab
+      - to: tab-panel
+
+    refs:
+      - href: ../../packages/swc/components/tabs/stories/tabs.stories.ts
+        rel: demo
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/README.md
+        rel: relates-to
+        role: SWC planning context
+        note: Links to component decisions, temporary work tracking, implementation, and the separate accessibility input.
+
+    traits:
+      - traitType: variant
+        kind: enum
+        id: direction
+        name: Direction
+        description: Lays the tabs out in a row or a column. Also sets the arrow keys.
+        values:
+          - {
+              id: horizontal,
+              description: Default. Left and Right arrows move between tabs.,
+            }
+          - { id: vertical, description: Up and Down arrows move between tabs. }
+      - traitType: variant
+        kind: enum
+        id: density
+        name: Density
+        description: Changes the space between tabs.
+        values:
+          - { id: regular, description: Default. }
+          - { id: compact, description: For space-constrained areas. }
+      # Behavior, not appearance. DSDS has only variant and state, so this is a
+      # variant for now. See the decisions log.
+      - traitType: variant
+        kind: enum
+        id: keyboard-activation
+        name: Keyboard activation
+        description: Sets whether selection follows focus when the user presses an arrow key.
+        values:
+          - {
+              id: automatic,
+              description: Default. Selection follows focus. Matches React Spectrum.,
+            }
+          - {
+              id: manual,
+              description: Arrow keys move focus only. Enter or Space selects. Use for panels that are expensive to render.,
+            }
+      - traitType: state
+        kind: boolean
+        id: disabled
+        name: Disabled
+        description: Disables all tabs in the group.
+
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - level: should
+            statement: Use to switch between related views of the same content without leaving the page.
+            checkedBy: manual
+          - level: should-not
+            statement: Do not use for site navigation. Use links.
+            checkedBy: manual
+          - level: should-not
+            statement: Do not use for a list of commands. Use a menu.
+            checkedBy: manual
+
+      - kind: guidelines
+        for: all
+        title: Accessibility
+        items:
+          - level: must
+            statement: Give the tab list an accessible name with `accessible-label`.
+            checkedBy: automated
+            evidence:
+              - href: https://www.w3.org/TR/WCAG22/#name-role-value
+            checks:
+              - href: ../../packages/swc/components/tabs/test/tabs.a11y.spec.ts
+          - level: must
+            statement: Keep `aria-selected` on the tabs the same as the visible panel.
+            checkedBy: automated
+            evidence:
+              - href: https://www.w3.org/TR/WCAG22/#info-and-relationships
+            checks:
+              - href: ../../packages/swc/components/tabs/test/tabs.test.ts
+          - level: must
+            statement: Make all tab selection and navigation work with a keyboard.
+            checkedBy: automated
+            evidence:
+              - href: https://www.w3.org/TR/WCAG22/#keyboard
+              - href: https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
+            checks:
+              - href: ../../packages/swc/components/tabs/test/tabs.test.ts
+
+      - kind: definitions
+        for: all
+        title: SWC contract
+        items:
+          - id: composition
+            term: Composition
+            definition: Use `swc-tab` and `swc-tab-panel` as light-DOM children of `swc-tabs`. Tabs use the default slot. Panels assign themselves to the `tab-panel` slot; authors do not need to add the slot attribute.
+          - id: selection
+            term: Selection
+            definition: The parent's `selected` value identifies a tab by its `tab-id`, not its DOM `id`. Give its panel the same `tab-id`. The parent synchronizes child selection and panel visibility.
+          - id: registration
+            term: Registration
+            definition: The `swc-tabs.js` side-effect entrypoint registers all three elements. Separate child registration imports are not required.
+          - id: customization
+            term: Customization
+            definition: Use documented `--swc-tabs-*` and `--swc-tab-*` custom properties. Internal shadow structure, indicator state, and the legacy `tablist` part are not public styling APIs.
+          - id: scope
+            term: Supported scope
+            definition: The current family does not include an overflow element or public scroll-control API. The legacy `auto`, `compact`, `quiet`, `emphasized`, and `size` configuration APIs are not supported. Use the declared activation and density traits instead of the legacy booleans.
+
+      - kind: definitions
+        context: keyboard
+        for: all
+        title: Keyboard
+        items:
+          - term: Tab
+            definition: Moves focus into the tab list, to the selected tab. Then moves focus to the panel.
+          - term: Left Arrow / Right Arrow
+            definition: In horizontal tabs, moves focus to the previous or next tab. In automatic mode, also selects it.
+          - term: Up Arrow / Down Arrow
+            definition: In vertical tabs, moves focus to the previous or next tab. In automatic mode, also selects it.
+          - term: Home / End
+            definition: Moves focus to the first or last tab.
+          - term: Enter / Space
+            definition: In manual mode, selects the focused tab.
+
+      - kind: definitions
+        context: events
+        for: all
+        title: Events
+        items:
+          - term: change
+            definition: Interaction selects a different tab and dispatches a cancelable `change` event. Calling `preventDefault()` restores the previous selection.
+
+  - kind: component
+    id: tab
+    name: Tab
+    description: One selectable item in a tab list. Must be a child of `swc-tabs`.
+    metadata:
+      status: { status: experimental }
+      since: 2.0.0-beta.1
+      group: tabs
+
+    sourceFiles:
+      - platform: web-component
+        file: gen2/packages/swc/components/tabs/Tab.ts
+
+    traits:
+      - traitType: state
+        kind: boolean
+        id: selected
+        name: Selected
+        description: The tab is selected and its panel is visible. Set by the parent.
+      - traitType: state
+        kind: boolean
+        id: disabled
+        name: Disabled
+        description: The tab cannot be selected.
+      # CSS-only states, per the "hover counts" decision.
+      - traitType: state
+        kind: boolean
+        id: hover
+        name: Hover
+        description: A pointer is over the tab.
+      - traitType: state
+        kind: boolean
+        id: focus-visible
+        name: Keyboard focus
+        description: The tab has keyboard focus.
+
+    sections:
+      - kind: guidelines
+        for: all
+        items:
+          - level: must
+            statement: Give every tab a text label, or an `aria-label` when it shows only an icon.
+            checkedBy: automated
+            checks:
+              - href: ../../packages/swc/components/tabs/test/tabs.a11y.spec.ts
+          - level: must
+            statement: Set the same `tab-id` on a tab and its panel.
+            checkedBy: automated
+            checks:
+              - href: ../../packages/swc/components/tabs/test/tabs.test.ts
+
+      - kind: definitions
+        for: all
+        title: Content
+        items:
+          - term: Slots
+            definition: Put the text label in the default slot and an optional leading icon in the `icon` slot.
+
+  - kind: component
+    id: tab-panel
+    name: Tab panel
+    description: The content for one tab. Shown only when its tab is selected. Must be a child of `swc-tabs`.
+    metadata:
+      status: { status: experimental }
+      since: 2.0.0-beta.1
+      group: tabs
+
+    sourceFiles:
+      - platform: web-component
+        file: gen2/packages/swc/components/tabs/TabPanel.ts
+
+    traits:
+      - traitType: state
+        kind: boolean
+        id: selected
+        name: Selected
+        description: The panel is visible. Set by the parent.
