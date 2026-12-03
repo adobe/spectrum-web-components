@@ -66,6 +66,8 @@ import styles from './menu-item.css';
  * @cssprop --swc-menu-item-thumbnail-size - Size of a slotted `swc-thumbnail`, inline and block.
  */
 export class MenuItem extends MenuItemBase {
+  public static override readonly tagName = 'swc-menu-item';
+
   public static override get styles(): CSSResultArray {
     return [styles];
   }
