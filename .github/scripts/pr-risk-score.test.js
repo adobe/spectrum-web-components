@@ -16,6 +16,7 @@ import { describe, it } from 'node:test';
 import {
   buildDiffContext,
   finalScore,
+  parseGitChanges,
   parseModelResult,
   planLabelChanges,
   ruleFloor,
@@ -93,6 +94,110 @@ describe('buildDiffContext', () => {
     const { text, partial } = buildDiffContext([binary], 1000);
     assert.equal(partial, false);
     assert.match(text, /icon\.png.*binary/);
+  });
+
+  it('does not mark files git reports as binary as partial', () => {
+    const binary = { ...file('font.bin'), patch: undefined, binary: true };
+    const { text, partial } = buildDiffContext([binary], 1000);
+    assert.equal(partial, false);
+    assert.match(text, /font\.bin.*binary/);
+  });
+});
+
+describe('parseGitChanges', () => {
+  const nameStatus = [
+    'A',
+    'added.js',
+    'D',
+    'gone.ts',
+    'M',
+    'img.png',
+    'M',
+    'keep.md',
+    'R100',
+    'old.css',
+    'new dir/new.css',
+    '',
+  ].join('\0');
+  const numstat = [
+    '1\t0\tadded.js',
+    '0\t1\tgone.ts',
+    '-\t-\timg.png',
+    '1\t1\tkeep.md',
+    '0\t0\t',
+    'old.css',
+    'new dir/new.css',
+    '',
+  ].join('\0');
+  const diff = `diff --git a/added.js b/added.js
+new file mode 100644
+index 0000000..587be6b
+--- /dev/null
++++ b/added.js
+@@ -0,0 +1 @@
++x
+diff --git a/gone.ts b/gone.ts
+deleted file mode 100644
+index 7898192..0000000
+--- a/gone.ts
++++ /dev/null
+@@ -1 +0,0 @@
+-a
+diff --git a/img.png b/img.png
+index bdc955b..8835708 100644
+Binary files a/img.png and b/img.png differ
+diff --git a/keep.md b/keep.md
+index b3c5a95..80e4669 100644
+--- a/keep.md
++++ b/keep.md
+@@ -1,2 +1,2 @@
+ line1
+-line2
++line2 changed
+diff --git a/old.css b/new dir/new.css
+similarity index 100%
+rename from old.css
+rename to new dir/new.css
+`;
+
+  it('maps git output to changed files with statuses, counts, and patches', () => {
+    const files = parseGitChanges(nameStatus, numstat, diff);
+    assert.deepEqual(
+      files.map(({ filename, status, additions, deletions }) => ({
+        filename,
+        status,
+        additions,
+        deletions,
+      })),
+      [
+        { filename: 'added.js', status: 'added', additions: 1, deletions: 0 },
+        { filename: 'gone.ts', status: 'removed', additions: 0, deletions: 1 },
+        { filename: 'img.png', status: 'modified', additions: 0, deletions: 0 },
+        { filename: 'keep.md', status: 'modified', additions: 1, deletions: 1 },
+        {
+          filename: 'new dir/new.css',
+          status: 'renamed',
+          additions: 0,
+          deletions: 0,
+        },
+      ]
+    );
+    assert.equal(files[0].patch, '@@ -0,0 +1 @@\n+x');
+    assert.match(files[3].patch, /^@@ .*\n line1\n-line2\n\+line2 changed$/);
+  });
+
+  it('marks binary files and keeps the previous path of renames', () => {
+    const files = parseGitChanges(nameStatus, numstat, diff);
+    assert.equal(files[2].binary, true);
+    assert.equal(files[2].patch, undefined);
+    assert.equal(files[4].previous_filename, 'old.css');
+    assert.equal(files[4].patch, '');
+  });
+
+  it('throws when the diff does not match the file list', () => {
+    assert.throws(() =>
+      parseGitChanges(nameStatus, numstat, diff.split('diff --git a/old')[0])
+    );
   });
 });
 

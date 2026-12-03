@@ -17,27 +17,31 @@
  * `risk:N` label. The score describes the potential impact of the change;
  * it is not a code review and does not affect merging.
  *
- * The script reads the PR diff through the GitHub API and never executes
- * PR code, so it is safe to run from `pull_request_target`.
+ * The script reads the PR diff with git, without checking out or executing
+ * PR code, so it is safe to run from `pull_request_target`. Reading the diff
+ * makes no GitHub API calls; the API is used only to apply the label.
  *
  * Usage:
- *   node .github/scripts/pr-risk-score.js --pr 1234 [--dry-run]
+ *   node .github/scripts/pr-risk-score.js --pr 1234 [--base main] [--dry-run]
  *
  * Environment:
- *   GITHUB_TOKEN, GITHUB_REPOSITORY (owner/repo), PR_NUMBER (or --pr)
- *   AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY, AZURE_OPENAI_DEPLOYMENT
+ *   PR_NUMBER (or --pr), AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY,
+ *   AZURE_OPENAI_DEPLOYMENT
+ *   GITHUB_TOKEN, GITHUB_REPOSITORY: required only to apply the label
+ *   GITHUB_EVENT_PATH (optional): PR title, description, and base branch
  *   GITHUB_STEP_SUMMARY (optional), DRY_RUN=true (optional)
  */
 
-import { appendFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const RISK_LABEL_PREFIX = 'risk:';
 export const UNAVAILABLE_LABEL = 'risk:unavailable';
 export const PARTIAL_MIN_SCORE = 3;
 const DIFF_BUDGET_CHARS = 120_000;
-const MAX_FILE_PAGES = 30;
 const DESCRIPTION_LIMIT = 2_000;
+const GIT_REMOTE = 'origin';
 
 const LABELS = {
   'risk:0': { color: 'c2e0c6', description: 'Negligible potential impact' },
@@ -137,7 +141,7 @@ export function buildDiffContext(files, budget = DIFF_BUDGET_CHARS) {
       : '';
     let note = '';
     if (file.patch === undefined || file.patch === null) {
-      if (BINARY_EXTENSIONS.test(file.filename)) {
+      if (file.binary || BINARY_EXTENSIONS.test(file.filename)) {
         note = ' [binary, no text diff]';
       } else {
         note = ' [diff not available]';
@@ -245,19 +249,130 @@ function createGitHubClient(token, repository) {
   };
 }
 
-async function fetchPullRequestFiles(github, number) {
-  const files = [];
-  for (let page = 1; page <= MAX_FILE_PAGES; page++) {
-    const batch = await github(
-      'GET',
-      `/pulls/${number}/files?per_page=100&page=${page}`
-    );
-    files.push(...batch);
-    if (batch.length < 100) {
-      break;
+const GIT_STATUSES = {
+  A: 'added',
+  C: 'copied',
+  D: 'removed',
+  M: 'modified',
+  R: 'renamed',
+  T: 'changed',
+};
+
+/**
+ * Combines `git diff --name-status -z`, `git diff --numstat -z`, and the
+ * unified diff for the same commit range into GitHub-style file entries.
+ * All three outputs list files in the same order.
+ */
+export function parseGitChanges(nameStatus, numstat, diff) {
+  const entries = [];
+  const statusFields = nameStatus.split('\0');
+  for (let i = 0; i < statusFields.length && statusFields[i]; ) {
+    const letter = statusFields[i++][0];
+    const entry = { status: GIT_STATUSES[letter] ?? 'modified' };
+    if (letter === 'R' || letter === 'C') {
+      entry.previous_filename = statusFields[i++];
     }
+    entry.filename = statusFields[i++];
+    entries.push(entry);
   }
-  return files;
+
+  const counts = [];
+  const countFields = numstat.split('\0');
+  for (let i = 0; i < countFields.length && countFields[i]; ) {
+    const [added, deleted, ...path] = countFields[i++].split('\t');
+    if (path.join('\t') === '') {
+      // Renames and copies list the old and new paths as separate fields.
+      i += 2;
+    }
+    counts.push({
+      binary: added === '-',
+      additions: added === '-' ? 0 : Number(added),
+      deletions: deleted === '-' ? 0 : Number(deleted),
+    });
+  }
+
+  const blocks = diff.split(/^diff --git /m).slice(1);
+  if (counts.length !== entries.length || blocks.length !== entries.length) {
+    throw new Error(
+      `git diff output is inconsistent: ${entries.length} files, ${counts.length} counts, ${blocks.length} diffs.`
+    );
+  }
+
+  return entries.map((entry, index) => {
+    const block = blocks[index];
+    const binary = counts[index].binary || /^Binary files /m.test(block);
+    const hunkStart = block.search(/^@@/m);
+    let patch;
+    if (!binary) {
+      patch = hunkStart === -1 ? '' : block.slice(hunkStart).replace(/\n$/, '');
+    }
+    return {
+      ...entry,
+      additions: counts[index].additions,
+      deletions: counts[index].deletions,
+      ...(binary ? { binary: true } : {}),
+      patch,
+    };
+  });
+}
+
+function git(args) {
+  return execFileSync('git', ['-c', 'core.quotePath=false', ...args], {
+    encoding: 'utf8',
+    maxBuffer: 1024 * 1024 * 1024,
+  });
+}
+
+/**
+ * Resolves the current PR head and base branch tips without the GitHub API.
+ */
+function resolvePullRequestRefs(number, baseBranch) {
+  const headRef = `refs/pull/${number}/head`;
+  const baseRef = `refs/heads/${baseBranch}`;
+  const refs = new Map(
+    git(['ls-remote', GIT_REMOTE, headRef, baseRef])
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => line.split('\t').reverse())
+  );
+  if (!refs.get(headRef) || !refs.get(baseRef)) {
+    throw new Error(
+      `Could not find ${headRef} or ${baseRef} on ${GIT_REMOTE}.`
+    );
+  }
+  return { headSha: refs.get(headRef), baseSha: refs.get(baseRef) };
+}
+
+/**
+ * Fetches both commits and returns the files changed between the head and
+ * its merge base, matching the diff GitHub shows for the PR.
+ */
+function collectChanges({ headSha, baseSha }) {
+  git(['fetch', '--quiet', '--no-tags', GIT_REMOTE, baseSha, headSha]);
+  const mergeBase = git(['merge-base', baseSha, headSha]).trim();
+  const range = [mergeBase, headSha];
+  const diffArgs = [
+    'diff',
+    '--no-color',
+    '--no-ext-diff',
+    '--no-textconv',
+    '-M',
+  ];
+  return parseGitChanges(
+    git([...diffArgs, '--name-status', '-z', ...range]),
+    git([...diffArgs, '--numstat', '-z', ...range]),
+    git([...diffArgs, ...range])
+  );
+}
+
+function readPullRequestEvent(number) {
+  if (!process.env.GITHUB_EVENT_PATH) {
+    return undefined;
+  }
+  const event = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH, 'utf8'));
+  const pull = event.pull_request;
+  return pull && String(pull.number) === String(number) ? pull : undefined;
 }
 
 async function scoreWithModel({ endpoint, apiKey, deployment, userContent }) {
@@ -376,6 +491,8 @@ function readArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--pr') {
       args.pr = argv[++i];
+    } else if (argv[i] === '--base') {
+      args.base = argv[++i];
     } else if (argv[i] === '--dry-run') {
       args.dryRun = true;
     }
@@ -393,34 +510,31 @@ function requireEnv(name) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
-  const { pr, dryRun } = readArgs(argv);
+  const { pr, base, dryRun } = readArgs(argv);
   if (!pr) {
     throw new Error('Provide a PR number with --pr or PR_NUMBER.');
   }
-  const github = createGitHubClient(
-    requireEnv('GITHUB_TOKEN'),
-    requireEnv('GITHUB_REPOSITORY')
-  );
   const deployment = requireEnv('AZURE_OPENAI_DEPLOYMENT');
-
-  const pull = await github('GET', `/pulls/${pr}`);
-  const headSha = pull.head.sha;
-  const files = await fetchPullRequestFiles(github, pr);
-  const floor = ruleFloor(files);
-  const context = buildDiffContext(files);
-  const partial = context.partial || files.length < pull.changed_files;
+  const pull = readPullRequestEvent(pr);
+  const refs = resolvePullRequestRefs(pr, base ?? pull?.base.ref ?? 'main');
+  const headSha = refs.headSha;
 
   let target;
   let summary;
   try {
+    const files = collectChanges(refs);
+    const floor = ruleFloor(files);
+    const context = buildDiffContext(files);
+    const partial = context.partial;
     const userContent = [
-      `PR title (untrusted): ${pull.title}`,
-      `PR description (untrusted, truncated):\n${(pull.body ?? '').slice(0, DESCRIPTION_LIMIT)}`,
-      partial && files.length < pull.changed_files
-        ? `NOTE: Only ${files.length} of ${pull.changed_files} changed files could be retrieved.`
+      pull ? `PR title (untrusted): ${pull.title}` : '',
+      pull
+        ? `PR description (untrusted, truncated):\n${(pull.body ?? '').slice(0, DESCRIPTION_LIMIT)}`
         : '',
       context.text,
-    ].join('\n\n');
+    ]
+      .filter(Boolean)
+      .join('\n\n');
     const result = await scoreWithModel({
       endpoint: requireEnv('AZURE_OPENAI_ENDPOINT'),
       apiKey: requireEnv('AZURE_OPENAI_API_KEY'),
@@ -468,6 +582,10 @@ export async function main(argv = process.argv.slice(2)) {
     console.log(`Dry run: would apply ${target} to #${pr}.`);
     return;
   }
+  const github = createGitHubClient(
+    requireEnv('GITHUB_TOKEN'),
+    requireEnv('GITHUB_REPOSITORY')
+  );
   const outcome = await applyLabel(github, pr, headSha, target);
   console.log(
     outcome.applied ? `Applied ${target} to #${pr}.` : outcome.reason

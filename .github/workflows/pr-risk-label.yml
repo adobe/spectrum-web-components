@@ -6,8 +6,8 @@ name: PR risk label
 #
 # Security: `pull_request_target` gives fork PRs access to the model secret and
 # permission to label. This workflow only checks out trusted scripts from the
-# base branch and reads the PR diff through the GitHub API. It must never check
-# out or execute code from the pull request.
+# base branch and reads the PR diff with `git diff`. It must never check out or
+# execute code from the pull request. The GitHub API is used only for labels.
 #
 # Configuration:
 #   secrets.AZURE_OPENAI_API_KEY
@@ -55,6 +55,10 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
           sparse-checkout: .github/scripts
+          # History is needed to find the PR merge base; file contents are
+          # fetched lazily, only for the files the diff reads.
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Set up Node
         uses: actions/setup-node@v7
