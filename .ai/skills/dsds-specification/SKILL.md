@@ -31,7 +31,7 @@ Use [the field-ownership map](../../../gen2/specs/documentation-field-ownership.
 | Runnable examples, interactions, and visual fixtures                                  | Stories and existing example helpers                                      |
 | Page composition and API rendering                                                    | MDX, story metadata, and existing CEM-backed blocks                       |
 | Consumer upgrade instructions                                                         | Migration guide informed by verified legacy/current differences           |
-| Accessibility requirements and verification claims                                    | Separate accessibility workstream and maintained guidance                 |
+| Accessibility requirements and verification claims                                    | Separate workstream by default; scoped DSDS ownership only with approval  |
 
 Split mixed passages rather than copying whole API or planning tables into traits. CSS-only hover/focus states are not necessarily attributes or CEM properties. Keep intended defaults, runtime defaults, automatic attribute presence, and display order distinct. Treat sample lifecycle values as provisional until confirmed.
 
@@ -49,6 +49,12 @@ Do not remove JSDoc based on apparent prose duplication or absent Storybook disp
 
 Preserve existing accessibility guidance within the agreed scope. Flag overlap or conflict for coordination; do not relocate accessibility specifications, generate new requirements, or infer coverage from referenced tests as part of this skill alone.
 
+### Component purpose and usage guidance
+
+Include the source's "What it is", "When to use something else", and "What it is not" content in an explicitly requested accessibility extraction. Map the concise component identity to the owning entry's `description`. Map appropriate uses, conditional alternatives, and exclusions to public `kind: guidelines` with `framing: when-to-use`, stable IDs, and supporting `evidence`. Preserve qualifiers and obligation strength, and state the alternative rather than only saying not to use the component. Reuse existing guidelines instead of duplicating them or inventing purpose/usage schema fields.
+
+Keep detailed roles, relationships, and interaction outcomes in the existing accessibility guidelines rather than repeating the full contract in the description. Consumer selection guidance is not internal contributor-only content. When source-document deduplication is explicitly approved, remove the covered Markdown passages and their now-empty headings, retain one DSDS pointer in the overview, preserve original evidence, update incoming anchors, and regenerate navigation. Use immutable original-document references or appropriate supporting standards for extracted evidence, not rewritten sections that point back to DSDS. Follow the [accessibility context-document exception](../component-accessibility-specification/SKILL.md#approved-dsds-owned-context-documents); do not recreate removed sections as repeated DSDS pointers.
+
 ### Internal contributor accessibility requirements
 
 When explicitly asked to extract a component accessibility specification into DSDS, read that specification and preserve it as the authoritative accessibility input unless a separate ownership change is approved. Capture its requirements as ordinary `guidelines` on the owning family entries, with stable item IDs and `evidence` links to the originating sections. Retain unresolved decisions and historical verification claims as context, not newly approved requirements or passing test results.
@@ -60,16 +66,32 @@ kind: guidelines
 for: all
 title: Contributor accessibility requirements
 $extensions:
-	com.adobe.swc:
-		visibility: internal
-		audience: contributors
+  com.adobe.swc:
+    visibility: internal
+    audience: contributors
 ```
 
 This is a section fragment; add its requirement `items` in the actual document. `for` accepts `all`, `human`, or `agent`, not contributor or consumer roles. `visibility: internal` and `audience: contributors` are SWC metadata conventions, not built-in DSDS filtering or access control. Consumer documentation tooling must explicitly honor them; development agents should still read the requirements. Do not mark consumer responsibilities internal merely because they concern accessibility.
 
 Separate testable outcomes from implementation recipes, rationale, consumer responsibilities, and verification procedures. Preserve the source's obligation strength and applicability. Flag unsafe recipes, ambiguous focus behavior, unresolved API names, and source disagreements rather than silently resolving them during extraction. Record source sections not represented in DSDS and why in the scoped report or existing review record.
 
-Use `checks` only for real verification assets whose assertions were inspected for the requirement. `checkedBy` declares a verification method, not a result; omit it when the method has not been established. An existing test path, an unchecked checklist, or an historical completion claim does not establish coverage or compliance. Keep manual assistive-technology review separate from automated checks.
+Use `checks` for concrete verification assets: inspected test assertions or an explicitly authored verification step. Label expected test-plan coverage separately from implemented tests. `checkedBy` declares a verification method, not a result; omit it when the method has not been established. An existing test path, an unchecked checklist, or an historical completion claim does not establish coverage or compliance. Keep manual assistive-technology review separate from automated checks.
+
+### Accessibility test plans
+
+An accessibility extraction includes the source's testing section and applicable verification checklist items, not only its behavioral requirements. Preserve each stated test category, scenario, activation mode, orientation, applicability condition, and expected outcome. Do not discard a test expectation because no implementation was found. Leave historical completion marks and test results in their original evidence records.
+
+Represent the test plan as an internal contributor `kind: steps` section with `ordered: false`, stable item IDs, and the same section-level visibility extension. Each step has a `title`, a `description` stating the action and expected outcome, and `refs` with `rel: cites` linking its source. Use `uses` when a family-level step covers child entries. Separate automated tests from contrast or focus review and manual assistive-technology testing; preserve the source's specified tools without inventing commands or broader audit obligations.
+
+Point relevant guidelines' `checks` to the test-plan steps using DSDS addresses, such as `to: tabs#keyboard-verification`, with a `role` identifying required coverage. These pointers make the acceptance plan discoverable; they do not assert that executable tests exist. Add file-based `checks` only after inspecting the assertions, and identify partial coverage rather than presenting a fixture as verification of all supported compositions or consumer markup. A step's provenance belongs in `refs`; `evidence`, `checks`, and `checkedBy` are guideline fields, not step fields.
+
+Reconcile the extracted test categories with the source before finishing. Validate that every `checks` target resolves and report expected coverage, inspected existing assets, unverified coverage, and actual execution results separately. Do not run or implement the test plan unless that work is within the user's requested scope.
+
+### Jira-derived regression tests
+
+When asked to include the accessibility document's Jira issues, inspect each linked issue's description and acceptance criteria before rephrasing it as a regression-test expectation. Preserve the triggering scenario, affected state or interaction, and expected accessible outcome. Confirm that a 1st-gen issue applies to the gen2 contract; do not import obsolete APIs, unresolved decisions, or issue-status snapshots as requirements. If the source lists no issues, or an issue cannot be read, report that limitation instead of inventing tests from a title or searching beyond the agreed scope.
+
+Add the regression scenario to the existing internal contributor test plan, reusing a step when it already covers the same scenario rather than duplicating it. Use a descriptive behavioral ID, not the Jira number as the test name. Preserve the issue number and URL as provenance: on a step, use `refs` with `rel: cites` and the issue key in `role`; on a guideline, use `evidence` with the issue URL and key in `role`. Link the guideline's `checks` to the step where applicable. Closed or resolved issues are not evidence of implemented coverage, passing tests, or compliance.
 
 ## 4. Preserve optional probe boundaries
 

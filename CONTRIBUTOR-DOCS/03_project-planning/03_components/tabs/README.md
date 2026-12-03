@@ -39,7 +39,7 @@ Start here for the `swc-tabs`, `swc-tab`, and `swc-tab-panel` family. This is th
 | What is the intended contract?                                     | [Draft DSDS spec](../../../../gen2/specs/components/tabs.dsds.yaml) and [system metadata](../../../../gen2/specs/system.dsds.yaml)                     |
 | Why was an approach chosen, or what design question is still open? | [Component decisions](decisions.md)                                                                                                                    |
 | What migration work or evidence still needs reconciliation?        | [Temporary migration checklist](migration-checklist.md)                                                                                                |
-| Where are accessibility requirements maintained?                   | [Existing accessibility specification](component-accessibility-specification.md), owned by the separate workstream                                     |
+| Where are accessibility requirements maintained?                   | [DSDS requirements and contributor test plan](../../../../gen2/specs/components/tabs.dsds.yaml); [accessibility context and history](component-accessibility-specification.md) |
 | How do consumers use or upgrade the component?                     | [MDX](../../../../gen2/packages/swc/components/tabs/tabs.mdx) and [migration guide](../../../../gen2/packages/swc/components/tabs/migration-guide.mdx) |
 
 ## Implementation and evidence

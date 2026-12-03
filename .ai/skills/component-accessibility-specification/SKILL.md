@@ -26,6 +26,12 @@ Match the structure, level of detail, and phrasing of existing component accessi
 - Retain accessibility requirements even when implementation comes later, including keyboard behavior, cross-root naming constraints, form participation or its absence, and testing. Link to available migration plans for context without duplicating their task lists or changing their agreed scope.
 - Keep **Summary checklist** limited to verifiable accessibility outcomes, not migration readiness, scheduling, or implementation sign-off.
 
+### Approved DSDS-owned context documents
+
+The standard structure below remains the default. When the user explicitly approves DSDS as the owner of a component's requirements, usage guidance, and test plan, load the [DSDS specification skill](../dsds-specification/SKILL.md). Use its component-purpose and usage mapping: entry `description` for identity, public `when-to-use` guidelines for appropriate uses, alternatives, and exclusions, and accessibility guidelines for detailed semantics.
+
+For that approved scope, keep one DSDS link near the top of the Markdown document and retain only additional context, unresolved questions, useful legacy history, and references. Reconcile coverage before removing prose. Remove covered "What it is", "When to use something else", and "What it is not" sections, duplicated test tables and checklists, and headings containing only repeated DSDS pointers. Do not retain empty Recommendations, Testing, Summary checklist, or Jira headings just to satisfy the default template. Preserve supporting evidence through appropriate standards or an immutable original-document revision, update incoming anchors, and regenerate navigation. Do not infer test results or compliance from this cleanup or apply the exception to other components without approval.
+
 ## When to use this skill
 
 - You are on the "analyze accessibility" step of the gen2 component migration workstream
@@ -78,7 +84,7 @@ Use these existing docs when matching structure, headings, tables, and phrasing:
 
 ### Required section order
 
-Use this **H2** order. **Do not** skip any of these top-level **H2** blocks for the component; each must appear in the file when that analysis exists.
+Unless the [approved DSDS-owned context-document exception](#approved-dsds-owned-context-documents) applies, use this **H2** order. **Do not** skip any of these top-level **H2** blocks for the component; each must appear in the file when that analysis exists.
 
 1. `## Overview`
 2. `## ARIA and WCAG context`
