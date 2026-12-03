@@ -14,6 +14,8 @@ import { CSSResultArray, html, TemplateResult } from 'lit';
 
 import { MenuBase } from '@adobe/spectrum-wc-core/components/menu';
 
+import { MenuItem } from './MenuItem.js';
+
 import styles from './menu.css';
 
 /**
@@ -32,9 +34,9 @@ import styles from './menu.css';
  *
  * @example
  * <swc-menu>
- *   <swc-menu-item>Cut</swc-menu-item>
- *   <swc-menu-item>Copy</swc-menu-item>
- *   <swc-menu-item>Paste</swc-menu-item>
+ *   <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
+ *   <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
+ *   <swc-menu-item><span slot="label">Paste</span></swc-menu-item>
  * </swc-menu>
  *
  * @slot - `swc-menu-item` elements.
@@ -46,6 +48,7 @@ import styles from './menu.css';
  */
 export class Menu extends MenuBase {
   public static override readonly tagName = 'swc-menu';
+  public static override readonly dependencies = [MenuItem];
 
   public static override get styles(): CSSResultArray {
     return [styles];

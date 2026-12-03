@@ -112,12 +112,21 @@ export const AppRootTokensTest: Story = {
     });
 
     await step("the app root inherits the page's color scheme", () => {
-      document.documentElement.classList.add('swc-theme--dark');
+      // Storybook puts its toolbar theme on <html>. Swap it for the dark theme.
+      const { classList } = document.documentElement;
+      const pageThemes = [
+        'swc-theme--light',
+        'swc-theme--dark',
+        'swc-theme--adaptive',
+      ].filter((name) => classList.contains(name));
+      classList.remove(...pageThemes);
+      classList.add('swc-theme--dark');
       try {
         const root = mountAppRoot(canvasElement);
         expect(getComputedStyle(root.host).colorScheme).toBe('dark');
       } finally {
-        document.documentElement.classList.remove('swc-theme--dark');
+        classList.remove('swc-theme--dark');
+        classList.add(...pageThemes);
       }
     });
   },

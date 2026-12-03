@@ -443,6 +443,7 @@ export default defineConfig([
       '**/test/**',
       '**/*.stories.ts',
       '**/*.test.ts',
+      '**/*.usage.ts',
       '**/*.vrt.ts',
     ],
     rules: {
