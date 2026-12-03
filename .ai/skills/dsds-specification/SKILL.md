@@ -49,6 +49,28 @@ Do not remove JSDoc based on apparent prose duplication or absent Storybook disp
 
 Preserve existing accessibility guidance within the agreed scope. Flag overlap or conflict for coordination; do not relocate accessibility specifications, generate new requirements, or infer coverage from referenced tests as part of this skill alone.
 
+### Internal contributor accessibility requirements
+
+When explicitly asked to extract a component accessibility specification into DSDS, read that specification and preserve it as the authoritative accessibility input unless a separate ownership change is approved. Capture its requirements as ordinary `guidelines` on the owning family entries, with stable item IDs and `evidence` links to the originating sections. Retain unresolved decisions and historical verification claims as context, not newly approved requirements or passing test results.
+
+Mark contributor-only sections with the following section-level extension, after confirming that the declared schema supports it:
+
+```yaml
+kind: guidelines
+for: all
+title: Contributor accessibility requirements
+$extensions:
+	com.adobe.swc:
+		visibility: internal
+		audience: contributors
+```
+
+This is a section fragment; add its requirement `items` in the actual document. `for` accepts `all`, `human`, or `agent`, not contributor or consumer roles. `visibility: internal` and `audience: contributors` are SWC metadata conventions, not built-in DSDS filtering or access control. Consumer documentation tooling must explicitly honor them; development agents should still read the requirements. Do not mark consumer responsibilities internal merely because they concern accessibility.
+
+Separate testable outcomes from implementation recipes, rationale, consumer responsibilities, and verification procedures. Preserve the source's obligation strength and applicability. Flag unsafe recipes, ambiguous focus behavior, unresolved API names, and source disagreements rather than silently resolving them during extraction. Record source sections not represented in DSDS and why in the scoped report or existing review record.
+
+Use `checks` only for real verification assets whose assertions were inspected for the requirement. `checkedBy` declares a verification method, not a result; omit it when the method has not been established. An existing test path, an unchecked checklist, or an historical completion claim does not establish coverage or compliance. Keep manual assistive-technology review separate from automated checks.
+
 ## 4. Preserve optional probe boundaries
 
 Authoring a spec does not authorize planning conversion or documentation generation. If either is separately requested, establish its scope and review checkpoint first.
