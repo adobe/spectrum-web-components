@@ -126,6 +126,8 @@ const escapeCell = (value) =>
   String(value ?? '')
     .replace(/\s+/g, ' ')
     .replace(/\|/g, '\\|')
+    // A literal HTML comment opener could spell a catalog marker and break the next sync.
+    .replace(/<!--/g, '&lt;!--')
     .trim();
 
 function renderCatalog(sources, skills) {
@@ -157,23 +159,47 @@ function renderCatalog(sources, skills) {
   return lines.join('\n');
 }
 
-const count = (text, needle) => text.split(needle).length - 1;
+/**
+ * Find every line that is exactly `marker`, outside fenced code blocks. Marker-looking text
+ * in prose, inline code or a fenced example is not a catalog boundary. Returns the index of
+ * the first character of each such line.
+ */
+function findMarkerLines(text, marker) {
+  const found = [];
+  let fence = null;
+  let offset = 0;
+  for (const line of text.split('\n')) {
+    const fenceMatch = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+    if (fenceMatch) {
+      const [, run] = fenceMatch;
+      if (!fence) {
+        fence = run;
+      } else if (run[0] === fence[0] && run.length >= fence.length) {
+        fence = null;
+      }
+    } else if (!fence && line.trim() === marker) {
+      found.push(offset + line.indexOf(marker));
+    }
+    offset += line.length + 1;
+  }
+  return found;
+}
 
 /**
  * Locate the generated catalog block in README text. Returns `{ start, end }`, where `end`
  * is the index just past the end marker, or `{ error }` unless each marker appears exactly
- * once with the start marker first.
+ * once, on its own line outside a code fence, with the start marker first.
  */
 export function findCatalogBlock(text) {
-  const starts = count(text, CATALOG_START);
-  const ends = count(text, CATALOG_END);
-  if (starts !== 1 || ends !== 1) {
+  const startAt = findMarkerLines(text, CATALOG_START);
+  const endAt = findMarkerLines(text, CATALOG_END);
+  if (startAt.length !== 1 || endAt.length !== 1) {
     return {
-      error: `expected one ${CATALOG_START} and one ${CATALOG_END}, found ${starts} and ${ends}`,
+      error: `expected one ${CATALOG_START} and one ${CATALOG_END}, found ${startAt.length} and ${endAt.length}`,
     };
   }
-  const start = text.indexOf(CATALOG_START);
-  const end = text.indexOf(CATALOG_END);
+  const [start] = startAt;
+  const [end] = endAt;
   if (end < start) {
     return { error: `${CATALOG_END} comes before ${CATALOG_START}` };
   }
