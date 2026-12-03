@@ -199,30 +199,45 @@ export abstract class TextFieldBase extends SizedMixin(
   // the ring on click. Track modality here and expose a `keyboard-focused` custom
   // state the stylesheet keys the ring off of instead.
   #pointerFocus = false;
+  #interactionListeners?: AbortController;
 
   constructor() {
     super();
-    // Capture-phase so the flag is set before any inner `pointerdown` handler
-    // (e.g. the control's click-to-focus, which calls `.focus()` on the input
-    // and synchronously fires `focusin`) runs and reads it.
-    this.addEventListener(
-      'pointerdown',
-      () => {
-        this.#pointerFocus = true;
-        this.internals.states.delete('keyboard-focused');
-      },
-      { capture: true }
+    this.addEventListener('invalid', () => {
+      this.#pointerFocus = false;
+    });
+  }
+
+  private readonly handlePointerDown = (): void => {
+    this.#pointerFocus = true;
+    this.internals.states.delete('keyboard-focused');
+  };
+
+  private readonly handleKeyboardFocus = (): void => {
+    this.#pointerFocus = false;
+    if (this.inputElement?.matches(':focus')) {
+      this.internals.states.add('keyboard-focused');
+    }
+  };
+
+  protected handleInputFocus(): void {
+    this.internals.states[this.#pointerFocus ? 'delete' : 'add'](
+      'keyboard-focused'
     );
-    this.addEventListener('focusin', () => {
-      this.internals.states[this.#pointerFocus ? 'delete' : 'add'](
-        'keyboard-focused'
-      );
-      this.#pointerFocus = false;
-    });
-    this.addEventListener('focusout', () => {
-      this.#pointerFocus = false;
-      this.internals.states.delete('keyboard-focused');
-    });
+    this.#pointerFocus = false;
+  }
+
+  protected handleInputBlur(): void {
+    this.internals.states.delete('keyboard-focused');
+  }
+
+  /** Requests delegated focus, forwarding native focus options. */
+  public override focus(options?: FocusOptions): void {
+    if (this.effectiveDisabled) {
+      return;
+    }
+    this.handleKeyboardFocus();
+    super.focus(options);
   }
 
   /**
@@ -355,6 +370,21 @@ export abstract class TextFieldBase extends SizedMixin(
   /** @internal */
   public override connectedCallback(): void {
     super.connectedCallback();
+    this.#interactionListeners = new AbortController();
+    const options = {
+      capture: true,
+      signal: this.#interactionListeners.signal,
+    };
+    this.ownerDocument.addEventListener(
+      'pointerdown',
+      this.handlePointerDown,
+      options
+    );
+    this.ownerDocument.addEventListener(
+      'keydown',
+      this.handleKeyboardFocus,
+      options
+    );
     this.errorTextObserver.observe(this, {
       childList: true,
       characterData: true,
@@ -367,6 +397,9 @@ export abstract class TextFieldBase extends SizedMixin(
 
   /** @internal */
   public override disconnectedCallback(): void {
+    this.#interactionListeners?.abort();
+    this.handleInputBlur();
+    this.#pointerFocus = false;
     this.errorTextObserver.disconnect();
     super.disconnectedCallback();
   }

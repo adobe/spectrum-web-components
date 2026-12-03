@@ -24,9 +24,9 @@ import type { TextField } from '@adobe/spectrum-wc/text-field';
  * cover. aXe WCAG compliance and color-contrast checks run via
  * test-storybook (see .storybook/test-runner.ts).
  *
- * The component sets `delegatesFocus: true`, so tab focus lands on the
- * internal `<input>`. Keyboard-interaction tests exercise that contract
- * with real trusted input.
+ * The native input is the field's tab stop. Keyboard-interaction tests
+ * exercise delegated focus and first keyboard return from supporting text
+ * with trusted browser input.
  */
 
 async function openTextFieldForm(page: Page) {
@@ -651,7 +651,7 @@ test.describe('Text field - Keyboard interactions', () => {
     { slot: 'error-text', index: 1 },
   ]) {
     for (const focused of [false, true]) {
-      test(`clicking ${slot} with input ${focused ? 'focused' : 'unfocused'} does not focus the input`, async ({
+      test(`restores keyboard focus after clicking ${slot} with input ${focused ? 'focused' : 'unfocused'}`, async ({
         page,
       }) => {
         const root = await gotoStory(
@@ -662,14 +662,91 @@ test.describe('Text field - Keyboard interactions', () => {
         const field = root.locator('swc-text-field').nth(index);
         const input = field.locator('input');
         const control = field.locator('.swc-TextField-control');
+        await field.evaluate((field) => {
+          const before = document.createElement('button');
+          before.textContent = 'Before field';
+          const after = document.createElement('button');
+          after.textContent = 'After field';
+          field.before(before);
+          field.after(after);
+        });
         await expect(input).not.toBeFocused();
         if (focused) {
-          await input.focus();
+          await root.getByRole('button', { name: 'Before field' }).click();
+          await page.keyboard.press('Tab');
+          await expect(input).toBeFocused();
           await expect(control).toHaveCSS('outline-style', 'solid');
         }
         await field.locator(`[slot="${slot}"]`).click();
         await expect(input).not.toBeFocused();
         await expect(control).toHaveCSS('outline-style', 'none');
+
+        await page.keyboard.press('Shift+Tab');
+        await expect(input).toBeFocused();
+        await expect(control).toHaveCSS('outline-style', 'solid');
+        await expect
+          .poll(() =>
+            control.evaluate((control) =>
+              parseFloat(getComputedStyle(control).outlineWidth)
+            )
+          )
+          .toBeGreaterThan(0);
+
+        await page.keyboard.press('Tab');
+        await expect(
+          root.getByRole('button', { name: 'After field' })
+        ).toBeFocused();
+        await expect(control).toHaveCSS('outline-style', 'none');
+        await page.keyboard.press('Shift+Tab');
+        await expect(input).toBeFocused();
+        await expect(control).toHaveCSS('outline-style', 'solid');
+      });
+    }
+
+    for (const forcedColors of ['none', 'active'] as const) {
+      test(`${slot} keeps wrapper focus without an outline and preserves link indicators with forced colors ${forcedColors}`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ forcedColors });
+        const root = await gotoStory(
+          page,
+          'components-text-field--anatomy',
+          'swc-text-field'
+        );
+        const field = root.locator('swc-text-field').nth(index);
+        const input = field.locator('input');
+        const control = field.locator('.swc-TextField-control');
+        const message = field.locator(
+          slot === 'description'
+            ? '.swc-FormFieldDescription'
+            : '.swc-FormFieldErrorText'
+        );
+        const content = field.locator(`[slot="${slot}"]`);
+        await content.evaluate((content) => {
+          const link = document.createElement('a');
+          link.href = '#supporting-help';
+          link.tabIndex = 0;
+          link.textContent = 'Supporting link';
+          content.append(' ', link);
+        });
+
+        await content.click({ position: { x: 3, y: 3 } });
+        await expect(message).toBeFocused();
+        await expect(message).toHaveCSS('outline-style', 'none');
+        await expect(input).not.toBeFocused();
+        await page.keyboard.press('Shift');
+        await expect(message).toHaveCSS('outline-style', 'none');
+        await expect(control).toHaveCSS('outline-style', 'none');
+        await expect(input).not.toBeFocused();
+
+        const link = content.getByRole('link', { name: 'Supporting link' });
+        await page.keyboard.press('Tab');
+        await expect(link).toBeFocused();
+        await expect(link).not.toHaveCSS('outline-style', 'none');
+        await expect(control).toHaveCSS('outline-style', 'none');
+        await page.keyboard.press('Shift+Tab');
+        await expect(input).toBeFocused();
+        await expect(control).toHaveCSS('outline-style', 'solid');
       });
     }
   }
@@ -695,7 +772,7 @@ test.describe('Text field - Keyboard interactions', () => {
     ).toBeFocused();
   });
 
-  test('label, control padding, and prefix clicks still focus the input', async ({
+  test('input, label, control padding, and prefix clicks preserve pointer-focus styling', async ({
     page,
   }) => {
     const root = await gotoStory(
@@ -705,23 +782,316 @@ test.describe('Text field - Keyboard interactions', () => {
     );
     const field = root.locator('swc-text-field').first();
     const input = field.locator('input');
-    await field.locator('[slot="label"]').click();
-    await expect(input).toBeFocused();
-    await input.evaluate((input: HTMLInputElement) => input.blur());
-    await field.locator('.swc-TextField-control').click({
-      position: { x: 1, y: 1 },
+    const control = field.locator('.swc-TextField-control');
+    await field.evaluate((field) => {
+      const before = document.createElement('button');
+      before.textContent = 'Before field';
+      field.before(before);
     });
-    await expect(input).toBeFocused();
-    await input.evaluate((input: HTMLInputElement) => input.blur());
-    const prefix = await field.locator('[slot="prefix"]').boundingBox();
-    if (!prefix) {
-      throw new Error('Prefix click test requires a visible prefix');
+    for (const focused of [false, true]) {
+      for (const target of [
+        input,
+        field.locator('[slot="label"]'),
+        control,
+        field.locator('[slot="prefix"]'),
+      ]) {
+        await root.getByRole('button', { name: 'Before field' }).click();
+        await expect(input).not.toBeFocused();
+        if (focused) {
+          await page.keyboard.press('Tab');
+          await expect(input).toBeFocused();
+          await expect(control).toHaveCSS('outline-style', 'solid');
+        }
+        const bounds = await target.boundingBox();
+        if (!bounds) {
+          throw new Error('Pointer-focus test requires a visible click target');
+        }
+        await page.mouse.click(
+          bounds.x + (target === control ? 1 : bounds.width / 2),
+          bounds.y + bounds.height / 2
+        );
+        await expect(input).toBeFocused();
+        await expect(control).toHaveCSS('outline-style', 'none');
+      }
     }
-    await page.mouse.click(
-      prefix.x + prefix.width / 2,
-      prefix.y + prefix.height / 2
+  });
+
+  test('native external label activation focuses the internal input', async ({
+    page,
+  }) => {
+    const root = await gotoStory(
+      page,
+      'components-text-field--overview',
+      'swc-text-field'
     );
+    const field = root.locator('swc-text-field');
+    await field.evaluate((field) => {
+      field.id = 'external-label-field';
+      const label = document.createElement('label');
+      label.htmlFor = field.id;
+      label.textContent = 'External label';
+      field.before(label);
+    });
+
+    await expect(field.locator('input')).not.toBeFocused();
+    await root.getByText('External label', { exact: true }).click();
+    await expect(field.locator('input')).toBeFocused();
+  });
+
+  for (const wrapping of [false, true]) {
+    test(`external ${wrapping ? 'wrapping' : 'explicit'} label preserves pointer styling and message wrapper focus`, async ({
+      page,
+    }) => {
+      const root = await gotoStory(
+        page,
+        'components-text-field--anatomy',
+        'swc-text-field'
+      );
+      const field = root.locator('swc-text-field').first();
+      const input = field.locator('input');
+      const control = field.locator('.swc-TextField-control');
+      await field.evaluate((field, wrapping) => {
+        field.id = 'external-label-field';
+        const label = document.createElement('label');
+        label.id = 'external-activation-label';
+        label.textContent = 'External activation label';
+        field.before(label);
+        if (wrapping) {
+          label.append(field);
+        } else {
+          label.htmlFor = field.id;
+        }
+      }, wrapping);
+
+      await root.locator('#external-activation-label').click({
+        position: { x: 5, y: 5 },
+      });
+      await expect(input).toBeFocused();
+      await expect(control).toHaveCSS('outline-style', 'none');
+      await field.locator('[slot="description"]').click();
+      await expect(input).not.toBeFocused();
+      await expect(field.locator('.swc-FormFieldDescription')).toBeFocused();
+      await expect(control).toHaveCSS('outline-style', 'none');
+    });
+  }
+
+  for (const scope of ['dialog', 'popover'] as const) {
+    test(`native ${scope} autofocus preserves an application's immediate focus choice`, async ({
+      page,
+    }) => {
+      const root = await gotoStory(
+        page,
+        'components-text-field--overview',
+        'swc-text-field'
+      );
+      const field = root.locator('swc-text-field');
+      await field.evaluate(async (field, scope) => {
+        const owner = document.createElement(
+          scope === 'dialog' ? 'dialog' : 'div'
+        );
+        if (scope === 'popover') {
+          owner.popover = 'auto';
+        }
+        const other = document.createElement('button');
+        other.textContent = 'Chosen focus';
+        field.before(owner);
+        field.remove();
+        field.autofocus = true;
+        owner.append(field, other);
+        const opened = new Promise<void>((resolve) => {
+          owner.addEventListener('toggle', () => resolve(), { once: true });
+        });
+        if (owner instanceof HTMLDialogElement) {
+          owner.showModal();
+        } else {
+          owner.showPopover();
+        }
+        other.focus();
+        await opened;
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve())
+        );
+      }, scope);
+      await expect(
+        root.getByRole('button', { name: 'Chosen focus' })
+      ).toBeFocused();
+    });
+  }
+
+  test('public focus forwards scroll options and blur releases the input', async ({
+    page,
+  }) => {
+    const root = await gotoStory(
+      page,
+      'components-text-field--overview',
+      'swc-text-field'
+    );
+    const field = root.locator('swc-text-field');
+    const input = field.locator('input');
+    const control = field.locator('.swc-TextField-control');
+    await field.evaluate((field) => {
+      const scroller = document.createElement('div');
+      scroller.setAttribute('role', 'region');
+      scroller.setAttribute('aria-label', 'Scrollable field');
+      scroller.style.cssText =
+        'block-size: 100px; inline-size: 280px; overflow: auto;';
+      const spacer = document.createElement('div');
+      spacer.style.blockSize = '400px';
+      field.before(scroller);
+      scroller.append(spacer, field);
+      const before = document.createElement('button');
+      before.textContent = 'Before focus target';
+      scroller.before(before);
+    });
+    const scroller = root.getByRole('region', { name: 'Scrollable field' });
+    const scrollTop = () => scroller.evaluate((scroller) => scroller.scrollTop);
+
+    await root.getByRole('button', { name: 'Before focus target' }).click();
+    await expect.poll(scrollTop).toBe(0);
+    await field.evaluate((field) => field.focus({ preventScroll: true }));
     await expect(input).toBeFocused();
+    await expect(control).toHaveCSS('outline-style', 'solid');
+    await expect.poll(scrollTop).toBe(0);
+
+    await field.evaluate((field) => field.blur());
+    await expect(input).not.toBeFocused();
+    await expect(control).toHaveCSS('outline-style', 'none');
+
+    await field.evaluate((field) => field.focus());
+    await expect(input).toBeFocused();
+    await expect.poll(scrollTop).toBeGreaterThan(0);
+
+    await input.click();
+    await expect(control).toHaveCSS('outline-style', 'none');
+    await field.evaluate((field) => field.focus());
+    await expect(control).toHaveCSS('outline-style', 'solid');
+  });
+
+  test('host autofocus reaches the internal input', async ({ page }) => {
+    const root = await gotoStory(
+      page,
+      'components-text-field--overview',
+      'swc-text-field'
+    );
+    const field = root.locator('swc-text-field');
+    await field.evaluate((field) => {
+      const parent = field.parentElement;
+      if (!parent) {
+        throw new Error('Autofocus test requires a connected field');
+      }
+      field.remove();
+      field.autofocus = true;
+      parent.append(field);
+    });
+
+    await expect(field.locator('input')).toBeFocused();
+  });
+
+  for (const target of ['field', 'form'] as const) {
+    test(`${target} reportValidity focuses the invalid input anchor`, async ({
+      page,
+    }) => {
+      const { field, input, form } = await openTextFieldForm(page);
+      await field.evaluate(async (field: TextField) => {
+        field.required = true;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Before validation target';
+        field.before(button);
+        await field.updateComplete;
+      });
+
+      await page
+        .getByRole('button', { name: 'Before validation target' })
+        .click();
+      await expect(input).not.toBeFocused();
+      const valid =
+        target === 'field'
+          ? await field.evaluate((field: TextField) => field.reportValidity())
+          : await form.evaluate((form: HTMLFormElement) =>
+              form.reportValidity()
+            );
+      expect(valid).toBe(false);
+      await expect(input).toBeFocused();
+      await expect(field.locator('.swc-TextField-control')).toHaveCSS(
+        'outline-style',
+        'solid'
+      );
+    });
+  }
+
+  test('readonly input remains keyboard reachable and selectable without editing', async ({
+    page,
+  }) => {
+    const root = await gotoStory(
+      page,
+      'components-text-field--read-only',
+      'swc-text-field'
+    );
+    const input = root.locator('swc-text-field input');
+    const value = await input.inputValue();
+    await root.evaluate((root) => {
+      const before = document.createElement('button');
+      before.textContent = 'Before readonly field';
+      const after = document.createElement('button');
+      after.textContent = 'After readonly field';
+      root.prepend(before);
+      root.append(after);
+    });
+
+    await root.getByRole('button', { name: 'Before readonly field' }).click();
+    await page.keyboard.press('Tab');
+    await expect(input).toBeFocused();
+    await page.keyboard.press('ControlOrMeta+A');
+    await expect
+      .poll(() =>
+        input.evaluate((input: HTMLInputElement) => [
+          input.selectionStart,
+          input.selectionEnd,
+        ])
+      )
+      .toEqual([0, value.length]);
+    await page.keyboard.type('replacement');
+    await expect(input).toHaveValue(value);
+    await page.keyboard.press('Tab');
+    await expect(
+      root.getByRole('button', { name: 'After readonly field' })
+    ).toBeFocused();
+  });
+
+  test('pointer clicks place the caret and dragging selects input text', async ({
+    page,
+  }) => {
+    const root = await gotoStory(
+      page,
+      'components-text-field--overview',
+      'swc-text-field'
+    );
+    const input = root.locator('swc-text-field input');
+    const value = 'Select this text';
+    await input.fill(value);
+    const bounds = await input.boundingBox();
+    if (!bounds) {
+      throw new Error('Selection test requires a visible input');
+    }
+    const start = bounds.x + 1;
+    const end = bounds.x + bounds.width - 1;
+    const middle = bounds.y + bounds.height / 2;
+    const selection = () =>
+      input.evaluate((input: HTMLInputElement) => [
+        input.selectionStart,
+        input.selectionEnd,
+      ]);
+
+    await page.mouse.click(start, middle);
+    await expect.poll(selection).toEqual([0, 0]);
+    await page.mouse.click(end, middle);
+    await expect.poll(selection).toEqual([value.length, value.length]);
+    await page.mouse.move(start, middle);
+    await page.mouse.down();
+    await page.mouse.move(end, middle, { steps: 5 });
+    await page.mouse.up();
+    await expect.poll(selection).toEqual([0, value.length]);
   });
 
   test('description text remains selectable and links remain usable', async ({
@@ -734,10 +1104,19 @@ test.describe('Text field - Keyboard interactions', () => {
     );
     const field = root.locator('swc-text-field').first();
     const description = field.locator('[slot="description"]');
-    await description.dblclick({ position: { x: 10, y: 8 } });
-    expect(
-      await page.evaluate(() => window.getSelection()?.toString().trim())
-    ).toContain('Used');
+    const box = await description.boundingBox();
+    if (!box) {
+      throw new Error('Description must have a layout box for selection');
+    }
+    await page.mouse.move(box.x + 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2, {
+      steps: 10,
+    });
+    await page.mouse.up();
+    await expect
+      .poll(() => page.evaluate(() => window.getSelection()?.toString().trim()))
+      .toContain('Used');
     await description.evaluate((description) => {
       const link = document.createElement('a');
       link.href = '#field-help';
@@ -748,6 +1127,10 @@ test.describe('Text field - Keyboard interactions', () => {
     await link.click();
     await expect(page).toHaveURL(/#field-help$/);
     await expect(field.locator('input')).not.toBeFocused();
+    await description.dblclick({ position: { x: 10, y: 8 } });
+    await expect
+      .poll(() => page.evaluate(() => window.getSelection()?.toString().trim()))
+      .toContain('Used');
   });
 
   test('trusted Enter submits once with and without a button', async ({
@@ -1097,9 +1480,7 @@ test.describe('Text field - Keyboard interactions', () => {
       .toBeGreaterThan(0);
   });
 
-  test('tab focus lands on the internal input via delegatesFocus', async ({
-    page,
-  }) => {
+  test('tab focus lands on the internal input', async ({ page }) => {
     await gotoStory(page, 'components-text-field--overview', 'swc-text-field');
 
     await page.keyboard.press('Tab');
@@ -1137,10 +1518,12 @@ test.describe('Text field - Keyboard interactions', () => {
     expect(value).toBe('hello');
   });
 
-  test('a disabled field is not reachable via Tab', async ({ page }) => {
+  test('a disabled field rejects public focus and is not reachable via Tab', async ({
+    page,
+  }) => {
     const root = await gotoStory(
       page,
-      'components-text-field--disabled',
+      'components-text-field--overview',
       'swc-text-field'
     );
     await root.evaluate((root) => {
@@ -1151,7 +1534,23 @@ test.describe('Text field - Keyboard interactions', () => {
       root.prepend(before);
       root.append(after);
     });
-    await page.getByRole('button', { name: 'Before disabled field' }).focus();
+    const field = root.locator('swc-text-field');
+    const input = field.locator('input');
+    await root.getByRole('button', { name: 'Before disabled field' }).focus();
+    const focusedBeforeUpdate = await field.evaluate((field: TextField) => {
+      field.fieldStatus = 'disabled';
+      field.focus();
+      return field.matches(':focus');
+    });
+    expect(focusedBeforeUpdate).toBe(false);
+    await field.evaluate(async (field: TextField) => {
+      await field.updateComplete;
+      field.focus();
+    });
+    await expect(input).not.toBeFocused();
+    await expect(
+      root.getByRole('button', { name: 'Before disabled field' })
+    ).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(
       page.getByRole('button', { name: 'After disabled field' })

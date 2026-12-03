@@ -149,6 +149,12 @@ slot[name="prefix"]::slotted(*) {
   outline-offset: token("focus-ring-gap");
 }
 
+/* Supporting wrappers receive pointer focus to prevent input activation, but
+   are not interactive controls. Descendant links retain their focus styles. */
+.swc-TextField > :where(.swc-FormFieldDescription, .swc-FormFieldErrorText) {
+  outline: none;
+}
+
 /* ── Disabled ─────────────────────────────────────── */
 
 :host(:state(disabled)) {
