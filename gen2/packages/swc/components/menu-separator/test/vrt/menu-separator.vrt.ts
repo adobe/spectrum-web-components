@@ -15,6 +15,7 @@ import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import type { Menu } from '@adobe/spectrum-wc/components/menu/Menu.js';
+import { MENU_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
@@ -39,9 +40,10 @@ export default meta;
 
 // Helpers
 //
-// No size or state axes: the separator has no properties and no interactive
-// states, so the visual axes are theme, direction and forced colors. Each
-// menu also holds one `hidden` separator that must not render.
+// The separator has no properties and no interactive states. Its inline
+// inset follows the menu's `size` through `--swc-menu-item-padding-inline`,
+// so the axes are theme, direction, forced colors, menu size and that
+// property. Each menu also holds one `hidden` separator that must not render.
 
 const SHADOW_BLEED = 24;
 
@@ -60,9 +62,9 @@ const separatorForcedColorsVrtParameters = {
   chromatic: forcedColorsVrtParameters.chromatic,
 };
 
-const renderMenu = (id: string) => html`
+const renderMenu = (id: string, size = 'm', style = '') => html`
   <swc-button id=${id}>Edit</swc-button>
-  <swc-menu for=${id} placement="bottom-start">
+  <swc-menu for=${id} size=${size} style=${style} placement="bottom-start">
     <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
     <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
     <swc-menu-separator></swc-menu-separator>
@@ -74,14 +76,73 @@ const renderMenu = (id: string) => html`
   </swc-menu>
 `;
 
+// Each column is wider than the 320px surface cap, so neighbouring surfaces
+// never overlap. Surfaces are out of flow: each row's gap has to clear the
+// tallest surface above it, and the themed panel needs an explicit height to
+// hold the last row's surfaces.
+const COLUMN_WIDTH = 340;
+const COLUMN_GAP = 24;
+const ROW_GAP = 320;
+const SIZES_BLOCK_HEIGHT = 800;
+const PADDING_OVERRIDE = '--swc-menu-item-padding-inline: 48px;';
+
+const column = (id: string, label: string, size: string, style = '') => html`
+  <div style="inline-size: ${COLUMN_WIDTH}px;">
+    <div class="swc-Detail swc-Detail--sizeS">${label}</div>
+    ${renderMenu(id, size, style)}
+  </div>
+`;
+
+const columnRow = (columns: readonly unknown[]) => html`
+  <div style="display: flex; gap: ${COLUMN_GAP}px;">${columns}</div>
+`;
+
+// Three columns at most, so every trigger stays inside the viewport at open
+// time; otherwise `shift` clamps surfaces onto each other. The override sits
+// next to its `m` reference.
+const sizesPage = (prefix: string) => {
+  const [s, m, l, xl] = MENU_VALID_SIZES.map((size) =>
+    column(`${prefix}-${size}`, `size="${size}"`, size)
+  );
+  const override = column(
+    `${prefix}-override`,
+    `size="m", ${PADDING_OVERRIDE}`,
+    'm',
+    PADDING_OVERRIDE
+  );
+  return html`
+    <div style="display: grid; min-block-size: ${SIZES_BLOCK_HEIGHT}px;">
+      ${theme(
+        html`
+          <div
+            style="display: flex; flex-direction: column; gap: ${ROW_GAP}px;"
+          >
+            ${columnRow([s, m, override])} ${columnRow([l, xl])}
+          </div>
+        `,
+        'light',
+        'ltr'
+      )}
+    </div>
+  `;
+};
+
 // A captured still can't open the menu through interaction. VRT-only.
 const openMenuForVrt: NonNullable<Story['play']> = async ({
   canvasElement,
 }) => {
   const menus = [...canvasElement.querySelectorAll<Menu>('swc-menu')];
   await Promise.all(menus.map((menu) => menu.updateComplete));
+  // `popover="auto"` light-dismisses the others, so `Sizes` could only show
+  // one open menu. `manual` keeps every surface open.
   menus.forEach((menu) => {
     menu.shouldFlip = false;
+    const surface = menu.shadowRoot?.querySelector<HTMLElement>('.swc-Menu');
+    surface?.setAttribute('popover', 'manual');
+    // The available-height cap would clip surfaces low on a tall page.
+    surface?.style.setProperty('max-block-size', 'none');
+  });
+  menus.forEach((menu) => {
     menu.open = true;
   });
   await Promise.all(
@@ -117,5 +178,13 @@ Rtl.storyName = 'RTL';
 export const ForcedColors: Story = {
   render: () => theme(renderMenu('vrt-forced'), 'light', 'ltr'),
   parameters: separatorForcedColorsVrtParameters,
+  play: openMenuForVrt,
+};
+
+// The inset tracks row padding at every size, and an override on the menu
+// moves both the rows and the separators.
+export const Sizes: Story = {
+  render: () => sizesPage('vrt-sizes'),
+  parameters: separatorVrtParameters,
   play: openMenuForVrt,
 };

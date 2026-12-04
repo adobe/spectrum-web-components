@@ -14,6 +14,7 @@ import { CSSResultArray, html, TemplateResult } from 'lit';
 
 import { MenuBase } from '@adobe/spectrum-wc-core/components/menu';
 
+import { MenuSeparator } from '../menu-separator/MenuSeparator.js';
 import { MenuItem } from './MenuItem.js';
 
 import styles from './menu.css';
@@ -50,7 +51,7 @@ import styles from './menu.css';
  */
 export class Menu extends MenuBase {
   public static override readonly tagName = 'swc-menu';
-  public static override readonly dependencies = [MenuItem];
+  public static override readonly dependencies = [MenuItem, MenuSeparator];
 
   public static override get styles(): CSSResultArray {
     return [styles];
