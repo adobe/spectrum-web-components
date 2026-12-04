@@ -12,24 +12,17 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '../swc-pixel-loader.js';
 
+import { createTemplate } from '../../../../.storybook/helpers/index.js';
 import { PIXEL_LOADER_PRESET_NAMES } from '../data.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-pixel-loader');
-
-// The empty option is a sentinel, not a preset: it clears `preset` so the
-// loader falls back to `icon`. The manifest cannot express that.
-argTypes.preset = {
-  ...argTypes.preset,
-  options: ['', ...PIXEL_LOADER_PRESET_NAMES],
-};
+const template = createTemplate('swc-pixel-loader');
 
 /**
  * The AI pixel loader: an assembling/disassembling "pixel-fall"
@@ -38,8 +31,16 @@ argTypes.preset = {
 const meta: Meta = {
   title: 'AI Toolkit/Pixel loader',
   component: 'swc-pixel-loader',
-  args,
-  argTypes,
+  args: {
+    label: 'Loading',
+  },
+  argTypes: {
+    // The empty option is a sentinel, not a preset: it clears `preset` so the
+    // loader falls back to `icon`. The manifest cannot express that.
+    preset: {
+      options: ['', ...PIXEL_LOADER_PRESET_NAMES],
+    },
+  },
   render: (args) => template(args),
   parameters: {
     docs: {

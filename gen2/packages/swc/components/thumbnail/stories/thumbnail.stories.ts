@@ -11,7 +11,6 @@
  */
 import { html } from 'lit';
 import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   THUMBNAIL_VALID_FITS,
@@ -21,11 +20,13 @@ import {
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-thumbnail');
+const template = createTemplate('swc-thumbnail');
 
 /**
  * Wraps a slotted image, such as an asset preview or a layer in a layers
@@ -37,8 +38,6 @@ const { args, argTypes, template } = getStorybookHelpers('swc-thumbnail');
 const meta: Meta = {
   title: 'Thumbnail',
   component: 'swc-thumbnail',
-  args,
-  argTypes,
   render: (args) => template(args),
   parameters: {
     docs: {

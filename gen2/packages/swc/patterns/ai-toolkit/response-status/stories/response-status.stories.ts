@@ -13,10 +13,11 @@
 import { html, LitElement, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import '../swc-response-status.js';
 
+import { createTemplate } from '../../../../.storybook/helpers/index.js';
 import {
   PIXEL_LOADER_ICON_NAMES,
   PIXEL_LOADER_PRESET_NAMES,
@@ -28,15 +29,7 @@ import {
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-response-status');
-
-// Ordering only. The manifest lists the 29 icon names before the 5 presets,
-// because that is the order of the union; presets are the values you normally
-// pick, so they go first. Control, category and default come from the manifest.
-argTypes.loader = {
-  ...argTypes.loader,
-  options: [...PIXEL_LOADER_PRESET_NAMES, ...PIXEL_LOADER_ICON_NAMES],
-};
+const template = createTemplate('swc-response-status');
 
 /**
  * Displays AI response progress with a compact status row and optional execution step timeline.
@@ -45,10 +38,19 @@ const meta: Meta = {
   title: 'AI Toolkit/Response status',
   component: 'swc-response-status',
   args: {
-    ...args,
+    status: 'active',
     'accessible-label': 'Execution steps',
+    'swc-response-status-toggle-event': fn(),
+    'swc-response-status-step-toggle-event': fn(),
   },
-  argTypes,
+  argTypes: {
+    // Ordering only. The manifest lists the 29 icon names before the 5 presets,
+    // because that is the order of the union; presets are the values you normally
+    // pick, so they go first. Control, category and default come from the manifest.
+    loader: {
+      options: [...PIXEL_LOADER_PRESET_NAMES, ...PIXEL_LOADER_ICON_NAMES],
+    },
+  },
   render: (args) => template(args),
   parameters: {
     docs: {
@@ -64,9 +66,12 @@ const meta: Meta = {
       // contrast ratio) is nondeterministic frame-to-frame rather than a
       // real accessibility signal. The reduced-motion and forced-colors
       // fallbacks already render this text with a flat, compliant color;
-      // see the media queries in response-status.css.
-      exclude: {
-        'color-contrast': ['.swc-ResponseStatusStep-title'],
+      // see the media queries in response-status.css. The title is excluded
+      // from every axe rule, not only `color-contrast`: axe-core has no
+      // per-rule exclusion, and a rule `selector` override replaces the
+      // rule's built-in selector.
+      context: {
+        exclude: ['.swc-ResponseStatusStep-title'],
       },
     },
   },
@@ -230,12 +235,10 @@ export const Playground: Story = {
   tags: ['dev'],
   argTypes: {
     'label-slot': {
-      ...argTypes['label-slot'],
       description:
         'Custom header label. Leave empty for the status-specific label and automatic active-step/Processing label switching.',
     },
     'default-slot': {
-      ...argTypes['default-slot'],
       description:
         'Custom execution steps. Leave empty for the status-specific example steps.',
     },

@@ -12,15 +12,17 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import '../swc-suggestion-item.js';
+
+import { createTemplate } from '../../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-suggestion-item');
+const template = createTemplate('swc-suggestion-item');
 
 /**
  * Interactive follow-up chip action used inside `<swc-suggestion-group>`.
@@ -30,10 +32,9 @@ const meta: Meta = {
   title: 'AI Toolkit/Suggestion group/Suggestion item',
   component: 'swc-suggestion-item',
   args: {
-    ...args,
     'default-slot': 'Create a slide deck from this',
+    'swc-suggestion-event': fn(),
   },
-  argTypes,
   render: (args) => template(args),
   parameters: {
     docs: {

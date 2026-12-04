@@ -13,27 +13,17 @@
 import { html } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import '../swc-message-feedback.js';
+
+import { createTemplate } from '../../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers(
-  'swc-message-feedback'
-);
-
-// `status` is intentionally unset by default: the component is controlled, so
-// "no selection yet" is a real state the manifest cannot express as a default.
-argTypes.status = {
-  ...argTypes.status,
-  table: {
-    ...argTypes.status?.table,
-    defaultValue: { summary: '(unset)' },
-  },
-};
+const template = createTemplate('swc-message-feedback');
 
 /**
  * Binary positive / negative feedback control placed below an AI response.
@@ -45,8 +35,21 @@ argTypes.status = {
 const meta: Meta = {
   title: 'AI Toolkit/Message feedback',
   component: 'swc-message-feedback',
-  args,
-  argTypes,
+  args: {
+    'group-label': 'Response feedback',
+    'positive-label': 'Positive response',
+    'negative-label': 'Negative response',
+    'swc-message-feedback-change-event': fn(),
+  },
+  argTypes: {
+    // `status` is intentionally unset by default: the component is controlled, so
+    // "no selection yet" is a real state the manifest cannot express as a default.
+    status: {
+      table: {
+        defaultValue: { summary: '(unset)' },
+      },
+    },
+  },
   render: (args) => template(args),
   parameters: {
     docs: {

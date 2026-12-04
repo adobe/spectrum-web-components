@@ -12,7 +12,6 @@
 import { html } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   ICON_VALID_SIZES,
@@ -21,13 +20,14 @@ import {
 
 import '@adobe/spectrum-wc/components/ui-icons/swc-ui-icon.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
 import { UI_ICONS, type UiIconName } from '../icon-set/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-ui-icon');
+const template = createTemplate('swc-ui-icon');
 
 const ICON_NAMES = Object.keys(UI_ICONS).sort() as UiIconName[];
 
@@ -42,8 +42,6 @@ const ICON_NAMES = Object.keys(UI_ICONS).sort() as UiIconName[];
 const meta: Meta = {
   title: 'UI icons',
   component: 'swc-ui-icon',
-  args,
-  argTypes,
   render: (args) => template(args),
   parameters: {
     docs: {

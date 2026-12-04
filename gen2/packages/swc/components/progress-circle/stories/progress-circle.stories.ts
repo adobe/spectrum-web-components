@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import { ProgressCircle } from '@adobe/spectrum-wc/progress-circle';
 import {
@@ -23,17 +22,13 @@ import {
 
 import '@adobe/spectrum-wc/components/progress-circle/swc-progress-circle.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-progress-circle');
-
-argTypes['static-color'] = {
-  ...argTypes['static-color'],
-  control: { type: 'select' },
-  options: [undefined, ...ProgressCircle.STATIC_COLORS],
-};
+const template = createTemplate('swc-progress-circle');
 
 /**
  * They can represent determinate or indeterminate progress.
@@ -50,8 +45,12 @@ const meta: Meta = {
     },
     flexLayout: 'row-wrap',
   },
-  args,
-  argTypes,
+  argTypes: {
+    'static-color': {
+      control: { type: 'select' },
+      options: [undefined, ...ProgressCircle.STATIC_COLORS],
+    },
+  },
   render: (args) => template(args),
   tags: ['migrated'],
 };

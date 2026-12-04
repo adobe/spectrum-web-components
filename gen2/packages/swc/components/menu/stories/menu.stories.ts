@@ -12,9 +12,8 @@
 
 import { html, type TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
 import '@adobe/spectrum-wc-icons/swc-icon-cut.js';
@@ -25,18 +24,13 @@ import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu-item.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-menu');
-
-// Internal CSS-only state `Menu` sets itself; excluded so the helper's
-// attribute round-trip doesn't clobber it with a stale value.
-argTypes['actual-placement'] = {
-  table: { disable: true },
-  control: false,
-};
+const template = createTemplate('swc-menu');
 
 /**
  * A `<swc-menu>` is a list of actions or options anchored to a trigger. It
@@ -48,8 +42,20 @@ argTypes['actual-placement'] = {
 const meta: Meta = {
   title: 'Menu',
   component: 'swc-menu',
-  args,
-  argTypes,
+  args: {
+    'swc-open-event': fn(),
+    'swc-after-open-event': fn(),
+    'swc-close-event': fn(),
+    'swc-after-close-event': fn(),
+  },
+  argTypes: {
+    // Internal CSS-only state `Menu` sets itself; hidden so a control value
+    // can't clobber it.
+    'actual-placement': {
+      table: { disable: true },
+      control: false,
+    },
+  },
   render: (args) => template(args),
   parameters: {
     docs: {

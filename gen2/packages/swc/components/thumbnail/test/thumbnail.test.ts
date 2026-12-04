@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
@@ -19,6 +18,7 @@ import {
   withWarningSpy,
 } from '@swc-test-helpers/dom';
 import { computeAccessibleName } from 'dom-accessibility-api';
+import { expect } from 'storybook/test';
 
 import { Thumbnail } from '@adobe/spectrum-wc/thumbnail';
 import {
@@ -584,6 +584,10 @@ export const DecorativeToggleRemovesAppliedAltTest: Story = {
   render: () => html`
     <swc-thumbnail decorative><img src="a.png" /></swc-thumbnail>
   `,
+  parameters: {
+    // reason: the play unsets decorative, leaving the img with no alt, so axe's `image-alt` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const thumbnail = await getComponent<Thumbnail>(
       canvasElement,
@@ -714,6 +718,10 @@ export const NotFocusableTest: Story = {
 
 export const MissingAltWarningTest: Story = {
   render: () => '',
+  parameters: {
+    // reason: an img with no alt and no decorative, so axe's `image-alt` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     await step('warns exactly once for a missing accessible name', () =>
       withWarningSpy(async (warnCalls) => {

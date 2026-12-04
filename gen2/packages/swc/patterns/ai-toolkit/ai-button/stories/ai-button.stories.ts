@@ -12,19 +12,18 @@
 
 import { html, nothing } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '../swc-ai-button.js';
 
 import {
   captioned,
+  createTemplate,
   forcePseudoState,
   row,
   SIZE_LABELS,
   theme,
 } from '../../../../.storybook/helpers/index.js';
 import {
-  AI_BUTTON_ICONS,
   AI_BUTTON_VALID_SIZES,
   type AiButton,
   type AiButtonIcon,
@@ -34,30 +33,7 @@ import {
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-ai-button');
-
-argTypes.size = {
-  ...argTypes.size,
-  control: { type: 'select' },
-  options: AI_BUTTON_VALID_SIZES,
-};
-
-argTypes.icon = {
-  ...argTypes.icon,
-  control: { type: 'select' },
-  options: AI_BUTTON_ICONS,
-};
-
-// The API table lists the `icon` slot, but it has no control, so the
-// Playground steers consumers to the `icon` attribute.
-argTypes['icon-slot'] = {
-  ...argTypes['icon-slot'],
-  control: false,
-};
-
-args['default-slot'] = 'Ask AI';
-args.size = 'm';
-args.icon = 'ai-mark';
+const template = createTemplate('swc-ai-button');
 
 /**
  * AI buttons start an AI action, such as asking an assistant about the current
@@ -70,8 +46,16 @@ args.icon = 'ai-mark';
 const meta: Meta = {
   title: 'AI Toolkit/AI button',
   component: 'swc-ai-button',
-  args,
-  argTypes,
+  args: {
+    'default-slot': 'Ask AI',
+  },
+  argTypes: {
+    // The API table lists the `icon` slot, but it has no control, so the
+    // Playground steers consumers to the `icon` attribute.
+    'icon-slot': {
+      control: false,
+    },
+  },
   render: (args) => template(args),
   parameters: {
     docs: {

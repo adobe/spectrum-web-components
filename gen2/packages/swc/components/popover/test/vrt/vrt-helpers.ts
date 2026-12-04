@@ -11,8 +11,8 @@
  */
 
 import { html, nothing } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { StoryObj as Story } from '@storybook/web-components';
+import { expect, waitFor } from 'storybook/test';
 
 import { Popover } from '@adobe/spectrum-wc/popover';
 

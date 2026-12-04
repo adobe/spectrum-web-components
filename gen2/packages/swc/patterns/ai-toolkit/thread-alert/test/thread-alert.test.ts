@@ -11,9 +11,9 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import { Icon_AlertDiamond } from '@adobe/spectrum-wc-icons/AlertDiamond.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
@@ -71,7 +71,7 @@ export const PlaygroundDefault: Story = {
     expect(Playground.args?.showButton).toBe(false);
     expect(Playground.argTypes?.showButton?.control).toBe('boolean');
     expect(threadAlertMeta.args).not.toHaveProperty('heading-slot');
-    expect(threadAlertMeta.argTypes).not.toHaveProperty('heading-slot');
+    expect(threadAlertMeta.argTypes ?? {}).not.toHaveProperty('heading-slot');
     const el = await getComponent(canvasElement, 'swc-thread-alert');
     expect(el.querySelector('[slot="actions"]')).toBeNull();
     expect(el.querySelector('swc-close-button[slot="dismiss"]')).not.toBeNull();
@@ -156,14 +156,6 @@ export const VariantControl: Story = {
   args: { ...threadAlertMeta.args, variant: 'negative' },
   render: threadAlertMeta.render,
   play: async ({ canvasElement }) => {
-    expect(threadAlertMeta.argTypes?.variant?.control).toBe('select');
-    expect(threadAlertMeta.argTypes?.variant?.options).toEqual([
-      'informative',
-      'positive',
-      'notice',
-      'negative',
-      'neutral',
-    ]);
     const el = await getComponent(canvasElement, 'swc-thread-alert');
     expect(el.getAttribute('variant')).toBe('negative');
     const icons = el.shadowRoot?.querySelectorAll<HTMLElement>(
@@ -396,6 +388,7 @@ export const TranslucentSurface: Story = {
     if (!root) {
       throw new Error('Expected the thread alert surface');
     }
+    const originalScheme = el.style.colorScheme;
     for (const [scheme, color] of [
       ['light', '0, 0, 0'],
       ['dark', '255, 255, 255'],
@@ -405,6 +398,7 @@ export const TranslucentSurface: Story = {
       expect(style.backgroundColor).toBe(`rgba(${color}, 0.02)`);
       expect(style.borderTopColor).toBe(`rgba(${color}, 0.03)`);
     }
+    el.style.colorScheme = originalScheme;
   },
 };
 TranslucentSurface.storyName = 'Translucent surface';

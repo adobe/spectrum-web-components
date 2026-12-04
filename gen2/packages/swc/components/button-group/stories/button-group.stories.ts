@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   BUTTON_GROUP_ALIGNMENTS,
@@ -26,8 +25,6 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes } = getStorybookHelpers('swc-button-group');
 
 /**
  * A button group clusters related actions together, providing consistent spacing,
@@ -44,8 +41,11 @@ const { args, argTypes } = getStorybookHelpers('swc-button-group');
 const meta: Meta = {
   title: 'Button group',
   component: 'swc-button-group',
-  args,
-  argTypes,
+  args: {
+    size: 'm',
+    orientation: 'horizontal',
+    align: 'start',
+  },
   render: (renderArgs) => html`
     <swc-button-group
       orientation=${renderArgs.orientation ?? 'horizontal'}

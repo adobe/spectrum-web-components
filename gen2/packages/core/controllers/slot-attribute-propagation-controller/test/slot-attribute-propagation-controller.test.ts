@@ -28,9 +28,9 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import '../stories/demo-hosts.js';
 
@@ -422,6 +422,10 @@ export const NullValueRemovesAttribute: Story = {
       <input class="swc-Textfield" />
     </demo-slot-propagation-optional>
   `,
+  parameters: {
+    // reason: renders a bare `<input>` without a label to test attribute propagation alone, so axe's `label` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoSlotPropagationOptional>(
       canvasElement,

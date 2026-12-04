@@ -12,7 +12,6 @@
 
 import { html, nothing, TemplateResult } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import { Badge } from '@adobe/spectrum-wc/badge';
 import {
@@ -32,29 +31,16 @@ import '@adobe/spectrum-wc-icons/swc-icon-alert-triangle.js';
 import '@adobe/spectrum-wc-icons/swc-icon-checkmark.js';
 import '@adobe/spectrum-wc-icons/swc-icon-close.js';
 
-import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import {
+  createTemplate,
+  SIZE_LABELS,
+} from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-badge');
-
-// @todo: Carry the args table defaultValue pattern to all argTypes in all components. Explore how to get our custom types to properly reflect with this new pattern.
-argTypes.fixed = {
-  ...argTypes.fixed,
-  control: { type: 'select' },
-  options: ['', ...Badge.FIXED_VALUES],
-};
-
-argTypes['icon-slot'] = {
-  ...argTypes['icon-slot'],
-  control: { type: 'select' },
-  options: [undefined, 'Checkmark', 'Cross', 'Alert'],
-  description:
-    'Select a named workflow icon to display in the icon slot. Each name maps to a ' +
-    'per-icon custom element from the `@adobe/spectrum-wc-icons` package.',
-};
+const template = createTemplate('swc-badge');
 
 /**
  * Similar to [status lights](/docs/components-status-light--docs), they use color and text to convey status or category information.
@@ -67,8 +53,23 @@ argTypes['icon-slot'] = {
 const meta: Meta = {
   title: 'Badge',
   component: 'swc-badge',
-  args,
-  argTypes,
+  args: {
+    variant: 'neutral',
+    size: 's',
+  },
+  argTypes: {
+    fixed: {
+      control: { type: 'select' },
+      options: ['', ...Badge.FIXED_VALUES],
+    },
+    'icon-slot': {
+      control: { type: 'select' },
+      options: [undefined, 'Checkmark', 'Cross', 'Alert'],
+      description:
+        'Select a named workflow icon to display in the icon slot. Each name maps to a ' +
+        'per-icon custom element from the `@adobe/spectrum-wc-icons` package.',
+    },
+  },
   render: (args) => template(args),
   parameters: {
     docs: {

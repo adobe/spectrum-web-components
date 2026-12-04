@@ -11,8 +11,8 @@
  */
 
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect, waitFor } from 'storybook/test';
 
 import meta, {
   InProse,

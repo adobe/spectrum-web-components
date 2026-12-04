@@ -12,42 +12,32 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import {
   ASSET_BACKGROUND_VALUES,
   ASSET_FIT_VALUES,
   type AssetBackground,
   type AssetFit,
+  SWC_ASSET_ERROR_EVENT,
+  SWC_ASSET_LOAD_EVENT,
 } from '@adobe/spectrum-wc-core/components/asset';
 
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
+
+import { createTemplate } from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const {
-  args,
-  argTypes,
-  template: templateWithLoadState,
-} = getStorybookHelpers('swc-asset');
-
-// Set internally from the slotted <img>'s load/error events; not a consumer input. Hidden
-// from the Controls table, and stripped below before every template() call so it never
-// appears in generated code snippets, which would misleadingly suggest a consumer sets it.
-argTypes['load-state'] = {
-  table: { disable: true },
-  control: false,
-};
+const templateWithLoadState = createTemplate('swc-asset');
 
 const template = (storyArgs: Record<string, unknown>) => {
   const rest = { ...storyArgs };
   delete rest['load-state'];
   return templateWithLoadState(rest);
 };
-
-const events = ['swc-asset-load', 'swc-asset-error'];
 
 /**
  * A general image/media primitive that displays a single slotted `<img>` or
@@ -59,10 +49,22 @@ const events = ['swc-asset-load', 'swc-asset-error'];
 const meta: Meta = {
   title: 'Asset',
   component: 'swc-asset',
-  args,
-  argTypes,
+  args: {
+    fit: 'cover',
+    background: 'transparent',
+    [`${SWC_ASSET_LOAD_EVENT}-event`]: fn(),
+    [`${SWC_ASSET_ERROR_EVENT}-event`]: fn(),
+  },
+  argTypes: {
+    // Set internally from the slotted <img>'s load/error events; not a consumer input. Hidden
+    // from the Controls table, and stripped by template() before every render so it never
+    // appears in generated code snippets, which would misleadingly suggest a consumer sets it.
+    'load-state': {
+      table: { disable: true },
+      control: false,
+    },
+  },
   parameters: {
-    actions: { handles: events },
     docs: {
       subtitle: `Visually represent an image or media asset in your application`,
     },

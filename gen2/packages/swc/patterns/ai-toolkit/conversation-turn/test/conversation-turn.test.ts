@@ -10,8 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect } from 'storybook/test';
 
 import '../swc-conversation-turn.js';
 import '../../response-status/swc-response-status.js';

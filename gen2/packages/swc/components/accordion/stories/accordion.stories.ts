@@ -12,7 +12,7 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import '@adobe/spectrum-wc/components/accordion/swc-accordion.js';
 import '@adobe/spectrum-wc/components/accordion/swc-accordion-item.js';
@@ -27,30 +27,25 @@ import {
   SWC_ACCORDION_ITEM_OPEN_EVENT,
   SWC_ACCORDION_ITEM_TOGGLE_EVENT,
 } from '../../../../core/components/accordion/Accordion.types.js';
+import {
+  createTemplate,
+  cssPropertyArgTypes,
+} from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-accordion');
+const template = createTemplate('swc-accordion');
 
 // swc-accordion-item exposes its styling hooks as CSS custom properties. They
 // inherit, so setting them on an ancestor of the items cascades to every item.
-// Pull just the item's CSS custom property controls (auto-derived from the
-// manifest, so they stay in sync) and relabel them under their own category.
-// They are attached to the Playground story and applied via an inheriting
-// wrapper in its render, so they affect all items uniformly.
-const itemHelpers = getStorybookHelpers('swc-accordion-item');
-const itemCssArgTypes = Object.fromEntries(
-  Object.entries(itemHelpers.argTypes ?? {})
-    .filter(([, argType]) => argType?.table?.category === 'css properties')
-    .map(([name, argType]) => [
-      name,
-      {
-        ...argType,
-        table: { ...argType.table, category: 'css properties (item)' },
-      },
-    ])
+// The item's CSS custom properties, read from the manifest, get controls under
+// their own category. They are attached to the Playground story and applied
+// via an inheriting wrapper in its render, so they affect all items uniformly.
+const itemCssArgTypes = cssPropertyArgTypes(
+  'swc-accordion-item',
+  'css properties (item)'
 );
 
 // Seed each item CSS custom property with an empty string so Storybook renders
@@ -60,26 +55,6 @@ const itemCssArgTypes = Object.fromEntries(
 const itemCssArgs = Object.fromEntries(
   Object.keys(itemCssArgTypes).map((name) => [name, ''])
 );
-
-argTypes.size = {
-  ...argTypes.size,
-  control: { type: 'select' },
-  options: ['', ...ACCORDION_VALID_SIZES],
-  table: {
-    ...argTypes.size?.table,
-    category: 'attributes',
-  },
-};
-
-argTypes.level = {
-  ...argTypes.level,
-  control: { type: 'number', min: 2, max: 6 },
-  table: {
-    ...argTypes.level?.table,
-    category: 'attributes',
-    defaultValue: { summary: '3' },
-  },
-};
 
 const content = {
   personal: html`
@@ -126,20 +101,33 @@ const defaultItems = html`
 const meta: Meta = {
   title: 'Accordion',
   component: 'swc-accordion',
-  args,
-  argTypes,
+  args: {
+    level: 3,
+    density: 'regular',
+    [`${SWC_ACCORDION_ITEM_TOGGLE_EVENT}-event`]: fn(),
+    [`${SWC_ACCORDION_ITEM_OPEN_EVENT}-event`]: fn(),
+    [`${SWC_ACCORDION_ITEM_CLOSE_EVENT}-event`]: fn(),
+    [`${SWC_ACCORDION_ITEM_AFTER_OPEN_EVENT}-event`]: fn(),
+    [`${SWC_ACCORDION_ITEM_AFTER_CLOSE_EVENT}-event`]: fn(),
+  },
+  argTypes: {
+    size: {
+      control: { type: 'select' },
+      options: ['', ...ACCORDION_VALID_SIZES],
+      table: {
+        category: 'attributes',
+      },
+    },
+    level: {
+      control: { type: 'number', min: 2, max: 6 },
+      table: {
+        category: 'attributes',
+      },
+    },
+  },
   render: (args) => template(args, defaultItems),
   parameters: {
     layout: 'padded',
-    actions: {
-      handles: [
-        SWC_ACCORDION_ITEM_TOGGLE_EVENT,
-        SWC_ACCORDION_ITEM_OPEN_EVENT,
-        SWC_ACCORDION_ITEM_CLOSE_EVENT,
-        SWC_ACCORDION_ITEM_AFTER_OPEN_EVENT,
-        SWC_ACCORDION_ITEM_AFTER_CLOSE_EVENT,
-      ],
-    },
     docs: {
       subtitle: 'Groups related content sections behind expandable headers.',
     },

@@ -139,7 +139,10 @@ jobs:
           level: warning
           reporter: github-pr-review
           filter_mode: diff_context
-          eslint_flags: '${{ needs.changed_files.outputs.eslint_added_files }} ${{ needs.changed_files.outputs.eslint_modified_files }}'
+          # Changed files can include ones the ESLint config ignores (for example
+          # `*.config.js`); passing them explicitly makes ESLint 9 warn, which
+          # fails this step at `fail_level: warning`.
+          eslint_flags: '--no-warn-ignored ${{ needs.changed_files.outputs.eslint_added_files }} ${{ needs.changed_files.outputs.eslint_modified_files }}'
 
       # Post-merge smoke test: lint the repo on main, skipping 1st-gen to match
       # the pull request scope. Fails on errors only; existing warnings are

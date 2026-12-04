@@ -12,7 +12,6 @@
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   STATUS_LIGHT_VALID_SIZES,
@@ -25,7 +24,10 @@ import {
 import '@adobe/spectrum-wc/components/status-light/swc-status-light.js';
 
 import { getTranslationKey } from '../../../.storybook/helpers/get-translation-key.js';
-import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import {
+  createTemplate,
+  SIZE_LABELS,
+} from '../../../.storybook/helpers/index.js';
 import translations from '../../../.storybook/intl/translations.json';
 type TranslationKey = keyof typeof translations;
 
@@ -33,17 +35,7 @@ type TranslationKey = keyof typeof translations;
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-status-light');
-
-argTypes.size = {
-  ...argTypes.size,
-  table: {
-    category: 'attributes',
-    defaultValue: {
-      summary: 'm',
-    },
-  },
-};
+const template = createTemplate('swc-status-light');
 
 /**
  * Status lights describe the condition of an entity. Much like [badges](../?path=/docs/components-badge--docs), they can be used to convey semantic meaning, such as statuses and categories.
@@ -60,8 +52,16 @@ const meta: Meta = {
     },
     flexLayout: 'row-wrap',
   },
-  args,
-  argTypes,
+  argTypes: {
+    size: {
+      table: {
+        category: 'attributes',
+        defaultValue: {
+          summary: 'm',
+        },
+      },
+    },
+  },
   render: (args) => template(args),
   tags: ['migrated'],
 };

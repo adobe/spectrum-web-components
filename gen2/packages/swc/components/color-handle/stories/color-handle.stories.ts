@@ -13,16 +13,16 @@
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '@adobe/spectrum-wc/components/color-handle/swc-color-handle.js';
+
+import { createTemplate } from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { events, args, argTypes, template } =
-  getStorybookHelpers('swc-color-handle');
+const template = createTemplate('swc-color-handle');
 
 /**
  * An `<swc-color-handle>` is a non-interactive primitive: a draggable dot
@@ -34,10 +34,7 @@ const { events, args, argTypes, template } =
 const meta: Meta = {
   title: 'Color handle',
   component: 'swc-color-handle',
-  args,
-  argTypes,
   parameters: {
-    actions: { handles: events },
     docs: {
       subtitle: `Draggable dot marking the picked color on a color area, slider, or wheel`,
     },

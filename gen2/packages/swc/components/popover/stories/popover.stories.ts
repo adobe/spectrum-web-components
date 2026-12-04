@@ -13,7 +13,7 @@
 import { html } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import { Popover } from '@adobe/spectrum-wc/popover';
 
@@ -23,30 +23,13 @@ import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
 import '@adobe/spectrum-wc/components/divider/swc-divider.js';
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { events, args, argTypes, template } = getStorybookHelpers('swc-popover');
-
-// The `undefined` option is a sentinel, not a size: it clears `size` so the
-// popover fits its contents. The manifest cannot express that.
-argTypes.size = {
-  ...argTypes.size,
-  options: [undefined, ...Popover.VALID_SIZES],
-};
-
-// `actual-placement` is internal CSS-only state that `Popover` sets via
-// setAttribute once the PlacementController anchors the surface (the flip-resolved
-// physical side); the stylesheet keys tip orientation and the entry fade on it. The
-// Storybook helper otherwise observes the attribute change, writes it back into
-// `args`, and re-applies it through its `spread` directive on the next render,
-// clobbering the resolved side with a stale value. Declaring it here (control
-// disabled) makes the helper exclude it from the spread.
-argTypes['actual-placement'] = {
-  table: { disable: true },
-  control: false,
-};
+const template = createTemplate('swc-popover');
 
 /**
  * A `<swc-popover>` is an overlay element positioned relative to a trigger. It
@@ -66,13 +49,29 @@ argTypes['actual-placement'] = {
 const meta: Meta = {
   title: 'Popover',
   component: 'swc-popover',
-  args,
-  argTypes,
+  args: {
+    'swc-open-event': fn(),
+    'swc-after-open-event': fn(),
+    'swc-close-event': fn(),
+    'swc-after-close-event': fn(),
+  },
+  argTypes: {
+    // The `undefined` option is a sentinel, not a size: it clears `size` so the
+    // popover fits its contents. The manifest cannot express that.
+    size: {
+      options: [undefined, ...Popover.VALID_SIZES],
+    },
+    // `actual-placement` is internal CSS-only state that `Popover` sets via
+    // setAttribute once the PlacementController anchors the surface (the
+    // flip-resolved physical side); the stylesheet keys tip orientation and the
+    // entry fade on it. Hidden so a control value can't clobber the resolved side.
+    'actual-placement': {
+      table: { disable: true },
+      control: false,
+    },
+  },
   render: (args) => template(args),
   parameters: {
-    actions: {
-      handles: events,
-    },
     docs: {
       subtitle: `An overlay element positioned relative to a trigger`,
     },

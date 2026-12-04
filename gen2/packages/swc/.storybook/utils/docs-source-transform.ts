@@ -9,30 +9,72 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
+import { render } from 'lit';
+import { isTemplateResult } from 'lit/directive-helpers.js';
 import type { StoryContext } from '@storybook/web-components';
 
 import customElements from '../../dist/custom-elements.json';
 
 const PATTERN_TITLE_PREFIX = 'Patterns/AI Toolkit/';
+// Lit leaves marker comments in rendered markup; they are noise in a snippet.
+const LIT_MARKER_COMMENTS = /<!--\?lit\$[0-9]+\$-->|<!--\??-->/g;
 
 // Attribute names declared as `boolean` on every custom element that has them.
 const BOOLEAN_ATTRIBUTE_NAMES = computeBooleanAttributeNames(customElements);
 
 /**
- * Format source snippets for Storybook code panel.
- * For AI Toolkit pattern stories, this removes CSF wrapper noise and
- * keeps only the `html\`...\`` content when possible.
+ * Format source snippets for the Storybook Code panel and docs source blocks.
+ *
+ * Storybook 11 builds snippets on the server from the story file, which for
+ * our stories is JavaScript (`template({ … })`) rather than markup, and does
+ * not update when args change. This renders the story with its current args
+ * and shows the resulting HTML instead, as the Storybook 10 dynamic source
+ * did. When the story can't be rendered here, it falls back to the server
+ * snippet, with the `html` template extracted for AI Toolkit patterns.
  */
 export async function transformDocsSource(
   source: string,
   storyContext?: StoryContext
 ): Promise<string> {
-  const normalizedSource = shouldNormalizePatternSource(storyContext)
-    ? extractHtmlTemplate(source)
-    : source;
+  const rendered = renderStoryHtml(storyContext);
+  const normalizedSource =
+    rendered ??
+    (shouldNormalizePatternSource(storyContext)
+      ? extractHtmlTemplate(source)
+      : source);
 
   const formatted = await formatHtml(normalizedSource);
   return collapseBooleanAttributes(formatted);
+}
+
+// Renders the undecorated story into a detached container and returns its
+// markup, or `undefined` when the story can't be rendered outside the canvas.
+function renderStoryHtml(storyContext?: StoryContext): string | undefined {
+  const storyFn = (
+    storyContext as
+      | { originalStoryFn?: (args: unknown, context: unknown) => unknown }
+      | undefined
+  )?.originalStoryFn;
+  if (!storyContext || typeof storyFn !== 'function') {
+    return undefined;
+  }
+  try {
+    const result = storyFn(storyContext.args, storyContext);
+    if (typeof result === 'string') {
+      return result.replace(LIT_MARKER_COMMENTS, '').trim();
+    }
+    const container = document.createElement('div');
+    if (result instanceof Node) {
+      container.append(result.cloneNode(true));
+    } else if (isTemplateResult(result)) {
+      render(result, container);
+    } else {
+      return undefined;
+    }
+    return container.innerHTML.replace(LIT_MARKER_COMMENTS, '').trim();
+  } catch {
+    return undefined;
+  }
 }
 
 function computeBooleanAttributeNames(

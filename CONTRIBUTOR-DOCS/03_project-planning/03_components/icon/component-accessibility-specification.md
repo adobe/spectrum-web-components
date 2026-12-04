@@ -187,7 +187,7 @@ When any icon element is slotted inside a `<swc-button label="Close">`, the butt
 | **Unit (Storybook play functions, `swc-icon`)** | `SlottedSvgAccessibilityTest`: slotted SVG has `role="img"` and `aria-label` matching `label`. `NoLabelAriaHiddenTest`: both host and SVG have `aria-hidden="true"` when `label` is empty. `LabelTogglingTest`: ARIA attributes update correctly when `label` changes at runtime. |
 | **Unit (Storybook play functions, workflow icons)** | Per-icon elements follow the same pattern. Verify that the baked SVG receives `role="img"` and `aria-label` when `label` is set, and `aria-hidden="true"` when `label` is empty. |
 | **Playwright ARIA snapshots (`icon.a11y.spec.ts`)** | `<swc-icon>` labeled stories expose as `img "<label text>"`. Sizes story: each size exposes with its label. Workflow icon stories: each labeled element exposes as `img` with the function-describing label (not the shape name). |
-| **aXe + Storybook test-runner** | WCAG 2.x rules on all icon stories. Decorative-only instances must be inside a labeled parent; standalone icons must have `label` set. |
+| **aXe (addon-a11y in Vitest)** | WCAG 2.x rules on all icon stories. Decorative-only instances must be inside a labeled parent; standalone icons must have `label` set. |
 | **Color contrast** | Icon fill meets 3:1 against background per WCAG 1.4.11. Verify across color variants and static-color stories for both `<swc-icon>` and workflow icon stories. |
 
 ### Manual screen reader testing

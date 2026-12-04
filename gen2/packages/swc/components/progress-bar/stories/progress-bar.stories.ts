@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   LINEAR_PROGRESS_LABEL_POSITIONS,
@@ -25,36 +24,13 @@ import {
 
 import '@adobe/spectrum-wc/components/progress-bar/swc-progress-bar.js';
 
+import { createTemplate } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-progress-bar');
-
-argTypes['label-position'] = {
-  ...argTypes['label-position'],
-  control: { type: 'inline-radio' },
-  options: LINEAR_PROGRESS_LABEL_POSITIONS,
-  table: {
-    ...argTypes['label-position']?.table,
-    defaultValue: { summary: 'top' },
-  },
-};
-
-argTypes['static-color'] = {
-  ...argTypes['static-color'],
-  control: { type: 'select' },
-  options: [undefined, ...LINEAR_PROGRESS_STATIC_COLORS],
-};
-
-argTypes.value = {
-  ...argTypes.value,
-  control: { type: 'number', min: 0, max: 100, step: 1 },
-  table: {
-    ...argTypes.value?.table,
-    defaultValue: { summary: '0' },
-  },
-};
+const template = createTemplate('swc-progress-bar');
 
 /**
  * A `<swc-progress-bar>` shows the progression of a system operation such as
@@ -75,8 +51,19 @@ const meta: Meta = {
     },
     styles: { 'min-inline-size': '250px' },
   },
-  args,
-  argTypes,
+  argTypes: {
+    'label-position': {
+      control: { type: 'inline-radio' },
+      options: LINEAR_PROGRESS_LABEL_POSITIONS,
+    },
+    'static-color': {
+      control: { type: 'select' },
+      options: [undefined, ...LINEAR_PROGRESS_STATIC_COLORS],
+    },
+    value: {
+      control: { type: 'number', min: 0, max: 100, step: 1 },
+    },
+  },
   render: (args) => template(args),
   tags: ['migrated'],
 };

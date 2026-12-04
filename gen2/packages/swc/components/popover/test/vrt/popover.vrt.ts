@@ -11,9 +11,8 @@
  */
 
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { expect, waitFor } from 'storybook/test';
 
 import { Popover } from '@adobe/spectrum-wc/popover';
 import {
@@ -24,7 +23,7 @@ import {
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 
-import { theme } from '../../../../.storybook/helpers/index.js';
+import { createTemplate, theme } from '../../../../.storybook/helpers/index.js';
 import {
   openManyPopoversForVrt,
   popoverForcedColorsVrtParameters,
@@ -46,7 +45,7 @@ export default meta;
 
 // Helpers
 
-const { args, template } = getStorybookHelpers('swc-popover');
+const template = createTemplate('swc-popover');
 
 const DEFAULT_SLOT_MESSAGE =
   'Your changes are saved automatically as you edit.';
@@ -66,7 +65,7 @@ const renderPopoverPermutation = (
 ) => html`
   <div style="display: grid; place-items: center;">
     <swc-button id=${id}>${label}</swc-button>
-    ${template({ ...args, ...DEFAULT_ARGS, ...permutation, for: id })}
+    ${template({ ...DEFAULT_ARGS, ...permutation, for: id })}
   </div>
 `;
 

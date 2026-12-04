@@ -82,11 +82,12 @@ Required structure with visual separators between sections:
 const meta: Meta = {
   title: 'Component name',
   component: 'swc-component-name',
-  args,
-  argTypes,
+  args: {
+    size: 'm', // Starting values the stories read; see "Defaults" below
+    'swc-change-event': fn(), // One fn() per event, so it shows in the Actions panel
+  },
   render: (args) => template(args),
   parameters: {
-    actions: { handles: events }, // If events exist
     docs: {
       subtitle: `Component description`, // Required - displayed in Overview, cannot include links
     },
@@ -99,6 +100,9 @@ const meta: Meta = {
 
 **Important notes:**
 
+- **`template`**: `const template = createTemplate('swc-component-name');`, imported from `.storybook/helpers/index.js`. It renders the element from args, with `default-slot` and `<name>-slot` args as children, and stories call it once per rendered instance.
+- **Events**: for each event the component dispatches, add `'<event-name>-event': fn()` (`fn` from `storybook/test`) to `meta.args`; `createTemplate` adds it as a listener and the Actions panel logs each call. Use the core event-name constant in a computed key when one exists. `parameters.actions.handles` does nothing in this setup.
+- **`argTypes`**: Storybook generates them from the manifest, so `meta.argTypes` holds only your overrides, keyed like Storybook's rows: attributes and properties by name, events, slots, and CSS parts with an `-event`, `-slot`, or `-part` suffix (`default-slot` for the default slot). Omit `argTypes` when there are no overrides.
 - **JSDoc description above meta**: Displayed in the Overview story. Can include markdown links to other components.
 - **`parameters.docs.subtitle`**: Displayed as the subtitle in the Overview story. Cannot include links (plain text only).
 - **Avoid repetition**: The subtitle and JSDoc description should complement each other, not duplicate content. The subtitle is a brief summary; the JSDoc provides fuller context.
@@ -106,42 +110,33 @@ const meta: Meta = {
 
 ### Controls and options come from the type; don't restate the union
 
-For a property typed as a string-literal union (directly, or via a referenced alias such as `(typeof MY_CONST)[number]`), the select control and its options are generated automatically. The `@wc-toolkit/type-parser` CEM plugin expands the alias into `parsedType` in the manifest, and `@wc-toolkit/storybook-helpers` reads `parsedType` to build both the `select` control and the `options` list.
+For a property typed as a string-literal union (directly, or via a referenced alias such as `(typeof MY_CONST)[number]`), the select control and its options are generated automatically. The `@wc-toolkit/type-parser` CEM plugin expands the alias into `parsedType` in the manifest, and Storybook's docgen reads `parsedType` to build both the `select` control and the `options` list.
 
 So do **not** hand-wire the option list just to make values appear in the control or the API table:
 
 ```typescript
 // ❌ Redundant: the union already drives the control and the API table.
-argTypes.variant = {
-  ...argTypes.variant,
-  control: { type: 'select' },
-  options: MY_VARIANTS,
-};
+argTypes: {
+  variant: { control: { type: 'select' }, options: MY_VARIANTS },
+},
 ```
 
 Only wire `argTypes.<prop>.options` when you need something the type does not express: a curated ordering, or a "none/clear" sentinel option (e.g. `['', ...MY_STATIC_COLORS]`) for an optional property. Union props that lack a `parsedType` in the generated manifest still need the manual wiring.
 
-The same goes for **default values**: the API table and the initial control value come from the manifest, including properties exposed through a getter/setter pair. Don't restate a default in `args` or `argTypes.<prop>.table.defaultValue` just to make it show up — set it in the component instead.
+**Defaults.** The API table's Default column comes from the manifest, including properties exposed through a getter/setter pair, so don't restate a default in `argTypes.<prop>.table.defaultValue` just to make it show up: set it in the component instead. Starting `args` are separate: Storybook doesn't turn manifest defaults into args, so set in `meta.args` every starting value a story reads (for example `args.size` in a size row). The component applies its own default to anything left unset.
 
 If a control or default is missing, treat it as a manifest bug rather than a story problem. Run `yarn analyze` and read the summary: `cem.config.js` names every property whose type it could not expand into a select, and `CEM_VERBOSE=1 yarn analyze` lists the raw type-parser bails behind it.
 
-### Internal attributes: exclude from the Storybook helper round-trip
+### Internal attributes: hide them from Controls
 
-If a component manages an **internal DOM attribute directly** via `setAttribute`/`removeAttribute` — i.e. a CSS-only state attribute that is **not** a declared `@property` and not part of the public API (for example Tooltip's `actual-placement`) — you must declare it in `argTypes` with the control disabled, even though it is not a real control.
+If a component manages an **internal DOM attribute directly** via `setAttribute`/`removeAttribute` (a CSS-only state attribute that is **not** a declared `@property` and not part of the public API, such as Tooltip's `actual-placement`), and the manifest lists it, hide its row so a Controls value can't overwrite the state the component works out:
 
 ```typescript
-const { args, argTypes, template } = getStorybookHelpers('swc-component-name');
-
-// Internal CSS-only attribute the component writes itself; not a public control.
-argTypes['internal-attribute'] = {
-  table: { disable: true },
-  control: false,
-};
+argTypes: {
+  // Internal CSS-only attribute the component writes itself; not a public control.
+  'internal-attribute': { table: { disable: true }, control: false },
+},
 ```
-
-**Why this is required.** `@wc-toolkit/storybook-helpers` installs a `MutationObserver` that watches **every** attribute on the element and writes each change back into Storybook `args`. Any `args` key that is not a declared `argType` is then re-applied to the element through the helper's `spread` directive on the next render. For an attribute the component mutates at runtime, the helper re-applies a **stale** value and clobbers the component's own state — e.g. a flipped Tooltip whose `actual-placement` reverts from `bottom` to its declared `top`, breaking the arrow direction. Declaring the attribute in `argTypes` makes the helper exclude it from the `spread`. This only affects Storybook; plain consumers do not round-trip attributes.
-
-> **Known limitation (no action — don't treat it as a component bug).** The same round-trip can make a **reflected public `@property`** that changes at runtime oscillate across instances. Because the helper observes only the _first_ element of a tag and writes into the _shared_ story `args`, when one instance reflects a state change (e.g. a tooltip's `open` flips `true` on hover/focus), the `spread` re-applies it to **every** instance in the story. For a `popover="auto"` element only one can be open at a time, so the instances dismiss each other and the first one cycles open/closed. Unlike the internal-attribute case above, the `argTypes` exclusion does **not** suppress it (a real `@property` flows through the helper's `attrOperators`, not `additionalAttrs`). It surfaces only in Storybook isolation mode with multiple instances of the same component in one story; the main docs page, automated tests/VRT, and production consumers are unaffected. Accept it rather than dropping the property's reflection. (Tooltip migration plan, D8.)
 
 ### Title naming conventions
 

@@ -12,23 +12,19 @@
 
 import { html, nothing, render } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '../swc-thread-alert.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
 
+import { createTemplate } from '../../../../.storybook/helpers/index.js';
 import { threadAlertTemplate } from '../thread-alert.usage.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-thread-alert');
-
-// Remove the obsolete slot even when Storybook caches the earlier manifest.
-delete args['heading-slot'];
-delete argTypes['heading-slot'];
+const template = createTemplate('swc-thread-alert');
 
 /**
  * A thread alert places a status message, required close button, and optional action in a conversation.
@@ -40,18 +36,10 @@ const meta: Meta = {
   title: 'AI Toolkit/Thread alert',
   component: 'swc-thread-alert',
   args: {
-    ...args,
     'default-slot': '<span>Message text</span>',
     'actions-slot': '<swc-button size="s">Try again</swc-button>',
     'dismiss-slot':
       '<swc-close-button size="s" accessible-label="Dismiss message"></swc-close-button>',
-  },
-  argTypes: {
-    ...argTypes,
-    variant: {
-      control: 'select',
-      options: ['informative', 'positive', 'notice', 'negative', 'neutral'],
-    },
   },
   render: (args) => template(args),
   parameters: {
