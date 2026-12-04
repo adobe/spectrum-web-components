@@ -13,6 +13,7 @@
 :host {
   display: block;
   min-inline-size: 0;
+  block-size: fit-content;
 }
 
 :host([hidden]) {
