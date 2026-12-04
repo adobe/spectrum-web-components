@@ -74,6 +74,7 @@
     - [Color loupe migration analysis](color-loupe/rendering-and-styling-migration-analysis.md)
 - Combobox
     - [Combobox component accessibility specification](combobox/component-accessibility-specification.md)
+    - [Combobox migration plan](combobox/migration-plan.md)
 - Divider
     - [Divider component accessibility specification](divider/component-accessibility-specification.md)
     - [Divider migration roadmap](divider/rendering-and-styling-migration-analysis.md)
