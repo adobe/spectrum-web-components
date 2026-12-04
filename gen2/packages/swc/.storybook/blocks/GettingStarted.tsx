@@ -62,8 +62,8 @@ const resolveElement = (tagName: string, fallbackPath: string) => {
  * Derives the import paths from the documented element (`meta.component`) and
  * from where the stories file lives, so they match the published packages.
  * Elements listed in `parameters.additionalApiTables` (e.g. `swc-radio` on
- * the radio group page) get their own registration import. Renders nothing for
- * pages that document no single element.
+ * the radio group page) get their own registration import and `define()`
+ * call. Renders nothing for pages that document no single element.
  *
  * @param props - The block's props.
  * @param props.of - The Storybook meta or story to resolve the component from
@@ -128,6 +128,17 @@ import { ${exportName} } from '@adobe/spectrum-wc-core/${entry}';
           `import '@adobe/spectrum-wc/${element.path}/${element.tagName}.js';`
       )
       .join('\n');
+    const defineSentence =
+      elements.length > 1
+        ? "Each class's `define()` defines the same elements as its `swc-*.js` file."
+        : `\`${classList[0]}.define()\` defines the same elements as \`${tagName}.js\`.`;
+    const scopedDefinitions =
+      elements.length > 1
+        ? [
+            'const registry = getRegistry();',
+            ...classList.map((name) => `${name}.define(registry);`),
+          ].join('\n')
+        : `${classList[0]}.define(getRegistry());`;
 
     const markdownContent = `## Getting started
 
@@ -143,13 +154,16 @@ Import the side effectful registration of ${tagList} via:
 ${registrations}
 \`\`\`
 
-To reference the ${joinList(classList.map((name) => `\`${name}\``))} ${classList.length > 1 ? 'types' : 'type'}, import ${classList.length > 1 ? 'them' : 'it'} as a type-only import:
+When apps on one page each need their own version of Spectrum Web Components, define ${tagList} in a scoped registry instead. ${defineSentence} Scoped registries are experimental. To set up an app with one, see [Scoped registries](/docs/guides-scoped-registries--docs).
 
 \`\`\`typescript
-import type { ${classList.join(', ')} } from '@adobe/spectrum-wc/${path}';
+import { ${classList.join(', ')} } from '@adobe/spectrum-wc/${path}';
+import { getRegistry } from '@adobe/spectrum-wc/registry';
+
+${scopedDefinitions}
 \`\`\`
 
-> The ${classList.length > 1 ? 'classes are' : 'class is'} exposed primarily for type purposes. Extending ${classList.length > 1 ? 'them' : 'it'} is possible, but the internal shape is not part of the public API — if you choose to subclass, you do so at your own risk and may need to adjust your code between releases.
+> Extending ${classList.length > 1 ? 'these classes' : 'the class'} is possible, but ${classList.length > 1 ? 'their' : 'its'} internal shape isn't part of the public API. If you choose to subclass ${classList.length > 1 ? 'one' : 'it'}, you do so at your own risk and may need to adjust your code between releases.
 `;
 
     return <Markdown>{markdownContent}</Markdown>;
