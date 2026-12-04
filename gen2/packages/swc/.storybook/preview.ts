@@ -20,6 +20,7 @@ import isChromatic from 'chromatic/isChromatic';
 import { createElement, lazy, type PropsWithChildren, Suspense } from 'react';
 
 import customElements from '../dist/custom-elements.json';
+import { docsMdxComponents } from './blocks/DocsElements.js';
 import { withContext } from './decorators/contexts.js';
 import { withFlexLayout, withStaticColorsDemo } from './decorators/index.js';
 import { withLanguageWrapper } from './decorators/language.js';
@@ -65,7 +66,7 @@ const preview = {
     theme: {
       name: 'Theme',
       description: 'Global theme for components',
-      defaultValue: 'light',
+      defaultValue: 'adaptive',
       type: 'string',
       toolbar: {
         title: 'Theme',
@@ -133,7 +134,7 @@ const preview = {
     },
   },
   initialGlobals: {
-    theme: 'light',
+    theme: 'adaptive',
     lang: 'en-US',
     textDirection: 'auto',
   },
@@ -185,6 +186,7 @@ const preview = {
     },
     docs: {
       codePanel: true,
+      components: docsMdxComponents,
       container: (props: PropsWithChildren<DocsContainerProps>) =>
         createElement(
           Suspense,
@@ -575,6 +577,9 @@ const preview = {
   argTypes: {
     VERSION: { table: { disable: true } },
     CORE_VERSION: { table: { disable: true } },
+    tagName: { table: { disable: true } },
+    dependencies: { table: { disable: true } },
+    define: { table: { disable: true } },
   },
   // We only want the playground stories to be visible in the docs and sidenav. Since a majority of our stories are tagged with '!autodocs' and '!dev', we set those tags globally. We can opt in to visibility by adding the 'autodocs' or 'dev' tags to individual stories.
   // Since Storybook 10.4.3, MDX docs pages without 'dev' are hidden too. The

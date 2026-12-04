@@ -14,6 +14,8 @@ import { CSSResultArray, html, TemplateResult } from 'lit';
 
 import { MenuBase } from '@adobe/spectrum-wc-core/components/menu';
 
+import { MenuItem } from './MenuItem.js';
+
 import styles from './menu.css';
 
 /**
@@ -47,6 +49,9 @@ import styles from './menu.css';
  * @fires swc-after-close - Dispatched after the close transition completes.
  */
 export class Menu extends MenuBase {
+  public static override readonly tagName = 'swc-menu';
+  public static override readonly dependencies = [MenuItem];
+
   public static override get styles(): CSSResultArray {
     return [styles];
   }

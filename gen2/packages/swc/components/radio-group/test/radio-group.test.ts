@@ -383,11 +383,9 @@ export const ErrorIconTest: Story = {
       '.swc-FormFieldErrorText-icon'
     );
     expect(icon).toHaveAttribute('aria-hidden', 'true');
-    expect(
-      icon
-        ?.querySelector('swc-icon-alert-triangle')
-        ?.getAttribute('aria-hidden')
-    ).toBe('true');
+    expect(icon?.querySelector('swc-icon')?.getAttribute('aria-hidden')).toBe(
+      'true'
+    );
     expect(
       group.shadowRoot
         ?.querySelector('.swc-FormFieldErrorText')
@@ -472,7 +470,7 @@ export const ErrorIconWithoutErrorTextTest: Story = {
     expect(icon(withDescription)).toHaveAttribute('aria-hidden', 'true');
     expect(
       icon(withDescription)
-        ?.querySelector('swc-icon-alert-triangle')
+        ?.querySelector('swc-icon')
         ?.getAttribute('aria-hidden')
     ).toBe('true');
     expect(
@@ -495,9 +493,7 @@ export const ErrorIconWithoutErrorTextTest: Story = {
     ).toBeTruthy();
     expect(icon(bare)).toHaveAttribute('aria-hidden', 'true');
     expect(
-      icon(bare)
-        ?.querySelector('swc-icon-alert-triangle')
-        ?.getAttribute('aria-hidden')
+      icon(bare)?.querySelector('swc-icon')?.getAttribute('aria-hidden')
     ).toBe('true');
     expect(describedBy(bare), 'nothing to describe').toHaveLength(0);
 
