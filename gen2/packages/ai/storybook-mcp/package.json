@@ -1,0 +1,21 @@
+{
+  "name": "@adobe/swc-storybook-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Storybook 11-compatible manifest generator and self-hosted MCP HTTP handler for Spectrum Web Components",
+  "license": "Apache-2.0",
+  "author": "Adobe",
+  "type": "module",
+  "exports": {
+    ".": "./src/handler.js",
+    "./generate": "./src/generate-manifests.js"
+  },
+  "main": "./src/handler.js",
+  "scripts": {
+    "generate": "node src/generate-manifests.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "name": "@adobe/swc-design",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Build-generated DESIGN.md and portable context documentation for Spectrum 2 Web Components.",
+  "license": "Apache-2.0",
+  "author": "Adobe",
+  "homepage": "https://spectrum-web-components.adobe.com/",
+  "repository": {
+    "directory": "gen2/packages/ai/design",
+    "type": "git",
+    "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./build": "./src/build.js",
+    "./context-docs": "./src/context-docs.js",
+    "./design-md": "./src/design-md.js"
+  },
+  "scripts": {
+    "build": "node src/build.js",
+    "sync:root": "node src/build.js --sync-root",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=24.22.1"
+  }
+}

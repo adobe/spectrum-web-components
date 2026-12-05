@@ -1,0 +1,167 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/SolidJS" />
+
+{/* page-type: how-to */}
+
+# Use SWC in SolidJS
+
+Render typed Spectrum 2 custom elements in SolidJS with native attributes, reactive DOM properties, and custom-event listeners.
+
+- **For:** SolidJS application developers
+- **Time:** about 20 minutes across 5 steps
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and a [Vite application using the `solid-ts` template](https://vite.dev/guide/#scaffolding-your-first-vite-project)
+
+Use native `swc-*` tags directly in Solid JSX; no wrapper package is required.
+
+## Step 1: Install the package
+
+1. Install SWC in your Solid application.
+
+   ```bash
+   npm install @adobe/spectrum-wc
+   ```
+
+You should see `@adobe/spectrum-wc` in your application's dependencies.
+
+## Step 2: Load styles and registering modules
+
+1. Update `src/index.tsx` to import the stylesheet and the elements used below.
+
+   ```tsx
+   import { render } from 'solid-js/web';
+   import App from './App';
+   import '@adobe/spectrum-wc/swc.css';
+   import '@adobe/spectrum-wc/components/button/swc-button.js';
+   import '@adobe/spectrum-wc/components/badge/swc-badge.js';
+   import '@adobe/spectrum-wc/patterns/ai-toolkit/prompt-field/swc-prompt-field.js';
+
+   render(() => <App />, document.getElementById('root')!);
+   ```
+
+2. Set the root element in `index.html` to use the theme classes.
+
+   ```html
+   <html lang="en" class="swc-theme swc-theme--adaptive"></html>
+   ```
+
+Register elements before Solid creates them so their DOM properties exist when bindings initialize.
+
+You should see registering imports before `render()` and both theme classes on the document root.
+
+## Step 3: Declare JSX element types
+
+1. Create `src/swc.d.ts` to extend `JSX.IntrinsicElements` from `solid-js`.
+
+   ```ts
+   import type { JSX } from 'solid-js';
+   import type { Button } from '@adobe/spectrum-wc/components/button';
+   import type { Badge } from '@adobe/spectrum-wc/components/badge';
+   import type {
+     PromptField,
+     PromptFieldSubmitDetail,
+   } from '@adobe/spectrum-wc/patterns/ai-toolkit/prompt-field';
+
+   declare module 'solid-js' {
+     namespace JSX {
+       interface IntrinsicElements {
+         'swc-button': Omit<JSX.HTMLAttributes<Button>, 'size'> & {
+           variant?: Button['variant'];
+           size?: Button['size'];
+           'prop:disabled'?: Button['disabled'];
+         };
+         'swc-badge': JSX.HTMLAttributes<Badge> & {
+           variant?: Badge['variant'];
+         };
+         'swc-prompt-field': JSX.HTMLAttributes<PromptField> & {
+           'accessible-label'?: string;
+           'on:swc-prompt-field-submit'?: (
+             event: CustomEvent<PromptFieldSubmitDetail>
+           ) => void;
+         };
+       }
+     }
+   }
+   ```
+
+2. Include `src/swc.d.ts` in your TypeScript project if its configuration does not already include `src`.
+
+Declare component-specific attributes and prefixed bindings explicitly. These type-only imports do not replace the registering modules.
+
+You should see TypeScript accept the custom tags, `prop:disabled`, and the custom submit event.
+
+## Step 4: Bind attributes, properties, and events
+
+1. Replace `src/App.tsx` with this component.
+
+   ```tsx
+   import { createSignal } from 'solid-js';
+
+   export default function App() {
+     const [status, setStatus] = createSignal('Not saved');
+
+     return (
+       <main class="demo">
+         <swc-badge variant="positive">Ready</swc-badge>
+         <swc-button
+           variant="accent"
+           size="m"
+           prop:disabled={status() === 'Saved'}
+           onClick={() => setStatus('Saved')}
+         >
+           Save
+         </swc-button>
+         <swc-prompt-field
+           accessible-label="Ask about this project"
+           on:swc-prompt-field-submit={(event) =>
+             setStatus(`Submitted: ${event.detail.value}`)
+           }
+         >
+           <p slot="legal">Replace with your approved AI notice.</p>
+         </swc-prompt-field>
+         <p role="status">{status()}</p>
+       </main>
+     );
+   }
+   ```
+
+Use native attribute names such as `class`, `variant`, `size`, and `accessible-label`. Use `prop:` to force DOM property assignment, including boolean or object-valued properties.
+
+`onClick` handles standard clicks. The `on:` prefix attaches a native listener using the exact event name, including hyphens and case.
+
+Replace the sample legal notice with approved product copy before shipping.
+
+You should see typed bindings for native attributes, the button's `disabled` property, and the prompt field's custom event.
+
+## Step 5: Check reactive updates
+
+1. Build the application to check TypeScript and bundle resolution.
+
+   ```bash
+   npm run build
+   ```
+
+2. Start the development server.
+
+   ```bash
+   npm run dev
+   ```
+
+3. Activate **Save** in the browser.
+4. Submit a prompt through the prompt field.
+
+You should see “Saved” disable the button, then the submitted prompt update the status and enable the button again.
+
+## Troubleshooting
+
+| Symptom                                  | Cause                                             | Fix                                                                      |
+| ---------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------ |
+| TypeScript rejects a custom tag          | Solid's JSX namespace lacks its declaration       | Include `src/swc.d.ts` and augment `solid-js`                            |
+| A custom event never reaches the handler | The binding does not preserve the event name      | Use `on:swc-prompt-field-submit` exactly                                 |
+| An object becomes an HTML string         | The binding writes an attribute                   | Assign the documented DOM property with `prop:`                          |
+| The button does not update with state    | The binding reads a nonreactive value             | Read the signal inside JSX, as in `prop:disabled={status() === 'Saved'}` |
+| Elements remain undefined or unstyled    | Registration imports or shared styles are missing | Restore the element imports, `swc.css`, and root theme classes           |
+
+## Next step
+
+Configure completions with [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs).

@@ -20,13 +20,17 @@
  *   - gen2/packages/swc/dist/custom-elements.json  (gen2 APIs)
  *   - 1st-gen/packages/[name]/README.md  (gen1 descriptions)
  *   - 1st-gen/projects/documentation/content/*.md  (gen1 guide pages, Eleventy frontmatter)
- *   - gen2/packages/swc/.storybook/{guides,learn-about-swc}/**\/*.mdx  (gen2 guides)
+ *   - gen2/packages/swc/.storybook/{learn-about-swc,guides,resources}/**\/*.mdx  (gen2 guides)
+ *   - gen2/packages/swc/{components,patterns}/**\/stories/*.stories.ts  (gen2 examples)
  *
  * Output per generation:
  *   - llms.txt          Link index (guides + components -> reference/[tag].md)
  *   - llms-full.txt     All components inlined in one file (single-context dump)
  *   - sitemap.xml       All documentation URLs for search and AI crawlers
  *   - reference/[tag].md  Per-component API reference (mirroring React Spectrum)
+ *   - reference/guides/[slug].md  gen2 only: each guide as static Markdown, since
+ *                       the Storybook guide pages are an empty SPA shell to
+ *                       agents that fetch them without running JavaScript
  *
  * Run: node scripts/generate-llms-txt.js
  */
@@ -36,10 +40,20 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from 'fs';
-import { dirname, join } from 'path';
+import { dirname, join, relative } from 'path';
 import { fileURLToPath } from 'url';
+
+import {
+  collectCanvasRefs,
+  readStoriesMetaFile,
+  renderStoryExamples,
+  storybookDocSlug,
+  storyExampleKey,
+  stripMdx,
+} from './generate-agent-skills.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -88,7 +102,9 @@ const ROOT = join(__dirname, '..');
  */
 const GEN1_OUT = join(ROOT, '1st-gen/projects/documentation/content');
 const GEN2_OUT = join(ROOT, 'gen2/packages/swc/public');
-const GEN2_CEM = join(ROOT, 'gen2/packages/swc/dist/custom-elements.json');
+const GEN2_SWC = join(ROOT, 'gen2/packages/swc');
+const GEN2_CEM = join(GEN2_SWC, 'dist/custom-elements.json');
+const GEN2_STORYBOOK = join(GEN2_SWC, '.storybook');
 
 const GEN1_URL = 'https://opensource.adobe.com/spectrum-web-components';
 const GEN2_URL = 'https://spectrum-web-components.adobe.com';
@@ -176,12 +192,113 @@ function packageNameFromPath(modulePath) {
 }
 
 /**
- * Derive the component directory name for gen2 imports.
- * Pattern: gen2/packages/swc/components/[name]/ComponentName.ts
+ * The registering entrypoint for a gen2 element, relative to the package root,
+ * derived from its CEM module path: `components/button/Button.ts` +
+ * `swc-button` -> `components/button/swc-button.js`. Each gen2 element ships a
+ * side-effect `<tag>.ts` beside its class that calls `customElements.define`;
+ * the folder's `index.js` only re-exports the class, so importing it alone
+ * leaves the tag unregistered. Returns null when that file doesn't exist.
  */
-function gen2ComponentFromPath(modulePath) {
-  const match = modulePath?.match(/components\/([^/]+)\//);
-  return match ? match[1] : null;
+function gen2RegistrationPath(modulePath, tagName) {
+  if (!modulePath || modulePath.startsWith('../')) {
+    return null;
+  }
+  const dir = dirname(modulePath);
+  return existsSync(join(GEN2_SWC, dir, `${tagName}.ts`))
+    ? `${dir}/${tagName}.js`
+    : null;
+}
+
+/** Public doc page (`<name>.mdx`) files in a gen2 element folder. */
+function publicMdxFiles(absDir) {
+  return readdirSync(absDir).filter(
+    (file) =>
+      file.endsWith('.mdx') &&
+      !file.endsWith('.internal.mdx') &&
+      file !== 'migration-guide.mdx'
+  );
+}
+
+/**
+ * Internal-only gen2 elements (e.g. swc-pixel-loader, swc-opacity-checkerboard)
+ * are documented with `*.internal.mdx` / `*.internal.stories.ts` and have no
+ * public doc page. They are implementation details of other elements.
+ */
+function isInternalGen2Dir(moduleDir) {
+  const absDir = join(GEN2_SWC, moduleDir);
+  if (!existsSync(absDir)) {
+    return false;
+  }
+  const storiesDir = join(absDir, 'stories');
+  const hasInternalDocs =
+    readdirSync(absDir).some((file) => file.endsWith('.internal.mdx')) ||
+    (existsSync(storiesDir) &&
+      readdirSync(storiesDir).some((file) =>
+        file.endsWith('.internal.stories.ts')
+      ));
+  return hasInternalDocs && publicMdxFiles(absDir).length === 0;
+}
+
+/**
+ * Find the stories.ts that demonstrates a gen2 element: one in the element's
+ * own `stories/` folder whose meta `component` is the tag, else the folder's
+ * (or, for nested child elements, the parent folder's) first stories file.
+ */
+function findGen2Stories(moduleDir, tagName) {
+  let candidates = [];
+  for (const dir of [moduleDir, dirname(moduleDir)]) {
+    const storiesDir = join(GEN2_SWC, dir, 'stories');
+    if (existsSync(storiesDir)) {
+      candidates = readdirSync(storiesDir)
+        .filter(
+          (file) =>
+            file.endsWith('.stories.ts') &&
+            !file.endsWith('.internal.stories.ts')
+        )
+        .sort()
+        .map((file) => join(storiesDir, file));
+    }
+    if (candidates.length > 0) {
+      break;
+    }
+  }
+  const own = candidates.find(
+    (path) => readStoriesMetaFile(path)?.component === tagName
+  );
+  return own
+    ? { path: own, meta: readStoriesMetaFile(own), own: true }
+    : { path: candidates[0] ?? null, meta: null, own: false };
+}
+
+/** First prose paragraph of Markdown, with links reduced to their text. */
+function firstParagraph(markdown) {
+  const paragraph = (markdown ?? '')
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .find((block) => block && !/^(#|[-*>|]|```|<|\d+\.)/.test(block));
+  return (paragraph ?? '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+}
+
+/**
+ * Description fallback for gen2 elements whose class has no CEM description
+ * (e.g. swc-card, swc-illustrated-message): the lead paragraph Storybook shows
+ * at the top of the docs page (the stories meta JSDoc), then the docs subtitle,
+ * then the first paragraph of the element's `.mdx` page.
+ */
+function gen2FallbackDescription(moduleDir, stories) {
+  const fromMeta =
+    normalizeDesc(firstParagraph(stories.meta?.description)) ||
+    normalizeDesc(stories.meta?.subtitle);
+  if (fromMeta) {
+    return fromMeta;
+  }
+  const absDir = join(GEN2_SWC, moduleDir);
+  const mdx = existsSync(absDir) ? publicMdxFiles(absDir)[0] : null;
+  return mdx
+    ? normalizeDesc(
+        firstParagraph(stripMdx(readFileSync(join(absDir, mdx), 'utf8')))
+      )
+    : '';
 }
 
 /**
@@ -207,9 +324,7 @@ function normalizeDesc(text) {
 
 function buildComponent(decl, modulePath, gen) {
   const packageDir =
-    gen === 1
-      ? packageNameFromPath(modulePath)
-      : gen2ComponentFromPath(modulePath);
+    gen === 1 ? packageNameFromPath(modulePath) : dirname(modulePath);
 
   const npmPackage =
     gen === 1
@@ -218,24 +333,31 @@ function buildComponent(decl, modulePath, gen) {
         : null
       : '@adobe/spectrum-wc';
 
+  const registrationPath =
+    gen === 2 ? gen2RegistrationPath(modulePath, decl.tagName) : null;
   const importPath =
     gen === 1
       ? npmPackage
         ? `${npmPackage}/${decl.tagName}.js`
         : null
-      : packageDir
-        ? `@adobe/spectrum-wc/components/${packageDir}/index.js`
+      : registrationPath
+        ? `@adobe/spectrum-wc/${registrationPath}`
         : null;
+
+  const stories = gen === 2 ? findGen2Stories(packageDir, decl.tagName) : null;
 
   const description =
     normalizeDesc(decl.description) ||
-    (gen === 1 && packageDir ? readmeDescription(packageDir) : '');
+    (gen === 1 && packageDir ? readmeDescription(packageDir) : '') ||
+    (gen === 2 ? gen2FallbackDescription(packageDir, stories) : '');
 
   const attributes = (decl.attributes ?? [])
     .filter((a) => !a.name.startsWith('_'))
     .map((a) => ({
       name: a.name,
-      type: a.type?.text ?? '',
+      // parsedType carries the expanded union (e.g. `'s' | 'm' | 'l'`) that
+      // the CEM config resolves from type aliases such as `ElementSize`.
+      type: a.parsedType?.text ?? a.type?.text ?? '',
       description: normalizeDesc(a.description),
       default: a.default ?? '',
     }));
@@ -245,15 +367,26 @@ function buildComponent(decl, modulePath, gen) {
     description: normalizeDesc(s.description),
   }));
 
-  const events = (decl.events ?? []).map((eventItem) => ({
-    name: eventItem.name,
-    description: normalizeDesc(eventItem.description),
-  }));
+  const eventsByName = new Map();
+  for (const eventItem of decl.events ?? []) {
+    const name = eventItem.name?.trim();
+    if (name && !eventsByName.get(name)?.description) {
+      eventsByName.set(name, {
+        name,
+        description: normalizeDesc(eventItem.description),
+      });
+    }
+  }
 
   const cssProperties = (decl.cssProperties ?? []).map((p) => ({
     name: p.name,
     description: normalizeDesc(p.description),
   }));
+
+  const storySource = stories?.path ? readFileSync(stories.path, 'utf8') : '';
+  const exampleExport = ['Overview', 'Playground'].find((name) =>
+    new RegExp(`export const ${name}\\b`).test(storySource)
+  );
 
   return {
     tagName: decl.tagName,
@@ -263,8 +396,19 @@ function buildComponent(decl, modulePath, gen) {
     description,
     attributes,
     slots,
-    events,
+    events: [...eventsByName.values()],
     cssProperties,
+    isPattern: gen === 2 && packageDir.startsWith('patterns/'),
+    docsTitle: stories?.own ? stories.meta?.title : null,
+    exampleRef:
+      exampleExport && stories.path
+        ? {
+            storiesPath: stories.path,
+            exportName: exampleExport,
+            own: stories.own,
+          }
+        : null,
+    example: null,
   };
 }
 
@@ -273,7 +417,15 @@ function extractComponents(cem, gen) {
   const seen = new Set();
   const components = [];
 
-  for (const mod of cem.modules) {
+  // Core base classes (`../core/...` module paths) share their tag with the
+  // concrete gen2 element; visit them last so the concrete one wins.
+  const modules = [...(cem.modules ?? [])].sort(
+    (a, b) =>
+      Number(a.path?.startsWith('../') ?? false) -
+      Number(b.path?.startsWith('../') ?? false)
+  );
+
+  for (const mod of modules) {
     for (const decl of mod.declarations ?? []) {
       if (
         decl.customElement &&
@@ -282,12 +434,34 @@ function extractComponents(cem, gen) {
         !seen.has(decl.tagName)
       ) {
         seen.add(decl.tagName);
+        if (gen === 2 && isInternalGen2Dir(dirname(mod.path))) {
+          continue;
+        }
         components.push(buildComponent(decl, mod.path, gen));
       }
     }
   }
 
   return components.sort((a, b) => a.tagName.localeCompare(b.tagName));
+}
+
+/**
+ * Attach a rendered HTML example (from the element's Overview or Playground
+ * story) to each gen2 component. A story borrowed from a parent element only
+ * counts when its markup actually contains the tag.
+ */
+async function attachExamples(components, cem) {
+  const refs = components.map((c) => c.exampleRef).filter(Boolean);
+  const examples = await renderStoryExamples(refs, cem);
+  for (const comp of components) {
+    const ref = comp.exampleRef;
+    const html = ref
+      ? examples.get(storyExampleKey(ref.storiesPath, ref.exportName))
+      : null;
+    if (html && (ref.own || html.includes(`<${comp.tagName}`))) {
+      comp.example = html;
+    }
+  }
 }
 
 /**
@@ -359,17 +533,6 @@ function readGen1Guides() {
 }
 
 /**
- * Convert a Storybook story title (titlePrefix + MDX Meta title) to a story ID
- * matching Storybook's own slug algorithm: lowercase, spaces -> hyphens, / -> hyphen.
- */
-function storybookStoryId(titlePrefix, metaTitle) {
-  return `${titlePrefix}/${metaTitle}`
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/\//g, '-');
-}
-
-/**
  * Recursively collect .mdx file paths under a directory.
  */
 function collectMdxFiles(dir) {
@@ -381,61 +544,102 @@ function collectMdxFiles(dir) {
       results.push(join(dir, entry.name));
     }
   }
-  return results;
+  return results.sort();
 }
+
+/** gen2 Storybook guide directories and their `titlePrefix` (see .storybook/main.ts). */
+const GEN2_GUIDE_SECTIONS = [
+  { dir: 'learn-about-swc', titlePrefix: 'Learn about SWC', section: 'learn' },
+  { dir: 'guides', titlePrefix: 'Guides', section: 'guides' },
+  { dir: 'resources', titlePrefix: 'Resources', section: 'resources' },
+];
 
 /**
  * Returns guide entries for gen2 from Storybook MDX files.
- * Each entry: { title, url, section }
- *   section 'learn'   learn-about-swc/ directory
- *   section 'guides'  guides/ directory
+ * Each entry: { title, slug, storybookId, url, section, sourcePath }
+ *   section 'learn'      learn-about-swc/ directory
+ *   section 'guides'     guides/ directory
+ *   section 'resources'  resources/ directory
+ *
+ * `url` is the static Markdown copy written to reference/guides/[slug].md:
+ * the Storybook page itself is a client-rendered SPA that is empty to agents.
  */
 function readGen2Guides() {
-  const storybookDir = join(ROOT, 'gen2/packages/swc/.storybook');
   const guides = [];
+  const sourcesBySlug = new Map();
 
-  // learn-about-swc/*.mdx  (titlePrefix: 'Learn about SWC')
-  const learnDir = join(storybookDir, 'learn-about-swc');
-  if (existsSync(learnDir)) {
-    for (const file of readdirSync(learnDir)) {
-      if (!file.endsWith('.mdx')) {
+  for (const { dir, titlePrefix, section } of GEN2_GUIDE_SECTIONS) {
+    const absDir = join(GEN2_STORYBOOK, dir);
+    if (!existsSync(absDir)) {
+      continue;
+    }
+    for (const sourcePath of collectMdxFiles(absDir)) {
+      const content = readFileSync(sourcePath, 'utf8');
+      const metaTitle = content.match(/<Meta\s+title="([^"]+)"/)?.[1];
+      if (!metaTitle) {
         continue;
       }
-      const content = readFileSync(join(learnDir, file), 'utf8');
-      const metaTitle = content.match(/<Meta\s+title="([^"]+)"/)?.[1];
-      if (metaTitle) {
-        const storyId = storybookStoryId('Learn about SWC', metaTitle);
-        guides.push({
-          title: metaTitle,
-          url: `${GEN2_URL}/?path=/docs/${storyId}--docs`,
-          section: 'learn',
-        });
+      const slug = storybookDocSlug(metaTitle).replace(/--docs$/, '');
+      if (sourcesBySlug.has(slug)) {
+        throw new Error(
+          `Duplicate gen2 guide slug "${slug}": ${relative(ROOT, sourcesBySlug.get(slug))} and ${relative(ROOT, sourcePath)}`
+        );
       }
+      sourcesBySlug.set(slug, sourcePath);
+      guides.push({
+        title: metaTitle.replace(/\//g, ': '),
+        slug,
+        storybookId: storybookDocSlug(`${titlePrefix}/${metaTitle}`),
+        url: `${GEN2_URL}/reference/guides/${slug}.md`,
+        section,
+        sourcePath,
+      });
     }
   }
 
-  // guides/**/*.mdx  (titlePrefix: 'Guides')
-  const guidesDir = join(storybookDir, 'guides');
-  if (existsSync(guidesDir)) {
-    for (const filePath of collectMdxFiles(guidesDir)) {
-      const content = readFileSync(filePath, 'utf8');
-      const metaTitle = content.match(/<Meta\s+title="([^"]+)"/)?.[1];
-      if (metaTitle) {
-        const storyId = storybookStoryId('Guides', metaTitle);
-        guides.push({
-          title: metaTitle,
-          url: `${GEN2_URL}/?path=/docs/${storyId}--docs`,
-          section: 'guides',
-        });
-      }
-    }
-  }
-
+  const order = GEN2_GUIDE_SECTIONS.map((s) => s.section);
   return guides.sort((a, b) =>
     a.section !== b.section
-      ? a.section.localeCompare(b.section)
+      ? order.indexOf(a.section) - order.indexOf(b.section)
       : a.title.localeCompare(b.title)
   );
+}
+
+/**
+ * Rewrite Storybook doc links (`/docs/<id>`, `?path=/docs/<id>`,
+ * `../?path=/docs/<id>`) so they work outside Storybook: targets with a static
+ * Markdown copy (guides and component references) link to it, the rest link
+ * to the absolute Storybook URL.
+ */
+function rewriteStorybookLinks(markdown, urlsByStorybookId) {
+  return markdown.replace(/\]\(([^)\s]+)\)/g, (whole, href) => {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith('#')) {
+      return whole;
+    }
+    const match = href.match(/\/docs\/([a-z0-9-]+)(#[^)]*)?$/i);
+    if (!match) {
+      return whole;
+    }
+    const [, id, anchor = ''] = match;
+    return `](${urlsByStorybookId.get(id) ?? `${GEN2_URL}/?path=/docs/${id}${anchor}`})`;
+  });
+}
+
+/**
+ * Render a gen2 guide MDX page as plain Markdown: Storybook-only JSX and
+ * imports are stripped, `<Canvas>` stories become HTML code blocks, and
+ * Storybook links are made absolute.
+ */
+function gen2GuideMarkdown(guide, { examples, urlsByStorybookId }) {
+  let markdown = stripMdx(readFileSync(guide.sourcePath, 'utf8'), {
+    mdxPath: guide.sourcePath,
+    examples,
+  });
+  markdown = rewriteStorybookLinks(markdown, urlsByStorybookId);
+  if (!/^# /m.test(markdown)) {
+    markdown = `# ${guide.title}\n\n${markdown}`;
+  }
+  return markdown;
 }
 
 // ---------------------------------------------------------------------------
@@ -443,12 +647,13 @@ function readGen2Guides() {
 // ---------------------------------------------------------------------------
 
 /**
- * One index line for llms.txt, matching React Spectrum's format:
- *   - [sp-badge](reference/sp-badge.md): Description.
+ * One index line for llms.txt, with an absolute URL so the link still resolves
+ * when the index is read out of context:
+ *   - [sp-badge](https://.../reference/sp-badge.md): Description.
  */
-function indexLine(comp) {
+function indexLine(comp, docsUrl) {
   const desc = comp.description ? `: ${comp.description}` : '';
-  return `- [${comp.tagName}](reference/${comp.tagName}.md)${desc}`;
+  return `- [${comp.tagName}](${docsUrl}/reference/${comp.tagName}.md)${desc}`;
 }
 
 /**
@@ -467,6 +672,10 @@ function componentMd(comp) {
       lines.push(`import '${comp.importPath}';`);
     }
     lines.push(`// <${comp.tagName}></${comp.tagName}>`, '```', '');
+  }
+
+  if (comp.example) {
+    lines.push('## Example', '', '```html', comp.example, '```', '');
   }
 
   if (comp.attributes.length > 0) {
@@ -581,12 +790,42 @@ function generateLlmsTxt({ components, guides, gen, docsUrl, crossLink }) {
   if (is1st) {
     appendGuideSection(lines, guides, 'guides', 'Guides');
     appendGuideSection(lines, guides, 'developer-guides', 'Developer guides');
+    lines.push(
+      '',
+      '## Components',
+      '',
+      ...components.map((c) => indexLine(c, docsUrl))
+    );
   } else {
+    lines.push(
+      '',
+      '## Agent skills and design context',
+      '',
+      `- Install the Spectrum Web Components agent skills: \`npx skills add ${docsUrl}\``,
+      `- [Agent skills index](${docsUrl}/.well-known/agent-skills/index.json): Skills for building with \`swc-*\`, building with \`sp-*\`, and migrating from \`sp-*\` to \`swc-*\``,
+      `- [DESIGN.md](${docsUrl}/DESIGN.md): Spectrum 2 design principles, tokens, and usage guidance for generating on-brand UI`
+    );
     appendGuideSection(lines, guides, 'learn', 'Learn about SWC');
     appendGuideSection(lines, guides, 'guides', 'Guides');
+    appendGuideSection(lines, guides, 'resources', 'More resources');
+    const patterns = components.filter((c) => c.isPattern);
+    lines.push(
+      '',
+      '## Components',
+      '',
+      ...components
+        .filter((c) => !c.isPattern)
+        .map((c) => indexLine(c, docsUrl))
+    );
+    if (patterns.length > 0) {
+      lines.push(
+        '',
+        '## Patterns',
+        '',
+        ...patterns.map((c) => indexLine(c, docsUrl))
+      );
+    }
   }
-
-  lines.push('', '## Components', '', ...components.map(indexLine));
 
   return lines.join('\n') + '\n';
 }
@@ -662,11 +901,63 @@ function generateSitemap({ components, guides, gen, docsUrl, now }) {
 // Entry point
 // ---------------------------------------------------------------------------
 
-function writeGen({ components, guides, gen, outDir, docsUrl, crossLink }) {
+/**
+ * Write each gen2 guide as static Markdown under reference/guides/, rendering
+ * any `<Canvas>` stories it embeds to HTML first.
+ */
+async function writeGen2Guides({ guides, components, refDir, cem }) {
+  const guidesDir = join(refDir, 'guides');
+  mkdirSync(guidesDir, { recursive: true });
+
+  const urlsByStorybookId = new Map(
+    guides.map((guide) => [guide.storybookId, guide.url])
+  );
+  for (const comp of components) {
+    if (comp.docsTitle) {
+      urlsByStorybookId.set(
+        storybookDocSlug(
+          `${comp.isPattern ? 'Patterns' : 'Components'}/${comp.docsTitle}`
+        ),
+        `${GEN2_URL}/reference/${comp.tagName}.md`
+      );
+    }
+  }
+
+  const examples = await renderStoryExamples(
+    guides.flatMap((guide) => collectCanvasRefs(guide.sourcePath)),
+    cem
+  );
+  for (const guide of guides) {
+    writeFileSync(
+      join(guidesDir, `${guide.slug}.md`),
+      gen2GuideMarkdown(guide, { examples, urlsByStorybookId }),
+      'utf8'
+    );
+  }
+}
+
+async function writeGen({
+  components,
+  guides,
+  gen,
+  outDir,
+  docsUrl,
+  crossLink,
+  cem,
+}) {
   const genLabel = gen === 1 ? 'gen1' : 'gen2';
   const now = new Date().toISOString().slice(0, 10);
   const refDir = join(outDir, 'reference');
+  if (gen === 2) {
+    // reference/ is fully generated (and gitignored) for gen2; clear it so
+    // elements that became internal or were removed don't linger.
+    rmSync(refDir, { recursive: true, force: true });
+  }
   mkdirSync(refDir, { recursive: true });
+
+  if (gen === 2) {
+    await writeGen2Guides({ guides, components, refDir, cem });
+  }
 
   writeFileSync(
     join(outDir, 'llms.txt'),
@@ -695,11 +986,13 @@ function writeGen({ components, guides, gen, outDir, docsUrl, crossLink }) {
   }
 
   console.log(
-    `${genLabel}: llms.txt + llms-full.txt + sitemap.xml + ${components.length} reference/*.md -> ${outDir}`
+    `${genLabel}: llms.txt + llms-full.txt + sitemap.xml + ${components.length} reference/*.md` +
+      (gen === 2 ? ` + ${guides.length} reference/guides/*.md` : '') +
+      ` -> ${outDir}`
   );
 }
 
-function main() {
+async function main() {
   console.log('Reading Custom Elements Manifests...');
 
   const gen1Cem = readCem(
@@ -741,8 +1034,15 @@ function main() {
   console.log(`  gen1: ${gen1Guides.length} guides`);
   console.log(`  gen2: ${gen2Guides.length} guides`);
 
+  if (!gen2Cem.missing) {
+    await attachExamples(gen2, gen2Cem);
+    console.log(
+      `  gen2: ${gen2.filter((c) => c.example).length} components with HTML examples`
+    );
+  }
+
   if (!gen1Cem.missing) {
-    writeGen({
+    await writeGen({
       components: gen1,
       guides: gen1Guides,
       gen: 1,
@@ -757,7 +1057,8 @@ function main() {
   }
 
   if (!gen2Cem.missing) {
-    writeGen({
+    await writeGen({
+      cem: gen2Cem,
       components: gen2,
       guides: gen2Guides,
       gen: 2,
@@ -772,4 +1073,4 @@ function main() {
   }
 }
 
-main();
+await main();

@@ -1,0 +1,52 @@
+{
+  "name": "@adobe/swc-hooks",
+  "version": "0.1.0",
+  "description": "Drop-in post-edit hooks that validate Spectrum Web Components markup with @adobe/swc-lint after each coding-agent edit.",
+  "license": "Apache-2.0",
+  "author": "Adobe",
+  "homepage": "https://spectrum-web-components.adobe.com/",
+  "repository": {
+    "directory": "gen2/packages/ai/hooks",
+    "type": "git",
+    "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/post-edit-validate.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "swc-post-edit-validate": "src/post-edit-validate.js"
+  },
+  "files": [
+    "configs",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "peerDependencies": {
+    "@adobe/swc-lint": "*"
+  },
+  "peerDependenciesMeta": {
+    "@adobe/swc-lint": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "adobe",
+    "agent-hooks",
+    "claude-code",
+    "copilot",
+    "cursor",
+    "spectrum",
+    "spectrum-web-components"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

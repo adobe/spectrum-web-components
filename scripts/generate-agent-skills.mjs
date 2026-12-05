@@ -46,13 +46,16 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   writeFileSync,
 } from 'fs';
-import { dirname, join, relative } from 'path';
+import { dirname, join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import vm from 'vm';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 const ROOT = join(__dirname, '..');
 
 // ---------------------------------------------------------------------------
@@ -62,6 +65,7 @@ const ROOT = join(__dirname, '..');
 const FIRST_GEN_PACKAGES = join(ROOT, '1st-gen/packages');
 const FIRST_GEN_CONTENT = join(ROOT, '1st-gen/projects/documentation/content');
 const FIRST_GEN_REF_DIR = join(FIRST_GEN_CONTENT, 'reference');
+const GEN2_SWC = join(ROOT, 'gen2/packages/swc');
 const GEN2_COMPONENTS = join(ROOT, 'gen2/packages/swc/components');
 const GEN2_PATTERNS = join(ROOT, 'gen2/packages/swc/patterns');
 
@@ -281,15 +285,29 @@ function stripEleventy(content) {
  * `import ...` line (or any other MDX-looking text inside a fence) survives
  * intact instead of being mistaken for real MDX syntax.
  */
-function stripMdx(content) {
+export function stripMdx(content, { mdxPath = null, examples = null } = {}) {
   const codeBlocks = [];
   const withPlaceholders = content.replace(/```[\s\S]*?```/g, (match) => {
     codeBlocks.push(match);
     return `CODE_BLOCK_${codeBlocks.length - 1}`;
   });
+  const storiesImports = mdxPath
+    ? readMdxStoriesImports(content, mdxPath)
+    : new Map();
+  const rawImports = mdxPath ? readMdxRawImports(content, mdxPath) : new Map();
 
   const stripped =
     withPlaceholders
+      // Inline `<Markdown>{name}</Markdown>` blocks whose source is a `?raw`
+      // Markdown import (e.g. the changelog page), before imports are dropped.
+      .replace(/<Markdown>\s*\{(\w+)\}\s*<\/Markdown>/g, (match, name) => {
+        const text = rawImports.get(name);
+        if (text == null) {
+          return '';
+        }
+        codeBlocks.push(text.trim());
+        return `\uE000CODE_BLOCK_${codeBlocks.length - 1}\uE000`;
+      })
       // Remove import statements
       .replace(/^import\s+.*?from\s+['"][^'"]+['"]\s*;?\s*\n/gm, '')
       // Remove <Meta .../> (single-line self-closing)
@@ -300,10 +318,18 @@ function stripMdx(content) {
       // by buildApiSection, both from the same stories.ts / CEM sources).
       .replace(/^<DocsHeader\s*\/>\s*\n?/gm, '')
       .replace(/^<DocsFooter\s*\/>\s*\n?/gm, '')
-      // Replace Storybook-only Canvas examples with a plain Markdown note.
+      // Replace Storybook-only Canvas examples with the story's rendered
+      // HTML (see renderStoryExamples), or drop them when none is available.
       // [\s\S]*? spans multi-line <Canvas> whose props contain `>` (e.g. an
       // `onClick: () =>` arrow), stopping at the first self-closing `/>`.
-      .replace(/<Canvas\b[\s\S]*?\/>\s*\n?/g, '_Storybook example omitted._\n')
+      .replace(/<Canvas\b[\s\S]*?\/>\s*\n?/g, (match) => {
+        const snippet = canvasExample(match, storiesImports, examples);
+        if (!snippet) {
+          return '';
+        }
+        codeBlocks.push('```html\n' + snippet + '\n```');
+        return `\uE000CODE_BLOCK_${codeBlocks.length - 1}\uE000\n\n`;
+      })
       // Remove <img> tags with a JS expression source (can't resolve at build time)
       .replace(/<img\s[^>]*\{[^}]*\}[^>]*\/?>/gi, '')
       // Remove JSX block comments
@@ -333,14 +359,695 @@ function stripMdx(content) {
   );
 }
 
-function stripContent(content, stripFn) {
+function stripContent(content, stripFn, options = {}) {
   if (stripFn === 'eleventy') {
     return stripEleventy(content);
   }
   if (stripFn === 'mdx') {
-    return stripMdx(content);
+    return stripMdx(content, options);
   }
   return content;
+}
+
+// ---------------------------------------------------------------------------
+// Storybook stories → static HTML examples
+// ---------------------------------------------------------------------------
+
+/**
+ * Storybook `<Canvas of={Stories.X} />` blocks render live stories that a
+ * Markdown reader can't see. To keep real, copyable Spectrum 2 markup in the
+ * generated docs, each referenced stories.ts is bundled with esbuild (with
+ * `lit`, Storybook, wc-toolkit, and element registrations swapped for small
+ * string-rendering stubs), evaluated in an isolated `vm` context, and its
+ * story's render output is serialized to HTML and formatted with Prettier.
+ * A story that fails to load or render is skipped rather than guessed at.
+ */
+
+/** Rendered examples longer than this are skipped as too noisy for docs. */
+const MAX_EXAMPLE_LINES = 80;
+
+const RAW_HTML = Symbol('raw-html');
+const NOTHING = Symbol('nothing');
+const TEMPLATE_RESULT = Symbol('template-result');
+
+const rawHtml = (text) => ({ [RAW_HTML]: String(text) });
+
+function litHtml(strings, ...values) {
+  return { [TEMPLATE_RESULT]: true, strings, values };
+}
+
+const escapeHtmlText = (text) =>
+  String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+const escapeHtmlAttr = (text) =>
+  String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+const isObjectLike = (value) =>
+  value !== null && (typeof value === 'object' || typeof value === 'function');
+
+function renderChildValue(value) {
+  if (value == null || value === NOTHING || typeof value === 'boolean') {
+    return '';
+  }
+  if (typeof value === 'string' || typeof value === 'number') {
+    return escapeHtmlText(value);
+  }
+  if (typeof value !== 'object') {
+    return '';
+  }
+  if (value[TEMPLATE_RESULT]) {
+    return renderTemplateResult(value);
+  }
+  if (RAW_HTML in value) {
+    return value[RAW_HTML];
+  }
+  if (typeof value[Symbol.iterator] === 'function') {
+    return [...value].map(renderChildValue).join('');
+  }
+  return '';
+}
+
+function renderAttrValue(value) {
+  if (value == null || value === NOTHING) {
+    return null;
+  }
+  if (isObjectLike(value) && typeof value !== 'function') {
+    if (value[TEMPLATE_RESULT] || RAW_HTML in value) {
+      return renderChildValue(value);
+    }
+    if (typeof value[Symbol.iterator] === 'function') {
+      return [...value].map((v) => renderAttrValue(v) ?? '').join('');
+    }
+    return null;
+  }
+  return typeof value === 'function' ? null : String(value);
+}
+
+/**
+ * Serialize a lit `html` template result the way lit renders it: attribute
+ * bindings become attributes, `?bool` bindings toggle, `.prop` / `@event` /
+ * element-level directive bindings are dropped (they have no HTML form).
+ */
+function renderTemplateResult({ strings, values }) {
+  let out = '';
+  let pendingQuote = null;
+  for (let i = 0; i < strings.length; i++) {
+    let chunk = strings[i];
+    if (pendingQuote && chunk.startsWith(pendingQuote)) {
+      chunk = chunk.slice(1);
+    }
+    pendingQuote = null;
+    out += chunk;
+    if (i >= values.length) {
+      break;
+    }
+    const value = values[i];
+    const tagStart = out.lastIndexOf('<');
+    const inTag =
+      tagStart > out.lastIndexOf('>') && /^<[a-zA-Z]/.test(out.slice(tagStart));
+    if (!inTag) {
+      out += renderChildValue(value);
+      continue;
+    }
+    const next = strings[i + 1] ?? '';
+    const binding = out.match(/([.?@]?)([^\s"'<>/=]+)=(["']?)$/);
+    if (binding && (!binding[3] || next.startsWith(binding[3]))) {
+      const [whole, prefix, name, quote] = binding;
+      out = out.slice(0, -whole.length);
+      pendingQuote = quote || null;
+      if (prefix === '?') {
+        if (value && value !== NOTHING) {
+          out += name;
+        }
+      } else if (!prefix) {
+        const text = renderAttrValue(value);
+        if (text !== null) {
+          out += `${name}="${escapeHtmlAttr(text)}"`;
+        }
+      }
+      continue;
+    }
+    const quotes = (out.slice(tagStart).match(/"/g) ?? []).length;
+    if (quotes % 2 === 1) {
+      out += escapeHtmlAttr(renderAttrValue(value) ?? '');
+    }
+  }
+  return out;
+}
+
+/** A callable, constructible, infinitely-nested no-op used for unknown imports. */
+function createAnyStub() {
+  const stub = new Proxy(function () {}, {
+    get(target, key) {
+      if (key === Symbol.toPrimitive) {
+        return () => '';
+      }
+      if (key === Symbol.iterator) {
+        return function* () {};
+      }
+      if (key === 'then') {
+        return undefined;
+      }
+      if (key === 'prototype') {
+        return target.prototype;
+      }
+      return stub;
+    },
+    apply: () => stub,
+    construct: () => stub,
+  });
+  return stub;
+}
+
+function withFallback(object, fallback) {
+  return new Proxy(object, {
+    get: (target, key) => (key in target ? target[key] : fallback),
+  });
+}
+
+/** Add `slot="name"` to each top-level element of a named-slot arg value. */
+function assignSlot(markup, slotName) {
+  const text = String(markup);
+  if (!/<[a-zA-Z]/.test(text)) {
+    return text.trim() ? `<span slot="${slotName}">${text}</span>` : '';
+  }
+  const voidTags =
+    /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
+  let depth = 0;
+  return text.replace(
+    /<(\/?)([a-zA-Z][\w-]*)([^>]*?)(\/?)>/g,
+    (tag, closing, name, attrs, selfClosing) => {
+      if (closing) {
+        depth--;
+        return tag;
+      }
+      const result =
+        depth === 0 && !/\sslot=/.test(attrs)
+          ? `<${name} slot="${slotName}"${attrs}${selfClosing}>`
+          : tag;
+      if (!selfClosing && !voidTags.test(name)) {
+        depth++;
+      }
+      return result;
+    }
+  );
+}
+
+/**
+ * Stand-in for `@wc-toolkit/storybook-helpers`' `template(args)`: renders
+ * `<tag>` with every attribute arg the story sets (attribute names and
+ * boolean handling from the CEM) and the `*-slot` args as slotted content.
+ */
+function createToolkitTemplate(cem) {
+  return (tagName, args = {}, slot) => {
+    const decl = findCemDeclaration(cem, tagName);
+    const attributes = new Map(
+      (decl?.attributes ?? []).map((attr) => [attr.name, attr])
+    );
+    const propertyOnly = new Set(
+      (decl?.members ?? [])
+        .filter((m) => m.kind === 'field' && !m.attribute)
+        .map((m) => m.name)
+    );
+    const orderedKeys = [
+      ...[...attributes.keys()].filter((key) => key in args),
+      ...Object.keys(args).filter((key) => !attributes.has(key)),
+    ];
+
+    let attrs = '';
+    for (const key of orderedKeys) {
+      const value = args[key];
+      if (
+        value == null ||
+        value === '' ||
+        value === false ||
+        value === 'false' ||
+        typeof value === 'function' ||
+        isObjectLike(value) ||
+        key.startsWith('on') ||
+        key.startsWith('--') ||
+        /-(slot|part|state)$/.test(key) ||
+        propertyOnly.has(key)
+      ) {
+        continue;
+      }
+      const attr = attributes.get(key);
+      const type = attr?.parsedType?.text ?? attr?.type?.text ?? '';
+      const isBoolean = type === 'boolean' || value === true;
+      attrs += isBoolean
+        ? ` ${key}`
+        : ` ${key}="${escapeHtmlAttr(String(value))}"`;
+    }
+
+    const slotKeys = [
+      ...(decl?.slots ?? []).map((s) => `${s.name || 'default'}-slot`),
+      ...Object.keys(args).filter((key) => key.endsWith('-slot')),
+    ].filter((key, i, all) => all.indexOf(key) === i);
+    let content = '';
+    for (const key of slotKeys) {
+      const value = args[key];
+      if (value == null || value === '') {
+        continue;
+      }
+      content +=
+        key === 'default-slot'
+          ? String(value)
+          : assignSlot(value, key.slice(0, -'-slot'.length));
+    }
+    content += slot ? renderChildValue(slot) : '';
+
+    return rawHtml(`<${tagName}${attrs}>${content}</${tagName}>`);
+  };
+}
+
+function createStubModules(cem) {
+  const anyStub = createAnyStub();
+  const toolkitTemplate = createToolkitTemplate(cem);
+  const noopDecorator = () => () => undefined;
+  class StubElement {}
+
+  const lit = {
+    html: litHtml,
+    svg: litHtml,
+    mathml: litHtml,
+    nothing: NOTHING,
+    noChange: NOTHING,
+    css: () => '',
+    unsafeCSS: () => '',
+    render: () => undefined,
+    LitElement: StubElement,
+    ReactiveElement: StubElement,
+    isServer: true,
+  };
+  const staticHtml = {
+    ...lit,
+    unsafeStatic: rawHtml,
+    literal: (strings, ...values) =>
+      rawHtml(
+        strings.reduce(
+          (acc, s, i) =>
+            acc +
+            s +
+            (i < values.length
+              ? (values[i]?.[RAW_HTML] ?? String(values[i]))
+              : ''),
+          ''
+        )
+      ),
+  };
+  const directives = {
+    ifDefined: (value) => value ?? NOTHING,
+    classMap: (classes) =>
+      Object.entries(classes ?? {})
+        .filter(([, on]) => on)
+        .map(([name]) => name)
+        .join(' '),
+    styleMap: (styles) =>
+      Object.entries(styles ?? {})
+        .filter(([, v]) => v != null && v !== '' && v !== false)
+        .map(
+          ([k, v]) =>
+            `${k.startsWith('--') ? k : k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}: ${v}`
+        )
+        .join('; '),
+    unsafeHTML: (value) =>
+      value == null || value === NOTHING ? NOTHING : rawHtml(value),
+    unsafeSVG: (value) =>
+      value == null || value === NOTHING ? NOTHING : rawHtml(value),
+    repeat: (items, keyFn, template) =>
+      [...(items ?? [])].map((item, i) => (template ?? keyFn)(item, i)),
+    map: (items, fn) => [...(items ?? [])].map((item, i) => fn(item, i)),
+    join: (items, joiner) =>
+      [...(items ?? [])].flatMap((item, i) =>
+        i === 0
+          ? [item]
+          : [typeof joiner === 'function' ? joiner(i) : joiner, item]
+      ),
+    when: (condition, whenTrue, whenFalse) =>
+      condition ? whenTrue(condition) : whenFalse?.(condition),
+    choose: (value, cases, fallback) => {
+      const match = cases.find(([key]) => key === value);
+      return match ? match[1]() : fallback?.();
+    },
+    guard: (deps, fn) => fn(),
+    cache: (value) => value,
+    live: (value) => value,
+    keyed: (key, value) => value,
+    ref: () => NOTHING,
+    createRef: () => ({ value: undefined }),
+  };
+  const toolkit = {
+    getStorybookHelpers: (tagName) => ({
+      args: {},
+      argTypes: {},
+      events: [],
+      reactArgs: {},
+      reactArgTypes: {},
+      logEvent: () => undefined,
+      styleTemplate: () => NOTHING,
+      template: (args, slot) => toolkitTemplate(tagName, args, slot),
+    }),
+    setStorybookHelpersConfig: () => undefined,
+  };
+
+  return (spec) => {
+    if (/^lit(-html)?\/static/.test(spec)) {
+      return withFallback(staticHtml, anyStub);
+    }
+    if (/^(lit|lit-html|@lit\/[^/]+)(\/.*)?\/directives?\//.test(spec)) {
+      return withFallback(directives, anyStub);
+    }
+    if (/^(lit|@lit\/reactive-element)(\/.*)?\/decorators/.test(spec)) {
+      return new Proxy({}, { get: () => noopDecorator });
+    }
+    if (/^(lit|lit-html|lit-element)(\/index\.js)?$/.test(spec)) {
+      return withFallback(lit, anyStub);
+    }
+    if (spec.startsWith('@wc-toolkit/storybook-helpers')) {
+      return withFallback(toolkit, anyStub);
+    }
+    return anyStub;
+  };
+}
+
+/** Imports that are swapped for stubs instead of being bundled. */
+const STUBBED_IMPORT =
+  /^(lit|lit-html|lit-element|@lit\/|@lit-labs\/|storybook\/|@storybook\/|@wc-toolkit\/|@adobe\/spectrum-wc-icons(\/|$)|@adobe\/spectrum-wc(\/|$))|(^|\/)swc-[\w-]+\.js$|\.(css|png|jpe?g|gif|svg|webp|avif|woff2?)$|\?(raw|url|inline)$/;
+
+/**
+ * The named (value) bindings `importer` pulls from `spec`, so a stub module
+ * can export exactly those names.
+ */
+function importedBindings(importerSource, spec) {
+  const escaped = spec.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(
+    `(?:import|export)\\s+(type\\s+)?([^;'"]*?)\\s*from\\s*['"]${escaped}['"]`,
+    'g'
+  );
+  const names = new Set();
+  for (const [, typeOnly, clause] of importerSource.matchAll(pattern)) {
+    if (typeOnly) {
+      continue;
+    }
+    const braces = clause.match(/\{([^}]*)\}/);
+    for (const part of braces ? braces[1].split(',') : []) {
+      const name = part
+        .trim()
+        .split(/\s+as\s+/)[0]
+        .trim();
+      if (name && !name.startsWith('type ') && name !== 'default') {
+        names.add(name);
+      }
+    }
+  }
+  return [...names].filter((name) => /^[A-Za-z_$][\w$]*$/.test(name)).sort();
+}
+
+const storyStubPlugin = {
+  name: 'swc-story-stubs',
+  setup(build) {
+    build.onResolve({ filter: STUBBED_IMPORT }, (args) => {
+      if (args.namespace === 'story-stub') {
+        return undefined;
+      }
+      let names = [];
+      try {
+        names = importedBindings(
+          readFileSync(args.importer, 'utf8'),
+          args.path
+        );
+      } catch {
+        // Unreadable importer: the stub still provides a default export.
+      }
+      return {
+        path: `${args.path}|${names.join(',')}`,
+        namespace: 'story-stub',
+      };
+    });
+    build.onLoad({ filter: /.*/, namespace: 'story-stub' }, (args) => {
+      const [spec, list] = args.path.split('|');
+      const names = list ? list.split(',') : [];
+      return {
+        contents: [
+          `const stub = globalThis.__storyStub(${JSON.stringify(spec)});`,
+          'export default stub;',
+          ...names.map((name) => `export const ${name} = stub.${name};`),
+        ].join('\n'),
+        loader: 'js',
+      };
+    });
+  },
+};
+
+function createStorySandbox(cem) {
+  const anyStub = createAnyStub();
+  class Stub {}
+  class StubObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  }
+  const context = vm.createContext({
+    console: { log() {}, warn() {}, error() {}, info() {}, debug() {} },
+    __storyStub: createStubModules(cem),
+    setTimeout: () => 0,
+    clearTimeout: () => undefined,
+    setInterval: () => 0,
+    clearInterval: () => undefined,
+    queueMicrotask: () => undefined,
+    requestAnimationFrame: () => 0,
+    cancelAnimationFrame: () => undefined,
+    document: anyStub,
+    navigator: { userAgent: 'node', language: 'en-US', languages: ['en-US'] },
+    location: { href: 'http://localhost/', search: '', hash: '' },
+    customElements: {
+      define: () => undefined,
+      get: () => undefined,
+      whenDefined: () => Promise.resolve(),
+    },
+    matchMedia: () => ({
+      matches: false,
+      addEventListener() {},
+      removeEventListener() {},
+    }),
+    HTMLElement: Stub,
+    Element: Stub,
+    Node: Stub,
+    Text: Stub,
+    Event: Stub,
+    CustomEvent: Stub,
+    CSSStyleSheet: class {
+      replaceSync() {}
+    },
+    MutationObserver: StubObserver,
+    ResizeObserver: StubObserver,
+    IntersectionObserver: StubObserver,
+    URL,
+    URLSearchParams,
+  });
+  vm.runInContext(
+    'globalThis.window = globalThis; globalThis.self = globalThis;',
+    context
+  );
+  return context;
+}
+
+function evaluateStoryModule(code, context) {
+  const module = { exports: {} };
+  vm.runInContext(`(function (module, exports) {\n${code}\n})`, context, {
+    timeout: 5000,
+  })(module, module.exports);
+  return module.exports;
+}
+
+function renderStoryHtml(storyModule, exportName, toolkitTemplate) {
+  const meta = storyModule.default ?? {};
+  const story = storyModule[exportName];
+  if (!story) {
+    return null;
+  }
+  const isFunction = typeof story === 'function';
+  const args = { ...(meta.args ?? {}), ...(story.args ?? {}) };
+  const render = isFunction
+    ? story
+    : (story.render ??
+      meta.render ??
+      (meta.component
+        ? (storyArgs) => toolkitTemplate(meta.component, storyArgs)
+        : null));
+  if (!render) {
+    return null;
+  }
+  const context = {
+    args,
+    argTypes: {},
+    globals: {},
+    parameters: { ...(meta.parameters ?? {}), ...(story.parameters ?? {}) },
+    name: exportName,
+    title: meta.title,
+    viewMode: 'docs',
+    loaded: {},
+  };
+  return renderChildValue(render(args, context));
+}
+
+async function formatExampleHtml(markup, prettier) {
+  const cleaned = markup
+    .replace(/<!--\?lit\$[\s\S]*?-->/g, '')
+    .replace(/\s(style|class)=""/g, '')
+    .trim();
+  if (!/<[a-z]+-[\w-]*|<[a-z]+[\s>]/i.test(cleaned)) {
+    return null;
+  }
+  let formatted;
+  try {
+    formatted = await prettier.format(cleaned, {
+      parser: 'html',
+      printWidth: 80,
+      htmlWhitespaceSensitivity: 'ignore',
+    });
+  } catch {
+    return null;
+  }
+  formatted = formatted.trim();
+  if (!formatted || formatted.split('\n').length > MAX_EXAMPLE_LINES) {
+    return null;
+  }
+  return formatted;
+}
+
+export const storyExampleKey = (storiesPath, exportName) =>
+  `${storiesPath}#${exportName}`;
+
+/**
+ * Render static HTML for a set of `{ storiesPath, exportName }` story refs.
+ * Returns a Map keyed by `storyExampleKey` with formatted HTML; refs whose
+ * story can't be bundled, evaluated, or rendered are absent from the map.
+ */
+export async function renderStoryExamples(refs, cem) {
+  const examples = new Map();
+  if (!cem || refs.length === 0) {
+    return examples;
+  }
+  let esbuild;
+  let prettier;
+  try {
+    esbuild = await import('esbuild');
+    prettier = await import('prettier');
+  } catch (err) {
+    console.warn(`  ⚠ story examples skipped (${err.message})`);
+    return examples;
+  }
+
+  const byFile = new Map();
+  for (const { storiesPath, exportName } of refs) {
+    if (!byFile.has(storiesPath)) {
+      byFile.set(storiesPath, new Set());
+    }
+    byFile.get(storiesPath).add(exportName);
+  }
+
+  const toolkitTemplate = createToolkitTemplate(cem);
+  await Promise.all(
+    [...byFile].map(async ([storiesPath, exportNames]) => {
+      if (!existsSync(storiesPath)) {
+        return;
+      }
+      let storyModule;
+      try {
+        const result = await esbuild.build({
+          entryPoints: [storiesPath],
+          bundle: true,
+          write: false,
+          format: 'cjs',
+          platform: 'browser',
+          target: 'es2022',
+          logLevel: 'silent',
+          plugins: [storyStubPlugin],
+        });
+        storyModule = evaluateStoryModule(
+          result.outputFiles[0].text,
+          createStorySandbox(cem)
+        );
+      } catch {
+        return;
+      }
+      for (const exportName of exportNames) {
+        try {
+          const markup = renderStoryHtml(
+            storyModule,
+            exportName,
+            toolkitTemplate
+          );
+          const formatted = markup
+            ? await formatExampleHtml(markup, prettier)
+            : null;
+          if (formatted) {
+            examples.set(storyExampleKey(storiesPath, exportName), formatted);
+          }
+        } catch {
+          // A story that throws while rendering just gets no example.
+        }
+      }
+    })
+  );
+  return examples;
+}
+
+/**
+ * Map each `import * as NS from './stories/x.stories'` in an MDX file to the
+ * absolute stories.ts path, so `<Canvas of={NS.Story} />` can be resolved.
+ */
+export function readMdxStoriesImports(content, mdxPath) {
+  const imports = new Map();
+  for (const [, namespace, spec] of content.matchAll(
+    /^import\s+\*\s+as\s+(\w+)\s+from\s+['"]([^'"]+\.stories(?:\.ts)?)['"]/gm
+  )) {
+    imports.set(
+      namespace,
+      resolve(dirname(mdxPath), spec.endsWith('.ts') ? spec : `${spec}.ts`)
+    );
+  }
+  return imports;
+}
+
+/** Map `import name from './file.md?raw'` bindings to the file's text. */
+function readMdxRawImports(content, mdxPath) {
+  const imports = new Map();
+  for (const [, name, spec] of content.matchAll(
+    /^import\s+(\w+)\s+from\s+['"]([^'"]+\.md)\?raw['"]/gm
+  )) {
+    const path = resolve(dirname(mdxPath), spec);
+    if (existsSync(path)) {
+      imports.set(name, readFileSync(path, 'utf8'));
+    }
+  }
+  return imports;
+}
+
+function canvasStoryRef(canvasTag, storiesImports) {
+  const match = canvasTag.match(/\bof=\{\s*(\w+)\.(\w+)\s*\}/);
+  const storiesPath = match && storiesImports.get(match[1]);
+  return storiesPath ? { storiesPath, exportName: match[2] } : null;
+}
+
+function canvasExample(canvasTag, storiesImports, examples) {
+  const ref = examples && canvasStoryRef(canvasTag, storiesImports);
+  return ref
+    ? (examples.get(storyExampleKey(ref.storiesPath, ref.exportName)) ?? null)
+    : null;
+}
+
+/** Every `<Canvas of={NS.Story} />` story ref in an MDX file. */
+export function collectCanvasRefs(mdxPath) {
+  const content = readFileSync(mdxPath, 'utf8');
+  const imports = readMdxStoriesImports(content, mdxPath);
+  return [...content.matchAll(/<Canvas\b[\s\S]*?\/>/g)]
+    .map(([tag]) => canvasStoryRef(tag, imports))
+    .filter(Boolean);
 }
 
 // ---------------------------------------------------------------------------
@@ -507,11 +1214,18 @@ function listGen2Units(dir) {
         return null;
       }
       const name = mdxFile.slice(0, -'.mdx'.length);
-      return {
+      const unit = {
         dir: name,
         mdxPath: join(dir, entry.name, mdxFile),
         tagName: `swc-${name}`,
       };
+      // The stories meta `component` is the real tag when it differs from the
+      // doc name (e.g. ui-icons.mdx documents `swc-ui-icon`).
+      const component = readStoriesMeta(unit)?.component;
+      if (component?.startsWith('swc-')) {
+        unit.tagName = component;
+      }
+      return unit;
     })
     .filter(Boolean)
     .sort((a, b) => a.dir.localeCompare(b.dir));
@@ -588,15 +1302,24 @@ function loadCem() {
   }
 }
 
-function findCemDeclaration(cem, tagName) {
+/**
+ * Find a tag's custom element declaration. The manifest also lists core base
+ * classes (module paths under `../core/`) that share the tag name; prefer the
+ * concrete `@adobe/spectrum-wc` declaration, which is what consumers register.
+ */
+export function findCemDeclaration(cem, tagName) {
+  let fallback = null;
   for (const mod of cem.modules ?? []) {
     for (const decl of mod.declarations ?? []) {
-      if (decl.tagName === tagName) {
-        return decl;
+      if (decl.customElement && decl.tagName === tagName) {
+        if (!mod.path?.startsWith('../')) {
+          return decl;
+        }
+        fallback ??= decl;
       }
     }
   }
-  return null;
+  return fallback;
 }
 
 function escapeCell(value) {
@@ -681,7 +1404,7 @@ function buildApiTables(tagName, cem, headingLevel) {
           return [
             code(prop.name),
             attr ? code(attr.name) + (prop.reflects ? ' (reflects)' : '') : '-',
-            code(prop.type?.text),
+            code(prop.parsedType?.text ?? prop.type?.text),
             prop.default != null ? code(prop.default) : '-',
             prop.description,
           ];
@@ -816,11 +1539,12 @@ function buildApiSection(unit, cem) {
  * story-level `tags`/`title`-like text further down the file can't match.
  */
 function readStoriesMeta(unit) {
-  const storiesPath = join(
-    dirname(unit.mdxPath),
-    'stories',
-    `${unit.dir}.stories.ts`
+  return readStoriesMetaFile(
+    join(dirname(unit.mdxPath), 'stories', `${unit.dir}.stories.ts`)
   );
+}
+
+export function readStoriesMetaFile(storiesPath) {
   const source = readStoriesSource(storiesPath);
   if (source === null) {
     return null;
@@ -841,6 +1565,7 @@ function readStoriesMeta(unit) {
     : source.slice(metaStart);
 
   const titleMatch = metaBlock.match(/title:\s*['"`]([^'"`]+)['"`]/);
+  const componentMatch = metaBlock.match(/component:\s*['"`]([^'"`]+)['"`]/);
   const subtitleMatch = metaBlock.match(/subtitle:\s*['"`]([^'"`]*)['"`]/);
   const packagePathMatch = metaBlock.match(
     /packagePath:\s*['"`]([^'"`]*)['"`]/
@@ -866,6 +1591,7 @@ function readStoriesMeta(unit) {
 
   return {
     title: titleMatch ? titleMatch[1] : null,
+    component: componentMatch ? componentMatch[1] : null,
     subtitle: subtitleMatch ? subtitleMatch[1].trim() : null,
     packagePath: packagePathMatch ? packagePathMatch[1] : null,
     tags,
@@ -895,7 +1621,17 @@ function buildGettingStarted(unit, meta) {
 
   if (meta.tags.includes('migrated')) {
     const tagName = unit.tagName ?? `swc-${packageName}`;
-    const resolvedPackagePath = meta.packagePath || `components/${packageName}`;
+    // Default to the unit's real folder (e.g. `patterns/ai-toolkit/suggestion`
+    // for swc-suggestion-group), not `components/<name>`, which doesn't exist
+    // for patterns.
+    const resolvedPackagePath =
+      meta.packagePath ||
+      relative(GEN2_SWC, dirname(unit.mdxPath)).replace(/\\/g, '/');
+    // Units without a registering `<tag>.ts` (e.g. the CSS-only forms
+    // pattern) have no side-effect import to document.
+    if (!existsSync(join(GEN2_SWC, resolvedPackagePath, `${tagName}.ts`))) {
+      return null;
+    }
 
     return `## Getting started
 
@@ -938,7 +1674,16 @@ function buildDocsHeader(unit, meta) {
 
   const title = meta.title?.split('/').pop() ?? unit.dir;
   const blocks = [`# ${title}`];
-  if (meta.subtitle) {
+  // The JSDoc description usually opens with the subtitle sentence; emitting
+  // both would repeat the lead sentence.
+  const flatten = (text) => text.replace(/\s+/g, ' ').trim();
+  if (
+    meta.subtitle &&
+    !(
+      meta.description &&
+      flatten(meta.description).startsWith(flatten(meta.subtitle))
+    )
+  ) {
     blocks.push(meta.subtitle);
   }
   if (meta.description) {
@@ -1054,7 +1799,7 @@ function buildSwcSkill(skillDir) {
   );
 }
 
-function buildMigrationSkill(skillDir) {
+function buildMigrationSkill(skillDir, { examples } = {}) {
   const refsDir = join(skillDir, 'references');
   mkdirSync(join(refsDir, 'guides'), { recursive: true });
   mkdirSync(join(refsDir, 'components'), { recursive: true });
@@ -1085,7 +1830,10 @@ function buildMigrationSkill(skillDir) {
     }
     writeFileSync(
       join(refsDir, guide.refPath),
-      stripContent(readFileSync(src, 'utf8'), guide.stripFn)
+      stripContent(readFileSync(src, 'utf8'), guide.stripFn, {
+        mdxPath: src,
+        examples,
+      })
     );
     guideCount++;
   }
@@ -1093,7 +1841,10 @@ function buildMigrationSkill(skillDir) {
   for (const comp of components) {
     writeFileSync(
       join(refsDir, 'components', `${comp.componentDir}.md`),
-      stripMdx(readFileSync(comp.guidePath, 'utf8'))
+      stripMdx(readFileSync(comp.guidePath, 'utf8'), {
+        mdxPath: comp.guidePath,
+        examples,
+      })
     );
   }
 
@@ -1109,7 +1860,7 @@ const DOCS_SITE = 'https://spectrum-web-components.adobe.com';
  * replacing runs of non-alphanumerics with `-` (e.g. 'Components/Action button'
  * → 'components-action-button'); the docs page id appends '--docs'.
  */
-function storybookDocSlug(title) {
+export function storybookDocSlug(title) {
   return (
     title
       .toLowerCase()
@@ -1208,12 +1959,11 @@ function assertGeneratedDocsValid(refsDir) {
   }
 }
 
-function buildGen2DocsSkill(skillDir) {
+function buildGen2DocsSkill(skillDir, { cem, examples } = {}) {
   const refsDir = join(skillDir, 'references');
   mkdirSync(join(refsDir, 'components'), { recursive: true });
   mkdirSync(join(refsDir, 'patterns'), { recursive: true });
 
-  const cem = loadCem();
   if (!cem) {
     console.warn(
       '  ⚠ dist/custom-elements.json not found — run `yarn workspace @adobe/spectrum-wc build` first. API tables will be omitted.'
@@ -1266,7 +2016,10 @@ function buildGen2DocsSkill(skillDir) {
   function writeUnitDocs(units, subdir) {
     for (const unit of units) {
       const meta = readStoriesMeta(unit);
-      let content = stripMdx(readFileSync(unit.mdxPath, 'utf8'));
+      let content = stripMdx(readFileSync(unit.mdxPath, 'utf8'), {
+        mdxPath: unit.mdxPath,
+        examples,
+      });
       const header = buildDocsHeader(unit, meta);
       if (header) {
         content = header + '\n\n' + content;
@@ -1288,10 +2041,31 @@ function buildGen2DocsSkill(skillDir) {
   const patternCount = writeUnitDocs(patterns, 'patterns');
   const overviewCount = writeUnitDocs(patternOverviews, 'patterns');
 
+  // Copy authored workflow playbooks (artifact.md, integration.md, doctor.md,
+  // migration.md) from the skill source into references/ so SKILL.md links
+  // resolve in the published skill package.
+  const authoredRefsDir = join(
+    SKILL_SOURCE_DIR,
+    'spectrum-wc-skill',
+    'references'
+  );
+  let playbookCount = 0;
+  if (existsSync(authoredRefsDir)) {
+    for (const rel of collectFiles(authoredRefsDir)) {
+      if (!rel.endsWith('.md')) {
+        continue;
+      }
+      const dest = join(refsDir, rel);
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, readFileSync(join(authoredRefsDir, rel), 'utf8'));
+      playbookCount++;
+    }
+  }
+
   assertGeneratedDocsValid(refsDir);
 
   console.log(
-    `  spectrum-wc: ${componentCount} components + ${patternCount} patterns + ${overviewCount} pattern overviews`
+    `  spectrum-wc: ${componentCount} components + ${patternCount} patterns + ${overviewCount} pattern overviews + ${playbookCount} playbooks`
   );
 }
 
@@ -1331,8 +2105,31 @@ const SKILL_CONFIGS = [
 // Main
 // ---------------------------------------------------------------------------
 
-function main() {
+/**
+ * Every gen2 MDX page the skills render, so their `<Canvas>` stories can be
+ * pre-rendered to HTML in one async pass before the synchronous writers run.
+ */
+function listGen2MdxSources() {
+  return [
+    ...listGen2Units(GEN2_COMPONENTS),
+    ...listGen2Patterns(),
+    ...listGen2PatternOverviews(),
+  ]
+    .map((unit) => unit.mdxPath)
+    .concat(listMigrationComponents().map((c) => c.guidePath))
+    .concat(GEN2_MIGRATION_GUIDES.map((guide) => join(ROOT, guide.sourcePath)))
+    .filter((path) => existsSync(path));
+}
+
+async function main() {
   console.log('Generating Agent Skills for Spectrum Web Components…\n');
+
+  const cem = loadCem();
+  const examples = await renderStoryExamples(
+    listGen2MdxSources().flatMap(collectCanvasRefs),
+    cem
+  );
+  console.log(`Rendered ${examples.size} story examples to static HTML\n`);
 
   const skillsDir = join(OUTPUT_DIR, '.well-known', 'agent-skills');
 
@@ -1361,7 +2158,7 @@ function main() {
     const skillDir = join(skillsDir, config.name);
     mkdirSync(skillDir, { recursive: true });
 
-    config.buildFn(skillDir);
+    config.buildFn(skillDir, { cem, examples });
 
     const files = collectFiles(skillDir);
 
@@ -1387,4 +2184,8 @@ function main() {
   );
 }
 
-main();
+const isEntryPoint =
+  process.argv[1] && realpathSync(resolve(process.argv[1])) === __filename;
+if (isEntryPoint) {
+  await main();
+}

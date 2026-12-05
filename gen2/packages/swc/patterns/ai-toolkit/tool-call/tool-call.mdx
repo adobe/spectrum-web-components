@@ -1,0 +1,86 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../../.storybook/blocks';
+
+import * as Stories from './stories/tool-call.stories';
+
+<Meta of={Stories} />
+
+<DocsHeader />
+
+This experimental pattern presents a single tool call. It does not execute tools, enforce permissions, or render model output as HTML.
+
+```js
+import '@adobe/spectrum-wc/patterns/ai-toolkit/tool-call/swc-tool-call.js';
+```
+
+```html
+<swc-tool-call
+  tool-name="api_validate"
+  status="complete"
+  duration="140ms"
+  expanded
+>
+  <code slot="parameters">{"schema": "calibration"}</code>
+  <p slot="result">The calibration profile is valid.</p>
+</swc-tool-call>
+```
+
+## Anatomy
+
+- **Disclosure header**: Native button containing the tool name, expand/collapse marker, and optional duration.
+- **Status row**: Text and a decorative semantic-color indicator; an optional summary explains the outcome.
+- **Execution details**: Input in `parameters`, output in `result`, and recovery guidance in `error`.
+- **Actions**: Built-in approval buttons when awaiting approval, plus supplementary controls in `actions`, outside the disclosure.
+
+<Canvas of={Stories.Anatomy} />
+
+## States
+
+Set `status` to `pending`, `running`, `complete`, `error`, `awaiting-approval`, or `denied`. The default is `pending`. Status text conveys meaning without relying on color.
+
+Use `summary` to explain the current state and `duration` for an application-formatted execution time. These strings are displayed as text. The application measures duration and updates lifecycle state; the card does not start timers or infer outcomes.
+
+<Canvas of={Stories.States} />
+
+## Behaviors
+
+### Disclosure
+
+Set `expanded` to reveal parameters, results, and errors. The header toggles this reflected boolean and emits `swc-tool-call-toggle` with `detail: { toolName, expanded }`. A collapsed panel remains mounted but is hidden from rendering, the accessibility tree, and keyboard navigation. Supplementary actions and built-in approval controls remain outside the panel.
+
+### Approval
+
+While `status="awaiting-approval"`, **Approve** and **Deny** emit `swc-tool-call-approve` and `swc-tool-call-deny`, respectively, with `detail: { toolName }`. All three component events bubble and cross shadow boundaries.
+
+Approval events do not change `status`. The application validates that the event belongs to the correct request, enforces permission policy, and changes `status` promptly to remove the approval controls. Until the application updates state, users can activate them again. Do not treat `toolName` as a unique request identifier when multiple calls use the same tool.
+
+```js
+card.addEventListener('swc-tool-call-approve', (event) => {
+  // Associate this card with the application's specific pending request.
+  requestApprovalForCard(event.currentTarget);
+});
+```
+
+This example story changes only presentation state; it does not execute a tool.
+
+<Canvas of={Stories.Approval} />
+
+## Accessibility
+
+### Features
+
+The header is a native `button` with `type="button"`, `aria-expanded`, and `aria-controls` pointing to its own panel. <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> navigate controls; <kbd>Enter</kbd> and <kbd>Space</kbd> activate focused buttons. There is no custom arrow-key navigation or focus trap.
+
+Status text and summary use a polite `role="status"` live region. Initial insertion announcements depend on the surrounding application and assistive technology. The marker is decorative, while visible text conveys every lifecycle state. Controls have token-backed focus rings, and forced-colors mode preserves boundaries and focus indicators. There is no animation.
+
+### Best practices
+
+Give each call a meaningful `tool-name` and keep summaries concise. Redact secrets, tokens, and private data before assigning parameter or result content. Treat tool output as untrusted text; sanitize any intentionally rendered HTML in the application.
+
+Use one card per execution and retain the application's request identity outside the component. When a status change removes the focused approval control, move focus to an appropriate remaining control in the application. Test keyboard operation, narrow layouts, supported themes, and screen-reader announcements in the complete workflow.
+
+Override the token-backed `--swc-tool-call-*` styling properties listed in the API table only after checking text and focus contrast on the application surface.
+
+<Canvas of={Stories.Accessibility} />
+
+<DocsFooter />

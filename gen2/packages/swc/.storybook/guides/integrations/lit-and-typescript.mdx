@@ -1,0 +1,154 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/Lit and TypeScript" />
+
+{/* page-type: how-to */}
+
+# Use SWC in Lit and TypeScript
+
+Register Spectrum 2 elements and bind typed properties, boolean attributes, and DOM events without a framework adapter.
+
+- **For:** Lit and TypeScript application developers
+- **Time:** About 15 minutes across 4 steps
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and [CLI access](/docs/guides-ai-and-tooling-cli--docs)
+
+For an existing application, start at step 2. For a new application, choose `vite-ts` for browser TypeScript or `lit` for Lit templates.
+
+## Step 1: Create a starter
+
+1. Run the command for your chosen template in an empty destination.
+
+   | Template   | Command                                   |
+   | ---------- | ----------------------------------------- |
+   | TypeScript | `swc project.create vite-ts spectrum-app` |
+   | Lit        | `swc project.create lit spectrum-app`     |
+
+2. Install the generated project's dependencies.
+
+   ```bash
+   cd spectrum-app
+   npm install
+   ```
+
+3. Start the generated development server.
+
+   ```bash
+   npm run dev
+   ```
+
+The CLI is a checkout-only prototype. Configure its local executable through [CLI](/docs/guides-ai-and-tooling-cli--docs); it does not install dependencies during scaffolding.
+
+Complete the [font setup](/docs/guides-customization-fonts--docs) before comparing component typography.
+
+You should see the starter's Spectrum button at the development server URL.
+
+## Step 2: Separate registration from typing
+
+1. Import the registering modules in the file that renders your elements.
+
+   ```ts
+   import '@adobe/spectrum-wc/components/button/swc-button.js';
+   import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
+   import '@adobe/spectrum-wc/patterns/ai-toolkit/prompt-field/swc-prompt-field.js';
+   ```
+
+2. Import class types separately when declaring references.
+
+   ```ts
+   import type { Button } from '@adobe/spectrum-wc/components/button';
+   import type { TextField } from '@adobe/spectrum-wc/components/text-field';
+
+   let saveButton: Button | null = null;
+   let nameField: TextField | null = null;
+
+   saveButton = document.querySelector('swc-button');
+   nameField = document.querySelector('swc-text-field');
+   ```
+
+Type-only imports disappear from emitted JavaScript. Class index exports support types and subclassing; neither replaces a registering import.
+
+The registering modules also augment `HTMLElementTagNameMap`. Keep the shared stylesheet import in your application entry, not each component's `static styles`.
+
+You should see TypeScript infer the component classes from the literal tag selectors.
+
+## Step 3: Bind values and events
+
+1. Render this Lit template inside your existing component's `render()` method.
+
+   ```ts
+   return html`
+     <swc-text-field
+       ?disabled=${this.busy}
+       .value=${this.name}
+       @input=${(event: Event) => {
+         this.name = (event.currentTarget as TextField).value;
+       }}
+     >
+       <span slot="label">Project name</span>
+     </swc-text-field>
+     <swc-button ?disabled=${this.busy} @click=${this.save}>Save</swc-button>
+     <swc-prompt-field
+       accessible-label="Ask about this project"
+       @swc-prompt-field-submit=${(event: CustomEvent<{ value: string }>) =>
+         this.submitPrompt(event.detail.value)}
+     >
+       <p slot="legal">Replace with your approved AI notice.</p>
+     </swc-prompt-field>
+   `;
+   ```
+
+   Import `html` from `lit` in that module. The example uses your component's reactive `busy` and `name` state and its `save` and `submitPrompt` methods.
+
+2. Use DOM listeners instead when your application uses browser TypeScript without Lit.
+
+   ```ts
+   const field = document.querySelector('swc-text-field');
+   if (field) {
+     field.value = 'Spectrum project';
+     field.disabled = false;
+     field.addEventListener('input', () => {
+       console.log(field.value);
+     });
+   }
+   ```
+
+| Lit syntax   | Purpose                                             | Example                               |
+| ------------ | --------------------------------------------------- | ------------------------------------- |
+| `?attribute` | Add or remove a boolean attribute                   | `?disabled=${this.busy}`              |
+| `.property`  | Assign a JavaScript value without string conversion | `.value=${this.name}`                 |
+| `@event`     | Attach a DOM event listener                         | `@swc-prompt-field-submit=${handler}` |
+
+Use each component's documented event name; not every event has a `swc-` prefix. Replace the sample legal text with approved product copy.
+
+You should see field edits update state, disabled controls follow `busy`, and prompt submissions reach your handler.
+
+## Step 4: Verify registering imports
+
+1. Resolve the imports for the file containing your markup.
+
+   ```bash
+   swc api.imports.get src/project-editor.ts
+   ```
+
+2. Compare the returned imports with your module's registering imports.
+
+3. Validate the source.
+
+   ```bash
+   swc api.validate src/project-editor.ts
+   ```
+
+You should see exact registering subpaths and no validation errors for supported markup.
+
+## Troubleshooting
+
+| Symptom                             | Cause                                                    | Fix                                                    |
+| ----------------------------------- | -------------------------------------------------------- | ------------------------------------------------------ |
+| An element never upgrades           | Its registering import is missing                        | Import the returned `swc-*.js` entry                   |
+| A control stays disabled            | A string attribute such as `disabled="false"` is present | Use `?disabled=${false}` or assign `.disabled = false` |
+| An object becomes `[object Object]` | A value was bound as an attribute                        | Use Lit's `.property` binding                          |
+| A listener never runs               | The event name does not match the component API          | Query the component with `swc api.get`                 |
+
+## Next step
+
+Automate checks with [Lint](/docs/guides-ai-and-tooling-lint--docs).

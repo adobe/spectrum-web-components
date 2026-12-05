@@ -1,0 +1,254 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/Static sites and server templates" />
+
+{/* page-type: how-to */}
+
+# Use SWC in static sites and server templates
+
+Render Spectrum 2 custom elements in generated pages and server templates, including fragments inserted by HTMX.
+
+- **For:** Eleventy, Hugo, Go, and Sphinx site developers
+- **Time:** about 20 minutes for one approach
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs)
+
+Complete the shared asset setup, then follow your framework's section. Use pinned CDN assets or your existing Vite pipeline for self-hosted bundles.
+
+## Choose your approach
+
+| Framework                                                                                 | Shared asset partial               | Page template                  |
+| ----------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------ |
+| [Eleventy (11ty)](https://www.11ty.dev/docs/)                                             | `_includes/swc-assets.njk`         | `_includes/base.njk`           |
+| [Hugo](https://gohugo.io/documentation/)                                                  | `layouts/partials/swc-assets.html` | `layouts/_default/baseof.html` |
+| [Go `html/template`](https://pkg.go.dev/html/template) and [HTMX](https://htmx.org/docs/) | `templates/swc-assets.html`        | `templates/page.html`          |
+| [Sphinx with MyST](https://myst-parser.readthedocs.io/en/latest/intro.html)               | `_templates/swc-assets.html`       | `_templates/layout.html`       |
+
+## Load the shared browser assets
+
+Choose action 1 for CDN delivery, or actions 2 and 3 for an existing Vite pipeline.
+
+1. Create your framework's asset partial with these pinned stylesheet and module URLs.
+
+   ```html
+   <link
+     rel="stylesheet"
+     href="https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/dist/swc.css"
+   />
+   <script type="module">
+     import 'https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/components/button/swc-button.js/+esm';
+     import 'https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/components/badge/swc-badge.js/+esm';
+   </script>
+   ```
+
+2. Add this entry to your existing Vite pipeline for self-hosting instead of using the CDN assets.
+
+   ```ts
+   import '@adobe/spectrum-wc/swc.css';
+   import '@adobe/spectrum-wc/components/button/swc-button.js';
+   import '@adobe/spectrum-wc/components/badge/swc-badge.js';
+   ```
+
+3. Reference the emitted stylesheet and module URLs in the same partial using [Vite's backend integration](https://vite.dev/guide/backend-integration) for self-hosting.
+4. Review [CDN and import maps](/docs/guides-integrations-cdn-and-import-maps--docs) for security and version-pinning guidance before deploying external assets.
+
+Do not load both delivery methods.
+
+You should see one reusable asset partial for your chosen framework.
+
+## Render with Eleventy
+
+1. Create `_includes/base.njk` as your shared layout.
+
+   ```html
+   <!doctype html>
+   <html lang="en" class="swc-theme swc-theme--adaptive">
+     <head>
+       <meta charset="utf-8" />
+       <title>{{ title }}</title>
+       {% include "swc-assets.njk" %}
+     </head>
+     <body>
+       <main>{{ content | safe }}</main>
+     </body>
+   </html>
+   ```
+
+2. Create `index.md` with the layout and component markup.
+
+   ```markdown
+   ---
+   layout: base.njk
+   title: Release controls
+   ---
+
+   <swc-badge variant="positive">Ready</swc-badge>
+
+   <swc-button variant="accent" size="m">Save</swc-button>
+   ```
+
+3. Preview the site.
+
+   ```bash
+   npx @11ty/eleventy --serve
+   ```
+
+Use your configured includes directory if your project does not use `_includes`. Keep `content | safe` limited to trusted, generated page content.
+
+You should see a styled “Ready” badge and a “Save” button on the generated home page.
+
+## Render with Hugo
+
+1. Add the asset partial to your shared `layouts/_default/baseof.html` layout.
+
+   ```html
+   <!doctype html>
+   <html lang="en" class="swc-theme swc-theme--adaptive">
+     <head>
+       <meta charset="utf-8" />
+       <title>{{ .Title }}</title>
+       {{ partial "swc-assets.html" . }}
+     </head>
+     <body>
+       <main>{{ block "main" . }}{{ end }}</main>
+     </body>
+   </html>
+   ```
+
+2. Create `layouts/index.html` with the home page's component markup.
+
+   ```html
+   {{ define "main" }}
+   <swc-badge variant="positive">Ready</swc-badge>
+   <swc-button variant="accent" size="m">Save</swc-button>
+   {{ end }}
+   ```
+
+3. Preview the site.
+
+   ```bash
+   hugo server
+   ```
+
+Keep component markup in templates to avoid Markdown renderers stripping raw HTML.
+
+You should see the styled badge and button inside your Hugo layout.
+
+## Render Go templates with HTMX
+
+1. Load your approved HTMX bundle through your existing page asset pipeline.
+2. Create `templates/page.html` as the page shell.
+
+   ```html
+   {{ define "page" }}
+   <!doctype html>
+   <html lang="en" class="swc-theme swc-theme--adaptive">
+     <head>
+       <meta charset="utf-8" />
+       <title>Release status</title>
+       {{ template "swc-assets.html" . }}
+     </head>
+     <body>
+       <main>
+         <swc-button
+           variant="accent"
+           size="m"
+           hx-get="/status"
+           hx-trigger="click"
+           hx-target="#status"
+           hx-swap="innerHTML"
+         >
+           Check status
+         </swc-button>
+         <div id="status" role="status">Not checked</div>
+       </main>
+     </body>
+   </html>
+   {{ end }}
+   ```
+
+3. Create `templates/status.html` as the fragment response.
+
+   ```html
+   {{ define "status" }}
+   <swc-badge variant="positive">Ready</swc-badge>
+   {{ end }}
+   ```
+
+4. Register these handlers in your existing Go server using `html/template` and `net/http`.
+
+   ```go
+   views := template.Must(template.ParseGlob("templates/*.html"))
+
+   mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+       w.Header().Set("Content-Type", "text/html; charset=utf-8")
+       if err := views.ExecuteTemplate(w, "page", nil); err != nil {
+           http.Error(w, "Could not render page", http.StatusInternalServerError)
+       }
+   })
+
+   mux.HandleFunc("GET /status", func(w http.ResponseWriter, r *http.Request) {
+       w.Header().Set("Content-Type", "text/html; charset=utf-8")
+       if err := views.ExecuteTemplate(w, "status", nil); err != nil {
+           http.Error(w, "Could not render status", http.StatusInternalServerError)
+       }
+   })
+   ```
+
+These route patterns require Go 1.22 or later. Return only fragment markup from `/status`; keep styles and registration scripts in the page shell.
+
+Registered custom elements upgrade automatically when HTMX inserts new matching tags. You do not need an `htmx:afterSwap` registration hook.
+
+Keep dynamic values escaped by `html/template`; do not convert untrusted content to `template.HTML`.
+
+You should see **Check status** replace “Not checked” with a styled “Ready” badge without a full-page reload.
+
+## Render with Sphinx and MyST
+
+1. Include `_templates` in `templates_path` within your Sphinx `conf.py`.
+2. Create `_templates/layout.html` to extend your theme.
+
+   ```html
+   {% extends "!layout.html" %} {% block extrahead %} {{ super() }} {% include
+   "swc-assets.html" %}
+   <script>
+     document.documentElement.classList.add('swc-theme', 'swc-theme--adaptive');
+   </script>
+   {% endblock %}
+   ```
+
+3. Add a raw HTML directive to a MyST page such as `index.md`.
+
+   ````markdown
+   # Release controls
+
+   ```{raw} html
+   <swc-badge variant="positive">Ready</swc-badge>
+   <swc-button variant="accent" size="m">Save</swc-button>
+   ```
+   ````
+
+4. Build the HTML documentation.
+
+   ```bash
+   sphinx-build -b html . _build/html
+   ```
+
+Run the build from the directory containing `conf.py`. Your Sphinx configuration must allow raw HTML.
+
+The template extension preserves your existing theme while adding assets and root theme classes.
+
+You should see the styled badge and button when opening the generated page through your documentation server.
+
+## Troubleshooting
+
+| Symptom                                                  | Cause                                                | Fix                                                                |
+| -------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------ |
+| Custom tags appear as plain text                         | The template or Markdown renderer escaped the markup | Place trusted markup in a template or a MyST raw HTML directive    |
+| Elements remain undefined                                | The registering modules did not load                 | Check the asset partial's module URLs in the browser               |
+| HTMX returns an entire document inside the status region | The endpoint renders the page shell                  | Render only the named `status` template                            |
+| Newly inserted elements are unstyled                     | The page shell lacks styles or theme classes         | Load shared assets once and apply the root theme classes           |
+| Sphinx does not include the assets                       | The theme override is not discovered                 | Include `_templates` in `templates_path` and extend `!layout.html` |
+
+## Next step
+
+Configure approved fonts with [Fonts](/docs/guides-customization-fonts--docs).

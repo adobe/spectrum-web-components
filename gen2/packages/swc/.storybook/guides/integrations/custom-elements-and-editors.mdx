@@ -1,0 +1,91 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/Custom elements and editors" />
+
+{/* page-type: reference */}
+
+# Custom elements and editor metadata
+
+Find the metadata entry points that describe SWC elements, power editor completions, and connect Storybook documentation to agents.
+
+- **For:** Application developers and tooling authors
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs)
+
+## Package entry points
+
+| Entry                                                | Contents                                 | Consumer                               |
+| ---------------------------------------------------- | ---------------------------------------- | -------------------------------------- |
+| `package.json#customElements`                        | `dist/custom-elements.json`              | Custom Elements Manifest (CEM) tooling |
+| `@adobe/spectrum-wc/customElements`                  | The exported CEM JSON file               | Package-aware metadata readers         |
+| `@adobe/spectrum-wc/components/*`                    | Public component classes and types       | TypeScript and subclassing             |
+| `@adobe/spectrum-wc/components/button/swc-button.js` | Element registration and tag-name typing | Browser application modules            |
+| `@adobe/spectrum-wc/patterns/*`                      | Public pattern classes and types         | Composed UI integrations               |
+
+`@adobe/spectrum-wc/swc.css` supplies the shared styles. `@adobe/spectrum-wc/typography.css` supplies typography utilities; neither entry registers custom elements.
+
+The CEM describes the package build that produced it. It is not a runtime registry or proof that your application imported an element.
+
+## Manifest fields
+
+| Field                      | Meaning                                                     | Integration note                                                        |
+| -------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `tagName` and declarations | Element names and their concrete classes                    | Use concrete Gen 2 declarations instead of duplicate base-class records |
+| Attributes and members     | Public names, defaults, types, and reflection metadata      | Prefer expanded `parsedType.text` for literal unions when available     |
+| `status` and `since`       | Values extracted from authored `@status` and `@since` JSDoc | Fields are optional; do not infer missing release information           |
+| `slots` and `events`       | Named content slots and documented event contracts          | Preserve names exactly, including custom-event punctuation              |
+| `cssProperties`            | Documented component styling hooks                          | Gen 2 public properties use the `--swc-*` prefix                        |
+
+Expanded `parsedType` preserves values behind aliases such as size or variant unions. Consumers can fall back to `type.text` when an expanded form is unavailable.
+
+## Generated VS Code custom data
+
+`@adobe/swc-metadata` generates HTML and CSS custom data from the CEM and related repository sources. The package is a private workspace prototype, not a required application runtime dependency.
+
+| Output                              | Contents                                                                                            | VS Code setting   |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------- |
+| `dist/vscode.html-custom-data.json` | Component, pattern, and workflow-icon tags with attribute descriptions and available literal values | `html.customData` |
+| `dist/vscode.css-custom-data.json`  | Design tokens and documented component CSS custom properties                                        | `css.customData`  |
+
+Both files use VS Code custom-data format version 1.1. Paths in VS Code settings must identify files available in your workspace.
+
+Example settings after copying the generated files into your project's `.vscode` directory:
+
+```json
+{
+  "html.customData": ["./.vscode/vscode.html-custom-data.json"],
+  "css.customData": ["./.vscode/vscode.css-custom-data.json"]
+}
+```
+
+`swc project.setup` currently writes `.vscode/swc-custom-data.json` and merges its path into `html.customData`. That CLI-generated HTML snapshot contains tags and attribute descriptions; it does not configure CSS custom data automatically.
+
+The full metadata generator includes richer attribute values and CSS properties. Its programmatic `generateVscodeCustomData()` result contains separate `html` and `css` objects.
+
+HTML custom data does not supply React JSX declarations. The [React integration](/docs/guides-integrations-react--docs) documents that separate TypeScript requirement.
+
+## Token editor extension
+
+| Tool                    | Scope                                                                                                  | Not included                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| `swc-vscode-token`      | Completions, diagnostics, deprecation guidance, and typography snippets for repository `token()` calls | General HTML tag completion or automatic registration imports |
+| VS Code CSS custom data | Completion for consumer-facing `--swc-*` properties used with `var()`                                  | PostCSS compilation of `token()` calls                        |
+
+The repository extension is distributed locally as a VSIX under `gen2/packages/tools/swc-vscode-token`. It supports CSS, PostCSS, SCSS, JavaScript, and TypeScript; typography snippets target CSS-family files.
+
+## Storybook 11 manifest bridge
+
+`@adobe/swc-storybook-mcp` is a private prototype that generates Storybook 11-compatible manifests and exposes a self-hosted MCP HTTP handler. This compatibility bridge does not mean the SWC site already runs Storybook 11.
+
+| Surface           | Metadata or behavior                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `components.json` | Component APIs, registering imports, expanded types, slots, events, CSS properties, and story references |
+| `docs.json`       | Guide and documentation entries                                                                          |
+| `docs-list`       | Exact component, documentation, and optional story IDs                                                   |
+| `docs-show`       | API documentation for a discovered ID                                                                    |
+| `docs-show-story` | Additional story variants selected by their discovered IDs                                               |
+
+The handler accepts inline `v: 0` records and split `v: 1` JSON references. Agents discover IDs rather than guessing Storybook paths.
+
+## Next step
+
+Connect documentation tools through [MCP](/docs/guides-ai-and-tooling-mcp--docs).

@@ -1,0 +1,17 @@
+{
+  "name": "@adobe/swc-metadata",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./search": "./src/search.js",
+    "./service": "./src/service.js",
+    "./vscode": "./src/vscode-custom-data.js"
+  },
+  "scripts": {
+    "generate": "node src/generate.js",
+    "test": "node --test test/*.test.js"
+  }
+}

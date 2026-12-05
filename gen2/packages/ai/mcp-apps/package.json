@@ -1,0 +1,40 @@
+{
+  "name": "@adobe/swc-mcp-apps",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interactive Spectrum 2 MCP Apps (ui://swc/*) and zero-build CDN artifact shell",
+  "license": "Apache-2.0",
+  "author": "Adobe",
+  "homepage": "https://spectrum-web-components.adobe.com/",
+  "repository": {
+    "directory": "gen2/packages/ai/mcp-apps",
+    "type": "git",
+    "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./artifact": "./src/artifact.js"
+  },
+  "files": [
+    "src/",
+    "starters/",
+    "templates/"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "adobe",
+    "spectrum",
+    "spectrum-2",
+    "web-components",
+    "mcp",
+    "mcp-apps",
+    "artifacts",
+    "ai"
+  ]
+}

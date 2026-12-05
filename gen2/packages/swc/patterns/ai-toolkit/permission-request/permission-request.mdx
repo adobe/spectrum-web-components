@@ -1,0 +1,86 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../../.storybook/blocks';
+
+import * as Stories from './stories/permission-request.stories';
+
+<Meta of={Stories} />
+
+<DocsHeader />
+
+This experimental pattern collects one human decision. It does not grant capabilities, persist consent, or execute the requested action.
+
+```js
+import '@adobe/spectrum-wc/patterns/ai-toolkit/permission-request/swc-permission-request.js';
+```
+
+```html
+<swc-permission-request resource="fs.write: src/app.ts" risk="medium">
+  <p>Update the application's theme setting.</p>
+  <p slot="details">Only src/app.ts is modified.</p>
+</swc-permission-request>
+```
+
+## Anatomy
+
+- **Named region**: Labelled by its visible heading.
+- **Resource**: Exact capability and resource involved.
+- **Risk indicator**: Application-supplied classification, expressed in text and color.
+- **Action description**: Default slot explaining the proposed change and its consequences.
+- **Supporting details**: Optional scope, diff, or explanation in `details`.
+- **Decision status and controls**: Built-in one-request allow and deny buttons, plus supplementary controls in `actions`.
+
+The `actions` slot supplements the built-in decision buttons; it does not replace them. Use it for inspection controls, not another permission decision.
+
+<Canvas of={Stories.Anatomy} />
+
+## Options
+
+### Risk levels
+
+Set `risk` to `low`, `medium` (default), or `high`. The card displays the classification but does not calculate it. Applications must classify the actual action; a visual risk label is not a security check.
+
+Use `heading` to name the decision. Supply a precise `resource`, such as `fs.write: src/app.ts` or `mcp: github/create_pull_request`, and explain the intended action in the default slot. Change `allow-label` and `deny-label` for task-specific or localized button text. Their defaults are `Allow once` and `Deny`.
+
+<Canvas of={Stories.RiskLevels} />
+
+## States
+
+`decision` defaults to `pending`. Choosing an action sets this reflected property to `allowed` or `denied`. The decision status becomes `Allowed once` or `Denied`; both built-in decision buttons are disabled after rendering.
+
+Use a new card for a new request. An application can restore `decision="pending"` explicitly, but changing `resource` alone does not reset a prior decision. Never interpret a previous `allowed` value as permission for a replacement resource or changed arguments.
+
+<Canvas of={Stories.States} />
+
+## Behaviors
+
+### Scoped decision
+
+**Allow once** updates `decision` to `allowed` and dispatches `swc-permission-allow`. **Deny** updates it to `denied` and dispatches `swc-permission-deny`. Each event has `detail: { resource }`, bubbles, and crosses shadow boundaries. Listeners observe the updated property synchronously; attribute reflection and disabled rendering complete in the subsequent Lit update.
+
+The component ignores further decision activations once decided, including clicks before rendering catches up. Supplementary slotted controls retain their own behavior and are not disabled automatically.
+
+Associate the card with a specific pending request in application state. The resource string is not a unique identifier or authorization token. Revalidate the exact operation, arguments, scope, and requesting session before execution; do not extend an allow decision to future requests. A denial must prevent the operation in the host, not merely hide the card.
+
+This story only collects a decision; no pull request is created.
+
+<Canvas of={Stories.ScopedDecision} />
+
+## Accessibility
+
+### Features
+
+An internal `role="region"` uses `aria-labelledby` to reference the visible heading in the same shadow root. The host is not an extra focus target, and the card does not add a page heading level.
+
+Native buttons support <kbd>Tab</kbd>, <kbd>Shift</kbd> + <kbd>Tab</kbd>, <kbd>Enter</kbd>, and <kbd>Space</kbd>. Disabled built-in buttons leave the tab order after a decision. A polite `role="status"` live region reports the decision without relying on color. Focus indicators and card boundaries are preserved in forced-colors mode. There is no animation, focus trap, or automatic focus movement.
+
+### Best practices
+
+Provide a clear heading, resource, and action description. Do not encode risk or outcome through color alone. Redact credentials and sensitive content in supporting details, and treat model-provided text as untrusted.
+
+When a decision disables the focused button, the application should move focus to a suitable remaining control or workflow destination. Test focus continuity and announcement timing with real assistive technology; automated checks cannot establish conformance.
+
+Use the token-backed `--swc-permission-request-*` styling properties in the API table for visual customization, then verify text and focus contrast on the actual application surface.
+
+<Canvas of={Stories.Accessibility} />
+
+<DocsFooter />

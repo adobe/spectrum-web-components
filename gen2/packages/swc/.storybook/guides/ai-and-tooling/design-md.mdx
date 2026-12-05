@@ -1,0 +1,105 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="AI and tooling/DESIGN.md" />
+
+{/* page-type: how-to */}
+
+# Give an agent the Spectrum 2 design contract
+
+Point your coding agent at `DESIGN.md` and the `llms.txt` indexes, so it styles interfaces with Spectrum 2 tokens instead of invented values.
+
+- **For:** developers and designers who ask agents to build UI with `@adobe/spectrum-wc`, and SWC contributors who regenerate the file
+- **Time:** about 10 minutes
+- **Before you start:** set up a project with [Get started](/docs/learn-about-swc-get-started--docs)
+
+## Choose a context source
+
+| Source                                 | Contains                                                                                 | Use it when                                                             |
+| -------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `DESIGN.md`                            | Spectrum 2 tokens in YAML front matter, plus theme, composition, and accessibility rules | The agent needs on-brand values and do and don't rules in every session |
+| `llms.txt`                             | A compact index of components, patterns, guides, skills, and `DESIGN.md`                 | The agent fetches pages on demand                                       |
+| `llms-full.txt`                        | The complete Spectrum 2 API reference in one file                                        | The agent works offline, or needs every API at once                     |
+| Context pages from `@adobe/swc-design` | `tokens.md`, `icons.md`, `patterns.md`, and `cdn.md`                                     | You want to give the agent one topic only                               |
+
+`DESIGN.md` covers Spectrum 2 product UI. It doesn't describe Adobe marketing pages or Spectrum 1 `sp-*` conventions.
+
+| `DESIGN.md` part                                    | What the agent learns                                                     |
+| --------------------------------------------------- | ------------------------------------------------------------------------- |
+| `colors` front matter                               | Semantic `swc-*` color keys with light and dark values                    |
+| `typography`, `rounded`, and `spacing` front matter | Font stacks, corner radius scale, and spacing scale                       |
+| Themes, color schemes, and scales                   | `swc-theme` classes on a root element, and the `sizeM` and `sizeL` scales |
+| Components and composition                          | The shipped `swc-*` elements and their registering imports                |
+| Accessibility and do and don't rules                | Accessible names, keyboard support, and patterns to avoid                 |
+
+## Add DESIGN.md to your project
+
+1. Download `DESIGN.md` to the root of your project.
+
+   ```bash
+   curl -o DESIGN.md https://spectrum-web-components.adobe.com/DESIGN.md
+   ```
+
+2. Open the instructions file of your agent, such as `AGENTS.md`, `CLAUDE.md`, or `.github/copilot-instructions.md`.
+3. Add a rule that points to the file.
+
+   ```markdown
+   Follow `DESIGN.md` for Spectrum 2 UI. Use the `var(--swc-*)` custom properties that its front matter keys name, and never copy resolved `rgb()` values.
+   ```
+
+4. Commit `DESIGN.md` and the instructions file.
+
+You should see `DESIGN.md` at the project root, with `colors`, `typography`, `rounded`, and `spacing` keys in its front matter.
+
+Each front matter key maps to a custom property with a `--` prefix. For example, `swc-accent-background-color-default` maps to `var(--swc-accent-background-color-default)`.
+
+## Point an agent at llms.txt
+
+1. Add `https://spectrum-web-components.adobe.com/llms.txt` to the documentation sources of your agent.
+2. Ask the agent which component shows a status with a colored dot.
+
+You should see the agent name `<swc-status-light>` and link to its documentation page.
+
+## Check that the agent follows the contract
+
+1. Ask the agent to build a card that shows a release status and a primary action.
+2. Read the CSS that the agent writes.
+3. Validate the files.
+
+   ```bash
+   swc api.validate 'src/**/*'
+   ```
+
+You should see `var(--swc-*)` references, no hex values or `--mod-*` properties, and `Validation passed.`
+
+## Regenerate DESIGN.md from tokens
+
+This task is for SWC contributors. It reads the live Spectrum 2 tokens and the component build.
+
+1. Build `@adobe/spectrum-wc`, so that `gen2/packages/swc/dist/custom-elements.json` exists.
+
+   ```bash
+   yarn workspace @adobe/spectrum-wc build
+   ```
+
+2. Generate the design package from the repository root.
+
+   ```bash
+   yarn generate:design
+   ```
+
+3. Review the diff of `DESIGN.md` before you commit it.
+
+You should see updated files at `DESIGN.md` and in `gen2/packages/ai/design/dist/`.
+
+## Troubleshooting
+
+| Symptom                                                | Cause                                                       | Fix                                                                              |
+| ------------------------------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| The agent writes `rgb()` or hex colors                 | It copied resolved values from the front matter             | Add the `var(--swc-*)` rule to your instructions file                            |
+| The agent uses `--mod-*` properties or `sp-*` elements | Its context mixes Spectrum 1 sources with Spectrum 2        | Remove Spectrum 1 sources, and run `swc api.validate` to find the leaks          |
+| The agent ignores `DESIGN.md`                          | The instructions file doesn't reference it                  | Add the rule from [Add DESIGN.md to your project](#add-designmd-to-your-project) |
+| Token names in `DESIGN.md` don't exist in your build   | Your copy is older than your installed `@adobe/spectrum-wc` | Download `DESIGN.md` again                                                       |
+
+## Next step
+
+Enforce the contract in CI and agent loops with [Lint](/docs/guides-ai-and-tooling-lint--docs).

@@ -1,0 +1,129 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/CDN and import maps" />
+
+{/* page-type: how-to */}
+
+# Load SWC without a build step
+
+Run Spectrum 2 components in standalone HTML using pinned jsDelivr ESM URLs and a browser import map.
+
+- **For:** Prototype authors and static-page developers
+- **Time:** About 10 minutes
+- **Before you start:** [Shared setup concepts](/docs/learn-about-swc-get-started--docs) and [font configuration](/docs/guides-customization-fonts--docs)
+
+Choose handwritten HTML or generated artifact HTML. Both produce a browser document without a frontend build; artifact generation uses Node.js.
+
+## Choose a delivery model
+
+| Aspect                 | CDN and import maps                                                           | Build-time package manager                                             |
+| ---------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Security               | Requires trusted external origins in the Content Security Policy (CSP)        | Supports self-hosted output and organization-controlled asset delivery |
+| Vulnerability scanning | Requires separate inventory and scanning of URL dependencies                  | Integrates with lockfile-based dependency scanning                     |
+| Dependency locking     | Exact URL pins control direct versions; transitive versions still need review | A committed lockfile records the resolved dependency graph             |
+| Tree-shaking           | Imports limit entry modules; no application-wide optimization                 | A bundler can tree-shake and optimize the application graph            |
+| Availability           | Depends on CDN and network access unless separately cached                    | Build output can support controlled or offline deployment              |
+
+For production applications, select the delivery model your security and dependency policies permit.
+
+## Write standalone HTML
+
+1. Save this document as `index.html`.
+
+   ```html
+   <!doctype html>
+   <html lang="en" class="swc-theme swc-theme--light">
+     <head>
+       <meta charset="utf-8" />
+       <meta name="viewport" content="width=device-width, initial-scale=1" />
+       <title>Spectrum prototype</title>
+       <link
+         rel="stylesheet"
+         href="https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/dist/swc.css"
+       />
+       <script type="importmap">
+         {
+           "imports": {
+             "@adobe/spectrum-wc/components/button/swc-button.js": "https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/components/button/swc-button.js/+esm"
+           }
+         }
+       </script>
+     </head>
+     <body>
+       <main>
+         <swc-button id="save" variant="accent">Save prototype</swc-button>
+         <p id="status" role="status"></p>
+       </main>
+       <script type="module">
+         import '@adobe/spectrum-wc/components/button/swc-button.js';
+
+         document.querySelector('#save').addEventListener('click', () => {
+           document.querySelector('#status').textContent = 'Saved';
+         });
+       </script>
+     </body>
+   </html>
+   ```
+
+2. Add your approved font stylesheet using [Fonts](/docs/guides-customization-fonts--docs).
+
+3. Serve the document over HTTP with your existing static server.
+
+Keep the import map before every module script. Each additional component needs its own mapping to a registering module ending in `/+esm`.
+
+jsDelivr's ESM endpoint rewrites bare dependencies such as `lit`. Raw package JavaScript needs additional dependency mappings; mapping only the SWC prefix does not resolve its dependencies.
+
+Pin every direct SWC URL to `2.0.0-beta.7`, including icons when used. Avoid mixing CDN providers or floating version tags within one document.
+
+Add `dist/typography.css` from the same pinned package only when using typography utility classes. Do not replace the required `dist/swc.css` stylesheet.
+
+You should see a styled button and a “Saved” message after activation.
+
+## Generate artifact HTML
+
+1. Create `make-artifact.mjs` in a workspace that can resolve the private `@adobe/swc-mcp-apps` prototype package.
+
+   ```js
+   import { writeFileSync } from 'node:fs';
+   import { createArtifactHtml } from '@adobe/swc-mcp-apps/artifact';
+
+   const html = createArtifactHtml({
+     title: 'Release status',
+     theme: 'light',
+     version: '2.0.0-beta.7',
+     bodyHtml: `
+       <swc-badge variant="positive">Ready</swc-badge>
+       <swc-button variant="accent">Ship release</swc-button>
+     `,
+   });
+
+   writeFileSync('release.html', html);
+   ```
+
+2. Run the generator.
+
+   ```bash
+   node make-artifact.mjs
+   ```
+
+3. Preview `release.html` in your static server or an AI artifact host that permits its CDN assets.
+
+`createArtifactHtml()` discovers SWC tags and inserts registering imports, pinned stylesheets, and theme classes. Add approved fonts separately; review the generated document against the host's CSP.
+
+`bodyHtml` is trusted markup, not sanitized input. Never insert untrusted model or user output without an appropriate sanitization boundary.
+
+You should see `release.html` render a “Ready” badge and a “Ship release” button.
+
+## Troubleshooting
+
+| Symptom                                 | Cause                                        | Fix                                                              |
+| --------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
+| The browser cannot resolve `lit`        | Raw package modules retain bare imports      | Use jsDelivr's `/+esm` endpoint or map every required dependency |
+| Components are undefined                | A class entry replaced the registering entry | Map the exact `swc-*.js` subpath                                 |
+| CDN scripts or styles are blocked       | The host's CSP excludes their origin         | Use approved origins or self-host a bundled build                |
+| Element registration reports duplicates | Versions or module providers differ          | Use one provider with consistent exact version pins              |
+| Typography differs from Spectrum 2      | Adobe Clean Spectrum VF is missing           | Complete the font configuration                                  |
+
+## Next step
+
+Embed a standalone view with [MCP Apps](/docs/guides-integrations-mcp-apps--docs).

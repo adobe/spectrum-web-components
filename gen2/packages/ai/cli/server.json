@@ -1,0 +1,28 @@
+{
+  "$comment": "Copyright 2026 Adobe. Licensed under the Apache License, Version 2.0.",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "args": ["mcp"],
+      "command": "swc"
+    }
+  },
+  "description": "Spectrum Web Components APIs, lint, migration, project setup, and MCP Apps previews.",
+  "name": "io.github.adobe/spectrum-web-components",
+  "packages": [
+    {
+      "identifier": "@adobe/swc-cli",
+      "packageArguments": [{ "type": "positional", "value": "mcp" }],
+      "registryType": "npm",
+      "runtimeHint": "npx",
+      "transport": { "type": "stdio" },
+      "version": "0.1.0"
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "subfolder": "gen2/packages/ai/cli",
+    "url": "https://github.com/adobe/spectrum-web-components"
+  },
+  "version": "0.1.0"
+}

@@ -1,0 +1,138 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.swc-PermissionRequest {
+  display: flex;
+  flex-direction: column;
+  gap: var(--swc-permission-request-gap, token("spacing-100"));
+  padding: var(--swc-permission-request-padding, token("spacing-200"));
+  font-family: token("sans-serif-font");
+  font-size: token("body-size-s");
+  line-height: token("line-height-font-size-100");
+  color: var(--swc-permission-request-content-color, token("neutral-content-color-default"));
+  overflow-wrap: anywhere;
+  background-color: var(--swc-permission-request-background-color, token("gray-50"));
+  border: token("border-width-100") solid var(--swc-permission-request-border-color, token("gray-300"));
+  border-radius: var(--swc-permission-request-border-radius, token("corner-radius-medium-default"));
+}
+
+.swc-PermissionRequest-heading {
+  font-weight: token("bold-font-weight");
+}
+
+.swc-PermissionRequest-resource {
+  font-family: token("code-font");
+}
+
+.swc-PermissionRequest-risk {
+  display: flex;
+  gap: token("spacing-100");
+  align-items: center;
+}
+
+.swc-PermissionRequest-indicator {
+  flex-shrink: 0;
+  inline-size: token("spacing-100");
+  block-size: token("spacing-100");
+  background-color: var(--swc-permission-request-risk-color, token("icon-color-notice"));
+  border-radius: 50%;
+}
+
+:host([risk="low"]) {
+  --swc-permission-request-risk-color: token("icon-color-informative");
+}
+
+:host([risk="high"]) {
+  --swc-permission-request-risk-color: token("icon-color-negative");
+}
+
+.swc-PermissionRequest-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: token("spacing-100");
+}
+
+button {
+  min-block-size: token("component-height-100");
+  padding-block: token("spacing-75");
+  padding-inline: token("spacing-200");
+  font: inherit;
+  color: inherit;
+  background-color: token("gray-100");
+  border: token("border-width-100") solid token("gray-400");
+  border-radius: token("corner-radius-medium-default");
+  cursor: pointer;
+}
+
+button:where(:hover):not(:disabled) {
+  background-color: token("gray-200");
+}
+
+button:focus-visible {
+  outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
+  outline-offset: token("focus-ring-gap");
+}
+
+button:disabled {
+  color: token("disabled-content-color");
+  background-color: token("disabled-background-color");
+  border-color: token("disabled-border-color");
+  cursor: default;
+}
+
+slot {
+  display: contents;
+}
+
+::slotted(*) {
+  margin: 0;
+}
+
+@media (forced-colors: active) {
+  .swc-PermissionRequest {
+    color: CanvasText;
+    background-color: Canvas;
+    border-color: CanvasText;
+  }
+
+  .swc-PermissionRequest-indicator {
+    background-color: CanvasText;
+  }
+
+  button {
+    color: ButtonText;
+    background-color: ButtonFace;
+    border-color: ButtonBorder;
+  }
+
+  button:disabled {
+    color: GrayText;
+    border-color: GrayText;
+  }
+
+  button:focus-visible {
+    outline-color: Highlight;
+  }
+}

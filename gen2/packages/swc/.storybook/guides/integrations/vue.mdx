@@ -1,0 +1,207 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/Vue" />
+
+{/* page-type: how-to */}
+
+# Use SWC in Vue
+
+Render Spectrum 2 custom elements in Vue 3 single-file components with typed templates and working event bindings.
+
+- **For:** Vue application developers who build with Vite
+- **Time:** About 25 minutes across 5 steps
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and an existing [Vue 3 application](https://vuejs.org/guide/quick-start)
+
+For a server-rendered Nuxt application, follow [Nuxt](/docs/guides-integrations-nuxt--docs) instead.
+
+## Step 1: Skip component resolution for SWC tags
+
+1. Add the `isCustomElement` compiler option to the Vue plugin in `vite.config.ts`.
+
+   ```ts
+   import { defineConfig } from 'vite';
+   import vue from '@vitejs/plugin-vue';
+
+   export default defineConfig({
+     plugins: [
+       vue({
+         template: {
+           compilerOptions: {
+             isCustomElement: (tag) => tag.startsWith('swc-'),
+           },
+         },
+       }),
+     ],
+   });
+   ```
+
+2. Restart the Vite development server.
+
+Without this option, Vue tries to resolve each `swc-*` tag as a Vue component. The option is a compile-time setting, so it belongs in the build configuration.
+
+You should see no `Failed to resolve component` warnings in the browser console.
+
+## Step 2: Load the stylesheet and theme
+
+1. Import the base stylesheet at the top of `src/main.ts`.
+
+   ```ts
+   import '@adobe/spectrum-wc/swc.css';
+   import { createApp } from 'vue';
+   import App from './App.vue';
+
+   createApp(App).mount('#app');
+   ```
+
+2. Add the theme classes to the `<html>` element in `index.html`.
+
+   ```html
+   <html lang="en" class="swc-theme swc-theme--adaptive">
+     <!-- Keep your existing head and body. -->
+   </html>
+   ```
+
+[Theme and scales](/docs/guides-customization-theme-and-scales--docs) lists the other color scheme classes.
+
+You should see the `swc-theme` classes on the `<html>` element in your browser's developer tools.
+
+## Step 3: Bind elements in a component
+
+1. Import the registering modules in the `<script setup>` block of `src/components/ProjectForm.vue`.
+
+   ```vue
+   <script setup lang="ts">
+   import { ref } from 'vue';
+   import type { TextField } from '@adobe/spectrum-wc/components/text-field';
+   import '@adobe/spectrum-wc/components/badge/swc-badge.js';
+   import '@adobe/spectrum-wc/components/button/swc-button.js';
+   import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
+
+   const name = ref('');
+   const busy = ref(false);
+   const saved = ref(false);
+
+   function onInput(event: Event) {
+     name.value = (event.currentTarget as TextField).value;
+   }
+
+   function save() {
+     saved.value = true;
+   }
+   </script>
+   ```
+
+2. Add the template with property and event bindings.
+
+   ```vue
+   <template>
+     <swc-text-field :value="name" :disabled="busy" @input="onInput">
+       <span slot="label">Project name</span>
+     </swc-text-field>
+     <swc-button
+       variant="accent"
+       size="m"
+       :disabled="busy || !name"
+       @click="save"
+     >
+       Save
+     </swc-button>
+     <swc-badge v-if="saved" variant="positive">Ready</swc-badge>
+   </template>
+   ```
+
+| Vue syntax        | Purpose                                        | Example            |
+| ----------------- | ---------------------------------------------- | ------------------ |
+| `attribute="..."` | Set a static string attribute                  | `variant="accent"` |
+| `:name="..."`     | Set a DOM property when the element defines it | `:disabled="busy"` |
+| `@event="..."`    | Attach a DOM event listener                    | `@input="onInput"` |
+
+The `input` event fires during edits, and `change` fires when the user commits a value. Use the `slot` attribute for named slots; `v-slot` applies only to Vue components.
+
+You should see **Save** enable after you type a name, and the **Ready** badge appear after you select **Save**.
+
+## Step 4: Type the custom elements
+
+1. Add `src/swc-elements.d.ts` to the files that your TypeScript configuration includes.
+
+   ```ts
+   import type { DefineComponent } from 'vue';
+   import type { Badge } from '@adobe/spectrum-wc/components/badge';
+   import type { Button } from '@adobe/spectrum-wc/components/button';
+   import type { TextField } from '@adobe/spectrum-wc/components/text-field';
+
+   declare module 'vue' {
+     interface GlobalComponents {
+       'swc-badge': DefineComponent<Partial<Pick<Badge, 'variant'>>>;
+       'swc-button': DefineComponent<
+         Partial<Pick<Button, 'variant' | 'size' | 'disabled'>>
+       >;
+       'swc-text-field': DefineComponent<
+         Partial<Pick<TextField, 'value' | 'disabled'>>
+       >;
+     }
+   }
+
+   export {};
+   ```
+
+2. Run the Vue type checker.
+
+   ```bash
+   npx vue-tsc --build
+   ```
+
+Projects without TypeScript project references run `npx vue-tsc --noEmit` instead. Add a property name to the matching `Pick` when you bind another property.
+
+Registering modules already add `HTMLElementTagNameMap` entries for DOM queries. Vue templates read `GlobalComponents` instead; see [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs) for editor metadata.
+
+You should see `vue-tsc` reject `variant="blue"` on `<swc-button>` and accept the component from step 3.
+
+## Step 5: Validate SWC markup
+
+1. Add `scripts/validate-swc.mjs` to pass each `<template>` block to the SWC validator.
+
+   ```js
+   import { readFile } from 'node:fs/promises';
+   import { validateTemplate } from '@adobe/swc-lint/validate';
+
+   let failed = false;
+   for (const file of process.argv.slice(2)) {
+     const source = await readFile(file, 'utf8');
+     const template =
+       source.match(/<template>([\s\S]*)<\/template>/)?.[1] ?? '';
+     const { diagnostics } = validateTemplate(template, { lang: 'html' });
+     for (const { severity, rule, message } of diagnostics) {
+       if (severity !== 'error') continue;
+       failed = true;
+       console.error(`${file}: ${rule} ${message}`);
+     }
+   }
+   process.exitCode = failed ? 1 : 0;
+   ```
+
+2. Run the script on your component.
+
+   ```bash
+   node scripts/validate-swc.mjs src/components/ProjectForm.vue
+   ```
+
+`@adobe/swc-lint` does not parse `.vue` files, so the script reads each template as HTML. It prints errors only, because Vue event bindings such as `@click` produce `no-restricted-attributes` warnings.
+
+The lint package is a workspace prototype; see [Lint](/docs/guides-ai-and-tooling-lint--docs) for availability and rules.
+
+You should see no output for valid markup, and a `swc/valid-attribute-values` error for `variant="blue"`.
+
+## Troubleshooting
+
+| Symptom                                                     | Cause                                            | Fix                                                        |
+| ----------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
+| The console warns `Failed to resolve component: swc-button` | Vue compiles `swc-*` tags as components          | Add `isCustomElement` from step 1 and restart Vite         |
+| An element renders as plain text                            | Its registering module is not imported           | Import its `swc-*.js` module                               |
+| A control stays disabled                                    | A static `disabled="false"` attribute is present | Bind `:disabled="false"` or a boolean ref                  |
+| `vue-tsc` rejects a bound property                          | `GlobalComponents` omits that property           | Add the property name to the `Pick` in `swc-elements.d.ts` |
+| ESLint reports `vue/no-deprecated-slot-attribute`           | The rule targets the Vue 2 `slot` syntax         | Set the rule's `ignoreParents` option to `["/^swc-/"]`     |
+
+## Next step
+
+Configure editor completions with [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs).

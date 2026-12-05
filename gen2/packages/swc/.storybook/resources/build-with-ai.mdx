@@ -2,50 +2,53 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Build with AI" />
 
+{/* page-type: explanation */}
+
 # Build with AI
 
-Resources to help AI coding tools understand and work with Spectrum Web Components.
+Use Spectrum Web Components (SWC) as a deterministic UI agent harness so AI coding tools produce valid, accessible Spectrum 2 interfaces on the first try.
 
-## Agent Skills
+- **For:** application developers and teams using AI coding assistants with `@adobe/spectrum-wc` or `@spectrum-web-components/*`
 
-[Agent Skills](https://agentskills.io) are bundles of instructions and reference files that
-your AI coding tool can load when they are relevant to a task.
+## Why an agent harness matters
 
-Three skills are available for Spectrum Web Components: one for building with each generation,
-plus a migration skill.
+Static documentation alone leaves coding agents guessing tag names, attribute values, subpath imports, and Gen 2 `--swc-*` tokens. SWC pairs machine-readable metadata with static lint rules, a 1:1 CLI and MCP server, portable design context, and closed-loop agent skills so mistakes fail deterministically instead of shipping to production.
 
-### Gen1
+## Core AI capabilities
 
-Activated when your project uses `@spectrum-web-components/*` packages or `sp-*` custom elements.
-Includes guides, component API references, accessibility guidance, and integration examples. See
-the [Gen1 documentation site](https://opensource.adobe.com/spectrum-web-components/) for the full
-component and guide reference.
+| Capability                                      | What it gives your agent                                                                                                                                      | Documentation                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| **CLI (`@adobe/swc-cli`)**                      | 14 terminal commands for API lookup, token and icon search, exact registering imports, template linting, migration, and project setup                         | [CLI](/docs/guides-ai-and-tooling-cli--docs)             |
+| **MCP server (`swc mcp`)**                      | Direct Model Context Protocol access to all 14 CLI tools, 4 workflow prompts, and interactive MCP Apps inline previews                                        | [MCP](/docs/guides-ai-and-tooling-mcp--docs)             |
+| **Agent skills & hooks**                        | Installable `spectrum-wc`, `spectrum-web-components`, and `migrate-swc-gen1-to-gen2` skills plus post-edit auto-validation hooks                              | [Skills](/docs/guides-ai-and-tooling-skills--docs)       |
+| **Consumer linter (`@adobe/swc-lint`)**         | 22 static rules across HTML, Lit, JSX/TSX, CSS, Markdown, and `package.json` catching hallucinations, `--mod-*` leaks, Tailwind drift, and accessibility gaps | [Lint](/docs/guides-ai-and-tooling-lint--docs)           |
+| **Portable context (`DESIGN.md` & `llms.txt`)** | Token-synced `DESIGN.md`, distilled `llms.txt` and `llms-full.txt`, static Markdown guides, and per-component API references                                  | [DESIGN.md](/docs/guides-ai-and-tooling-design-md--docs) |
 
-### Gen2
+## Install the agent skills
 
-Activated when your project uses the `@adobe/spectrum-wc` package or `swc-*` custom elements.
-Includes Spectrum 2 component and pattern API references (properties, slots, events, CSS custom
-properties, CSS parts) plus usage guidance.
-
-### Migrate from Gen1 to Gen2
-
-Activated when migrating `sp-*` elements to `swc-*` elements from `@adobe/spectrum-wc`.
-Includes the full coexistence walkthrough, per-component migration guides, and a CSS property
-mapping reference.
-
----
-
-Run the following command and select the skills you want to install from the list:
+Run one command to install the Spectrum Web Components skills for your AI coding tool:
 
 ```bash
 npx skills add https://spectrum-web-components.adobe.com
 ```
 
-- Choose **Gen1** if you are building with `sp-*` components. When prompting your AI client, mentioning `sp-*`, `@spectrum-web-components`, or "Spectrum 1" will activate this skill.
-- Choose **Gen2** if you are building with `swc-*` components. Mentioning `swc-*`, `@adobe/spectrum-wc`, or "Spectrum 2" will activate this skill.
-- Choose **Migrate from Gen1 to Gen2** if you are upgrading an existing app to `swc-*` components. Mentioning "migrate", "Gen2", or `@adobe/spectrum-wc` will activate this skill.
-- Choose both if you are mid-migration and working with both generations at the same time.
+Choose **spectrum-wc** for Spectrum 2 (`swc-*`), **spectrum-web-components** for Spectrum 1 (`sp-*`), or **migrate-swc-gen1-to-gen2** when upgrading between generations.
 
-## llms.txt
+## Fetch static context endpoints
 
-An [`llms.txt`](https://spectrum-web-components.adobe.com/llms.txt) file lists the Gen2 documentation pages. AI tools that support the [llms.txt convention](https://llmstxt.org) can use it to find and load the right page for a task. It also links to [`llms-full.txt`](https://spectrum-web-components.adobe.com/llms-full.txt), which has every Spectrum 2 component API in one file, and to the Gen1 `llms.txt`.
+AI tools that fetch web pages at runtime can read these generated Markdown endpoints directly:
+
+- [`llms.txt`](https://spectrum-web-components.adobe.com/llms.txt): canonical index of Gen 2 components, patterns, static Markdown guides, skills, and `DESIGN.md`.
+- [`llms-full.txt`](https://spectrum-web-components.adobe.com/llms-full.txt): complete Spectrum 2 API reference in one file for offline context or local retrieval.
+- [`DESIGN.md`](https://spectrum-web-components.adobe.com/DESIGN.md): machine-readable Spectrum 2 tokens and authoring rules.
+- [Gen 1 `llms.txt`](https://opensource.adobe.com/spectrum-web-components/llms.txt): Spectrum 1 (`sp-*`) component index.
+
+## Choose your path
+
+| If you are…                                            | Start with                                                            |
+| ------------------------------------------------------ | --------------------------------------------------------------------- |
+| Exploring how SWC's AI harness fits together           | [AI and tooling overview](/docs/guides-ai-and-tooling-overview--docs) |
+| Connecting Claude Code, Copilot, Cursor, or Codex      | [MCP](/docs/guides-ai-and-tooling-mcp--docs)                          |
+| Adding deterministic lint checks to CI and agent loops | [Lint](/docs/guides-ai-and-tooling-lint--docs)                        |
+| Installing skills and post-edit auto-validation hooks  | [Skills](/docs/guides-ai-and-tooling-skills--docs)                    |
+| Integrating SWC with React, Lit, CDN, or MCP Apps      | [Integrations overview](/docs/guides-integrations-overview--docs)     |

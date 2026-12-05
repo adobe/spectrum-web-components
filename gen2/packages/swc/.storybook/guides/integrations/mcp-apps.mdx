@@ -1,0 +1,222 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/MCP Apps" />
+
+{/* page-type: how-to */}
+
+# Build an MCP Apps view with SWC
+
+Render an interactive Spectrum 2 view inside a compatible Model Context Protocol (MCP) host's iframe.
+
+- **For:** MCP tool authors and AI application developers
+- **Time:** About 30 minutes across 4 steps
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs), [CLI access](/docs/guides-ai-and-tooling-cli--docs), and an [MCP Apps-compatible host](https://modelcontextprotocol.io/docs/extensions/apps)
+
+## Choose your starting point
+
+| Starting point                                          | Result                                                            | Remaining work                                                                   |
+| ------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `swc project.create mcp-app`                            | Vite and TypeScript browser view with an initialization handshake | Provide the MCP server, UI resource, asset delivery, and hardened host messaging |
+| `@adobe/swc-mcp-apps/starters/mcp-app/` in the checkout | Node.js stdio server and standalone SWC view                      | Adapt the example tool and review host security requirements                     |
+
+`@adobe/swc-mcp-apps` is a private workspace prototype. Its bundled starter directory is a checkout path, not an exported JavaScript subpath.
+
+## Step 1: Create the browser view
+
+1. Scaffold a view in an empty destination.
+
+   ```bash
+   swc project.create mcp-app service-monitor
+   ```
+
+2. Install its generated dependencies.
+
+   ```bash
+   cd service-monitor
+   npm install
+   ```
+
+3. Replace the example markup in `index.html` with your native SWC controls.
+
+   ```html
+   <main>
+     <swc-status-light id="health" variant="positive">Healthy</swc-status-light>
+     <swc-button id="refresh" variant="accent">Refresh status</swc-button>
+   </main>
+   ```
+
+4. Register the additional element in `src/main.ts`.
+
+   ```ts
+   import '@adobe/spectrum-wc/components/status-light/swc-status-light.js';
+   ```
+
+The starter already imports the button and shared stylesheet. Keep its module script in `index.html`; native custom elements need no React or Vue adapter.
+
+You should see the generated view contain a status light and refresh button.
+
+## Step 2: Connect the tool and UI resource
+
+1. Add the resource URI to the tool definition returned by your MCP server.
+
+   ```json
+   {
+     "name": "get_cluster_health",
+     "description": "Inspect service health",
+     "inputSchema": {
+       "type": "object",
+       "properties": {}
+     },
+     "_meta": {
+       "ui": {
+         "resourceUri": "ui://service-monitor/health"
+       }
+     }
+   }
+   ```
+
+2. Return the view from `resources/read` for that exact URI.
+
+   ```js
+   const resourceResult = {
+     contents: [
+       {
+         uri: 'ui://service-monitor/health',
+         mimeType: 'text/html;profile=mcp-app',
+         text: viewHtml,
+       },
+     ],
+   };
+   ```
+
+3. Expose the resource in `resources/list` using the same URI and MIME type.
+
+`viewHtml` must contain the complete browser document. Bundle its assets into that document or serve them through origins explicitly allowed by the host.
+
+The extension identifier is `io.modelcontextprotocol/ui`. Configure support through your MCP implementation; a tool's metadata alone does not provide the UI handshake.
+
+| Part         | Contract                                                                           |
+| ------------ | ---------------------------------------------------------------------------------- |
+| Tool         | `_meta.ui.resourceUri` selects the view                                            |
+| Resource     | A `ui://` URI returns `text/html;profile=mcp-app`                                  |
+| Browser view | Host messaging initializes the iframe, updates controls, and negotiates dimensions |
+
+For a complete stdio implementation, use the bundled `starters/mcp-app/src/server.js` as the server reference.
+
+You should see your server list the tool and resource with matching URIs.
+
+## Step 3: Handle host messages and sizing
+
+1. Replace the generated starter's minimal message handler with a validated MCP Apps bridge.
+
+   The bundled `starters/mcp-app/src/view.html` demonstrates the protocol flow. Review it against your host's origin and sandbox policy before production use.
+
+   | Message or value               | View behavior                                                                   |
+   | ------------------------------ | ------------------------------------------------------------------------------- |
+   | `ui/initialize` response       | Apply host context, including `containerDimensions`, before reporting readiness |
+   | `ui/notifications/initialized` | Confirm initialization to the host                                              |
+   | `ui/notifications/tool-result` | Render the returned structured data through DOM properties or `textContent`     |
+   | `ResizeObserver`               | Measure content and send `ui/notifications/size-change`                         |
+   | View action                    | Request an allowed tool through the host bridge                                 |
+
+2. Apply the host's `containerDimensions` constraints when laying out your document.
+
+   Respect fixed dimensions when supplied, plus any maximum width or height. Avoid hardcoded iframe heights and resize loops caused by measuring the constrained viewport instead of content.
+
+   ```js
+   function applyHostContext(hostContext) {
+     const dimensions = hostContext.containerDimensions;
+     const root = document.documentElement;
+     root.style.inlineSize =
+       typeof dimensions?.width === 'number' ? `${dimensions.width}px` : '';
+     root.style.maxInlineSize =
+       typeof dimensions?.maxWidth === 'number'
+         ? `${dimensions.maxWidth}px`
+         : '';
+     root.style.blockSize =
+       typeof dimensions?.height === 'number' ? `${dimensions.height}px` : '';
+     root.style.maxBlockSize =
+       typeof dimensions?.maxHeight === 'number'
+         ? `${dimensions.maxHeight}px`
+         : '';
+   }
+   ```
+
+   Call `applyHostContext()` with the initialization response's `hostContext` and subsequent `ui/notifications/host-context-changed` parameters.
+
+3. Observe content-size changes after initialization.
+
+   ```js
+   const content = document.querySelector('main');
+   const observer = new ResizeObserver(() => {
+     const { width, height } = content.getBoundingClientRect();
+     sendMessage({
+       jsonrpc: '2.0',
+       method: 'ui/notifications/size-change',
+       params: {
+         width: Math.ceil(width),
+         height: Math.ceil(height),
+       },
+     });
+   });
+   observer.observe(content);
+   ```
+
+4. Bind the refresh button to the tool through your initialized bridge.
+
+   ```js
+   let nextRequestId = 1;
+   document.querySelector('#refresh').addEventListener('click', () => {
+     sendMessage({
+       jsonrpc: '2.0',
+       id: `refresh-${nextRequestId++}`,
+       method: 'tools/call',
+       params: { name: 'get_cluster_health', arguments: {} },
+     });
+   });
+
+   function renderToolResult(result) {
+     document.querySelector('#health').textContent =
+       result.structuredContent?.status ?? 'Status unavailable';
+   }
+   ```
+
+   Call `renderToolResult()` from your validated bridge for tool-result notifications and successful refresh responses.
+
+`sendMessage` represents your initialized bridge, not an SWC component API. Validate message source, origin, and payloads; do not copy a wildcard-target starter into production unchanged.
+
+The `@adobe/swc-mcp-apps` package also provides `MCP_APP_RESOURCES` and `renderMcpAppResource()` for its preview, token explorer, and icon browser.
+
+You should see the host resize the view as its content changes and update controls after tool results arrive.
+
+## Step 4: Verify the embedded app
+
+1. Build the browser view.
+
+   ```bash
+   npm run build
+   ```
+
+2. Configure your compatible host to launch the MCP server that serves the resulting view.
+
+3. Invoke `get_cluster_health` from the host.
+
+4. Test the refresh action through your host bridge.
+
+The bundled server reference runs with `node src/server.js` from its starter directory. Its paired view provides a complete service-monitor example.
+
+You should see the UI render inline, receive tool results, and remain usable within the host's dimensions.
+
+## Troubleshooting
+
+| Symptom                               | Cause                                                         | Fix                                                                   |
+| ------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Only text appears                     | The host lacks MCP Apps support or the tool omits UI metadata | Use a compatible host and verify `_meta.ui.resourceUri`               |
+| The host cannot load the view         | Resource URI or MIME type differs                             | Match the tool URI and return `text/html;profile=mcp-app`             |
+| The iframe is blank                   | Scripts or styles are blocked or asset paths are unresolved   | Inline assets or use origins permitted by the host                    |
+| The iframe clips content              | Host dimensions or size-change notifications are missing      | Apply `containerDimensions` and observe content with `ResizeObserver` |
+| The CLI starter has no server command | Scaffolding creates only the browser view                     | Supply a server or adapt the bundled stdio starter                    |
+
+## Next step
+
+Prepare standalone view documents with [CDN and import maps](/docs/guides-integrations-cdn-and-import-maps--docs).

@@ -1,0 +1,166 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/Preact" />
+
+{/* page-type: how-to */}
+
+# Use SWC in Preact
+
+Render typed Spectrum 2 custom elements in Preact with native click handlers and custom-event listeners.
+
+- **For:** Preact application developers
+- **Time:** about 20 minutes across 5 steps
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and a [Vite application using the `preact-ts` template](https://vite.dev/guide/#scaffolding-your-first-vite-project)
+
+Use native `swc-*` elements directly in JSX; no React compatibility layer or wrapper package is required.
+
+## Step 1: Install the package
+
+1. Install SWC in your Preact application.
+
+   ```bash
+   npm install @adobe/spectrum-wc
+   ```
+
+You should see `@adobe/spectrum-wc` in your application's dependencies.
+
+## Step 2: Load styles and registering modules
+
+1. Update `src/main.tsx` to import the stylesheet and the elements used below.
+
+   ```tsx
+   import { render } from 'preact';
+   import { App } from './app';
+   import '@adobe/spectrum-wc/swc.css';
+   import '@adobe/spectrum-wc/components/button/swc-button.js';
+   import '@adobe/spectrum-wc/components/badge/swc-badge.js';
+   import '@adobe/spectrum-wc/patterns/ai-toolkit/prompt-field/swc-prompt-field.js';
+
+   render(<App />, document.getElementById('app')!);
+   ```
+
+2. Set the root element in `index.html` to use the theme classes.
+
+   ```html
+   <html lang="en" class="swc-theme swc-theme--adaptive"></html>
+   ```
+
+Import each registering `swc-*.js` entry before rendering. Preact detects existing DOM properties when deciding whether to assign a property or an attribute.
+
+You should see the registering imports before `render()` and both theme classes on the document root.
+
+## Step 3: Declare JSX element types
+
+1. Create `src/swc.d.ts` to extend `preact.JSX.IntrinsicElements`.
+
+   ```ts
+   import type { JSX } from 'preact';
+   import type { Button } from '@adobe/spectrum-wc/components/button';
+   import type { Badge } from '@adobe/spectrum-wc/components/badge';
+   import type {
+     PromptField,
+     PromptFieldSubmitDetail,
+   } from '@adobe/spectrum-wc/patterns/ai-toolkit/prompt-field';
+
+   declare module 'preact' {
+     namespace JSX {
+       interface IntrinsicElements {
+         'swc-button': Omit<JSX.HTMLAttributes<Button>, 'size'> & {
+           variant?: Button['variant'];
+           size?: Button['size'];
+           disabled?: boolean;
+         };
+         'swc-badge': JSX.HTMLAttributes<Badge> & {
+           variant?: Badge['variant'];
+         };
+         'swc-prompt-field': JSX.HTMLAttributes<PromptField> & {
+           'accessible-label'?: string;
+           'onswc-prompt-field-submit'?: (
+             event: CustomEvent<PromptFieldSubmitDetail>
+           ) => void;
+         };
+       }
+     }
+   }
+   ```
+
+2. Include `src/swc.d.ts` in your TypeScript project if its configuration does not already include `src`.
+
+Declare each element and component-specific attribute you introduce. Type-only imports provide element types without registering runtime modules.
+
+You should see TypeScript recognize all three custom tags and the submit event's `detail.value`.
+
+## Step 4: Render elements with event handlers
+
+1. Replace `src/app.tsx` with this component.
+
+   ```tsx
+   import { useState } from 'preact/hooks';
+
+   export function App() {
+     const [status, setStatus] = useState('Not saved');
+
+     return (
+       <main class="demo">
+         <swc-badge variant="positive">Ready</swc-badge>
+         <swc-button
+           variant="accent"
+           size="m"
+           onClick={() => setStatus('Saved')}
+         >
+           Save
+         </swc-button>
+         <swc-prompt-field
+           accessible-label="Ask about this project"
+           onswc-prompt-field-submit={(event) =>
+             setStatus(`Submitted: ${event.detail.value}`)
+           }
+         >
+           <p slot="legal">Replace with your approved AI notice.</p>
+         </swc-prompt-field>
+         <p role="status">{status}</p>
+       </main>
+     );
+   }
+   ```
+
+Preact uses `class` for CSS classes and `onClick` for the standard click event. For custom events, preserve the exact event name after `on`, including hyphens and case.
+
+The prompt field emits `swc-prompt-field-submit`, so its handler is `onswc-prompt-field-submit`, not `onSwcPromptFieldSubmit`.
+
+Replace the sample legal notice with approved product copy before shipping.
+
+You should see typed JSX with native elements, a click handler, and an exact-name custom-event handler.
+
+## Step 5: Check the application
+
+1. Build the application to check TypeScript and bundle resolution.
+
+   ```bash
+   npm run build
+   ```
+
+2. Start the development server.
+
+   ```bash
+   npm run dev
+   ```
+
+3. Activate **Save** in the browser.
+4. Submit a prompt through the prompt field.
+
+You should see “Saved” after the click and the submitted text after the prompt field's submit event.
+
+## Troubleshooting
+
+| Symptom                                               | Cause                                                 | Fix                                                     |
+| ----------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------- |
+| TypeScript rejects a custom tag                       | The JSX augmentation is not included                  | Include `src/swc.d.ts` in your TypeScript project       |
+| A custom-event handler never runs                     | The event name has different casing or punctuation    | Use `onswc-prompt-field-submit` exactly                 |
+| Elements remain undefined                             | Registering modules are missing                       | Import each element's `swc-*.js` entry before rendering |
+| A DOM property receives a string instead of an object | The element was not registered before Preact rendered | Load its registering module before `render()`           |
+| Components lack theme styles                          | The shared stylesheet or root classes are missing     | Restore `swc.css` and both theme classes                |
+
+## Next step
+
+Configure completions with [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs).

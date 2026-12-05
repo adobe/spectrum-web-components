@@ -1,0 +1,47 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "description": "Adobe Spectrum 2 Web Components (@adobe/spectrum-wc and @adobe/spectrum-wc-icons, swc-* custom elements). Canonical Gen 2 documentation, llms.txt, and live examples at https://spectrum-web-components.adobe.com",
+  "excludeFiles": [
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "package.json",
+    "tsconfig.json",
+    "yarn.lock"
+  ],
+  "excludeFolders": [
+    "1st-gen",
+    "CONTRIBUTOR-DOCS",
+    ".ai",
+    ".cursor",
+    ".github",
+    "linters",
+    "templates",
+    "**/node_modules/**",
+    "**/stories/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/vrt/**",
+    "gen2/packages/swc/public/.well-known/agent-skills/spectrum-web-components"
+  ],
+  "folders": [
+    "gen2/packages/swc/components",
+    "gen2/packages/swc/patterns",
+    "gen2/packages/swc/.storybook/learn-about-swc",
+    "gen2/packages/swc/.storybook/guides",
+    "gen2/packages/swc/.storybook/resources",
+    "gen2/packages/swc/public/reference",
+    "gen2/packages/icons",
+    "gen2/packages/ai/design/dist",
+    "gen2/packages/ai/skills/spectrum-wc-skill"
+  ],
+  "projectTitle": "Spectrum Web Components (Spectrum 2)",
+  "rules": [
+    "Canonical Spectrum 2 docs and llms.txt live at https://spectrum-web-components.adobe.com.",
+    "Install @adobe/spectrum-wc and import @adobe/spectrum-wc/swc.css once at the application entry point.",
+    "Apply class=\"swc-theme swc-theme--light\" (or swc-theme--dark / swc-theme--adaptive) on <html> or a root container, never <sp-theme>.",
+    "Register every swc-* tag via its side-effect subpath import (such as @adobe/spectrum-wc/components/button/swc-button.js), never index.js.",
+    "Use Spectrum 2 --swc-* CSS custom properties only; never use Gen 1 --mod-* or --spectrum-* variables or sp-* elements on Gen 2.",
+    "Load Adobe Clean Spectrum VF fonts and provide accessible labels (<span slot=\"label\"> or accessible-label) on interactive controls."
+  ]
+}

@@ -1,0 +1,133 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/Next.js" />
+
+{/* page-type: how-to */}
+
+# Use SWC in Next.js
+
+Render Spectrum 2 components in the Next.js App Router without evaluating browser-only registration modules on the server.
+
+- **For:** Next.js application developers using React 19
+- **Time:** about 20 minutes across 4 steps
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and an existing [App Router application](https://nextjs.org/docs/app/getting-started/installation)
+
+React 19 supports native custom elements without React wrappers. Follow the browser-registration approach below unless you need Lit server rendering.
+
+The optional, experimental [`@lit-labs/nextjs`](https://github.com/lit/lit/tree/main/packages/labs/nextjs) integration adds Lit server-side rendering. Validate compatibility with your Next.js version, bundler, and SWC components before adopting it.
+
+## Step 1: Install the package
+
+1. Install SWC in your application.
+
+   ```bash
+   npm install @adobe/spectrum-wc
+   ```
+
+You should see `@adobe/spectrum-wc` in your application's dependencies.
+
+## Step 2: Register elements in the browser
+
+1. Create `app/swc-elements.tsx` with a browser-only registration effect.
+
+   ```tsx
+   'use client';
+
+   import { useEffect } from 'react';
+
+   export default function SwcElements() {
+     useEffect(() => {
+       void import('@adobe/spectrum-wc/components/button/swc-button.js');
+     }, []);
+
+     return null;
+   }
+   ```
+
+Client Components also participate in server prerendering. Keep registering imports inside `useEffect`, rather than at module scope, to avoid server access to `customElements`.
+
+Type-only imports do not register elements or execute browser code.
+
+You should see the registering import inside the effect, with no module-scope SWC runtime import.
+
+## Step 3: Theme the root layout
+
+1. Update `app/layout.tsx` to load the stylesheet and registration component.
+
+   ```tsx
+   import type { ReactNode } from 'react';
+   import '@adobe/spectrum-wc/swc.css';
+   import SwcElements from './swc-elements';
+
+   export default function RootLayout({ children }: { children: ReactNode }) {
+     return (
+       <html lang="en" className="swc-theme swc-theme--adaptive">
+         <body>
+           <SwcElements />
+           {children}
+         </body>
+       </html>
+     );
+   }
+   ```
+
+Keep the layout as a Server Component. The client boundary belongs in `swc-elements.tsx`, not around your entire application.
+
+You should see the global CSS import and both theme classes in `app/layout.tsx`.
+
+## Step 4: Render an interactive page
+
+1. Copy the `swc-button` JSX `IntrinsicElements` declaration from [React](/docs/guides-integrations-react--docs) into `app/swc.d.ts`.
+2. Add `size?: Button['size']` alongside `variant` in that button declaration.
+3. Replace `app/page.tsx` with this Client Component.
+
+   ```tsx
+   'use client';
+
+   import { useState } from 'react';
+
+   export default function Page() {
+     const [status, setStatus] = useState('Not saved');
+
+     return (
+       <main>
+         <swc-button
+           variant="accent"
+           size="m"
+           onClick={() => setStatus('Saved')}
+         >
+           Save
+         </swc-button>
+         <p role="status">{status}</p>
+       </main>
+     );
+   }
+   ```
+
+4. Start your development server.
+
+   ```bash
+   npm run dev
+   ```
+
+5. Activate **Save** in the browser.
+
+The server sends the custom element's HTML tag, not its rendered shadow content. The browser upgrades that element after registration.
+
+Use the React guide for additional element declarations, DOM properties, and custom-event handling.
+
+You should see a styled button and a “Saved” message, without a server-side `customElements` error.
+
+## Troubleshooting
+
+| Symptom                                            | Cause                                             | Fix                                                                                     |
+| -------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| The server reports `customElements is not defined` | A registering module runs during prerendering     | Move its dynamic import into the client effect                                          |
+| TypeScript rejects `swc-button` or `size`          | JSX declarations are missing or incomplete        | Include `app/swc.d.ts` and declare the attributes you use                               |
+| The button stays undefined                         | The registration component is not mounted         | Render `SwcElements` in the root layout                                                 |
+| The theme does not apply                           | The shared stylesheet or root classes are missing | Restore the stylesheet import and both root classes                                     |
+| A property set before upgrade is ignored           | Browser registration has not finished             | Await `customElements.whenDefined('swc-button')` before imperative property assignments |
+
+## Next step
+
+Configure native event handling with [React](/docs/guides-integrations-react--docs).

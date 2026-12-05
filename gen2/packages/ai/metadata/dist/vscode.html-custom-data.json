@@ -1,0 +1,6351 @@
+{
+  "version": 1.1,
+  "tags": [
+    {
+      "name": "swc-accordion",
+      "description": "An accordion component that groups expandable content sections.",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "allowMultiple",
+          "description": "Reflected as `allow-multiple`. When set, multiple items may be open at the same time."
+        },
+        {
+          "name": "level",
+          "description": "Heading level applied to every item header (2–6). Defaults to 3.\nOther values are kept as set and warn in dev mode. Other numbers render\nthe nearest level, rounded and then clamped (`1` renders `h2`, `7` renders\n`h6`, `4.6` renders `h5`), so the page outline keeps the intended depth;\nnon-numbers render the default.",
+          "values": [
+            {
+              "name": "3"
+            },
+            {
+              "name": "2"
+            },
+            {
+              "name": "4"
+            },
+            {
+              "name": "5"
+            },
+            {
+              "name": "6"
+            }
+          ]
+        },
+        {
+          "name": "density",
+          "description": "Controls vertical spacing between items.",
+          "values": [
+            {
+              "name": "compact"
+            },
+            {
+              "name": "regular"
+            },
+            {
+              "name": "spacious"
+            }
+          ]
+        },
+        {
+          "name": "quiet",
+          "description": "Renders the accordion in its quiet (no-border) visual variant."
+        },
+        {
+          "name": "disabled",
+          "description": "Disables all items in the accordion. Individual items may also be\ndisabled independently."
+        },
+        {
+          "name": "allow-multiple",
+          "description": "When set, multiple items may be open at the same time. By default only\none item can be open."
+        }
+      ]
+    },
+    {
+      "name": "swc-accordion-item",
+      "description": "An accordion item component that wraps a single expandable content section.",
+      "attributes": [
+        {
+          "name": "open",
+          "description": "Whether the accordion item panel is expanded."
+        },
+        {
+          "name": "disabled",
+          "description": "Whether the accordion item is disabled. A disabled item keeps its header\nin the tab order but blocks toggling."
+        },
+        {
+          "name": "size",
+          "description": "The size of the item. Inherited from the parent accordion; controls which\nchevron icon is displayed. Has no effect when the item is used standalone.\nInvalid values are kept as set, warn in dev mode, and render the default.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-action-button",
+      "description": "A compact action button for toolbars, action groups, and icon-first chrome.",
+      "attributes": [
+        {
+          "name": "aria-haspopup",
+          "description": ""
+        },
+        {
+          "name": "aria-expanded",
+          "description": ""
+        },
+        {
+          "name": "aria-disabled",
+          "description": ""
+        },
+        {
+          "name": "quiet",
+          "description": "Applies the quiet (low-emphasis) visual treatment."
+        },
+        {
+          "name": "static-color",
+          "description": "Static color treatment for display over colored or image backgrounds.",
+          "values": [
+            {
+              "name": "white"
+            },
+            {
+              "name": "black"
+            }
+          ]
+        },
+        {
+          "name": "pending",
+          "description": "Whether the element is in a pending (busy) state. The element remains\nfocusable but activation is suppressed."
+        },
+        {
+          "name": "pending-label",
+          "description": "Custom accessible label used during the pending state. When omitted, the\npending label is derived from the resolved non-busy accessible name plus\na busy suffix (e.g. \"Save, busy\")."
+        },
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "xs"
+            },
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "description": "Whether the button is disabled. Removes focusability and prevents\ninteraction."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible label forwarded to the internal `<button>` element as\n`aria-label`. Required for icon-only buttons, which have no visible text."
+        }
+      ]
+    },
+    {
+      "name": "swc-action-group",
+      "description": "An action group clusters related actions together with consistent\nspacing, sizing, and orientation.\n\nUnlike `swc-button-group`, where each button is reachable independently\nvia the keyboard, action group treats the whole strip as a single stop,\nwith arrow keys moving between its children. See the Keyboard navigation\nsection for the full key list.",
+      "attributes": [
+        {
+          "name": "compact",
+          "description": "Whether the group uses compact density. Buttons visually join by\ncollapsing shared borders and resetting interior border-radius values.\n\nHas no visual effect when `quiet` is also set."
+        },
+        {
+          "name": "quiet",
+          "description": "Whether the group and its children use the quiet visual style.\n\nPropagated to all slotted `swc-action-button` and `swc-action-menu`\nchildren. Also disables the compact border-join styling when both\n`compact` and `quiet` are set."
+        },
+        {
+          "name": "justified",
+          "description": "Whether slotted children should expand equally to fill the available\ninline width of the group."
+        },
+        {
+          "name": "static-color",
+          "description": "The static color variant to apply when the group is placed over an image\nor colored background. Propagated to all slotted children.\n\n- `\"white\"`: use on dark or colored backgrounds.\n- `\"black\"`: use on light backgrounds.",
+          "values": [
+            {
+              "name": "white"
+            },
+            {
+              "name": "black"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "xs"
+            },
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "orientation",
+          "description": "The layout direction of the action group.\n\nWhen set to `\"vertical\"`, the group stacks children vertically and\n`FocusgroupNavigationController` moves focus with the Up/Down arrow\nkeys instead of Left/Right.\n\nNote: this property does NOT set `aria-orientation` on the host. The\nhost's role is fixed to `role=\"group\"`, and `aria-orientation` is only\na supported ARIA attribute on roles that expose it (`toolbar`,\n`listbox`, `menu`, etc.), not `group`, regardless of this component's\nroving-tabindex keyboard model. Setting it anyway fails axe's\n`aria-allowed-attr` rule.",
+          "values": [
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible label for the group. Reflected to `aria-label` on the host.\n\nProviding a label is recommended whenever the strip has a distinct\npurpose (e.g., \"Image adjustments\" or \"Edit\"). An empty value removes\nthe `aria-label` attribute."
+        },
+        {
+          "name": "disabled",
+          "description": "Whether the group and all of its children are disabled.\n\nSets `aria-disabled=\"true\"` on the host and propagates `aria-disabled`\nto each managed child. Children remain keyboard-reachable so that screen\nreader users can still discover the group. Native `disabled` is not\napplied to children."
+        }
+      ]
+    },
+    {
+      "name": "swc-ai-button",
+      "description": "A pill-shaped button that starts an AI action, such as \"Ask AI\". It shows\nan AI icon before an optional label, on a glass surface with a gradient\nglow that grows on hover. The icon is the AI mark unless `icon` names\nanother AI icon. An element in the `icon` slot replaces it.\n\nWithout a label, the button is a circle that shows only the icon. Give\nicon-only buttons an `accessible-label`.\n\nThe AI button's appearance is fixed by design, so it has no public CSS\ncustom properties.",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the button: `m`, `l`, or `xl`. Given the intended use cases of the AI button, there's no small size, and `s` renders as `m`.",
+          "values": [
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "icon",
+          "description": "The icon shown before the label: `ai-mark` (the AI mark),\n`ai-chat-conversation`, `ai-expand`, `ai-fill`, `ai-image`,\n`ai-image-generate`, `ai-layer`, or `ai-search`. An unknown name shows\nthe AI mark.",
+          "values": [
+            {
+              "name": "ai-mark"
+            },
+            {
+              "name": "ai-chat-conversation"
+            },
+            {
+              "name": "ai-expand"
+            },
+            {
+              "name": "ai-fill"
+            },
+            {
+              "name": "ai-image"
+            },
+            {
+              "name": "ai-image-generate"
+            },
+            {
+              "name": "ai-layer"
+            },
+            {
+              "name": "ai-search"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "description": "Whether the button is disabled. Removes focusability and prevents\ninteraction."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible label forwarded to the internal `<button>` element as\n`aria-label`. Required for icon-only buttons, which have no visible text."
+        }
+      ]
+    },
+    {
+      "name": "swc-asset",
+      "description": "A general image/media primitive that displays slotted content (typically\nan `<img>` or `<svg>`).",
+      "attributes": [
+        {
+          "name": "aspect-ratio",
+          "description": "The aspect ratio to apply to the asset, in CSS `<ratio>` syntax (e.g.\n`\"16/9\"`), plus the `square` keyword. `:`-separated ratios (e.g.\n`\"16:9\"`) are normalized to `/`. Falls through to an ancestor-supplied\ndefault, else `auto`, when unset. Has no effect when both `width` and\n`height` are also set."
+        },
+        {
+          "name": "width",
+          "description": "An explicit width, as a CSS `<length-percentage>` (e.g. `\"100px\"`,\n`\"90%\"`). An alternative to `aspectRatio` for sizing the asset."
+        },
+        {
+          "name": "height",
+          "description": "An explicit height, as a CSS `<length-percentage>` (e.g. `\"100px\"`,\n`\"90%\"`). An alternative to `aspectRatio` for sizing the asset."
+        },
+        {
+          "name": "fit",
+          "description": "How slotted image/SVG content fits within the asset's box.",
+          "values": [
+            {
+              "name": "cover"
+            },
+            {
+              "name": "contain"
+            }
+          ]
+        },
+        {
+          "name": "decorative",
+          "description": "Marks the asset as decorative, removing it from the accessibility tree\n(`aria-hidden=\"true\"` on the host) regardless of slotted content or\n`accessibleLabel`."
+        },
+        {
+          "name": "accessible-label",
+          "description": "A fallback accessible name, applied to the slotted `<img>` or `<svg>`\nonly when it doesn't already carry its own accessible name."
+        },
+        {
+          "name": "background",
+          "description": "The background shown behind slotted content: `transparent` (no\nbackground), a `solid` color, or an opacity `checkerboard`.",
+          "values": [
+            {
+              "name": "transparent"
+            },
+            {
+              "name": "solid"
+            },
+            {
+              "name": "checkerboard"
+            }
+          ]
+        },
+        {
+          "name": "load-state",
+          "description": "The load status of the slotted `<img>`: `'loading'` while its request is\nin flight, `'loaded'` on success, `'error'` on failure. Immediately\n`'loaded'` for a slotted `<svg>` or no slotted content, since there's\nnothing asynchronous to wait for. Set internally by Asset; a consumer\ninfluences it only by changing what's slotted, not by setting it\ndirectly.",
+          "values": [
+            {
+              "name": "loading"
+            },
+            {
+              "name": "loaded"
+            },
+            {
+              "name": "error"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-avatar",
+      "description": "A static avatar component that displays a circular user profile image.\n\nProvide `alt` with a description of the person or entity depicted.\nPass `alt=\"\"` to treat the image as decorative and hide it from assistive\ntechnology.",
+      "attributes": [
+        {
+          "name": "src",
+          "description": "URL of the profile image to display."
+        },
+        {
+          "name": "alt",
+          "description": "Text description of the avatar image."
+        },
+        {
+          "name": "size",
+          "description": "The size of the avatar. Invalid values are kept as set, warn in dev\nmode, and render at the default size.",
+          "values": [
+            {
+              "name": "50"
+            },
+            {
+              "name": "75"
+            },
+            {
+              "name": "100"
+            },
+            {
+              "name": "200"
+            },
+            {
+              "name": "300"
+            },
+            {
+              "name": "400"
+            },
+            {
+              "name": "500"
+            },
+            {
+              "name": "600"
+            },
+            {
+              "name": "700"
+            },
+            {
+              "name": "800"
+            },
+            {
+              "name": "900"
+            },
+            {
+              "name": "1000"
+            },
+            {
+              "name": "1100"
+            },
+            {
+              "name": "1200"
+            },
+            {
+              "name": "1300"
+            },
+            {
+              "name": "1400"
+            },
+            {
+              "name": "1500"
+            }
+          ]
+        },
+        {
+          "name": "outline",
+          "description": "Renders a visual outline around the avatar image."
+        },
+        {
+          "name": "disabled",
+          "description": "Renders the avatar at reduced opacity, indicating the entity is inactive or unavailable."
+        },
+        {
+          "name": "decorative",
+          "description": "Marks the avatar as decorative, hiding it from assistive technology."
+        }
+      ]
+    },
+    {
+      "name": "swc-badge",
+      "description": "A badge component that displays short, descriptive information about an element.\nBadges are typically used to indicate status, categories, or provide supplementary information.",
+      "attributes": [
+        {
+          "name": "variant",
+          "description": "The semantic or non-semantic color variant of the badge.",
+          "values": [
+            {
+              "name": "accent"
+            },
+            {
+              "name": "negative"
+            },
+            {
+              "name": "informative"
+            },
+            {
+              "name": "neutral"
+            },
+            {
+              "name": "positive"
+            },
+            {
+              "name": "notice"
+            },
+            {
+              "name": "fuchsia"
+            },
+            {
+              "name": "indigo"
+            },
+            {
+              "name": "magenta"
+            },
+            {
+              "name": "purple"
+            },
+            {
+              "name": "seafoam"
+            },
+            {
+              "name": "yellow"
+            },
+            {
+              "name": "gray"
+            },
+            {
+              "name": "red"
+            },
+            {
+              "name": "orange"
+            },
+            {
+              "name": "chartreuse"
+            },
+            {
+              "name": "celery"
+            },
+            {
+              "name": "green"
+            },
+            {
+              "name": "cyan"
+            },
+            {
+              "name": "blue"
+            },
+            {
+              "name": "pink"
+            },
+            {
+              "name": "turquoise"
+            },
+            {
+              "name": "brown"
+            },
+            {
+              "name": "cinnamon"
+            },
+            {
+              "name": "silver"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "fixed",
+          "description": "The fixed position of the badge.",
+          "values": [
+            {
+              "name": "block-start"
+            },
+            {
+              "name": "block-end"
+            },
+            {
+              "name": "inline-start"
+            },
+            {
+              "name": "inline-end"
+            }
+          ]
+        },
+        {
+          "name": "subtle",
+          "description": "Whether the badge is subtle."
+        },
+        {
+          "name": "outline",
+          "description": "Whether the badge is outlined.\n\nCan only be used with semantic variants."
+        }
+      ]
+    },
+    {
+      "name": "swc-button",
+      "description": "A button component that triggers an action when activated.",
+      "attributes": [
+        {
+          "name": "variant",
+          "description": "The visual variant of the button.\n\n`outline` fill-style is only supported with `primary` and `secondary`.\n`static-color` is only supported with `primary` and `secondary`.",
+          "values": [
+            {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
+              "name": "accent"
+            },
+            {
+              "name": "negative"
+            }
+          ]
+        },
+        {
+          "name": "fill-style",
+          "description": "The fill style of the button.\n\n`outline` is only supported with `primary` and `secondary` variants.",
+          "values": [
+            {
+              "name": "fill"
+            },
+            {
+              "name": "outline"
+            }
+          ]
+        },
+        {
+          "name": "static-color",
+          "description": "Static color treatment for display over colored or image backgrounds.\nOnly supported with `primary` and `secondary` variants.",
+          "values": [
+            {
+              "name": "white"
+            },
+            {
+              "name": "black"
+            }
+          ]
+        },
+        {
+          "name": "truncate",
+          "description": "Whether overflowing text is truncated with an ellipsis rather than\nwrapping. Replaces the legacy `no-wrap` attribute from 1st-gen."
+        },
+        {
+          "name": "justified",
+          "description": "Enables the button to become full-width, if the container\nallows it."
+        },
+        {
+          "name": "pending",
+          "description": "Whether the element is in a pending (busy) state. The element remains\nfocusable but activation is suppressed."
+        },
+        {
+          "name": "pending-label",
+          "description": "Custom accessible label used during the pending state. When omitted, the\npending label is derived from the resolved non-busy accessible name plus\na busy suffix (e.g. \"Save, busy\")."
+        },
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "description": "Whether the button is disabled. Removes focusability and prevents\ninteraction."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible label forwarded to the internal `<button>` element as\n`aria-label`. Required for icon-only buttons, which have no visible text."
+        }
+      ]
+    },
+    {
+      "name": "swc-button-group",
+      "description": "A button group clusters related actions together, providing consistent\nspacing, sizing, and orientation.",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "orientation",
+          "description": "The layout direction of the button group.\n\nNote: this property does NOT set `aria-orientation` on the host because\n`aria-orientation` is only meaningful for roles that manage arrow-key\nnavigation (e.g. `toolbar`, `listbox`). Since button-group uses\nsequential Tab navigation (not roving tabindex), the attribute would\nbe invalid.",
+          "values": [
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "description": "Whether all buttons in the group are disabled. When `true`, forces\nevery slotted button child to `disabled`. When `false`, children\nretain their individual disabled state — a button slotted with\n`disabled` remains disabled even when the group is enabled."
+        },
+        {
+          "name": "align",
+          "description": "The alignment of buttons within the group along the main axis.",
+          "values": [
+            {
+              "name": "start"
+            },
+            {
+              "name": "end"
+            },
+            {
+              "name": "center"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-card",
+      "description": "",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "xs"
+            },
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "variant",
+          "description": "The visual variant of the card.",
+          "values": [
+            {
+              "name": "primary"
+            },
+            {
+              "name": "secondary"
+            },
+            {
+              "name": "tertiary"
+            },
+            {
+              "name": "quiet"
+            }
+          ]
+        },
+        {
+          "name": "density",
+          "description": "The density of the card, controlling internal spacing and gaps.",
+          "values": [
+            {
+              "name": "compact"
+            },
+            {
+              "name": "regular"
+            },
+            {
+              "name": "spacious"
+            }
+          ]
+        },
+        {
+          "name": "title-as-link",
+          "description": "Indicates the consumer has wrapped their `title` slot content in a real\nlink. Extends that link's hit area to cover the card surface while\nleaving navigation entirely consumer-owned; Card accepts no `href`."
+        },
+        {
+          "name": "selectable",
+          "description": "Makes the card focusable and captures surface clicks (excluding nested\ninteractive targets) to dispatch a `swc-card-click` event, independent\nof `titleAsLink`."
+        }
+      ]
+    },
+    {
+      "name": "swc-close-button",
+      "description": "A compact dismiss control for dialogs, banners, toasts, and similar chrome.\n\nRenders a native `<button type=\"button\">` with delegated focus. Every\ninstance needs a discernible name via `accessible-label`. The cross icon is\ndecorative (`aria-hidden=\"true\"`).",
+      "attributes": [
+        {
+          "name": "static-color",
+          "description": "Static color treatment for display over colored or image backgrounds.",
+          "values": [
+            {
+              "name": "white"
+            },
+            {
+              "name": "black"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "description": "Whether the button is disabled. Removes focusability and prevents\ninteraction."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible label forwarded to the internal `<button>` element as\n`aria-label`. Required for icon-only buttons, which have no visible text."
+        }
+      ]
+    },
+    {
+      "name": "swc-color-handle",
+      "description": "A draggable dot rendered on top of a color area, slider, or wheel that shows\nthe currently picked color over an opacity checkerboard and pops a built-in\n`<swc-color-loupe>` on touch. It is a non-interactive, visual-only primitive;\naccessibility is owned by the parent color picker.",
+      "attributes": [
+        {
+          "name": "color",
+          "description": "The CSS color value shown inside the handle. Supports any valid CSS color\nstring, including alpha transparency (which reveals the checkerboard).\n\nDefault is semi-transparent red so the opacity checkerboard is visible\nwhen the component is rendered without a `color` attribute."
+        },
+        {
+          "name": "disabled",
+          "description": "Reflected. Suppresses the loupe (`open && !disabled`)."
+        },
+        {
+          "name": "focused",
+          "description": "Reflected. Set by the parent color component when the parent picker is\nfocused (keyboard or programmatic); enlarges the handle as the focus\nindicator."
+        },
+        {
+          "name": "open",
+          "description": "Reflected. Shows the built-in loupe; auto-toggled by touch pointers."
+        },
+        {
+          "name": "fill",
+          "description": "Reflected. `true` shows the inner color swatch (1st-gen behavior);\n`false` renders an outline-only handle."
+        }
+      ]
+    },
+    {
+      "name": "swc-color-loupe",
+      "description": "A visual magnifier that displays the currently picked color inside a\nloupe-shaped container with an opacity checkerboard behind transparent\ncolors. The loupe is a non-interactive, visual-only companion to\ncolor selection controls such as `<swc-color-field>`.",
+      "attributes": [
+        {
+          "name": "open",
+          "description": "Whether the loupe is visible. When `false` the loupe is hidden via\nCSS opacity and transform transitions."
+        },
+        {
+          "name": "color",
+          "description": "The CSS color value to display inside the loupe.\nSupports any valid CSS color string, including those with alpha\ntransparency (which reveals the checkerboard behind).\n\nDefault is semi-transparent red so the opacity checkerboard is visible\nwhen the component is rendered without a `color` attribute."
+        }
+      ]
+    },
+    {
+      "name": "swc-conversation-thread",
+      "description": "Thread-level layout wrapper for AI turns with vertical keyboard navigation.\n\nSlotted `<swc-conversation-turn>` children participate in a roving `tabindex` model:\none active turn is tabbable while the rest are programmatically focusable.\nUse <kbd>ArrowUp</kbd> / <kbd>ArrowDown</kbd> to move, and <kbd>Home</kbd> / <kbd>End</kbd>\nto jump to the first/last turn. When new turns are appended, the newest turn\nbecomes the active roving target so re-entering the thread returns to latest content.",
+      "attributes": []
+    },
+    {
+      "name": "swc-conversation-turn",
+      "description": "Aligns one turn in a chat column: user content toward the end (right in LTR)\nand system content toward the start at full width.\n\nSlot **`swc-user-message`** or **`swc-system-message`** inside each turn\nMultiple slotted messages are stacked automatically.\nUser content is capped at 75% of the column, with a 25ch minimum where\nspace permits and a 536px maximum. System content remains full width.\n\nThe inner layout root is exposed as **`role=\"group\"`** with an **`aria-label`**\nderived from **`type`** (**\"User message\"** / **\"System message\"**) so assistive\ntechnology can distinguish user turns from assistant turns, not only alignment.\nUse `accessible-label` to override this label (for localization or product-specific phrasing).",
+      "attributes": [
+        {
+          "name": "type",
+          "description": "`user` — end-aligned; `system` — start-aligned, full width of the column.\nDrives the accessible name of the turn (`User message` vs `System message`).",
+          "values": [
+            {
+              "name": "system"
+            },
+            {
+              "name": "user"
+            }
+          ]
+        },
+        {
+          "name": "accessible-label",
+          "description": "Optional accessible label override for the turn group.\nWhen omitted, the label falls back to `type` (\"User message\" / \"System message\")."
+        }
+      ]
+    },
+    {
+      "name": "swc-divider",
+      "description": "A divider separates and distinguishes sections of content or groups of menu items.",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            }
+          ]
+        },
+        {
+          "name": "vertical",
+          "description": "Whether the divider is vertical. If false, the divider is horizontal. The default is false."
+        },
+        {
+          "name": "static-color",
+          "description": "The static color variant to use for the divider.",
+          "values": [
+            {
+              "name": "white"
+            },
+            {
+              "name": "black"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-dropzone",
+      "description": "A drop zone is a target area that accepts dragged-and-dropped content, typically files,\nfrom the operating system or from within the same page. It pairs a visual drop area with\na required browse button or link that opens the OS file picker for keyboard users.\n\n`role=\"group\"` is fixed on the host element. Provide an accessible name via `aria-label`\nor `aria-labelledby` so assistive technology can announce the upload purpose.",
+      "attributes": [
+        {
+          "name": "dragged-message",
+          "description": "Message announced via the built-in status region when a file is dragged over an\nempty drop zone. Override to localize."
+        },
+        {
+          "name": "filled-message",
+          "description": "Message announced via the built-in status region when a file is accepted.\nOverride to localize."
+        },
+        {
+          "name": "replace-message",
+          "description": "Message announced via the built-in status region when a file is dragged over an\nalready-filled drop zone. Override to localize."
+        },
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            }
+          ]
+        },
+        {
+          "name": "dragged",
+          "description": "Whether files are currently being dragged over the drop zone.\nSet automatically by the component; also settable to reflect programmatic state."
+        },
+        {
+          "name": "filled",
+          "description": "Whether the drop zone has received a file and is in the filled state.\nSet by consuming code after a successful drop or browse-file selection to\nswitch the zone to its filled visual."
+        },
+        {
+          "name": "drop-effect",
+          "description": "The OS drag-cursor feedback shown while a file is held over the zone.\nMaps directly to `DataTransfer.dropEffect`. Settable via the `drop-effect`\nattribute, but property changes do not reflect back to the attribute\nbecause it controls browser chrome, not component state.",
+          "values": [
+            {
+              "name": "copy"
+            },
+            {
+              "name": "move"
+            },
+            {
+              "name": "link"
+            },
+            {
+              "name": "none"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-icon",
+      "description": "The frame for a custom, non-Spectrum SVG: slot an `<svg>` and it gets a\nSpectrum size box, color, and host-owned accessibility. For Spectrum's own\nart, use a workflow icon or a UI icon instead.",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "xs"
+            },
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible label for the icon. When empty the icon is decorative."
+        }
+      ]
+    },
+    {
+      "name": "swc-icon-3d",
+      "description": "3D workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-3d-asset",
+      "description": "3DAsset workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-3d-material",
+      "description": "3DMaterial workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-abc",
+      "description": "ABC workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-accessibility",
+      "description": "Accessibility workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-add",
+      "description": "Add workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-add-circle",
+      "description": "AddCircle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-add-content",
+      "description": "AddContent workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-ai-chat-conversation",
+      "description": "AIChatConversation workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-ai-expand",
+      "description": "AIExpand workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-ai-fill",
+      "description": "AIFill workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-ai-image",
+      "description": "AIImage workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-ai-image-generate",
+      "description": "AIImageGenerate workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-ai-layer",
+      "description": "AILayer workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-ai-mark",
+      "description": "AIMark workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-ai-search",
+      "description": "AISearch workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-alert-diamond",
+      "description": "AlertDiamond workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-alert-diamond-orange",
+      "description": "AlertDiamondOrange workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-alert-triangle",
+      "description": "AlertTriangle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-alert-triangle-red",
+      "description": "AlertTriangleRed workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-align-bottom",
+      "description": "AlignBottom workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-align-center",
+      "description": "AlignCenter workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-align-left",
+      "description": "AlignLeft workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-align-middle",
+      "description": "AlignMiddle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-align-right",
+      "description": "AlignRight workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-align-top",
+      "description": "AlignTop workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-animation",
+      "description": "Animation workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-animation-no",
+      "description": "AnimationNo workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-app",
+      "description": "App workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-apps",
+      "description": "Apps workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-apps-all",
+      "description": "AppsAll workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-archive",
+      "description": "Archive workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-arrow-curved",
+      "description": "ArrowCurved workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-arrow-head-tool",
+      "description": "ArrowHeadTool workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-arrow-ui-left",
+      "description": "ArrowUILeft workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-arrow-ui-right",
+      "description": "ArrowUIRight workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-arrow-up-send",
+      "description": "ArrowUpSend workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-artboard",
+      "description": "Artboard workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-aspect-ratio",
+      "description": "AspectRatio workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-asset",
+      "description": "Asset workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-attach",
+      "description": "Attach workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-audio-wave",
+      "description": "AudioWave workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-auto-select-subject",
+      "description": "AutoSelectSubject workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-background",
+      "description": "Background workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-badge-verified",
+      "description": "BadgeVerified workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-bell",
+      "description": "Bell workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-bell-rotated",
+      "description": "BellRotated workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-beta-app",
+      "description": "BetaApp workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-binoculars",
+      "description": "Binoculars workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-blur",
+      "description": "Blur workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-bookmark",
+      "description": "Bookmark workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-bookmark-single-filled",
+      "description": "BookmarkSingleFilled workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-brand",
+      "description": "Brand workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-briefcase",
+      "description": "Briefcase workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-brightness-contrast",
+      "description": "BrightnessContrast workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-brush",
+      "description": "Brush workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-bug",
+      "description": "Bug workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-building",
+      "description": "Building workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-buildings",
+      "description": "Buildings workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-calendar",
+      "description": "Calendar workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-calendar-add",
+      "description": "CalendarAdd workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-calendar-day",
+      "description": "CalendarDay workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-calendar-edit",
+      "description": "CalendarEdit workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-calendar-week",
+      "description": "CalendarWeek workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-call-center",
+      "description": "CallCenter workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-camera",
+      "description": "Camera workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-camera-properties",
+      "description": "CameraProperties workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-cancel",
+      "description": "Cancel workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-cc-library",
+      "description": "CCLibrary workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-channel",
+      "description": "Channel workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-chart-bar-vert",
+      "description": "ChartBarVert workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-chart-pie",
+      "description": "ChartPie workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-chart-trend",
+      "description": "ChartTrend workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-chat",
+      "description": "Chat workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-check-box",
+      "description": "CheckBox workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-checkmark",
+      "description": "Checkmark workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-checkmark-circle",
+      "description": "CheckmarkCircle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-checkmark-circle-green",
+      "description": "CheckmarkCircleGreen workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-chevron-double-left",
+      "description": "ChevronDoubleLeft workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-chevron-double-right",
+      "description": "ChevronDoubleRight workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-chevron-down",
+      "description": "ChevronDown workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-chevron-left",
+      "description": "ChevronLeft workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-chevron-right",
+      "description": "ChevronRight workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-chevron-up",
+      "description": "ChevronUp workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-circle",
+      "description": "Circle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-clock",
+      "description": "Clock workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-clock-pending",
+      "description": "ClockPending workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-close",
+      "description": "Close workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-close-captions",
+      "description": "CloseCaptions workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-close-circle",
+      "description": "CloseCircle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-cloud",
+      "description": "Cloud workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-cloud-state-disconnected",
+      "description": "CloudStateDisconnected workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-cloud-state-error",
+      "description": "CloudStateError workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-cloud-state-in-progress",
+      "description": "CloudStateInProgress workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-cloud-state-online",
+      "description": "CloudStateOnline workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-cloud-state-paused",
+      "description": "CloudStatePaused workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-cloud-state-pending",
+      "description": "CloudStatePending workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-code",
+      "description": "Code workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-collection",
+      "description": "Collection workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-color",
+      "description": "Color workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-color-fill",
+      "description": "ColorFill workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-color-harmony",
+      "description": "ColorHarmony workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-comment",
+      "description": "Comment workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-comment-checkmark",
+      "description": "CommentCheckmark workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-comment-hide",
+      "description": "CommentHide workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-comment-remove",
+      "description": "CommentRemove workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-comment-show",
+      "description": "CommentShow workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-comment-text",
+      "description": "CommentText workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-community",
+      "description": "Community workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-compare",
+      "description": "Compare workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-contextual-task-bar",
+      "description": "ContextualTaskBar workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-contrast",
+      "description": "Contrast workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-copy",
+      "description": "Copy workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-corner-radius",
+      "description": "CornerRadius workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-corner-radius-bottom-left",
+      "description": "CornerRadiusBottomLeft workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-corner-radius-each",
+      "description": "CornerRadiusEach workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-corner-radius-top-left",
+      "description": "CornerRadiusTopLeft workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-corner-radius-top-right",
+      "description": "CornerRadiusTopRight workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-crop",
+      "description": "Crop workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-crop-rotate",
+      "description": "CropRotate workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-cursor-click",
+      "description": "CursorClick workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-cut",
+      "description": "Cut workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-data",
+      "description": "Data workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-data-add",
+      "description": "DataAdd workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-data-refresh",
+      "description": "DataRefresh workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-data-settings",
+      "description": "DataSettings workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-data-upload",
+      "description": "DataUpload workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-delete",
+      "description": "Delete workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-device-all",
+      "description": "DeviceAll workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-device-desktop",
+      "description": "DeviceDesktop workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-device-desktop-mobile",
+      "description": "DeviceDesktopMobile workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-device-laptop",
+      "description": "DeviceLaptop workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-device-mobile",
+      "description": "DeviceMobile workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-device-multiscreen",
+      "description": "DeviceMultiscreen workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-device-phone",
+      "description": "DevicePhone workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-device-tablet",
+      "description": "DeviceTablet workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-direct-select",
+      "description": "DirectSelect workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-discover",
+      "description": "Discover workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-distribute-bottom-edge",
+      "description": "DistributeBottomEdge workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-distribute-left-edge",
+      "description": "DistributeLeftEdge workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-distribute-right-edge",
+      "description": "DistributeRightEdge workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-distribute-top-edge",
+      "description": "DistributeTopEdge workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-download",
+      "description": "Download workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-draw",
+      "description": "Draw workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-duplicate",
+      "description": "Duplicate workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-edit",
+      "description": "Edit workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-edit-no",
+      "description": "EditNo workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-education",
+      "description": "Education workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-effect-border",
+      "description": "EffectBorder workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-effects",
+      "description": "Effects workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-email",
+      "description": "Email workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-emoji",
+      "description": "Emoji workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-enterprise",
+      "description": "Enterprise workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-erase",
+      "description": "Erase workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-export",
+      "description": "Export workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-export-to",
+      "description": "ExportTo workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-exposure",
+      "description": "Exposure workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-eyedropper",
+      "description": "Eyedropper workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-feedback",
+      "description": "Feedback workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-file",
+      "description": "File workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-file-add",
+      "description": "FileAdd workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-file-convert",
+      "description": "FileConvert workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-file-text",
+      "description": "FileText workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-file-user",
+      "description": "FileUser workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-files",
+      "description": "Files workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-filmstrip",
+      "description": "Filmstrip workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-filter",
+      "description": "Filter workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-filters",
+      "description": "Filters workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-find-and-replace",
+      "description": "FindAndReplace workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-flag",
+      "description": "Flag workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-flip-horizontal",
+      "description": "FlipHorizontal workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-flip-vertical",
+      "description": "FlipVertical workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-folder",
+      "description": "Folder workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-folder-add",
+      "description": "FolderAdd workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-folder-breadcrumb",
+      "description": "FolderBreadcrumb workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-folder-clock",
+      "description": "FolderClock workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-folder-move-to",
+      "description": "FolderMoveTo workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-folder-open",
+      "description": "FolderOpen workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-folder-search",
+      "description": "FolderSearch workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-font-picker",
+      "description": "FontPicker workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-full-screen",
+      "description": "FullScreen workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-full-screen-exit",
+      "description": "FullScreenExit workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-gift",
+      "description": "Gift workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-globe-grid",
+      "description": "GlobeGrid workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-gradient",
+      "description": "Gradient workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-gradient-horizontal",
+      "description": "GradientHorizontal workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-gradient-radial",
+      "description": "GradientRadial workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-grid-type-dots",
+      "description": "GridTypeDots workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-grid-type-lines",
+      "description": "GridTypeLines workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-grids-and-rulers",
+      "description": "GridsAndRulers workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-group",
+      "description": "Group workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-group-no",
+      "description": "GroupNo workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-hand",
+      "description": "Hand workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-heart",
+      "description": "Heart workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-heart-filled",
+      "description": "HeartFilled workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-help-circle",
+      "description": "HelpCircle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-history",
+      "description": "History workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-home",
+      "description": "Home workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-image",
+      "description": "Image workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-image-add",
+      "description": "ImageAdd workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-image-background-remove",
+      "description": "ImageBackgroundRemove workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-images",
+      "description": "Images workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-import",
+      "description": "Import workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-info-circle",
+      "description": "InfoCircle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-interaction",
+      "description": "Interaction workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-invert",
+      "description": "Invert workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-invite",
+      "description": "Invite workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-key",
+      "description": "Key workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-keyboard",
+      "description": "Keyboard workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-lasso-select",
+      "description": "LassoSelect workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-layers",
+      "description": "Layers workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-layout",
+      "description": "Layout workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-leave",
+      "description": "Leave workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-lightbulb",
+      "description": "Lightbulb workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-lighten",
+      "description": "Lighten workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-line",
+      "description": "Line workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-line-height",
+      "description": "LineHeight workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-link",
+      "description": "Link workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-link-vertical",
+      "description": "LinkVertical workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-list-bulleted",
+      "description": "ListBulleted workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-list-multi-select",
+      "description": "ListMultiSelect workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-list-numbered",
+      "description": "ListNumbered workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-location",
+      "description": "Location workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-lock",
+      "description": "Lock workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-lock-open",
+      "description": "LockOpen workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-logo",
+      "description": "Logo workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-magic-wand",
+      "description": "MagicWand workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-market",
+      "description": "Market workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-mask",
+      "description": "Mask workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-mask-disable",
+      "description": "MaskDisable workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-maximize",
+      "description": "Maximize workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-media-offline",
+      "description": "MediaOffline workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-mention",
+      "description": "Mention workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-menu-hamburger",
+      "description": "MenuHamburger workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-microphone",
+      "description": "Microphone workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-microphone-off",
+      "description": "MicrophoneOff workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-minimize",
+      "description": "Minimize workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-more",
+      "description": "More workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-more-vertical",
+      "description": "MoreVertical workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-move",
+      "description": "Move workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-movie-camera",
+      "description": "MovieCamera workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-music-note",
+      "description": "MusicNote workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-naming-order",
+      "description": "NamingOrder workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-new",
+      "description": "New workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-nudge",
+      "description": "Nudge workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-open-in",
+      "description": "OpenIn workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-order",
+      "description": "Order workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-order-bottom",
+      "description": "OrderBottom workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-order-one-down",
+      "description": "OrderOneDown workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-order-one-up",
+      "description": "OrderOneUp workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-order-top",
+      "description": "OrderTop workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-orientation-landscape",
+      "description": "OrientationLandscape workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-orientation-portrait",
+      "description": "OrientationPortrait workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-panel-collapse",
+      "description": "PanelCollapse workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-panel-expand",
+      "description": "PanelExpand workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-panel-right-collapse",
+      "description": "PanelRightCollapse workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-panel-right-expand",
+      "description": "PanelRightExpand workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-paste",
+      "description": "Paste workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-path",
+      "description": "Path workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-pattern",
+      "description": "Pattern workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-pause",
+      "description": "Pause workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-pause-circle",
+      "description": "PauseCircle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-pen-brush",
+      "description": "PenBrush workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-people",
+      "description": "People workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-people-group",
+      "description": "PeopleGroup workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-percentage",
+      "description": "Percentage workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-pin-off",
+      "description": "PinOff workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-pin-on",
+      "description": "PinOn workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-play",
+      "description": "Play workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-plugin",
+      "description": "Plugin workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-plugin-gear",
+      "description": "PluginGear workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-polygon3",
+      "description": "Polygon3 workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-polygon4",
+      "description": "Polygon4 workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-polygon5",
+      "description": "Polygon5 workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-polygon6",
+      "description": "Polygon6 workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-premium-icon",
+      "description": "PremiumIcon workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-preview",
+      "description": "Preview workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-print",
+      "description": "Print workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-project",
+      "description": "Project workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-project-add-into",
+      "description": "ProjectAddInto workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-project-create",
+      "description": "ProjectCreate workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-promote",
+      "description": "Promote workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-prompt",
+      "description": "Prompt workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-properties",
+      "description": "Properties workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-prototyping",
+      "description": "Prototyping workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-publish",
+      "description": "Publish workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-publish-no",
+      "description": "PublishNo workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-radio-button",
+      "description": "RadioButton workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-rectangle-horiz",
+      "description": "RectangleHoriz workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-redo",
+      "description": "Redo workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-refresh",
+      "description": "Refresh workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-remove-circle",
+      "description": "RemoveCircle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-rename",
+      "description": "Rename workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-replace",
+      "description": "Replace workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-report-abuse",
+      "description": "ReportAbuse workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-resize",
+      "description": "Resize workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-revert",
+      "description": "Revert workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-review-link",
+      "description": "ReviewLink workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-ribbon",
+      "description": "Ribbon workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-rocket-quick-actions",
+      "description": "RocketQuickActions workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-rotate-ccw",
+      "description": "RotateCCW workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-rotate-cw",
+      "description": "RotateCW workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-rotate-orientation",
+      "description": "RotateOrientation workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-ruler",
+      "description": "Ruler workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-saturation",
+      "description": "Saturation workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-save-floppy",
+      "description": "SaveFloppy workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-search",
+      "description": "Search workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-select",
+      "description": "Select workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-select-all-items",
+      "description": "SelectAllItems workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-select-and-move",
+      "description": "SelectAndMove workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-select-multi",
+      "description": "SelectMulti workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-select-no",
+      "description": "SelectNo workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-select-none",
+      "description": "SelectNone workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-select-rectangle",
+      "description": "SelectRectangle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-send",
+      "description": "Send workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-settings",
+      "description": "Settings workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-shapes",
+      "description": "Shapes workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-share",
+      "description": "Share workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-share-android",
+      "description": "ShareAndroid workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-shopping-cart",
+      "description": "ShoppingCart workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-shuffle",
+      "description": "Shuffle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-similar",
+      "description": "Similar workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-slideshow",
+      "description": "Slideshow workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-slow-connection-circle",
+      "description": "SlowConnectionCircle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-social-network",
+      "description": "SocialNetwork workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-sort",
+      "description": "Sort workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-sort-down",
+      "description": "SortDown workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-sort-up",
+      "description": "SortUp workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-speed-fast",
+      "description": "SpeedFast workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-stamp-clone",
+      "description": "StampClone workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-star",
+      "description": "Star workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-star-filled",
+      "description": "StarFilled workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-step-backward",
+      "description": "StepBackward workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-step-forward",
+      "description": "StepForward workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-sticky-note",
+      "description": "StickyNote workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-stop-processing",
+      "description": "StopProcessing workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-stroke-dotted",
+      "description": "StrokeDotted workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-stroke-solid",
+      "description": "StrokeSolid workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-stroke-width",
+      "description": "StrokeWidth workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-switch",
+      "description": "Switch workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-switch-vertical",
+      "description": "SwitchVertical workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-table",
+      "description": "Table workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-tag",
+      "description": "Tag workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-tag-bold",
+      "description": "TagBold workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-tag-italic",
+      "description": "TagItalic workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-tag-strike-through",
+      "description": "TagStrikeThrough workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-tag-underline",
+      "description": "TagUnderline workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-target",
+      "description": "Target workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-temperature",
+      "description": "Temperature workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-template",
+      "description": "Template workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text",
+      "description": "Text workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-add",
+      "description": "TextAdd workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-align-center",
+      "description": "TextAlignCenter workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-align-justify",
+      "description": "TextAlignJustify workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-align-left",
+      "description": "TextAlignLeft workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-align-right",
+      "description": "TextAlignRight workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-bold",
+      "description": "TextBold workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-caps-all",
+      "description": "TextCapsAll workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-caps-small",
+      "description": "TextCapsSmall workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-highlight",
+      "description": "TextHighlight workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-increase",
+      "description": "TextIncrease workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-italic",
+      "description": "TextItalic workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-numbers",
+      "description": "TextNumbers workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-paragraph",
+      "description": "TextParagraph workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-replace-comment",
+      "description": "TextReplaceComment workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-size",
+      "description": "TextSize workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-strike-through",
+      "description": "TextStrikeThrough workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-subscript",
+      "description": "TextSubscript workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-superscript",
+      "description": "TextSuperscript workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-text-underline",
+      "description": "TextUnderline workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-thumb-down",
+      "description": "ThumbDown workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-thumb-up",
+      "description": "ThumbUp workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-toggle",
+      "description": "Toggle workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-tools",
+      "description": "Tools workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-transcript",
+      "description": "Transcript workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-transform-distort",
+      "description": "TransformDistort workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-transform-generic",
+      "description": "TransformGeneric workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-transform-perspective",
+      "description": "TransformPerspective workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-transform-skew",
+      "description": "TransformSkew workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-transform-warp",
+      "description": "TransformWarp workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-translate",
+      "description": "Translate workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-tutorials",
+      "description": "Tutorials workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-un-link",
+      "description": "UnLink workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-undo",
+      "description": "Undo workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-unlink-horiz",
+      "description": "UnlinkHoriz workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-unlink-vertical",
+      "description": "UnlinkVertical workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-upload",
+      "description": "Upload workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-upload-to-cloud",
+      "description": "UploadToCloud workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-user",
+      "description": "User workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-user-add",
+      "description": "UserAdd workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-user-avatar",
+      "description": "UserAvatar workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-user-avatar-cursor",
+      "description": "UserAvatarCursor workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-user-edit",
+      "description": "UserEdit workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-user-following",
+      "description": "UserFollowing workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-user-group",
+      "description": "UserGroup workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-user-lock",
+      "description": "UserLock workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-user-settings",
+      "description": "UserSettings workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-users-lock",
+      "description": "UsersLock workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-vector-draw",
+      "description": "VectorDraw workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-video",
+      "description": "Video workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-view-grid",
+      "description": "ViewGrid workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-view-grid-fluid",
+      "description": "ViewGridFluid workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-view-list",
+      "description": "ViewList workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-view-transparency",
+      "description": "ViewTransparency workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-visibility",
+      "description": "Visibility workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-visibility-off",
+      "description": "VisibilityOff workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-volume-off",
+      "description": "VolumeOff workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-volume-one",
+      "description": "VolumeOne workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-volume-two",
+      "description": "VolumeTwo workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-wallet",
+      "description": "Wallet workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-web-nav-bar",
+      "description": "WebNavBar workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-web-page",
+      "description": "WebPage workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-zoom-fit-to-height",
+      "description": "ZoomFitToHeight workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-zoom-fit-to-screen",
+      "description": "ZoomFitToScreen workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-zoom-fit-to-width",
+      "description": "ZoomFitToWidth workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-zoom-in",
+      "description": "ZoomIn workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-icon-zoom-out",
+      "description": "ZoomOut workflow icon.",
+      "attributes": []
+    },
+    {
+      "name": "swc-illustrated-message",
+      "description": "",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the message",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            }
+          ]
+        },
+        {
+          "name": "orientation",
+          "description": "The layout orientation",
+          "values": [
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-infield-button",
+      "description": "A compact icon button embedded inside a form field (e.g. number field increment/decrement\ncontrol, search field clear button). Clickable via pointer only; not in the tab order.\nThe parent field owns all keyboard behavior and provides the visible focus ring.",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "Size delegated from the parent field. Defaults to medium when no parent sets it, though standalone usage is not supported.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "quiet",
+          "description": "Applies the quiet (no-background) visual treatment. Used when the infield button\nis part of a quiet field variant."
+        },
+        {
+          "name": "disabled",
+          "description": "Whether the button is disabled. Removes focusability and prevents\ninteraction."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible label forwarded to the internal `<button>` element as\n`aria-label`. Required for icon-only buttons, which have no visible text."
+        }
+      ]
+    },
+    {
+      "name": "swc-menu",
+      "description": "A menu is a list of actions or options anchored to an externally-referenced\ntrigger, following the menu-button pattern. `swc-menu-item` rows\n(`swc-menu-group` and `swc-divider` as a separator join in a later\nmigration phase) render in a shadow-internal `role=\"menu\"` surface.\n\nThe behavior (trigger and ARIA wiring, positioning, keyboard navigation,\nand event dispatch) lives in `MenuBase`; this class supplies only the\nstyles, the render template, and the shadow-DOM element getter it\noverrides.",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "for",
+          "description": "The `id` of the trigger element in the same document tree root."
+        },
+        {
+          "name": "placement",
+          "description": "Where the anchored surface opens relative to the trigger, and its\ncross-axis alignment against it.",
+          "values": [
+            {
+              "name": "bottom-start"
+            },
+            {
+              "name": "bottom-end"
+            },
+            {
+              "name": "top-start"
+            },
+            {
+              "name": "top-end"
+            },
+            {
+              "name": "left-top"
+            },
+            {
+              "name": "left-bottom"
+            },
+            {
+              "name": "start-top"
+            },
+            {
+              "name": "start-bottom"
+            },
+            {
+              "name": "right-top"
+            },
+            {
+              "name": "right-bottom"
+            },
+            {
+              "name": "end-top"
+            },
+            {
+              "name": "end-bottom"
+            }
+          ]
+        },
+        {
+          "name": "should-flip",
+          "description": "Whether the surface may reposition to the opposite side when the\nrequested direction does not fit within the viewport."
+        },
+        {
+          "name": "open",
+          "description": "Whether the menu is open."
+        }
+      ]
+    },
+    {
+      "name": "swc-menu-item",
+      "description": "A row of actions or options inside a menu. Rows are slotted into\n`swc-menu`, which owns opening and closing the surface and moving focus\nbetween rows.\n\nThe behavior (role, disabled semantics, and size) lives in `MenuItemBase`;\nthis class supplies the styles and the render template.",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "description": "Whether the row is unavailable for interaction.\n\nExposed as `aria-disabled`, never the native `disabled` attribute, so the\nrow keeps its place in the menu's roving tabindex and stays reachable by\narrow keys. A row a user cannot find is a row they cannot be told about."
+        }
+      ]
+    },
+    {
+      "name": "swc-message-feedback",
+      "description": "Binary positive / negative feedback control for AI responses.\n\nArrow keys use `FocusgroupNavigationController` (horizontal) for roving focus\nbetween options. Selection is activation-based (click, Enter, or Space).",
+      "attributes": [
+        {
+          "name": "status",
+          "description": "The currently selected feedback status.\n- `positive`: positive feedback selected\n- `negative`: negative feedback selected\n- `undefined`: no feedback selected\n\nThis is controlled by the consumer. The component dispatches `swc-message-feedback-change`\non click and expects the parent to update `status`.",
+          "values": [
+            {
+              "name": "negative"
+            },
+            {
+              "name": "positive"
+            }
+          ]
+        },
+        {
+          "name": "group-label",
+          "description": "Accessible label for the feedback button group."
+        },
+        {
+          "name": "positive-label",
+          "description": "Accessible label for the positive feedback button."
+        },
+        {
+          "name": "negative-label",
+          "description": "Accessible label for the negative feedback button."
+        }
+      ]
+    },
+    {
+      "name": "swc-message-sources",
+      "description": "Collapsible list of sources used to generate an AI response.\n\nSlot `<a>` elements into the default slot. Each anchor's **text content**\nis used as the visible label — rich HTML inside the anchor is not preserved.\nAll attributes on the original anchor (`href`, `target`, `rel`, `data-*`,\netc.) are forwarded to the rendered link. Non-anchor elements are ignored.",
+      "attributes": [
+        {
+          "name": "open",
+          "description": "Whether the sources list is open."
+        },
+        {
+          "name": "label",
+          "description": "Label shown in the disclosure button and applied to list ARIA labelling."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Optional accessible label override for assistive technologies."
+        }
+      ]
+    },
+    {
+      "name": "swc-meter",
+      "description": "A meter is a non-focusable, read-only bar that displays a value inside a\nfixed range. The WAI-ARIA `meter` role lives on the shadow\n`.swc-LinearProgress` wrapper; the host carries no ARIA role.",
+      "attributes": [
+        {
+          "name": "variant",
+          "description": "The variant of the meter. Drives the bar fill color.",
+          "values": [
+            {
+              "name": "negative"
+            },
+            {
+              "name": "informative"
+            },
+            {
+              "name": "positive"
+            },
+            {
+              "name": "notice"
+            }
+          ]
+        },
+        {
+          "name": "value",
+          "description": "Current value. Sanitized via `clampedValue` for rendering and\n`aria-valuenow`. Non-numeric text is kept as set, warns in dev mode,\nand renders as the minimum; a removed attribute resets to `0`."
+        },
+        {
+          "name": "min-value",
+          "description": "Bottom of the value range. Non-numeric text is kept as set, warns in\ndev mode, and renders as `0`; a removed attribute resets to `0`."
+        },
+        {
+          "name": "max-value",
+          "description": "Top of the value range. Non-numeric text is kept as set, warns in dev\nmode, and renders as `100`; a removed attribute resets to `100`."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Rare-case accessible-name fallback used when there is no visible\n`label` slot content (for example, a data grid of meters).\nRenders into `aria-label` on the role element when set."
+        },
+        {
+          "name": "value-label",
+          "description": "Custom value text (e.g. `\"1 of 4\"`). Overrides the auto-formatted\nvalue in both rendered text and `aria-valuetext`."
+        },
+        {
+          "name": "label-position",
+          "description": "Position of the label relative to the bar.",
+          "values": [
+            {
+              "name": "top"
+            },
+            {
+              "name": "side"
+            }
+          ]
+        },
+        {
+          "name": "static-color",
+          "description": "Static color override for use on images or colored backgrounds.",
+          "values": [
+            {
+              "name": "white"
+            },
+            {
+              "name": "black"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-permission-request",
+      "description": "Collects a decision for one named resource and action.\n\nThis presentation component does not grant capabilities or execute tools.",
+      "attributes": [
+        {
+          "name": "heading",
+          "description": "Accessible region heading."
+        },
+        {
+          "name": "resource",
+          "description": "Exact resource and capability involved in this request."
+        },
+        {
+          "name": "risk",
+          "description": "Risk classification supplied by the application, not inferred by this card.",
+          "values": [
+            {
+              "name": "low"
+            },
+            {
+              "name": "medium"
+            },
+            {
+              "name": "high"
+            }
+          ]
+        },
+        {
+          "name": "decision",
+          "description": "Decision for this request. The application owns enforcement and persistence.",
+          "values": [
+            {
+              "name": "pending"
+            },
+            {
+              "name": "allowed"
+            },
+            {
+              "name": "denied"
+            }
+          ]
+        },
+        {
+          "name": "allow-label",
+          "description": "Label for the one-request allow action."
+        },
+        {
+          "name": "deny-label",
+          "description": "Label for the deny action."
+        }
+      ]
+    },
+    {
+      "name": "swc-pixel-loader",
+      "description": "The AI pixel loader: an assembling/disassembling \"pixel-fall\"\nicon animation for loading and generating states. A grid of cells drops in to\nassemble the active icon, holds, then drops away before the next loop.",
+      "attributes": [
+        {
+          "name": "icon",
+          "description": "Icon to display. Ignored while `preset` is set.",
+          "values": [
+            {
+              "name": "arrow"
+            },
+            {
+              "name": "aiLogo"
+            },
+            {
+              "name": "brush"
+            },
+            {
+              "name": "eye"
+            },
+            {
+              "name": "hourglass"
+            },
+            {
+              "name": "mag"
+            },
+            {
+              "name": "crop"
+            },
+            {
+              "name": "flower"
+            },
+            {
+              "name": "image"
+            },
+            {
+              "name": "lasso"
+            },
+            {
+              "name": "page"
+            },
+            {
+              "name": "wand"
+            },
+            {
+              "name": "bargraph"
+            },
+            {
+              "name": "trefoil"
+            },
+            {
+              "name": "dial"
+            },
+            {
+              "name": "folder"
+            },
+            {
+              "name": "cloud"
+            },
+            {
+              "name": "comment"
+            },
+            {
+              "name": "filter"
+            },
+            {
+              "name": "microphone"
+            },
+            {
+              "name": "pencil"
+            },
+            {
+              "name": "potion"
+            },
+            {
+              "name": "slider"
+            },
+            {
+              "name": "timeline"
+            },
+            {
+              "name": "eyedrop"
+            },
+            {
+              "name": "adobeA"
+            },
+            {
+              "name": "adobeD"
+            },
+            {
+              "name": "adobeO"
+            },
+            {
+              "name": "adobeB"
+            },
+            {
+              "name": "adobeE"
+            }
+          ]
+        },
+        {
+          "name": "preset",
+          "description": "Cycles through a themed sequence of icons, one per loop, instead of a\nsingle `icon`. The `mega` preset shuffles its sequence per instance while\nkeeping `aiLogo` first and the Adobe letter icons in order.",
+          "values": [
+            {
+              "name": "cc"
+            },
+            {
+              "name": "dc"
+            },
+            {
+              "name": "exp"
+            },
+            {
+              "name": "analyze"
+            },
+            {
+              "name": "mega"
+            }
+          ]
+        },
+        {
+          "name": "paused",
+          "description": "Renders the fully-settled, non-animating appearance."
+        },
+        {
+          "name": "label",
+          "description": "Accessible label for the loading indicator."
+        }
+      ]
+    },
+    {
+      "name": "swc-popover",
+      "description": "An anchored popover surface that renders an internal top-layer element. The\ndefault lifecycle uses a `<div popover=\"auto\">` with native light-dismiss;\nsetting the `modal` attribute renders a `<dialog>` opened via\n`showModal()` for blocking modal behavior.\n\nThe behavior (lifecycle, trigger and ARIA wiring, positioning, events) lives\nin `PopoverBase`; this class supplies only the styles, the render template,\nand the shadow-DOM element getters the base reads.",
+      "attributes": [
+        {
+          "name": "open",
+          "description": "Whether the popover is open."
+        },
+        {
+          "name": "modal",
+          "description": "Opt in to blocking modal behavior (`<dialog>.showModal()`): focus trap,\nbackground inert, native `role=\"dialog\"`. When unset, the popover uses\n`popover=\"auto\"` light-dismiss behavior."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible name for the popover's dialog surface, forwarded as `aria-label`\nto the internal element. Required in both modes (the surface is a dialog);\nthe component dev-warns when opened without one."
+        },
+        {
+          "name": "placement",
+          "description": "The placement of the popover relative to its trigger.",
+          "values": [
+            {
+              "name": "bottom"
+            },
+            {
+              "name": "bottom-left"
+            },
+            {
+              "name": "bottom-right"
+            },
+            {
+              "name": "bottom-start"
+            },
+            {
+              "name": "bottom-end"
+            },
+            {
+              "name": "top"
+            },
+            {
+              "name": "top-left"
+            },
+            {
+              "name": "top-right"
+            },
+            {
+              "name": "top-start"
+            },
+            {
+              "name": "top-end"
+            },
+            {
+              "name": "left"
+            },
+            {
+              "name": "left-top"
+            },
+            {
+              "name": "left-bottom"
+            },
+            {
+              "name": "start"
+            },
+            {
+              "name": "start-top"
+            },
+            {
+              "name": "start-bottom"
+            },
+            {
+              "name": "right"
+            },
+            {
+              "name": "right-top"
+            },
+            {
+              "name": "right-bottom"
+            },
+            {
+              "name": "end"
+            },
+            {
+              "name": "end-top"
+            },
+            {
+              "name": "end-bottom"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "Optional fixed size. When set, the popover uses a fixed inline size\n(`s` → 336px, `m` → 416px, `l` → 576px); when unset, it fits its contents.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            }
+          ]
+        },
+        {
+          "name": "hide-arrow",
+          "description": "Hide the popover's arrow (tip). The arrow is shown by default."
+        },
+        {
+          "name": "offset",
+          "description": "Main-axis offset in pixels from the trigger."
+        },
+        {
+          "name": "cross-offset",
+          "description": "Cross-axis offset in pixels from the trigger."
+        },
+        {
+          "name": "should-flip",
+          "description": "Allow the popover to flip to the opposite side when constrained. When\n`false`, the popover stays in the requested placement."
+        },
+        {
+          "name": "for",
+          "description": "ID of the trigger element in the same document tree root."
+        },
+        {
+          "name": "manual",
+          "description": "Suppress the automatic click-to-toggle wiring on the resolved trigger. When\nset, control visibility through the `open` property instead. ARIA\nrelationship wiring still applies."
+        }
+      ]
+    },
+    {
+      "name": "swc-progress-bar",
+      "description": "A progress bar is a non-focusable, read-only bar that shows the progression of\na system operation such as downloading, uploading, or processing. When the\ncompletion time is unknown, set `indeterminate` to show a looping animation.\nThe WAI-ARIA `progressbar` role lives on the shadow `.swc-LinearProgress`\nwrapper; the host carries no ARIA role.",
+      "attributes": [
+        {
+          "name": "value",
+          "description": "Current value. Sanitized via `clampedValue` for rendering and\n`aria-valuenow`. Non-numeric text is kept as set, warns in dev mode,\nand renders as the minimum; a removed attribute resets to `0`."
+        },
+        {
+          "name": "min-value",
+          "description": "Bottom of the value range. Non-numeric text is kept as set, warns in\ndev mode, and renders as `0`; a removed attribute resets to `0`."
+        },
+        {
+          "name": "max-value",
+          "description": "Top of the value range. Non-numeric text is kept as set, warns in dev\nmode, and renders as `100`; a removed attribute resets to `100`."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Rare-case accessible-name fallback used when there is no visible\n`label` slot content (for example, a data grid of meters).\nRenders into `aria-label` on the role element when set."
+        },
+        {
+          "name": "value-label",
+          "description": "Custom value text (e.g. `\"1 of 4\"`). Overrides the auto-formatted\nvalue in both rendered text and `aria-valuetext`."
+        },
+        {
+          "name": "label-position",
+          "description": "Position of the label relative to the bar.",
+          "values": [
+            {
+              "name": "top"
+            },
+            {
+              "name": "side"
+            }
+          ]
+        },
+        {
+          "name": "static-color",
+          "description": "Static color override for use on images or colored backgrounds.",
+          "values": [
+            {
+              "name": "white"
+            },
+            {
+              "name": "black"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "indeterminate",
+          "description": "When true, the bar runs a looping fill animation and all four\n`aria-value*` attributes are omitted from the DOM. The visible\nvalue text is also omitted."
+        }
+      ]
+    },
+    {
+      "name": "swc-progress-circle",
+      "description": "Progress circles show the progression of a system operation such as downloading, uploading, processing, etc. in a visual way.\n\nThey can represent determinate (with a specific progress value) or indeterminate (loading) progress. If no `progress` value is given, the progress circle is indeterminate.",
+      "attributes": [
+        {
+          "name": "static-color",
+          "description": "Static color variant for use on different backgrounds.\n\nWhen set to 'white', the component uses white styling for images with a dark tinted background.\n\nWhen set to 'black', the component uses black styling for images with a light tinted background.",
+          "values": [
+            {
+              "name": "white"
+            },
+            {
+              "name": "black"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            }
+          ]
+        },
+        {
+          "name": "label",
+          "description": "Accessible label for the progress circle.\n\nUsed to provide context about what is loading or progressing.\nWhen no accessible name is provided (no label, aria-label, or\naria-labelledby), a default \"Loading\" label is applied."
+        },
+        {
+          "name": "progress",
+          "description": "Progress value from 0 to 100.\n\nWhen `null` (indeterminate), the component shows a loading animation.\nSetting a number switches to determinate mode. Removing the `progress`\nattribute or setting this property to `null` returns to indeterminate.\nValues outside 0–100, non-finite numbers, and non-numeric text are kept\nas set, warn in dev mode, and render clamped (anything that isn't a\nfinite number renders as 0).\n\nReflected to the `progress` attribute when set; the attribute is omitted when indeterminate."
+        }
+      ]
+    },
+    {
+      "name": "swc-prompt-field",
+      "description": "Prompt entry surface for AI flows.\n\nUncontrolled with mirror pattern: the component updates its own draft state first,\nthen emits events so consumers can mirror or override that state.",
+      "attributes": [
+        {
+          "name": "disabled",
+          "description": "Disables the textarea, the upload button, file drop, and send. While\n`generating`, the stop button stays enabled so generation can still be\nstopped."
+        },
+        {
+          "name": "generating",
+          "description": "Replaces the send button with a stop button that fires\n`swc-prompt-field-stop`. The textarea stays editable, but Enter doesn't\nsubmit until `generating` is removed."
+        },
+        {
+          "name": "variant",
+          "description": "Visual intensity of the AI brand treatment.",
+          "values": [
+            {
+              "name": "subtle"
+            },
+            {
+              "name": "balanced"
+            },
+            {
+              "name": "prominent"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "Size of the prompt field. An invalid value is kept as set, warns in dev\nmode, and renders the default (`m`).",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            }
+          ]
+        },
+        {
+          "name": "loader",
+          "description": "Status loader artwork: a single icon name (static), or a preset name (`cc`, `dc`, `exp`, `analyze`, `mega`) that cycles a themed sequence. Routed to the loader's icon/preset in `_renderStatusIcon`.",
+          "values": [
+            {
+              "name": "arrow"
+            },
+            {
+              "name": "aiLogo"
+            },
+            {
+              "name": "brush"
+            },
+            {
+              "name": "eye"
+            },
+            {
+              "name": "hourglass"
+            },
+            {
+              "name": "mag"
+            },
+            {
+              "name": "crop"
+            },
+            {
+              "name": "flower"
+            },
+            {
+              "name": "image"
+            },
+            {
+              "name": "lasso"
+            },
+            {
+              "name": "page"
+            },
+            {
+              "name": "wand"
+            },
+            {
+              "name": "bargraph"
+            },
+            {
+              "name": "trefoil"
+            },
+            {
+              "name": "dial"
+            },
+            {
+              "name": "folder"
+            },
+            {
+              "name": "cloud"
+            },
+            {
+              "name": "comment"
+            },
+            {
+              "name": "filter"
+            },
+            {
+              "name": "microphone"
+            },
+            {
+              "name": "pencil"
+            },
+            {
+              "name": "potion"
+            },
+            {
+              "name": "slider"
+            },
+            {
+              "name": "timeline"
+            },
+            {
+              "name": "eyedrop"
+            },
+            {
+              "name": "adobeA"
+            },
+            {
+              "name": "adobeD"
+            },
+            {
+              "name": "adobeO"
+            },
+            {
+              "name": "adobeB"
+            },
+            {
+              "name": "adobeE"
+            },
+            {
+              "name": "cc"
+            },
+            {
+              "name": "dc"
+            },
+            {
+              "name": "exp"
+            },
+            {
+              "name": "analyze"
+            },
+            {
+              "name": "mega"
+            }
+          ]
+        },
+        {
+          "name": "animate-loader",
+          "description": "Animates the status loader while generating; otherwise it stays static. Has no visible effect unless `generating` is also `true`."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible name for the textarea, applied as `aria-label`. Not rendered as visible text."
+        },
+        {
+          "name": "send-accessible-label",
+          "description": "Accessible name for the send button."
+        },
+        {
+          "name": "stop-accessible-label",
+          "description": "Accessible name for the send button while it acts as stop during `generating`."
+        },
+        {
+          "name": "upload-accessible-label",
+          "description": "Accessible name for the upload button."
+        },
+        {
+          "name": "attachment-scroll-prev-accessible-label",
+          "description": "Accessible name for the previous-attachment scroll button."
+        },
+        {
+          "name": "attachment-scroll-next-accessible-label",
+          "description": "Accessible name for the next-attachment scroll button."
+        },
+        {
+          "name": "attachment-strip-accessible-label",
+          "description": "Accessible name for the uploaded-attachments strip landmark."
+        },
+        {
+          "name": "placeholder",
+          "description": "Placeholder text shown inside the textarea."
+        },
+        {
+          "name": "value",
+          "description": "The current textarea value; internally updated and externally mirrorable."
+        },
+        {
+          "name": "min-rows",
+          "description": "Minimum visible textarea rows before growth; unset relies on the natural single-line height."
+        },
+        {
+          "name": "max-rows",
+          "description": "Maximum visible textarea rows before internal scrolling; unset relies on max-block-size alone."
+        }
+      ]
+    },
+    {
+      "name": "swc-radio",
+      "description": "A single option within `swc-radio-group`. Size and emphasis come from the group.",
+      "attributes": [
+        {
+          "name": "value",
+          "description": "Identifies this option as the group's selected value. Plain content\nattribute, not ARIA."
+        },
+        {
+          "name": "checked",
+          "description": "Kept in sync with the enclosing group's `selected`; never emits `\"mixed\"`."
+        },
+        {
+          "name": "disabled",
+          "description": "The item's own disabled state. A disabled group also disables the item\nwithout changing this property, so the item's own state returns when the\ngroup is enabled."
+        }
+      ]
+    },
+    {
+      "name": "swc-radio-group",
+      "description": "Coordinates a set of `swc-radio` items as a single mutually-exclusive selection.",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "accessible-describedby",
+          "description": "Space-separated description IDs in the field's document or shadow root.\nCombines with the visible description or error text."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible name supplied as `aria-label`.\n`accessible-labelledby` takes precedence when both are set."
+        },
+        {
+          "name": "accessible-labelledby",
+          "description": "Space-separated label IDs in the field's document or shadow root.\nTakes precedence over `accessible-label` and the visible label."
+        },
+        {
+          "name": "emphasized",
+          "description": "Emphasis applied to all items' checked indicator."
+        },
+        {
+          "name": "field-status",
+          "description": "Sets one interaction or validation status; `undefined` clears it.\n`disabled` cascades to every slotted item and blocks form participation.\n`invalid` sets a custom error that blocks form submission even when an\nitem is selected. `readonly` blocks selection changes while keeping focus\nmovement working. `required` is separate.",
+          "values": [
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "invalid"
+            },
+            {
+              "name": "readonly"
+            }
+          ]
+        },
+        {
+          "name": "name",
+          "description": "The form control name submitted with the group's selected value."
+        },
+        {
+          "name": "selected",
+          "description": "The `value` of the currently-selected item. On first update, a slotted\nitem's own declarative `checked` takes precedence over this attribute."
+        },
+        {
+          "name": "required",
+          "description": "Requires a selection for form submission."
+        },
+        {
+          "name": "label-position",
+          "description": "Position of the group's label relative to its items.",
+          "values": [
+            {
+              "name": "top"
+            },
+            {
+              "name": "side"
+            }
+          ]
+        },
+        {
+          "name": "orientation",
+          "description": "Layout direction of the managed items.",
+          "values": [
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
+        },
+        {
+          "name": "necessity-indicator",
+          "description": "How the group's necessity is marked in the visible label. `icon` shows an\nasterisk only when `required`. `label` appends `(required)` when required\nand `(optional)` when not required. Requires a visible label to show.",
+          "values": [
+            {
+              "name": "icon"
+            },
+            {
+              "name": "label"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-response-status",
+      "description": "Displays the current status of an AI response generation.",
+      "attributes": [
+        {
+          "name": "status",
+          "description": "Whole response lifecycle status.",
+          "values": [
+            {
+              "name": "active"
+            },
+            {
+              "name": "complete"
+            },
+            {
+              "name": "stopped"
+            }
+          ]
+        },
+        {
+          "name": "open",
+          "description": "`true`: step timeline open."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible name for the step list panel."
+        },
+        {
+          "name": "loader",
+          "description": "Status loader artwork shown while `status=\"active\"`, matching\n`swc-prompt-field`'s `loader` attribute for the same underlying control:\na preset name (`cc`, `dc`, `exp`, `analyze`, `mega`) cycles a themed icon\nsequence; an icon name shows a single static icon. Invalid values are\nkept as set, warn in dev mode, and render the `mega` preset.",
+          "values": [
+            {
+              "name": "arrow"
+            },
+            {
+              "name": "aiLogo"
+            },
+            {
+              "name": "brush"
+            },
+            {
+              "name": "eye"
+            },
+            {
+              "name": "hourglass"
+            },
+            {
+              "name": "mag"
+            },
+            {
+              "name": "crop"
+            },
+            {
+              "name": "flower"
+            },
+            {
+              "name": "image"
+            },
+            {
+              "name": "lasso"
+            },
+            {
+              "name": "page"
+            },
+            {
+              "name": "wand"
+            },
+            {
+              "name": "bargraph"
+            },
+            {
+              "name": "trefoil"
+            },
+            {
+              "name": "dial"
+            },
+            {
+              "name": "folder"
+            },
+            {
+              "name": "cloud"
+            },
+            {
+              "name": "comment"
+            },
+            {
+              "name": "filter"
+            },
+            {
+              "name": "microphone"
+            },
+            {
+              "name": "pencil"
+            },
+            {
+              "name": "potion"
+            },
+            {
+              "name": "slider"
+            },
+            {
+              "name": "timeline"
+            },
+            {
+              "name": "eyedrop"
+            },
+            {
+              "name": "adobeA"
+            },
+            {
+              "name": "adobeD"
+            },
+            {
+              "name": "adobeO"
+            },
+            {
+              "name": "adobeB"
+            },
+            {
+              "name": "adobeE"
+            },
+            {
+              "name": "cc"
+            },
+            {
+              "name": "dc"
+            },
+            {
+              "name": "exp"
+            },
+            {
+              "name": "analyze"
+            },
+            {
+              "name": "mega"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-response-status-step",
+      "description": "One agentic execution step inside `<swc-response-status>`. Renders its own\nicon, title, and (when a description is present) an expandable detail\npanel; the parent only coordinates layout-level state (step add/remove,\nstatus changes) via events and never reads this element's slotted content.",
+      "attributes": [
+        {
+          "name": "status",
+          "description": "Timeline state for connector icons.",
+          "values": [
+            {
+              "name": "active"
+            },
+            {
+              "name": "complete"
+            },
+            {
+              "name": "stopped"
+            }
+          ]
+        },
+        {
+          "name": "open",
+          "description": "Whether this step's description is expanded in the timeline. Steps are\ncollapsed by default regardless of `status`."
+        }
+      ]
+    },
+    {
+      "name": "swc-status-light",
+      "description": "A status light conveys the condition of an entity as a colored dot with a descriptive label.",
+      "attributes": [
+        {
+          "name": "variant",
+          "description": "Semantic or non-semantic color variant for the status dot.",
+          "values": [
+            {
+              "name": "negative"
+            },
+            {
+              "name": "neutral"
+            },
+            {
+              "name": "positive"
+            },
+            {
+              "name": "notice"
+            },
+            {
+              "name": "fuchsia"
+            },
+            {
+              "name": "indigo"
+            },
+            {
+              "name": "magenta"
+            },
+            {
+              "name": "purple"
+            },
+            {
+              "name": "seafoam"
+            },
+            {
+              "name": "yellow"
+            },
+            {
+              "name": "chartreuse"
+            },
+            {
+              "name": "celery"
+            },
+            {
+              "name": "cyan"
+            },
+            {
+              "name": "pink"
+            },
+            {
+              "name": "turquoise"
+            },
+            {
+              "name": "brown"
+            },
+            {
+              "name": "cinnamon"
+            },
+            {
+              "name": "silver"
+            },
+            {
+              "name": "info"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-suggestion-group",
+      "description": "Groups follow-up suggestions shown below a system response.\n\nProvide heading content in `slot=\"heading\"` and control semantics\n(for example `h2`, `h3`, or `p`) from the consuming context. The heading\nslot is required. The host exposes **`role=\"group\"`** with **`aria-labelledby`**\npointing at the slotted heading so the accessible name resolves (labeling\nis not applied to an inner shadow node, which cannot reference light DOM ids).\n\nAdd one or more `<swc-suggestion-item>` elements to the default slot.",
+      "attributes": [
+        {
+          "name": "accessible-label",
+          "description": "Accessible name override for the host `role=\"group\"`. When set, it takes\nprecedence over `aria-labelledby` from the heading slot."
+        }
+      ]
+    },
+    {
+      "name": "swc-suggestion-item",
+      "description": "Interactive suggestion action chip used inside `<swc-suggestion-group>`.\n\nComposes `<swc-button variant=\"secondary\">` and restyles it into a chip via\nthe button's public custom properties. Label content comes from the default\nslot.",
+      "attributes": []
+    },
+    {
+      "name": "swc-system-message",
+      "description": "Layout container for a single system reply: status, body, feedback, sources, and suggestions.\n\n**Presentation order is fixed** by this element's shadow tree: **status -> default content -> feedback -> sources -> suggestions**,\nregardless of the order slotted nodes appear in the host DOM (each child must use the correct **`slot`** name).\n\nSlots:\n- `status` — `<swc-response-status>` thinking/complete indicator\n- default slot — System message body (semantic HTML; styled with Spectrum token variables)\n- `feedback` — `<swc-message-feedback>` positive/negative feedback\n- `sources` — `<swc-message-sources>` collapsible source list\n- `suggestions` — `<swc-suggestion-group>` follow-up suggestion group\n\nWrap with `<swc-conversation-turn type=\"system\">` for column alignment in the thread.",
+      "attributes": []
+    },
+    {
+      "name": "swc-tab",
+      "description": "An individual tab placed inside a `swc-tabs` container.\n\nThe `<label>` wrapper from 1st-gen shadow DOM has been removed. Default\nand icon slot content render without an extra wrapper so implicit label\nsemantics do not conflict with `role=\"tab\"` on the host. See the\n[migration guide](?path=/docs/components-tabs-migration-guide--docs).",
+      "attributes": [
+        {
+          "name": "disabled",
+          "description": "Whether this tab is disabled. Disabled tabs are announced as\nunavailable by assistive technology and cannot be activated,\nbut remain focusable via arrow keys within the tablist."
+        },
+        {
+          "name": "selected",
+          "description": "Whether this tab is currently selected. Managed by the parent\n`swc-tabs` container — consumers should not set this directly.\nUse `swc-tabs[selected]` instead."
+        },
+        {
+          "name": "vertical",
+          "description": "Whether the tab is displayed in vertical orientation.\n\nOrientation is primarily driven by the parent `swc-tabs` `direction`\nattribute; this property remains for styling and any consumers that read\nit explicitly. We can remove it in a future major once vertical layout is\nfully parent-driven only—track that cleanup in the component backlog if\nit becomes redundant in practice."
+        },
+        {
+          "name": "tab-id",
+          "description": "Unique identifier for this tab. Used by the parent `swc-tabs`\nto match this tab to its corresponding `swc-tab-panel`."
+        }
+      ]
+    },
+    {
+      "name": "swc-tab-panel",
+      "description": "A panel that displays content associated with a tab.\n\nThe panel's visibility is managed by the parent `swc-tabs`\ncontainer based on which tab is selected.",
+      "attributes": [
+        {
+          "name": "selected",
+          "description": "Whether this panel is currently visible (its associated tab is\nselected). Managed by the parent `swc-tabs` — consumers should\nnot set this directly."
+        },
+        {
+          "name": "tab-id",
+          "description": "Unique identifier linking this panel to its corresponding tab.\nMust match the `tab-id` attribute on the associated `swc-tab`."
+        }
+      ]
+    },
+    {
+      "name": "swc-tabs",
+      "description": "A tabbed interface for organizing content into separate views where\nonly one view is visible at a time.\n\nUses a three-element architecture: `swc-tabs` (container),\n`swc-tab` (individual tabs), and `swc-tab-panel` (panel content).\n\n**Accessibility:** `role=\"tablist\"`, `aria-label`, and\n`aria-orientation` are co-located on the same inner element.",
+      "attributes": [
+        {
+          "name": "keyboard-activation",
+          "description": "Whether selection follows keyboard focus (`automatic`, default) or the\nuser must press Enter or Space to activate (`manual`). Prefer `manual`\nwhen tab panels are expensive to render or not fully present in the DOM.",
+          "values": [
+            {
+              "name": "manual"
+            },
+            {
+              "name": "automatic"
+            }
+          ]
+        },
+        {
+          "name": "density",
+          "description": "Layout density: `regular` (default) or `compact` (reduced tab spacing).",
+          "values": [
+            {
+              "name": "compact"
+            },
+            {
+              "name": "regular"
+            }
+          ]
+        },
+        {
+          "name": "direction",
+          "description": "The layout direction of the tab list: `horizontal` (default) or `vertical`.",
+          "values": [
+            {
+              "name": "horizontal"
+            },
+            {
+              "name": "vertical"
+            }
+          ]
+        },
+        {
+          "name": "disabled",
+          "description": "Whether the entire tab list is disabled. When `true`,\n`aria-disabled=\"true\"` is applied to the tablist element and\nall interaction is suppressed."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible label for the tablist. Rendered as `aria-label` on the\nelement with `role=\"tablist\"` in the concrete template."
+        },
+        {
+          "name": "selected",
+          "description": "The `tab-id` of the currently selected tab. Setting this property\nupdates which tab appears selected and which panel is visible."
+        }
+      ]
+    },
+    {
+      "name": "swc-text-field",
+      "description": "A single-line text field for entering and editing text.",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "accessible-describedby",
+          "description": "Space-separated description IDs in the field's document or shadow root.\nCombines with the visible description or error text."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible name supplied as `aria-label`.\n`accessible-labelledby` takes precedence when both are set."
+        },
+        {
+          "name": "accessible-labelledby",
+          "description": "Space-separated label IDs in the field's document or shadow root.\nTakes precedence over `accessible-label` and the visible label."
+        },
+        {
+          "name": "value",
+          "description": "Current input value, normalized using the native input type's rules."
+        },
+        {
+          "name": "name",
+          "description": "Name used for the field's entry in `FormData`."
+        },
+        {
+          "name": "type",
+          "description": "Native input type. Unsupported values fall back to `text`.",
+          "values": [
+            {
+              "name": "text"
+            },
+            {
+              "name": "url"
+            },
+            {
+              "name": "tel"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "password"
+            }
+          ]
+        },
+        {
+          "name": "placeholder",
+          "description": "Hint displayed when the field is empty. Does not replace a visible label."
+        },
+        {
+          "name": "pattern",
+          "description": "Regular expression the entire nonempty value must match to pass validation."
+        },
+        {
+          "name": "inputmode",
+          "description": "Suggests a virtual keyboard layout without changing validation."
+        },
+        {
+          "name": "autocomplete",
+          "description": "Browser autofill hint, such as `email` or `username`.",
+          "values": [
+            {
+              "name": ""
+            },
+            {
+              "name": "tel"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "off"
+            },
+            {
+              "name": "on"
+            },
+            {
+              "name": "additional-name"
+            },
+            {
+              "name": "address-level1"
+            },
+            {
+              "name": "address-level2"
+            },
+            {
+              "name": "address-level3"
+            },
+            {
+              "name": "address-level4"
+            },
+            {
+              "name": "address-line1"
+            },
+            {
+              "name": "address-line2"
+            },
+            {
+              "name": "address-line3"
+            },
+            {
+              "name": "bday-day"
+            },
+            {
+              "name": "bday-month"
+            },
+            {
+              "name": "bday-year"
+            },
+            {
+              "name": "cc-csc"
+            },
+            {
+              "name": "cc-exp"
+            },
+            {
+              "name": "cc-exp-month"
+            },
+            {
+              "name": "cc-exp-year"
+            },
+            {
+              "name": "cc-family-name"
+            },
+            {
+              "name": "cc-given-name"
+            },
+            {
+              "name": "cc-name"
+            },
+            {
+              "name": "cc-number"
+            },
+            {
+              "name": "cc-type"
+            },
+            {
+              "name": "country"
+            },
+            {
+              "name": "country-name"
+            },
+            {
+              "name": "current-password"
+            },
+            {
+              "name": "family-name"
+            },
+            {
+              "name": "given-name"
+            },
+            {
+              "name": "honorific-prefix"
+            },
+            {
+              "name": "honorific-suffix"
+            },
+            {
+              "name": "name"
+            },
+            {
+              "name": "new-password"
+            },
+            {
+              "name": "one-time-code"
+            },
+            {
+              "name": "organization"
+            },
+            {
+              "name": "postal-code"
+            },
+            {
+              "name": "street-address"
+            },
+            {
+              "name": "transaction-amount"
+            },
+            {
+              "name": "transaction-currency"
+            },
+            {
+              "name": "username"
+            },
+            {
+              "name": "tel-area-code"
+            },
+            {
+              "name": "tel-country-code"
+            },
+            {
+              "name": "tel-extension"
+            },
+            {
+              "name": "tel-local"
+            },
+            {
+              "name": "tel-local-prefix"
+            },
+            {
+              "name": "tel-local-suffix"
+            },
+            {
+              "name": "tel-national"
+            },
+            {
+              "name": "home tel"
+            },
+            {
+              "name": "home email"
+            },
+            {
+              "name": "home tel-area-code"
+            },
+            {
+              "name": "home tel-country-code"
+            },
+            {
+              "name": "home tel-extension"
+            },
+            {
+              "name": "home tel-local"
+            },
+            {
+              "name": "home tel-local-prefix"
+            },
+            {
+              "name": "home tel-local-suffix"
+            },
+            {
+              "name": "home tel-national"
+            },
+            {
+              "name": "mobile tel"
+            },
+            {
+              "name": "mobile email"
+            },
+            {
+              "name": "mobile tel-area-code"
+            },
+            {
+              "name": "mobile tel-country-code"
+            },
+            {
+              "name": "mobile tel-extension"
+            },
+            {
+              "name": "mobile tel-local"
+            },
+            {
+              "name": "mobile tel-local-prefix"
+            },
+            {
+              "name": "mobile tel-local-suffix"
+            },
+            {
+              "name": "mobile tel-national"
+            },
+            {
+              "name": "work tel"
+            },
+            {
+              "name": "work email"
+            },
+            {
+              "name": "work tel-area-code"
+            },
+            {
+              "name": "work tel-country-code"
+            },
+            {
+              "name": "work tel-extension"
+            },
+            {
+              "name": "work tel-local"
+            },
+            {
+              "name": "work tel-local-prefix"
+            },
+            {
+              "name": "work tel-local-suffix"
+            },
+            {
+              "name": "work tel-national"
+            },
+            {
+              "name": "additional-name webauthn"
+            },
+            {
+              "name": "address-level1 webauthn"
+            },
+            {
+              "name": "address-level2 webauthn"
+            },
+            {
+              "name": "address-level3 webauthn"
+            },
+            {
+              "name": "address-level4 webauthn"
+            },
+            {
+              "name": "address-line1 webauthn"
+            },
+            {
+              "name": "address-line2 webauthn"
+            },
+            {
+              "name": "address-line3 webauthn"
+            },
+            {
+              "name": "bday-day webauthn"
+            },
+            {
+              "name": "bday-month webauthn"
+            },
+            {
+              "name": "bday-year webauthn"
+            },
+            {
+              "name": "cc-csc webauthn"
+            },
+            {
+              "name": "cc-exp webauthn"
+            },
+            {
+              "name": "cc-exp-month webauthn"
+            },
+            {
+              "name": "cc-exp-year webauthn"
+            },
+            {
+              "name": "cc-family-name webauthn"
+            },
+            {
+              "name": "cc-given-name webauthn"
+            },
+            {
+              "name": "cc-name webauthn"
+            },
+            {
+              "name": "cc-number webauthn"
+            },
+            {
+              "name": "cc-type webauthn"
+            },
+            {
+              "name": "country webauthn"
+            },
+            {
+              "name": "country-name webauthn"
+            },
+            {
+              "name": "current-password webauthn"
+            },
+            {
+              "name": "family-name webauthn"
+            },
+            {
+              "name": "given-name webauthn"
+            },
+            {
+              "name": "honorific-prefix webauthn"
+            },
+            {
+              "name": "honorific-suffix webauthn"
+            },
+            {
+              "name": "name webauthn"
+            },
+            {
+              "name": "new-password webauthn"
+            },
+            {
+              "name": "one-time-code webauthn"
+            },
+            {
+              "name": "organization webauthn"
+            },
+            {
+              "name": "postal-code webauthn"
+            },
+            {
+              "name": "street-address webauthn"
+            },
+            {
+              "name": "transaction-amount webauthn"
+            },
+            {
+              "name": "transaction-currency webauthn"
+            },
+            {
+              "name": "username webauthn"
+            },
+            {
+              "name": "tel webauthn"
+            },
+            {
+              "name": "email webauthn"
+            },
+            {
+              "name": "tel-area-code webauthn"
+            },
+            {
+              "name": "tel-country-code webauthn"
+            },
+            {
+              "name": "tel-extension webauthn"
+            },
+            {
+              "name": "tel-local webauthn"
+            },
+            {
+              "name": "tel-local-prefix webauthn"
+            },
+            {
+              "name": "tel-local-suffix webauthn"
+            },
+            {
+              "name": "tel-national webauthn"
+            },
+            {
+              "name": "home tel webauthn"
+            },
+            {
+              "name": "home email webauthn"
+            },
+            {
+              "name": "home tel-area-code webauthn"
+            },
+            {
+              "name": "home tel-country-code webauthn"
+            },
+            {
+              "name": "home tel-extension webauthn"
+            },
+            {
+              "name": "home tel-local webauthn"
+            },
+            {
+              "name": "home tel-local-prefix webauthn"
+            },
+            {
+              "name": "home tel-local-suffix webauthn"
+            },
+            {
+              "name": "home tel-national webauthn"
+            },
+            {
+              "name": "mobile tel webauthn"
+            },
+            {
+              "name": "mobile email webauthn"
+            },
+            {
+              "name": "mobile tel-area-code webauthn"
+            },
+            {
+              "name": "mobile tel-country-code webauthn"
+            },
+            {
+              "name": "mobile tel-extension webauthn"
+            },
+            {
+              "name": "mobile tel-local webauthn"
+            },
+            {
+              "name": "mobile tel-local-prefix webauthn"
+            },
+            {
+              "name": "mobile tel-local-suffix webauthn"
+            },
+            {
+              "name": "mobile tel-national webauthn"
+            },
+            {
+              "name": "work tel webauthn"
+            },
+            {
+              "name": "work email webauthn"
+            },
+            {
+              "name": "work tel-area-code webauthn"
+            },
+            {
+              "name": "work tel-country-code webauthn"
+            },
+            {
+              "name": "work tel-extension webauthn"
+            },
+            {
+              "name": "work tel-local webauthn"
+            },
+            {
+              "name": "work tel-local-prefix webauthn"
+            },
+            {
+              "name": "work tel-local-suffix webauthn"
+            },
+            {
+              "name": "work tel-national webauthn"
+            },
+            {
+              "name": "billing additional-name"
+            },
+            {
+              "name": "billing additional-name webauthn"
+            },
+            {
+              "name": "billing address-level1"
+            },
+            {
+              "name": "billing address-level1 webauthn"
+            },
+            {
+              "name": "billing address-level2"
+            },
+            {
+              "name": "billing address-level2 webauthn"
+            },
+            {
+              "name": "billing address-level3"
+            },
+            {
+              "name": "billing address-level3 webauthn"
+            },
+            {
+              "name": "billing address-level4"
+            },
+            {
+              "name": "billing address-level4 webauthn"
+            },
+            {
+              "name": "billing address-line1"
+            },
+            {
+              "name": "billing address-line1 webauthn"
+            },
+            {
+              "name": "billing address-line2"
+            },
+            {
+              "name": "billing address-line2 webauthn"
+            },
+            {
+              "name": "billing address-line3"
+            },
+            {
+              "name": "billing address-line3 webauthn"
+            },
+            {
+              "name": "billing bday-day"
+            },
+            {
+              "name": "billing bday-day webauthn"
+            },
+            {
+              "name": "billing bday-month"
+            },
+            {
+              "name": "billing bday-month webauthn"
+            },
+            {
+              "name": "billing bday-year"
+            },
+            {
+              "name": "billing bday-year webauthn"
+            },
+            {
+              "name": "billing cc-csc"
+            },
+            {
+              "name": "billing cc-csc webauthn"
+            },
+            {
+              "name": "billing cc-exp"
+            },
+            {
+              "name": "billing cc-exp webauthn"
+            },
+            {
+              "name": "billing cc-exp-month"
+            },
+            {
+              "name": "billing cc-exp-month webauthn"
+            },
+            {
+              "name": "billing cc-exp-year"
+            },
+            {
+              "name": "billing cc-exp-year webauthn"
+            },
+            {
+              "name": "billing cc-family-name"
+            },
+            {
+              "name": "billing cc-family-name webauthn"
+            },
+            {
+              "name": "billing cc-given-name"
+            },
+            {
+              "name": "billing cc-given-name webauthn"
+            },
+            {
+              "name": "billing cc-name"
+            },
+            {
+              "name": "billing cc-name webauthn"
+            },
+            {
+              "name": "billing cc-number"
+            },
+            {
+              "name": "billing cc-number webauthn"
+            },
+            {
+              "name": "billing cc-type"
+            },
+            {
+              "name": "billing cc-type webauthn"
+            },
+            {
+              "name": "billing country"
+            },
+            {
+              "name": "billing country webauthn"
+            },
+            {
+              "name": "billing country-name"
+            },
+            {
+              "name": "billing country-name webauthn"
+            },
+            {
+              "name": "billing current-password"
+            },
+            {
+              "name": "billing current-password webauthn"
+            },
+            {
+              "name": "billing family-name"
+            },
+            {
+              "name": "billing family-name webauthn"
+            },
+            {
+              "name": "billing given-name"
+            },
+            {
+              "name": "billing given-name webauthn"
+            },
+            {
+              "name": "billing honorific-prefix"
+            },
+            {
+              "name": "billing honorific-prefix webauthn"
+            },
+            {
+              "name": "billing honorific-suffix"
+            },
+            {
+              "name": "billing honorific-suffix webauthn"
+            },
+            {
+              "name": "billing name"
+            },
+            {
+              "name": "billing name webauthn"
+            },
+            {
+              "name": "billing new-password"
+            },
+            {
+              "name": "billing new-password webauthn"
+            },
+            {
+              "name": "billing one-time-code"
+            },
+            {
+              "name": "billing one-time-code webauthn"
+            },
+            {
+              "name": "billing organization"
+            },
+            {
+              "name": "billing organization webauthn"
+            },
+            {
+              "name": "billing postal-code"
+            },
+            {
+              "name": "billing postal-code webauthn"
+            },
+            {
+              "name": "billing street-address"
+            },
+            {
+              "name": "billing street-address webauthn"
+            },
+            {
+              "name": "billing transaction-amount"
+            },
+            {
+              "name": "billing transaction-amount webauthn"
+            },
+            {
+              "name": "billing transaction-currency"
+            },
+            {
+              "name": "billing transaction-currency webauthn"
+            },
+            {
+              "name": "billing username"
+            },
+            {
+              "name": "billing username webauthn"
+            },
+            {
+              "name": "billing tel"
+            },
+            {
+              "name": "billing tel webauthn"
+            },
+            {
+              "name": "billing email"
+            },
+            {
+              "name": "billing email webauthn"
+            },
+            {
+              "name": "billing tel-area-code"
+            },
+            {
+              "name": "billing tel-area-code webauthn"
+            },
+            {
+              "name": "billing tel-country-code"
+            },
+            {
+              "name": "billing tel-country-code webauthn"
+            },
+            {
+              "name": "billing tel-extension"
+            },
+            {
+              "name": "billing tel-extension webauthn"
+            },
+            {
+              "name": "billing tel-local"
+            },
+            {
+              "name": "billing tel-local webauthn"
+            },
+            {
+              "name": "billing tel-local-prefix"
+            },
+            {
+              "name": "billing tel-local-prefix webauthn"
+            },
+            {
+              "name": "billing tel-local-suffix"
+            },
+            {
+              "name": "billing tel-local-suffix webauthn"
+            },
+            {
+              "name": "billing tel-national"
+            },
+            {
+              "name": "billing tel-national webauthn"
+            },
+            {
+              "name": "billing home tel"
+            },
+            {
+              "name": "billing home tel webauthn"
+            },
+            {
+              "name": "billing home email"
+            },
+            {
+              "name": "billing home email webauthn"
+            },
+            {
+              "name": "billing home tel-area-code"
+            },
+            {
+              "name": "billing home tel-area-code webauthn"
+            },
+            {
+              "name": "billing home tel-country-code"
+            },
+            {
+              "name": "billing home tel-country-code webauthn"
+            },
+            {
+              "name": "billing home tel-extension"
+            },
+            {
+              "name": "billing home tel-extension webauthn"
+            },
+            {
+              "name": "billing home tel-local"
+            },
+            {
+              "name": "billing home tel-local webauthn"
+            },
+            {
+              "name": "billing home tel-local-prefix"
+            },
+            {
+              "name": "billing home tel-local-prefix webauthn"
+            },
+            {
+              "name": "billing home tel-local-suffix"
+            },
+            {
+              "name": "billing home tel-local-suffix webauthn"
+            },
+            {
+              "name": "billing home tel-national"
+            },
+            {
+              "name": "billing home tel-national webauthn"
+            },
+            {
+              "name": "billing mobile tel"
+            },
+            {
+              "name": "billing mobile tel webauthn"
+            },
+            {
+              "name": "billing mobile email"
+            },
+            {
+              "name": "billing mobile email webauthn"
+            },
+            {
+              "name": "billing mobile tel-area-code"
+            },
+            {
+              "name": "billing mobile tel-area-code webauthn"
+            },
+            {
+              "name": "billing mobile tel-country-code"
+            },
+            {
+              "name": "billing mobile tel-country-code webauthn"
+            },
+            {
+              "name": "billing mobile tel-extension"
+            },
+            {
+              "name": "billing mobile tel-extension webauthn"
+            },
+            {
+              "name": "billing mobile tel-local"
+            },
+            {
+              "name": "billing mobile tel-local webauthn"
+            },
+            {
+              "name": "billing mobile tel-local-prefix"
+            },
+            {
+              "name": "billing mobile tel-local-prefix webauthn"
+            },
+            {
+              "name": "billing mobile tel-local-suffix"
+            },
+            {
+              "name": "billing mobile tel-local-suffix webauthn"
+            },
+            {
+              "name": "billing mobile tel-national"
+            },
+            {
+              "name": "billing mobile tel-national webauthn"
+            },
+            {
+              "name": "billing work tel"
+            },
+            {
+              "name": "billing work tel webauthn"
+            },
+            {
+              "name": "billing work email"
+            },
+            {
+              "name": "billing work email webauthn"
+            },
+            {
+              "name": "billing work tel-area-code"
+            },
+            {
+              "name": "billing work tel-area-code webauthn"
+            },
+            {
+              "name": "billing work tel-country-code"
+            },
+            {
+              "name": "billing work tel-country-code webauthn"
+            },
+            {
+              "name": "billing work tel-extension"
+            },
+            {
+              "name": "billing work tel-extension webauthn"
+            },
+            {
+              "name": "billing work tel-local"
+            },
+            {
+              "name": "billing work tel-local webauthn"
+            },
+            {
+              "name": "billing work tel-local-prefix"
+            },
+            {
+              "name": "billing work tel-local-prefix webauthn"
+            },
+            {
+              "name": "billing work tel-local-suffix"
+            },
+            {
+              "name": "billing work tel-local-suffix webauthn"
+            },
+            {
+              "name": "billing work tel-national"
+            },
+            {
+              "name": "billing work tel-national webauthn"
+            },
+            {
+              "name": "shipping additional-name"
+            },
+            {
+              "name": "shipping additional-name webauthn"
+            },
+            {
+              "name": "shipping address-level1"
+            },
+            {
+              "name": "shipping address-level1 webauthn"
+            },
+            {
+              "name": "shipping address-level2"
+            },
+            {
+              "name": "shipping address-level2 webauthn"
+            },
+            {
+              "name": "shipping address-level3"
+            },
+            {
+              "name": "shipping address-level3 webauthn"
+            },
+            {
+              "name": "shipping address-level4"
+            },
+            {
+              "name": "shipping address-level4 webauthn"
+            },
+            {
+              "name": "shipping address-line1"
+            },
+            {
+              "name": "shipping address-line1 webauthn"
+            },
+            {
+              "name": "shipping address-line2"
+            },
+            {
+              "name": "shipping address-line2 webauthn"
+            },
+            {
+              "name": "shipping address-line3"
+            },
+            {
+              "name": "shipping address-line3 webauthn"
+            },
+            {
+              "name": "shipping bday-day"
+            },
+            {
+              "name": "shipping bday-day webauthn"
+            },
+            {
+              "name": "shipping bday-month"
+            },
+            {
+              "name": "shipping bday-month webauthn"
+            },
+            {
+              "name": "shipping bday-year"
+            },
+            {
+              "name": "shipping bday-year webauthn"
+            },
+            {
+              "name": "shipping cc-csc"
+            },
+            {
+              "name": "shipping cc-csc webauthn"
+            },
+            {
+              "name": "shipping cc-exp"
+            },
+            {
+              "name": "shipping cc-exp webauthn"
+            },
+            {
+              "name": "shipping cc-exp-month"
+            },
+            {
+              "name": "shipping cc-exp-month webauthn"
+            },
+            {
+              "name": "shipping cc-exp-year"
+            },
+            {
+              "name": "shipping cc-exp-year webauthn"
+            },
+            {
+              "name": "shipping cc-family-name"
+            },
+            {
+              "name": "shipping cc-family-name webauthn"
+            },
+            {
+              "name": "shipping cc-given-name"
+            },
+            {
+              "name": "shipping cc-given-name webauthn"
+            },
+            {
+              "name": "shipping cc-name"
+            },
+            {
+              "name": "shipping cc-name webauthn"
+            },
+            {
+              "name": "shipping cc-number"
+            },
+            {
+              "name": "shipping cc-number webauthn"
+            },
+            {
+              "name": "shipping cc-type"
+            },
+            {
+              "name": "shipping cc-type webauthn"
+            },
+            {
+              "name": "shipping country"
+            },
+            {
+              "name": "shipping country webauthn"
+            },
+            {
+              "name": "shipping country-name"
+            },
+            {
+              "name": "shipping country-name webauthn"
+            },
+            {
+              "name": "shipping current-password"
+            },
+            {
+              "name": "shipping current-password webauthn"
+            },
+            {
+              "name": "shipping family-name"
+            },
+            {
+              "name": "shipping family-name webauthn"
+            },
+            {
+              "name": "shipping given-name"
+            },
+            {
+              "name": "shipping given-name webauthn"
+            },
+            {
+              "name": "shipping honorific-prefix"
+            },
+            {
+              "name": "shipping honorific-prefix webauthn"
+            },
+            {
+              "name": "shipping honorific-suffix"
+            },
+            {
+              "name": "shipping honorific-suffix webauthn"
+            },
+            {
+              "name": "shipping name"
+            },
+            {
+              "name": "shipping name webauthn"
+            },
+            {
+              "name": "shipping new-password"
+            },
+            {
+              "name": "shipping new-password webauthn"
+            },
+            {
+              "name": "shipping one-time-code"
+            },
+            {
+              "name": "shipping one-time-code webauthn"
+            },
+            {
+              "name": "shipping organization"
+            },
+            {
+              "name": "shipping organization webauthn"
+            },
+            {
+              "name": "shipping postal-code"
+            },
+            {
+              "name": "shipping postal-code webauthn"
+            },
+            {
+              "name": "shipping street-address"
+            },
+            {
+              "name": "shipping street-address webauthn"
+            },
+            {
+              "name": "shipping transaction-amount"
+            },
+            {
+              "name": "shipping transaction-amount webauthn"
+            },
+            {
+              "name": "shipping transaction-currency"
+            },
+            {
+              "name": "shipping transaction-currency webauthn"
+            },
+            {
+              "name": "shipping username"
+            },
+            {
+              "name": "shipping username webauthn"
+            },
+            {
+              "name": "shipping tel"
+            },
+            {
+              "name": "shipping tel webauthn"
+            },
+            {
+              "name": "shipping email"
+            },
+            {
+              "name": "shipping email webauthn"
+            },
+            {
+              "name": "shipping tel-area-code"
+            },
+            {
+              "name": "shipping tel-area-code webauthn"
+            },
+            {
+              "name": "shipping tel-country-code"
+            },
+            {
+              "name": "shipping tel-country-code webauthn"
+            },
+            {
+              "name": "shipping tel-extension"
+            },
+            {
+              "name": "shipping tel-extension webauthn"
+            },
+            {
+              "name": "shipping tel-local"
+            },
+            {
+              "name": "shipping tel-local webauthn"
+            },
+            {
+              "name": "shipping tel-local-prefix"
+            },
+            {
+              "name": "shipping tel-local-prefix webauthn"
+            },
+            {
+              "name": "shipping tel-local-suffix"
+            },
+            {
+              "name": "shipping tel-local-suffix webauthn"
+            },
+            {
+              "name": "shipping tel-national"
+            },
+            {
+              "name": "shipping tel-national webauthn"
+            },
+            {
+              "name": "shipping home tel"
+            },
+            {
+              "name": "shipping home tel webauthn"
+            },
+            {
+              "name": "shipping home email"
+            },
+            {
+              "name": "shipping home email webauthn"
+            },
+            {
+              "name": "shipping home tel-area-code"
+            },
+            {
+              "name": "shipping home tel-area-code webauthn"
+            },
+            {
+              "name": "shipping home tel-country-code"
+            },
+            {
+              "name": "shipping home tel-country-code webauthn"
+            },
+            {
+              "name": "shipping home tel-extension"
+            },
+            {
+              "name": "shipping home tel-extension webauthn"
+            },
+            {
+              "name": "shipping home tel-local"
+            },
+            {
+              "name": "shipping home tel-local webauthn"
+            },
+            {
+              "name": "shipping home tel-local-prefix"
+            },
+            {
+              "name": "shipping home tel-local-prefix webauthn"
+            },
+            {
+              "name": "shipping home tel-local-suffix"
+            },
+            {
+              "name": "shipping home tel-local-suffix webauthn"
+            },
+            {
+              "name": "shipping home tel-national"
+            },
+            {
+              "name": "shipping home tel-national webauthn"
+            },
+            {
+              "name": "shipping mobile tel"
+            },
+            {
+              "name": "shipping mobile tel webauthn"
+            },
+            {
+              "name": "shipping mobile email"
+            },
+            {
+              "name": "shipping mobile email webauthn"
+            },
+            {
+              "name": "shipping mobile tel-area-code"
+            },
+            {
+              "name": "shipping mobile tel-area-code webauthn"
+            },
+            {
+              "name": "shipping mobile tel-country-code"
+            },
+            {
+              "name": "shipping mobile tel-country-code webauthn"
+            },
+            {
+              "name": "shipping mobile tel-extension"
+            },
+            {
+              "name": "shipping mobile tel-extension webauthn"
+            },
+            {
+              "name": "shipping mobile tel-local"
+            },
+            {
+              "name": "shipping mobile tel-local webauthn"
+            },
+            {
+              "name": "shipping mobile tel-local-prefix"
+            },
+            {
+              "name": "shipping mobile tel-local-prefix webauthn"
+            },
+            {
+              "name": "shipping mobile tel-local-suffix"
+            },
+            {
+              "name": "shipping mobile tel-local-suffix webauthn"
+            },
+            {
+              "name": "shipping mobile tel-national"
+            },
+            {
+              "name": "shipping mobile tel-national webauthn"
+            },
+            {
+              "name": "shipping work tel"
+            },
+            {
+              "name": "shipping work tel webauthn"
+            },
+            {
+              "name": "shipping work email"
+            },
+            {
+              "name": "shipping work email webauthn"
+            },
+            {
+              "name": "shipping work tel-area-code"
+            },
+            {
+              "name": "shipping work tel-area-code webauthn"
+            },
+            {
+              "name": "shipping work tel-country-code"
+            },
+            {
+              "name": "shipping work tel-country-code webauthn"
+            },
+            {
+              "name": "shipping work tel-extension"
+            },
+            {
+              "name": "shipping work tel-extension webauthn"
+            },
+            {
+              "name": "shipping work tel-local"
+            },
+            {
+              "name": "shipping work tel-local webauthn"
+            },
+            {
+              "name": "shipping work tel-local-prefix"
+            },
+            {
+              "name": "shipping work tel-local-prefix webauthn"
+            },
+            {
+              "name": "shipping work tel-local-suffix"
+            },
+            {
+              "name": "shipping work tel-local-suffix webauthn"
+            },
+            {
+              "name": "shipping work tel-national"
+            },
+            {
+              "name": "shipping work tel-national webauthn"
+            }
+          ]
+        },
+        {
+          "name": "maxlength",
+          "description": "Maximum length for user input, measured in UTF-16 code units."
+        },
+        {
+          "name": "minlength",
+          "description": "Minimum nonempty input length, measured in UTF-16 code units.\nApplies to user edits, not programmatically assigned values."
+        },
+        {
+          "name": "required",
+          "description": "Requires a nonempty value when the field participates in validation."
+        },
+        {
+          "name": "field-status",
+          "description": "Sets one interaction or validation status. `undefined` clears authored status.\nAn eligible field with `invalid` fails validation; `valid` does not override\nnative constraints.",
+          "values": [
+            {
+              "name": "disabled"
+            },
+            {
+              "name": "invalid"
+            },
+            {
+              "name": "valid"
+            },
+            {
+              "name": "readonly"
+            }
+          ]
+        },
+        {
+          "name": "label-position",
+          "description": "Position of the visible label relative to the control.",
+          "values": [
+            {
+              "name": "top"
+            },
+            {
+              "name": "side"
+            }
+          ]
+        },
+        {
+          "name": "necessity-indicator",
+          "description": "Necessity marker added to a visible label. `icon` shows an asterisk only\nwhen required; `label` shows `(required)` or `(optional)`.",
+          "values": [
+            {
+              "name": "icon"
+            },
+            {
+              "name": "label"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-thread-alert",
+      "description": "A rendering-only message with a status icon, required close button, and optional action.\n\nThe message host is non-interactive and has no role or live region.\nApplications own announcements, retry, dismissal, and named slotted controls.\nThe `variant` HTML attribute has no corresponding JavaScript property.",
+      "attributes": [
+        {
+          "name": "variant",
+          "description": "Visual status. Defaults to informative when omitted.",
+          "values": [
+            {
+              "name": "informative"
+            },
+            {
+              "name": "positive"
+            },
+            {
+              "name": "notice"
+            },
+            {
+              "name": "negative"
+            },
+            {
+              "name": "neutral"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "swc-thumbnail",
+      "description": "Wraps a slotted image, such as an asset preview or a layer in a layers\npanel, in a consistent checkerboard-backed frame.",
+      "attributes": [
+        {
+          "name": "size",
+          "description": "The size of the thumbnail. Invalid values are kept as set, warn in dev\nmode, and render at the default size (500).",
+          "values": [
+            {
+              "name": "50"
+            },
+            {
+              "name": "75"
+            },
+            {
+              "name": "100"
+            },
+            {
+              "name": "200"
+            },
+            {
+              "name": "300"
+            },
+            {
+              "name": "400"
+            },
+            {
+              "name": "500"
+            },
+            {
+              "name": "600"
+            },
+            {
+              "name": "700"
+            },
+            {
+              "name": "800"
+            },
+            {
+              "name": "900"
+            },
+            {
+              "name": "1000"
+            }
+          ]
+        },
+        {
+          "name": "fit",
+          "description": "How the slotted image fits within the thumbnail's bounds. Invalid\nvalues are kept as set, warn in dev mode, and render the default\n(`'contain'`).",
+          "values": [
+            {
+              "name": "cover"
+            },
+            {
+              "name": "contain"
+            }
+          ]
+        },
+        {
+          "name": "decorative",
+          "description": "Marks the thumbnail as decorative, hiding it (and its slotted image)\nfrom assistive technology via `aria-hidden`, and gives the slotted image\n`alt=\"\"` when unset."
+        }
+      ]
+    },
+    {
+      "name": "swc-tool-call",
+      "description": "Shows one tool execution with collapsible input and output.",
+      "attributes": [
+        {
+          "name": "tool-name",
+          "description": "Name of the tool being executed."
+        },
+        {
+          "name": "status",
+          "description": "Execution lifecycle. Approval does not itself execute a tool.",
+          "values": [
+            {
+              "name": "error"
+            },
+            {
+              "name": "complete"
+            },
+            {
+              "name": "pending"
+            },
+            {
+              "name": "denied"
+            },
+            {
+              "name": "running"
+            },
+            {
+              "name": "awaiting-approval"
+            }
+          ]
+        },
+        {
+          "name": "expanded",
+          "description": "Whether tool parameters, output, and errors are visible."
+        },
+        {
+          "name": "duration",
+          "description": "Optional formatted execution duration, for example \"140ms\"."
+        },
+        {
+          "name": "summary",
+          "description": "Optional short status explanation."
+        }
+      ]
+    },
+    {
+      "name": "swc-tooltip",
+      "description": "A tooltip component that displays a brief, contextual message near a trigger element.",
+      "attributes": [
+        {
+          "name": "variant",
+          "description": "The semantic variant of the tooltip.",
+          "values": [
+            {
+              "name": "negative"
+            },
+            {
+              "name": "informative"
+            },
+            {
+              "name": "neutral"
+            }
+          ]
+        },
+        {
+          "name": "placement",
+          "description": "Preferred placement of the tooltip relative to its trigger. This is always\nthe consumer's requested side; the resolved physical side (after any\nviewport-driven flip) is reflected as `actual-placement`.",
+          "values": [
+            {
+              "name": "bottom"
+            },
+            {
+              "name": "top"
+            },
+            {
+              "name": "left"
+            },
+            {
+              "name": "start"
+            },
+            {
+              "name": "right"
+            },
+            {
+              "name": "end"
+            }
+          ]
+        },
+        {
+          "name": "open",
+          "description": "Whether the tooltip is visible."
+        },
+        {
+          "name": "for",
+          "description": "The `id` of the trigger element in the same document tree root."
+        },
+        {
+          "name": "delay",
+          "description": "Warm-up delay in milliseconds before the tooltip opens on pointer hover.\nSet to `0` to open immediately. Keyboard focus always opens immediately."
+        },
+        {
+          "name": "disabled",
+          "description": "When set, the tooltip does not respond to hover or focus events and cannot\nbe opened. `disabled` takes priority over `open`: setting `open` to `true`\nwhile disabled is a no-op, and disabling an open tooltip closes it. Applies\nin `manual` mode as well."
+        },
+        {
+          "name": "manual",
+          "description": "Suppresses automatic hover and focus wiring.\nThe consumer manages visibility via the `open` property or the popover API."
+        },
+        {
+          "name": "offset",
+          "description": "Pixel gap along the placement axis between the trigger and the tooltip bubble."
+        },
+        {
+          "name": "cross-offset",
+          "description": "Slide along the trigger edge perpendicular to the placement direction, in pixels."
+        },
+        {
+          "name": "container-padding",
+          "description": "Minimum inset from the viewport edge, in pixels, for collision detection."
+        },
+        {
+          "name": "should-flip",
+          "description": "Whether the tooltip may reposition to the opposite side when the requested\nplacement does not fit within the viewport."
+        },
+        {
+          "name": "labeling",
+          "description": "When set, the tooltip acts as the trigger's accessible name rather than its description.\nUse for icon-only triggers where the tooltip text is the sole accessible name."
+        }
+      ]
+    },
+    {
+      "name": "swc-ui-icon",
+      "description": "Renders a Spectrum UI icon (chevrons, checkmarks, arrows, and other control\ninternals) selected by name. The `icon` attribute selects the icon-set, and the\nelement renders the optically-tuned step that matches its `size`. Extends\n`IconBase` for size and host-owned accessibility. A curated set of directional\nicons (chevrons, arrows, corner-triangle) mirror automatically in RTL; consuming\ncomponents do not need their own mirror rule for these icons. Rendered by Spectrum\ncontrols and available directly from `@adobe/spectrum-wc`.",
+      "attributes": [
+        {
+          "name": "icon",
+          "description": "The logical UI icon to render, matching a key in the icon-set registry (for\nexample `chevron` or `corner-triangle`). Reflected so RTL mirroring can key off\nthe host attribute regardless of whether a consumer sets `icon` via markup or a\nproperty binding.",
+          "values": [
+            {
+              "name": "add"
+            },
+            {
+              "name": "arrow"
+            },
+            {
+              "name": "asterisk"
+            },
+            {
+              "name": "checkmark"
+            },
+            {
+              "name": "chevron"
+            },
+            {
+              "name": "corner-triangle"
+            },
+            {
+              "name": "cross"
+            },
+            {
+              "name": "dash"
+            },
+            {
+              "name": "drag-handle"
+            },
+            {
+              "name": "link-out"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "The size of the element. An invalid value is kept as set, warns in dev\nmode, and renders at the default size.",
+          "values": [
+            {
+              "name": "xs"
+            },
+            {
+              "name": "s"
+            },
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            },
+            {
+              "name": "xl"
+            }
+          ]
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible label for the icon. When empty the icon is decorative."
+        }
+      ]
+    },
+    {
+      "name": "swc-upload-attachment",
+      "description": "Shared upload attachment primitive with card and media types.\nDo not mix `type=\"card\"` and `type=\"media\"` in the same attachment strip.\nWhen uploads mix images and documents, normalize to one layout (typically all `type=\"media\"` with thumbnails and optional badges).\n\nThis tile has no default `tabindex` of its own. Its dismiss button is natively\ntabbable when used standalone; `swc-prompt-field` manages its Tab-key sequence\nfor tiles slotted into its `attachment` slot.",
+      "attributes": [
+        {
+          "name": "type",
+          "description": "Visual treatment type for this attachment.",
+          "values": [
+            {
+              "name": "card"
+            },
+            {
+              "name": "media"
+            }
+          ]
+        },
+        {
+          "name": "size",
+          "description": "Tile size for `type=\"media\"` (64px `m`, 96px `l`). Has no effect on `type=\"card\"`.",
+          "values": [
+            {
+              "name": "m"
+            },
+            {
+              "name": "l"
+            }
+          ]
+        },
+        {
+          "name": "dismissible",
+          "description": "When `true`, show a dismiss affordance and emit `swc-upload-attachment-dismiss` on click."
+        },
+        {
+          "name": "dismiss-label",
+          "description": "Accessible label for the dismiss/remove attachment button. When unset, derives\n\"Remove [title]\" from the `title` slot, falling back to \"Remove attachment\".\nAppends nonempty `badge` slot text for media attachments."
+        },
+        {
+          "name": "progress-label",
+          "description": "Accessible label for the upload-progress circle shown while `loading`."
+        },
+        {
+          "name": "accessible-label",
+          "description": "Accessible name for the tile itself. When unset, derives from the `title`\nslot's text content (typically the file name and type)."
+        },
+        {
+          "name": "progress",
+          "description": "Upload progress percentage (0-100), shown as a `swc-progress-circle`\noverlay on the `type=\"media\"` preview. Hidden when unset or at 100\n(complete); update as the upload advances to show it mid-transfer.\nThe thumbnail itself stays hidden for the whole transfer so a partially\nuploaded asset is never shown; the progress-circle overlay is delayed by\n1s after upload starts, so a fast upload doesn't flash the loading state."
+        }
+      ]
+    },
+    {
+      "name": "swc-user-message",
+      "description": "User-authored conversation bubble for AI Toolkit pattern exploration.\nDefault slot content is rendered for `type=\"copy\"` (the default) or when\nthe `type` attribute is removed, and ignored for `type=\"card\"` or `type=\"media\"`.",
+      "attributes": [
+        {
+          "name": "type",
+          "description": "Visual content type. Defaults to `copy` for message text.",
+          "values": [
+            {
+              "name": "copy"
+            },
+            {
+              "name": "card"
+            },
+            {
+              "name": "media"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

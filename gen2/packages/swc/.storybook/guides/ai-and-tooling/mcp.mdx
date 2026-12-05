@@ -1,0 +1,123 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="AI and tooling/MCP" />
+
+{/* page-type: how-to */}
+
+# Connect an agent to the SWC MCP server
+
+Give Claude Code, GitHub Copilot, Cursor, or Codex direct access to the 14 SWC tools, 4 workflow prompts, and MCP Apps previews.
+
+- **For:** developers who use an MCP client with `@adobe/spectrum-wc`
+- **Time:** about 10 minutes
+- **Before you start:** install Node.js 24, and confirm that the CLI runs with [CLI](/docs/guides-ai-and-tooling-cli--docs)
+
+## Choose your setup
+
+| If you                                                     | Use                                                                           |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Run the server from a checkout of the SWC repository       | [Configure a client manually](#configure-a-client-manually)                   |
+| Have `@adobe/swc-cli` available from your package registry | [Configure clients with project setup](#configure-clients-with-project-setup) |
+
+## Configure a client manually
+
+The server is the `swc mcp` command. It talks JSON-RPC over standard input and output, so every client starts it as a local process.
+
+| Client                    | Configuration file   | Server key          |
+| ------------------------- | -------------------- | ------------------- |
+| Claude Code               | `.mcp.json`          | `mcpServers.swc`    |
+| Cursor                    | `.cursor/mcp.json`   | `mcpServers.swc`    |
+| GitHub Copilot in VS Code | `.vscode/mcp.json`   | `servers.swc`       |
+| Codex                     | `.codex/config.toml` | `[mcp_servers.swc]` |
+
+1. Copy the absolute path to `gen2/packages/ai/cli/bin/swc.js` in your checkout.
+2. Open the configuration file for your client in your project folder.
+3. Add the `swc` server with the absolute path. For Claude Code and Cursor, use this JSON.
+
+   ```json
+   {
+     "mcpServers": {
+       "swc": {
+         "command": "node",
+         "args": [
+           "/absolute/path/to/spectrum-web-components/gen2/packages/ai/cli/bin/swc.js",
+           "mcp"
+         ]
+       }
+     }
+   }
+   ```
+
+   For GitHub Copilot in VS Code, use `servers` as the top-level key and add `"type": "stdio"` to the server. For Codex, use this TOML.
+
+   ```toml
+   [mcp_servers.swc]
+   command = "node"
+   args = ["/absolute/path/to/spectrum-web-components/gen2/packages/ai/cli/bin/swc.js", "mcp"]
+   ```
+
+4. Restart the client, or reload its MCP servers.
+5. Approve the `swc` server if the client asks.
+
+You should see `swc` in the client's list of MCP servers, with 14 tools.
+
+## Configure clients with project setup
+
+1. Run setup in your project folder.
+
+   ```bash
+   swc project.setup
+   ```
+
+2. Open the project in your MCP client.
+3. Approve the `swc` server if the client asks.
+
+You should see `swc` in the MCP server list of Claude Code, Cursor, or Codex.
+
+> ⚠️ **Important:** Setup configures the server to start through `npx`, `yarn dlx`, or `pnpm dlx`, which needs a published `@adobe/swc-cli`. During the preview, use [Configure a client manually](#configure-a-client-manually) instead.
+
+## Check the tools
+
+1. Ask the agent: "Use the swc `api_get` tool to get the API for swc-button."
+2. Ask the agent: "Use `api_validate` on this markup: `<swc-button variant="cta">Go</swc-button>`."
+
+You should see the API record for `<swc-button>`, then an error from `swc/valid-attribute-values` that lists the valid `variant` values.
+
+Each MCP tool matches one CLI command, with underscores in place of dots. For example, `api_imports_get` runs `swc api.imports.get`. See [CLI](/docs/guides-ai-and-tooling-cli--docs) for what each command does.
+
+## Run a workflow prompt
+
+1. Type `/swc-` in the prompt field of your MCP client.
+2. Select the prompt for your task.
+
+| Prompt          | Use it to                                                                    |
+| --------------- | ---------------------------------------------------------------------------- |
+| `/swc-artifact` | Build a single-file, zero-build prototype                                    |
+| `/swc-create`   | Add `@adobe/spectrum-wc` to a new or existing app                            |
+| `/swc-doctor`   | Diagnose unstyled components, wrong themes or fonts, or broken agent tooling |
+| `/swc-migrate`  | Move `sp-*` elements and `@spectrum-web-components/*` packages to Spectrum 2 |
+
+You should see the agent start the playbook for that prompt.
+
+## Open an interactive preview
+
+1. Ask the agent to render markup, for example: "Use `examples_render` to preview `<swc-button variant="accent">Deploy</swc-button>`."
+2. Select **Dark** in the preview toolbar.
+
+You should see the button in a themed preview stage inside the chat, in clients that support MCP Apps.
+
+The tools `examples_get`, `examples_render`, `api_tokens_list`, and `api_icons_list` link to MCP Apps resources. For the resources and how to build your own, see [MCP Apps](/docs/guides-integrations-mcp-apps--docs).
+
+## Troubleshooting
+
+| Symptom                                             | Cause                                               | Fix                                                                        |
+| --------------------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------- |
+| The client doesn't list `swc`                       | The path is relative, or the file isn't strict JSON | Use an absolute path, remove comments, and restart the client              |
+| `npx` can't find `@adobe/swc-cli`                   | The package isn't published during the preview      | Use the manual `node` configuration                                        |
+| The server exits as soon as it starts               | Your Node.js version is older than 24               | Install Node.js 24                                                         |
+| Tools return bootstrap metadata with few components | The SWC build output is missing in the checkout     | Run `yarn workspace @adobe/spectrum-wc build`                              |
+| Previews show as text instead of a live stage       | The client doesn't support MCP Apps                 | Copy the HTML from the tool result, or use a client that supports MCP Apps |
+
+## Next step
+
+Teach your agent the authoring workflow with [Skills](/docs/guides-ai-and-tooling-skills--docs).

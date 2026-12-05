@@ -1,0 +1,25 @@
+---
+description: Validate Spectrum Web Components (swc-* and sp-*) markup after every edit and fix all errors before finishing.
+globs: **/*.html,**/*.htm,**/*.ts,**/*.tsx,**/*.js,**/*.jsx,**/*.mjs,**/*.css,**/*.md,**/*.mdx
+alwaysApply: false
+---
+
+# Validate Spectrum Web Components after each edit
+
+Spectrum 2 owns the visual system. You own composition. Do not invent `swc-*` tags, attributes, slots, or variants from memory, and do not add custom palettes, Tailwind classes, hand-rolled controls, or `--mod-*` and `--spectrum-*` variables on `swc-*` elements.
+
+After you create or edit a file that contains `swc-*` or `sp-*` markup, or `--swc-*` custom properties:
+
+1. Run the validator on each changed file:
+
+   ```bash
+   node node_modules/@adobe/swc-hooks/src/post-edit-validate.js <file> [file...]
+   ```
+
+   If the `swc` CLI is installed, `swc api.validate <file>` runs the same checks. If the `swc` MCP server is connected, use the `api_validate` tool.
+
+2. Read every diagnostic. For a tag, attribute, slot, or token error, look up the exact API with `swc api.get <tag>` (MCP: `api_get`) before you change the markup. Do not guess.
+3. Fix every error, then run the validator again.
+4. Repeat until the validator reports no errors. Do not report the task as done while errors remain.
+
+Exit code `0` means no errors, `1` means errors remain, and `2` means that the validator could not run (for example, `@adobe/swc-lint` is not installed).

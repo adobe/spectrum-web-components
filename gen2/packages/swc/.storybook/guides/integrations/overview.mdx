@@ -1,0 +1,73 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/Overview" />
+
+{/* page-type: explanation */}
+
+# Integrate SWC with your stack
+
+Choose how to use Spectrum Web Components (SWC) in your framework, static page, editor, or MCP Apps host.
+
+- **For:** Application developers and tooling authors
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs)
+
+## One component model
+
+`@adobe/spectrum-wc` provides native custom elements with `swc-*` tag names. React, Lit, and browser JavaScript use the same elements, properties, slots, and DOM events.
+
+Registering imports such as `@adobe/spectrum-wc/components/button/swc-button.js` define those elements in the browser. Class exports support TypeScript and extension; they do not register elements.
+
+Frameworks control application state while SWC supplies Spectrum 2 controls. An iframe-based MCP Apps view uses the same elements without a React or Vue adapter.
+
+## Delivery choices
+
+| Aspect               | Build-time packages                          | CDN and import maps                       | MCP Apps                                          |
+| -------------------- | -------------------------------------------- | ----------------------------------------- | ------------------------------------------------- |
+| Best fit             | Framework applications and production builds | Standalone prototypes and static HTML     | Interactive UI inside a compatible AI host        |
+| Module loading       | A bundler resolves package imports           | Browser modules load pinned CDN URLs      | The iframe loads bundled or CDN assets            |
+| Dependency control   | Package-manager lockfile and build pipeline  | Explicit URL versions and allowed origins | Asset policy plus the host's sandbox restrictions |
+| Application boundary | Your application owns the document           | Your HTML file owns the document          | The host owns the iframe; your view owns its DOM  |
+
+MCP Apps is a hosting model, not an alternative component implementation. Its UI can use either build-time packages or CDN assets.
+
+## Shared setup
+
+Every integration needs the base stylesheet, a theme root, fonts, and registering imports. Follow [Get started](/docs/learn-about-swc-get-started--docs) for the shared setup rather than repeating it per framework.
+
+[Theme and scales](/docs/guides-customization-theme-and-scales--docs) defines the available theme classes. [Fonts](/docs/guides-customization-fonts--docs) explains Adobe Clean Spectrum VF loading.
+
+Gen 1 `sp-*` elements can coexist with Gen 2 `swc-*` elements during migration. Their packages, wrappers, and theming remain distinct; see [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs).
+
+## Metadata and AI tooling
+
+The Custom Elements Manifest (CEM) describes component APIs for editors and other tools. The [AI and tooling overview](/docs/guides-ai-and-tooling-overview--docs) connects API discovery, validation, design context, and MCP tools.
+
+The `@adobe/swc-*` AI tooling packages described in these guides are private Garage Week workspace prototypes. Their package names identify workspace imports, not guaranteed public npm availability.
+
+## Supported frameworks and runtimes
+
+| Stack                             | Integration guide                                                                                      | Notes                                                     |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| React                             | [React](/docs/guides-integrations-react--docs)                                                         | React 19 native custom elements and React 18 coexistence  |
+| Next.js                           | [Next.js](/docs/guides-integrations-next-js--docs)                                                     | App Router client registration and root theme layout      |
+| Angular                           | [Angular](/docs/guides-integrations-angular--docs)                                                     | Standalone components with `CUSTOM_ELEMENTS_SCHEMA`       |
+| Vue                               | [Vue](/docs/guides-integrations-vue--docs)                                                             | Vite `isCustomElement` setup and SFC bindings             |
+| Nuxt                              | [Nuxt](/docs/guides-integrations-nuxt--docs)                                                           | `nuxt.config.ts` custom-element config and client plugin  |
+| Svelte                            | [Svelte](/docs/guides-integrations-svelte--docs)                                                       | Svelte 5 native custom elements and SvelteKit SSR         |
+| Preact                            | [Preact](/docs/guides-integrations-preact--docs)                                                       | Direct JSX usage and `preact.JSX.IntrinsicElements` types |
+| SolidJS                           | [SolidJS](/docs/guides-integrations-solidjs--docs)                                                     | Native attributes, `prop:` properties, and `on:` events   |
+| Lit and TypeScript                | [Lit and TypeScript](/docs/guides-integrations-lit-and-typescript--docs)                               | Lit bindings, type-only imports, and CLI starters         |
+| Static sites and server templates | [Static sites and server templates](/docs/guides-integrations-static-sites-and-server-templates--docs) | Eleventy, Hugo, Go, Go + HTMX, and Sphinx (MyST)          |
+| CDN and import maps               | [CDN and import maps](/docs/guides-integrations-cdn-and-import-maps--docs)                             | Zero-build jsDelivr ESM and browser import maps           |
+| Custom elements and editors       | [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs)             | CEM, VS Code custom data, and Storybook manifests         |
+| MCP Apps                          | [MCP Apps](/docs/guides-integrations-mcp-apps--docs)                                                   | Iframe-based `io.modelcontextprotocol/ui` surfaces        |
+
+## Choose your path
+
+| Your goal                                                | Start with                                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Render custom elements in React, Vue, Angular, or Svelte | [React](/docs/guides-integrations-react--docs)                                                         |
+| Configure SSR frameworks like Next.js or Nuxt            | [Next.js](/docs/guides-integrations-next-js--docs)                                                     |
+| Bind properties and events in Lit or TypeScript          | [Lit and TypeScript](/docs/guides-integrations-lit-and-typescript--docs)                               |
+| Ship zero-build HTML, static sites, or HTMX fragments    | [Static sites and server templates](/docs/guides-integrations-static-sites-and-server-templates--docs) |
+| Build an iframe UI for an MCP host                       | [MCP Apps](/docs/guides-integrations-mcp-apps--docs)                                                   |

@@ -1,0 +1,18 @@
+{
+  "name": "@adobe/swc-cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One Spectrum Web Components tool registry for humans and MCP agents.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./src/core/registry.js",
+  "bin": {
+    "swc": "./bin/swc.js"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

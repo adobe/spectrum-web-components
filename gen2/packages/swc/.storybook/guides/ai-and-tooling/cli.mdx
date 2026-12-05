@@ -1,0 +1,139 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="AI and tooling/CLI" />
+
+{/* page-type: how-to */}
+
+# Use the SWC CLI
+
+Look up component APIs, resolve registering imports, validate markup, and configure a project for agents from a terminal.
+
+- **For:** application developers, CI scripts, and coding agents with shell access
+- **Time:** about 15 minutes
+- **Before you start:** install Node.js 24, read the preview status in [AI and tooling overview](/docs/guides-ai-and-tooling-overview--docs), and set up a project with [Get started](/docs/learn-about-swc-get-started--docs)
+
+## Choose how to run the CLI
+
+| If you                                   | Run                                              |
+| ---------------------------------------- | ------------------------------------------------ |
+| Work in a checkout of the SWC repository | `node gen2/packages/ai/cli/bin/swc.js <command>` |
+| Have the `swc` executable on your path   | `swc <command>`                                  |
+
+The steps below use `swc`. Replace it with the `node` command when you run the CLI from a checkout.
+
+## Check that the CLI runs
+
+1. Open a terminal at the root of your SWC checkout.
+2. Print the list of commands.
+
+   ```bash
+   node gen2/packages/ai/cli/bin/swc.js --help
+   ```
+
+You should see `Spectrum Web Components 0.1.0` and 14 commands, from `api.list` to `project.create`.
+
+## Look up a component API
+
+1. Search the metadata by name or purpose.
+
+   ```bash
+   swc api.search "status"
+   ```
+
+2. Get the complete API record for one tag.
+
+   ```bash
+   swc api.get swc-button --format json
+   ```
+
+3. Find the tokens for your styles.
+
+   ```bash
+   swc api.tokens.list accent
+   ```
+
+You should see the properties, slots, events, and CSS custom properties of `<swc-button>`, and a list of `--swc-accent-*` tokens.
+
+## Resolve registering imports
+
+1. Send your markup to `api.imports.get` on standard input.
+
+   ```bash
+   printf '<swc-button>Save</swc-button><swc-badge>New</swc-badge>' \
+     | swc api.imports.get --stdin
+   ```
+
+2. Copy the listed imports into your module.
+
+You should see one `swc-<name>.js` import for each tag, plus `@adobe/spectrum-wc/swc.css`.
+
+## Validate templates and files
+
+1. Validate a file, a directory, or a glob.
+
+   ```bash
+   swc api.validate 'src/**/*.html'
+   ```
+
+2. Fix each error in the report.
+3. Run the same command again.
+
+You should see `Validation passed.` when no errors remain.
+
+Add `--format json` to get machine-readable output for scripts and agents. JSON output has a `status`, an optional `message`, and a `result`. Tool errors exit with status 1.
+
+## Set up a consumer project
+
+1. Preview the files that setup writes.
+
+   ```bash
+   swc project.setup ./my-app --dry-run
+   ```
+
+2. Write the files.
+
+   ```bash
+   swc project.setup ./my-app
+   ```
+
+3. Check the project.
+
+   ```bash
+   swc project.validate ./my-app
+   ```
+
+You should see `Project is ready.` after you install `@adobe/spectrum-wc`, import `swc.css`, and apply the theme classes.
+
+`project.setup` detects npm, Yarn, or pnpm. It merges existing files and doesn't install dependencies.
+
+| File                                                    | Purpose                                                        |
+| ------------------------------------------------------- | -------------------------------------------------------------- |
+| `.mcp.json`                                             | Registers the `swc` MCP server for Claude Code                 |
+| `.cursor/mcp.json`                                      | Registers the `swc` MCP server for Cursor                      |
+| `.codex/config.toml`                                    | Registers the `swc` MCP server for Codex                       |
+| `.vscode/settings.json`, `.vscode/swc-custom-data.json` | Adds `swc-*` tag and attribute completion in VS Code           |
+| `.agents/skills/`, `.claude/skills/`                    | Copies the `spectrum-wc` and `migrate-swc-gen1-to-gen2` skills |
+
+## Run other commands
+
+| Task                                         | Command                                              |
+| -------------------------------------------- | ---------------------------------------------------- |
+| List all Gen 2 component APIs                | `swc api.list`                                       |
+| Find a workflow icon and its import          | `swc api.icons.list <query>`                         |
+| Find and open an accessible example          | `swc examples.list <query>`, `swc examples.get <id>` |
+| Get Spectrum 1 to Spectrum 2 rename mappings | `swc migrate.component sp-button`                    |
+| Create a starter in an empty folder          | `swc project.create vite-ts ./my-app`                |
+
+## Troubleshooting
+
+| Symptom                                                  | Cause                                                          | Fix                                                                       |
+| -------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `command not found: swc`                                 | The CLI package isn't published or linked during the preview   | Run `node gen2/packages/ai/cli/bin/swc.js` from the root of your checkout |
+| `api.get` returns bootstrap metadata with few components | The SWC build output is missing                                | Run `yarn workspace @adobe/spectrum-wc build`, then run the command again |
+| Validation output shows `limited: true`                  | The CLI can't load the sibling `@adobe/swc-lint` package       | Run the CLI from a full checkout that includes `gen2/packages/ai/lint`    |
+| `project.setup` stops with a JSON error                  | An existing configuration file has comments or trailing commas | Change the file to strict JSON, then run setup again                      |
+| The CLI fails with a syntax error                        | Your Node.js version is older than 24                          | Install Node.js 24                                                        |
+
+## Next step
+
+Give your agent the same tools through the [MCP](/docs/guides-ai-and-tooling-mcp--docs) server.

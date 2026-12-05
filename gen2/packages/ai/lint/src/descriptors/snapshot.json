@@ -1,0 +1,5552 @@
+{
+  "cem": {
+    "components": {
+      "swc-accordion": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          },
+          {
+            "boolean": true,
+            "name": "allowMultiple",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "level",
+            "name": "level",
+            "type": "AccordionHeadingLevel",
+            "values": ["3", "2", "4", "5", "6"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "density",
+            "name": "density",
+            "type": "AccordionDensity",
+            "values": ["compact", "regular", "spacious"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "quiet",
+            "name": "quiet",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "allowMultiple",
+            "name": "allow-multiple",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": [],
+        "events": [],
+        "modulePath": "components/accordion/Accordion.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-accordion"
+      },
+      "swc-accordion-item": {
+        "attributes": [
+          {
+            "boolean": true,
+            "fieldName": "open",
+            "name": "open",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "AccordionSize | undefined",
+            "values": ["s", "m", "l", "xl"]
+          }
+        ],
+        "cssProperties": [
+          "--swc-accordion-item-focus-indicator-corner-radius",
+          "--swc-accordion-item-header-corner-radius",
+          "--swc-accordion-item-padding-top",
+          "--swc-accordion-item-padding-bottom",
+          "--swc-accordion-item-disclosure-indicator-gap",
+          "--swc-accordion-item-edge-to-content-area",
+          "--swc-accordion-item-header-font-size",
+          "--swc-accordion-item-content-padding-inline",
+          "--swc-accordion-item-divider-color"
+        ],
+        "events": [
+          "swc-accordion-item-toggle",
+          "swc-open",
+          "swc-close",
+          "swc-after-open",
+          "swc-after-close"
+        ],
+        "modulePath": "components/accordion/AccordionItem.ts",
+        "slots": [
+          {
+            "name": "label"
+          },
+          {
+            "name": "actions"
+          },
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-accordion-item"
+      },
+      "swc-action-button": {
+        "attributes": [
+          {
+            "boolean": false,
+            "name": "aria-haspopup",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "name": "aria-expanded",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "name": "aria-disabled",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "quiet",
+            "name": "quiet",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "staticColor",
+            "name": "static-color",
+            "type": "ActionButtonStaticColor | undefined",
+            "values": ["white", "black"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "pending",
+            "name": "pending",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "pendingLabel",
+            "name": "pending-label",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["xs", "s", "m", "l", "xl"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string | undefined",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-action-button-min-block-size",
+          "--swc-action-button-border-radius",
+          "--swc-action-button-border-start-start-radius",
+          "--swc-action-button-border-start-end-radius",
+          "--swc-action-button-border-end-start-radius",
+          "--swc-action-button-border-end-end-radius",
+          "--swc-action-button-font-size",
+          "--swc-action-button-gap",
+          "--swc-action-button-edge-to-text",
+          "--swc-action-button-edge-to-visual",
+          "--swc-action-button-edge-to-visual-only",
+          "--swc-action-button-icon-size",
+          "--swc-action-button-icon-inline-size",
+          "--swc-action-button-icon-block-size",
+          "--swc-action-button-focus-indicator-color",
+          "--swc-action-button-background-color-default",
+          "--swc-action-button-border-color-default",
+          "--swc-action-button-content-color-default",
+          "--swc-action-button-background-color-hover",
+          "--swc-action-button-border-color-hover",
+          "--swc-action-button-content-color-hover",
+          "--swc-action-button-background-color-focus",
+          "--swc-action-button-border-color-focus",
+          "--swc-action-button-content-color-focus",
+          "--swc-action-button-background-color-down",
+          "--swc-action-button-border-color-down",
+          "--swc-action-button-content-color-down",
+          "--swc-action-button-background-color-disabled",
+          "--swc-action-button-border-color-disabled",
+          "--swc-action-button-content-color-disabled",
+          "--swc-action-button-down-state-transform"
+        ],
+        "events": ["click"],
+        "modulePath": "components/action-button/ActionButton.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "icon"
+          }
+        ],
+        "tagName": "swc-action-button"
+      },
+      "swc-action-group": {
+        "attributes": [
+          {
+            "boolean": true,
+            "fieldName": "compact",
+            "name": "compact",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "quiet",
+            "name": "quiet",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "justified",
+            "name": "justified",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "staticColor",
+            "name": "static-color",
+            "type": "ActionGroupStaticColor | undefined",
+            "values": ["white", "black"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["xs", "s", "m", "l", "xl"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "orientation",
+            "name": "orientation",
+            "type": "ActionGroupOrientation",
+            "values": ["horizontal", "vertical"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": ["--swc-action-group-gap"],
+        "events": [],
+        "modulePath": "components/action-group/ActionGroup.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-action-group"
+      },
+      "swc-ai-button": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["m", "l", "xl"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "icon",
+            "name": "icon",
+            "type": "AiButtonIcon",
+            "values": [
+              "ai-mark",
+              "ai-chat-conversation",
+              "ai-expand",
+              "ai-fill",
+              "ai-image",
+              "ai-image-generate",
+              "ai-layer",
+              "ai-search"
+            ]
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string | undefined",
+            "values": null
+          }
+        ],
+        "cssProperties": [],
+        "events": [],
+        "modulePath": "patterns/ai-toolkit/ai-button/AiButton.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "icon"
+          }
+        ],
+        "tagName": "swc-ai-button"
+      },
+      "swc-asset": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "aspectRatio",
+            "name": "aspect-ratio",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "width",
+            "name": "width",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "height",
+            "name": "height",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "fit",
+            "name": "fit",
+            "type": "AssetFit",
+            "values": ["cover", "contain"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "decorative",
+            "name": "decorative",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "background",
+            "name": "background",
+            "type": "AssetBackground",
+            "values": ["transparent", "solid", "checkerboard"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "loadState",
+            "name": "load-state",
+            "type": "AssetLoadState",
+            "values": ["loading", "loaded", "error"]
+          }
+        ],
+        "cssProperties": [
+          "--swc-asset-aspect-ratio",
+          "--swc-asset-background-color"
+        ],
+        "events": ["swc-asset-load", "swc-asset-error"],
+        "modulePath": "components/asset/Asset.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-asset"
+      },
+      "swc-avatar": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "src",
+            "name": "src",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "alt",
+            "name": "alt",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "AvatarSize",
+            "values": [
+              "50",
+              "75",
+              "100",
+              "200",
+              "300",
+              "400",
+              "500",
+              "600",
+              "700",
+              "800",
+              "900",
+              "1000",
+              "1100",
+              "1200",
+              "1300",
+              "1400",
+              "1500"
+            ]
+          },
+          {
+            "boolean": true,
+            "fieldName": "outline",
+            "name": "outline",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "decorative",
+            "name": "decorative",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-avatar-size",
+          "--swc-avatar-outline-color",
+          "--swc-avatar-outline-width",
+          "--swc-avatar-opacity-disabled"
+        ],
+        "events": [],
+        "modulePath": "components/avatar/Avatar.ts",
+        "slots": [],
+        "tagName": "swc-avatar"
+      },
+      "swc-badge": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "variant",
+            "name": "variant",
+            "type": "BadgeVariant",
+            "values": [
+              "accent",
+              "negative",
+              "informative",
+              "neutral",
+              "positive",
+              "notice",
+              "fuchsia",
+              "indigo",
+              "magenta",
+              "purple",
+              "seafoam",
+              "yellow",
+              "gray",
+              "red",
+              "orange",
+              "chartreuse",
+              "celery",
+              "green",
+              "cyan",
+              "blue",
+              "pink",
+              "turquoise",
+              "brown",
+              "cinnamon",
+              "silver"
+            ]
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "fixed",
+            "name": "fixed",
+            "type": "FixedValues | undefined",
+            "values": ["block-start", "block-end", "inline-start", "inline-end"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "subtle",
+            "name": "subtle",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "outline",
+            "name": "outline",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-badge-height",
+          "--swc-badge-corner-radius",
+          "--swc-badge-gap",
+          "--swc-badge-padding-block",
+          "--swc-badge-padding-inline",
+          "--swc-badge-padding-inline-start",
+          "--swc-badge-font-size",
+          "--swc-badge-line-height",
+          "--swc-badge-icon-size",
+          "--swc-badge-label-icon-color",
+          "--swc-badge-background-color",
+          "--swc-badge-border-color",
+          "--swc-badge-with-icon-padding-inline",
+          "--swc-badge-with-icon-only-padding-inline",
+          "--swc-badge-with-icon-only-padding-block",
+          "--swc-badge-outline-background-color",
+          "--swc-badge-outline-label-icon-color"
+        ],
+        "events": [],
+        "modulePath": "components/badge/Badge.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "icon"
+          }
+        ],
+        "tagName": "swc-badge"
+      },
+      "swc-button": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "variant",
+            "name": "variant",
+            "type": "ButtonVariant",
+            "values": ["primary", "secondary", "accent", "negative"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "fillStyle",
+            "name": "fill-style",
+            "type": "ButtonFillStyle",
+            "values": ["fill", "outline"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "staticColor",
+            "name": "static-color",
+            "type": "ButtonStaticColor | undefined",
+            "values": ["white", "black"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "truncate",
+            "name": "truncate",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "justified",
+            "name": "justified",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "pending",
+            "name": "pending",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "pendingLabel",
+            "name": "pending-label",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string | undefined",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-button-min-block-size",
+          "--swc-button-max-inline-size",
+          "--swc-button-border-radius",
+          "--swc-button-padding-vertical",
+          "--swc-button-edge-to-text",
+          "--swc-button-edge-to-visual",
+          "--swc-button-edge-to-visual-only",
+          "--swc-button-font-size",
+          "--swc-button-gap",
+          "--swc-button-icon-size",
+          "--swc-button-icon-inline-size",
+          "--swc-button-icon-block-size",
+          "--swc-button-focus-indicator-color",
+          "--swc-button-background-color-default",
+          "--swc-button-border-color-default",
+          "--swc-button-content-color-default",
+          "--swc-button-background-color-hover",
+          "--swc-button-border-color-hover",
+          "--swc-button-content-color-hover",
+          "--swc-button-background-color-focus",
+          "--swc-button-border-color-focus",
+          "--swc-button-content-color-focus",
+          "--swc-button-background-color-down",
+          "--swc-button-border-color-down",
+          "--swc-button-content-color-down",
+          "--swc-button-down-state-transform",
+          "--swc-button-background-color-disabled",
+          "--swc-button-border-color-disabled",
+          "--swc-button-content-color-disabled"
+        ],
+        "events": ["click"],
+        "modulePath": "components/button/Button.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "icon"
+          }
+        ],
+        "tagName": "swc-button"
+      },
+      "swc-button-group": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "orientation",
+            "name": "orientation",
+            "type": "ButtonGroupOrientation",
+            "values": ["horizontal", "vertical"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "align",
+            "name": "align",
+            "type": "ButtonGroupAlignment",
+            "values": ["start", "end", "center"]
+          }
+        ],
+        "cssProperties": [
+          "--swc-button-group-gap",
+          "--swc-button-group-justify-content"
+        ],
+        "events": [],
+        "modulePath": "components/button-group/ButtonGroup.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-button-group"
+      },
+      "swc-card": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["xs", "s", "m", "l", "xl"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "variant",
+            "name": "variant",
+            "type": "CardVariant",
+            "values": ["primary", "secondary", "tertiary", "quiet"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "density",
+            "name": "density",
+            "type": "CardDensity",
+            "values": ["compact", "regular", "spacious"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "titleAsLink",
+            "name": "title-as-link",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "selectable",
+            "name": "selectable",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-card-collection-item-aspect-ratio",
+          "--swc-card-collection-gap",
+          "--swc-card-gallery-preview-aspect-ratio",
+          "--swc-card-base-max-inline-size",
+          "--swc-card-base-border-radius",
+          "--swc-card-base-box-shadow",
+          "--swc-card-base-background-color",
+          "--swc-card-base-preview-aspect-ratio",
+          "--swc-card-base-title-font-size",
+          "--swc-card-base-title-line-height",
+          "--swc-card-base-description-font-size",
+          "--swc-card-base-action-component-height",
+          "--swc-card-base-content-header-gap",
+          "--swc-card-base-content-padding",
+          "--swc-card-base-content-padding-regular",
+          "--swc-card-base-content-padding-compact",
+          "--swc-card-base-content-padding-spacious",
+          "--swc-card-base-grid-template-rows"
+        ],
+        "events": ["swc-card-click"],
+        "modulePath": "components/card/Card.ts",
+        "slots": [
+          {
+            "name": "collection"
+          },
+          {
+            "name": "media"
+          },
+          {
+            "name": "preview"
+          },
+          {
+            "name": "title"
+          },
+          {
+            "name": "actions"
+          },
+          {
+            "name": "description"
+          },
+          {
+            "name": "footer"
+          },
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-card"
+      },
+      "swc-close-button": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "staticColor",
+            "name": "static-color",
+            "type": "ButtonStaticColor | undefined",
+            "values": ["white", "black"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string | undefined",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-close-button-size",
+          "--swc-close-button-icon-color-default",
+          "--swc-close-button-icon-color-hover",
+          "--swc-close-button-icon-color-down",
+          "--swc-close-button-icon-color-focus",
+          "--swc-close-button-icon-color-disabled",
+          "--swc-close-button-background-color-default",
+          "--swc-close-button-background-color-hover",
+          "--swc-close-button-background-color-down",
+          "--swc-close-button-background-color-focus",
+          "--swc-close-button-focus-indicator-color"
+        ],
+        "events": ["click"],
+        "modulePath": "components/close-button/CloseButton.ts",
+        "slots": [],
+        "tagName": "swc-close-button"
+      },
+      "swc-color-handle": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "color",
+            "name": "color",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "focused",
+            "name": "focused",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "open",
+            "name": "open",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "fill",
+            "name": "fill",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": [],
+        "events": [],
+        "modulePath": "components/color-handle/ColorHandle.ts",
+        "slots": [],
+        "tagName": "swc-color-handle"
+      },
+      "swc-color-loupe": {
+        "attributes": [
+          {
+            "boolean": true,
+            "fieldName": "open",
+            "name": "open",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "color",
+            "name": "color",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": [],
+        "events": [],
+        "modulePath": "components/color-loupe/ColorLoupe.ts",
+        "slots": [],
+        "tagName": "swc-color-loupe"
+      },
+      "swc-conversation-thread": {
+        "attributes": [],
+        "cssProperties": [],
+        "events": [],
+        "modulePath": "patterns/ai-toolkit/conversation-thread/ConversationThread.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-conversation-thread"
+      },
+      "swc-conversation-turn": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "type",
+            "name": "type",
+            "type": "'system' | 'user'",
+            "values": ["system", "user"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": [],
+        "events": [],
+        "modulePath": "patterns/ai-toolkit/conversation-turn/ConversationTurn.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-conversation-turn"
+      },
+      "swc-divider": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "vertical",
+            "name": "vertical",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "staticColor",
+            "name": "static-color",
+            "type": "DividerStaticColor | undefined",
+            "values": ["white", "black"]
+          }
+        ],
+        "cssProperties": [
+          "--swc-divider-background-color",
+          "--swc-divider-minimum-block-size",
+          "--swc-divider-minimum-inline-size",
+          "--swc-divider-thickness"
+        ],
+        "events": [],
+        "modulePath": "components/divider/Divider.ts",
+        "slots": [],
+        "tagName": "swc-divider"
+      },
+      "swc-dropzone": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "draggedMessage",
+            "name": "dragged-message",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "filledMessage",
+            "name": "filled-message",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "replaceMessage",
+            "name": "replace-message",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "dragged",
+            "name": "dragged",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "filled",
+            "name": "filled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "dropEffect",
+            "name": "drop-effect",
+            "type": "'copy' | 'move' | 'link' | 'none'",
+            "values": ["copy", "move", "link", "none"]
+          }
+        ],
+        "cssProperties": [
+          "--swc-dropzone-background-color",
+          "--swc-dropzone-border-color",
+          "--swc-dropzone-padding",
+          "--swc-illustrated-message-illustration-color"
+        ],
+        "events": [
+          "swc-dropzone-should-accept",
+          "swc-dropzone-dragover",
+          "swc-dropzone-dragleave",
+          "swc-dropzone-drop"
+        ],
+        "modulePath": "components/dropzone/Dropzone.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "filled-content"
+          }
+        ],
+        "tagName": "swc-dropzone"
+      },
+      "swc-icon": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["xs", "s", "m", "l", "xl"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-icon-color",
+          "--swc-icon-inline-size",
+          "--swc-icon-block-size"
+        ],
+        "events": [],
+        "modulePath": "components/icon/Icon.ts",
+        "slots": [],
+        "tagName": "swc-icon"
+      },
+      "swc-illustrated-message": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "IllustratedMessageSize",
+            "values": ["s", "m", "l"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "orientation",
+            "name": "orientation",
+            "type": "IllustratedMessageOrientation",
+            "values": ["horizontal", "vertical"]
+          }
+        ],
+        "cssProperties": [
+          "--swc-illustrated-message-max-inline-size",
+          "--swc-illustrated-message-illustration-size",
+          "--swc-illustrated-message-illustration-inline-size",
+          "--swc-illustrated-message-illustration-block-size",
+          "--swc-illustrated-message-illustration-color",
+          "--swc-illustrated-message-illustration-to-content",
+          "--swc-illustrated-message-heading-font-size",
+          "--swc-illustrated-message-heading-line-height",
+          "--swc-illustrated-message-description-font-size",
+          "--swc-illustrated-message-description-line-height"
+        ],
+        "events": [],
+        "modulePath": "components/illustrated-message/IllustratedMessage.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "heading"
+          },
+          {
+            "name": "description"
+          },
+          {
+            "name": "actions"
+          }
+        ],
+        "tagName": "swc-illustrated-message"
+      },
+      "swc-infield-button": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "quiet",
+            "name": "quiet",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string | undefined",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-infield-button-padding",
+          "--swc-infield-button-icon-size",
+          "--swc-infield-button-background-color",
+          "--swc-infield-button-background-color-hover",
+          "--swc-infield-button-background-color-active",
+          "--swc-infield-button-background-color-focus",
+          "--swc-infield-button-background-color-disabled",
+          "--swc-infield-button-icon-color",
+          "--swc-infield-button-icon-color-hover",
+          "--swc-infield-button-icon-color-active",
+          "--swc-infield-button-icon-color-focus",
+          "--swc-infield-button-icon-color-disabled",
+          "--swc-infield-button-down-state-transform"
+        ],
+        "events": ["click"],
+        "modulePath": "components/infield-button/InfieldButton.ts",
+        "slots": [
+          {
+            "name": "icon"
+          }
+        ],
+        "tagName": "swc-infield-button"
+      },
+      "swc-menu": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "for",
+            "name": "for",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "placement",
+            "name": "placement",
+            "type": "MenuPlacement",
+            "values": [
+              "bottom-start",
+              "bottom-end",
+              "top-start",
+              "top-end",
+              "left-top",
+              "left-bottom",
+              "start-top",
+              "start-bottom",
+              "right-top",
+              "right-bottom",
+              "end-top",
+              "end-bottom"
+            ]
+          },
+          {
+            "boolean": true,
+            "fieldName": "shouldFlip",
+            "name": "should-flip",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "open",
+            "name": "open",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": [],
+        "events": [
+          "swc-open",
+          "swc-after-open",
+          "swc-close",
+          "swc-after-close"
+        ],
+        "modulePath": "components/menu/Menu.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-menu"
+      },
+      "swc-menu-item": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-menu-item-min-block-size",
+          "--swc-menu-item-padding-block",
+          "--swc-menu-item-padding-inline",
+          "--swc-menu-item-gap",
+          "--swc-menu-item-corner-radius",
+          "--swc-menu-item-background-color",
+          "--swc-menu-item-background-color-hover",
+          "--swc-menu-item-background-color-focus",
+          "--swc-menu-item-background-color-down",
+          "--swc-menu-item-label-color",
+          "--swc-menu-item-label-font-size",
+          "--swc-menu-item-label-line-height",
+          "--swc-menu-item-text-gap",
+          "--swc-menu-item-description-color",
+          "--swc-menu-item-description-font-size",
+          "--swc-menu-item-description-line-height",
+          "--swc-menu-item-secondary-color",
+          "--swc-menu-item-icon-size",
+          "--swc-menu-item-thumbnail-size"
+        ],
+        "events": [],
+        "modulePath": "components/menu/MenuItem.ts",
+        "slots": [
+          {
+            "name": "label"
+          },
+          {
+            "name": "description"
+          },
+          {
+            "name": "secondary"
+          },
+          {
+            "name": "visual"
+          }
+        ],
+        "tagName": "swc-menu-item"
+      },
+      "swc-message-feedback": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "status",
+            "name": "status",
+            "type": "'positive' | 'negative' | undefined",
+            "values": ["negative", "positive"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "groupLabel",
+            "name": "group-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "positiveLabel",
+            "name": "positive-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "negativeLabel",
+            "name": "negative-label",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": [],
+        "events": ["swc-message-feedback-change"],
+        "modulePath": "patterns/ai-toolkit/message-feedback/MessageFeedback.ts",
+        "slots": [],
+        "tagName": "swc-message-feedback"
+      },
+      "swc-message-sources": {
+        "attributes": [
+          {
+            "boolean": true,
+            "fieldName": "open",
+            "name": "open",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "label",
+            "name": "label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": [],
+        "events": ["swc-message-sources-toggle"],
+        "modulePath": "patterns/ai-toolkit/message-sources/MessageSources.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-message-sources"
+      },
+      "swc-meter": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "variant",
+            "name": "variant",
+            "type": "MeterVariant",
+            "values": ["negative", "informative", "positive", "notice"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "value",
+            "name": "value",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "minValue",
+            "name": "min-value",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "maxValue",
+            "name": "max-value",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "valueLabel",
+            "name": "value-label",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "labelPosition",
+            "name": "label-position",
+            "type": "LinearProgressLabelPosition",
+            "values": ["top", "side"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "staticColor",
+            "name": "static-color",
+            "type": "LinearProgressStaticColor | undefined",
+            "values": ["white", "black"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          }
+        ],
+        "cssProperties": [
+          "--swc-linear-progress-fill-color",
+          "--swc-linear-progress-track-color",
+          "--swc-linear-progress-text-color",
+          "--swc-linear-progress-thickness",
+          "--swc-linear-progress-font-size",
+          "--swc-linear-progress-top-to-text"
+        ],
+        "events": [],
+        "modulePath": "components/meter/Meter.ts",
+        "slots": [
+          {
+            "name": "label"
+          },
+          {
+            "name": "description"
+          }
+        ],
+        "tagName": "swc-meter"
+      },
+      "swc-permission-request": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "heading",
+            "name": "heading",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "resource",
+            "name": "resource",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "risk",
+            "name": "risk",
+            "type": "'low' | 'medium' | 'high'",
+            "values": ["low", "medium", "high"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "decision",
+            "name": "decision",
+            "type": "'pending' | 'allowed' | 'denied'",
+            "values": ["pending", "allowed", "denied"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "allowLabel",
+            "name": "allow-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "denyLabel",
+            "name": "deny-label",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-permission-request-background-color",
+          "--swc-permission-request-border-color",
+          "--swc-permission-request-border-radius",
+          "--swc-permission-request-content-color",
+          "--swc-permission-request-risk-color",
+          "--swc-permission-request-padding",
+          "--swc-permission-request-gap"
+        ],
+        "events": ["swc-permission-allow", "swc-permission-deny"],
+        "modulePath": "patterns/ai-toolkit/permission-request/PermissionRequest.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "details"
+          },
+          {
+            "name": "actions"
+          }
+        ],
+        "tagName": "swc-permission-request"
+      },
+      "swc-pixel-loader": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "icon",
+            "name": "icon",
+            "type": "PixelLoaderIconName",
+            "values": [
+              "arrow",
+              "aiLogo",
+              "brush",
+              "eye",
+              "hourglass",
+              "mag",
+              "crop",
+              "flower",
+              "image",
+              "lasso",
+              "page",
+              "wand",
+              "bargraph",
+              "trefoil",
+              "dial",
+              "folder",
+              "cloud",
+              "comment",
+              "filter",
+              "microphone",
+              "pencil",
+              "potion",
+              "slider",
+              "timeline",
+              "eyedrop",
+              "adobeA",
+              "adobeD",
+              "adobeO",
+              "adobeB",
+              "adobeE"
+            ]
+          },
+          {
+            "boolean": false,
+            "fieldName": "preset",
+            "name": "preset",
+            "type": "PixelLoaderPresetName | undefined",
+            "values": ["cc", "dc", "exp", "analyze", "mega"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "paused",
+            "name": "paused",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "label",
+            "name": "label",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-pixel-loader-size",
+          "--swc-pixel-loader-color"
+        ],
+        "events": [],
+        "modulePath": "patterns/ai-toolkit/pixel-loader/PixelLoader.ts",
+        "slots": [],
+        "tagName": "swc-pixel-loader"
+      },
+      "swc-popover": {
+        "attributes": [
+          {
+            "boolean": true,
+            "fieldName": "open",
+            "name": "open",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "modal",
+            "name": "modal",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "placement",
+            "name": "placement",
+            "type": "Placement",
+            "values": [
+              "bottom",
+              "bottom-left",
+              "bottom-right",
+              "bottom-start",
+              "bottom-end",
+              "top",
+              "top-left",
+              "top-right",
+              "top-start",
+              "top-end",
+              "left",
+              "left-top",
+              "left-bottom",
+              "start",
+              "start-top",
+              "start-bottom",
+              "right",
+              "right-top",
+              "right-bottom",
+              "end",
+              "end-top",
+              "end-bottom"
+            ]
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "PopoverSize | undefined",
+            "values": ["s", "m", "l"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "hideArrow",
+            "name": "hide-arrow",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "offset",
+            "name": "offset",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "crossOffset",
+            "name": "cross-offset",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "shouldFlip",
+            "name": "should-flip",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "for",
+            "name": "for",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "manual",
+            "name": "manual",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-popover-content-padding",
+          "--swc-popover-background-color",
+          "--swc-popover-border-color",
+          "--swc-popover-corner-radius"
+        ],
+        "events": [
+          "swc-open",
+          "swc-after-open",
+          "swc-close",
+          "swc-after-close"
+        ],
+        "modulePath": "components/popover/Popover.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-popover"
+      },
+      "swc-progress-bar": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "value",
+            "name": "value",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "minValue",
+            "name": "min-value",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "maxValue",
+            "name": "max-value",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "valueLabel",
+            "name": "value-label",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "labelPosition",
+            "name": "label-position",
+            "type": "LinearProgressLabelPosition",
+            "values": ["top", "side"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "staticColor",
+            "name": "static-color",
+            "type": "LinearProgressStaticColor | undefined",
+            "values": ["white", "black"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "indeterminate",
+            "name": "indeterminate",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-linear-progress-fill-color",
+          "--swc-linear-progress-track-color",
+          "--swc-linear-progress-text-color",
+          "--swc-linear-progress-thickness",
+          "--swc-linear-progress-font-size",
+          "--swc-linear-progress-top-to-text"
+        ],
+        "events": [],
+        "modulePath": "components/progress-bar/ProgressBar.ts",
+        "slots": [
+          {
+            "name": "label"
+          },
+          {
+            "name": "description"
+          }
+        ],
+        "tagName": "swc-progress-bar"
+      },
+      "swc-progress-circle": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "staticColor",
+            "name": "static-color",
+            "type": "ProgressCircleStaticColor | undefined",
+            "values": ["white", "black"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "label",
+            "name": "label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "progress",
+            "name": "progress",
+            "type": "number | null",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-progress-circle-size",
+          "--swc-progress-circle-track-border-color",
+          "--swc-progress-circle-fill-border-color",
+          "--swc-progress-circle-thickness"
+        ],
+        "events": [],
+        "modulePath": "components/progress-circle/ProgressCircle.ts",
+        "slots": [],
+        "tagName": "swc-progress-circle"
+      },
+      "swc-prompt-field": {
+        "attributes": [
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "generating",
+            "name": "generating",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "variant",
+            "name": "variant",
+            "type": "'subtle' | 'balanced' | 'prominent'",
+            "values": ["subtle", "balanced", "prominent"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "'s' | 'm'",
+            "values": ["s", "m"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "loader",
+            "name": "loader",
+            "type": "PixelLoaderIconName | PixelLoaderPresetName",
+            "values": [
+              "arrow",
+              "aiLogo",
+              "brush",
+              "eye",
+              "hourglass",
+              "mag",
+              "crop",
+              "flower",
+              "image",
+              "lasso",
+              "page",
+              "wand",
+              "bargraph",
+              "trefoil",
+              "dial",
+              "folder",
+              "cloud",
+              "comment",
+              "filter",
+              "microphone",
+              "pencil",
+              "potion",
+              "slider",
+              "timeline",
+              "eyedrop",
+              "adobeA",
+              "adobeD",
+              "adobeO",
+              "adobeB",
+              "adobeE",
+              "cc",
+              "dc",
+              "exp",
+              "analyze",
+              "mega"
+            ]
+          },
+          {
+            "boolean": true,
+            "fieldName": "animateLoader",
+            "name": "animate-loader",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "sendAccessibleLabel",
+            "name": "send-accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "stopAccessibleLabel",
+            "name": "stop-accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "uploadAccessibleLabel",
+            "name": "upload-accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "attachmentScrollPrevAccessibleLabel",
+            "name": "attachment-scroll-prev-accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "attachmentScrollNextAccessibleLabel",
+            "name": "attachment-scroll-next-accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "attachmentStripAccessibleLabel",
+            "name": "attachment-strip-accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "placeholder",
+            "name": "placeholder",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "value",
+            "name": "value",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "minRows",
+            "name": "min-rows",
+            "type": "number | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "maxRows",
+            "name": "max-rows",
+            "type": "number | undefined",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-prompt-field-brand-color",
+          "--swc-prompt-field-max-block-size",
+          "--swc-prompt-field-attachment-card-inline-size",
+          "--swc-prompt-field-attachment-media-inline-size",
+          "--swc-prompt-field-attachment-media-min-inline-size",
+          "--swc-prompt-field-attachment-media-block-size",
+          "--swc-prompt-field-attachment-media-min-block-size"
+        ],
+        "events": [
+          "swc-prompt-field-input",
+          "swc-prompt-field-submit",
+          "swc-prompt-field-stop",
+          "swc-prompt-field-upload-click",
+          "swc-prompt-field-drop"
+        ],
+        "modulePath": "patterns/ai-toolkit/prompt-field/PromptField.ts",
+        "slots": [
+          {
+            "name": "attachment"
+          },
+          {
+            "name": "legal"
+          }
+        ],
+        "tagName": "swc-prompt-field"
+      },
+      "swc-radio": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "value",
+            "name": "value",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "checked",
+            "name": "checked",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-radio-control-size",
+          "--swc-radio-text-to-control",
+          "--swc-radio-font-size",
+          "--swc-radio-description-font-size",
+          "--swc-radio-border-color-default",
+          "--swc-radio-border-color-hover",
+          "--swc-radio-border-color-down",
+          "--swc-radio-border-color-focus",
+          "--swc-radio-border-color-disabled",
+          "--swc-radio-content-color-default",
+          "--swc-radio-content-color-hover",
+          "--swc-radio-content-color-down",
+          "--swc-radio-content-color-focus",
+          "--swc-radio-content-color-disabled"
+        ],
+        "events": [],
+        "modulePath": "components/radio-group/Radio.ts",
+        "slots": [
+          {
+            "name": "label"
+          },
+          {
+            "name": "description"
+          }
+        ],
+        "tagName": "swc-radio"
+      },
+      "swc-radio-group": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleDescribedby",
+            "name": "accessible-describedby",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabelledby",
+            "name": "accessible-labelledby",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "emphasized",
+            "name": "emphasized",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "fieldStatus",
+            "name": "field-status",
+            "type": "RadioGroupStatus | undefined",
+            "values": ["disabled", "invalid", "readonly"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "name",
+            "name": "name",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "selected",
+            "name": "selected",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "required",
+            "name": "required",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "labelPosition",
+            "name": "label-position",
+            "type": "RadioGroupLabelPosition",
+            "values": ["top", "side"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "orientation",
+            "name": "orientation",
+            "type": "RadioGroupOrientation",
+            "values": ["horizontal", "vertical"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "necessityIndicator",
+            "name": "necessity-indicator",
+            "type": "RadioGroupNecessityIndicator",
+            "values": ["icon", "label"]
+          }
+        ],
+        "cssProperties": [
+          "--swc-radio-group-item-gap",
+          "--swc-radio-group-side-label-gap",
+          "--swc-radio-group-row-gap",
+          "--swc-field-label-max-inline-size",
+          "--swc-form-field-label-font-size",
+          "--swc-form-field-description-font-size",
+          "--swc-form-field-necessity-gap",
+          "--swc-form-field-invalid-icon-gap"
+        ],
+        "events": ["change"],
+        "modulePath": "components/radio-group/RadioGroup.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "label"
+          },
+          {
+            "name": "description"
+          },
+          {
+            "name": "error-text"
+          }
+        ],
+        "tagName": "swc-radio-group"
+      },
+      "swc-response-status": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "status",
+            "name": "status",
+            "type": "ResponseStatusStatus",
+            "values": ["active", "complete", "stopped"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "open",
+            "name": "open",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "loader",
+            "name": "loader",
+            "type": "PixelLoaderIconName | PixelLoaderPresetName",
+            "values": [
+              "arrow",
+              "aiLogo",
+              "brush",
+              "eye",
+              "hourglass",
+              "mag",
+              "crop",
+              "flower",
+              "image",
+              "lasso",
+              "page",
+              "wand",
+              "bargraph",
+              "trefoil",
+              "dial",
+              "folder",
+              "cloud",
+              "comment",
+              "filter",
+              "microphone",
+              "pencil",
+              "potion",
+              "slider",
+              "timeline",
+              "eyedrop",
+              "adobeA",
+              "adobeD",
+              "adobeO",
+              "adobeB",
+              "adobeE",
+              "cc",
+              "dc",
+              "exp",
+              "analyze",
+              "mega"
+            ]
+          }
+        ],
+        "cssProperties": ["--swc-response-status-label-max-lines"],
+        "events": [
+          "swc-response-status-toggle",
+          "swc-response-status-step-toggle"
+        ],
+        "modulePath": "patterns/ai-toolkit/response-status/ResponseStatus.ts",
+        "slots": [
+          {
+            "name": "label"
+          },
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-response-status"
+      },
+      "swc-response-status-step": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "status",
+            "name": "status",
+            "type": "ResponseStatusStepStatus",
+            "values": ["active", "complete", "stopped"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "open",
+            "name": "open",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": ["--swc-response-status-step-detail-max-block-size"],
+        "events": [
+          "swc-response-status-step-open-change",
+          "swc-response-status-step-active-label-change"
+        ],
+        "modulePath": "patterns/ai-toolkit/response-status/response-status-step/ResponseStatusStep.ts",
+        "slots": [
+          {
+            "name": "label"
+          },
+          {
+            "name": "description"
+          }
+        ],
+        "tagName": "swc-response-status-step"
+      },
+      "swc-status-light": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "variant",
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "negative",
+              "neutral",
+              "positive",
+              "notice",
+              "fuchsia",
+              "indigo",
+              "magenta",
+              "purple",
+              "seafoam",
+              "yellow",
+              "chartreuse",
+              "celery",
+              "cyan",
+              "pink",
+              "turquoise",
+              "brown",
+              "cinnamon",
+              "silver",
+              "info"
+            ]
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          }
+        ],
+        "cssProperties": [
+          "--swc-status-light-dot-size",
+          "--swc-status-light-dot-color",
+          "--swc-status-light-font-size",
+          "--swc-status-light-line-height",
+          "--swc-status-light-text-to-visual",
+          "--swc-status-light-content-color"
+        ],
+        "events": [],
+        "modulePath": "components/status-light/StatusLight.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-status-light"
+      },
+      "swc-suggestion-group": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": [],
+        "events": [],
+        "modulePath": "patterns/ai-toolkit/suggestion/SuggestionGroup.ts",
+        "slots": [
+          {
+            "name": "heading"
+          },
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-suggestion-group"
+      },
+      "swc-suggestion-item": {
+        "attributes": [],
+        "cssProperties": [],
+        "events": ["swc-suggestion"],
+        "modulePath": "patterns/ai-toolkit/suggestion-item/SuggestionItem.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-suggestion-item"
+      },
+      "swc-system-message": {
+        "attributes": [],
+        "cssProperties": [],
+        "events": [],
+        "modulePath": "patterns/ai-toolkit/system-message/SystemMessage.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "status"
+          },
+          {
+            "name": "feedback"
+          },
+          {
+            "name": "sources"
+          },
+          {
+            "name": "suggestions"
+          }
+        ],
+        "tagName": "swc-system-message"
+      },
+      "swc-tab": {
+        "attributes": [
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "selected",
+            "name": "selected",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "vertical",
+            "name": "vertical",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "tabId",
+            "name": "tab-id",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-tab-height",
+          "--swc-tab-padding-block",
+          "--swc-tab-padding-block-end",
+          "--swc-tab-text-color"
+        ],
+        "events": [],
+        "modulePath": "components/tabs/Tab.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "icon"
+          }
+        ],
+        "tagName": "swc-tab"
+      },
+      "swc-tab-panel": {
+        "attributes": [
+          {
+            "boolean": true,
+            "fieldName": "selected",
+            "name": "selected",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "tabId",
+            "name": "tab-id",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": [],
+        "events": [],
+        "modulePath": "components/tabs/TabPanel.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-tab-panel"
+      },
+      "swc-tabs": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "keyboardActivation",
+            "name": "keyboard-activation",
+            "type": "KeyboardActivation",
+            "values": ["manual", "automatic"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "density",
+            "name": "density",
+            "type": "TabDensity",
+            "values": ["compact", "regular"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "direction",
+            "name": "direction",
+            "type": "TabsDirection",
+            "values": ["horizontal", "vertical"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "selected",
+            "name": "selected",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": ["--swc-tabs-indicator-color"],
+        "events": ["change"],
+        "modulePath": "components/tabs/Tabs.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "tab-panel"
+          }
+        ],
+        "tagName": "swc-tabs"
+      },
+      "swc-text-field": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["s", "m", "l", "xl"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleDescribedby",
+            "name": "accessible-describedby",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabelledby",
+            "name": "accessible-labelledby",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "value",
+            "name": "value",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "name",
+            "name": "name",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "type",
+            "name": "type",
+            "type": "TextFieldType",
+            "values": ["text", "url", "tel", "email", "password"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "placeholder",
+            "name": "placeholder",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "pattern",
+            "name": "pattern",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "inputmode",
+            "name": "inputmode",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "autocomplete",
+            "name": "autocomplete",
+            "type": "TextFieldAutocomplete | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "maxlength",
+            "name": "maxlength",
+            "type": "number | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "minlength",
+            "name": "minlength",
+            "type": "number | undefined",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "required",
+            "name": "required",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "fieldStatus",
+            "name": "field-status",
+            "type": "TextFieldStatus | undefined",
+            "values": ["disabled", "invalid", "valid", "readonly"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "labelPosition",
+            "name": "label-position",
+            "type": "TextFieldLabelPosition",
+            "values": ["top", "side"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "necessityIndicator",
+            "name": "necessity-indicator",
+            "type": "TextFieldNecessityIndicator",
+            "values": ["icon", "label"]
+          }
+        ],
+        "cssProperties": [
+          "--swc-field-label-max-inline-size",
+          "--swc-field-input-min-inline-size",
+          "--swc-field-input-max-inline-size",
+          "--swc-text-field-padding-block",
+          "--swc-text-field-padding-inline",
+          "--swc-text-field-affix-gap",
+          "--swc-form-field-row-gap",
+          "--swc-form-field-side-label-gap",
+          "--swc-form-field-necessity-gap",
+          "--swc-text-field-font-size",
+          "--swc-text-field-line-height",
+          "--swc-text-field-border-radius",
+          "--swc-text-field-border-color-default",
+          "--swc-text-field-border-color-hover",
+          "--swc-text-field-border-color-focus",
+          "--swc-text-field-border-color-focus-hover",
+          "--swc-text-field-validation-icon-size",
+          "--swc-form-field-label-font-size",
+          "--swc-form-field-description-font-size"
+        ],
+        "events": ["change", "input", "invalid"],
+        "modulePath": "components/text-field/TextField.ts",
+        "slots": [
+          {
+            "name": "label"
+          },
+          {
+            "name": "prefix"
+          },
+          {
+            "name": "description"
+          },
+          {
+            "name": "error-text"
+          }
+        ],
+        "tagName": "swc-text-field"
+      },
+      "swc-thread-alert": {
+        "attributes": [
+          {
+            "boolean": false,
+            "name": "variant",
+            "type": "'informative' | 'positive' | 'notice' | 'negative' | 'neutral'",
+            "values": [
+              "informative",
+              "positive",
+              "notice",
+              "negative",
+              "neutral"
+            ]
+          }
+        ],
+        "cssProperties": [
+          "--swc-thread-alert-background-color",
+          "--swc-thread-alert-border-color",
+          "--swc-thread-alert-border-width",
+          "--swc-thread-alert-border-radius",
+          "--swc-thread-alert-content-color",
+          "--swc-thread-alert-icon-color",
+          "--swc-thread-alert-icon-size",
+          "--swc-thread-alert-min-block-size",
+          "--swc-thread-alert-gap",
+          "--swc-thread-alert-padding-block",
+          "--swc-thread-alert-padding-inline-start",
+          "--swc-thread-alert-padding-inline-end",
+          "--swc-thread-alert-trailing-gap",
+          "--swc-thread-alert-font-family",
+          "--swc-thread-alert-font-size",
+          "--swc-thread-alert-font-weight",
+          "--swc-thread-alert-line-height"
+        ],
+        "events": [],
+        "modulePath": "patterns/ai-toolkit/thread-alert/ThreadAlert.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "actions"
+          },
+          {
+            "name": "dismiss"
+          }
+        ],
+        "tagName": "swc-thread-alert"
+      },
+      "swc-thumbnail": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ThumbnailSize",
+            "values": [
+              "50",
+              "75",
+              "100",
+              "200",
+              "300",
+              "400",
+              "500",
+              "600",
+              "700",
+              "800",
+              "900",
+              "1000"
+            ]
+          },
+          {
+            "boolean": false,
+            "fieldName": "fit",
+            "name": "fit",
+            "type": "ThumbnailFit",
+            "values": ["cover", "contain"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "decorative",
+            "name": "decorative",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": ["--swc-thumbnail-size"],
+        "events": [],
+        "modulePath": "components/thumbnail/Thumbnail.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-thumbnail"
+      },
+      "swc-tool-call": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "toolName",
+            "name": "tool-name",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "status",
+            "name": "status",
+            "type": "| 'pending'\n    | 'running'\n    | 'complete'\n    | 'error'\n    | 'awaiting-approval'\n    | 'denied'",
+            "values": [
+              "error",
+              "complete",
+              "pending",
+              "denied",
+              "running",
+              "awaiting-approval"
+            ]
+          },
+          {
+            "boolean": true,
+            "fieldName": "expanded",
+            "name": "expanded",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "duration",
+            "name": "duration",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "summary",
+            "name": "summary",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-tool-call-background-color",
+          "--swc-tool-call-border-color",
+          "--swc-tool-call-border-radius",
+          "--swc-tool-call-content-color",
+          "--swc-tool-call-status-color",
+          "--swc-tool-call-padding",
+          "--swc-tool-call-gap"
+        ],
+        "events": [
+          "swc-tool-call-toggle",
+          "swc-tool-call-approve",
+          "swc-tool-call-deny"
+        ],
+        "modulePath": "patterns/ai-toolkit/tool-call/ToolCall.ts",
+        "slots": [
+          {
+            "name": "parameters"
+          },
+          {
+            "name": "result"
+          },
+          {
+            "name": "error"
+          },
+          {
+            "name": "actions"
+          }
+        ],
+        "tagName": "swc-tool-call"
+      },
+      "swc-tooltip": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "variant",
+            "name": "variant",
+            "type": "TooltipVariant",
+            "values": ["negative", "informative", "neutral"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "placement",
+            "name": "placement",
+            "type": "TooltipPlacement",
+            "values": ["bottom", "top", "left", "start", "right", "end"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "open",
+            "name": "open",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "for",
+            "name": "for",
+            "type": "string | undefined",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "delay",
+            "name": "delay",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "disabled",
+            "name": "disabled",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "manual",
+            "name": "manual",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "offset",
+            "name": "offset",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "crossOffset",
+            "name": "cross-offset",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "containerPadding",
+            "name": "container-padding",
+            "type": "number",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "shouldFlip",
+            "name": "should-flip",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": true,
+            "fieldName": "labeling",
+            "name": "labeling",
+            "type": "boolean",
+            "values": null
+          }
+        ],
+        "cssProperties": ["--swc-tooltip-background-color"],
+        "events": [
+          "swc-open",
+          "swc-close",
+          "swc-after-open",
+          "swc-after-close"
+        ],
+        "modulePath": "components/tooltip/Tooltip.ts",
+        "slots": [
+          {
+            "name": ""
+          }
+        ],
+        "tagName": "swc-tooltip"
+      },
+      "swc-ui-icon": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "icon",
+            "name": "icon",
+            "type": "UiIconName",
+            "values": [
+              "add",
+              "arrow",
+              "asterisk",
+              "checkmark",
+              "chevron",
+              "corner-triangle",
+              "cross",
+              "dash",
+              "drag-handle",
+              "link-out"
+            ]
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "ElementSize",
+            "values": ["xs", "s", "m", "l", "xl"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          }
+        ],
+        "cssProperties": ["--swc-icon-color"],
+        "events": [],
+        "modulePath": "components/ui-icons/UiIcon.ts",
+        "slots": [],
+        "tagName": "swc-ui-icon"
+      },
+      "swc-upload-attachment": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "type",
+            "name": "type",
+            "type": "'card' | 'media'",
+            "values": ["card", "media"]
+          },
+          {
+            "boolean": false,
+            "fieldName": "size",
+            "name": "size",
+            "type": "'m' | 'l'",
+            "values": ["m", "l"]
+          },
+          {
+            "boolean": true,
+            "fieldName": "dismissible",
+            "name": "dismissible",
+            "type": "boolean",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "dismissLabel",
+            "name": "dismiss-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "progressLabel",
+            "name": "progress-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "accessibleLabel",
+            "name": "accessible-label",
+            "type": "string",
+            "values": null
+          },
+          {
+            "boolean": false,
+            "fieldName": "progress",
+            "name": "progress",
+            "type": "number | undefined",
+            "values": null
+          }
+        ],
+        "cssProperties": [
+          "--swc-upload-attachment-focus-indicator-color",
+          "--swc-upload-attachment-card-min-block-size",
+          "--swc-upload-attachment-card-thumbnail-size",
+          "--swc-upload-attachment-dismiss-visual-size",
+          "--swc-upload-attachment-dismiss-icon-size"
+        ],
+        "events": ["swc-upload-attachment-dismiss"],
+        "modulePath": "patterns/ai-toolkit/upload-attachment/UploadAttachment.ts",
+        "slots": [
+          {
+            "name": "thumbnail"
+          },
+          {
+            "name": "badge"
+          },
+          {
+            "name": "title"
+          },
+          {
+            "name": "subtitle"
+          },
+          {
+            "name": "actions"
+          }
+        ],
+        "tagName": "swc-upload-attachment"
+      },
+      "swc-user-message": {
+        "attributes": [
+          {
+            "boolean": false,
+            "fieldName": "type",
+            "name": "type",
+            "type": "UserMessageType",
+            "values": ["copy", "card", "media"]
+          }
+        ],
+        "cssProperties": [],
+        "events": [],
+        "modulePath": "patterns/ai-toolkit/user-message/UserMessage.ts",
+        "slots": [
+          {
+            "name": ""
+          },
+          {
+            "name": "thumbnail"
+          }
+        ],
+        "tagName": "swc-user-message"
+      }
+    }
+  },
+  "description": "Generated by scripts/build-snapshot.js from gen2/packages/swc. Do not edit.",
+  "icons": {
+    "shape": {
+      "attributes": [
+        {
+          "boolean": false,
+          "fieldName": "accessibleLabel",
+          "name": "accessible-label",
+          "type": "string",
+          "values": null
+        },
+        {
+          "boolean": false,
+          "name": "size",
+          "type": "string",
+          "values": null
+        }
+      ],
+      "cssProperties": [
+        "--swc-icon-color",
+        "--swc-icon-inline-size",
+        "--swc-icon-block-size"
+      ],
+      "events": [],
+      "slots": []
+    },
+    "tags": [
+      "swc-icon-3d",
+      "swc-icon-3d-asset",
+      "swc-icon-3d-material",
+      "swc-icon-abc",
+      "swc-icon-accessibility",
+      "swc-icon-add",
+      "swc-icon-add-circle",
+      "swc-icon-add-content",
+      "swc-icon-ai-chat-conversation",
+      "swc-icon-ai-expand",
+      "swc-icon-ai-fill",
+      "swc-icon-ai-image",
+      "swc-icon-ai-image-generate",
+      "swc-icon-ai-layer",
+      "swc-icon-ai-mark",
+      "swc-icon-ai-search",
+      "swc-icon-alert-diamond",
+      "swc-icon-alert-diamond-orange",
+      "swc-icon-alert-triangle",
+      "swc-icon-alert-triangle-red",
+      "swc-icon-align-bottom",
+      "swc-icon-align-center",
+      "swc-icon-align-left",
+      "swc-icon-align-middle",
+      "swc-icon-align-right",
+      "swc-icon-align-top",
+      "swc-icon-animation",
+      "swc-icon-animation-no",
+      "swc-icon-app",
+      "swc-icon-apps",
+      "swc-icon-apps-all",
+      "swc-icon-archive",
+      "swc-icon-arrow-curved",
+      "swc-icon-arrow-head-tool",
+      "swc-icon-arrow-ui-left",
+      "swc-icon-arrow-ui-right",
+      "swc-icon-arrow-up-send",
+      "swc-icon-artboard",
+      "swc-icon-aspect-ratio",
+      "swc-icon-asset",
+      "swc-icon-attach",
+      "swc-icon-audio-wave",
+      "swc-icon-auto-select-subject",
+      "swc-icon-background",
+      "swc-icon-badge-verified",
+      "swc-icon-bell",
+      "swc-icon-bell-rotated",
+      "swc-icon-beta-app",
+      "swc-icon-binoculars",
+      "swc-icon-blur",
+      "swc-icon-bookmark",
+      "swc-icon-bookmark-single-filled",
+      "swc-icon-brand",
+      "swc-icon-briefcase",
+      "swc-icon-brightness-contrast",
+      "swc-icon-brush",
+      "swc-icon-bug",
+      "swc-icon-building",
+      "swc-icon-buildings",
+      "swc-icon-calendar",
+      "swc-icon-calendar-add",
+      "swc-icon-calendar-day",
+      "swc-icon-calendar-edit",
+      "swc-icon-calendar-week",
+      "swc-icon-call-center",
+      "swc-icon-camera",
+      "swc-icon-camera-properties",
+      "swc-icon-cancel",
+      "swc-icon-cc-library",
+      "swc-icon-channel",
+      "swc-icon-chart-bar-vert",
+      "swc-icon-chart-pie",
+      "swc-icon-chart-trend",
+      "swc-icon-chat",
+      "swc-icon-check-box",
+      "swc-icon-checkmark",
+      "swc-icon-checkmark-circle",
+      "swc-icon-checkmark-circle-green",
+      "swc-icon-chevron-double-left",
+      "swc-icon-chevron-double-right",
+      "swc-icon-chevron-down",
+      "swc-icon-chevron-left",
+      "swc-icon-chevron-right",
+      "swc-icon-chevron-up",
+      "swc-icon-circle",
+      "swc-icon-clock",
+      "swc-icon-clock-pending",
+      "swc-icon-close",
+      "swc-icon-close-captions",
+      "swc-icon-close-circle",
+      "swc-icon-cloud",
+      "swc-icon-cloud-state-disconnected",
+      "swc-icon-cloud-state-error",
+      "swc-icon-cloud-state-in-progress",
+      "swc-icon-cloud-state-online",
+      "swc-icon-cloud-state-paused",
+      "swc-icon-cloud-state-pending",
+      "swc-icon-cloud-state-slow-connection",
+      "swc-icon-code",
+      "swc-icon-collection",
+      "swc-icon-color",
+      "swc-icon-color-fill",
+      "swc-icon-color-harmony",
+      "swc-icon-comment",
+      "swc-icon-comment-checkmark",
+      "swc-icon-comment-hide",
+      "swc-icon-comment-remove",
+      "swc-icon-comment-show",
+      "swc-icon-comment-text",
+      "swc-icon-community",
+      "swc-icon-compare",
+      "swc-icon-contextual-task-bar",
+      "swc-icon-contrast",
+      "swc-icon-copy",
+      "swc-icon-corner-radius",
+      "swc-icon-corner-radius-bottom-left",
+      "swc-icon-corner-radius-bottom-right",
+      "swc-icon-corner-radius-each",
+      "swc-icon-corner-radius-top-left",
+      "swc-icon-corner-radius-top-right",
+      "swc-icon-crop",
+      "swc-icon-crop-rotate",
+      "swc-icon-cursor-click",
+      "swc-icon-cut",
+      "swc-icon-data",
+      "swc-icon-data-add",
+      "swc-icon-data-refresh",
+      "swc-icon-data-settings",
+      "swc-icon-data-upload",
+      "swc-icon-delete",
+      "swc-icon-device-all",
+      "swc-icon-device-desktop",
+      "swc-icon-device-desktop-mobile",
+      "swc-icon-device-laptop",
+      "swc-icon-device-mobile",
+      "swc-icon-device-multiscreen",
+      "swc-icon-device-phone",
+      "swc-icon-device-tablet",
+      "swc-icon-direct-select",
+      "swc-icon-discover",
+      "swc-icon-distribute-bottom-edge",
+      "swc-icon-distribute-horizontal-center",
+      "swc-icon-distribute-left-edge",
+      "swc-icon-distribute-right-edge",
+      "swc-icon-distribute-space-horizontally",
+      "swc-icon-distribute-space-vertically",
+      "swc-icon-distribute-top-edge",
+      "swc-icon-distribute-vertical-center",
+      "swc-icon-download",
+      "swc-icon-draw",
+      "swc-icon-duplicate",
+      "swc-icon-edit",
+      "swc-icon-edit-no",
+      "swc-icon-education",
+      "swc-icon-effect-border",
+      "swc-icon-effects",
+      "swc-icon-email",
+      "swc-icon-emoji",
+      "swc-icon-enterprise",
+      "swc-icon-erase",
+      "swc-icon-export",
+      "swc-icon-export-to",
+      "swc-icon-exposure",
+      "swc-icon-eyedropper",
+      "swc-icon-feedback",
+      "swc-icon-file",
+      "swc-icon-file-add",
+      "swc-icon-file-convert",
+      "swc-icon-file-text",
+      "swc-icon-file-user",
+      "swc-icon-files",
+      "swc-icon-filmstrip",
+      "swc-icon-filter",
+      "swc-icon-filters",
+      "swc-icon-find-and-replace",
+      "swc-icon-flag",
+      "swc-icon-flip-horizontal",
+      "swc-icon-flip-vertical",
+      "swc-icon-folder",
+      "swc-icon-folder-add",
+      "swc-icon-folder-breadcrumb",
+      "swc-icon-folder-clock",
+      "swc-icon-folder-move-to",
+      "swc-icon-folder-open",
+      "swc-icon-folder-search",
+      "swc-icon-font-picker",
+      "swc-icon-full-screen",
+      "swc-icon-full-screen-exit",
+      "swc-icon-gift",
+      "swc-icon-globe-grid",
+      "swc-icon-gradient",
+      "swc-icon-gradient-horizontal",
+      "swc-icon-gradient-radial",
+      "swc-icon-grid-type-dots",
+      "swc-icon-grid-type-lines",
+      "swc-icon-grids-and-rulers",
+      "swc-icon-group",
+      "swc-icon-group-no",
+      "swc-icon-hand",
+      "swc-icon-heart",
+      "swc-icon-heart-filled",
+      "swc-icon-help-circle",
+      "swc-icon-history",
+      "swc-icon-home",
+      "swc-icon-image",
+      "swc-icon-image-add",
+      "swc-icon-image-background-remove",
+      "swc-icon-images",
+      "swc-icon-import",
+      "swc-icon-info-circle",
+      "swc-icon-interaction",
+      "swc-icon-invert",
+      "swc-icon-invite",
+      "swc-icon-key",
+      "swc-icon-keyboard",
+      "swc-icon-lasso-select",
+      "swc-icon-layers",
+      "swc-icon-layout",
+      "swc-icon-leave",
+      "swc-icon-lightbulb",
+      "swc-icon-lighten",
+      "swc-icon-line",
+      "swc-icon-line-height",
+      "swc-icon-link",
+      "swc-icon-link-vertical",
+      "swc-icon-list-bulleted",
+      "swc-icon-list-multi-select",
+      "swc-icon-list-numbered",
+      "swc-icon-location",
+      "swc-icon-lock",
+      "swc-icon-lock-open",
+      "swc-icon-logo",
+      "swc-icon-magic-wand",
+      "swc-icon-market",
+      "swc-icon-mask",
+      "swc-icon-mask-disable",
+      "swc-icon-maximize",
+      "swc-icon-media-offline",
+      "swc-icon-mention",
+      "swc-icon-menu-hamburger",
+      "swc-icon-microphone",
+      "swc-icon-microphone-off",
+      "swc-icon-minimize",
+      "swc-icon-more",
+      "swc-icon-more-vertical",
+      "swc-icon-move",
+      "swc-icon-movie-camera",
+      "swc-icon-music-note",
+      "swc-icon-naming-order",
+      "swc-icon-new",
+      "swc-icon-nudge",
+      "swc-icon-open-in",
+      "swc-icon-order",
+      "swc-icon-order-bottom",
+      "swc-icon-order-one-down",
+      "swc-icon-order-one-up",
+      "swc-icon-order-top",
+      "swc-icon-orientation-landscape",
+      "swc-icon-orientation-portrait",
+      "swc-icon-panel-collapse",
+      "swc-icon-panel-expand",
+      "swc-icon-panel-right-collapse",
+      "swc-icon-panel-right-expand",
+      "swc-icon-paste",
+      "swc-icon-path",
+      "swc-icon-pattern",
+      "swc-icon-pause",
+      "swc-icon-pause-circle",
+      "swc-icon-pen-brush",
+      "swc-icon-people",
+      "swc-icon-people-group",
+      "swc-icon-percentage",
+      "swc-icon-pin-off",
+      "swc-icon-pin-on",
+      "swc-icon-play",
+      "swc-icon-plugin",
+      "swc-icon-plugin-gear",
+      "swc-icon-polygon3",
+      "swc-icon-polygon4",
+      "swc-icon-polygon5",
+      "swc-icon-polygon6",
+      "swc-icon-premium-icon",
+      "swc-icon-preview",
+      "swc-icon-print",
+      "swc-icon-project",
+      "swc-icon-project-add-into",
+      "swc-icon-project-create",
+      "swc-icon-promote",
+      "swc-icon-prompt",
+      "swc-icon-properties",
+      "swc-icon-prototyping",
+      "swc-icon-publish",
+      "swc-icon-publish-no",
+      "swc-icon-radio-button",
+      "swc-icon-rectangle-horiz",
+      "swc-icon-redo",
+      "swc-icon-refresh",
+      "swc-icon-remove-circle",
+      "swc-icon-rename",
+      "swc-icon-replace",
+      "swc-icon-report-abuse",
+      "swc-icon-resize",
+      "swc-icon-revert",
+      "swc-icon-review-link",
+      "swc-icon-ribbon",
+      "swc-icon-rocket-quick-actions",
+      "swc-icon-rotate-ccw",
+      "swc-icon-rotate-cw",
+      "swc-icon-rotate-orientation",
+      "swc-icon-ruler",
+      "swc-icon-saturation",
+      "swc-icon-save-floppy",
+      "swc-icon-search",
+      "swc-icon-select",
+      "swc-icon-select-all-items",
+      "swc-icon-select-and-move",
+      "swc-icon-select-multi",
+      "swc-icon-select-no",
+      "swc-icon-select-none",
+      "swc-icon-select-rectangle",
+      "swc-icon-send",
+      "swc-icon-settings",
+      "swc-icon-shapes",
+      "swc-icon-share",
+      "swc-icon-share-android",
+      "swc-icon-shopping-cart",
+      "swc-icon-shuffle",
+      "swc-icon-similar",
+      "swc-icon-slideshow",
+      "swc-icon-slow-connection-circle",
+      "swc-icon-social-network",
+      "swc-icon-sort",
+      "swc-icon-sort-down",
+      "swc-icon-sort-up",
+      "swc-icon-speed-fast",
+      "swc-icon-stamp-clone",
+      "swc-icon-star",
+      "swc-icon-star-filled",
+      "swc-icon-step-backward",
+      "swc-icon-step-forward",
+      "swc-icon-sticky-note",
+      "swc-icon-stop-processing",
+      "swc-icon-stroke-dotted",
+      "swc-icon-stroke-solid",
+      "swc-icon-stroke-width",
+      "swc-icon-switch",
+      "swc-icon-switch-vertical",
+      "swc-icon-table",
+      "swc-icon-tag",
+      "swc-icon-tag-bold",
+      "swc-icon-tag-italic",
+      "swc-icon-tag-strike-through",
+      "swc-icon-tag-underline",
+      "swc-icon-target",
+      "swc-icon-temperature",
+      "swc-icon-template",
+      "swc-icon-text",
+      "swc-icon-text-add",
+      "swc-icon-text-align-center",
+      "swc-icon-text-align-justify",
+      "swc-icon-text-align-justify-last-center",
+      "swc-icon-text-align-justify-last-left",
+      "swc-icon-text-align-justify-last-right",
+      "swc-icon-text-align-left",
+      "swc-icon-text-align-right",
+      "swc-icon-text-bold",
+      "swc-icon-text-caps-all",
+      "swc-icon-text-caps-small",
+      "swc-icon-text-highlight",
+      "swc-icon-text-increase",
+      "swc-icon-text-italic",
+      "swc-icon-text-numbers",
+      "swc-icon-text-paragraph",
+      "swc-icon-text-replace-comment",
+      "swc-icon-text-size",
+      "swc-icon-text-strike-through",
+      "swc-icon-text-subscript",
+      "swc-icon-text-superscript",
+      "swc-icon-text-underline",
+      "swc-icon-text-variable-font-settings",
+      "swc-icon-thumb-down",
+      "swc-icon-thumb-up",
+      "swc-icon-toggle",
+      "swc-icon-tools",
+      "swc-icon-touch-one-finger-swipe-left-right",
+      "swc-icon-transcript",
+      "swc-icon-transform-distort",
+      "swc-icon-transform-generic",
+      "swc-icon-transform-perspective",
+      "swc-icon-transform-skew",
+      "swc-icon-transform-warp",
+      "swc-icon-translate",
+      "swc-icon-tutorials",
+      "swc-icon-un-link",
+      "swc-icon-undo",
+      "swc-icon-unlink-horiz",
+      "swc-icon-unlink-vertical",
+      "swc-icon-upload",
+      "swc-icon-upload-to-cloud",
+      "swc-icon-user",
+      "swc-icon-user-add",
+      "swc-icon-user-avatar",
+      "swc-icon-user-avatar-cursor",
+      "swc-icon-user-edit",
+      "swc-icon-user-following",
+      "swc-icon-user-group",
+      "swc-icon-user-lock",
+      "swc-icon-user-settings",
+      "swc-icon-users-lock",
+      "swc-icon-vector-draw",
+      "swc-icon-video",
+      "swc-icon-view-grid",
+      "swc-icon-view-grid-fluid",
+      "swc-icon-view-list",
+      "swc-icon-view-transparency",
+      "swc-icon-visibility",
+      "swc-icon-visibility-off",
+      "swc-icon-volume-off",
+      "swc-icon-volume-one",
+      "swc-icon-volume-two",
+      "swc-icon-wallet",
+      "swc-icon-web-nav-bar",
+      "swc-icon-web-page",
+      "swc-icon-zoom-fit-to-height",
+      "swc-icon-zoom-fit-to-screen",
+      "swc-icon-zoom-fit-to-width",
+      "swc-icon-zoom-in",
+      "swc-icon-zoom-out"
+    ]
+  },
+  "tokens": [
+    "--swc-accent-background-color-default",
+    "--swc-accent-background-color-down",
+    "--swc-accent-background-color-hover",
+    "--swc-accent-background-color-key-focus",
+    "--swc-accent-color-100",
+    "--swc-accent-color-1000",
+    "--swc-accent-color-1100",
+    "--swc-accent-color-1200",
+    "--swc-accent-color-1300",
+    "--swc-accent-color-1400",
+    "--swc-accent-color-1500",
+    "--swc-accent-color-1600",
+    "--swc-accent-color-200",
+    "--swc-accent-color-300",
+    "--swc-accent-color-400",
+    "--swc-accent-color-500",
+    "--swc-accent-color-600",
+    "--swc-accent-color-700",
+    "--swc-accent-color-800",
+    "--swc-accent-color-900",
+    "--swc-accent-content-color-default",
+    "--swc-accent-content-color-down",
+    "--swc-accent-content-color-hover",
+    "--swc-accent-content-color-key-focus",
+    "--swc-accent-content-color-selected",
+    "--swc-accent-subtle-background-color-default",
+    "--swc-accent-visual-color",
+    "--swc-accessory-gap-2x-large",
+    "--swc-accessory-gap-affixed-2x-large",
+    "--swc-accessory-gap-affixed-extra-large",
+    "--swc-accessory-gap-affixed-extra-small",
+    "--swc-accessory-gap-affixed-large",
+    "--swc-accessory-gap-affixed-medium",
+    "--swc-accessory-gap-affixed-small",
+    "--swc-accessory-gap-extra-large",
+    "--swc-accessory-gap-extra-small",
+    "--swc-accessory-gap-large",
+    "--swc-accessory-gap-medium",
+    "--swc-accessory-gap-small",
+    "--swc-accessory-item-padding-2x-small",
+    "--swc-accessory-item-padding-extra-large",
+    "--swc-accessory-item-padding-extra-small",
+    "--swc-accessory-item-padding-large",
+    "--swc-accessory-item-padding-medium",
+    "--swc-accessory-item-padding-small",
+    "--swc-accordion-minimum-width",
+    "--swc-action-bar-border-color",
+    "--swc-action-bar-counter-font-size",
+    "--swc-action-bar-height",
+    "--swc-action-bar-minimum-width",
+    "--swc-action-button-background-color-default",
+    "--swc-action-button-background-color-disabled",
+    "--swc-action-button-background-color-down",
+    "--swc-action-button-background-color-focus",
+    "--swc-action-button-background-color-hover",
+    "--swc-action-button-border-color-default",
+    "--swc-action-button-border-color-disabled",
+    "--swc-action-button-border-color-down",
+    "--swc-action-button-border-color-focus",
+    "--swc-action-button-border-color-hover",
+    "--swc-action-button-border-end-end-radius",
+    "--swc-action-button-border-end-start-radius",
+    "--swc-action-button-border-radius",
+    "--swc-action-button-border-start-end-radius",
+    "--swc-action-button-border-start-start-radius",
+    "--swc-action-button-content-color-default",
+    "--swc-action-button-content-color-disabled",
+    "--swc-action-button-content-color-down",
+    "--swc-action-button-content-color-focus",
+    "--swc-action-button-content-color-hover",
+    "--swc-action-button-down-state-transform",
+    "--swc-action-button-edge-to-text",
+    "--swc-action-button-edge-to-visual",
+    "--swc-action-button-edge-to-visual-only",
+    "--swc-action-button-focus-indicator-color",
+    "--swc-action-button-font-size",
+    "--swc-action-button-gap",
+    "--swc-action-button-icon-block-size",
+    "--swc-action-button-icon-inline-size",
+    "--swc-action-button-icon-size",
+    "--swc-action-button-min-block-size",
+    "--swc-alert-banner-minimum-height",
+    "--swc-alert-banner-width",
+    "--swc-alert-dialog-description-font-size",
+    "--swc-alert-dialog-maximum-width",
+    "--swc-alert-dialog-minimum-width",
+    "--swc-alert-dialog-title-font-size",
+    "--swc-android-elevation",
+    "--swc-animation-duration-0",
+    "--swc-animation-duration-100",
+    "--swc-animation-duration-1000",
+    "--swc-animation-duration-200",
+    "--swc-animation-duration-2000",
+    "--swc-animation-duration-300",
+    "--swc-animation-duration-400",
+    "--swc-animation-duration-4000",
+    "--swc-animation-duration-500",
+    "--swc-animation-duration-600",
+    "--swc-animation-duration-6000",
+    "--swc-animation-duration-700",
+    "--swc-animation-duration-800",
+    "--swc-animation-duration-900",
+    "--swc-animation-ease-in",
+    "--swc-animation-ease-in-out",
+    "--swc-animation-ease-linear",
+    "--swc-animation-ease-out",
+    "--swc-animation-linear",
+    "--swc-application-background",
+    "--swc-avatar-border-color",
+    "--swc-avatar-border-width",
+    "--swc-avatar-group-size-100",
+    "--swc-avatar-group-size-200",
+    "--swc-avatar-group-size-300",
+    "--swc-avatar-group-size-400",
+    "--swc-avatar-group-size-50",
+    "--swc-avatar-group-size-500",
+    "--swc-avatar-group-size-75",
+    "--swc-avatar-opacity-disabled",
+    "--swc-avatar-size",
+    "--swc-avatar-size-100",
+    "--swc-avatar-size-1000",
+    "--swc-avatar-size-1100",
+    "--swc-avatar-size-1200",
+    "--swc-avatar-size-1300",
+    "--swc-avatar-size-1400",
+    "--swc-avatar-size-1500",
+    "--swc-avatar-size-200",
+    "--swc-avatar-size-300",
+    "--swc-avatar-size-400",
+    "--swc-avatar-size-50",
+    "--swc-avatar-size-500",
+    "--swc-avatar-size-600",
+    "--swc-avatar-size-700",
+    "--swc-avatar-size-75",
+    "--swc-avatar-size-800",
+    "--swc-avatar-size-900",
+    "--swc-background-base-color",
+    "--swc-background-elevated-color",
+    "--swc-background-layer-1-color",
+    "--swc-background-layer-2-color",
+    "--swc-background-opacity-default",
+    "--swc-background-opacity-down",
+    "--swc-background-opacity-hover",
+    "--swc-background-opacity-key-focus",
+    "--swc-background-pasteboard-color",
+    "--swc-banner-gap-horizontal",
+    "--swc-banner-gap-vertical",
+    "--swc-banner-padding-horizontal",
+    "--swc-banner-padding-horizontal-compact",
+    "--swc-banner-padding-vertical",
+    "--swc-bar-panel-gripper-color",
+    "--swc-bar-panel-gripper-color-drag",
+    "--swc-bar-panel-maximum-width",
+    "--swc-bar-panel-minimum-width",
+    "--swc-bar-panel-width",
+    "--swc-base-gap-2x-large",
+    "--swc-base-gap-3x-large",
+    "--swc-base-gap-4x-large",
+    "--swc-base-gap-extra-large",
+    "--swc-base-gap-extra-small",
+    "--swc-base-gap-large",
+    "--swc-base-gap-medium",
+    "--swc-base-gap-small",
+    "--swc-base-padding-horizontal-2x-large",
+    "--swc-base-padding-horizontal-extra-large",
+    "--swc-base-padding-horizontal-extra-small",
+    "--swc-base-padding-horizontal-large",
+    "--swc-base-padding-horizontal-medium",
+    "--swc-base-padding-horizontal-small",
+    "--swc-base-padding-horizontal-uniform-2x-large",
+    "--swc-base-padding-horizontal-uniform-2x-small",
+    "--swc-base-padding-horizontal-uniform-extra-large",
+    "--swc-base-padding-horizontal-uniform-extra-small",
+    "--swc-base-padding-horizontal-uniform-large",
+    "--swc-base-padding-horizontal-uniform-medium",
+    "--swc-base-padding-horizontal-uniform-small",
+    "--swc-base-padding-vertical-2x-large",
+    "--swc-base-padding-vertical-2x-small",
+    "--swc-base-padding-vertical-3x-large",
+    "--swc-base-padding-vertical-extra-large",
+    "--swc-base-padding-vertical-extra-small",
+    "--swc-base-padding-vertical-large",
+    "--swc-base-padding-vertical-medium",
+    "--swc-base-padding-vertical-small",
+    "--swc-black-font-weight",
+    "--swc-blue-100",
+    "--swc-blue-1000",
+    "--swc-blue-1100",
+    "--swc-blue-1200",
+    "--swc-blue-1300",
+    "--swc-blue-1400",
+    "--swc-blue-1500",
+    "--swc-blue-1600",
+    "--swc-blue-200",
+    "--swc-blue-300",
+    "--swc-blue-400",
+    "--swc-blue-500",
+    "--swc-blue-600",
+    "--swc-blue-700",
+    "--swc-blue-800",
+    "--swc-blue-900",
+    "--swc-blue-background-color-default",
+    "--swc-blue-subtle-background-color-default",
+    "--swc-blue-visual-color",
+    "--swc-body-cjk-emphasized-font-style",
+    "--swc-body-cjk-emphasized-font-weight",
+    "--swc-body-cjk-font-family",
+    "--swc-body-cjk-font-size",
+    "--swc-body-cjk-font-style",
+    "--swc-body-cjk-font-weight",
+    "--swc-body-cjk-letter-spacing",
+    "--swc-body-cjk-line-height",
+    "--swc-body-cjk-size-l",
+    "--swc-body-cjk-size-m",
+    "--swc-body-cjk-size-s",
+    "--swc-body-cjk-size-xl",
+    "--swc-body-cjk-size-xs",
+    "--swc-body-cjk-size-xxl",
+    "--swc-body-cjk-size-xxs",
+    "--swc-body-cjk-size-xxxl",
+    "--swc-body-cjk-strong-emphasized-font-style",
+    "--swc-body-cjk-strong-emphasized-font-weight",
+    "--swc-body-cjk-strong-font-style",
+    "--swc-body-cjk-strong-font-weight",
+    "--swc-body-color",
+    "--swc-body-font-color",
+    "--swc-body-font-family",
+    "--swc-body-font-size",
+    "--swc-body-font-weight",
+    "--swc-body-letter-spacing",
+    "--swc-body-line-height",
+    "--swc-body-margin-bottom",
+    "--swc-body-margin-bottom-multiplier",
+    "--swc-body-margin-multiplier",
+    "--swc-body-margin-top",
+    "--swc-body-margin-top-multiplier",
+    "--swc-body-sans-serif-emphasized-font-style",
+    "--swc-body-sans-serif-emphasized-font-weight",
+    "--swc-body-sans-serif-font-family",
+    "--swc-body-sans-serif-font-style",
+    "--swc-body-sans-serif-font-weight",
+    "--swc-body-sans-serif-strong-emphasized-font-style",
+    "--swc-body-sans-serif-strong-emphasized-font-weight",
+    "--swc-body-sans-serif-strong-font-style",
+    "--swc-body-sans-serif-strong-font-weight",
+    "--swc-body-serif-emphasized-font-style",
+    "--swc-body-serif-emphasized-font-weight",
+    "--swc-body-serif-font-family",
+    "--swc-body-serif-font-style",
+    "--swc-body-serif-font-weight",
+    "--swc-body-serif-strong-emphasized-font-style",
+    "--swc-body-serif-strong-emphasized-font-weight",
+    "--swc-body-serif-strong-font-style",
+    "--swc-body-serif-strong-font-weight",
+    "--swc-body-size-l",
+    "--swc-body-size-m",
+    "--swc-body-size-s",
+    "--swc-body-size-xl",
+    "--swc-body-size-xs",
+    "--swc-body-size-xxl",
+    "--swc-body-size-xxs",
+    "--swc-body-size-xxxl",
+    "--swc-bold-font-weight",
+    "--swc-border-width-100",
+    "--swc-border-width-200",
+    "--swc-border-width-400",
+    "--swc-breadcrumbs-height-multiline",
+    "--swc-brown-100",
+    "--swc-brown-1000",
+    "--swc-brown-1100",
+    "--swc-brown-1200",
+    "--swc-brown-1300",
+    "--swc-brown-1400",
+    "--swc-brown-1500",
+    "--swc-brown-1600",
+    "--swc-brown-200",
+    "--swc-brown-300",
+    "--swc-brown-400",
+    "--swc-brown-500",
+    "--swc-brown-600",
+    "--swc-brown-700",
+    "--swc-brown-800",
+    "--swc-brown-900",
+    "--swc-brown-background-color-default",
+    "--swc-brown-subtle-background-color-default",
+    "--swc-brown-visual-color",
+    "--swc-button-background-color-default",
+    "--swc-button-background-color-disabled",
+    "--swc-button-background-color-down",
+    "--swc-button-background-color-focus",
+    "--swc-button-background-color-hover",
+    "--swc-button-border-color-default",
+    "--swc-button-border-color-disabled",
+    "--swc-button-border-color-down",
+    "--swc-button-border-color-focus",
+    "--swc-button-border-color-hover",
+    "--swc-button-border-radius",
+    "--swc-button-content-color-default",
+    "--swc-button-content-color-disabled",
+    "--swc-button-content-color-down",
+    "--swc-button-content-color-focus",
+    "--swc-button-content-color-hover",
+    "--swc-button-down-state-transform",
+    "--swc-button-edge-to-text",
+    "--swc-button-edge-to-visual",
+    "--swc-button-edge-to-visual-only",
+    "--swc-button-focus-indicator-color",
+    "--swc-button-font-size",
+    "--swc-button-gap",
+    "--swc-button-icon-block-size",
+    "--swc-button-icon-inline-size",
+    "--swc-button-icon-size",
+    "--swc-button-max-inline-size",
+    "--swc-button-min-block-size",
+    "--swc-button-minimum-width-multiplier",
+    "--swc-button-padding-vertical",
+    "--swc-card-background-loading-color",
+    "--swc-card-background-well-color",
+    "--swc-card-default-width-extra-large",
+    "--swc-card-default-width-extra-small",
+    "--swc-card-default-width-large",
+    "--swc-card-default-width-medium",
+    "--swc-card-default-width-small",
+    "--swc-card-maximum-width-extra-large",
+    "--swc-card-maximum-width-extra-small",
+    "--swc-card-maximum-width-large",
+    "--swc-card-maximum-width-medium",
+    "--swc-card-maximum-width-small",
+    "--swc-card-minimum-height-extra-large",
+    "--swc-card-minimum-height-extra-small",
+    "--swc-card-minimum-height-large",
+    "--swc-card-minimum-height-medium",
+    "--swc-card-minimum-height-small",
+    "--swc-card-minimum-width-default",
+    "--swc-card-minimum-width-extra-large",
+    "--swc-card-minimum-width-extra-small",
+    "--swc-card-minimum-width-large",
+    "--swc-card-minimum-width-medium",
+    "--swc-card-minimum-width-small",
+    "--swc-card-preview-minimum-height",
+    "--swc-card-selection-background-color",
+    "--swc-card-selection-background-color-opacity",
+    "--swc-card-selection-background-size",
+    "--swc-card-selection-background-size-extra-large",
+    "--swc-card-selection-background-size-large",
+    "--swc-card-selection-background-size-medium",
+    "--swc-card-selection-background-size-small",
+    "--swc-celery-100",
+    "--swc-celery-1000",
+    "--swc-celery-1100",
+    "--swc-celery-1200",
+    "--swc-celery-1300",
+    "--swc-celery-1400",
+    "--swc-celery-1500",
+    "--swc-celery-1600",
+    "--swc-celery-200",
+    "--swc-celery-300",
+    "--swc-celery-400",
+    "--swc-celery-500",
+    "--swc-celery-600",
+    "--swc-celery-700",
+    "--swc-celery-800",
+    "--swc-celery-900",
+    "--swc-celery-background-color-default",
+    "--swc-celery-subtle-background-color-default",
+    "--swc-celery-visual-color",
+    "--swc-chartreuse-100",
+    "--swc-chartreuse-1000",
+    "--swc-chartreuse-1100",
+    "--swc-chartreuse-1200",
+    "--swc-chartreuse-1300",
+    "--swc-chartreuse-1400",
+    "--swc-chartreuse-1500",
+    "--swc-chartreuse-1600",
+    "--swc-chartreuse-200",
+    "--swc-chartreuse-300",
+    "--swc-chartreuse-400",
+    "--swc-chartreuse-500",
+    "--swc-chartreuse-600",
+    "--swc-chartreuse-700",
+    "--swc-chartreuse-800",
+    "--swc-chartreuse-900",
+    "--swc-chartreuse-background-color-default",
+    "--swc-chartreuse-subtle-background-color-default",
+    "--swc-chartreuse-visual-color",
+    "--swc-checkbox-control-size-extra-large",
+    "--swc-checkbox-control-size-large",
+    "--swc-checkbox-control-size-medium",
+    "--swc-checkbox-control-size-small",
+    "--swc-cinnamon-100",
+    "--swc-cinnamon-1000",
+    "--swc-cinnamon-1100",
+    "--swc-cinnamon-1200",
+    "--swc-cinnamon-1300",
+    "--swc-cinnamon-1400",
+    "--swc-cinnamon-1500",
+    "--swc-cinnamon-1600",
+    "--swc-cinnamon-200",
+    "--swc-cinnamon-300",
+    "--swc-cinnamon-400",
+    "--swc-cinnamon-500",
+    "--swc-cinnamon-600",
+    "--swc-cinnamon-700",
+    "--swc-cinnamon-800",
+    "--swc-cinnamon-900",
+    "--swc-cinnamon-background-color-default",
+    "--swc-cinnamon-subtle-background-color-default",
+    "--swc-cinnamon-visual-color",
+    "--swc-cjk-font",
+    "--swc-cjk-font-family",
+    "--swc-cjk-font-family-stack",
+    "--swc-cjk-letter-spacing",
+    "--swc-cjk-line-height-100",
+    "--swc-cjk-line-height-200",
+    "--swc-coach-indicator-collapsed-ring-rounding-increment",
+    "--swc-coach-indicator-collapsed-ring-thickness",
+    "--swc-coach-indicator-color",
+    "--swc-coach-indicator-expanded-ring-rounding-increment",
+    "--swc-coach-indicator-expanded-ring-thickness",
+    "--swc-coach-indicator-opacity",
+    "--swc-coach-mark-body-font-size",
+    "--swc-coach-mark-maximum-width",
+    "--swc-coach-mark-media-height",
+    "--swc-coach-mark-media-minimum-height",
+    "--swc-coach-mark-minimum-width",
+    "--swc-coach-mark-pagination-body-font-size",
+    "--swc-coach-mark-pagination-color",
+    "--swc-coach-mark-title-font-size",
+    "--swc-coach-mark-width",
+    "--swc-code-cjk-emphasized-font-style",
+    "--swc-code-cjk-emphasized-font-weight",
+    "--swc-code-cjk-font-family",
+    "--swc-code-cjk-font-style",
+    "--swc-code-cjk-font-weight",
+    "--swc-code-cjk-line-height",
+    "--swc-code-cjk-size-l",
+    "--swc-code-cjk-size-m",
+    "--swc-code-cjk-size-s",
+    "--swc-code-cjk-size-xl",
+    "--swc-code-cjk-size-xs",
+    "--swc-code-cjk-strong-emphasized-font-style",
+    "--swc-code-cjk-strong-emphasized-font-weight",
+    "--swc-code-cjk-strong-font-style",
+    "--swc-code-cjk-strong-font-weight",
+    "--swc-code-color",
+    "--swc-code-emphasized-font-style",
+    "--swc-code-emphasized-font-weight",
+    "--swc-code-font",
+    "--swc-code-font-family",
+    "--swc-code-font-family-stack",
+    "--swc-code-font-style",
+    "--swc-code-font-weight",
+    "--swc-code-line-height",
+    "--swc-code-size-l",
+    "--swc-code-size-m",
+    "--swc-code-size-s",
+    "--swc-code-size-xl",
+    "--swc-code-size-xs",
+    "--swc-code-strong-emphasized-font-style",
+    "--swc-code-strong-emphasized-font-weight",
+    "--swc-code-strong-font-style",
+    "--swc-code-strong-font-weight",
+    "--swc-collection-card-minimum-height-extra-large",
+    "--swc-collection-card-minimum-height-extra-small",
+    "--swc-collection-card-minimum-height-hero-extra-large",
+    "--swc-collection-card-minimum-height-hero-extra-small",
+    "--swc-collection-card-minimum-height-hero-large",
+    "--swc-collection-card-minimum-height-hero-medium",
+    "--swc-collection-card-minimum-height-hero-small",
+    "--swc-collection-card-minimum-height-large",
+    "--swc-collection-card-minimum-height-medium",
+    "--swc-collection-card-minimum-height-small",
+    "--swc-color-area-border-color",
+    "--swc-color-area-border-opacity",
+    "--swc-color-area-border-rounding",
+    "--swc-color-area-border-width",
+    "--swc-color-area-height",
+    "--swc-color-area-minimum-height",
+    "--swc-color-area-minimum-width",
+    "--swc-color-area-width",
+    "--swc-color-control-track-width",
+    "--swc-color-handle-border-width",
+    "--swc-color-handle-drop-shadow-blur",
+    "--swc-color-handle-drop-shadow-x",
+    "--swc-color-handle-drop-shadow-y",
+    "--swc-color-handle-inner-border-color",
+    "--swc-color-handle-inner-border-opacity",
+    "--swc-color-handle-inner-border-width",
+    "--swc-color-handle-outer-border-color",
+    "--swc-color-handle-outer-border-opacity",
+    "--swc-color-handle-outer-border-width",
+    "--swc-color-handle-size",
+    "--swc-color-handle-size-key-focus",
+    "--swc-color-loupe-bottom-to-color-handle",
+    "--swc-color-loupe-height",
+    "--swc-color-loupe-inner-border",
+    "--swc-color-loupe-inner-border-width",
+    "--swc-color-loupe-outer-border",
+    "--swc-color-loupe-outer-border-width",
+    "--swc-color-loupe-width",
+    "--swc-color-slider-border-color",
+    "--swc-color-slider-border-opacity",
+    "--swc-color-slider-border-rounding",
+    "--swc-color-slider-border-width",
+    "--swc-color-slider-length",
+    "--swc-color-slider-minimum-length",
+    "--swc-color-wheel-border-color",
+    "--swc-color-wheel-border-opacity",
+    "--swc-color-wheel-color-area-margin",
+    "--swc-color-wheel-minimum-width",
+    "--swc-color-wheel-width",
+    "--swc-combo-box-minimum-width-multiplier",
+    "--swc-component-height-100",
+    "--swc-component-height-200",
+    "--swc-component-height-300",
+    "--swc-component-height-400",
+    "--swc-component-height-50",
+    "--swc-component-height-500",
+    "--swc-component-height-75",
+    "--swc-component-size-difference-down",
+    "--swc-component-size-maximum-perspective-down",
+    "--swc-component-size-minimum-perspective-down",
+    "--swc-component-size-width-ratio-down",
+    "--swc-container-gap-2x-large",
+    "--swc-container-gap-2x-small",
+    "--swc-container-gap-extra-large",
+    "--swc-container-gap-extra-small",
+    "--swc-container-gap-large",
+    "--swc-container-gap-medium",
+    "--swc-container-gap-small",
+    "--swc-container-padding-2x-large",
+    "--swc-container-padding-2x-small",
+    "--swc-container-padding-3x-large",
+    "--swc-container-padding-extra-large",
+    "--swc-container-padding-extra-small",
+    "--swc-container-padding-large",
+    "--swc-container-padding-medium",
+    "--swc-container-padding-small",
+    "--swc-contextual-help-body-font-size",
+    "--swc-contextual-help-minimum-width",
+    "--swc-contextual-help-title-font-size",
+    "--swc-corner-radius-0",
+    "--swc-corner-radius-100",
+    "--swc-corner-radius-1000",
+    "--swc-corner-radius-200",
+    "--swc-corner-radius-300",
+    "--swc-corner-radius-400",
+    "--swc-corner-radius-500",
+    "--swc-corner-radius-600",
+    "--swc-corner-radius-700",
+    "--swc-corner-radius-75",
+    "--swc-corner-radius-800",
+    "--swc-corner-radius-extra-large-default",
+    "--swc-corner-radius-full",
+    "--swc-corner-radius-large-default",
+    "--swc-corner-radius-medium-default",
+    "--swc-corner-radius-medium-size-extra-large",
+    "--swc-corner-radius-medium-size-extra-small",
+    "--swc-corner-radius-medium-size-large",
+    "--swc-corner-radius-medium-size-medium",
+    "--swc-corner-radius-medium-size-small",
+    "--swc-corner-radius-none",
+    "--swc-corner-radius-small-default",
+    "--swc-corner-radius-small-size-extra-large",
+    "--swc-corner-radius-small-size-large",
+    "--swc-corner-radius-small-size-medium",
+    "--swc-corner-radius-small-size-small",
+    "--swc-cyan-100",
+    "--swc-cyan-1000",
+    "--swc-cyan-1100",
+    "--swc-cyan-1200",
+    "--swc-cyan-1300",
+    "--swc-cyan-1400",
+    "--swc-cyan-1500",
+    "--swc-cyan-1600",
+    "--swc-cyan-200",
+    "--swc-cyan-300",
+    "--swc-cyan-400",
+    "--swc-cyan-500",
+    "--swc-cyan-600",
+    "--swc-cyan-700",
+    "--swc-cyan-800",
+    "--swc-cyan-900",
+    "--swc-cyan-background-color-default",
+    "--swc-cyan-subtle-background-color-default",
+    "--swc-cyan-visual-color",
+    "--swc-date-field-minimum-width",
+    "--swc-date-picker-minimum-width",
+    "--swc-date-picker-text-to-in-field-button",
+    "--swc-default-font-family",
+    "--swc-default-font-style",
+    "--swc-detail-cjk-emphasized-font-style",
+    "--swc-detail-cjk-emphasized-font-weight",
+    "--swc-detail-cjk-font-family",
+    "--swc-detail-cjk-font-size",
+    "--swc-detail-cjk-font-style",
+    "--swc-detail-cjk-font-weight",
+    "--swc-detail-cjk-letter-spacing",
+    "--swc-detail-cjk-line-height",
+    "--swc-detail-cjk-size-l",
+    "--swc-detail-cjk-size-m",
+    "--swc-detail-cjk-size-s",
+    "--swc-detail-cjk-size-xl",
+    "--swc-detail-cjk-size-xs",
+    "--swc-detail-cjk-strong-emphasized-font-style",
+    "--swc-detail-cjk-strong-emphasized-font-weight",
+    "--swc-detail-cjk-strong-font-style",
+    "--swc-detail-cjk-strong-font-weight",
+    "--swc-detail-color",
+    "--swc-detail-font-color",
+    "--swc-detail-font-family",
+    "--swc-detail-font-size",
+    "--swc-detail-font-weight",
+    "--swc-detail-letter-spacing",
+    "--swc-detail-line-height",
+    "--swc-detail-margin-bottom",
+    "--swc-detail-margin-bottom-multiplier",
+    "--swc-detail-margin-top",
+    "--swc-detail-margin-top-multiplier",
+    "--swc-detail-sans-serif-emphasized-font-style",
+    "--swc-detail-sans-serif-emphasized-font-weight",
+    "--swc-detail-sans-serif-font-family",
+    "--swc-detail-sans-serif-font-style",
+    "--swc-detail-sans-serif-font-weight",
+    "--swc-detail-sans-serif-strong-emphasized-font-style",
+    "--swc-detail-sans-serif-strong-emphasized-font-weight",
+    "--swc-detail-sans-serif-strong-font-style",
+    "--swc-detail-sans-serif-strong-font-weight",
+    "--swc-detail-serif-emphasized-font-style",
+    "--swc-detail-serif-emphasized-font-weight",
+    "--swc-detail-serif-font-family",
+    "--swc-detail-serif-font-style",
+    "--swc-detail-serif-font-weight",
+    "--swc-detail-serif-strong-emphasized-font-style",
+    "--swc-detail-serif-strong-emphasized-font-weight",
+    "--swc-detail-serif-strong-font-style",
+    "--swc-detail-serif-strong-font-weight",
+    "--swc-detail-size-l",
+    "--swc-detail-size-m",
+    "--swc-detail-size-s",
+    "--swc-detail-size-xl",
+    "--swc-detail-size-xs",
+    "--swc-disabled-background-color",
+    "--swc-disabled-border-color",
+    "--swc-disabled-content-color",
+    "--swc-disabled-static-black-background-color",
+    "--swc-disabled-static-black-border-color",
+    "--swc-disabled-static-black-content-color",
+    "--swc-disabled-static-white-background-color",
+    "--swc-disabled-static-white-border-color",
+    "--swc-disabled-static-white-content-color",
+    "--swc-divider-horizontal-minimum-width",
+    "--swc-divider-thickness-large",
+    "--swc-divider-thickness-medium",
+    "--swc-divider-thickness-small",
+    "--swc-divider-vertical-minimum-height",
+    "--swc-double-calendar-popover-minimum-height",
+    "--swc-double-calendar-popover-minimum-width",
+    "--swc-drop-shadow-ambient-color",
+    "--swc-drop-shadow-blur-100",
+    "--swc-drop-shadow-blur-200",
+    "--swc-drop-shadow-blur-300",
+    "--swc-drop-shadow-color-100",
+    "--swc-drop-shadow-color-200",
+    "--swc-drop-shadow-color-300",
+    "--swc-drop-shadow-dragged",
+    "--swc-drop-shadow-dragged-blur",
+    "--swc-drop-shadow-dragged-color",
+    "--swc-drop-shadow-dragged-key-color",
+    "--swc-drop-shadow-dragged-x",
+    "--swc-drop-shadow-dragged-y",
+    "--swc-drop-shadow-elevated",
+    "--swc-drop-shadow-elevated-blur",
+    "--swc-drop-shadow-elevated-color",
+    "--swc-drop-shadow-elevated-key-color",
+    "--swc-drop-shadow-elevated-x",
+    "--swc-drop-shadow-elevated-y",
+    "--swc-drop-shadow-emphasized",
+    "--swc-drop-shadow-emphasized-default-blur",
+    "--swc-drop-shadow-emphasized-default-color",
+    "--swc-drop-shadow-emphasized-default-x",
+    "--swc-drop-shadow-emphasized-default-y",
+    "--swc-drop-shadow-emphasized-hover",
+    "--swc-drop-shadow-emphasized-hover-blur",
+    "--swc-drop-shadow-emphasized-hover-color",
+    "--swc-drop-shadow-emphasized-hover-key-color",
+    "--swc-drop-shadow-emphasized-hover-x",
+    "--swc-drop-shadow-emphasized-hover-y",
+    "--swc-drop-shadow-emphasized-key-color",
+    "--swc-drop-shadow-transition-color",
+    "--swc-drop-shadow-x-100",
+    "--swc-drop-shadow-x-200",
+    "--swc-drop-shadow-x-300",
+    "--swc-drop-shadow-y-100",
+    "--swc-drop-shadow-y-200",
+    "--swc-drop-shadow-y-300",
+    "--swc-drop-target-dash-gap",
+    "--swc-drop-target-dash-length",
+    "--swc-drop-zone-background-color",
+    "--swc-drop-zone-background-color-opacity",
+    "--swc-drop-zone-background-color-opacity-filled",
+    "--swc-drop-zone-body-font-size",
+    "--swc-drop-zone-cjk-title-font-size",
+    "--swc-drop-zone-title-font-size",
+    "--swc-drop-zone-width",
+    "--swc-extra-bold-font-weight",
+    "--swc-field-default-width-extra-large",
+    "--swc-field-default-width-large",
+    "--swc-field-default-width-medium",
+    "--swc-field-default-width-small",
+    "--swc-floating-action-button-drop-shadow-blur",
+    "--swc-floating-action-button-drop-shadow-color",
+    "--swc-floating-action-button-drop-shadow-y",
+    "--swc-focus-indicator-color",
+    "--swc-focus-indicator-thickness",
+    "--swc-focus-ring-gap",
+    "--swc-font-family",
+    "--swc-font-family-arabic",
+    "--swc-font-family-chinese-simplified",
+    "--swc-font-family-chinese-traditional",
+    "--swc-font-family-hebrew",
+    "--swc-font-family-hong-kong",
+    "--swc-font-family-japanese",
+    "--swc-font-family-korean",
+    "--swc-font-size",
+    "--swc-font-size-100",
+    "--swc-font-size-1000",
+    "--swc-font-size-1100",
+    "--swc-font-size-1200",
+    "--swc-font-size-1300",
+    "--swc-font-size-1400",
+    "--swc-font-size-1500",
+    "--swc-font-size-200",
+    "--swc-font-size-25",
+    "--swc-font-size-300",
+    "--swc-font-size-400",
+    "--swc-font-size-50",
+    "--swc-font-size-500",
+    "--swc-font-size-600",
+    "--swc-font-size-700",
+    "--swc-font-size-75",
+    "--swc-font-size-800",
+    "--swc-font-size-900",
+    "--swc-font-style",
+    "--swc-form-item-gap-extra-large",
+    "--swc-form-item-gap-large",
+    "--swc-form-item-gap-medium",
+    "--swc-form-item-gap-small",
+    "--swc-fuchsia-100",
+    "--swc-fuchsia-1000",
+    "--swc-fuchsia-1100",
+    "--swc-fuchsia-1200",
+    "--swc-fuchsia-1300",
+    "--swc-fuchsia-1400",
+    "--swc-fuchsia-1500",
+    "--swc-fuchsia-1600",
+    "--swc-fuchsia-200",
+    "--swc-fuchsia-300",
+    "--swc-fuchsia-400",
+    "--swc-fuchsia-500",
+    "--swc-fuchsia-600",
+    "--swc-fuchsia-700",
+    "--swc-fuchsia-800",
+    "--swc-fuchsia-900",
+    "--swc-fuchsia-background-color-default",
+    "--swc-fuchsia-subtle-background-color-default",
+    "--swc-fuchsia-visual-color",
+    "--swc-gradient-stop-1-avatar",
+    "--swc-gradient-stop-1-genai",
+    "--swc-gradient-stop-1-premium",
+    "--swc-gradient-stop-2-avatar",
+    "--swc-gradient-stop-2-genai",
+    "--swc-gradient-stop-2-premium",
+    "--swc-gradient-stop-3-avatar",
+    "--swc-gradient-stop-3-genai",
+    "--swc-gradient-stop-3-premium",
+    "--swc-gray-100",
+    "--swc-gray-1000",
+    "--swc-gray-200",
+    "--swc-gray-25",
+    "--swc-gray-300",
+    "--swc-gray-400",
+    "--swc-gray-50",
+    "--swc-gray-500",
+    "--swc-gray-600",
+    "--swc-gray-700",
+    "--swc-gray-75",
+    "--swc-gray-800",
+    "--swc-gray-900",
+    "--swc-gray-background-color-default",
+    "--swc-gray-subtle-background-color-default",
+    "--swc-gray-visual-color",
+    "--swc-green-100",
+    "--swc-green-1000",
+    "--swc-green-1100",
+    "--swc-green-1200",
+    "--swc-green-1300",
+    "--swc-green-1400",
+    "--swc-green-1500",
+    "--swc-green-1600",
+    "--swc-green-200",
+    "--swc-green-300",
+    "--swc-green-400",
+    "--swc-green-500",
+    "--swc-green-600",
+    "--swc-green-700",
+    "--swc-green-800",
+    "--swc-green-900",
+    "--swc-green-background-color-default",
+    "--swc-green-subtle-background-color-default",
+    "--swc-green-visual-color",
+    "--swc-group-gap-compact",
+    "--swc-group-gap-extra-large",
+    "--swc-group-gap-extra-large-spacious",
+    "--swc-group-gap-extra-small",
+    "--swc-group-gap-extra-small-spacious",
+    "--swc-group-gap-large",
+    "--swc-group-gap-large-spacious",
+    "--swc-group-gap-medium",
+    "--swc-group-gap-medium-spacious",
+    "--swc-group-gap-small",
+    "--swc-group-gap-small-spacious",
+    "--swc-heading-cjk-emphasized-font-style",
+    "--swc-heading-cjk-emphasized-font-weight",
+    "--swc-heading-cjk-font-family",
+    "--swc-heading-cjk-font-size",
+    "--swc-heading-cjk-font-style",
+    "--swc-heading-cjk-font-weight",
+    "--swc-heading-cjk-heavy-emphasized-font-style",
+    "--swc-heading-cjk-heavy-emphasized-font-weight",
+    "--swc-heading-cjk-heavy-font-style",
+    "--swc-heading-cjk-heavy-font-weight",
+    "--swc-heading-cjk-heavy-strong-emphasized-font-style",
+    "--swc-heading-cjk-heavy-strong-emphasized-font-weight",
+    "--swc-heading-cjk-heavy-strong-font-style",
+    "--swc-heading-cjk-heavy-strong-font-weight",
+    "--swc-heading-cjk-letter-spacing",
+    "--swc-heading-cjk-line-height",
+    "--swc-heading-cjk-size-l",
+    "--swc-heading-cjk-size-m",
+    "--swc-heading-cjk-size-s",
+    "--swc-heading-cjk-size-xl",
+    "--swc-heading-cjk-size-xs",
+    "--swc-heading-cjk-size-xxl",
+    "--swc-heading-cjk-size-xxxl",
+    "--swc-heading-cjk-size-xxxxl",
+    "--swc-heading-cjk-strong-emphasized-font-style",
+    "--swc-heading-cjk-strong-emphasized-font-weight",
+    "--swc-heading-cjk-strong-font-style",
+    "--swc-heading-cjk-strong-font-weight",
+    "--swc-heading-color",
+    "--swc-heading-font-color",
+    "--swc-heading-font-family",
+    "--swc-heading-font-size",
+    "--swc-heading-font-weight",
+    "--swc-heading-letter-spacing",
+    "--swc-heading-line-height",
+    "--swc-heading-margin-bottom",
+    "--swc-heading-margin-bottom-multiplier",
+    "--swc-heading-margin-top",
+    "--swc-heading-margin-top-multiplier",
+    "--swc-heading-sans-serif-emphasized-font-style",
+    "--swc-heading-sans-serif-emphasized-font-weight",
+    "--swc-heading-sans-serif-font-family",
+    "--swc-heading-sans-serif-font-style",
+    "--swc-heading-sans-serif-font-weight",
+    "--swc-heading-sans-serif-heavy-emphasized-font-style",
+    "--swc-heading-sans-serif-heavy-emphasized-font-weight",
+    "--swc-heading-sans-serif-heavy-font-style",
+    "--swc-heading-sans-serif-heavy-font-weight",
+    "--swc-heading-sans-serif-heavy-strong-emphasized-font-style",
+    "--swc-heading-sans-serif-heavy-strong-emphasized-font-weight",
+    "--swc-heading-sans-serif-heavy-strong-font-style",
+    "--swc-heading-sans-serif-heavy-strong-font-weight",
+    "--swc-heading-sans-serif-strong-emphasized-font-style",
+    "--swc-heading-sans-serif-strong-emphasized-font-weight",
+    "--swc-heading-sans-serif-strong-font-style",
+    "--swc-heading-sans-serif-strong-font-weight",
+    "--swc-heading-serif-emphasized-font-style",
+    "--swc-heading-serif-emphasized-font-weight",
+    "--swc-heading-serif-font-family",
+    "--swc-heading-serif-font-style",
+    "--swc-heading-serif-font-weight",
+    "--swc-heading-serif-heavy-emphasized-font-style",
+    "--swc-heading-serif-heavy-emphasized-font-weight",
+    "--swc-heading-serif-heavy-font-style",
+    "--swc-heading-serif-heavy-font-weight",
+    "--swc-heading-serif-heavy-strong-emphasized-font-style",
+    "--swc-heading-serif-heavy-strong-emphasized-font-weight",
+    "--swc-heading-serif-heavy-strong-font-style",
+    "--swc-heading-serif-heavy-strong-font-weight",
+    "--swc-heading-serif-strong-emphasized-font-style",
+    "--swc-heading-serif-strong-emphasized-font-weight",
+    "--swc-heading-serif-strong-font-style",
+    "--swc-heading-serif-strong-font-weight",
+    "--swc-heading-size-l",
+    "--swc-heading-size-m",
+    "--swc-heading-size-s",
+    "--swc-heading-size-xl",
+    "--swc-heading-size-xs",
+    "--swc-heading-size-xxl",
+    "--swc-heading-size-xxxl",
+    "--swc-heading-size-xxxxl",
+    "--swc-icon-color-blue-background",
+    "--swc-icon-color-blue-primary-default",
+    "--swc-icon-color-blue-primary-down",
+    "--swc-icon-color-blue-primary-hover",
+    "--swc-icon-color-brown-background",
+    "--swc-icon-color-brown-primary-default",
+    "--swc-icon-color-brown-primary-down",
+    "--swc-icon-color-brown-primary-hover",
+    "--swc-icon-color-celery-background",
+    "--swc-icon-color-celery-primary-default",
+    "--swc-icon-color-celery-primary-down",
+    "--swc-icon-color-celery-primary-hover",
+    "--swc-icon-color-chartreuse-background",
+    "--swc-icon-color-chartreuse-primary-default",
+    "--swc-icon-color-chartreuse-primary-down",
+    "--swc-icon-color-chartreuse-primary-hover",
+    "--swc-icon-color-cinnamon-background",
+    "--swc-icon-color-cinnamon-primary-default",
+    "--swc-icon-color-cinnamon-primary-down",
+    "--swc-icon-color-cinnamon-primary-hover",
+    "--swc-icon-color-cyan-background",
+    "--swc-icon-color-cyan-primary-default",
+    "--swc-icon-color-cyan-primary-down",
+    "--swc-icon-color-cyan-primary-hover",
+    "--swc-icon-color-disabled-primary",
+    "--swc-icon-color-emphasized-background",
+    "--swc-icon-color-fuchsia-background",
+    "--swc-icon-color-fuchsia-primary-default",
+    "--swc-icon-color-fuchsia-primary-down",
+    "--swc-icon-color-fuchsia-primary-hover",
+    "--swc-icon-color-green-background",
+    "--swc-icon-color-green-primary-default",
+    "--swc-icon-color-green-primary-down",
+    "--swc-icon-color-green-primary-hover",
+    "--swc-icon-color-indigo-background",
+    "--swc-icon-color-indigo-primary-default",
+    "--swc-icon-color-indigo-primary-down",
+    "--swc-icon-color-indigo-primary-hover",
+    "--swc-icon-color-informative",
+    "--swc-icon-color-inverse-background",
+    "--swc-icon-color-magenta-background",
+    "--swc-icon-color-magenta-primary-default",
+    "--swc-icon-color-magenta-primary-down",
+    "--swc-icon-color-magenta-primary-hover",
+    "--swc-icon-color-negative",
+    "--swc-icon-color-neutral",
+    "--swc-icon-color-notice",
+    "--swc-icon-color-orange-background",
+    "--swc-icon-color-orange-primary-default",
+    "--swc-icon-color-orange-primary-down",
+    "--swc-icon-color-orange-primary-hover",
+    "--swc-icon-color-pink-background",
+    "--swc-icon-color-pink-primary-default",
+    "--swc-icon-color-pink-primary-down",
+    "--swc-icon-color-pink-primary-hover",
+    "--swc-icon-color-positive",
+    "--swc-icon-color-primary-default",
+    "--swc-icon-color-primary-down",
+    "--swc-icon-color-primary-hover",
+    "--swc-icon-color-purple-background",
+    "--swc-icon-color-purple-primary-default",
+    "--swc-icon-color-purple-primary-down",
+    "--swc-icon-color-purple-primary-hover",
+    "--swc-icon-color-red-background",
+    "--swc-icon-color-red-primary-default",
+    "--swc-icon-color-red-primary-down",
+    "--swc-icon-color-red-primary-hover",
+    "--swc-icon-color-seafoam-background",
+    "--swc-icon-color-seafoam-primary-default",
+    "--swc-icon-color-seafoam-primary-down",
+    "--swc-icon-color-seafoam-primary-hover",
+    "--swc-icon-color-silver-background",
+    "--swc-icon-color-silver-primary-default",
+    "--swc-icon-color-silver-primary-down",
+    "--swc-icon-color-silver-primary-hover",
+    "--swc-icon-color-turquoise-background",
+    "--swc-icon-color-turquoise-primary-default",
+    "--swc-icon-color-turquoise-primary-down",
+    "--swc-icon-color-turquoise-primary-hover",
+    "--swc-icon-color-yellow-background",
+    "--swc-icon-color-yellow-primary-default",
+    "--swc-icon-color-yellow-primary-down",
+    "--swc-icon-color-yellow-primary-hover",
+    "--swc-illustrated-message-horizontal-maximum-width",
+    "--swc-illustrated-message-large-body-font-size",
+    "--swc-illustrated-message-large-cjk-title-font-size",
+    "--swc-illustrated-message-large-title-font-size",
+    "--swc-illustrated-message-medium-body-font-size",
+    "--swc-illustrated-message-medium-cjk-title-font-size",
+    "--swc-illustrated-message-medium-title-font-size",
+    "--swc-illustrated-message-small-body-font-size",
+    "--swc-illustrated-message-small-cjk-title-font-size",
+    "--swc-illustrated-message-small-title-font-size",
+    "--swc-illustrated-message-vertical-maximum-width",
+    "--swc-in-field-button-fill-stacked-inner-border-rounding",
+    "--swc-in-field-button-width-stacked-extra-large",
+    "--swc-in-field-button-width-stacked-large",
+    "--swc-in-field-button-width-stacked-medium",
+    "--swc-in-field-button-width-stacked-small",
+    "--swc-in-field-progress-circle-size-100",
+    "--swc-in-field-progress-circle-size-200",
+    "--swc-in-field-progress-circle-size-300",
+    "--swc-in-field-progress-circle-size-75",
+    "--swc-in-line-alert-minimum-width",
+    "--swc-indigo-100",
+    "--swc-indigo-1000",
+    "--swc-indigo-1100",
+    "--swc-indigo-1200",
+    "--swc-indigo-1300",
+    "--swc-indigo-1400",
+    "--swc-indigo-1500",
+    "--swc-indigo-1600",
+    "--swc-indigo-200",
+    "--swc-indigo-300",
+    "--swc-indigo-400",
+    "--swc-indigo-500",
+    "--swc-indigo-600",
+    "--swc-indigo-700",
+    "--swc-indigo-800",
+    "--swc-indigo-900",
+    "--swc-indigo-background-color-default",
+    "--swc-indigo-subtle-background-color-default",
+    "--swc-indigo-visual-color",
+    "--swc-informative-background-color-default",
+    "--swc-informative-background-color-down",
+    "--swc-informative-background-color-hover",
+    "--swc-informative-background-color-key-focus",
+    "--swc-informative-color-100",
+    "--swc-informative-color-1000",
+    "--swc-informative-color-1100",
+    "--swc-informative-color-1200",
+    "--swc-informative-color-1300",
+    "--swc-informative-color-1400",
+    "--swc-informative-color-1500",
+    "--swc-informative-color-1600",
+    "--swc-informative-color-200",
+    "--swc-informative-color-300",
+    "--swc-informative-color-400",
+    "--swc-informative-color-500",
+    "--swc-informative-color-600",
+    "--swc-informative-color-700",
+    "--swc-informative-color-800",
+    "--swc-informative-color-900",
+    "--swc-informative-subtle-background-color-default",
+    "--swc-informative-visual-color",
+    "--swc-italic-font-style",
+    "--swc-letter-spacing",
+    "--swc-light-font-weight",
+    "--swc-line-height-100",
+    "--swc-line-height-200",
+    "--swc-line-height-font-size-100",
+    "--swc-line-height-font-size-1000",
+    "--swc-line-height-font-size-1100",
+    "--swc-line-height-font-size-1200",
+    "--swc-line-height-font-size-1300",
+    "--swc-line-height-font-size-1400",
+    "--swc-line-height-font-size-1500",
+    "--swc-line-height-font-size-200",
+    "--swc-line-height-font-size-25",
+    "--swc-line-height-font-size-300",
+    "--swc-line-height-font-size-400",
+    "--swc-line-height-font-size-50",
+    "--swc-line-height-font-size-500",
+    "--swc-line-height-font-size-600",
+    "--swc-line-height-font-size-700",
+    "--swc-line-height-font-size-75",
+    "--swc-line-height-font-size-800",
+    "--swc-line-height-font-size-900",
+    "--swc-link-focus-indicator-color",
+    "--swc-link-text-color-default",
+    "--swc-link-text-color-down",
+    "--swc-link-text-color-focus",
+    "--swc-link-text-color-hover",
+    "--swc-list-gap-compact",
+    "--swc-list-gap-regular",
+    "--swc-list-gap-spacious",
+    "--swc-list-indent-large",
+    "--swc-list-indent-medium",
+    "--swc-list-item-gap-medium",
+    "--swc-list-item-gap-small",
+    "--swc-list-item-padding-horizontal",
+    "--swc-list-item-padding-vertical-regular",
+    "--swc-list-item-padding-vertical-spacious",
+    "--swc-list-view-item-bottom-corner-radius",
+    "--swc-list-view-item-top-corner-radius",
+    "--swc-list-view-minimum-height",
+    "--swc-list-view-minimum-width",
+    "--swc-magenta-100",
+    "--swc-magenta-1000",
+    "--swc-magenta-1100",
+    "--swc-magenta-1200",
+    "--swc-magenta-1300",
+    "--swc-magenta-1400",
+    "--swc-magenta-1500",
+    "--swc-magenta-1600",
+    "--swc-magenta-200",
+    "--swc-magenta-300",
+    "--swc-magenta-400",
+    "--swc-magenta-500",
+    "--swc-magenta-600",
+    "--swc-magenta-700",
+    "--swc-magenta-800",
+    "--swc-magenta-900",
+    "--swc-magenta-background-color-default",
+    "--swc-magenta-subtle-background-color-default",
+    "--swc-magenta-visual-color",
+    "--swc-medium-font-weight",
+    "--swc-menu-item-background-color-default",
+    "--swc-menu-item-background-color-disabled",
+    "--swc-menu-item-background-color-down",
+    "--swc-menu-item-background-color-hover",
+    "--swc-menu-item-background-color-keyboard-focus",
+    "--swc-menu-item-background-opacity",
+    "--swc-menu-item-section-divider-height",
+    "--swc-meter-maximum-width",
+    "--swc-meter-minimum-width",
+    "--swc-meter-thickness-extra-large",
+    "--swc-meter-thickness-large",
+    "--swc-meter-thickness-medium",
+    "--swc-meter-thickness-small",
+    "--swc-meter-width",
+    "--swc-monospace-cjk-line-height",
+    "--swc-monospace-font-color",
+    "--swc-monospace-font-family",
+    "--swc-monospace-font-size",
+    "--swc-monospace-font-weight",
+    "--swc-monospace-letter-spacing",
+    "--swc-monospace-line-height",
+    "--swc-monospace-margin-bottom",
+    "--swc-monospace-margin-top",
+    "--swc-negative-background-color-default",
+    "--swc-negative-background-color-down",
+    "--swc-negative-background-color-hover",
+    "--swc-negative-background-color-key-focus",
+    "--swc-negative-border-color-default",
+    "--swc-negative-border-color-down",
+    "--swc-negative-border-color-focus",
+    "--swc-negative-border-color-focus-hover",
+    "--swc-negative-border-color-hover",
+    "--swc-negative-border-color-key-focus",
+    "--swc-negative-color-100",
+    "--swc-negative-color-1000",
+    "--swc-negative-color-1100",
+    "--swc-negative-color-1200",
+    "--swc-negative-color-1300",
+    "--swc-negative-color-1400",
+    "--swc-negative-color-1500",
+    "--swc-negative-color-1600",
+    "--swc-negative-color-200",
+    "--swc-negative-color-300",
+    "--swc-negative-color-400",
+    "--swc-negative-color-500",
+    "--swc-negative-color-600",
+    "--swc-negative-color-700",
+    "--swc-negative-color-800",
+    "--swc-negative-color-900",
+    "--swc-negative-content-color-default",
+    "--swc-negative-content-color-down",
+    "--swc-negative-content-color-hover",
+    "--swc-negative-content-color-key-focus",
+    "--swc-negative-subtle-background-color-default",
+    "--swc-negative-visual-color",
+    "--swc-neutral-background-color-default",
+    "--swc-neutral-background-color-down",
+    "--swc-neutral-background-color-hover",
+    "--swc-neutral-background-color-key-focus",
+    "--swc-neutral-background-color-selected-default",
+    "--swc-neutral-background-color-selected-down",
+    "--swc-neutral-background-color-selected-hover",
+    "--swc-neutral-background-color-selected-key-focus",
+    "--swc-neutral-content-color-default",
+    "--swc-neutral-content-color-down",
+    "--swc-neutral-content-color-focus",
+    "--swc-neutral-content-color-focus-hover",
+    "--swc-neutral-content-color-hover",
+    "--swc-neutral-content-color-key-focus",
+    "--swc-neutral-content-color-selected-default",
+    "--swc-neutral-content-color-selected-hover",
+    "--swc-neutral-content-color-selected-key-focus",
+    "--swc-neutral-subdued-background-color-default",
+    "--swc-neutral-subdued-background-color-down",
+    "--swc-neutral-subdued-background-color-hover",
+    "--swc-neutral-subdued-background-color-key-focus",
+    "--swc-neutral-subdued-content-color-default",
+    "--swc-neutral-subdued-content-color-down",
+    "--swc-neutral-subdued-content-color-hover",
+    "--swc-neutral-subdued-content-color-key-focus",
+    "--swc-neutral-subdued-content-color-selected",
+    "--swc-neutral-subtle-background-color-default",
+    "--swc-neutral-visual-color",
+    "--swc-notice-background-color-default",
+    "--swc-notice-color-100",
+    "--swc-notice-color-1000",
+    "--swc-notice-color-1100",
+    "--swc-notice-color-1200",
+    "--swc-notice-color-1300",
+    "--swc-notice-color-1400",
+    "--swc-notice-color-1500",
+    "--swc-notice-color-1600",
+    "--swc-notice-color-200",
+    "--swc-notice-color-300",
+    "--swc-notice-color-400",
+    "--swc-notice-color-500",
+    "--swc-notice-color-600",
+    "--swc-notice-color-700",
+    "--swc-notice-color-800",
+    "--swc-notice-color-900",
+    "--swc-notice-subtle-background-color-default",
+    "--swc-notice-visual-color",
+    "--swc-number-field-minimum-width-multiplier",
+    "--swc-number-field-with-stepper-minimum-width-extra-large",
+    "--swc-number-field-with-stepper-minimum-width-large",
+    "--swc-number-field-with-stepper-minimum-width-medium",
+    "--swc-number-field-with-stepper-minimum-width-small",
+    "--swc-opacity-0",
+    "--swc-opacity-100",
+    "--swc-opacity-1000",
+    "--swc-opacity-125",
+    "--swc-opacity-150",
+    "--swc-opacity-200",
+    "--swc-opacity-300",
+    "--swc-opacity-350",
+    "--swc-opacity-400",
+    "--swc-opacity-50",
+    "--swc-opacity-500",
+    "--swc-opacity-600",
+    "--swc-opacity-700",
+    "--swc-opacity-75",
+    "--swc-opacity-750",
+    "--swc-opacity-800",
+    "--swc-opacity-900",
+    "--swc-opacity-950",
+    "--swc-opacity-checkerboard-square-dark-dark",
+    "--swc-opacity-checkerboard-square-dark-light",
+    "--swc-opacity-checkerboard-square-light",
+    "--swc-opacity-checkerboard-square-size-medium",
+    "--swc-opacity-checkerboard-square-size-small",
+    "--swc-opacity-disabled",
+    "--swc-orange-100",
+    "--swc-orange-1000",
+    "--swc-orange-1100",
+    "--swc-orange-1200",
+    "--swc-orange-1300",
+    "--swc-orange-1400",
+    "--swc-orange-1500",
+    "--swc-orange-1600",
+    "--swc-orange-200",
+    "--swc-orange-300",
+    "--swc-orange-400",
+    "--swc-orange-500",
+    "--swc-orange-600",
+    "--swc-orange-700",
+    "--swc-orange-800",
+    "--swc-orange-900",
+    "--swc-orange-background-color-default",
+    "--swc-orange-subtle-background-color-default",
+    "--swc-orange-visual-color",
+    "--swc-overlay-color",
+    "--swc-overlay-opacity-dark",
+    "--swc-overlay-opacity-light",
+    "--swc-picker-border-width",
+    "--swc-picker-minimum-width-multiplier",
+    "--swc-pink-100",
+    "--swc-pink-1000",
+    "--swc-pink-1100",
+    "--swc-pink-1200",
+    "--swc-pink-1300",
+    "--swc-pink-1400",
+    "--swc-pink-1500",
+    "--swc-pink-1600",
+    "--swc-pink-200",
+    "--swc-pink-300",
+    "--swc-pink-400",
+    "--swc-pink-500",
+    "--swc-pink-600",
+    "--swc-pink-700",
+    "--swc-pink-800",
+    "--swc-pink-900",
+    "--swc-pink-background-color-default",
+    "--swc-pink-subtle-background-color-default",
+    "--swc-pink-visual-color",
+    "--swc-popover-border-color",
+    "--swc-popover-border-opacity-dark",
+    "--swc-popover-border-opacity-light",
+    "--swc-popover-gap",
+    "--swc-popover-padding",
+    "--swc-popover-tip-height",
+    "--swc-popover-tip-width",
+    "--swc-positive-background-color-default",
+    "--swc-positive-background-color-down",
+    "--swc-positive-background-color-hover",
+    "--swc-positive-background-color-key-focus",
+    "--swc-positive-color-100",
+    "--swc-positive-color-1000",
+    "--swc-positive-color-1100",
+    "--swc-positive-color-1200",
+    "--swc-positive-color-1300",
+    "--swc-positive-color-1400",
+    "--swc-positive-color-1500",
+    "--swc-positive-color-1600",
+    "--swc-positive-color-200",
+    "--swc-positive-color-300",
+    "--swc-positive-color-400",
+    "--swc-positive-color-500",
+    "--swc-positive-color-600",
+    "--swc-positive-color-700",
+    "--swc-positive-color-800",
+    "--swc-positive-color-900",
+    "--swc-positive-subtle-background-color-default",
+    "--swc-positive-visual-color",
+    "--swc-progress-bar-maximum-width",
+    "--swc-progress-bar-minimum-width",
+    "--swc-progress-bar-thickness-extra-large",
+    "--swc-progress-bar-thickness-large",
+    "--swc-progress-bar-thickness-medium",
+    "--swc-progress-bar-thickness-small",
+    "--swc-progress-circle-size-large",
+    "--swc-progress-circle-size-medium",
+    "--swc-progress-circle-size-small",
+    "--swc-progress-circle-thickness-large",
+    "--swc-progress-circle-thickness-medium",
+    "--swc-progress-circle-thickness-small",
+    "--swc-prompt-field-brand-color",
+    "--swc-purple-100",
+    "--swc-purple-1000",
+    "--swc-purple-1100",
+    "--swc-purple-1200",
+    "--swc-purple-1300",
+    "--swc-purple-1400",
+    "--swc-purple-1500",
+    "--swc-purple-1600",
+    "--swc-purple-200",
+    "--swc-purple-300",
+    "--swc-purple-400",
+    "--swc-purple-500",
+    "--swc-purple-600",
+    "--swc-purple-700",
+    "--swc-purple-800",
+    "--swc-purple-900",
+    "--swc-purple-background-color-default",
+    "--swc-purple-subtle-background-color-default",
+    "--swc-purple-visual-color",
+    "--swc-radio-button-control-size-extra-large",
+    "--swc-radio-button-control-size-large",
+    "--swc-radio-button-control-size-medium",
+    "--swc-radio-button-control-size-small",
+    "--swc-radio-button-selection-indicator",
+    "--swc-rating-height-medium",
+    "--swc-rating-height-small",
+    "--swc-rating-width-medium",
+    "--swc-rating-width-small",
+    "--swc-red-100",
+    "--swc-red-1000",
+    "--swc-red-1100",
+    "--swc-red-1200",
+    "--swc-red-1300",
+    "--swc-red-1400",
+    "--swc-red-1500",
+    "--swc-red-1600",
+    "--swc-red-200",
+    "--swc-red-300",
+    "--swc-red-400",
+    "--swc-red-500",
+    "--swc-red-600",
+    "--swc-red-700",
+    "--swc-red-800",
+    "--swc-red-900",
+    "--swc-red-background-color-default",
+    "--swc-red-subtle-background-color-default",
+    "--swc-red-visual-color",
+    "--swc-regular-font-weight",
+    "--swc-sans-font-family-stack",
+    "--swc-sans-serif-font",
+    "--swc-sans-serif-font-family",
+    "--swc-seafoam-100",
+    "--swc-seafoam-1000",
+    "--swc-seafoam-1100",
+    "--swc-seafoam-1200",
+    "--swc-seafoam-1300",
+    "--swc-seafoam-1400",
+    "--swc-seafoam-1500",
+    "--swc-seafoam-1600",
+    "--swc-seafoam-200",
+    "--swc-seafoam-300",
+    "--swc-seafoam-400",
+    "--swc-seafoam-500",
+    "--swc-seafoam-600",
+    "--swc-seafoam-700",
+    "--swc-seafoam-800",
+    "--swc-seafoam-900",
+    "--swc-seafoam-background-color-default",
+    "--swc-seafoam-subtle-background-color-default",
+    "--swc-seafoam-visual-color",
+    "--swc-search-field-minimum-width-multiplier",
+    "--swc-segmented-control-item-height",
+    "--swc-segmented-control-item-maximum-width",
+    "--swc-segmented-control-selection-border-width",
+    "--swc-segmented-text-field-rounding",
+    "--swc-select-box-horizontal-minimum-height",
+    "--swc-select-box-horizontal-minimum-width",
+    "--swc-select-box-horizontal-width",
+    "--swc-select-box-selected-border-color",
+    "--swc-select-box-vertical-height",
+    "--swc-serif-font",
+    "--swc-serif-font-family",
+    "--swc-serif-font-family-stack",
+    "--swc-side-focus-indicator",
+    "--swc-side-navigation-indicator-height",
+    "--swc-side-navigation-indicator-thickness",
+    "--swc-side-navigation-minimum-width",
+    "--swc-side-navigation-width",
+    "--swc-silver-100",
+    "--swc-silver-1000",
+    "--swc-silver-1100",
+    "--swc-silver-1200",
+    "--swc-silver-1300",
+    "--swc-silver-1400",
+    "--swc-silver-1500",
+    "--swc-silver-1600",
+    "--swc-silver-200",
+    "--swc-silver-300",
+    "--swc-silver-400",
+    "--swc-silver-500",
+    "--swc-silver-600",
+    "--swc-silver-700",
+    "--swc-silver-800",
+    "--swc-silver-900",
+    "--swc-silver-background-color-default",
+    "--swc-silver-subtle-background-color-default",
+    "--swc-silver-visual-color",
+    "--swc-single-calendar-popover-minimum-height",
+    "--swc-single-calendar-popover-minimum-width",
+    "--swc-slider-handle-extra-large",
+    "--swc-slider-handle-height-precision-extra-large",
+    "--swc-slider-handle-height-precision-large",
+    "--swc-slider-handle-height-precision-medium",
+    "--swc-slider-handle-height-precision-small",
+    "--swc-slider-handle-large",
+    "--swc-slider-handle-medium",
+    "--swc-slider-handle-precision-width",
+    "--swc-slider-handle-small",
+    "--swc-slider-track-height-large",
+    "--swc-slider-track-height-medium",
+    "--swc-spacing-100",
+    "--swc-spacing-1000",
+    "--swc-spacing-200",
+    "--swc-spacing-25",
+    "--swc-spacing-300",
+    "--swc-spacing-350",
+    "--swc-spacing-400",
+    "--swc-spacing-50",
+    "--swc-spacing-500",
+    "--swc-spacing-600",
+    "--swc-spacing-700",
+    "--swc-spacing-75",
+    "--swc-spacing-800",
+    "--swc-spacing-85",
+    "--swc-spacing-900",
+    "--swc-stack-item-background-color-down",
+    "--swc-stack-item-background-color-hover",
+    "--swc-stack-item-background-color-key-focus",
+    "--swc-stack-item-header-minimum-width",
+    "--swc-stack-item-item-to-item",
+    "--swc-stack-item-minimum-padding-vertical",
+    "--swc-stack-item-selected-background-color-default",
+    "--swc-stack-item-selected-background-color-down",
+    "--swc-stack-item-selected-background-color-emphasized",
+    "--swc-stack-item-selected-background-color-highlight",
+    "--swc-stack-item-selected-background-color-hover",
+    "--swc-stack-item-selected-background-color-key-focus",
+    "--swc-stack-item-selected-background-opacity-emphasized",
+    "--swc-stack-item-selected-background-opacity-emphasized-down",
+    "--swc-stack-item-selected-background-opacity-emphasized-hover",
+    "--swc-stack-item-selected-background-opacity-emphasized-key-focus",
+    "--swc-stack-item-selected-background-opacity-highlight",
+    "--swc-stack-item-selected-background-opacity-highlight-hover",
+    "--swc-standard-dialog-body-font-size",
+    "--swc-standard-dialog-maximum-width-large",
+    "--swc-standard-dialog-maximum-width-medium",
+    "--swc-standard-dialog-maximum-width-small",
+    "--swc-standard-dialog-minimum-width",
+    "--swc-standard-dialog-title-font-size",
+    "--swc-standard-panel-gripper-color",
+    "--swc-standard-panel-gripper-color-drag",
+    "--swc-standard-panel-maximum-width",
+    "--swc-standard-panel-minimum-width",
+    "--swc-standard-panel-title-font-size",
+    "--swc-standard-panel-width",
+    "--swc-static-black-focus-indicator-color",
+    "--swc-static-black-text-color",
+    "--swc-static-black-track-color",
+    "--swc-static-black-track-indicator-color",
+    "--swc-static-blue-1000",
+    "--swc-static-blue-900",
+    "--swc-static-chartreuse-400",
+    "--swc-static-chartreuse-600",
+    "--swc-static-chartreuse-800",
+    "--swc-static-cyan-400",
+    "--swc-static-cyan-600",
+    "--swc-static-cyan-800",
+    "--swc-static-fuchsia-1000",
+    "--swc-static-fuchsia-400",
+    "--swc-static-fuchsia-600",
+    "--swc-static-fuchsia-800",
+    "--swc-static-fuchsia-900",
+    "--swc-static-green-400",
+    "--swc-static-green-600",
+    "--swc-static-green-800",
+    "--swc-static-indigo-1000",
+    "--swc-static-indigo-400",
+    "--swc-static-indigo-600",
+    "--swc-static-indigo-800",
+    "--swc-static-indigo-900",
+    "--swc-static-magenta-1000",
+    "--swc-static-magenta-400",
+    "--swc-static-magenta-600",
+    "--swc-static-magenta-800",
+    "--swc-static-magenta-900",
+    "--swc-static-orange-400",
+    "--swc-static-orange-600",
+    "--swc-static-orange-800",
+    "--swc-static-purple-400",
+    "--swc-static-purple-600",
+    "--swc-static-purple-800",
+    "--swc-static-red-1000",
+    "--swc-static-red-400",
+    "--swc-static-red-600",
+    "--swc-static-red-800",
+    "--swc-static-red-900",
+    "--swc-static-turquoise-400",
+    "--swc-static-turquoise-600",
+    "--swc-static-turquoise-800",
+    "--swc-static-white-focus-indicator-color",
+    "--swc-static-white-text-color",
+    "--swc-static-white-track-color",
+    "--swc-static-white-track-indicator-color",
+    "--swc-status-light-dot-size-extra-large",
+    "--swc-status-light-dot-size-large",
+    "--swc-status-light-dot-size-medium",
+    "--swc-status-light-dot-size-small",
+    "--swc-steplist-step-default-height-extra-large",
+    "--swc-steplist-step-default-height-large",
+    "--swc-steplist-step-default-height-medium",
+    "--swc-steplist-step-default-height-small",
+    "--swc-steplist-step-default-width-extra-large",
+    "--swc-steplist-step-default-width-large",
+    "--swc-steplist-step-default-width-medium",
+    "--swc-steplist-step-default-width-small",
+    "--swc-steplist-step-to-track-size-extra-large",
+    "--swc-steplist-step-to-track-size-large",
+    "--swc-steplist-step-to-track-size-medium",
+    "--swc-steplist-step-to-track-size-small",
+    "--swc-steplist-track-thickness-medium",
+    "--swc-steplist-visual-size-extra-large",
+    "--swc-steplist-visual-size-large",
+    "--swc-steplist-visual-size-medium",
+    "--swc-steplist-visual-size-small",
+    "--swc-strikethrough-day-orientation",
+    "--swc-strikethrough-day-thickness",
+    "--swc-swatch-border-color",
+    "--swc-swatch-border-opacity",
+    "--swc-swatch-disabled-icon-border-color",
+    "--swc-swatch-disabled-icon-border-opacity",
+    "--swc-swatch-group-border-color",
+    "--swc-swatch-group-border-opacity",
+    "--swc-swatch-rectangle-width-multiplier",
+    "--swc-swatch-size-extra-small",
+    "--swc-swatch-size-large",
+    "--swc-swatch-size-medium",
+    "--swc-swatch-size-small",
+    "--swc-swatch-slash-thickness-extra-small",
+    "--swc-swatch-slash-thickness-large",
+    "--swc-swatch-slash-thickness-medium",
+    "--swc-swatch-slash-thickness-small",
+    "--swc-switch-control-height-extra-large",
+    "--swc-switch-control-height-large",
+    "--swc-switch-control-height-medium",
+    "--swc-switch-control-height-small",
+    "--swc-switch-control-width-extra-large",
+    "--swc-switch-control-width-large",
+    "--swc-switch-control-width-medium",
+    "--swc-switch-control-width-small",
+    "--swc-switch-handle-selected-size-extra-large",
+    "--swc-switch-handle-selected-size-large",
+    "--swc-switch-handle-selected-size-medium",
+    "--swc-switch-handle-selected-size-small",
+    "--swc-switch-handle-size-extra-large",
+    "--swc-switch-handle-size-large",
+    "--swc-switch-handle-size-medium",
+    "--swc-switch-handle-size-small",
+    "--swc-tab-gap-horizontal-extra-large",
+    "--swc-tab-gap-horizontal-large",
+    "--swc-tab-gap-horizontal-medium",
+    "--swc-tab-gap-horizontal-small",
+    "--swc-tab-item-compact-height-extra-large",
+    "--swc-tab-item-compact-height-large",
+    "--swc-tab-item-compact-height-medium",
+    "--swc-tab-item-compact-height-small",
+    "--swc-tab-item-height-extra-large",
+    "--swc-tab-item-height-large",
+    "--swc-tab-item-height-medium",
+    "--swc-tab-item-height-small",
+    "--swc-tab-item-to-tab-item-compact-horizontal-medium",
+    "--swc-tab-selection-indicator-thickness",
+    "--swc-table-border-divider-width",
+    "--swc-table-item-padding-compact",
+    "--swc-table-item-padding-regular",
+    "--swc-table-item-padding-spacious",
+    "--swc-table-row-down-opacity",
+    "--swc-table-row-height-extra-large",
+    "--swc-table-row-height-extra-large-compact",
+    "--swc-table-row-height-extra-large-spacious",
+    "--swc-table-row-height-large",
+    "--swc-table-row-height-large-compact",
+    "--swc-table-row-height-large-spacious",
+    "--swc-table-row-height-medium",
+    "--swc-table-row-height-medium-compact",
+    "--swc-table-row-height-medium-spacious",
+    "--swc-table-row-height-small",
+    "--swc-table-row-height-small-compact",
+    "--swc-table-row-height-small-spacious",
+    "--swc-table-row-hover-color",
+    "--swc-table-row-hover-opacity",
+    "--swc-table-section-header-row-height-extra-large",
+    "--swc-table-section-header-row-height-large",
+    "--swc-table-section-header-row-height-medium",
+    "--swc-table-section-header-row-height-small",
+    "--swc-table-selected-row-background-color",
+    "--swc-table-selected-row-background-color-non-emphasized",
+    "--swc-table-selected-row-background-opacity",
+    "--swc-table-selected-row-background-opacity-hover",
+    "--swc-table-selected-row-background-opacity-non-emphasized",
+    "--swc-table-selected-row-background-opacity-non-emphasized-hover",
+    "--swc-tag-field-default-width-large",
+    "--swc-tag-field-default-width-medium",
+    "--swc-tag-field-default-width-small",
+    "--swc-tag-field-minimum-height-large",
+    "--swc-tag-field-minimum-height-medium",
+    "--swc-tag-field-minimum-height-small",
+    "--swc-tag-field-minimum-width",
+    "--swc-tag-maximum-width-multiplier",
+    "--swc-tag-minimum-width-large",
+    "--swc-tag-minimum-width-medium",
+    "--swc-tag-minimum-width-small",
+    "--swc-takeover-dialog-height",
+    "--swc-takeover-dialog-width",
+    "--swc-text-align-center",
+    "--swc-text-align-end",
+    "--swc-text-align-start",
+    "--swc-text-area-minimum-height",
+    "--swc-text-area-minimum-width",
+    "--swc-text-field-minimum-width-multiplier",
+    "--swc-text-gap-extra-large",
+    "--swc-text-gap-extra-small",
+    "--swc-text-gap-large",
+    "--swc-text-gap-medium",
+    "--swc-text-gap-small",
+    "--swc-text-underline-thickness",
+    "--swc-theme--sizeL",
+    "--swc-theme--sizeM",
+    "--swc-theme-size",
+    "--swc-thumbnail-border-color",
+    "--swc-thumbnail-border-opacity",
+    "--swc-thumbnail-corner-radius",
+    "--swc-thumbnail-opacity-checkerboard-square-size",
+    "--swc-thumbnail-opacity-disabled",
+    "--swc-thumbnail-size-100",
+    "--swc-thumbnail-size-1000",
+    "--swc-thumbnail-size-200",
+    "--swc-thumbnail-size-300",
+    "--swc-thumbnail-size-400",
+    "--swc-thumbnail-size-50",
+    "--swc-thumbnail-size-500",
+    "--swc-thumbnail-size-600",
+    "--swc-thumbnail-size-700",
+    "--swc-thumbnail-size-75",
+    "--swc-thumbnail-size-800",
+    "--swc-thumbnail-size-900",
+    "--swc-time-field-minimum-width",
+    "--swc-title-cjk-emphasized-font-style",
+    "--swc-title-cjk-emphasized-font-weight",
+    "--swc-title-cjk-font-family",
+    "--swc-title-cjk-font-size",
+    "--swc-title-cjk-font-style",
+    "--swc-title-cjk-font-weight",
+    "--swc-title-cjk-letter-spacing",
+    "--swc-title-cjk-line-height",
+    "--swc-title-cjk-size-l",
+    "--swc-title-cjk-size-m",
+    "--swc-title-cjk-size-s",
+    "--swc-title-cjk-size-xl",
+    "--swc-title-cjk-size-xs",
+    "--swc-title-cjk-size-xxl",
+    "--swc-title-cjk-size-xxxl",
+    "--swc-title-cjk-strong-emphasized-font-style",
+    "--swc-title-cjk-strong-emphasized-font-weight",
+    "--swc-title-cjk-strong-font-style",
+    "--swc-title-cjk-strong-font-weight",
+    "--swc-title-color",
+    "--swc-title-font-color",
+    "--swc-title-font-family",
+    "--swc-title-font-size",
+    "--swc-title-font-weight",
+    "--swc-title-letter-spacing",
+    "--swc-title-line-height",
+    "--swc-title-margin-bottom",
+    "--swc-title-margin-bottom-multiplier",
+    "--swc-title-margin-top",
+    "--swc-title-margin-top-multiplier",
+    "--swc-title-sans-serif-emphasized-font-style",
+    "--swc-title-sans-serif-emphasized-font-weight",
+    "--swc-title-sans-serif-font-family",
+    "--swc-title-sans-serif-font-style",
+    "--swc-title-sans-serif-font-weight",
+    "--swc-title-sans-serif-strong-emphasized-font-style",
+    "--swc-title-sans-serif-strong-emphasized-font-weight",
+    "--swc-title-sans-serif-strong-font-style",
+    "--swc-title-sans-serif-strong-font-weight",
+    "--swc-title-serif-emphasized-font-style",
+    "--swc-title-serif-emphasized-font-weight",
+    "--swc-title-serif-font-family",
+    "--swc-title-serif-font-style",
+    "--swc-title-serif-font-weight",
+    "--swc-title-serif-strong-emphasized-font-style",
+    "--swc-title-serif-strong-emphasized-font-weight",
+    "--swc-title-serif-strong-font-style",
+    "--swc-title-serif-strong-font-weight",
+    "--swc-title-size-l",
+    "--swc-title-size-m",
+    "--swc-title-size-s",
+    "--swc-title-size-xl",
+    "--swc-title-size-xs",
+    "--swc-title-size-xxl",
+    "--swc-title-size-xxxl",
+    "--swc-toast-height",
+    "--swc-toast-maximum-width",
+    "--swc-tooltip-maximum-width",
+    "--swc-tooltip-tip-corner-radius",
+    "--swc-tooltip-tip-height",
+    "--swc-tooltip-tip-width",
+    "--swc-track-color",
+    "--swc-transparent-neutral-0",
+    "--swc-transparent-neutral-100",
+    "--swc-transparent-neutral-1000",
+    "--swc-transparent-neutral-125",
+    "--swc-transparent-neutral-150",
+    "--swc-transparent-neutral-200",
+    "--swc-transparent-neutral-300",
+    "--swc-transparent-neutral-350",
+    "--swc-transparent-neutral-400",
+    "--swc-transparent-neutral-50",
+    "--swc-transparent-neutral-500",
+    "--swc-transparent-neutral-600",
+    "--swc-transparent-neutral-700",
+    "--swc-transparent-neutral-75",
+    "--swc-transparent-neutral-750",
+    "--swc-transparent-neutral-800",
+    "--swc-transparent-neutral-900",
+    "--swc-transparent-neutral-950",
+    "--swc-transparent-neutral-inverse-0",
+    "--swc-transparent-neutral-inverse-100",
+    "--swc-transparent-neutral-inverse-1000",
+    "--swc-transparent-neutral-inverse-125",
+    "--swc-transparent-neutral-inverse-150",
+    "--swc-transparent-neutral-inverse-200",
+    "--swc-transparent-neutral-inverse-300",
+    "--swc-transparent-neutral-inverse-350",
+    "--swc-transparent-neutral-inverse-400",
+    "--swc-transparent-neutral-inverse-50",
+    "--swc-transparent-neutral-inverse-500",
+    "--swc-transparent-neutral-inverse-600",
+    "--swc-transparent-neutral-inverse-700",
+    "--swc-transparent-neutral-inverse-75",
+    "--swc-transparent-neutral-inverse-750",
+    "--swc-transparent-neutral-inverse-800",
+    "--swc-transparent-neutral-inverse-900",
+    "--swc-transparent-neutral-inverse-950",
+    "--swc-transparent-static-black-0",
+    "--swc-transparent-static-black-100",
+    "--swc-transparent-static-black-1000",
+    "--swc-transparent-static-black-125",
+    "--swc-transparent-static-black-150",
+    "--swc-transparent-static-black-200",
+    "--swc-transparent-static-black-300",
+    "--swc-transparent-static-black-350",
+    "--swc-transparent-static-black-400",
+    "--swc-transparent-static-black-50",
+    "--swc-transparent-static-black-500",
+    "--swc-transparent-static-black-600",
+    "--swc-transparent-static-black-700",
+    "--swc-transparent-static-black-75",
+    "--swc-transparent-static-black-750",
+    "--swc-transparent-static-black-800",
+    "--swc-transparent-static-black-900",
+    "--swc-transparent-static-black-950",
+    "--swc-transparent-static-white-0",
+    "--swc-transparent-static-white-100",
+    "--swc-transparent-static-white-1000",
+    "--swc-transparent-static-white-125",
+    "--swc-transparent-static-white-150",
+    "--swc-transparent-static-white-200",
+    "--swc-transparent-static-white-300",
+    "--swc-transparent-static-white-350",
+    "--swc-transparent-static-white-400",
+    "--swc-transparent-static-white-50",
+    "--swc-transparent-static-white-500",
+    "--swc-transparent-static-white-600",
+    "--swc-transparent-static-white-700",
+    "--swc-transparent-static-white-75",
+    "--swc-transparent-static-white-750",
+    "--swc-transparent-static-white-800",
+    "--swc-transparent-static-white-900",
+    "--swc-transparent-static-white-950",
+    "--swc-tree-view-disclosure-indicator-height",
+    "--swc-tree-view-disclosure-indicator-width",
+    "--swc-tree-view-minimum-height",
+    "--swc-tree-view-minimum-width",
+    "--swc-tree-view-row-background-hover",
+    "--swc-tree-view-selected-row-background-color-emphasized",
+    "--swc-tree-view-selected-row-background-default",
+    "--swc-tree-view-selected-row-background-hover",
+    "--swc-tree-view-selected-row-background-opacity-emphasized",
+    "--swc-tree-view-selected-row-background-opacity-emphasized-hover",
+    "--swc-triple-calendar-popover-minimum-height",
+    "--swc-triple-calendar-popover-minimum-width",
+    "--swc-turquoise-100",
+    "--swc-turquoise-1000",
+    "--swc-turquoise-1100",
+    "--swc-turquoise-1200",
+    "--swc-turquoise-1300",
+    "--swc-turquoise-1400",
+    "--swc-turquoise-1500",
+    "--swc-turquoise-1600",
+    "--swc-turquoise-200",
+    "--swc-turquoise-300",
+    "--swc-turquoise-400",
+    "--swc-turquoise-500",
+    "--swc-turquoise-600",
+    "--swc-turquoise-700",
+    "--swc-turquoise-800",
+    "--swc-turquoise-900",
+    "--swc-turquoise-background-color-default",
+    "--swc-turquoise-subtle-background-color-default",
+    "--swc-turquoise-visual-color",
+    "--swc-ui-icon-2x-large",
+    "--swc-ui-icon-extra-large",
+    "--swc-ui-icon-extra-small",
+    "--swc-ui-icon-large",
+    "--swc-ui-icon-medium",
+    "--swc-ui-icon-small",
+    "--swc-user-card-minimum-height-extra-large",
+    "--swc-user-card-minimum-height-large",
+    "--swc-user-card-minimum-height-medium",
+    "--swc-user-card-minimum-height-small",
+    "--swc-user-card-minimum-height-title-below-extra-large",
+    "--swc-user-card-minimum-height-title-below-large",
+    "--swc-user-card-minimum-height-title-below-medium",
+    "--swc-user-card-minimum-height-title-below-small",
+    "--swc-vertical-align-items",
+    "--swc-workflow-icon-2x-large",
+    "--swc-workflow-icon-2x-small",
+    "--swc-workflow-icon-3x-small",
+    "--swc-workflow-icon-extra-large",
+    "--swc-workflow-icon-extra-small",
+    "--swc-workflow-icon-large",
+    "--swc-workflow-icon-medium",
+    "--swc-workflow-icon-small",
+    "--swc-yellow-100",
+    "--swc-yellow-1000",
+    "--swc-yellow-1100",
+    "--swc-yellow-1200",
+    "--swc-yellow-1300",
+    "--swc-yellow-1400",
+    "--swc-yellow-1500",
+    "--swc-yellow-1600",
+    "--swc-yellow-200",
+    "--swc-yellow-300",
+    "--swc-yellow-400",
+    "--swc-yellow-500",
+    "--swc-yellow-600",
+    "--swc-yellow-700",
+    "--swc-yellow-800",
+    "--swc-yellow-900",
+    "--swc-yellow-background-color-default",
+    "--swc-yellow-subtle-background-color-default",
+    "--swc-yellow-visual-color"
+  ]
+}

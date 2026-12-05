@@ -1,0 +1,40 @@
+{
+  "name": "@adobe/swc-lint",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ESLint 9+ plugin and programmatic validator that keep human and AI-generated Spectrum Web Components markup on-system.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./descriptors": "./src/descriptors/index.js",
+    "./validate": "./src/validator.js"
+  },
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "snapshot": "node scripts/build-snapshot.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "espree": "^10.0.0",
+    "parse5": "^6.0.1 || ^7.0.0",
+    "postcss": "^8.4.0"
+  },
+  "peerDependencies": {
+    "@typescript-eslint/typescript-estree": ">=6",
+    "eslint": ">=9"
+  },
+  "peerDependenciesMeta": {
+    "@typescript-eslint/typescript-estree": {
+      "optional": true
+    },
+    "eslint": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

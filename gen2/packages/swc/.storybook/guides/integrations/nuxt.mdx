@@ -1,0 +1,138 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/Nuxt" />
+
+{/* page-type: how-to */}
+
+# Use SWC in Nuxt
+
+Render Spectrum 2 custom elements in a server-rendered Nuxt application without registering elements on the server.
+
+- **For:** Nuxt application developers
+- **Time:** About 20 minutes across 4 steps
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and an existing [Nuxt application](https://nuxt.com/docs/getting-started/installation)
+
+## Step 1: Configure Nuxt
+
+1. Add the stylesheet, theme classes, and custom-element rule to `nuxt.config.ts`.
+
+   ```ts
+   export default defineNuxtConfig({
+     css: ['@adobe/spectrum-wc/swc.css'],
+     app: {
+       head: {
+         htmlAttrs: { class: 'swc-theme swc-theme--adaptive' },
+       },
+     },
+     vue: {
+       compilerOptions: {
+         isCustomElement: (tag) => tag.startsWith('swc-'),
+       },
+     },
+   });
+   ```
+
+2. Restart the Nuxt development server.
+
+`htmlAttrs` renders the theme classes in the server HTML, so the first paint uses the theme. `isCustomElement` stops Vue from resolving `swc-*` tags as Vue components on the server and the client.
+
+You should see `class="swc-theme swc-theme--adaptive"` on the `<html>` element in the page source.
+
+## Step 2: Register elements in a client plugin
+
+1. Create `plugins/swc.client.ts` with the registering imports for your elements.
+
+   ```ts
+   import '@adobe/spectrum-wc/components/badge/swc-badge.js';
+   import '@adobe/spectrum-wc/components/button/swc-button.js';
+   import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
+
+   export default defineNuxtPlugin(() => {});
+   ```
+
+The `.client` suffix keeps the plugin out of the server bundle. Registering modules read `window` and call `customElements.define`, which do not exist during server rendering. Client plugins run before hydration, so server-rendered `swc-*` tags upgrade before Vue attaches.
+
+To register an element for one page only, import it in that page's `onMounted` hook instead.
+
+```vue
+<script setup lang="ts">
+onMounted(async () => {
+  await import('@adobe/spectrum-wc/components/badge/swc-badge.js');
+});
+</script>
+```
+
+You should see `customElements.get('swc-button')` return a class in the browser console.
+
+## Step 3: Bind elements in a page
+
+1. Add the component state and handlers to `pages/index.vue`.
+
+   ```vue
+   <script setup lang="ts">
+   import type { TextField } from '@adobe/spectrum-wc/components/text-field';
+
+   const name = ref('');
+   const busy = ref(false);
+   const saved = ref(false);
+
+   function onInput(event: Event) {
+     name.value = (event.currentTarget as TextField).value;
+   }
+
+   function save() {
+     saved.value = true;
+   }
+   </script>
+   ```
+
+2. Add the template with property and event bindings.
+
+   ```vue
+   <template>
+     <swc-text-field :value="name" :disabled="busy" @input="onInput">
+       <span slot="label">Project name</span>
+     </swc-text-field>
+     <swc-button
+       variant="accent"
+       size="m"
+       :disabled="busy || !name"
+       @click="save"
+     >
+       Save
+     </swc-button>
+     <swc-badge v-if="saved" variant="positive">Ready</swc-badge>
+   </template>
+   ```
+
+Nuxt auto-imports `ref` and `onMounted`. The bindings follow the same rules as [Vue](/docs/guides-integrations-vue--docs).
+
+You should see the server HTML contain `<swc-button>`, and **Save** enable after you type a name.
+
+## Step 4: Type the custom elements
+
+1. Copy `swc-elements.d.ts` from step 4 of [Vue](/docs/guides-integrations-vue--docs) into your source directory: `app/` in Nuxt 4, or the project root in Nuxt 3.
+
+2. Run the Nuxt type checker.
+
+   ```bash
+   npx nuxi typecheck
+   ```
+
+`nuxi typecheck` needs `vue-tsc` and `typescript` as development dependencies.
+
+You should see the type check complete without errors for the page from step 3.
+
+## Troubleshooting
+
+| Symptom                                                              | Cause                                            | Fix                                                               |
+| -------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------- |
+| Server rendering fails with `window is not defined`                  | A registering module runs on the server          | Move the import to `plugins/swc.client.ts` or an `onMounted` hook |
+| The console warns `Failed to resolve component: swc-button`          | `vue.compilerOptions.isCustomElement` is missing | Add the rule from step 1 and restart Nuxt                         |
+| The page renders without the theme before hydration                  | The theme classes are added on the client only   | Set them in `app.head.htmlAttrs`                                  |
+| The console reports that a custom element name has already been used | Two modules register the same element            | Register each element in one place                                |
+| ESLint reports `vue/no-deprecated-slot-attribute`                    | The rule targets the Vue 2 `slot` syntax         | Set the rule's `ignoreParents` option to `["/^swc-/"]`            |
+
+## Next step
+
+Configure editor completions with [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs).

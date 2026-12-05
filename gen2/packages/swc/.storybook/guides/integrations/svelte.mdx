@@ -1,0 +1,176 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/Svelte" />
+
+{/* page-type: how-to */}
+
+# Use SWC in Svelte
+
+Render Spectrum 2 custom elements in Svelte 5 components with property bindings, event attributes, and typed templates.
+
+- **For:** Svelte and SvelteKit application developers
+- **Time:** About 20 minutes across 4 steps
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and an existing [Svelte 5 application](https://svelte.dev/docs/svelte/getting-started)
+
+Choose the files for your setup before you start.
+
+| Setup              | Stylesheet import           | Theme root     | Registration                    |
+| ------------------ | --------------------------- | -------------- | ------------------------------- |
+| Svelte with Vite   | `src/main.ts`               | `index.html`   | Static imports in the component |
+| SvelteKit with SSR | `src/routes/+layout.svelte` | `src/app.html` | Dynamic imports in `onMount`    |
+
+## Step 1: Load the stylesheet and theme
+
+1. Import the base stylesheet in the stylesheet file for your setup.
+
+   ```ts
+   import '@adobe/spectrum-wc/swc.css';
+   ```
+
+2. Add the theme classes to the `<html>` element in the theme root for your setup.
+
+   ```html
+   <html lang="en" class="swc-theme swc-theme--adaptive">
+     <!-- Keep your existing head and body. -->
+   </html>
+   ```
+
+In SvelteKit, put the stylesheet import inside the `<script>` block of `+layout.svelte`. [Theme and scales](/docs/guides-customization-theme-and-scales--docs) lists the other color scheme classes.
+
+You should see the `swc-theme` classes on the `<html>` element in your browser's developer tools.
+
+## Step 2: Register the elements
+
+### Register in Svelte with Vite
+
+1. Import the registering modules in the `<script>` block of `src/ProjectForm.svelte`.
+
+   ```svelte
+   <script lang="ts">
+     import '@adobe/spectrum-wc/components/badge/swc-badge.js';
+     import '@adobe/spectrum-wc/components/button/swc-button.js';
+     import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
+   </script>
+   ```
+
+### Register in SvelteKit
+
+1. Import the registering modules inside `onMount` in `src/routes/+layout.svelte`.
+
+   ```svelte
+   <script lang="ts">
+     import '@adobe/spectrum-wc/swc.css';
+     import { onMount } from 'svelte';
+
+     let { children } = $props();
+
+     onMount(async () => {
+       await Promise.all([
+         import('@adobe/spectrum-wc/components/badge/swc-badge.js'),
+         import('@adobe/spectrum-wc/components/button/swc-button.js'),
+         import('@adobe/spectrum-wc/components/text-field/swc-text-field.js'),
+       ]);
+     });
+   </script>
+
+   {@render children()}
+   ```
+
+Registering modules read `window` and call `customElements.define`, which do not exist during server rendering. `onMount` runs only in the browser, so server HTML keeps plain `swc-*` tags until the modules load.
+
+You should see `customElements.get('swc-button')` return a class in the browser console.
+
+## Step 3: Bind properties and events
+
+1. Add the component state to the `<script>` block of `src/ProjectForm.svelte`.
+
+   ```svelte
+   <script lang="ts">
+     let name = $state('');
+     let busy = $state(false);
+     let saved = $state(false);
+   </script>
+   ```
+
+2. Add the markup with property bindings and event attributes.
+
+   ```svelte
+   <swc-text-field
+     value={name}
+     disabled={busy}
+     oninput={(event) => (name = event.currentTarget.value)}
+   >
+     <span slot="label">Project name</span>
+   </swc-text-field>
+   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+   <swc-button
+     variant="accent"
+     size="m"
+     disabled={busy || !name}
+     onclick={() => (saved = true)}
+   >
+     Save
+   </swc-button>
+   {#if saved}
+     <swc-badge variant="positive">Ready</swc-badge>
+   {/if}
+   ```
+
+| Svelte syntax     | Purpose                                        | Example            |
+| ----------------- | ---------------------------------------------- | ------------------ |
+| `attribute="..."` | Set a static string attribute                  | `variant="accent"` |
+| `name={value}`    | Set a DOM property when the element defines it | `disabled={busy}`  |
+| `onevent={fn}`    | Attach a DOM event listener                    | `onclick={save}`   |
+
+Svelte checks custom elements as static elements, so it warns about the click handler. `swc-button` renders a native button with keyboard support, so the `svelte-ignore` comment is safe on that element.
+
+You should see **Save** enable after you type a name, and the **Ready** badge appear after you select **Save**.
+
+## Step 4: Type the custom elements
+
+1. Add `src/swc-elements.d.ts` to the files that your TypeScript configuration includes.
+
+   ```ts
+   import type { HTMLAttributes } from 'svelte/elements';
+   import type { Badge } from '@adobe/spectrum-wc/components/badge';
+   import type { Button } from '@adobe/spectrum-wc/components/button';
+   import type { TextField } from '@adobe/spectrum-wc/components/text-field';
+
+   declare module 'svelte/elements' {
+     export interface SvelteHTMLElements {
+       'swc-badge': HTMLAttributes<Badge> & Partial<Pick<Badge, 'variant'>>;
+       'swc-button': HTMLAttributes<Button> &
+         Partial<Pick<Button, 'variant' | 'size' | 'disabled'>>;
+       'swc-text-field': HTMLAttributes<TextField> &
+         Partial<Pick<TextField, 'value' | 'disabled'>>;
+     }
+   }
+
+   export {};
+   ```
+
+2. Run the Svelte type checker.
+
+   ```bash
+   npx svelte-check
+   ```
+
+Svelte accepts any attribute on unknown custom elements; the declaration adds checks for the listed properties and types `event.currentTarget`. `svelte-check` covers only components with `<script lang="ts">`.
+
+Registering modules already add `HTMLElementTagNameMap` entries for DOM queries. See [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs) for editor metadata.
+
+You should see `svelte-check` reject `variant="blue"` on `<swc-button>` and accept the component from step 3.
+
+## Troubleshooting
+
+| Symptom                                                          | Cause                                            | Fix                                                        |
+| ---------------------------------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
+| SvelteKit server rendering fails with `window is not defined`    | A registering module runs on the server          | Move the import into `onMount` as a dynamic `import()`     |
+| An element renders as plain text                                 | Its registering module is not imported           | Import its `swc-*.js` module                               |
+| A control stays disabled                                         | A static `disabled="false"` attribute is present | Bind `disabled={false}` or a boolean state value           |
+| Svelte warns `a11y_click_events_have_key_events` on `swc-button` | Svelte checks custom elements as static elements | Add the `svelte-ignore` comment from step 3                |
+| `svelte-check` rejects a bound property                          | `SvelteHTMLElements` omits that property         | Add the property name to the `Pick` in `swc-elements.d.ts` |
+
+## Next step
+
+Configure editor completions with [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs).

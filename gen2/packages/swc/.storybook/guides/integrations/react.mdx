@@ -1,0 +1,202 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/React" />
+
+{/* page-type: how-to */}
+
+# Use SWC in React
+
+Render Spectrum 2 custom elements in React with typed JSX and working event handlers.
+
+- **For:** React application developers
+- **Time:** About 20 minutes
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and an existing [React application](https://react.dev/learn)
+
+## Choose your React version
+
+| Version                         | Integration                                                                             |
+| ------------------------------- | --------------------------------------------------------------------------------------- |
+| React 19                        | Use native `swc-*` elements with property and custom-event props                        |
+| React 18                        | Use native `swc-*` elements with refs for properties and custom events                  |
+| React 18 during Gen 1 migration | Keep existing `@swc-react/*` wrappers for `sp-*`; introduce `swc-*` elements separately |
+
+Complete the shared JSX declarations, then follow the section for your React version.
+
+## Declare JSX element types
+
+1. Add `src/swc-elements.d.ts` to your TypeScript project's included files.
+
+   ```ts
+   import type { DetailedHTMLProps, HTMLAttributes } from 'react';
+   import type { Button } from '@adobe/spectrum-wc/components/button';
+   import type {
+     PromptField,
+     PromptFieldSubmitDetail,
+   } from '@adobe/spectrum-wc/patterns/ai-toolkit/prompt-field';
+
+   type ElementProps<T extends HTMLElement> = DetailedHTMLProps<
+     HTMLAttributes<T>,
+     T
+   > & { class?: string };
+
+   declare module 'react' {
+     namespace JSX {
+       interface IntrinsicElements {
+         'swc-button': ElementProps<Button> & {
+           disabled?: boolean;
+           variant?: Button['variant'];
+         };
+         'swc-prompt-field': ElementProps<PromptField> & {
+           'accessible-label'?: string;
+           disabled?: boolean;
+           value?: string;
+           'onswc-prompt-field-submit'?: (
+             event: CustomEvent<PromptFieldSubmitDetail>
+           ) => void;
+         };
+       }
+     }
+   }
+   ```
+
+2. Extend the declarations when you introduce another element or component-specific prop.
+
+You should see TypeScript accept both custom tags without an `IntrinsicElements` error.
+
+## Render with React 19
+
+1. Import the registering modules in `src/Composer.tsx`.
+
+   ```tsx
+   import { useState } from 'react';
+   import '@adobe/spectrum-wc/components/button/swc-button.js';
+   import '@adobe/spectrum-wc/patterns/ai-toolkit/prompt-field/swc-prompt-field.js';
+   ```
+
+2. Render the controls with native event props.
+
+   ```tsx
+   export function Composer() {
+     const [submitted, setSubmitted] = useState('');
+     return (
+       <section className="composer">
+         <swc-prompt-field
+           class="prompt"
+           accessible-label="Ask about this project"
+           onswc-prompt-field-submit={(event) =>
+             setSubmitted(event.detail.value)
+           }
+         >
+           <p slot="legal">Replace with your approved AI notice.</p>
+         </swc-prompt-field>
+         <swc-button variant="secondary" onClick={() => setSubmitted('')}>
+           Clear result
+         </swc-button>
+         <output aria-live="polite">{submitted}</output>
+       </section>
+     );
+   }
+   ```
+
+`onClick` handles a standard DOM event. `onswc-prompt-field-submit` preserves the custom event's exact name after the `on` prefix; it is not `onSwcPromptFieldSubmit`.
+
+Use `className` on React HTML elements. On custom elements, `class` sets the attribute across React versions; React 19 also supports the element's `className` property.
+
+Replace the sample legal text with approved product copy before shipping.
+
+You should see the submitted prompt appear in the output when you activate the prompt field's send control.
+
+## Connect with React 18
+
+1. Import the registering module and React hooks in `src/LegacyComposer.tsx`.
+
+   ```tsx
+   import { useEffect, useRef, useState } from 'react';
+   import type {
+     PromptField,
+     PromptFieldSubmitDetail,
+   } from '@adobe/spectrum-wc/patterns/ai-toolkit/prompt-field';
+   import '@adobe/spectrum-wc/patterns/ai-toolkit/prompt-field/swc-prompt-field.js';
+   ```
+
+2. Bind the custom event through a ref with listener cleanup.
+
+   ```tsx
+   export function LegacyComposer({ draft }: { draft: string }) {
+     const fieldRef = useRef<PromptField | null>(null);
+     const [submitted, setSubmitted] = useState('');
+
+     useEffect(() => {
+       const field = fieldRef.current;
+       if (!field) return;
+       const handleSubmit = (event: Event) => {
+         const { value } = (event as CustomEvent<PromptFieldSubmitDetail>)
+           .detail;
+         setSubmitted(value);
+       };
+       field.addEventListener('swc-prompt-field-submit', handleSubmit);
+       return () =>
+         field.removeEventListener('swc-prompt-field-submit', handleSubmit);
+     }, []);
+
+     useEffect(() => {
+       if (fieldRef.current) fieldRef.current.value = draft;
+     }, [draft]);
+
+     return (
+       <section className="composer">
+         <swc-prompt-field
+           ref={fieldRef}
+           class="prompt"
+           accessible-label="Ask about this project"
+         >
+           <p slot="legal">Replace with your approved AI notice.</p>
+         </swc-prompt-field>
+         <output aria-live="polite">{submitted}</output>
+       </section>
+     );
+   }
+   ```
+
+React 18 does not provide React 19's custom-event and property forwarding. Assign object-valued properties through refs rather than serializing them into HTML attributes.
+
+Existing `@swc-react/*` wrappers remain Gen 1 components backed by `sp-*` elements. Do not use those wrappers for Gen 2.
+
+Keep the Gen 1 theme and dependencies until their consumers migrate. Follow [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs) for coexistence.
+
+You should see changes to `draft` update the field and submissions update the output without duplicate listeners.
+
+## Validate JSX usage
+
+1. Enable the recommended configuration from `@adobe/swc-lint` in your existing ESLint configuration.
+
+   ```js
+   import swc from '@adobe/swc-lint';
+
+   export default [...swc.configs.recommended];
+   ```
+
+2. Run ESLint on your JSX or TSX source using your existing parser configuration.
+
+   ```bash
+   npx eslint src/Composer.tsx
+   ```
+
+The plugin recognizes `<swc-button>` and PascalCase wrappers such as `<SwcButton>`. Recognition does not create a wrapper or verify its implementation; TSX also needs your TypeScript ESLint parser configuration.
+
+The lint package is a workspace prototype; see [Lint](/docs/guides-ai-and-tooling-lint--docs) for availability and configuration.
+
+You should see lint complete without SWC errors for the valid example.
+
+## Troubleshooting
+
+| Symptom                                      | Cause                                                    | Fix                                                                                       |
+| -------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| TypeScript rejects a custom tag              | JSX lacks that element's declaration                     | Include `swc-elements.d.ts` and augment the JSX namespace from your installed React types |
+| A custom event handler never runs            | The event prop uses React-style camel casing or React 18 | Preserve the exact event name in React 19; use a ref listener in React 18                 |
+| A component stays undefined                  | Only its class export was imported                       | Import its registering `swc-*.js` module                                                  |
+| A Gen 1 wrapper renders the wrong generation | `@swc-react/*` wraps `sp-*`, not `swc-*`                 | Keep the wrapper for Gen 1 or replace its usage with a native Gen 2 element               |
+
+## Next step
+
+Configure editor completions with [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs).

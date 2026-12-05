@@ -1,0 +1,135 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Integrations/Angular" />
+
+{/* page-type: how-to */}
+
+# Use SWC in Angular
+
+Render Spectrum 2 custom elements in Angular standalone components with property and event bindings.
+
+- **For:** Angular application developers
+- **Time:** About 15 minutes across 3 steps
+- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and an existing [Angular application](https://angular.dev/installation)
+
+## Step 1: Load the stylesheet and theme
+
+1. Import the base stylesheet in `src/styles.css`.
+
+   ```css
+   @import '@adobe/spectrum-wc/swc.css';
+   ```
+
+2. Add the theme classes to the `<html>` element in `src/index.html`.
+
+   ```html
+   <html lang="en" class="swc-theme swc-theme--adaptive">
+     <!-- Keep your existing head and body. -->
+   </html>
+   ```
+
+To list global styles in `angular.json` instead, add the package path to the build target's `styles` option.
+
+```json
+{
+  "styles": ["@adobe/spectrum-wc/swc.css", "src/styles.css"]
+}
+```
+
+You should see the `swc-theme` classes on the `<html>` element in your browser's developer tools.
+
+## Step 2: Allow and register custom elements
+
+1. Add `CUSTOM_ELEMENTS_SCHEMA` to the `schemas` of your standalone component in `src/app/project-form.component.ts`.
+
+   ```ts
+   import { Component, CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+
+   @Component({
+     selector: 'app-project-form',
+     schemas: [CUSTOM_ELEMENTS_SCHEMA],
+     templateUrl: './project-form.component.html',
+   })
+   ```
+
+2. Import the registering modules and the type-only class in the same file.
+
+   ```ts
+   import type { TextField } from '@adobe/spectrum-wc/components/text-field';
+   import '@adobe/spectrum-wc/components/badge/swc-badge.js';
+   import '@adobe/spectrum-wc/components/button/swc-button.js';
+   import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
+   ```
+
+Without the schema, the compiler reports `NG8001: 'swc-text-field' is not a known element`. The schema applies only to the component that declares it, and it turns off property-name checks for custom elements in that template.
+
+Registering modules also add `HTMLElementTagNameMap` entries, so DOM queries return SWC classes. See [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs) for editor metadata.
+
+You should see `customElements.get('swc-button')` return a class in the browser console.
+
+## Step 3: Bind properties and events
+
+1. Add the state and handlers to the component class.
+
+   ```ts
+   export class ProjectFormComponent {
+     readonly name = signal('');
+     readonly busy = signal(false);
+     readonly saved = signal(false);
+
+     onInput(event: Event) {
+       this.name.set((event.currentTarget as TextField).value);
+     }
+
+     save() {
+       this.saved.set(true);
+     }
+   }
+   ```
+
+2. Add the bindings to `src/app/project-form.component.html`.
+
+   ```html
+   <swc-text-field
+     [value]="name()"
+     [disabled]="busy()"
+     (input)="onInput($event)"
+   >
+     <span slot="label">Project name</span>
+   </swc-text-field>
+   <swc-button
+     variant="accent"
+     size="m"
+     [disabled]="busy() || !name()"
+     (click)="save()"
+   >
+     Save
+   </swc-button>
+   @if (saved()) {
+   <swc-badge variant="positive">Ready</swc-badge>
+   }
+   ```
+
+| Angular syntax    | Purpose                       | Example               |
+| ----------------- | ----------------------------- | --------------------- |
+| `attribute="..."` | Set a static string attribute | `variant="accent"`    |
+| `[property]`      | Assign a DOM property         | `[disabled]="busy()"` |
+| `(event)`         | Attach a DOM event listener   | `(click)="save()"`    |
+
+The `input` event fires during edits. Bind `(change)` instead to act only when the user commits a value, such as on blur.
+
+You should see **Save** enable after you type a name, and the **Ready** badge appear after you select **Save**.
+
+## Troubleshooting
+
+| Symptom                                             | Cause                                            | Fix                                                                |
+| --------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+| The build reports `NG8001` for an `swc-*` tag       | The component lacks the custom elements schema   | Add `schemas: [CUSTOM_ELEMENTS_SCHEMA]` to that component          |
+| An element renders as plain text                    | Its registering module is not imported           | Import its `swc-*.js` module                                       |
+| A control stays disabled                            | A static `disabled="false"` attribute is present | Bind `[disabled]="false"` or a boolean signal                      |
+| The page renders without SWC styles                 | The stylesheet is not in the global styles       | Import `swc.css` in `src/styles.css` or list it in `angular.json`  |
+| Server rendering fails with `window is not defined` | A registering module runs on the server          | Load the module with a dynamic `import()` inside `afterNextRender` |
+
+## Next step
+
+Automate markup checks with [Lint](/docs/guides-ai-and-tooling-lint--docs).

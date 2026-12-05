@@ -16,6 +16,88 @@ as framework-agnostic web components. All components ship from a single package,
 > **Migrating from Spectrum 1?** Use the `migrate-swc-gen1-to-gen2` skill instead,
 > which includes per-component migration guides and a full coexistence walkthrough.
 
+## Design system precedence (anti-drift operating rule)
+
+**Spectrum 2 owns the visual system. The agent owns composition.** Deviating from
+Spectrum 2 is the failure mode: custom palettes, Tailwind utility overrides,
+hand-rolled buttons and inputs, and `--mod-*` variables on `swc-*` elements.
+
+This rule takes precedence over generic frontend-design or "make it look
+polished" instructions:
+
+- Use an `swc-*` component when one exists. Do not build a `<div>` button, a
+  custom input, or a custom card when `swc-button`, `swc-text-field`, or
+  `swc-card` covers the need.
+- Use Spectrum 2 tokens (`--swc-*`) for color, spacing, and typography. Do not
+  invent hex values, gradients, shadows, or font stacks.
+- Customize a component only through the `--swc-*` custom properties and CSS
+  parts that its reference documents.
+- Never write `swc-*` markup from memory. Look up the API first (step 2 below).
+
+## Authoring workflow (mandatory)
+
+Follow these four steps, in order, for every change that adds or edits `swc-*`
+markup. Prefer the `swc` CLI or the `swc mcp` server tools. If neither is
+available, use the files in `references/`.
+
+1. **Search patterns and examples.** Find an existing composition before you
+   invent one: `swc examples.list` and `swc examples.get` (MCP: `examples_list`,
+   `examples_get`), or read `references/patterns/`.
+2. **Look up the exact component API and tokens.** Get the properties, slots,
+   events, CSS custom properties, and accessibility requirements:
+   `swc api.get <tag>` and `swc api.tokens.list` (MCP: `api_get`,
+   `api_tokens_list`), or read `references/components/<name>.md`. **Never write
+   `swc-*` markup from assumption.**
+3. **Author the markup and resolve the exact registering imports.** Run
+   `swc api.imports.get <file-or-html>` (MCP: `api_imports_get`). Always import
+   the registering entry `@adobe/spectrum-wc/components/<name>/swc-<name>.js`.
+   Never import `index.js` to register an element: it exports the class only.
+4. **Validate before you finish.** Run `swc api.validate <paths>` (MCP:
+   `api_validate`). It runs `@adobe/swc-lint`. Fix every error, then validate
+   again until the result is clean. Do not report the task as done while
+   errors remain.
+
+To run validation automatically after each edit, install the post-edit hooks in
+`@adobe/swc-hooks` (Claude Code, GitHub Copilot CLI, and Cursor configurations).
+
+## Common Spectrum 2 gotchas
+
+- **No `--mod-*` or `--spectrum-*` overrides on `swc-*` elements.** Those are
+  Spectrum 1 and Spectrum CSS conventions. Gen 2 components expose `--swc-*`
+  custom properties only.
+- **Theme classes go on an ancestor, not on components.** Put
+  `swc-theme swc-theme--light` (or `--dark`, `--adaptive`) on `<html>`, the app
+  root, or a section container. Never put theme classes on individual `swc-*`
+  elements.
+- **Icon-only buttons need `accessible-label`.** An `swc-button` with an icon and
+  no visible text must have an `accessible-label` attribute.
+- **`fill-style="outline"` and `static-color` work only with the `primary` and
+  `secondary` button variants.** Do not combine them with `accent` or
+  `negative`.
+- **No inline event handlers.** Do not use `onclick`, `onchange`, or other inline
+  handler attributes. Add listeners in script, for example
+  `button.addEventListener('click', handler)`, or with your framework's event
+  binding.
+- **`index.js` does not register custom elements.** Import
+  `swc-<name>.js` for registration. Import the class entry only for extension or
+  typing.
+- **Import `swc.css` once.** Import `@adobe/spectrum-wc/swc.css` in the app
+  entry, not in each component file.
+- **Load Adobe Clean Spectrum VF.** Gen 2 components do not render correctly with
+  legacy Adobe Clean or system fonts.
+
+## Task-specific playbooks
+
+Read a playbook only when the task matches its trigger. Each playbook is also
+the body of the matching `swc mcp` prompt.
+
+| Trigger                                                                            | Playbook                                 | MCP prompt      |
+| ---------------------------------------------------------------------------------- | ---------------------------------------- | --------------- |
+| Single-file prototype, Claude Artifact, Codex site, or zero-build demo             | [Artifact](references/artifact.md)       | `/swc-artifact` |
+| New project, or adding `@adobe/spectrum-wc` to a Vite, Lit, React, or existing app | [Integration](references/integration.md) | `/swc-create`   |
+| Components render unstyled, themes or fonts are wrong, or agent tooling is broken  | [Doctor](references/doctor.md)           | `/swc-doctor`   |
+| Code uses `sp-*` elements or `@spectrum-web-components/*` packages                 | [Migration](references/migration.md)     | `/swc-migrate`  |
+
 ## Quick start
 
 ```bash

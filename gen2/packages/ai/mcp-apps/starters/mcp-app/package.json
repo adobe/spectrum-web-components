@@ -1,0 +1,12 @@
+{
+  "name": "swc-mcp-app-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimal MCP App starter built with native <swc-*> Spectrum 2 Web Components and zero framework adapter overhead",
+  "license": "Apache-2.0",
+  "author": "Adobe",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js"
+  }
+}
