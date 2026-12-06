@@ -223,6 +223,8 @@ const preview = {
         order: [
           'Learn about SWC',
           ['Overview', 'Get started', 'Gen1 vs Gen2'],
+          'AI and tooling',
+          ['Overview', 'CLI', 'MCP', 'Skills', 'Lint', 'DESIGN.md'],
           'Resources',
           [
             'Support and compatibility',
@@ -446,8 +448,6 @@ const preview = {
           ],
           'Guides',
           [
-            'AI and tooling',
-            ['Overview', 'CLI', 'MCP', 'Skills', 'Lint', 'DESIGN.md'],
             'Integrations',
             [
               'Overview',

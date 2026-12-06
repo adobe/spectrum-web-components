@@ -141,6 +141,8 @@ gen2/packages/*/storybook-static*
 gen2/packages/swc/.storybook/contributor-docs/
 gen2/packages/swc/public/llms.txt
 gen2/packages/swc/public/llms-full.txt
+gen2/packages/swc/public/llms-migration.txt
+gen2/packages/swc/public/llms-ai-toolkit.txt
 gen2/packages/swc/public/sitemap.xml
 gen2/packages/swc/public/.well-known/agent-skills
 gen2/packages/swc/public/reference

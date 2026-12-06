@@ -18,6 +18,10 @@ import {
 } from '@storybook/addon-docs/blocks';
 import React from 'react';
 
+import {
+  CopyForLlm,
+  resolveComponentMarkdownPath,
+} from './CopyForLlm.js';
 import { GettingStarted } from './GettingStarted.js';
 import { OverviewStory } from './OverviewStory.js';
 import { StatusBadge } from './StatusBadge.js';
@@ -39,10 +43,19 @@ import { StatusBadge } from './StatusBadge.js';
 export const DocsHeader = ({ showSince = false }: { showSince?: boolean }) => {
   const resolvedOf = useOf('meta', ['meta']);
   const tags: string[] = resolvedOf?.preparedMeta?.tags ?? [];
+  const componentTag = resolvedOf?.preparedMeta?.component as
+    | string
+    | undefined;
+  const markdownPath = resolveComponentMarkdownPath(componentTag);
 
   return (
     <>
-      <Title />
+      <div className="swc-DocsHeaderTop">
+        <Title />
+        {markdownPath && (
+          <CopyForLlm markdownPath={markdownPath} label={componentTag} />
+        )}
+      </div>
       <StatusBadge showSince={showSince} />
       <Subtitle />
       <Description />

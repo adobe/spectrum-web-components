@@ -484,3 +484,73 @@ describe(
     });
   }
 );
+
+describe(
+  'Competitor-parity AI docs improvements (scoped bundles, npm skills, decision tree, top-level AI nav)',
+  { skip },
+  () => {
+    test('llms.txt promotes AI and tooling section and links scoped bundles', () => {
+      assert.match(llmsTxt, /## AI and tooling/);
+      assert.ok(
+        llmsTxt.includes(
+          `[Overview](${SITE}/reference/guides/ai-and-tooling-overview.md)`
+        )
+      );
+      assert.ok(llmsTxt.includes(`${SITE}/llms-migration.txt`));
+      assert.ok(llmsTxt.includes(`${SITE}/llms-ai-toolkit.txt`));
+      assert.ok(
+        llmsTxt.includes(
+          './node_modules/@adobe/spectrum-wc/dist/skills/spectrum-wc'
+        )
+      );
+    });
+
+    test('llms-migration.txt bundles coexistence and per-component migration guides', () => {
+      const migrationPath = join(PUBLIC, 'llms-migration.txt');
+      assert.ok(existsSync(migrationPath), 'llms-migration.txt missing');
+      const migrationTxt = read(migrationPath);
+      assert.match(migrationTxt, /Gen 1 to Gen 2 Migration Context/);
+      assert.match(migrationTxt, /swc-button/);
+      assert.match(migrationTxt, /--swc-/);
+      assert.doesNotMatch(migrationTxt, /<Meta\s/);
+    });
+
+    test('llms-ai-toolkit.txt bundles AI Toolkit overview and pattern APIs', () => {
+      const toolkitPath = join(PUBLIC, 'llms-ai-toolkit.txt');
+      assert.ok(existsSync(toolkitPath), 'llms-ai-toolkit.txt missing');
+      const toolkitTxt = read(toolkitPath);
+      assert.match(toolkitTxt, /AI Toolkit Pattern Context/);
+      assert.match(toolkitTxt, /## swc-prompt-field/);
+      assert.match(toolkitTxt, /## swc-conversation-thread/);
+      assert.match(toolkitTxt, /## swc-tool-call/);
+      assert.match(toolkitTxt, /## swc-permission-request/);
+    });
+
+    test('choosing-components.md is bundled in spectrum-wc skill with Gen 2 boundaries', () => {
+      const choosingPath = join(SKILL_REFS, 'choosing-components.md');
+      assert.ok(existsSync(choosingPath), 'choosing-components.md missing');
+      const content = read(choosingPath);
+      assert.match(content, /Not yet in Gen 2/);
+      assert.match(content, /<swc-button>/);
+      assert.match(content, /<sp-dialog>/);
+    });
+
+    test('Gen 2 and migration skills are bundled inside @adobe/spectrum-wc/dist/skills/', () => {
+      const npmSkillsDir = join(SWC, 'dist/skills');
+      assert.ok(
+        existsSync(join(npmSkillsDir, 'spectrum-wc/SKILL.md')),
+        'dist/skills/spectrum-wc/SKILL.md missing'
+      );
+      assert.ok(
+        existsSync(
+          join(npmSkillsDir, 'spectrum-wc/references/choosing-components.md')
+        ),
+        'dist/skills/spectrum-wc/references/choosing-components.md missing'
+      );
+      assert.ok(
+        existsSync(join(npmSkillsDir, 'migrate-swc-gen1-to-gen2/SKILL.md')),
+        'dist/skills/migrate-swc-gen1-to-gen2/SKILL.md missing'
+      );
+    });
+  }
+);

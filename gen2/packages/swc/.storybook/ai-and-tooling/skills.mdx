@@ -1,6 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-<Meta title="AI and tooling/Skills" />
+<Meta title="Skills" />
 
 {/* page-type: how-to */}
 
@@ -37,6 +37,21 @@ You should see a folder for each selected skill in the skills directory of your 
 
 The installer reads the discovery file at `.well-known/agent-skills/index.json` on the site.
 
+## Install version-locked skills from npm
+
+`@adobe/spectrum-wc` bundles the Gen 2 and migration skills inside `dist/skills/` so your agent's skill files stay locked to the exact package version in `node_modules`.
+
+1. Install the component skill or the migration skill from `node_modules`.
+
+   ```bash
+   npx skills add ./node_modules/@adobe/spectrum-wc/dist/skills/spectrum-wc
+   npx skills add ./node_modules/@adobe/spectrum-wc/dist/skills/migrate-swc-gen1-to-gen2
+   ```
+
+2. Select your coding agents when the installer asks.
+
+You should see symlinked `spectrum-wc` and `migrate-swc-gen1-to-gen2` skill folders that update automatically whenever you upgrade `@adobe/spectrum-wc`.
+
 ## Install skills with the CLI
 
 1. Run setup in your project folder.
@@ -47,7 +62,7 @@ The installer reads the discovery file at `.well-known/agent-skills/index.json` 
 
 You should see `spectrum-wc` and `migrate-swc-gen1-to-gen2` in `.agents/skills/` and `.claude/skills/`.
 
-Setup also configures MCP clients. See [CLI](/docs/guides-ai-and-tooling-cli--docs) for the full list of files.
+Setup also configures MCP clients. See [CLI](/docs/ai-and-tooling-cli--docs) for the full list of files.
 
 ## Check that the agent uses the skill
 
@@ -157,4 +172,4 @@ You should see exit code `0` when there are no errors, `1` when there are errors
 
 ## Next step
 
-Look up what each check catches in [Lint](/docs/guides-ai-and-tooling-lint--docs).
+Look up what each check catches in [Lint](/docs/ai-and-tooling-lint--docs).

@@ -28,6 +28,7 @@ import {
   resolveColorScheme,
 } from '../utils/color-scheme.js';
 import { createSpectrumTheme } from '../utils/spectrum-theme.js';
+import { CopyForLlm, resolveGuideMarkdownPath } from './CopyForLlm.js';
 
 type Channel = DocsContainerProps['context']['channel'];
 
@@ -75,8 +76,26 @@ export const SpectrumDocsContainer = ({
     }
   }, [theme]);
 
+  const storyId =
+    (
+      props.context as {
+        primaryStory?: { id?: string };
+        attachedCSFFile?: { meta?: { id?: string } };
+      }
+    )?.primaryStory?.id ??
+    new URLSearchParams(
+      typeof window !== 'undefined' ? window.location.search : ''
+    ).get('id') ??
+    undefined;
+  const guideMarkdownPath = resolveGuideMarkdownPath(storyId);
+
   return (
     <DocsContainer {...props} theme={docsTheme}>
+      {guideMarkdownPath && (
+        <div className="swc-DocsGuideLlmRow">
+          <CopyForLlm markdownPath={guideMarkdownPath} />
+        </div>
+      )}
       {children}
     </DocsContainer>
   );

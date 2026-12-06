@@ -1558,6 +1558,13 @@ export function generateManifests(options = {}) {
         filePath.endsWith('.mdx'),
     },
     {
+      dir: path.join(storybookDir, 'ai-and-tooling'),
+      titlePrefix: 'AI and tooling',
+      filter: (filePath) =>
+        path.dirname(filePath) === path.join(storybookDir, 'ai-and-tooling') &&
+        filePath.endsWith('.mdx'),
+    },
+    {
       dir: path.join(storybookDir, 'guides'),
       titlePrefix: 'Guides',
       filter: (filePath) =>

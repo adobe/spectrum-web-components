@@ -248,6 +248,78 @@
   }
 }
 
+/* --- Copy for LLM toolbar --- */
+
+.swc-DocsHeaderTop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: token("spacing-200");
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.swc-DocsGuideLlmRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: token("spacing-200");
+}
+
+.swc-DocsLlmBar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: token("spacing-100");
+  align-items: center;
+}
+
+.swc-DocsLlmBar-action {
+  --swc-icon-color: token("neutral-content-color-default");
+
+  display: inline-flex;
+  gap: token("spacing-75");
+  align-items: center;
+  padding-block: token("spacing-75");
+  padding-inline: token("spacing-200");
+  font-family: inherit;
+  font-size: token("body-size-xs");
+  font-weight: token("bold-font-weight");
+  line-height: token("line-height-200");
+  color: token("neutral-content-color-default");
+  text-decoration: none;
+  background: token("background-layer-1-color");
+  border: token("border-width-100") solid token("gray-400");
+  border-radius: token("corner-radius-300");
+  cursor: pointer;
+
+  &:hover {
+    background: token("gray-200");
+    border-color: token("gray-500");
+  }
+
+  &:focus-visible {
+    outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
+    outline-offset: token("focus-indicator-thickness");
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.65;
+  }
+}
+
+.swc-DocsLlmBar-icon {
+  inline-size: token("spacing-200");
+  block-size: token("spacing-200");
+}
+
+.swc-DocsLlmBar-live {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 /* Forced colors drop backgrounds, so thicken the header rule to keep the header row distinct. */
 @media (forced-colors: active) {
   .swc-DocsTable .swc-DocsTable-table thead th {
@@ -255,7 +327,8 @@
   }
 
   /* SVG fills keep author colors in forced colors, so use the system text color. */
-  .swc-DocsCallout {
+  .swc-DocsCallout,
+  .swc-DocsLlmBar-action {
     --swc-icon-color: CanvasText;
   }
 }

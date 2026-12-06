@@ -1,6 +1,6 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-<Meta title="AI and tooling/MCP" />
+<Meta title="MCP" />
 
 {/* page-type: how-to */}
 
@@ -10,14 +10,32 @@ Give Claude Code, GitHub Copilot, Cursor, or Codex direct access to the 14 SWC t
 
 - **For:** developers who use an MCP client with `@adobe/spectrum-wc`
 - **Time:** about 10 minutes
-- **Before you start:** install Node.js 24, and confirm that the CLI runs with [CLI](/docs/guides-ai-and-tooling-cli--docs)
+- **Before you start:** install Node.js 24, and confirm that the CLI runs with [CLI](/docs/ai-and-tooling-cli--docs)
 
 ## Choose your setup
 
-| If you                                                     | Use                                                                           |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Run the server from a checkout of the SWC repository       | [Configure a client manually](#configure-a-client-manually)                   |
-| Have `@adobe/swc-cli` available from your package registry | [Configure clients with project setup](#configure-clients-with-project-setup) |
+| If you                                                     | Use                                                                               |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Want one-click editor deep links or client CLI commands    | [Install with one click or a client CLI](#install-with-one-click-or-a-client-cli) |
+| Run the server from a checkout of the SWC repository       | [Configure a client manually](#configure-a-client-manually)                       |
+| Have `@adobe/swc-cli` available from your package registry | [Configure clients with project setup](#configure-clients-with-project-setup)     |
+
+## Install with one click or a client CLI
+
+Use these links and commands once `@adobe/swc-cli` is available from your package registry. During the local preview, use [Configure a client manually](#configure-a-client-manually) with the checkout path instead.
+
+| Client                   | Install action                                                                                                                                                                                              |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cursor                   | [Add SWC MCP to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=Spectrum%20Web%20Components&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBhZG9iZS9zd2MtY2xpQGxhdGVzdCIsIm1jcCJdfQ%3D%3D)    |
+| VS Code (GitHub Copilot) | [Add SWC MCP to VS Code](vscode:mcp/install?%7B%22name%22%3A%22Spectrum%20Web%20Components%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40adobe%2Fswc-cli%40latest%22%2C%22mcp%22%5D%7D) |
+| Claude Code CLI          | `claude mcp add swc -- npx -y @adobe/swc-cli@latest mcp`                                                                                                                                                    |
+| VS Code CLI              | `code --add-mcp '{"name":"swc","command":"npx","args":["-y","@adobe/swc-cli@latest","mcp"]}'`                                                                                                               |
+| Gemini CLI               | `gemini mcp add swc npx -y @adobe/swc-cli@latest mcp`                                                                                                                                                       |
+
+1. Select a deep link from the table, or run the command for your client in a terminal.
+2. Confirm the install prompt in your editor or CLI.
+
+You should see `swc` or **Spectrum Web Components** registered with 14 tools in your client's MCP server list.
 
 ## Configure a client manually
 
@@ -83,7 +101,7 @@ You should see `swc` in the MCP server list of Claude Code, Cursor, or Codex.
 
 You should see the API record for `<swc-button>`, then an error from `swc/valid-attribute-values` that lists the valid `variant` values.
 
-Each MCP tool matches one CLI command, with underscores in place of dots. For example, `api_imports_get` runs `swc api.imports.get`. See [CLI](/docs/guides-ai-and-tooling-cli--docs) for what each command does.
+Each MCP tool matches one CLI command, with underscores in place of dots. For example, `api_imports_get` runs `swc api.imports.get`. See [CLI](/docs/ai-and-tooling-cli--docs) for what each command does.
 
 ## Run a workflow prompt
 
@@ -120,4 +138,4 @@ The tools `examples_get`, `examples_render`, `api_tokens_list`, and `api_icons_l
 
 ## Next step
 
-Teach your agent the authoring workflow with [Skills](/docs/guides-ai-and-tooling-skills--docs).
+Teach your agent the authoring workflow with [Skills](/docs/ai-and-tooling-skills--docs).

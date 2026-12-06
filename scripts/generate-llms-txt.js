@@ -550,6 +550,12 @@ function collectMdxFiles(dir) {
 /** gen2 Storybook guide directories and their `titlePrefix` (see .storybook/main.ts). */
 const GEN2_GUIDE_SECTIONS = [
   { dir: 'learn-about-swc', titlePrefix: 'Learn about SWC', section: 'learn' },
+  {
+    dir: 'ai-and-tooling',
+    titlePrefix: 'AI and tooling',
+    section: 'ai',
+    slugPrefix: 'ai-and-tooling-',
+  },
   { dir: 'guides', titlePrefix: 'Guides', section: 'guides' },
   { dir: 'resources', titlePrefix: 'Resources', section: 'resources' },
 ];
@@ -558,6 +564,7 @@ const GEN2_GUIDE_SECTIONS = [
  * Returns guide entries for gen2 from Storybook MDX files.
  * Each entry: { title, slug, storybookId, url, section, sourcePath }
  *   section 'learn'      learn-about-swc/ directory
+ *   section 'ai'         ai-and-tooling/ directory
  *   section 'guides'     guides/ directory
  *   section 'resources'  resources/ directory
  *
@@ -568,7 +575,12 @@ function readGen2Guides() {
   const guides = [];
   const sourcesBySlug = new Map();
 
-  for (const { dir, titlePrefix, section } of GEN2_GUIDE_SECTIONS) {
+  for (const {
+    dir,
+    titlePrefix,
+    section,
+    slugPrefix = '',
+  } of GEN2_GUIDE_SECTIONS) {
     const absDir = join(GEN2_STORYBOOK, dir);
     if (!existsSync(absDir)) {
       continue;
@@ -579,7 +591,8 @@ function readGen2Guides() {
       if (!metaTitle) {
         continue;
       }
-      const slug = storybookDocSlug(metaTitle).replace(/--docs$/, '');
+      const slug =
+        slugPrefix + storybookDocSlug(metaTitle).replace(/--docs$/, '');
       if (sourcesBySlug.has(slug)) {
         throw new Error(
           `Duplicate gen2 guide slug "${slug}": ${relative(ROOT, sourcesBySlug.get(slug))} and ${relative(ROOT, sourcePath)}`
@@ -801,11 +814,15 @@ function generateLlmsTxt({ components, guides, gen, docsUrl, crossLink }) {
       '',
       '## Agent skills and design context',
       '',
-      `- Install the Spectrum Web Components agent skills: \`npx skills add ${docsUrl}\``,
+      `- Install the Spectrum Web Components agent skills from the site: \`npx skills add ${docsUrl}\``,
+      '- Or install version-locked skills from npm: `npx skills add ./node_modules/@adobe/spectrum-wc/dist/skills/spectrum-wc`',
       `- [Agent skills index](${docsUrl}/.well-known/agent-skills/index.json): Skills for building with \`swc-*\`, building with \`sp-*\`, and migrating from \`sp-*\` to \`swc-*\``,
-      `- [DESIGN.md](${docsUrl}/DESIGN.md): Spectrum 2 design principles, tokens, and usage guidance for generating on-brand UI`
+      `- [DESIGN.md](${docsUrl}/DESIGN.md): Spectrum 2 design principles, tokens, and usage guidance for generating on-brand UI`,
+      `- [llms-migration.txt](${docsUrl}/llms-migration.txt): Scoped Gen 1 to Gen 2 coexistence and per-component migration bundle`,
+      `- [llms-ai-toolkit.txt](${docsUrl}/llms-ai-toolkit.txt): Scoped AI Toolkit conversational and agentic pattern API bundle`
     );
     appendGuideSection(lines, guides, 'learn', 'Learn about SWC');
+    appendGuideSection(lines, guides, 'ai', 'AI and tooling');
     appendGuideSection(lines, guides, 'guides', 'Guides');
     appendGuideSection(lines, guides, 'resources', 'More resources');
     const patterns = components.filter((c) => c.isPattern);
@@ -851,6 +868,105 @@ function generateLlmsFullTxt({ components, gen, docsUrl, now }) {
     '',
     ...components.map((c) => fullEntry(c) + '\n---'),
   ];
+
+  return lines.join('\n') + '\n';
+}
+
+/**
+ * Scoped single-file context bundle for Gen 1 -> Gen 2 migrations, combining
+ * the core coexistence/theme/styling guides with every per-component
+ * migration-guide.mdx.
+ */
+function generateLlmsMigrationTxt({ guides, docsUrl, now, urlsByStorybookId }) {
+  const migrationGuideSlugs = new Set([
+    'migrate-from-gen1',
+    'gen1-vs-gen2',
+    'customization-theme-and-scales',
+    'customization-component-styles',
+    'customization-fonts',
+  ]);
+  const selectedGuides = guides.filter((g) => migrationGuideSlugs.has(g.slug));
+
+  const componentsDir = join(GEN2_SWC, 'components');
+  const componentGuides = existsSync(componentsDir)
+    ? readdirSync(componentsDir)
+        .sort()
+        .map((dir) => ({
+          dir,
+          path: join(componentsDir, dir, 'migration-guide.mdx'),
+        }))
+        .filter((entry) => existsSync(entry.path))
+    : [];
+
+  const lines = [
+    '# Spectrum Web Components - Gen 1 to Gen 2 Migration Context',
+    '',
+    `> Generated ${now}. Scoped migration bundle for upgrading \`sp-*\` (\`@spectrum-web-components/*\`) to \`swc-*\` (\`@adobe/spectrum-wc\`). For the full index see [llms.txt](${docsUrl}/llms.txt).`,
+    '',
+    `Includes ${selectedGuides.length} coexistence guides and ${componentGuides.length} per-component migration guides.`,
+    '',
+    '---',
+  ];
+
+  for (const guide of selectedGuides) {
+    const md = gen2GuideMarkdown(guide, {
+      examples: new Map(),
+      urlsByStorybookId,
+    }).replace(/^# /m, '## ');
+    lines.push('', md.trim(), '', '---');
+  }
+
+  for (const { dir, path } of componentGuides) {
+    let md = stripMdx(readFileSync(path, 'utf8'), { mdxPath: path });
+    md = rewriteStorybookLinks(md, urlsByStorybookId);
+    if (!/^# /m.test(md)) {
+      md = `## sp-${dir} to swc-${dir}\n\n${md}`;
+    } else {
+      md = md.replace(/^# /m, '## ');
+    }
+    lines.push('', md.trim(), '', '---');
+  }
+
+  return lines.join('\n') + '\n';
+}
+
+/**
+ * Scoped single-file context bundle for AI Toolkit conversational and agentic
+ * UI patterns, combining pattern-overview.mdx with every AI Toolkit element API.
+ */
+function generateLlmsAiToolkitTxt({
+  components,
+  docsUrl,
+  now,
+  urlsByStorybookId,
+}) {
+  const aiPatterns = components.filter(
+    (c) => c.isPattern && c.packageDir?.startsWith('patterns/ai-toolkit')
+  );
+  const overviewPath = join(
+    GEN2_SWC,
+    'patterns/ai-toolkit/pattern-overview.mdx'
+  );
+
+  const lines = [
+    '# Spectrum Web Components - AI Toolkit Pattern Context',
+    '',
+    `> Generated ${now}. Scoped bundle for building conversational and agentic AI UI with \`@adobe/spectrum-wc\` (${aiPatterns.length} elements). For the full index see [llms.txt](${docsUrl}/llms.txt).`,
+    '',
+    '---',
+  ];
+
+  if (existsSync(overviewPath)) {
+    let md = stripMdx(readFileSync(overviewPath, 'utf8'), {
+      mdxPath: overviewPath,
+    });
+    md = rewriteStorybookLinks(md, urlsByStorybookId).replace(/^# /m, '## ');
+    lines.push('', md.trim(), '', '---');
+  }
+
+  for (const comp of aiPatterns) {
+    lines.push('', fullEntry(comp).trim(), '', '---');
+  }
 
   return lines.join('\n') + '\n';
 }
@@ -934,6 +1050,8 @@ async function writeGen2Guides({ guides, components, refDir, cem }) {
       'utf8'
     );
   }
+
+  return urlsByStorybookId;
 }
 
 async function writeGen({
@@ -955,8 +1073,14 @@ async function writeGen({
   }
   mkdirSync(refDir, { recursive: true });
 
+  let urlsByStorybookId = new Map();
   if (gen === 2) {
-    await writeGen2Guides({ guides, components, refDir, cem });
+    urlsByStorybookId = await writeGen2Guides({
+      guides,
+      components,
+      refDir,
+      cem,
+    });
   }
 
   writeFileSync(
@@ -970,6 +1094,19 @@ async function writeGen({
     generateLlmsFullTxt({ components, gen, docsUrl, now }),
     'utf8'
   );
+
+  if (gen === 2) {
+    writeFileSync(
+      join(outDir, 'llms-migration.txt'),
+      generateLlmsMigrationTxt({ guides, docsUrl, now, urlsByStorybookId }),
+      'utf8'
+    );
+    writeFileSync(
+      join(outDir, 'llms-ai-toolkit.txt'),
+      generateLlmsAiToolkitTxt({ components, docsUrl, now, urlsByStorybookId }),
+      'utf8'
+    );
+  }
 
   writeFileSync(
     join(outDir, 'sitemap.xml'),
@@ -986,7 +1123,9 @@ async function writeGen({
   }
 
   console.log(
-    `${genLabel}: llms.txt + llms-full.txt + sitemap.xml + ${components.length} reference/*.md` +
+    `${genLabel}: llms.txt + llms-full.txt` +
+      (gen === 2 ? ' + llms-migration.txt + llms-ai-toolkit.txt' : '') +
+      ` + sitemap.xml + ${components.length} reference/*.md` +
       (gen === 2 ? ` + ${guides.length} reference/guides/*.md` : '') +
       ` -> ${outDir}`
   );

@@ -42,6 +42,7 @@
  */
 
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -2178,9 +2179,21 @@ async function main() {
     JSON.stringify({ skills: indexEntries }, null, 2) + '\n'
   );
 
+  // Also bundle Gen 2 and migration skills inside @adobe/spectrum-wc/dist/skills/
+  // so consumers can install version-locked skills straight from node_modules.
+  const npmSkillsDir = join(GEN2_SWC, 'dist', 'skills');
+  rmSync(npmSkillsDir, { recursive: true, force: true });
+  mkdirSync(npmSkillsDir, { recursive: true });
+  for (const name of ['spectrum-wc', 'migrate-swc-gen1-to-gen2']) {
+    cpSync(join(skillsDir, name), join(npmSkillsDir, name), {
+      recursive: true,
+    });
+  }
+
   console.log(`index.json → ${indexPath}`);
+  console.log(`npm skills → ${npmSkillsDir}`);
   console.log(
-    '\nInstall:\n  npx skills add https://spectrum-web-components.adobe.com'
+    '\nInstall:\n  npx skills add https://spectrum-web-components.adobe.com\n  npx skills add ./node_modules/@adobe/spectrum-wc/dist/skills/spectrum-wc'
   );
 }
 

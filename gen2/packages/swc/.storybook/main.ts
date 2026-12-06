@@ -106,6 +106,11 @@ const GUIDES = [
     titlePrefix: 'Learn about SWC',
   },
   {
+    directory: 'ai-and-tooling',
+    files: '*.mdx',
+    titlePrefix: 'AI and tooling',
+  },
+  {
     directory: 'guides',
     files: '**/!(*documentation).mdx',
     titlePrefix: 'Guides',

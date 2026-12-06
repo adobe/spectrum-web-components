@@ -40,9 +40,7 @@ Follow these four steps, in order, for every change that adds or edits `swc-*`
 markup. Prefer the `swc` CLI or the `swc mcp` server tools. If neither is
 available, use the files in `references/`.
 
-1. **Search patterns and examples.** Find an existing composition before you
-   invent one: `swc examples.list` and `swc examples.get` (MCP: `examples_list`,
-   `examples_get`), or read `references/patterns/`.
+1. **Choose the right component and search patterns.** Check [Choosing components](references/choosing-components.md) to map user intent to real Gen 2 `swc-*` tags (and see which controls still require Gen 1 coexistence so you never invent tags). Find an existing composition before you invent one: `swc examples.list` and `swc examples.get` (MCP: `examples_list`, `examples_get`), or read `references/patterns/`.
 2. **Look up the exact component API and tokens.** Get the properties, slots,
    events, CSS custom properties, and accessibility requirements:
    `swc api.get <tag>` and `swc api.tokens.list` (MCP: `api_get`,
@@ -91,12 +89,13 @@ To run validation automatically after each edit, install the post-edit hooks in
 Read a playbook only when the task matches its trigger. Each playbook is also
 the body of the matching `swc mcp` prompt.
 
-| Trigger                                                                            | Playbook                                 | MCP prompt      |
-| ---------------------------------------------------------------------------------- | ---------------------------------------- | --------------- |
-| Single-file prototype, Claude Artifact, Codex site, or zero-build demo             | [Artifact](references/artifact.md)       | `/swc-artifact` |
-| New project, or adding `@adobe/spectrum-wc` to a Vite, Lit, React, or existing app | [Integration](references/integration.md) | `/swc-create`   |
-| Components render unstyled, themes or fonts are wrong, or agent tooling is broken  | [Doctor](references/doctor.md)           | `/swc-doctor`   |
-| Code uses `sp-*` elements or `@spectrum-web-components/*` packages                 | [Migration](references/migration.md)     | `/swc-migrate`  |
+| Trigger                                                                            | Playbook                                                 | MCP prompt      |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------- | --------------- |
+| Choosing which component to use or checking whether a control is in Gen 2 yet      | [Choosing components](references/choosing-components.md) | `api_list`      |
+| Single-file prototype, Claude Artifact, Codex site, or zero-build demo             | [Artifact](references/artifact.md)                       | `/swc-artifact` |
+| New project, or adding `@adobe/spectrum-wc` to a Vite, Lit, React, or existing app | [Integration](references/integration.md)                 | `/swc-create`   |
+| Components render unstyled, themes or fonts are wrong, or agent tooling is broken  | [Doctor](references/doctor.md)                           | `/swc-doctor`   |
+| Code uses `sp-*` elements or `@spectrum-web-components/*` packages                 | [Migration](references/migration.md)                     | `/swc-migrate`  |
 
 ## Quick start
 
