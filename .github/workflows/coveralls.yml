@@ -61,7 +61,7 @@ jobs:
         run: yarn dlx playwright@1.53.1 install --with-deps chromium
 
       - name: Run unit tests with coverage
-        run: cd 1st-gen && yarn test:ci --config web-test-runner.config.ci-chromium.js --group unit --coverage
+        run: cd 1st-gen && yarn test:ci --config web-test-runner.config.ci-chromium.js --group unit --coverage --concurrency 2
         continue-on-error: true
 
       - name: Upload coverage to Coveralls

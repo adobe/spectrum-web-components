@@ -16,7 +16,10 @@
   },
   "type": "module",
   "scripts": {
-    "build": "yarn workspaces foreach --from '{@adobe/spectrum-wc-core,@adobe/spectrum-wc-icons,@adobe/spectrum-wc}' --recursive run build",
+    "build": "yarn build:core && run-p build:icons build:swc",
+    "build:core": "yarn workspace @adobe/spectrum-wc-core build",
+    "build:icons": "yarn workspace @adobe/spectrum-wc-icons build",
+    "build:swc": "yarn workspace @adobe/spectrum-wc build",
     "clean": "yarn workspaces foreach --from '{@adobe/spectrum-wc-core,@adobe/spectrum-wc-icons,@adobe/spectrum-wc}' --recursive run clean",
     "dev:analyze": "yarn workspace @adobe/spectrum-wc analyze:watch",
     "dev:core": "yarn workspace @adobe/spectrum-wc-core dev",

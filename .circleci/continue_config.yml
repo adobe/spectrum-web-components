@@ -416,7 +416,7 @@ jobs:
           playwright-version: v1.53.1-noble
       - run:
           name: Run chromium tests with coverage
-          command: yarn workspace @spectrum-web-components/1st-gen test:ci --config web-test-runner.config.ci-chromium.js --group unit --coverage
+          command: yarn workspace @spectrum-web-components/1st-gen test:ci --config web-test-runner.config.ci-chromium.js --group unit --coverage --concurrency 4
       - store_test_results:
           path: /root/project/1st-gen/results/
       # Coverage artifact lives on the job that actually runs `--coverage`.
@@ -475,14 +475,19 @@ jobs:
   # ---------------------------------------------------------------------------
   # gen2 integration tests (Vitest browser mode)
   # ---------------------------------------------------------------------------
-  # Sharded across 5 containers per browser via vitest --shard, which keeps
-  # webkit from OOMing. Coverage is a separate single-container job below.
+  # Sharded across containers per browser via vitest --shard, which keeps
+  # webkit from OOMing. WebKit runs with --maxWorkers=1 (headed Xvfb), so it
+  # uses 8 shards while Chromium/Firefox use 5. Coverage is a separate
+  # single-container job below.
   test-gen2-browser:
     executor: node-large
-    parallelism: 5
     parameters:
       browser:
         type: string
+      parallelism:
+        type: integer
+        default: 5
+    parallelism: << parameters.parallelism >>
     steps:
       - setup-node-dependencies
       - attach_workspace:
@@ -882,7 +887,12 @@ workflows:
           requires: [build-gen2]
           matrix:
             parameters:
-              browser: [chromium, firefox, webkit]
+              browser: [chromium, firefox]
+      - test-gen2-browser:
+          name: test-gen2-browser-webkit
+          browser: webkit
+          parallelism: 8
+          requires: [build-gen2]
       - test-gen2-coverage:
           requires: [build-gen2]
       - test-gen2-a11y:

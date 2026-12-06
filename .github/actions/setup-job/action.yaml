@@ -69,7 +69,11 @@ runs:
     - name: Install dependencies
       if: ${{ inputs.cache-node-modules != 'true' || steps.cache-dependencies.outputs.cache-hit != 'true' }}
       shell: bash
-      run: yarn --immutable
+      run: |
+        if [ "${{ inputs.cache-node-modules }}" = "true" ]; then
+          echo "node_modules cache miss; running yarn --immutable."
+        fi
+        yarn --immutable
 
     - name: Build the project
       if: ${{ inputs.skip-build != 'true' }}
