@@ -44,8 +44,6 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - name: Use Node version from .nvmrc
         uses: actions/setup-node@v7
@@ -63,9 +61,11 @@ jobs:
         uses: actions/cache@v6
         with:
           path: |
-            .cache/yarn
             node_modules
-          key: ubuntu-26.04-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock') }}
+            1st-gen/node_modules
+            gen2/node_modules
+            .yarn/install-state.gz
+          key: v2-node-modules-${{ runner.os }}-${{ runner.arch }}-ubuntu-26.04-${{ hashFiles('.nvmrc', '.yarnrc.yml', 'package.json', 'yarn.lock') }}
 
       ## --- INSTALL --- ##
       - name: Install dependencies

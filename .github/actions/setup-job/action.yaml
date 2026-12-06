@@ -5,6 +5,10 @@ inputs:
     description: 'Build command to run after install. Gen2-only jobs pass `yarn build:gen2` to skip the 1st-gen build.'
     required: false
     default: 'yarn build'
+  skip-build:
+    description: 'Skip running the build step after installing dependencies (e.g. for jobs that test an already-deployed site).'
+    required: false
+    default: 'false'
 runs:
   using: 'composite'
   steps:
@@ -19,10 +23,34 @@ runs:
         cache: 'yarn'
         registry-url: 'https://registry.npmjs.org'
 
+    - name: Detect OS version for cache key
+      id: os
+      shell: bash
+      run: |
+        if [ -f /etc/os-release ]; then
+          # shellcheck disable=SC1091
+          . /etc/os-release
+          echo "version=${ID}-${VERSION_ID}" >> "$GITHUB_OUTPUT"
+        else
+          echo "version=${RUNNER_OS}" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Check for cached dependencies
+      continue-on-error: true
+      uses: actions/cache@v6
+      with:
+        path: |
+          node_modules
+          1st-gen/node_modules
+          gen2/node_modules
+          .yarn/install-state.gz
+        key: v2-node-modules-${{ runner.os }}-${{ runner.arch }}-${{ steps.os.outputs.version }}-${{ hashFiles('.nvmrc', '.yarnrc.yml', 'package.json', 'yarn.lock') }}
+
     - name: Install dependencies
       shell: bash
       run: yarn --immutable
 
     - name: Build the project
+      if: ${{ inputs.skip-build != 'true' }}
       shell: bash
       run: ${{ inputs.build-command }}

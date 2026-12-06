@@ -26,6 +26,10 @@ permissions:
   contents: read
   pull-requests: write
 
+concurrency:
+  group: '${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   chromatic:
     name: Chromatic
@@ -50,11 +54,6 @@ jobs:
         uses: ./.github/actions/setup-job
         with:
           build-command: yarn build:gen2
-
-      - name: Generate Custom Elements Manifest
-        if: ${{ env.SKIP_VRT != 'true' }}
-        working-directory: gen2/packages/swc
-        run: yarn analyze
 
       - name: Publish to Chromatic
         id: chromatic

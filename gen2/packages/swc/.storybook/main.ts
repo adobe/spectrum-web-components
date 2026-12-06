@@ -16,7 +16,7 @@ import { mkdirSync } from 'fs';
 import { dirname, resolve } from 'path';
 import remarkGfm from 'remark-gfm';
 import { fileURLToPath } from 'url';
-import { mergeConfig } from 'vite';
+import { mergeConfig, type PluginOption } from 'vite';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -252,8 +252,37 @@ const config: StorybookConfig = {
             expanded: false,
           },
         },
-  viteFinal: async (config) => {
-    return mergeConfig(config, {
+  viteFinal: async (config, { configType }) => {
+    // Strip library-only plugins inherited from vite.config.ts. Storybook never
+    // needs emitted `.d.ts` declarations or flattened `dist/*.css` assets, and
+    // in production builds (`storybook build`) removing `vite-global-elements-css`
+    // avoids rewriting `stylesheets/global/` (which would also race if multiple
+    // Storybook builds run in parallel).
+    const excludedPlugins = new Set(['vite:dts', 'process-stylesheets']);
+    if (configType === 'PRODUCTION') {
+      excludedPlugins.add('vite-global-elements-css');
+    }
+
+    const filterPlugins = (plugins?: PluginOption[]): PluginOption[] =>
+      (plugins ?? [])
+        .map((plugin) =>
+          Array.isArray(plugin) ? filterPlugins(plugin) : plugin
+        )
+        .filter(
+          (plugin) =>
+            !plugin ||
+            Array.isArray(plugin) ||
+            typeof plugin !== 'object' ||
+            !('name' in plugin) ||
+            !excludedPlugins.has(plugin.name)
+        );
+
+    const cleanedConfig = {
+      ...config,
+      plugins: filterPlugins(config.plugins),
+    };
+
+    return mergeConfig(cleanedConfig, {
       css: {
         transformer: 'postcss',
       },
