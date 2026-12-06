@@ -13,7 +13,9 @@ permissions:
   pull-requests: read
 
 concurrency:
-  group: '${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
+  # Only group/cancel pull_request runs so pushes to main never drop baseline
+  # coverage runs when multiple commits land in quick succession.
+  group: ${{ github.event_name == 'pull_request' && format('{0} @ {1}', github.workflow, github.event.pull_request.head.label || github.head_ref) || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

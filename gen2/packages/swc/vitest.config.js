@@ -42,7 +42,7 @@ class SizeBalancedSequencer extends BaseSequencer {
       } catch {
         // Virtual or generated modules fall back to unit weight.
       }
-      const key = path.relative(config.root, spec.moduleId).replace(/\\/g, '/');
+      const key = `${spec.project.name}:${path.relative(config.root, spec.moduleId).replace(/\\/g, '/')}`;
       return { spec, size, key };
     });
 

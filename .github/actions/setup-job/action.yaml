@@ -9,21 +9,15 @@ inputs:
     description: 'Skip running the build step after installing dependencies (e.g. for jobs that test an already-deployed site).'
     required: false
     default: 'false'
+  cache-node-modules:
+    description: 'Restore and cache node_modules (opt-in for non-publish PR jobs; publish workflows keep this false for clean checksum-verified installs).'
+    required: false
+    default: 'false'
 runs:
   using: 'composite'
   steps:
-    - name: Enable Corepack
-      shell: bash
-      run: corepack enable
-
-    - name: Setup Node from .nvmrc
-      uses: actions/setup-node@v7
-      with:
-        node-version-file: '.nvmrc'
-        cache: 'yarn'
-        registry-url: 'https://registry.npmjs.org'
-
     - name: Detect OS version for cache key
+      if: ${{ inputs.cache-node-modules == 'true' }}
       id: os
       shell: bash
       run: |
@@ -36,6 +30,8 @@ runs:
         fi
 
     - name: Check for cached dependencies
+      if: ${{ inputs.cache-node-modules == 'true' }}
+      id: cache-dependencies
       continue-on-error: true
       uses: actions/cache@v6
       with:
@@ -44,9 +40,29 @@ runs:
           1st-gen/node_modules
           gen2/node_modules
           .yarn/install-state.gz
-        key: v2-node-modules-${{ runner.os }}-${{ runner.arch }}-${{ steps.os.outputs.version }}-${{ hashFiles('.nvmrc', '.yarnrc.yml', 'package.json', 'yarn.lock') }}
+        key: v2-node-modules-${{ runner.os }}-${{ runner.arch }}-${{ steps.os.outputs.version }}-${{ hashFiles('.nvmrc', '.yarnrc.yml', 'package.json', 'yarn.lock', '.yarn/patches/**') }}
+
+    - name: Setup Node from .nvmrc
+      if: ${{ inputs.cache-node-modules == 'true' && steps.cache-dependencies.outputs.cache-hit == 'true' }}
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: '.nvmrc'
+        registry-url: 'https://registry.npmjs.org'
+
+    - name: Setup Node from .nvmrc (with Yarn cache)
+      if: ${{ inputs.cache-node-modules != 'true' || steps.cache-dependencies.outputs.cache-hit != 'true' }}
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: '.nvmrc'
+        cache: 'yarn'
+        registry-url: 'https://registry.npmjs.org'
+
+    - name: Enable Corepack
+      shell: bash
+      run: corepack enable
 
     - name: Install dependencies
+      if: ${{ inputs.cache-node-modules != 'true' || steps.cache-dependencies.outputs.cache-hit != 'true' }}
       shell: bash
       run: yarn --immutable
 

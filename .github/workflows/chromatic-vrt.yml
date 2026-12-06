@@ -27,8 +27,10 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: '${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Only cancel superseded PR runs triggered by code updates or VRT label
+  # changes. Never cancel unrelated label edits, pushes to main, or dispatches.
+  group: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name == 'run_vrt' || github.event.label.name == 'skip_vrt') && format('{0} @ {1}', github.workflow, github.event.pull_request.head.label || github.head_ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name == 'run_vrt' || github.event.label.name == 'skip_vrt') }}
 
 jobs:
   chromatic:
@@ -54,6 +56,7 @@ jobs:
         uses: ./.github/actions/setup-job
         with:
           build-command: yarn build:gen2
+          cache-node-modules: 'true'
 
       - name: Publish to Chromatic
         id: chromatic

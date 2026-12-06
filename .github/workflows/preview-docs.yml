@@ -34,15 +34,6 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v7
 
-      - name: Use Node version from .nvmrc
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: yarn
-
-      - name: Enable Corepack
-        run: corepack enable
-
       - name: Generate PR hash
         id: pr_hash
         run: |
@@ -51,23 +42,11 @@ jobs:
           echo "hash=${pr_hash}" >> "$GITHUB_OUTPUT"
           echo "Generated PR hash: ${pr_hash}"
 
-      ## --- YARN CACHE --- ##
-      - name: Check for cached dependencies
-        continue-on-error: true
-        id: cache-dependencies
-        uses: actions/cache@v6
+      - name: Setup Job and Install Dependencies
+        uses: ./.github/actions/setup-job
         with:
-          path: |
-            node_modules
-            1st-gen/node_modules
-            gen2/node_modules
-            .yarn/install-state.gz
-          key: v2-node-modules-${{ runner.os }}-${{ runner.arch }}-ubuntu-26.04-${{ hashFiles('.nvmrc', '.yarnrc.yml', 'package.json', 'yarn.lock') }}
-
-      ## --- INSTALL & BUILD --- ##
-      - name: Install dependencies
-        shell: bash
-        run: yarn install --immutable
+          skip-build: 'true'
+          cache-node-modules: 'true'
 
       - name: Build all generations in parallel
         # build:gen2 also runs `yarn workspace @adobe/spectrum-wc analyze`.
@@ -96,18 +75,19 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Run three race-free lanes in parallel:
+          # Run three race-free lanes in parallel, capturing each lane's output
+          # into its own log file so logs stay readable instead of interleaving:
           # 1. Gen1 docs
           # 2. Gen1 Storybook
           # 3. Gen2 Storybook (dev then prod sequentially so they never share
           #    Storybook's manager cache concurrently; both finish well within
           #    Gen1 docs build time)
           SWC_DIR="${PR_HASH}/docs/gen1-docs" \
-            yarn workspace @spectrum-web-components/1st-gen docs:build &
+            yarn workspace @spectrum-web-components/1st-gen docs:build > /tmp/gen1-docs.log 2>&1 &
           pid_gen1_docs=$!
 
           SWC_GEN2_STORYBOOK_URL="https://swcpreviews.z13.web.core.windows.net/${PR_HASH}/docs/gen2-storybook-prod/" \
-            yarn workspace @spectrum-web-components/1st-gen storybook:build &
+            yarn workspace @spectrum-web-components/1st-gen storybook:build > /tmp/gen1-sb.log 2>&1 &
           pid_gen1_sb=$!
 
           (
@@ -115,13 +95,26 @@ jobs:
               yarn workspace @adobe/spectrum-wc exec storybook build --output-dir storybook-static-dev
             SWC_GEN1_STORYBOOK_URL="https://swcpreviews.z13.web.core.windows.net/${PR_HASH}/docs/gen1-storybook/" \
               yarn workspace @adobe/spectrum-wc exec storybook build --output-dir storybook-static-prod
-          ) &
+          ) > /tmp/gen2-sb.log 2>&1 &
           pid_gen2_sb=$!
 
           status=0
           wait "$pid_gen1_docs" || status=1
           wait "$pid_gen1_sb" || status=1
           wait "$pid_gen2_sb" || status=1
+
+          echo "::group::Gen1 documentation build"
+          cat /tmp/gen1-docs.log
+          echo "::endgroup::"
+
+          echo "::group::Gen1 Storybook build"
+          cat /tmp/gen1-sb.log
+          echo "::endgroup::"
+
+          echo "::group::Gen2 Storybook builds (dev + prod)"
+          cat /tmp/gen2-sb.log
+          echo "::endgroup::"
+
           exit "$status"
 
       ## --- DEPLOY TO AZURE BLOB STORAGE --- ##
@@ -244,6 +237,7 @@ jobs:
         uses: ./.github/actions/setup-job
         with:
           skip-build: 'true'
+          cache-node-modules: 'true'
 
       - name: Install Chromium
         run: cd 1st-gen && yarn playwright install --with-deps chromium

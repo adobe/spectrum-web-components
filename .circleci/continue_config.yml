@@ -106,6 +106,9 @@ commands:
       playwright-version:
         type: string
         default: v1.64.1-resolute
+      restore-yarn-cache:
+        type: boolean
+        default: false
     steps:
       - checkout
       # The Playwright image ships its own Node. Install the version from
@@ -123,10 +126,16 @@ commands:
             hash -r
             [ "$(node -v)" = "$NODE_VERSION" ] || { echo "Expected Node $NODE_VERSION, got $(node -v)"; exit 1; }
             echo "Using Node $(node -v)"
-      - restore_cache:
-          keys:
-            - v2-cache-deps-yarn-{{ arch }}-{{ checksum ".nvmrc" }}-{{ checksum ".yarnrc.yml" }}-{{ checksum "yarn.lock" }}
-            - v2-cache-deps-yarn-{{ arch }}-{{ checksum ".nvmrc" }}-{{ checksum ".yarnrc.yml" }}-
+      # Only build jobs restore the Yarn archive cache (for cold lockfile installs).
+      # Downstream jobs rely on the exact per-image node_modules cache saved by
+      # build/build-gen2 so they never unpack both caches.
+      - when:
+          condition: << parameters.restore-yarn-cache >>
+          steps:
+            - restore_cache:
+                keys:
+                  - v2-cache-deps-yarn-{{ arch }}-{{ checksum ".nvmrc" }}-{{ checksum ".yarnrc.yml" }}-{{ checksum "yarn.lock" }}
+                  - v2-cache-deps-yarn-{{ arch }}-{{ checksum ".nvmrc" }}-{{ checksum ".yarnrc.yml" }}-
       - restore_cache:
           keys:
             - v1-node-modules-{{ arch }}-<< parameters.playwright-version >>-{{ checksum ".nvmrc" }}-{{ checksum ".yarnrc.yml" }}-{{ checksum "yarn.lock" }}
@@ -134,7 +143,11 @@ commands:
           name: Installing Dependencies
           command: |
             corepack enable
-            yarn --immutable
+            if [ -f node_modules/.yarn-state.yml ] && [ -f .yarn/install-state.gz ]; then
+              echo "Exact node_modules cache hit; skipping yarn --immutable."
+            else
+              yarn --immutable
+            fi
   save-node-dependencies-cache:
     description: 'Save node dependency cache'
     parameters:
@@ -308,6 +321,7 @@ jobs:
     steps:
       - setup-node-dependencies:
           playwright-version: v1.53.1-noble
+          restore-yarn-cache: true
       - run:
           name: Build 1st-gen project
           command: yarn build:1st-gen
@@ -328,7 +342,8 @@ jobs:
   build-gen2:
     executor: node
     steps:
-      - setup-node-dependencies
+      - setup-node-dependencies:
+          restore-yarn-cache: true
       - run:
           name: Build gen2 project
           command: yarn build:gen2
@@ -342,6 +357,7 @@ jobs:
             - gen2/packages/core/dist
             - gen2/packages/icons/dist
             - gen2/packages/swc/dist
+            - gen2/packages/swc/stylesheets/global
 
   # Build the ci-a11y Storybook once; the a11y and axe jobs attach it. Uses the
   # prebuilt gen2 CEM from build-gen2 and skips contributor-docs generation
@@ -528,8 +544,9 @@ jobs:
       - attach_workspace:
           at: .
       - run:
-          name: Run axe-core WCAG tests (shard $CIRCLE_NODE_INDEX/$CIRCLE_NODE_TOTAL)
+          name: Run axe-core WCAG tests
           command: |
+            echo "Running axe-core WCAG shard $((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL"
             mkdir -p gen2/packages/swc/test-results
             yarn start-server-and-test "npx http-server gen2/packages/swc/storybook-static -p 6006 --silent" http://127.0.0.1:6006 "JEST_JUNIT_OUTPUT_DIR=./test-results JEST_JUNIT_OUTPUT_NAME=junit.xml yarn workspace @adobe/spectrum-wc test:storybook --url http://127.0.0.1:6006 --index-json --ci --junit --maxWorkers=2 --testTimeout=30000 --shard=$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL"
       - store_test_results:
@@ -545,9 +562,6 @@ jobs:
     steps:
       - downstream:
           playwright-version: v1.53.1-noble
-      - run:
-          name: Build gen2 for gen1 Storybook refs
-          command: yarn build:gen2
       - run:
           name: Generate Custom Elements Manifest
           command: yarn workspace @spectrum-web-components/1st-gen docs:analyze
