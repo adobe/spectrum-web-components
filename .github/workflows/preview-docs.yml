@@ -98,24 +98,29 @@ jobs:
           ) > /tmp/gen2-sb.log 2>&1 &
           pid_gen2_sb=$!
 
-          status=0
-          wait "$pid_gen1_docs" || status=1
-          wait "$pid_gen1_sb" || status=1
-          wait "$pid_gen2_sb" || status=1
+          rc_gen1_docs=0
+          wait "$pid_gen1_docs" || rc_gen1_docs=$?
+          rc_gen1_sb=0
+          wait "$pid_gen1_sb" || rc_gen1_sb=$?
+          rc_gen2_sb=0
+          wait "$pid_gen2_sb" || rc_gen2_sb=$?
 
-          echo "::group::Gen1 documentation build"
+          echo "::group::Gen1 documentation build (exit ${rc_gen1_docs})"
           cat /tmp/gen1-docs.log
           echo "::endgroup::"
 
-          echo "::group::Gen1 Storybook build"
+          echo "::group::Gen1 Storybook build (exit ${rc_gen1_sb})"
           cat /tmp/gen1-sb.log
           echo "::endgroup::"
 
-          echo "::group::Gen2 Storybook builds (dev + prod)"
+          echo "::group::Gen2 Storybook builds (dev + prod) (exit ${rc_gen2_sb})"
           cat /tmp/gen2-sb.log
           echo "::endgroup::"
 
-          exit "$status"
+          if [ "$rc_gen1_docs" -ne 0 ] || [ "$rc_gen1_sb" -ne 0 ] || [ "$rc_gen2_sb" -ne 0 ]; then
+            echo "::error::Preview build failed (gen1-docs=${rc_gen1_docs}, gen1-sb=${rc_gen1_sb}, gen2-sb=${rc_gen2_sb})"
+            exit 1
+          fi
 
       ## --- DEPLOY TO AZURE BLOB STORAGE --- ##
       - name: Setup AzCopy

@@ -40,7 +40,12 @@ runs:
           1st-gen/node_modules
           gen2/node_modules
           .yarn/install-state.gz
-        key: v2-node-modules-${{ runner.os }}-${{ runner.arch }}-${{ steps.os.outputs.version }}-${{ hashFiles('.nvmrc', '.yarnrc.yml', 'package.json', 'yarn.lock', '.yarn/patches/**') }}
+        key: v3-node-modules-${{ runner.os }}-${{ runner.arch }}-${{ steps.os.outputs.version }}-${{ hashFiles('.nvmrc', '.yarnrc.yml', 'yarn.lock', '.yarn/patches/**', '**/package.json', '!**/node_modules/**') }}
+
+    - name: Enable Corepack before Yarn cache discovery
+      if: ${{ inputs.cache-node-modules != 'true' || steps.cache-dependencies.outputs.cache-hit != 'true' }}
+      shell: bash
+      run: corepack enable
 
     - name: Setup Node from .nvmrc
       if: ${{ inputs.cache-node-modules == 'true' && steps.cache-dependencies.outputs.cache-hit == 'true' }}

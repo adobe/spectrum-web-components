@@ -126,6 +126,18 @@ commands:
             hash -r
             [ "$(node -v)" = "$NODE_VERSION" ] || { echo "Expected Node $NODE_VERSION, got $(node -v)"; exit 1; }
             echo "Using Node $(node -v)"
+      # Fingerprint every dependency input (Node version, Yarn config, lockfile,
+      # patches, and every workspace package.json) into one checksum file outside
+      # the working tree so any un-locked manifest or patch change misses cache
+      # and triggers `yarn --immutable`.
+      - run:
+          name: Compute dependency fingerprint
+          command: |
+            {
+              printf '%s\n' .nvmrc .yarnrc.yml yarn.lock
+              find . -name 'package.json' -not -path '*/node_modules/*' -not -path './.git/*'
+              find .yarn/patches -type f 2>/dev/null || true
+            } | LC_ALL=C sort -u | xargs sha256sum > /tmp/ci-deps.sum
       # Only build jobs restore the Yarn archive cache (for cold lockfile installs).
       # Downstream jobs rely on the exact per-image node_modules cache saved by
       # build/build-gen2 so they never unpack both caches.
@@ -138,7 +150,7 @@ commands:
                   - v2-cache-deps-yarn-{{ arch }}-{{ checksum ".nvmrc" }}-{{ checksum ".yarnrc.yml" }}-
       - restore_cache:
           keys:
-            - v1-node-modules-{{ arch }}-<< parameters.playwright-version >>-{{ checksum ".nvmrc" }}-{{ checksum ".yarnrc.yml" }}-{{ checksum "yarn.lock" }}
+            - v2-node-modules-{{ arch }}-<< parameters.playwright-version >>-{{ checksum "/tmp/ci-deps.sum" }}
       - run:
           name: Installing Dependencies
           command: |
@@ -146,6 +158,7 @@ commands:
             if [ -f node_modules/.yarn-state.yml ] && [ -f .yarn/install-state.gz ]; then
               echo "Exact node_modules cache hit; skipping yarn --immutable."
             else
+              echo "node_modules cache miss; running yarn --immutable."
               yarn --immutable
             fi
   save-node-dependencies-cache:
@@ -165,7 +178,7 @@ commands:
             - 1st-gen/node_modules
             - gen2/node_modules
             - .yarn/install-state.gz
-          key: v1-node-modules-{{ arch }}-<< parameters.playwright-version >>-{{ checksum ".nvmrc" }}-{{ checksum ".yarnrc.yml" }}-{{ checksum "yarn.lock" }}
+          key: v2-node-modules-{{ arch }}-<< parameters.playwright-version >>-{{ checksum "/tmp/ci-deps.sum" }}
   downstream:
     parameters:
       playwright-version:

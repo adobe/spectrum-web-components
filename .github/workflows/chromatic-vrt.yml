@@ -37,7 +37,7 @@ jobs:
     name: Chromatic
     runs-on: ubuntu-26.04
     timeout-minutes: 20
-    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' || contains(github.event.pull_request.labels.*.name, 'run_vrt') || contains(github.event.pull_request.labels.*.name, 'skip_vrt') }}
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' || ((github.event.action != 'labeled' || github.event.label.name == 'run_vrt' || github.event.label.name == 'skip_vrt') && (contains(github.event.pull_request.labels.*.name, 'run_vrt') || contains(github.event.pull_request.labels.*.name, 'skip_vrt'))) }}
     env:
       # Skip the build but let Chromatic mark "UI Tests"/"UI Review" as passing.
       # True for workflow_call opt-out, or a PR labeled skip_vrt (unless run_vrt wins).
