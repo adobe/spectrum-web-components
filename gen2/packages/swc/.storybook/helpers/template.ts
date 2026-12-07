@@ -48,10 +48,14 @@ type Binding = { value: unknown; original: Original } & (
   | { kind: 'attribute' }
 );
 
+// `data-*` and `aria-*` keys are always plain attributes, even when they end
+// in a category suffix (for example the VRT helpers' `data-force-state`).
 const suffixOf = (key: string): SuffixKind | undefined =>
-  (Object.keys(SUFFIXES) as SuffixKind[]).find((kind) =>
-    key.endsWith(SUFFIXES[kind])
-  );
+  /^(data|aria)-/.test(key)
+    ? undefined
+    : (Object.keys(SUFFIXES) as SuffixKind[]).find((kind) =>
+        key.endsWith(SUFFIXES[kind])
+      );
 
 const nameWithoutSuffix = (key: string, kind: SuffixKind): string =>
   key.slice(0, -SUFFIXES[kind].length);
