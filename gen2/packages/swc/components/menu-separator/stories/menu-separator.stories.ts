@@ -11,9 +11,8 @@
  */
 
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { expect, waitFor } from 'storybook/test';
 
 import type { Menu } from '@adobe/spectrum-wc/components/menu/Menu.js';
 
@@ -26,16 +25,12 @@ import '@adobe/spectrum-wc/components/menu-separator/swc-menu-separator.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes } = getStorybookHelpers('swc-menu-separator');
-
 /**
  * A menu separator is a visual and semantic break between groups of items in a menu.
  */
 const meta: Meta = {
   title: 'Menu/Menu separator',
   component: 'swc-menu-separator',
-  args,
-  argTypes,
   parameters: {
     docs: {
       subtitle: `Separates groups of items inside a menu`,
