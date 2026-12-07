@@ -76,16 +76,157 @@ test('introduces Spectrum Web Components with a working example and a getting-st
       .getByRole('navigation', { name: 'Main' })
       .getByRole('link', { name: 'Docs', exact: true })
   ).toBeVisible();
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Playground', exact: true })
-    .click();
   await expect(
-    page.getByRole('heading', { name: 'Button', exact: true, level: 1 })
-  ).toBeFocused();
+    page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Playground', exact: true })
+  ).toHaveAttribute(
+    'href',
+    'https://spectrum-web-components.adobe.com/?path=/story/components-button--playground'
+  );
   await expect
     .poll(() => brand.innerText())
     .toMatch(/Spectrum\s+Web Components/);
+});
+
+test('keeps the homepage code teaser and playground link without a button preview', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const section = page.getByRole('region', {
+    name: 'From code to interface',
+    exact: true,
+  });
+  await expect(section.locator('.start-code-preview')).toHaveCount(0);
+  await expect(section.getByRole('button')).toHaveCount(0);
+  await expect(section.locator('pre code')).toHaveText(
+    '<swc-button variant="accent">\n  Create project\n</swc-button>'
+  );
+  await expect(
+    page.getByRole('region', {
+      name: 'Why Spectrum Web Components',
+      exact: true,
+    })
+  ).toHaveCount(0);
+  const assistantBounds = await page
+    .locator('.assistant-section')
+    .boundingBox();
+  const closingBounds = await section.boundingBox();
+  if (!assistantBounds || !closingBounds) {
+    throw new Error('The assistant and closing sections must be rendered.');
+  }
+  expect(closingBounds.x).toBeCloseTo(assistantBounds.x, 0);
+  expect(closingBounds.width).toBeCloseTo(assistantBounds.width, 0);
+  await expect(section).toContainText('properties, slots, and events');
+  await expect(
+    section.getByRole('link', {
+      name: 'Explore the Button playground',
+      exact: true,
+    })
+  ).toHaveAttribute(
+    'href',
+    'https://spectrum-web-components.adobe.com/?path=/story/components-button--playground'
+  );
+});
+
+test('opens the Storybook playground from all entry points without losing the homepage state', async ({
+  page,
+  context,
+}) => {
+  const destination =
+    'https://spectrum-web-components.adobe.com/?path=/story/components-button--playground';
+  await context.route('https://spectrum-web-components.adobe.com/**', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><title>Button playground</title><h1>Button playground</h1>',
+    })
+  );
+  await page.goto('/');
+  const search = page.getByRole('textbox', { name: 'Search projects' });
+  await search.fill('Orbit');
+  const dashboard = page.getByRole('region', { name: 'Project dashboard' });
+  const links = [
+    page
+      .getByRole('navigation', { name: 'Main' })
+      .getByRole('link', { name: 'Playground', exact: true }),
+    page.locator('.start-building').getByRole('link', {
+      name: 'Explore the Button playground',
+      exact: true,
+    }),
+    dashboard.locator('swc-popover[for="workspace-about"]').getByRole('link', {
+      name: 'Explore the Button playground',
+      exact: true,
+    }),
+  ];
+  for (const [index, link] of links.entries()) {
+    if (index === 2) {
+      await dashboard
+        .getByRole('button', { name: 'About this workspace', exact: true })
+        .click();
+    }
+    await expect(link).toHaveAttribute('href', destination);
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(link).toHaveAccessibleDescription(/new tab/);
+    await link.focus();
+    const [playground] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.keyboard.press('Enter'),
+    ]);
+    await expect(playground).toHaveURL(destination);
+    await playground.close();
+    await expect(search).toHaveValue('Orbit');
+    await expect(dashboard.locator('swc-card')).toHaveCount(1);
+    await expect(page).toHaveTitle('Spectrum Web Components');
+  }
+});
+
+test('keeps the homepage available at the removed local playground URL', async ({
+  page,
+}) => {
+  await page.goto('/#/components/button');
+  await expect(
+    page.getByRole('heading', {
+      name: 'Build apps with Spectrum Web Components.',
+      exact: true,
+    })
+  ).toBeVisible();
+  await expect(page.locator('website-button-page')).toHaveCount(0);
+  await expect(page.locator('a[href="#/components/button"]')).toHaveCount(0);
+  await expect(page).toHaveTitle('Spectrum Web Components');
+});
+
+test('connects the workspace directly to the AI toolkit, responsive demo, and code without a component shelf', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('.component-discovery')).toHaveCount(0);
+  await expect(
+    page.getByRole('region', {
+      name: 'Find your building blocks.',
+      exact: true,
+    })
+  ).toHaveCount(0);
+  const sequence = [
+    '.home-showcase',
+    'website-ai-demo',
+    'website-responsive-demo',
+    '.start-building',
+  ];
+  expect(
+    await page
+      .locator(sequence.join(','))
+      .evaluateAll((elements) =>
+        elements
+          .filter((element) => element.getClientRects().length > 0)
+          .map((element) => element.className || element.localName)
+      )
+  ).toEqual([
+    'home-showcase',
+    'website-ai-demo',
+    'website-responsive-demo',
+    'start-building',
+  ]);
 });
 
 test('scrolls through the title endings without changing its accessible name or layout', async ({
@@ -239,6 +380,7 @@ test('keeps component guidance available between tablet and desktop layouts', as
   await page.goto('/');
   const guide = page.getByRole('complementary', {
     name: 'Components in this example',
+    exact: true,
   });
   const label = page.locator('.annotated-search > .component-label');
   for (const width of [1001, 1100, 1231]) {
@@ -663,8 +805,8 @@ test('picks and replaces a local project image, preserving it across views and s
       );
     }
     expect(imageBounds.width / imageBounds.height).toBeCloseTo(6 / 5, 1);
-    expect(controlBounds.width).toBeGreaterThanOrEqual(44);
-    expect(controlBounds.height).toBeGreaterThanOrEqual(44);
+    expect(Number(controlBounds.width.toFixed(3))).toBeGreaterThanOrEqual(44);
+    expect(Number(controlBounds.height.toFixed(3))).toBeGreaterThanOrEqual(44);
     expect(controlBounds.x).toBeGreaterThanOrEqual(imageBounds.x);
     expect(controlBounds.x + controlBounds.width).toBeLessThanOrEqual(
       imageBounds.x + imageBounds.width
@@ -1021,14 +1163,8 @@ test('shows temporary action toasts without expiring archive undo', async ({
     dashboard.locator('swc-card').filter({ hasText: 'Orbit copy' })
   ).toBeVisible();
   await expect(toast).toContainText('Orbit copy restored');
-  await page
-    .getByRole('navigation', { name: 'Main' })
-    .getByRole('link', { name: 'Playground', exact: true })
-    .click();
   await page.clock.runFor(5000);
-  await expect(
-    page.getByRole('heading', { name: 'Button', exact: true, level: 1 })
-  ).toBeVisible();
+  await expect(toast).toBeEmpty();
 });
 
 test('keeps focus reachable when unsaving the last saved project', async ({
@@ -1265,6 +1401,7 @@ test('shows component guidance without an annotation toolbar', async ({
   ).toHaveCount(0);
   const guide = page.getByRole('complementary', {
     name: 'Components in this example',
+    exact: true,
   });
   await expect(guide.getByText('Text field', { exact: true })).toBeAttached();
   const dashboard = page.getByRole('region', { name: 'Project dashboard' });
@@ -1282,11 +1419,13 @@ test('keeps the component guide accurate as the demo changes', async ({
   await page.goto('/');
   const guide = page.getByRole('complementary', {
     name: 'Components in this example',
+    exact: true,
   });
   const dashboard = page.getByRole('region', { name: 'Project dashboard' });
   if (testInfo.project.name === 'mobile') {
     await expect(guide).toBeVisible();
-    await expect(page.locator('.component-label:visible')).toHaveCount(0);
+    await expect(page.locator('.annotated-avatar')).toBeHidden();
+    await expect(dashboard.locator('.component-label:visible')).toHaveCount(0);
   } else {
     await expect(
       page.locator('.annotated-search > .component-label')
@@ -1319,12 +1458,16 @@ test('links every component label to its published documentation without losing 
   await page.getByRole('textbox', { name: 'Search projects' }).fill('Orbit');
   const links =
     testInfo.project.name === 'mobile'
-      ? page.getByRole('complementary', { name: 'Components in this example' })
+      ? page.getByRole('complementary', {
+          name: 'Components in this example',
+          exact: true,
+        })
       : page.locator('.component-stage');
   for (const [label, slug] of [
     ['Badge', 'badge'],
     ['Button', 'button'],
     ['Popover', 'popover'],
+    ['Avatar', 'avatar'],
     ['Status light', 'status-light'],
     ['Text field', 'text-field'],
     ['Tabs', 'tabs'],
@@ -1352,10 +1495,13 @@ test('links every component label to its published documentation without losing 
   await expect(
     page.getByRole('textbox', { name: 'Search projects' })
   ).toHaveValue('Orbit');
-  await expect(page.locator('swc-card')).toHaveCount(1);
+  await expect(
+    page.getByRole('region', { name: 'Project dashboard' }).locator('swc-card')
+  ).toHaveCount(1);
   if (testInfo.project.name === 'chromium') {
     const guide = page.getByRole('complementary', {
       name: 'Components in this example',
+      exact: true,
     });
     await guide.getByRole('link', { name: 'Text field', exact: true }).focus();
     const bounds = await guide.boundingBox();
@@ -1406,8 +1552,10 @@ test('renders filled callout endpoints with consistent typography', async ({
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
-  const labels = page.locator('.component-label');
-  await expect(labels).toHaveCount(7);
+  const labels = page
+    .getByRole('region', { name: 'Project dashboard' })
+    .locator('.component-label');
+  await expect(labels).toHaveCount(8);
   const callouts = await labels.evaluateAll((elements) => {
     const heading = document.querySelector('.dashboard-heading h3');
     if (!heading) {
@@ -1450,6 +1598,20 @@ test('renders filled callout endpoints with consistent typography', async ({
     expect(callout.fontFamily).toBe(callout.textFont);
     expect(callout.color).toBe(callout.textColor);
   }
+  const avatar = await page
+    .locator('.annotated-avatar swc-avatar')
+    .boundingBox();
+  const label = await page
+    .locator('.annotated-avatar > .component-label')
+    .boundingBox();
+  if (!avatar || !label) {
+    throw new Error('The workspace avatar and its callout must be visible.');
+  }
+  expect(label.x - avatar.x - avatar.width).toBeGreaterThanOrEqual(16);
+  expect(
+    Math.abs(label.y + label.height / 2 - avatar.y - avatar.height / 2)
+  ).toBeLessThanOrEqual(1);
+  expect(label.x + label.width).toBeLessThanOrEqual(1280);
 });
 
 test('labels the colored status dot from below without crossing the status text', async ({
@@ -1502,105 +1664,7 @@ test('labels the colored status dot from below without crossing the status text'
   expect(geometry.horizontalBorder).toBe(0);
 });
 
-test('keeps Button controls and escaped copyable HTML synchronized', async ({
-  page,
-}) => {
-  await page.goto('/#/components/button');
-  const preview = page.getByRole('group', {
-    name: 'Button preview',
-    exact: true,
-  });
-  await page
-    .getByRole('textbox', { name: 'Button label', exact: true })
-    .fill('Save <draft> & publish');
-  await page
-    .getByRole('combobox', { name: 'Variant', exact: true })
-    .selectOption('primary');
-  await page
-    .getByRole('combobox', { name: 'Fill style', exact: true })
-    .selectOption('outline');
-  await expect(page.locator('#button-source')).toContainText(
-    'fill-style="outline"'
-  );
-  await page
-    .getByRole('combobox', { name: 'Variant', exact: true })
-    .selectOption('accent');
-  await expect(
-    preview.getByRole('button', { name: 'Save <draft> & publish', exact: true })
-  ).toBeVisible();
-  await expect(
-    page.getByRole('combobox', { name: 'Fill style', exact: true })
-  ).toBeDisabled();
-  await expect(page.locator('#button-source')).toContainText(
-    'variant="accent"'
-  );
-  await expect(page.locator('#button-source')).toContainText(
-    'Save &lt;draft&gt; &amp; publish'
-  );
-  await preview.getByRole('button').click();
-  await expect(page.getByRole('status')).toContainText(
-    'Button activated 1 time.'
-  );
-  await page.getByLabel('Disabled', { exact: true }).check();
-  await expect(preview.getByRole('button')).toBeDisabled();
-  await expect(page.locator('#button-source')).toContainText(' disabled');
-  await page.getByLabel('Pending', { exact: true }).check();
-  await expect(page.getByLabel('Disabled', { exact: true })).not.toBeChecked();
-  await expect(page.locator('#button-source')).toContainText(' pending');
-  await expect(page.locator('#button-source')).not.toContainText(' disabled');
-  await preview.getByRole('button').focus();
-  await page.keyboard.press('Enter');
-  await expect(page.getByRole('status')).toContainText(
-    'Button activated 1 time.'
-  );
-  await page
-    .getByRole('textbox', { name: 'Button label', exact: true })
-    .fill('');
-  await expect(
-    preview.getByRole('button', { name: 'Example button, busy', exact: true })
-  ).toBeVisible();
-  await expect(page.locator('#button-source')).toContainText(
-    'accessible-label="Example button"'
-  );
-});
-
-test('copies a working snippet and exposes manifest API information', async ({
-  page,
-  context,
-  browserName,
-}) => {
-  test.skip(
-    browserName !== 'chromium',
-    'Clipboard permissions are Chromium-specific.'
-  );
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('/#/components/button');
-  await page.getByRole('button', { name: 'Copy HTML', exact: true }).click();
-  const copied = await page.evaluate(() => navigator.clipboard.readText());
-  expect(copied).toContain('<swc-button');
-  await page.evaluate((source) => {
-    const example = document.createElement('div');
-    example.setAttribute('role', 'group');
-    example.setAttribute('aria-label', 'Copied Button');
-    example.innerHTML = source;
-    document.querySelector('main')?.append(example);
-  }, copied);
-  await expect(
-    page
-      .getByRole('group', { name: 'Copied Button', exact: true })
-      .getByRole('button', { name: 'Make something great', exact: true })
-  ).toBeVisible();
-  await expect(page.getByRole('status')).toContainText('HTML copied');
-  const api = page.getByRole('table', { name: 'Button attributes' });
-  await expect(
-    api.getByRole('cell', { name: 'pending-label', exact: true })
-  ).toBeVisible();
-  await expect(
-    api.getByRole('cell', { name: 'accessible-label', exact: true })
-  ).toBeVisible();
-});
-
-test('supports keyboard tabs, theme switching, and page navigation', async ({
+test('supports keyboard tabs, theme switching, and skipping to the homepage content', async ({
   page,
 }) => {
   await page.goto('/');
@@ -1621,65 +1685,49 @@ test('supports keyboard tabs, theme switching, and page navigation', async ({
     previous === 'true' ? 'false' : 'true'
   );
   await page
-    .getByRole('navigation', { name: 'Main', exact: true })
-    .getByRole('link', { name: 'Playground', exact: true })
-    .click();
-  await expect(
-    page.getByRole('heading', { name: 'Button', exact: true, level: 1 })
-  ).toBeFocused();
-  await expect(page).toHaveTitle('Button | Spectrum Web Components');
-  await page
     .getByRole('link', { name: 'Skip to content', exact: true })
     .focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
-  await expect(page).toHaveURL(/#\/components\/button$/);
-  await page.goBack();
   await expect(dashboard).toBeVisible();
 });
 
-test('keeps both pages accessible and within the viewport', async ({
+test('keeps the homepage accessible and within the viewport', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const route of ['/', '/#/components/button']) {
-    await page.goto(route);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    if (route === '/') {
-      const card = page.locator('swc-card').first();
-      const bounds = await card.boundingBox();
-      const preview = await card.locator('[slot="preview"]').boundingBox();
-      if (!bounds || !preview) {
-        throw new Error('The rendered card and preview must be visible.');
-      }
-      const trackWidth = await card.evaluate((element) => {
-        const grid = element.closest('.project-grid');
-        if (!grid) {
-          throw new Error('The project card must belong to a grid.');
-        }
-        return parseFloat(
-          getComputedStyle(grid).gridTemplateColumns.split(' ')[0]
-        );
-      });
-      expect(Math.abs(trackWidth - preview.width)).toBeLessThan(3);
-    }
-    for (const dark of [false, true]) {
-      const theme = page.getByRole('button', {
-        name: 'Dark theme',
-        exact: true,
-      });
-      if ((await theme.getAttribute('aria-pressed')) !== String(dark)) {
-        await theme.click();
-      }
-      const results = await new AxeBuilder({ page }).analyze();
-      expect(results.violations).toEqual([]);
-    }
-    const viewport = page.viewportSize();
-    if (!viewport) {
-      throw new Error('Responsive checks require a configured viewport.');
-    }
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth)
-    ).toBeLessThanOrEqual(viewport.width);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const card = page.locator('swc-card').first();
+  const bounds = await card.boundingBox();
+  const preview = await card.locator('[slot="preview"]').boundingBox();
+  if (!bounds || !preview) {
+    throw new Error('The rendered card and preview must be visible.');
   }
+  const trackWidth = await card.evaluate((element) => {
+    const grid = element.closest('.project-grid');
+    if (!grid) {
+      throw new Error('The project card must belong to a grid.');
+    }
+    return parseFloat(getComputedStyle(grid).gridTemplateColumns.split(' ')[0]);
+  });
+  expect(Math.abs(trackWidth - preview.width)).toBeLessThan(3);
+  for (const dark of [false, true]) {
+    const theme = page.getByRole('button', {
+      name: 'Dark theme',
+      exact: true,
+    });
+    if ((await theme.getAttribute('aria-pressed')) !== String(dark)) {
+      await theme.click();
+    }
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  }
+  const viewport = page.viewportSize();
+  if (!viewport) {
+    throw new Error('Responsive checks require a configured viewport.');
+  }
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(viewport.width);
 });

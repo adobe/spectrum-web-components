@@ -33,15 +33,9 @@ import '@adobe/spectrum-wc/components/tabs/swc-tab-panel.js';
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';
 
+import { projectArtwork } from './artwork.js';
+
 const studioAvatar = new URL('./studio-avatar.svg', import.meta.url).href;
-const projectArtwork = {
-  orbit: new URL('./artwork/orbit.jpg', import.meta.url).href,
-  ribbon: new URL('./artwork/soft-signals.jpg', import.meta.url).href,
-  wave: new URL('./artwork/new-wave.jpg', import.meta.url).href,
-  layers: new URL('./artwork/common-ground.jpg', import.meta.url).href,
-  planes: new URL('./artwork/off-the-grid.jpg', import.meta.url).href,
-  prism: new URL('./artwork/another-angle.jpg', import.meta.url).href,
-} as const;
 const documentationBase =
   'https://spectrum-web-components.adobe.com/?path=/docs/';
 
@@ -60,6 +54,11 @@ const componentDescriptions = {
     label: 'Popover',
     description: 'Explains how this example works.',
     href: `${documentationBase}components-popover--docs`,
+  },
+  avatar: {
+    label: 'Avatar',
+    description: 'Identifies the workspace and project teams.',
+    href: `${documentationBase}components-avatar--docs`,
   },
   status: {
     label: 'Status light',
@@ -1120,17 +1119,25 @@ class WebsiteDashboard extends LitElement {
                           This demo runs in your browser. Changes reset when you
                           leave or reload.
                         </p>
-                        <a href="#/components/button">
+                        <a
+                          href="https://spectrum-web-components.adobe.com/?path=/story/components-button--playground"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Opens the Storybook playground in a new tab."
+                        >
                           Explore the Button playground
                         </a>
                       </div>
                     </swc-popover>
                   </div>
-                  <swc-avatar
-                    src=${studioAvatar}
-                    alt="Studio demo workspace"
-                    size="100"
-                  ></swc-avatar>
+                  <div class="component-anchor annotated-avatar">
+                    ${this.renderAnnotation('avatar')}
+                    <swc-avatar
+                      src=${studioAvatar}
+                      alt="Studio demo workspace"
+                      size="100"
+                    ></swc-avatar>
+                  </div>
                 </div>
               </div>
             </div>

@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@adobe/spectrum-wc": "2.0.0-beta.7",
-    "@adobe/spectrum-wc-core": "2.0.0-beta.7",
     "lit": "^2.5.0 || ^3.1.3"
   },
   "devDependencies": {

@@ -9,27 +9,11 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { readFileSync } from 'node:fs';
-import { defineConfig } from 'vite';
-
-const manifest = JSON.parse(
-  readFileSync(
-    new URL('../swc/dist/custom-elements.json', import.meta.url),
-    'utf8'
-  )
-);
-const button = manifest.modules
-  .flatMap((module) => module.declarations ?? [])
-  .find((declaration) => declaration.tagName === 'swc-button');
-
-if (!button?.attributes) {
-  throw new Error(
-    'Button documentation is missing. Run yarn build:gen2 before starting the website.'
-  );
-}
-
-export default defineConfig({
-  define: {
-    __SWC_BUTTON_ATTRIBUTES__: JSON.stringify(button.attributes),
-  },
-});
+export const projectArtwork = {
+  orbit: new URL('./artwork/orbit.jpg', import.meta.url).href,
+  ribbon: new URL('./artwork/soft-signals.jpg', import.meta.url).href,
+  wave: new URL('./artwork/new-wave.jpg', import.meta.url).href,
+  layers: new URL('./artwork/common-ground.jpg', import.meta.url).href,
+  planes: new URL('./artwork/off-the-grid.jpg', import.meta.url).href,
+  prism: new URL('./artwork/another-angle.jpg', import.meta.url).href,
+} as const;
