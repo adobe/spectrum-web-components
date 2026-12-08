@@ -13,7 +13,7 @@
 import { html } from 'lit';
 import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getComponent } from '@swc-test-helpers/dom';
+import { ensureDocumentHasFocus, getComponent } from '@swc-test-helpers/dom';
 
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 import '../../upload-attachment/swc-upload-attachment.js';
@@ -185,10 +185,12 @@ export const OverflowTest: Story = {
             viewport.offsetWidth - viewport.clientWidth + 1
           );
         }
-        viewport.focus();
-        await waitFor(() =>
-          expect(message.shadowRoot!.activeElement).toBe(viewport)
-        );
+        ensureDocumentHasFocus(canvasElement);
+        // Retry focus while sibling test frames compete for it in Firefox.
+        await waitFor(() => {
+          viewport.focus();
+          expect(message.shadowRoot!.activeElement).toBe(viewport);
+        });
         viewport.scrollTop = viewport.scrollHeight;
         await waitFor(() => expect(viewport.scrollTop).toBeGreaterThan(0));
       }
