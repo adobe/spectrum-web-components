@@ -257,8 +257,13 @@ const slotContent = (tagName: string, args: TemplateArgs): unknown[] =>
     });
 
 // `<name>-part` and `<name>-state` args hold CSS declarations for
-// `::part(<name>)` and `:state(<name>)`. They are scoped, as in Storybook's
-// own render, to the element that follows the style element.
+// `::part(<name>)` and `:state(<name>)`. Each style element gets its own
+// number, and its rules select only the element right after it, so sibling
+// instances keep their own styles. Storybook's render scopes the rules with
+// `@scope { :scope > style + … }`, which works for its single element but
+// matches every sibling instance here.
+let styleCount = 0;
+
 const scopedStyles = (tagName: string, args: TemplateArgs): unknown => {
   const rules = Object.entries(args).flatMap(([key, value]) => {
     const kind = suffixOf(key);
@@ -280,8 +285,12 @@ const scopedStyles = (tagName: string, args: TemplateArgs): unknown => {
   if (rules.length === 0) {
     return nothing;
   }
-  const scoped = rules.map((rule) => `:scope > style + ${rule}`).join(' ');
-  return unsafeHTML(`<style>@scope { ${scoped} }</style>`);
+  styleCount += 1;
+  const style = `style[data-template-style="${styleCount}"]`;
+  const scoped = rules.map((rule) => `${style} + ${rule}`).join(' ');
+  return unsafeHTML(
+    `<style data-template-style="${styleCount}">${scoped}</style>`
+  );
 };
 
 /**
