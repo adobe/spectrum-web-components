@@ -919,6 +919,115 @@ export const LogicalPlacementRTLTest: Story = {
 // TEST: HoverController integration
 // ──────────────────────────────────────────────────────────────
 
+export const HoverCloseBaseline: Story = {
+  render: () => html`
+    <p>
+      Hover the button, then move away without clicking. The tooltip should
+      close after 300 ms. Keyboard focus intentionally keeps it open until focus
+      leaves.
+    </p>
+    <swc-button id="tooltip-close-baseline">Immediate tooltip</swc-button>
+    <swc-tooltip for="tooltip-close-baseline" delay="0">
+      This tooltip should close when you leave
+    </swc-tooltip>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const trigger = await getComponent<HTMLElement>(
+      canvasElement,
+      '#tooltip-close-baseline'
+    );
+    const tooltip = await getComponent<Tooltip>(canvasElement, 'swc-tooltip');
+
+    await step('Open on pointer hover without keyboard focus', async () => {
+      trigger.dispatchEvent(new PointerEvent('pointerenter'));
+      await waitFor(() => expect(tooltip.matches(':popover-open')).toBe(true));
+    });
+
+    await step('Leave and confirm the tooltip closes', async () => {
+      trigger.dispatchEvent(new PointerEvent('pointerleave'));
+      await waitFor(() => expect(tooltip.matches(':popover-open')).toBe(false));
+    });
+  },
+  parameters: { flexLayout: 'column-stretch', autoplay: true },
+};
+HoverCloseBaseline.storyName = 'Hover close baseline';
+
+export const ClosesAfterCrossingAnotherTrigger: Story = {
+  render: () => html`
+    <p>
+      The play function runs the sequence automatically. To repeat it manually,
+      reload this story and follow these steps without clicking.
+    </p>
+    <ol>
+      <li>Hover A to open its immediate tooltip.</li>
+      <li>Move onto B within 300 ms of leaving A.</li>
+      <li>Move away from B before its 1500 ms opening delay expires.</li>
+    </ol>
+    <div>
+      <swc-button id="tooltip-stuck-a">A: delay 0 ms</swc-button>
+      <swc-tooltip for="tooltip-stuck-a" delay="0">
+        A should not still be visible after you leave both buttons
+      </swc-tooltip>
+      <swc-button id="tooltip-stuck-b">B: delay 1500 ms</swc-button>
+      <swc-tooltip for="tooltip-stuck-b" delay="1500">
+        B should not open during this sequence
+      </swc-tooltip>
+    </div>
+    <output role="status">Waiting for the reproduction to run.</output>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const triggerA = await getComponent<HTMLElement>(
+      canvasElement,
+      '#tooltip-stuck-a'
+    );
+    const triggerB = await getComponent<HTMLElement>(
+      canvasElement,
+      '#tooltip-stuck-b'
+    );
+    const tooltipA = await getComponent<Tooltip>(
+      canvasElement,
+      'swc-tooltip[for="tooltip-stuck-a"]'
+    );
+    const tooltipB = await getComponent<Tooltip>(
+      canvasElement,
+      'swc-tooltip[for="tooltip-stuck-b"]'
+    );
+    const status = await getComponent<HTMLElement>(canvasElement, 'output');
+
+    await step('Start with cold shared hover state', async () => {
+      triggerA.dispatchEvent(new PointerEvent('pointerleave'));
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
+
+    await step('Hover A until its immediate tooltip is visible', async () => {
+      triggerA.dispatchEvent(new PointerEvent('pointerenter'));
+      await waitFor(() => expect(tooltipA.matches(':popover-open')).toBe(true));
+    });
+
+    await step(
+      'Cross B briefly, then confirm A closes without B opening',
+      async () => {
+        triggerA.dispatchEvent(new PointerEvent('pointerleave'));
+        triggerB.dispatchEvent(new PointerEvent('pointerenter'));
+        triggerB.dispatchEvent(new PointerEvent('pointerleave'));
+        status.textContent = 'Waiting for tooltip A to close.';
+        await waitFor(() =>
+          expect(tooltipA.matches(':popover-open'), 'tooltip A is closed').toBe(
+            false
+          )
+        );
+        expect(tooltipB.matches(':popover-open'), 'tooltip B is closed').toBe(
+          false
+        );
+        status.textContent = 'Both tooltips closed after leaving the triggers.';
+      }
+    );
+  },
+  parameters: { flexLayout: 'column-stretch', autoplay: true },
+};
+ClosesAfterCrossingAnotherTrigger.storyName =
+  'Closes after crossing another trigger';
+
 export const HoverOpensTest: Story = {
   render: () => html`
     <swc-button id="tt-hover-trigger">Hover me</swc-button>
