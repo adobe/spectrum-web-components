@@ -1,6 +1,6 @@
 {
   "name": "@adobe/spectrum-wc-core",
-  "version": "2.0.0-beta.7",
+  "version": "2.0.0-beta.8",
   "description": "Abstract base classes for Spectrum Web Components",
   "license": "Apache-2.0",
   "author": "Adobe",
@@ -162,6 +162,14 @@
     "./components/menu": {
       "types": "./dist/components/menu/index.d.ts",
       "import": "./dist/components/menu/index.js"
+    },
+    "./components/menu-separator": {
+      "types": "./dist/components/menu-separator/index.d.ts",
+      "import": "./dist/components/menu-separator/index.js"
+    },
+    "./components/menu-separator/index.js": {
+      "types": "./dist/components/menu-separator/index.d.ts",
+      "import": "./dist/components/menu-separator/index.js"
     },
     "./components/menu/index.js": {
       "types": "./dist/components/menu/index.d.ts",
@@ -379,6 +387,10 @@
       "types": "./dist/element/index.d.ts",
       "import": "./dist/element/index.js"
     },
+    "./element/scoped-registry.js": {
+      "types": "./dist/element/scoped-registry.d.ts",
+      "import": "./dist/element/scoped-registry.js"
+    },
     "./element/spectrum-element.js": {
       "types": "./dist/element/spectrum-element.d.ts",
       "import": "./dist/element/spectrum-element.js"
@@ -560,6 +572,12 @@
       "components/menu": [
         "dist/components/menu/index.d.ts"
       ],
+      "components/menu-separator": [
+        "dist/components/menu-separator/index.d.ts"
+      ],
+      "components/menu-separator/index.js": [
+        "dist/components/menu-separator/index.d.ts"
+      ],
       "components/menu/index.js": [
         "dist/components/menu/index.d.ts"
       ],
@@ -721,6 +739,9 @@
       ],
       "element/index.js": [
         "dist/element/index.d.ts"
+      ],
+      "element/scoped-registry.js": [
+        "dist/element/scoped-registry.d.ts"
       ],
       "element/spectrum-element.js": [
         "dist/element/spectrum-element.d.ts"

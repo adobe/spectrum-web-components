@@ -12,15 +12,17 @@
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
 import {
   CheckboxBase,
   type CheckboxSize,
 } from '@adobe/spectrum-wc-core/components/checkbox';
 import type { IconSize } from '@adobe/spectrum-wc-core/components/icon';
+import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 
-import '@adobe/spectrum-wc-icons/swc-icon-alert-triangle.js';
-import '../ui-icons/swc-ui-icon.js';
+import { Icon } from '../icon/Icon.js';
+import { UiIcon } from '../ui-icons/UiIcon.js';
 
 import formFieldStyles from '../../stylesheets/_lit-styles/form-fields.css';
 import styles from './checkbox.css';
@@ -84,6 +86,10 @@ export class Checkbox extends CheckboxBase {
   //     RENDERING & STYLING
   // ──────────────────────────────
 
+  public static override readonly tagName = 'swc-checkbox';
+
+  public static override readonly dependencies = [UiIcon, Icon];
+
   public static override get styles(): CSSResultArray {
     return [formFieldStyles, styles];
   }
@@ -141,7 +147,7 @@ export class Checkbox extends CheckboxBase {
           errorIcon: this.effectiveDisabled
             ? undefined
             : html`
-                <swc-icon-alert-triangle></swc-icon-alert-triangle>
+                <swc-icon>${unsafeSVG(Icon_AlertTriangle())}</swc-icon>
               `,
         })}
       </div>
