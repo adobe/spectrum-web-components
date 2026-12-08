@@ -114,6 +114,14 @@ See the `stories-documentation` skill at `.ai/skills/stories-documentation/SKILL
 
 **What you need to do**: tag each story by section (`anatomy`, `options`, `states`, `behaviors`, `a11y`), then reference it from the per-unit MDX via `<Canvas of={Stories.StoryName} />`.
 
+### Sub-components of a parent
+
+A component that is only valid inside another one (`swc-menu-item` and `swc-menu-separator` inside `swc-menu`) still gets its own folder, docs page, stories, and tests. Three things differ:
+
+- **Nest it in the sidebar through the story `title`, not a nested directory.** The folder stays a direct child of `components/`, and the title carries the path: `title: 'Menu/Menu item'`. A VRT file needs the full path too (`'Menu/Menu item/Menu item VRT'`); the usual `'<Component>/<Component> VRT'` shape only nests correctly for a top-level component.
+- **No Playground story.** A sub-component is not independently configurable, so its Playground would only duplicate the parent's. Keep the interactive Playground on the parent, which already renders the children.
+- **Render every story inside the parent.** A bare sub-component renders as an unstyled fragment and reads as a bug. Use a local `renderInMenu`-style helper so each story mounts it in context.
+
 ## Quick reference
 
 ### ❌ Don't
@@ -145,7 +153,7 @@ See the `stories-documentation` skill at `.ai/skills/stories-documentation/SKILL
 - [ ] `title` uses sentence case, no filename labels, group is not a single-component wrapper
 - [ ] Meta JSDoc description above meta object (with component links if applicable)
 - [ ] Subtitle is concise and non-repetitive (plain text only, no links)
-- [ ] Playground: `['dev']` tag when an MDX exists (or `['autodocs', 'dev']` for template-only fallback), no JSDoc, common use case args
+- [ ] Playground: `['dev']` tag when an MDX exists (or `['autodocs', 'dev']` for template-only fallback), no JSDoc, common use case args. Omitted entirely for a sub-component of a parent (see "Sub-components of a parent")
 - [ ] Overview: `['overview']` tag, common use case args, no JSDoc on story itself
 - [ ] Anatomy: flat unordered list of parts (no subsections), slot names inline where needed, `['anatomy']` tag, `flexLayout: 'row-wrap'`
 - [ ] Options: all uncovered attributes, `['options']` tag, `flexLayout: 'row-wrap'`
