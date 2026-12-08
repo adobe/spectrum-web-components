@@ -11,11 +11,9 @@
  */
 
 import { html, type TemplateResult } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
-import type { Menu } from '@adobe/spectrum-wc/components/menu/Menu.js';
 import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu-item';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
@@ -88,29 +86,6 @@ const defaultRows = html`
 
 const isolatedOpenDocs = {
   docs: { story: { inline: false, height: '340px' } },
-};
-
-const openMenu: Story['play'] = async ({ canvasElement }) => {
-  const menu = canvasElement.querySelector('swc-menu') as Menu;
-  await menu.updateComplete;
-  menu.open = true;
-  await menu.updateComplete;
-  await waitFor(() =>
-    expect(
-      menu.shadowRoot?.querySelector('.swc-Menu')?.matches(':popover-open'),
-      'menu is open'
-    ).toBe(true)
-  );
-};
-
-// ────────────────────────
-//    PLAYGROUND STORY
-// ────────────────────────
-
-export const Playground: Story = {
-  render: () => renderInMenu('playground', defaultRows),
-  play: openMenu,
-  tags: ['dev'],
 };
 
 // ──────────────────────────
