@@ -11,52 +11,40 @@
 <details open>
 <summary><strong>In this doc</strong></summary>
 
-- [Overview](#overview)
-    - [Also read](#also-read)
-- [Historical accessibility context](#historical-accessibility-context)
-    - [Shadow DOM and cross-root ARIA Issues](#shadow-dom-and-cross-root-aria-issues)
-- [Outstanding accessibility work](#outstanding-accessibility-work)
-- [Related 1st-gen accessibility (Jira)](#related-1st-gen-accessibility-jira)
-- [References](#references)
+- [Historical analysis](#historical-analysis)
+- [Open questions](#open-questions)
+- [Evidence limits](#evidence-limits)
+- [Legacy Jira inventories](#legacy-jira-inventories)
 
 </details>
 
 <!-- Document content (editable) -->
 
-## Overview
+## Historical analysis
 
-The [Text field DSDS](../../../../gen2/specs/components/text-field.dsds.yaml) is the editing home for public guidelines on what Text Field is, when to use it or an alternative, and what it is not, together with current accessibility requirements and contributor verification expectations. Purpose is recorded in the `component-purpose` guideline, not only the entry description. This document retains unique analysis, unresolved accessibility work, and the legacy issue inventory. The target remains WCAG 2.2 Level AA; this cleanup establishes neither compliance nor executed coverage. Text Area and Combobox are outside this extraction and will be specified separately.
+The [Text field DSDS](../../../../gen2/specs/components/text-field.dsds.yaml) is the editing home for component purpose, usage, accessibility requirements, and verification expectations.
 
-### Also read
+The [migration plan](./migration-plan.md) retains decisions, dependencies, deferred scope, and delivery evidence. The [Textfield and Textarea migration roadmap](../textfield/rendering-and-styling-migration-analysis.md) records the combined legacy rendering and styling comparison, not a shared current contract.
 
-- [Migration plan](./migration-plan.md) for decisions, dependencies, deferred scope, and delivery evidence.
-- [Textfield and Textarea migration roadmap](../textfield/rendering-and-styling-migration-analysis.md) for the combined legacy rendering and styling comparison, not a shared current contract.
+The [historical accessibility analysis](https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md) preserves the original guidance. Some recommendations were superseded during Text Field migration; the rationale remains in the migration plan's decision log. Neither the old shared guidance nor Text Field's current contract automatically specifies a sibling component.
 
-## Historical accessibility context
+In 1st-gen, [Field label](../../../../1st-gen/packages/field-label/README.md) reaches into [Text field](../../../../1st-gen/packages/textfield/README.md)'s shadow root to set `aria-label` on the inner input. The field's render path also writes that attribute, creating a two-writer hazard. A light-DOM IDREF cannot resolve an input ID in a disconnected shadow tree, so substituting a cross-root `aria-labelledby` string would not fix the boundary. The original field-family comparison also consulted [Help text](../../../../1st-gen/packages/help-text/README.md).
 
-<!-- markdownlint-disable MD033 -->
-<a id="recommendations-swc-text-field"></a>
-<a id="aria-roles-states-and-properties"></a>
-<a id="related"></a>
-<a id="keyboard-and-focus"></a>
-<a id="automated-tests"></a>
-<!-- markdownlint-enable MD033 -->
+This history motivated Text Field's in-shadow approach. The [form-strategy demos](https://github.com/nikkimk/web-component-form-strategy-demos/tree/main) explored same-root rendering and externally supplied element references. The shared render-directive precedent was the [pending spinner](../../../../gen2/packages/core/directives/pending-spinner/src/pending-spinner.ts), not a requirement to add a pending state to text field.
 
-These compatibility anchors preserve incoming references from documents not included in this extraction. Their original guidance is retained in the [historical accessibility analysis](https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md). Some original recommendations were superseded during Text Field migration; the rationale remains in the migration plan's decision log. Neither the old shared guidance nor Text Field's current contract automatically specifies a sibling component.
-
-### Shadow DOM and cross-root ARIA Issues
-
-In 1st-gen, `sp-field-label` reaches into the text field's shadow root to set `aria-label` on the inner input. The field's render path also writes that attribute, creating a two-writer hazard. A light-DOM IDREF cannot resolve an input ID in a disconnected shadow tree, so substituting a cross-root `aria-labelledby` string would not fix the boundary.
-
-This history motivated Text Field's in-shadow approach. The form-strategy demos explore same-root rendering and externally supplied element references; they are architectural context, not proof that arbitrary shadow-root compositions are supported. The shared render-directive precedent is the pending spinner, not a requirement to add a pending state to text field.
-
-## Outstanding accessibility work
+## Open questions
 
 The migration plan still records contrast re-evaluation against Spectrum 2 tokens as Q25, label overflow and reflow policy as Q24, and broader form-validation behavior as Q19. Its necessity-indicator screen-reader verification is also pending. These remain unresolved or unverified work, not completed by extracting their expected outcomes into DSDS. If character count is scheduled later, the decision log requires a dedicated announcement plan rather than assuming a description relationship announces live changes.
 
-## Related 1st-gen accessibility (Jira)
+## Evidence limits
 
-This is the original issue snapshot, not refreshed Jira status or regression coverage. Issue descriptions and acceptance criteria could not be retrieved because of certificate validation failure. Preserve this inventory until each issue's Text Field applicability can be inspected; titles and resolutions alone do not define new tests.
+The target remains WCAG 2.2 Level AA; this cleanup establishes neither compliance nor executed coverage. Text Area and Combobox are outside this extraction. The form-strategy demos are architectural context, not proof that arbitrary shadow-root compositions are supported.
+
+Issue descriptions and acceptance criteria could not be retrieved because of certificate validation failure. Titles and resolutions alone do not define new tests; Text Field applicability remains unverified.
+
+## Legacy Jira inventories
+
+This is the original issue snapshot, not refreshed Jira status or regression coverage. The analysis also referenced research ticket [SWC-2324](https://jira.corp.adobe.com/browse/SWC-2324), without independently verified issue details. Migration and shared-resource delivery tickets remain in the migration plan.
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 | --- | --- | --- | --- | --- |
@@ -82,12 +70,3 @@ This is the original issue snapshot, not refreshed Jira status or regression cov
 | [SWC-196](https://jira.corp.adobe.com/browse/SWC-196) | Epic | Done | Duplicate | Loosening the API for form input elements |
 | [SWC-76](https://jira.corp.adobe.com/browse/SWC-76) | Story | Done | Won't Fix | Text fields with patterns should validate positively/negatively independently |
 | [SWC-48](https://jira.corp.adobe.com/browse/SWC-48) | Epic | Done | Deferred | RFC: recommendations for form-associated custom elements (`ElementInternals`) |
-
----
-
-## References
-
-- [Web component form strategy demos](https://github.com/nikkimk/web-component-form-strategy-demos/tree/main), supporting the historical architecture comparison.
-- [Pending-spinner directive](../../../../gen2/packages/core/directives/pending-spinner/src/pending-spinner.ts), the shared-render-directive precedent.
-- 1st-gen history: [Text field](../../../../1st-gen/packages/textfield/README.md), [Field label](../../../../1st-gen/packages/field-label/README.md), and [Help text](../../../../1st-gen/packages/help-text/README.md).
-- Research: [SWC-2324](https://jira.corp.adobe.com/browse/SWC-2324). Migration and shared-resource delivery tickets remain in the migration plan.

@@ -23,7 +23,7 @@ entries:
         rel: cites
         role: Migration requirements and decision history
         note: Delivery tasks, unresolved questions, historical check marks, and deferred features remain in the plan. The optional authored field-status contract and decisions B9, B12, and A6 supersede the earlier error-relationship, focus-ring, and prefix recommendations.
-      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#related-1st-gen-accessibility-jira
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#legacy-jira-inventories
         rel: cites
         role: Legacy issue inventory, not verified regression coverage
         note: Issue descriptions and acceptance criteria have not been independently inspected. Titles, status, and resolution are not enough to derive detailed regression expectations.

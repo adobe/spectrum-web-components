@@ -34,6 +34,32 @@ entries:
         rel: relates-to
         role: SWC planning context
         note: Links to component decisions, temporary work tracking, implementation, and supporting accessibility context.
+      - href: https://www.w3.org/WAI/ARIA/apg/patterns/tabs/
+        rel: cites
+        role: Tabs pattern and keyboard model
+      - href: https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-automatic/
+        rel: cites
+        role: Automatic activation example, not SWC execution evidence
+      - href: https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-manual/
+        rel: cites
+        role: Manual activation example, not SWC execution evidence
+      - href: https://dequeuniversity.com/library/aria/tabpanel
+        rel: cites
+        role: Supporting tabpanel pattern reference
+      - href: https://inclusive-components.design/tabbed-interfaces/
+        rel: cites
+        role: Tabbed-interface design and alternatives
+      - href: https://www.w3.org/TR/WCAG22/
+        rel: cites
+        role: WCAG 2.2 Level AA target, not a compliance result
+      - href: https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html
+        rel: cites
+      - href: https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html
+        rel: cites
+      - href: https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html
+        rel: cites
+      - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+        rel: cites
 
     traits:
       - traitType: variant

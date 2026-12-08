@@ -11,21 +11,29 @@
 <details open>
 <summary><strong>In this doc</strong></summary>
 
-- [Overview](#overview)
-- [Analysis context and unresolved questions](#analysis-context-and-unresolved-questions)
+- [Historical analysis](#historical-analysis)
+- [Open questions](#open-questions)
+- [Evidence limits](#evidence-limits)
+- [Legacy Jira inventories](#legacy-jira-inventories)
 
 </details>
 
 <!-- Document content (editable) -->
 
-## Overview
+## Historical analysis
 
-The draft [Menu Group DSDS](../../../../gen2/specs/components/menu-group.dsds.yaml) owns public guidelines on what Group is, when to use it or an alternative, and what it is not, together with proposed naming, structure, focus boundaries, and verification expectations. Purpose is recorded in the `component-purpose` guideline, not only the entry description. No gen2 Group implementation or standalone migration plan was found. This is future intent, not current parent-menu acceptance, executed testing, or WCAG 2.2 Level AA compliance.
+The draft [Menu Group DSDS](../../../../gen2/specs/components/menu-group.dsds.yaml) is the editing home for component purpose, usage, accessibility requirements, and verification expectations.
 
-## Analysis context and unresolved questions
+The [Menu migration plan](../menu/migration-plan.md) rejects inheriting Menu's menu-button API for Group (Q11). The original label-region table accidentally said roving focus reaches separator rows. That contradicted both its keyboard section and the separator specification; the extracted contract corrects that error. Local group-to-label IDREF naming was analyzed separately from the rejected cross-root per-item active-descendant model.
 
-The [Menu migration plan](../menu/migration-plan.md) rejects inheriting Menu's menu-button API for Group (Q11). Its later per-group selection mechanism and earlier Phase C single-mode description disagree on timing/scope. Group's original draft specifies command-row structure, not a settled selection property or checked-row allow-list. A dedicated group plan and family selection design remain necessary before publishing those API details.
+## Open questions
 
-The original label-region table accidentally said roving focus reaches separator rows. That contradicts both its keyboard section and the separator specification. The extracted requirement preserves item traversal and separator skipping, not the erroneous focus stop. Local group-to-label IDREF naming is distinct from the rejected cross-root per-item active-descendant model.
+The Menu plan's later per-group selection mechanism and earlier Phase C single-mode description disagree on timing/scope. Group's original draft did not settle a selection property or checked-row allow-list. A dedicated group plan and family selection design remain missing. Parent Action Menu integration is conditional, and its own documentation remains outside this request.
 
-The [menu-wide Jira inventory](../menu/component-accessibility-specification.md#related-1st-gen-accessibility-jira) remains historical context. No group-specific issue was recorded, and issue descriptions were not verified during extraction. Parent Action Menu integration is conditional and its own documentation remains outside this request.
+## Evidence limits
+
+No gen2 Group implementation or standalone migration plan was found. The proposed contract is not evidence of current parent-menu acceptance, executed testing, or WCAG 2.2 Level AA compliance. Legacy issue descriptions were not verified during extraction.
+
+## Legacy Jira inventories
+
+The [menu-wide Jira inventory](../menu/component-accessibility-specification.md#legacy-jira-inventories) remains historical context. No group-specific issue was recorded; this is not evidence that none exists.

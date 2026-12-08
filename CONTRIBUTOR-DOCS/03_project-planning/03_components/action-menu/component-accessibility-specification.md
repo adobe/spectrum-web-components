@@ -93,7 +93,7 @@ These items wait on a single product decision from design and accessibility:
 
 - [Menu a11y doc](../menu/component-accessibility-specification.md) — `swc-menu`, items, submenus, links, [scope](../../../../gen2/specs/components/menu.dsds.yaml).
 - [Menu group a11y doc](../menu-group/component-accessibility-specification.md) — `swc-menu-group` under `swc-menu`, `swc-action-menu`, or `swc-menu-item` (submenu list).
-- [Menu separator a11y doc](../menu-separator/component-accessibility-specification.md) — `swc-menu-separator` as a direct list row, not under a group; in docs, prefer it between [labelled groups](../../../../gen2/specs/components/menu-group.dsds.yaml) ([Overview](../menu-separator/component-accessibility-specification.md#overview)).
+- [Menu separator a11y doc](../menu-separator/component-accessibility-specification.md) — `swc-menu-separator` as a direct list row, not under a group; in docs, prefer it between [labelled groups](../../../../gen2/specs/components/menu-group.dsds.yaml) ([Overview](../menu-separator/component-accessibility-specification.md#historical-analysis)).
 - [Menu item a11y doc](../menu-item/component-accessibility-specification.md): command rows and the `submenu` slot, not link rows.
 
 ---
@@ -230,7 +230,7 @@ If gen2 supports **cascading** **menus** via **`swc-menu-item`’s** **`submenu`
 ## Summary checklist
 
 - [ ] ActionMenu trigger (ellipses, optional label) with a clear name on icon-only controls; keep separate from combobox / Picker stories ([SWC-1174](https://jira.corp.adobe.com/browse/SWC-1174)).
-- [ ] Both `swc-menu` and `swc-action-menu` are full menu-button hosts; `role="menu"` is in shadow DOM, not the CE host ([Menu — Overview](../menu/component-accessibility-specification.md#overview)). Do not slot `swc-menu` / `swc-action-menu` as list children. Menu slot: only item, group, separator (check source). Submenus: `submenu` slot on `swc-menu-item` in shadow, not a nested `swc-menu` in the list.
+- [ ] Both `swc-menu` and `swc-action-menu` are full menu-button hosts; `role="menu"` is in shadow DOM, not the CE host ([Menu — Overview](../menu/component-accessibility-specification.md#historical-analysis)). Do not slot `swc-menu` / `swc-action-menu` as list children. Menu slot: only item, group, separator (check source). Submenus: `submenu` slot on `swc-menu-item` in shadow, not a nested `swc-menu` in the list.
 - [ ] Disabled `swc-menu-item` rows: `aria-disabled="true"` and no activation when disabled, aligned with [Menu item — ARIA: Disabled row](../../../../gen2/specs/components/menu-item.dsds.yaml) and [Menu — Recommendations](../../../../gen2/specs/components/menu.dsds.yaml).
 - [ ] Open/close and keyboard wiring (see [Menu doc](../menu/component-accessibility-specification.md); may split controller, `swc-popover`, menu hosts). `FocusgroupNavigationController` for in-list move; `swc-popover` anchors the layer. If implemented, [printable character navigation (not typeahead)](../../../../gen2/specs/components/menu.dsds.yaml) on `swc-action-menu` and submenus matches `swc-menu`. Tray and item selection: [Migration scope](../../../../gen2/specs/components/menu.dsds.yaml).
 - [ ] Jira backlog (1st-gen table above) triaged alongside current migration work in Jira; tests for `swc-popover`-positioned menus (no tray branch in this scope).

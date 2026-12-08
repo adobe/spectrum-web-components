@@ -11,38 +11,26 @@
 <details open>
 <summary><strong>In this doc</strong></summary>
 
-- [Overview](#overview)
-    - [Also read](#also-read)
-- [ARIA and WCAG context](#aria-and-wcag-context)
-    - [Pattern in the APG](#pattern-in-the-apg)
-    - [First-gen (`sp-tabs`) activation and keyboard](#first-gen-sp-tabs-activation-and-keyboard)
-    - [Cross-root design context](#cross-root-design-context)
-    - [Focus infrastructure rationale](#focus-infrastructure-rationale)
-- [References](#references)
+- [Historical analysis](#historical-analysis)
+- [Open questions](#open-questions)
+- [Evidence limits](#evidence-limits)
+- [Legacy Jira inventories](#legacy-jira-inventories)
 
 </details>
 
 <!-- Document content (editable) -->
 
-## Overview
+## Historical analysis
 
-The [Tabs DSDS specification](../../../../gen2/specs/components/tabs.dsds.yaml) maintains public guidelines for what `swc-tabs`, `swc-tab`, and `swc-tab-panel` are, when to use them or an alternative, and what they are not, together with accessibility requirements and the contributor test plan targeting WCAG 2.2 Level AA. Purpose is recorded in each entry's `component-purpose` guideline, not only its description. This document retains supporting context and legacy history, not a second requirements contract or test checklist.
+The [Tabs DSDS specification](../../../../gen2/specs/components/tabs.dsds.yaml) is the editing home for component purpose, usage, accessibility requirements, and verification expectations for Tabs, Tab, and Tab Panel.
 
 The [pre-extraction accessibility document](https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md) preserves the original recommendations and historical verification marks. DSDS provenance links refer to that revision; those marks do not establish current test results.
 
-### Also read
-
-[Tabs context index](./README.md) for implementation and evidence, and [component decisions](./decisions.md) for rationale and open questions.
-
----
-
-## ARIA and WCAG context
-
-### Pattern in the APG
+[Tabs context index](./README.md) links implementation and evidence. The [migration roadmap](./rendering-and-styling-migration-analysis.md) preserves navigation to the original migration record.
 
 The original analysis used the APG tabs pattern and Inclusive Components as supporting sources. The extracted pattern identity and guidance on alternatives, including many-tab and responsive-layout considerations, are maintained in the public guidelines rather than as recommendations on this context page.
 
-### First-gen (`sp-tabs`) activation and keyboard
+The following excerpts record 1st-gen activation and keyboard behavior, not the gen2 contract.
 
 `<sp-tabs>` maps APG manual vs automatic activation to the boolean `auto` attribute / property (default `false`). The JSDoc points authors to [Deciding When to Make Selection Automatically Follow Focus](https://w3c.github.io/aria-practices/#kbd_selection_follows_focus) (same idea as the APG examples).
 
@@ -103,32 +91,18 @@ The original analysis used the APG tabs pattern and Inclusive Components as supp
 
 - **Automatic pattern** (`auto` true) — matches [tabs with automatic activation](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-automatic/): when roving focus enters a tab, `elementEnterAction` runs `selectTarget(el)`, so selection (and visible panel) follows arrow navigation without a separate Enter or Space. Click still selects via `onClick`.
 
-### Cross-root design context
+The original cross-root analysis listed ElementInternals, light-DOM slots, and synchronized light-child IDs as candidates without settling an implementation strategy.
 
-The cross-root accessibility outcome is maintained in DSDS as `resolvable-tab-panel-references`. The original analysis did not settle an implementation strategy; it listed ElementInternals, light-DOM slots, and synchronized light-child IDs as candidates. That historical discussion is not evidence that every candidate is supported or verified.
+The focus-infrastructure analysis, informed by [PR #6129](https://github.com/adobe/spectrum-web-components/pull/6129), distinguished broadly shared Home/End, wrapping, and orientation behavior from behavior shared only by a few widgets. It favored extending the shared controller for the former and a composable helper or optional mode for the latter, rather than duplicating behavior in every component. This is the rationale behind the extracted shared-focus guidance, not a new implementation task.
 
-### Focus infrastructure rationale
+## Open questions
 
-When implementation gaps appear, classify missing behavior:
+Current rationale and unresolved decisions remain in the [component decision record](./decisions.md). This cleanup settles no additional accessibility decisions; the original cross-root candidate list does not choose an implementation strategy.
 
-| If the behavior is… | Prefer… |
-| --- | --- |
-| **Shared broadly** (Home/End, wrap, orientation for most roving tabindex / focus groups) | Extend `FocusgroupNavigationController` (or a shared core utility) so menus, toolbars, tabs, etc. stay consistent. |
-| **Shared narrowly** (e.g. tabs + toolbar, but not every group) | Add a small composable helper or optional controller mode rather than duplicating in each component. |
+## Evidence limits
 
----
+The target remains WCAG 2.2 Level AA. Extraction and schema validation do not establish compliance or executed coverage. Original verification marks are historical, and legacy code excerpts do not prove current gen2 behavior. Listing cross-root candidates does not establish that each is supported or verified.
 
-## References
+## Legacy Jira inventories
 
-- [WAI-ARIA APG: Tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/)
-- [WAI-ARIA APG: Example of tabs with automatic activation](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-automatic/)
-- [WAI-ARIA APG: Example of tabs with manual activation](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/examples/tabs-manual/)
-- [Deque University: Tabpanel](https://dequeuniversity.com/library/aria/tabpanel)
-- [Inclusive Components: Tabbed interfaces](https://inclusive-components.design/tabbed-interfaces/)
-- [spectrum-web-components PR #6129 — Focusgroup navigation controller](https://github.com/adobe/spectrum-web-components/pull/6129)
-- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
-- [Info and relationships (WCAG 1.3.1)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html)
-- [Keyboard (WCAG 2.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html)
-- [Focus order (WCAG 2.4.3)](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html)
-- [Name, role, value (WCAG 4.1.2)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html)
-- [Tabs migration roadmap](./rendering-and-styling-migration-analysis.md)
+No component-specific Jira inventory was retained in the source document. This is not evidence that no legacy accessibility issues exist.

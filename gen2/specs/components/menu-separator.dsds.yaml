@@ -54,9 +54,10 @@ entries:
               ]
           - id: separator-contrast
             level: must
-            statement: Review the separator line's non-text contrast against the menu background and its forced-colors presentation. There is no interactive focus indicator, form value or default announcement region on this primitive.
+            statement: Review the separator line's non-text contrast against the menu background and its forced-colors presentation. Consume the intended menu-context thickness and spacing tokens rather than hard-coding source-reported pixel measurements; the spacing-token discrepancy remains unresolved in the plan. There is no interactive focus indicator, form value or default announcement region on this primitive.
             evidence:
               - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/migration-plan.md#accessibility-semantics-notes-gen2
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/migration-plan.md
             checks: [{ to: menu-separator#separator-visual-verification }]
       - kind: definitions
         for: all
@@ -89,7 +90,7 @@ entries:
                 rel: cites
           - id: separator-visual-verification
             title: Line contrast and context sizes
-            description: Review contrast, thickness, margins and forced colors against the menu surface across supported menu sizes. Validate source-reported 2px medium thickness without introducing a size attribute or treating Figma interpretation as fresh verification.
+            description: Review contrast, thickness, margins and forced colors against the menu surface across supported menu sizes. Validate source-reported 2px medium thickness and intended context-token consumption without introducing a size attribute, hard-coding the disputed spacing, or treating Figma interpretation as fresh verification. Keep the 7px design versus 5px reviewed-token discrepancy open until the design/token decision is settled.
             refs:
               - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/migration-plan.md#visual-matrix-gen2
                 rel: cites

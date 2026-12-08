@@ -11,27 +11,32 @@
 <details open>
 <summary><strong>In this doc</strong></summary>
 
-- [Overview](#overview)
-- [Analysis context and evidence limits](#analysis-context-and-evidence-limits)
-- [Related 1st-gen accessibility (Jira)](#related-1st-gen-accessibility-jira)
+- [Historical analysis](#historical-analysis)
+- [Open questions](#open-questions)
+- [Evidence limits](#evidence-limits)
+- [Legacy Jira inventories](#legacy-jira-inventories)
 
 </details>
 
 <!-- Document content (editable) -->
 
-## Overview
+## Historical analysis
 
-The draft [Menu Item Checkbox DSDS](../../../../gen2/specs/components/menu-item-checkbox.dsds.yaml) owns public guidelines on what Checkbox Menu Item is, when to use it or an alternative, and what it is not, together with proposed semantics, interaction, visual accessibility, and verification expectations. Purpose is recorded in the `component-purpose` guideline, not only the entry description. This component is not implemented in the inspected checkout and has no standalone migration plan. Extraction neither expands Menu's current allow-list nor establishes WCAG 2.2 Level AA compliance or test results.
+The draft [Menu Item Checkbox DSDS](../../../../gen2/specs/components/menu-item-checkbox.dsds.yaml) is the editing home for component purpose, usage, accessibility requirements, and verification expectations.
 
-## Analysis context and evidence limits
+The original analysis reviewed the documented React Spectrum Menu API, not its implementation. It compared independent on/off rows with WAI-ARIA's aggregate mixed-state possibility. Reviewed on/off designs and 1st-gen handling did not establish aggregate state as a capability, and different sibling values were not evidence of an aggregate. The APG editor example informed the proposed key-specific dismissal model.
 
-The original analysis reviewed the documented React Spectrum Menu API, not its implementation. The user-supplied `S2 _ Web (3).pdf`, pages 1, 3, and 4, showed selected/unselected multiple-selection rows with checkbox and switch presentations. No source/frame URL was supplied. That export informed visual/checked-state guidance, not keyboard interaction or form behavior.
+## Open questions
 
-WAI-ARIA permits aggregate mixed checkbox-menu-item state, but reviewed on/off designs and 1st-gen handling do not establish it as a capability. Aggregate activation and announcements need a separate explicit definition. Different sibling values do not establish an aggregate. The APG editor example supports the proposed key-specific dismissal model but is illustrative, not production AT-support evidence.
+The [Menu plan](../menu/migration-plan.md) and [roadmap](../menu/rendering-and-styling-migration-analysis.md) retain shared phase/dependency context. Parent integration is missing, and Q4's disabled-focus policy review remains open. Selection-mode ownership and mixed-menu UX are unsettled, as are any public checked-property name or selection event. Aggregate activation and announcements would need separate explicit design before being specified.
 
-The [Menu plan](../menu/migration-plan.md) and [roadmap](../menu/rendering-and-styling-migration-analysis.md) retain shared phase/dependency context. Parent integration is missing, and Q4's disabled-focus policy review remains open. Selection-mode ownership and mixed-menu UX in the plan are not settled by extracting this semantic contract. No public checked-property name or selection event is chosen here.
+## Evidence limits
 
-## Related 1st-gen accessibility (Jira)
+This component is not implemented in the inspected checkout and has no standalone migration plan. Extraction neither expands Menu's current allow-list nor establishes WCAG 2.2 Level AA compliance or test results. The APG example is illustrative, not production AT-support evidence.
+
+The user-supplied `S2 _ Web (3).pdf`, pages 1, 3, and 4, showed selected/unselected multiple-selection rows with checkbox and switch presentations. No source/frame URL was supplied. That export informed visual/checked-state guidance, not keyboard interaction or form behavior. Jira descriptions and acceptance criteria were not inspected during extraction.
+
+## Legacy Jira inventories
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 | --- | --- | --- | --- | --- |

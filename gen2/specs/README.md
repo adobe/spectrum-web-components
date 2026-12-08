@@ -37,6 +37,8 @@ The [JSDoc and CEM findings](jsdoc-cem-findings.md) record the remaining Phase 4
 
 ## Planning documents
 
+The reconciled Tabs, Text Field, and Menu-family accessibility context pages use only four sections: Historical analysis, Open questions, Evidence limits, and Legacy Jira inventories. Component purpose, usage, accessibility requirements, verification plans, and supporting standards belong in DSDS; historical sources stay beside the context they support.
+
 The worked tabs example starts at its [context index](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/README.md). It links the draft spec, one [component decision record](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/decisions.md), and a [temporary migration checklist](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-checklist.md). The old plan and styling-placeholder paths are navigation pointers; the index links the complete historical plan and verification procedures at a fixed revision.
 
 The [Text field accessibility context](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md) retains unique analysis and the unverified legacy Jira inventory. Its [migration plan](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md) retains decisions, dependencies, open work, and historical completion marks. Extracted requirements and verification expectations are maintained in DSDS, with immutable references to the original source sections. Text area and combobox documents are unchanged.
@@ -58,4 +60,4 @@ node "$DSDS_ROOT/scripts/validate/validate.js" gen2/specs/system.dsds.yaml gen2/
 node "$DSDS_ROOT/scripts/validate/lint-docs.js" gen2/specs/system.dsds.yaml gen2/specs/components/*.dsds.yaml
 ```
 
-Validate the system document and component documents together so cross-file references and source paths resolve. The initial expected lint warnings are DSDS-15 (missing when-to-use guidance) on the badge and action-button stubs and the tab and tab-panel entries. Schema validation does not establish that the draft requirements match the implementation or that the referenced tests cover each rule.
+Validate the system document and component documents together so cross-file references and source paths resolve. The extraction baseline has DSDS-14 advisories for unannotated verification methods and two DSDS-15 warnings for missing when-to-use guidance on the badge and action-button stubs. Tab and Tab Panel now have usage guidelines. Schema validation does not establish that the draft requirements match the implementation or that the referenced tests cover each rule.
