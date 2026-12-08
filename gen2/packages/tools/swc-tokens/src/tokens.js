@@ -408,6 +408,43 @@ function isColorSchemeSet(value) {
   );
 }
 
+// Only color tokens are eligible for use with light-dark(). Other light/dark
+// sets are emitted as separate `-light` and `-dark` custom properties.
+const usesLightDark = (name) => name.includes('color') || /\d$/.test(name);
+
+const COLOR_VALUE =
+  /^(#|(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|light-dark)\()/i;
+
+// Follows var() references to other tokens to find out if a value is a color.
+function isColorValue(value, tokens, prefix, seen = new Set()) {
+  if (isColorSchemeSet(value)) {
+    return [value.light, value.dark].every((v) =>
+      isColorValue(v, tokens, prefix, seen)
+    );
+  }
+
+  if (typeof value !== 'string') {
+    return false;
+  }
+
+  if (COLOR_VALUE.test(value)) {
+    return true;
+  }
+
+  const propertyPrefix = createPropertyName('', prefix);
+  const name = value.match(/^var\((--[\w-]+)\)$/)?.[1];
+  if (!name?.startsWith(propertyPrefix)) {
+    return false;
+  }
+
+  const key = name.slice(propertyPrefix.length);
+  if (seen.has(key) || !(key in tokens)) {
+    return false;
+  }
+
+  return isColorValue(tokens[key], tokens, prefix, new Set(seen).add(key));
+}
+
 function isScaleSet(value) {
   return (
     value &&
@@ -611,8 +648,7 @@ export async function generateCSS(prefix, debug = false) {
     // Handle multi-value sets
     if (typeof value === 'object' && !Array.isArray(value)) {
       if (isColorSchemeSet(value)) {
-        if (!name.includes('color') && !name.match(/(\d+)$/)) {
-          // only colors are eligible for use with light-dark()
+        if (!usesLightDark(name)) {
           write(`${name}-light`, value.light, nonScaling);
           write(`${name}-dark`, value.dark, nonScaling);
         } else {
@@ -823,9 +859,38 @@ export async function lookupToken(key, prefix) {
     throw new Error(`token() not found: '${key}'`);
   }
 
-  return typeof tokens[key] === 'object'
-    ? `var(${createPropertyName(key, prefix)})`
-    : cssSyntaxConversions(key, tokens[key]);
+  const value = tokens[key];
+  const property = createPropertyName(key, prefix);
+
+  if (typeof value !== 'object' || value === null) {
+    return cssSyntaxConversions(key, value);
+  }
+
+  // Must match the custom properties that generateCSS() writes for objects.
+  if (isColorSchemeSet(value) && !usesLightDark(key)) {
+    if (!isColorValue(value, tokens, prefix)) {
+      throw new Error(
+        `token() cannot resolve '${key}': its light and dark values are not colors, so light-dark() cannot switch them. Use var(${property}-light) and var(${property}-dark) instead.`
+      );
+    }
+
+    return `light-dark(var(${property}-light), var(${property}-dark))`;
+  }
+
+  if (
+    !isColorSchemeSet(value) &&
+    !isScaleSet(value) &&
+    serializeTokenValue(value) == null
+  ) {
+    const parts = Object.entries(value)
+      .map(([part, partValue]) => `${part}: ${partValue}`)
+      .join(', ');
+    throw new Error(
+      `token() cannot resolve '${key}': it is a composite token with no single CSS value. Use its parts instead (${parts}).`
+    );
+  }
+
+  return `var(${property})`;
 }
 
 // test exports (non-public API)

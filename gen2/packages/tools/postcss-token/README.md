@@ -118,6 +118,23 @@ box-shadow: token('drop-shadow-dragged');
 box-shadow: var(--swc-drop-shadow-dragged);
 ```
 
+### Light/Dark Tokens Split Into Two Properties
+
+Some light/dark color tokens are emitted as separate `-light` and `-dark` custom properties. `token()` combines them with `light-dark()`:
+
+```css
+background: token('opacity-checkerboard-square-dark');
+```
+
+⬇
+
+```css
+background: light-dark(
+  var(--swc-opacity-checkerboard-square-dark-light),
+  var(--swc-opacity-checkerboard-square-dark-dark)
+);
+```
+
 ### Nested and Fallback Usage
 
 ```css
@@ -141,6 +158,11 @@ color: token('not-a-real-token');
 ```
 Error: token() not found: 'not-a-real-token'
 ```
+
+The plugin also throws for a token that has no single CSS value:
+
+- A light/dark token whose values are not colors, such as `overlay-opacity`. `light-dark()` accepts only colors, so use `var(--swc-overlay-opacity-light)` and `var(--swc-overlay-opacity-dark)` directly.
+- A composite token, such as the typography token `component-m-bold`. The error lists its parts, which you can reference one at a time.
 
 ## Plugin Options
 
