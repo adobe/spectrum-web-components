@@ -80,7 +80,7 @@
     - Swatch
     - Swatch Group
     - Switch
-    - Tabs
+    - [Tabs](03_components/tabs/README.md)
     - Tag
     - Tags
     - Text Area

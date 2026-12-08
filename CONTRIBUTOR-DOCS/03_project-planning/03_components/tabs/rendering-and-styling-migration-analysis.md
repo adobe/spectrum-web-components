@@ -1,29 +1,15 @@
 <!-- Generated breadcrumbs - DO NOT EDIT -->
 
-[CONTRIBUTOR-DOCS](../../../README.md) / [Project planning](../../README.md) / [Components](../README.md) / Tabs / Tabs migration roadmap
+[CONTRIBUTOR-DOCS](../../../README.md) / [Project planning](../../README.md) / [Components](../README.md) / [Tabs](README.md) / Tabs styling context (moved)
 
 <!-- Document title (editable) -->
 
-# Tabs migration roadmap
-
-<!-- Generated TOC - DO NOT EDIT -->
-
-<details open>
-<summary><strong>In this doc</strong></summary>
-
-- [Overview](#overview)
-- [Resources](#resources)
-
-</details>
+# Tabs styling context (moved)
 
 <!-- Document content (editable) -->
 
-## Overview
+Use the [tabs context index](README.md) for styling source and planning links. The former rendering/styling placeholder contained no analysis to extract.
 
-This file is a **placeholder** for **`swc-tabs`**, **`swc-tab`**, **`swc-tab-panel`**, and related **gen2** rendering, CSS, and DOM migration planning. Until it is expanded, treat **`1st-gen/packages/tabs`** (`<sp-tabs>`, `<sp-tab>`, `<sp-tab-panel>`) as the reference.
+This pointer preserves incoming links from the separately maintained [accessibility specification](component-accessibility-specification.md).
 
-For **accessibility** targets, APG **automatic** vs **manual** activation, and **focus** **management**, see [Tabs component accessibility specification](./component-accessibility-specification.md).
-
-## Resources
-
-- [Tabs component accessibility specification](./component-accessibility-specification.md)
+**Removal condition:** Delete this pointer once that workstream updates the accessibility specification's links to this file to point to the tabs context index instead. Before deletion, check for any other current references; regenerate contributor navigation after deletion. Fixed-revision links to the original placeholder remain valid without this file.

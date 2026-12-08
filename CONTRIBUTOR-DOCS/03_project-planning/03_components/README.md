@@ -176,10 +176,12 @@
 - Switch
     - [Switch component accessibility specification](switch/component-accessibility-specification.md)
     - [Switch migration roadmap](switch/rendering-and-styling-migration-analysis.md)
-- Tabs
+- [Tabs](tabs/README.md)
     - [Tabs component accessibility specification](tabs/component-accessibility-specification.md)
-    - [Tabs migration plan](tabs/migration-plan.md)
-    - [Tabs migration roadmap](tabs/rendering-and-styling-migration-analysis.md)
+    - [Tabs decisions](tabs/decisions.md)
+    - [Tabs migration checklist](tabs/migration-checklist.md)
+    - [Tabs planning (moved)](tabs/migration-plan.md)
+    - [Tabs styling context (moved)](tabs/rendering-and-styling-migration-analysis.md)
 - Tag
     - [Tag migration roadmap](tag/rendering-and-styling-migration-analysis.md)
 - Tags

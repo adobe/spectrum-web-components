@@ -1,0 +1,149 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: component
+    id: status-light
+    name: Status light
+    description: A colored dot with a text label that shows the status or category of an entity.
+    metadata:
+      # Placeholder. StatusLight.ts has no @status tag yet.
+      status: { status: experimental }
+      since: 2.0.0-beta.1
+      tags: [status, feedback]
+
+    sourceFiles:
+      - platform: web-component
+        file: gen2/packages/swc/components/status-light/StatusLight.ts
+
+    imports:
+      - platform: web-component
+        code: import '@adobe/spectrum-wc/components/status-light/swc-status-light.js';
+        package: '@adobe/spectrum-wc'
+
+    alternatives:
+      - to: badge
+        note: Use for a small label without the dot.
+      - to: action-button
+        note: Use when the status must be clickable.
+
+    refs:
+      - href: ../../packages/swc/components/status-light/stories/status-light.stories.ts
+        rel: demo
+
+    traits:
+      # One trait whose id matches the real `variant` attribute.
+      # Semantic values come first; `neutral` is first because it is the default.
+      - traitType: variant
+        kind: enum
+        id: variant
+        name: Variant
+        description: Changes the color of the dot. Semantic values carry meaning; color values are for categories.
+        values:
+          - id: neutral
+            description: 'Default. For archived, deleted, paused, draft, not started, or ended.'
+          - id: info
+            description: For active, in use, live, or published.
+          - id: positive
+            description: For approved, complete, success, new, purchased, or licensed.
+          - id: notice
+            description: For needs approval, pending, scheduled, syncing, indexing, or processing.
+          - id: negative
+            description: For error, alert, rejected, or failed.
+          - { id: fuchsia, description: Category color. }
+          - { id: indigo, description: Category color. }
+          - { id: magenta, description: Category color. }
+          - { id: purple, description: Category color. }
+          - { id: seafoam, description: Category color. }
+          - { id: yellow, description: Category color. }
+          - { id: chartreuse, description: Category color. }
+          - { id: celery, description: Category color. }
+          - { id: cyan, description: Category color. }
+          - { id: pink, description: Category color. New in gen2. }
+          - { id: turquoise, description: Category color. New in gen2. }
+          - { id: brown, description: Category color. New in gen2. }
+          - { id: cinnamon, description: Category color. New in gen2. }
+          - { id: silver, description: Category color. New in gen2. }
+      - traitType: variant
+        kind: enum
+        id: size
+        name: Size
+        description: Changes the size of the dot and the label.
+        # Default `m` must be first. Display order (s, m, l, xl) is in $extensions.
+        values:
+          - { id: m, name: Medium, description: Default. For typical use. }
+          - {
+              id: s,
+              name: Small,
+              description: For inline or space-constrained areas.,
+            }
+          - { id: l, name: Large, description: For prominent displays. }
+          - {
+              id: xl,
+              name: Extra large,
+              description: For high-priority statuses.,
+            }
+
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - level: should
+            statement: Use to show the status of an entity, such as "Approved" or "Sync failed".
+            checkedBy: manual
+          - level: should
+            statement: Use color variants for 8 or fewer categories.
+            checkedBy: manual
+          - level: should-not
+            statement: Do not use for an interactive or removable label. Use an action button or a tag.
+            checkedBy: manual
+
+      - kind: guidelines
+        for: all
+        title: Accessibility
+        items:
+          - level: must
+            statement: Give every status light an accessible name, from slot text, `aria-label`, or `aria-labelledby`.
+            # No test enforces this today. axe in a consumer app would catch a missing name.
+            checkedBy: assisted
+            evidence:
+              - href: https://www.w3.org/TR/WCAG22/#name-role-value
+          - level: must
+            statement: Do not use color alone to show the status. The label text must say what the status is.
+            checkedBy: manual
+            evidence:
+              - href: https://www.w3.org/TR/WCAG22/#use-of-color
+          - level: must-not
+            statement: Do not add `role="status"` or `aria-live` to a static status light.
+            checkedBy: manual
+          - level: must-not
+            statement: Do not make the status light focusable.
+            # No test checks this today. Candidate for a new test.
+            checkedBy: manual
+
+      - kind: guidelines
+        for: human
+        title: Content
+        items:
+          - level: should
+            statement: Use specific labels, like "Approved", not color names, like "Green".
+            checkedBy: manual
+          - level: should
+            statement: To show an unavailable status, write it in the label, like "Unavailable". There is no disabled state.
+            checkedBy: manual
+
+      - kind: guidelines
+        for: agent
+        items:
+          - level: must-not
+            statement: Do not map `variant` to ARIA states, such as setting `aria-invalid` for `negative`.
+            checkedBy: assisted
+          - level: must-not
+            statement: Do not use a variant id, like "positive" or "celery", as the only label text.
+            checkedBy: assisted
+
+    $extensions:
+      com.adobe.swc:
+        displayOrder:
+          size: [s, m, l, xl]
