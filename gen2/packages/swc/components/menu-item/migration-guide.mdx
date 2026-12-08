@@ -1,0 +1,171 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Menu/Menu item/Migration guide" />
+
+# Menu item migration guide
+
+Replace `<sp-menu-item>` with `<swc-menu-item>`, move the item's text into a required `label` slot, and rename the `icon` and `value` slots. Migrate the parent `<sp-menu>` at the same time, because an item is only valid inside a menu; see the [Menu migration guide](?path=/docs/components-menu-migration-guide--docs).
+
+## Installation
+
+```bash
+# Remove
+npm uninstall @spectrum-web-components/menu
+
+# Add
+npm install @adobe/spectrum-wc
+```
+
+```js
+// Before
+import '@spectrum-web-components/menu/sp-menu-item.js';
+
+// After
+import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
+```
+
+> `@adobe/spectrum-wc` is a monolithic package. Importing via subpath (e.g., `@adobe/spectrum-wc/components/menu-item/swc-menu-item.js`) registers and loads only that component's bundle.
+
+## What changed
+
+### Renamed
+
+| Area           | Spectrum 1                      | Spectrum 2                                                                  |
+| -------------- | ------------------------------- | --------------------------------------------------------------------------- |
+| Tag            | `sp-menu-item`                  | `swc-menu-item`                                                             |
+| Import path    | `@spectrum-web-components/menu` | `@adobe/spectrum-wc/components/menu-item/swc-menu-item.js`                  |
+| Label          | Default slot                    | `label` slot, required (see [step 2](#2-move-content-into-the-named-slots)) |
+| Leading visual | `icon` slot                     | `visual` slot, which also accepts `swc-thumbnail`                           |
+| Trailing text  | `value` slot                    | `secondary` slot                                                            |
+| Custom props   | `--mod-menu-item-*`             | `--swc-menu-item-*`, in part only (see [Styling](#styling))                 |
+
+### Added in Spectrum 2
+
+| Addition                    | Notes                                                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Name and description wiring | The `label` slot provides the accessible name, and the `description` and `secondary` slots the accessible description. Spectrum 1 wired neither. |
+| `description` slot          | Supporting text below the label                                                                                                                  |
+| `swc-thumbnail` in `visual` | Thumbnails are sized separately from icons, so an item keeps its proportions at every size                                                       |
+| `xl` size                   | Joins `s` / `m` / `l`, set on the owning menu                                                                                                    |
+| `--swc-menu-item-*`         | Public theming hooks, including per-state background colors                                                                                      |
+
+### Removed in Spectrum 2
+
+| Removed                                               | Replacement                                                                                                                                                   |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setRole()`                                           | No replacement. A row is always `role="menuitem"`; checkbox and radio rows arrive as dedicated components.                                                    |
+| `value` property                                      | No replacement. This is the property, not the `value` slot, which is renamed to `secondary`. Track the chosen item from the menu's `click` event.             |
+| `selected`                                            | Not yet available. Item selection has not shipped in Spectrum 2.                                                                                              |
+| `active` / `focused`                                  | No replacement. The menu tracks focus with a roving tabindex.                                                                                                 |
+| `no-wrap`                                             | No replacement. Long items wrap within the menu's maximum width.                                                                                              |
+| `href`, `target`, `download`, `rel`, `referrerpolicy` | Not yet available. Navigate from the menu's `click` event, and do not slot an anchor element, which is an invalid child of ARIA role `menuitem`.              |
+| `has-submenu`, `open`, `submenu` slot                 | Not yet available. Submenus have not shipped in Spectrum 2.                                                                                                   |
+| `sp-menu-item-added` / `sp-menu-item-removed` events  | No replacement. The menu discovers its own items.                                                                                                             |
+| `--mod-menu-item-*` custom properties                 | `--swc-menu-item-*`, but only in part. Spectrum 1 exposed 45 of these hooks and Spectrum 2 exposes 19, so some have no replacement (see [Styling](#styling)). |
+
+## Update your code
+
+### 1. Rename the tag and import
+
+```html
+<!-- Before -->
+<sp-menu-item>Copy</sp-menu-item>
+
+<!-- After -->
+<swc-menu-item><span slot="label">Copy</span></swc-menu-item>
+```
+
+### 2. Move content into the named slots
+
+An item's text goes in a required `label` slot, so it stays distinct from the description and each part has a handle in the item layout. The `icon` slot is now `visual`, and the `value` slot is now `secondary`. An item without a `label` has no accessible name and logs a warning in development.
+
+Because the layout is a grid, visual order does not depend on the order the slots are authored in.
+
+```html
+<!-- Before -->
+<sp-menu-item>
+  <sp-icon-copy slot="icon"></sp-icon-copy>
+  Copy
+  <kbd slot="value">⌘C</kbd>
+</sp-menu-item>
+
+<!-- After -->
+<swc-menu-item>
+  <swc-icon-copy slot="visual"></swc-icon-copy>
+  <span slot="label">Copy</span>
+  <kbd slot="secondary">⌘C</kbd>
+</swc-menu-item>
+```
+
+### 3. Take size from the menu
+
+Set `size` on the owning `<swc-menu>`, which propagates its own size onto every item it slots. A `size` set on an item directly is overwritten on the next propagation, which runs whenever the menu's size changes or its slotted items change. Spectrum 1 had no per-item size at all, so there is nothing to remove here.
+
+### 4. Replace custom property overrides
+
+```css
+/* Before */
+sp-menu-item {
+  --mod-menu-item-label-color: var(--my-text-color);
+}
+
+/* After */
+swc-menu-item {
+  --swc-menu-item-label-color: var(--my-text-color);
+}
+```
+
+Check the [Styling](#styling) table first: some Spectrum 1 hooks have no Spectrum 2 equivalent.
+
+## Accessibility
+
+- An item is named from its `label` slot and described from its `description` and `secondary` slots, in that order. See [step 2](#2-move-content-into-the-named-slots).
+- Remove any `role` attribute you set on an item. An item is always `role="menuitem"`, set each time it connects to the DOM, so an authored value is overwritten.
+- `disabled` maps to `aria-disabled="true"`, not the native attribute. Disabled items stay focusable and keep their place in arrow-key navigation, so do not rely on them being skipped.
+- Give a slotted `visual` no accessible name of its own. The label already names the item, so an icon with its own label is announced twice.
+- Do not slot buttons, links, or other focusable elements into an item. They break the roving tabindex the menu uses.
+
+## Styling
+
+{/* @todo Replace the inline-styled callout in this section with `<swc-inline-alert>` once it is migrated to Spectrum 2. */}
+
+<div
+  style={{
+    borderLeft: '4px solid #e34850',
+    background: 'rgba(227, 72, 80, 0.10)',
+    padding: '12px 16px',
+    margin: '16px 0',
+    borderRadius: '4px',
+  }}
+>
+  <strong>🚫 Do not target internals.</strong> Internal classes,{' '}
+  <code>{'--_swc-menu-item-*'}</code> private properties, and shadow DOM are{' '}
+  <strong>not public API</strong>. Styling applied to them will break without
+  warning on minor releases.
+</div>
+
+`--swc-menu-item-padding-inline` is set by the owning menu, defaulting by `size`. Items and `swc-menu-separator` elements inherit it, so it controls both the row padding and the separator inset. Set it on `<swc-menu>` to change both, or on an item to override that one row.
+
+Items expose 19 public properties, covering part of the `--mod-menu-item-*` set. Spectrum 1 exposed 45 of those hooks. Anything not listed has no replacement, including the disabled colors, the focus-indicator color and width, and the CJK line heights. Those are handled by the component itself and are not consumer-overridable.
+
+| Property                                                                                                                   | Controls                          |
+| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `--swc-menu-item-min-block-size`, `--swc-menu-item-padding-block`, `--swc-menu-item-padding-inline`, `--swc-menu-item-gap` | Item size and spacing             |
+| `--swc-menu-item-corner-radius`                                                                                            | Corner radius                     |
+| `--swc-menu-item-background-color` and its `-hover`, `-focus`, and `-down` variants                                        | Item fill per state               |
+| `--swc-menu-item-label-color`, `--swc-menu-item-label-font-size`, `--swc-menu-item-label-line-height`                      | Label text                        |
+| `--swc-menu-item-description-color`, `--swc-menu-item-description-font-size`, `--swc-menu-item-description-line-height`    | Description text                  |
+| `--swc-menu-item-text-gap`                                                                                                 | Gap between label and description |
+| `--swc-menu-item-secondary-color`                                                                                          | Trailing text                     |
+| `--swc-menu-item-icon-size`, `--swc-menu-item-thumbnail-size`                                                              | Slotted visual, inline and block  |
+
+## Checklist
+
+- [ ] Update imports to `@adobe/spectrum-wc/components/menu-item/swc-menu-item.js`
+- [ ] Rename all `<sp-menu-item>` to `<swc-menu-item>`
+- [ ] Move each item's text into a `label` slot
+- [ ] Rename `icon` slots to `visual` and `value` slots to `secondary`
+- [ ] Move `size` from items onto the owning menu
+- [ ] Remove `active`, `focused`, `selected`, `value`, `no-wrap`, `has-submenu`, `open`, and `submenu` usage, and any `sp-menu-item-added` listeners
+- [ ] Replace `--mod-menu-item-*` with `--swc-menu-item-*` where an equivalent exists; check the [Styling](#styling) table, because some have no replacement
+- [ ] Hold off migrating items that use selection, links, or submenus; none of these have shipped in Spectrum 2 yet
