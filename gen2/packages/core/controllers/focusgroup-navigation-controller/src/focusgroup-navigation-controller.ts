@@ -12,6 +12,24 @@
 
 import type { ReactiveController, ReactiveElement } from 'lit';
 
+import { focusableSelector } from '@adobe/spectrum-wc-core/utils/index.js';
+
+/**
+ * Whether `root` may hold a focusable element, looking into nested open
+ * shadow roots, which focus delegation also reaches. A custom element without
+ * an open shadow root may hide one in a closed root, so it counts as one.
+ */
+function hasFocusableContent(root: ParentNode): boolean {
+  if (root.querySelector(focusableSelector)) {
+    return true;
+  }
+  return Array.from(root.querySelectorAll('*')).some((el) =>
+    el.shadowRoot
+      ? hasFocusableContent(el.shadowRoot)
+      : el.localName.includes('-')
+  );
+}
+
 // ─────────────────────────
 //     TYPES
 // ─────────────────────────
@@ -68,8 +86,9 @@ export type FocusgroupNavigationOptions = {
    * APG guidance.
    *
    * **Note:** Regardless of this flag, natively `disabled` elements are never
-   * chosen as the roving tab stop (`tabindex="0"`) because they cannot receive
-   * browser focus; see {@link applyRovingTabindex}. A future revision may
+   * chosen as the roving tab stop (`tabindex="0"`), and arrow keys step over
+   * the ones that cannot receive browser focus; see
+   * {@link applyRovingTabindex}. A future revision may
    * decouple native `disabled` and `aria-disabled` into separate options if
    * component migrations surface the need.
    *
@@ -681,12 +700,37 @@ export class FocusgroupNavigationController implements ReactiveController {
   }
 
   /**
+   * Whether `el` can't take focus because it's disabled: a disabled built-in
+   * control, a disabled host that delegates focus but has no focusable shadow
+   * content left, or a disabled form-associated custom element that doesn't
+   * delegate. A disabled custom element that takes focus itself, such as a
+   * menu row, can. When a closed shadow root hides the answer, `el` counts as
+   * able to take focus, so arrow keys never skip a reachable item.
+   */
+  private cannotTakeFocus(el: HTMLElement): boolean {
+    if (!this.isNativelyDisabled(el)) {
+      return false;
+    }
+    if (!el.localName.includes('-')) {
+      return true;
+    }
+    const root = el.shadowRoot;
+    if (!root) {
+      return false;
+    }
+    return root.delegatesFocus
+      ? !hasFocusableContent(root)
+      : el.matches(':disabled');
+  }
+
+  /**
    * Sets `tabindex="-1"` on ineligible raw items, then assigns `tabindex="0"` to
    * `active` (or the first eligible item if `active` is not eligible) and `-1` to the rest.
    *
    * When `skipDisabled` is false, natively disabled items remain in the eligible list
-   * for arrow navigation but are never chosen as the roving tab stop because they
-   * cannot receive focus. The tab stop falls through to the nearest non-disabled item.
+   * but are never chosen as the roving tab stop because they cannot receive focus.
+   * The tab stop falls through to the nearest non-disabled item, and linear key
+   * navigation steps over the ones that can't take focus (see {@link cannotTakeFocus}).
    *
    * Dispatches the active-change event and {@link FocusgroupNavigationOptions.onActiveItemChange}.
    *
@@ -925,6 +969,11 @@ export class FocusgroupNavigationController implements ReactiveController {
 
     const isGrid = this.options.direction === 'grid';
     const rows = isGrid ? this.getRows(items) : null;
+    // Arrows, Home, End, and page keys in linear modes step over an item that
+    // can't take focus instead of stopping in place.
+    const linearItems = isGrid
+      ? items
+      : items.filter((el) => el === target || !this.cannotTakeFocus(el));
 
     if (
       isGrid &&
@@ -957,7 +1006,7 @@ export class FocusgroupNavigationController implements ReactiveController {
       (event.key === 'PageUp' || event.key === 'PageDown')
     ) {
       const pageNext = this.navigatePage(
-        items,
+        linearItems,
         target,
         event.key === 'PageDown' ? pageMagnitude : -pageMagnitude,
         rows
@@ -974,13 +1023,25 @@ export class FocusgroupNavigationController implements ReactiveController {
 
     switch (this.options.direction) {
       case 'horizontal':
-        next = this.navigateLinear(items, target, event.key, 'horizontal', rtl);
+        next = this.navigateLinear(
+          linearItems,
+          target,
+          event.key,
+          'horizontal',
+          rtl
+        );
         break;
       case 'vertical':
-        next = this.navigateLinear(items, target, event.key, 'vertical', rtl);
+        next = this.navigateLinear(
+          linearItems,
+          target,
+          event.key,
+          'vertical',
+          rtl
+        );
         break;
       case 'both':
-        next = this.navigateBothAxes(items, target, event.key, rtl);
+        next = this.navigateBothAxes(linearItems, target, event.key, rtl);
         break;
       case 'grid':
         next = this.navigateGrid(target, event.key, rtl, rows!);
@@ -1016,11 +1077,13 @@ export class FocusgroupNavigationController implements ReactiveController {
           this.moveKeyNavigationFocusTo(boundary);
         }
       } else {
-        if (items.length === 0) {
+        if (linearItems.length === 0) {
           return;
         }
         const boundary =
-          event.key === 'Home' ? items[0] : items[items.length - 1];
+          event.key === 'Home'
+            ? linearItems[0]
+            : linearItems[linearItems.length - 1];
         if (boundary && boundary !== target) {
           event.preventDefault();
           this.moveKeyNavigationFocusTo(boundary);
