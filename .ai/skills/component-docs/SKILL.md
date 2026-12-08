@@ -1,13 +1,8 @@
 ---
 name: component-docs
-description: Run this skill yourself when the user asks about a component's props, API, or usage. It looks up the components of a project with Storybook, with their props and usage examples as Storybook documents them, to answer such a question or to reuse existing components instead of building duplicates.
+description: Looks up gen2 components' attributes, slots, CSS custom properties, and usage examples through the Storybook CLI. Use when asked about a component's API or usage, or before building UI that could reuse an existing component.
 ---
 
-Prerequisites:
+Run Storybook CLI commands from `gen2/packages/swc`, where Storybook 11 is installed.
 
-1. Storybook must be installed in the project. If it is not, read the components' source files instead.
-2. Storybook must be 11.0 or later. An 11.0 prerelease (`11.0.0-alpha.x`, `-beta.x` or `-rc.x`) or a canary build (`0.0.0-pr-*`) also counts. If it is older, invoke the `/storybook-upgrade` skill only after the user explicitly approves an upgrade; until then, read the components' source files instead.
-
-Run every Storybook CLI command from the package where Storybook is installed (in a monorepo often a leaf package such as `packages/ui`).
-
-Run `npx storybook skills component-docs` in a command of its own before you read any component's source, and follow its output: it lists the commands that show this project's components, props, and usage examples, and when to use them.
+Run `npx storybook skills component-docs` in a command of its own, before you read any component's source, and follow its output: it lists the `storybook tools docs` commands and when to use each. The props come from the Custom Elements Manifest, so run `yarn analyze` first when a component's API changed since the last build.

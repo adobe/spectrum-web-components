@@ -164,8 +164,6 @@ export default defineConfig([
       '**/custom-elements.json',
       '**/tokens.css',
       '**/tokens.json',
-      // Written by the `skills` CLI (Storybook agent skills); key order is the tool's.
-      'skills-lock.json',
       'gen2/packages/swc/stylesheets/global/**',
       // Config and tooling files (Node env; skip lint to avoid needing node globals for many files)
       '**/*.config.js',
