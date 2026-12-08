@@ -13,7 +13,7 @@
 import { HeaderMdx, useOf } from '@storybook/addon-docs/blocks';
 import React from 'react';
 
-import { ApiTable } from './ApiTable.js';
+import { ApiTable, hasApiContent } from './ApiTable.js';
 import { SpectrumStories } from './SpectrumStories.js';
 
 /**
@@ -52,22 +52,31 @@ export const DocsFooter = () => {
       | undefined) ?? [];
   const hasAdditionalApiTables = additionalApiTables.length > 0;
 
+  // An element with no public surface would otherwise render an "API" heading
+  // over nothing. Each extra element is checked on its own, so one empty
+  // sibling does not take the whole section down.
+  const apiTags = additionalApiTables.filter((tag) => hasApiContent(tag));
+  const mainHasApi = hasApiContent(mainComponent);
+  const showApi = mainHasApi || apiTags.length > 0;
+
   return (
     <>
-      {!isController && !isUtility && (
+      {!isController && !isUtility && showApi && (
         <>
           <HeaderMdx as="h2" id="api">
             API
           </HeaderMdx>
           {hasAdditionalApiTables ? (
             <>
-              {mainComponent && (
-                <HeaderMdx as="h3" id={`api-${mainComponent}`}>
-                  {mainComponent}
-                </HeaderMdx>
+              {mainComponent && mainHasApi && (
+                <>
+                  <HeaderMdx as="h3" id={`api-${mainComponent}`}>
+                    {mainComponent}
+                  </HeaderMdx>
+                  <ApiTable sectionHeadingAs="h4" />
+                </>
               )}
-              <ApiTable sectionHeadingAs="h4" />
-              {additionalApiTables.map((tag) => (
+              {apiTags.map((tag) => (
                 <React.Fragment key={tag}>
                   <HeaderMdx as="h3" id={`api-${tag}`}>
                     {tag}

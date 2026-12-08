@@ -4,7 +4,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Menu migration guide
 
-Replace `<sp-menu>` with `<swc-menu>`, update the imports, and author a real trigger element for `swc-menu` to reference. Migrate the rows with the [Menu item migration guide](?path=/docs/components-menu-menu-item-migration-guide--docs), and dividers with the [Menu separator migration guide](?path=/docs/components-menu-menu-separator-migration-guide--docs). `sp-menu-group` has not migrated yet.
+Replace `<sp-menu>` with `<swc-menu>`, `<sp-menu-item>` with `<swc-menu-item>`, and `<sp-menu-divider>` with `<swc-menu-separator>`. Update the imports, author a real trigger element for `swc-menu` to reference, and move each item's content into its named slots. `sp-menu-group` has not migrated yet.
 
 ## Installation
 
@@ -25,6 +25,7 @@ import '@spectrum-web-components/menu/sp-menu.js';
 // After
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
+import '@adobe/spectrum-wc/components/menu-separator/swc-menu-separator.js';
 ```
 
 > `@adobe/spectrum-wc` is a monolithic package. Importing via subpath (e.g., `@adobe/spectrum-wc/components/menu/swc-menu.js`) registers and loads only that component's bundle.
@@ -37,19 +38,28 @@ import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 | -------------- | -------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Tag            | `sp-menu`                              | `swc-menu`                                                                                  |
 | Import path    | `@spectrum-web-components/menu`        | `@adobe/spectrum-wc/components/menu/swc-menu.js`                                            |
-| `close` event  | `close`                                | `swc-close` / `swc-after-close` (see [step 4](#4-listen-for-the-new-open-and-close-events)) |
+| `close` event  | `close`                                | `swc-close` / `swc-after-close` (see [step 6](#6-listen-for-the-new-open-and-close-events)) |
 | Default `size` | No reflected default (`noDefaultSize`) | `'m'`, set on the menu (see [step 3](#3-set-size-on-the-menu))                              |
+| Item tag       | `sp-menu-item`                         | `swc-menu-item`                                                                             |
+| Item label     | Default slot                           | `label` slot, required (see [step 4](#4-move-item-content-into-the-named-slots))            |
+| Item visual    | `icon` slot                            | `visual` slot, which also accepts `swc-thumbnail`                                           |
+| Item trailing  | `value` slot                           | `secondary` slot                                                                            |
+| Divider tag    | `sp-menu-divider`                      | `swc-menu-separator` (see [step 5](#5-replace-dividers-with-separators))                    |
 
 ### Added in Spectrum 2
 
-| Addition                             | Notes                                                                                                |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
-| `for` / `triggerElement`             | References an externally-authored trigger; required, see [step 2](#2-author-and-reference-a-trigger) |
-| `placement`                          | 12 values covering all six sides with two alignments each; default `'bottom-start'`                  |
-| `should-flip`                        | Reposition to the opposite side when the requested side doesn't fit; default `true`                  |
-| `open`                               | Reflected boolean controlling visibility                                                             |
-| `xl` size                            | Joins `s` / `m` / `l`                                                                                |
-| `swc-open` / `swc-after-open` events | Fire as the menu opens                                                                               |
+| Addition                             | Notes                                                                                                                              |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `for` / `triggerElement`             | References an externally-authored trigger; required, see [step 2](#2-author-and-reference-a-trigger)                               |
+| `placement`                          | 12 values covering all six sides with two alignments each; default `'bottom-start'`                                                |
+| `should-flip`                        | Reposition to the opposite side when the requested side doesn't fit; default `true`                                                |
+| `open`                               | Reflected boolean controlling visibility                                                                                           |
+| `xl` size                            | Joins `s` / `m` / `l`                                                                                                              |
+| `swc-open` / `swc-after-open` events | Fire as the menu opens                                                                                                             |
+| Item name and description wiring     | An item's `label` slot provides its accessible name, and `description` then `secondary` its description. Spectrum 1 wired neither. |
+| Item `description` slot              | Supporting text below the label                                                                                                    |
+| `swc-thumbnail` in `visual`          | Thumbnails are sized separately from icons, so an item keeps its proportions at every size                                         |
+| `--swc-menu-item-*`                  | Public theming hooks for items, including per-state background colors                                                              |
 
 ### Removed in Spectrum 2
 
@@ -118,7 +128,53 @@ Keep setting `size` on the menu, as before. `swc-menu` propagates its own `size`
 </swc-menu>
 ```
 
-### 4. Listen for the new open and close events
+### 4. Move item content into the named slots
+
+An item's text goes in a required `label` slot, so it stays distinct from the description and each part has a handle in the item layout. The `icon` slot is now `visual`, and the `value` slot is now `secondary`. An item without a `label` has no accessible name and logs a warning in development.
+
+Because the row layout is a grid, visual order does not depend on the order the slots are authored in.
+
+```html
+<!-- Before -->
+<sp-menu-item>
+  <sp-icon-copy slot="icon"></sp-icon-copy>
+  Copy
+  <kbd slot="value">⌘C</kbd>
+</sp-menu-item>
+
+<!-- After -->
+<swc-menu-item>
+  <swc-icon-copy slot="visual"></swc-icon-copy>
+  <span slot="label">Copy</span>
+  <kbd slot="secondary">⌘C</kbd>
+</swc-menu-item>
+```
+
+### 5. Replace dividers with separators
+
+`<sp-menu-divider>` becomes `<swc-menu-separator>`. Drop its `size` attribute, which is gone, and any `--mod-divider-*` overrides. A separator must be a direct child of `swc-menu`, never inside a menu group, so flatten groups that wrapped one. `swc-menu-group` has not shipped yet.
+
+```html
+<!-- Before -->
+<sp-menu>
+  <sp-menu-group>
+    <span slot="header">Edit</span>
+    <sp-menu-item>Cut</sp-menu-item>
+    <sp-menu-divider size="s"></sp-menu-divider>
+    <sp-menu-item>Paste</sp-menu-item>
+  </sp-menu-group>
+</sp-menu>
+
+<!-- After -->
+<swc-button id="edit-trigger">Edit</swc-button>
+<swc-menu for="edit-trigger">
+  <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
+  <swc-menu-separator></swc-menu-separator>
+  <swc-menu-item><span slot="label">Paste</span></swc-menu-item>
+</swc-menu>
+```
+
+### 6. Listen for the new open and close events
 
 `close` is replaced by four lifecycle events: `swc-open`, `swc-after-open`, `swc-close`, `swc-after-close`.
 
@@ -138,6 +194,12 @@ menu.addEventListener('swc-close', () => {
 
 - The menu's accessible name comes from the trigger you author, not a `label` property. See [step 2](#2-author-and-reference-a-trigger).
 - `<swc-menu>` does not carry `role="menu"` on its host element; it is set on the shadow-internal surface instead.
+- An item is named from its `label` slot and described from its `description` and `secondary` slots, in that order. See [step 4](#4-move-item-content-into-the-named-slots).
+- Remove any `role` attribute you set on a menu item. An item is always `role="menuitem"`, set each time it connects, so an authored value is overwritten.
+- `disabled` on an item maps to `aria-disabled="true"`, not the native attribute. Disabled items stay focusable and keep their place in arrow-key navigation, so do not rely on them being skipped.
+- Give a slotted `visual` no accessible name of its own. The label already names the row, so an icon with its own label is announced twice.
+- Do not slot buttons, links, or other focusable elements into an item. They break the roving tabindex the menu uses.
+- `<swc-menu-separator>` needs no changes: it renders with `role="separator"`, has no accessible name, and is not focusable, like `<sp-menu-divider>`.
 
 ## Styling
 
@@ -176,15 +238,30 @@ menu.addEventListener('swc-close', () => {
 
 The menu sets `--swc-menu-item-padding-inline` on its host, defaulting by `size` (`s`, `m`, `l`, `xl`). Menu items and `swc-menu-separator` elements inherit it, so it controls both the row padding and the separator inset. Set it on `<swc-menu>` to override both.
 
-Menu items expose their own public custom properties. See the [Menu item migration guide](?path=/docs/components-menu-menu-item-migration-guide--docs#styling).
+`<swc-menu-separator>` exposes no custom properties of its own; its inline inset follows `--swc-menu-item-padding-inline`.
+
+Menu items expose 19 public properties, covering part of the `--mod-menu-item-*` set. Spectrum 1 exposed 45 of those hooks. Anything not listed has no replacement, including the disabled colors, the focus-indicator color and width, and the CJK line heights. Those are handled by the component itself and are not consumer-overridable.
+
+| Property                                                                                                                   | Controls                          |
+| -------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `--swc-menu-item-min-block-size`, `--swc-menu-item-padding-block`, `--swc-menu-item-padding-inline`, `--swc-menu-item-gap` | Item size and spacing             |
+| `--swc-menu-item-corner-radius`                                                                                            | Corner radius                     |
+| `--swc-menu-item-background-color` and its `-hover`, `-focus`, and `-down` variants                                        | Item fill per state               |
+| `--swc-menu-item-label-color`, `--swc-menu-item-label-font-size`, `--swc-menu-item-label-line-height`                      | Label text                        |
+| `--swc-menu-item-description-color`, `--swc-menu-item-description-font-size`, `--swc-menu-item-description-line-height`    | Description text                  |
+| `--swc-menu-item-text-gap`                                                                                                 | Gap between label and description |
+| `--swc-menu-item-secondary-color`                                                                                          | Trailing text                     |
+| `--swc-menu-item-icon-size`, `--swc-menu-item-thumbnail-size`                                                              | Slotted visual, inline and block  |
 
 ## Checklist
 
 - [ ] Update imports
-- [ ] Rename all `<sp-menu>` to `<swc-menu>`
+- [ ] Rename all `<sp-menu>` to `<swc-menu>` and `<sp-menu-item>` to `<swc-menu-item>`
 - [ ] Author a button as the trigger and reference it via `for` or `triggerElement`
 - [ ] Move the accessible name from `label` to the trigger element
+- [ ] Move each item's text into a `label` slot, and rename `icon` slots to `visual` and `value` slots to `secondary`
+- [ ] Rename `<sp-menu-divider>` to `<swc-menu-separator>`, drop its `size`, and move it out of any menu group
 - [ ] Replace `close` event listeners with `swc-close`
-- [ ] Remove any `--mod-menu-*` overrides
-- [ ] Migrate each row with the [Menu item migration guide](?path=/docs/components-menu-menu-item-migration-guide--docs)
+- [ ] Remove `active`, `focused`, `selected`, `value`, `no-wrap`, `has-submenu`, `open`, and `submenu` usage on items, and any `sp-menu-item-added` listeners
+- [ ] Remove any `--mod-menu-*` and `--mod-divider-*` overrides, and replace `--mod-menu-item-*` with `--swc-menu-item-*` where an equivalent exists
 - [ ] Hold off migrating menus that use selection, link items, or the mobile drilldown tray; none of these have shipped in Spectrum 2 yet

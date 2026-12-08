@@ -13,6 +13,4 @@ Import paths change for anyone reaching past the package entry points:
 - `@adobe/spectrum-wc/components/menu/swc-menu-item.js` moves to `@adobe/spectrum-wc/components/menu-item/swc-menu-item.js`.
 - `MENU_ITEM_VALID_SIZES` and the `MenuItemSize` type move from `@adobe/spectrum-wc-core/components/menu` to `@adobe/spectrum-wc-core/components/menu-item`.
 
-Menu item now ships its own consumer migration guide; the menu guide covers the menu and links out for rows.
-
 The element's tag name, API, styling, and behavior are unchanged, and `swc-menu` still registers `swc-menu-item` as a dependency, so markup that only uses `<swc-menu>` and `<swc-menu-item>` needs no change.
