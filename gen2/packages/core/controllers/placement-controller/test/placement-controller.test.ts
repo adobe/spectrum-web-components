@@ -9,14 +9,19 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { html } from 'lit';
+import { html, type ReactiveControllerHost } from 'lit';
 import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 
 import '../stories/demo-hosts.js';
 
-import { fromFloatingPlacement, toFloatingPlacement } from '../index.js';
+import {
+  fromFloatingPlacement,
+  PlacementController,
+  toFloatingPlacement,
+  type VirtualTrigger as PlacementVirtualTrigger,
+} from '../index.js';
 import type {
   DemoPlacementArrow,
   DemoPlacementMultiController,
@@ -780,5 +785,83 @@ export const TwoControllersDoNotInterfere: Story = {
       expect(availableWidth(host.floatingB)).toMatch(/^\d+px$/);
       expect(host.actualPlacementB).toBe('top-end');
     });
+  },
+};
+
+/**
+ * Two computes in one session can settle out of order. A compute that flips
+ * runs Floating UI's middleware a second time, so it can settle after a newer
+ * compute that started later and doesn't flip. If the older compute wrote
+ * last, it would apply the position it measured before the anchor moved.
+ */
+export const LatestComputeWins: Story = {
+  render: () => html`
+    <div
+      class="floating"
+      style="position: fixed; inline-size: 100px; block-size: 100px;"
+    ></div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const floating = canvasElement.querySelector<HTMLElement>('.floating')!;
+    const host: ReactiveControllerHost = {
+      addController: () => {},
+      removeController: () => {},
+      requestUpdate: () => {},
+      updateComplete: Promise.resolve(true),
+    };
+    const controller = new PlacementController(host);
+    const anchorAt = (y: number): DOMRect =>
+      DOMRect.fromRect({ x: 100, y, width: 10, height: 10 });
+    const nearTop = anchorAt(100);
+    // Too close to the bottom edge for the panel to fit below, so it flips.
+    const nearBottom = anchorAt(window.innerHeight - 20);
+    let anchor = nearTop;
+    let moveAfterMeasure = false;
+    const trigger: PlacementVirtualTrigger = {
+      getBoundingClientRect: () => {
+        const measured = anchor;
+        if (moveAfterMeasure) {
+          // The anchor moves back right after this compute measures it, and
+          // a newer compute starts, as a scroll or resize would trigger.
+          moveAfterMeasure = false;
+          anchor = nearTop;
+          queueMicrotask(() => controller.recompute());
+        }
+        return measured;
+      },
+    };
+    const settle = (): Promise<void> =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+      );
+
+    controller.start(trigger, floating, { placement: 'bottom' });
+    try {
+      await waitFor(() => expect(controller.actualPlacement).toBe('bottom'));
+      await settle();
+      const translate = floating.style.translate;
+
+      await step(
+        'an older compute that settles last does not overwrite a newer one',
+        async () => {
+          anchor = nearBottom;
+          moveAfterMeasure = true;
+          controller.recompute();
+          await settle();
+
+          expect(
+            controller.actualPlacement,
+            'the newer compute keeps the panel below'
+          ).toBe('bottom');
+          expect(
+            floating.style.translate,
+            'the newer compute position is applied'
+          ).toBe(translate);
+        }
+      );
+    } finally {
+      controller.stop();
+      controller.clearStyles();
+    }
   },
 };
