@@ -14,10 +14,10 @@ import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
-import { MenuItem } from '@adobe/spectrum-wc/menu';
+import { MenuItem } from '@adobe/spectrum-wc/menu-item';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
-import '@adobe/spectrum-wc/components/menu/swc-menu-item.js';
+import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 
 import type {
@@ -254,7 +254,7 @@ const forceRowStates: NonNullable<Story['play']> = async ({
 const verifyCoverage = async () => {
   await verifyCustomPropertyCoverage({
     customElementsManifest,
-    modulePath: 'components/menu/MenuItem.ts',
+    modulePath: 'components/menu-item/MenuItem.ts',
     declarationName: 'MenuItem',
     coveredProperties: coveredCustomProperties(MENU_ITEM_PROPERTY_CASES),
   });

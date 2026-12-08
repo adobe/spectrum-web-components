@@ -22,7 +22,7 @@ import '@adobe/spectrum-wc-icons/swc-icon-more.js';
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
-import '@adobe/spectrum-wc/components/menu/swc-menu-item.js';
+import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 
 // ────────────────
@@ -63,9 +63,6 @@ const meta: Meta = {
     // migration ticket builds against 1st-gen, so it would send consumers to
     // the API this component replaces.
     // stackblitz: { url: '' },
-    // swc-menu-item is a second element of this component; surface its API
-    // table alongside swc-menu's on the docs page.
-    additionalApiTables: ['swc-menu-item'],
   },
   tags: ['migrated'],
 };
@@ -165,49 +162,6 @@ export const Sizes: Story = {
   tags: ['options'],
 };
 
-export const ItemContent: Story = {
-  args: {
-    for: 'item-content-trigger',
-    'actual-placement': null,
-  },
-  render: (args) => html`
-    <swc-button id="item-content-trigger">Edit</swc-button>
-    ${template(
-      args,
-      html`
-        <swc-menu-item>
-          <swc-icon-copy slot="visual"></swc-icon-copy>
-          <span slot="label">Copy</span>
-          <span slot="secondary">⌘C</span>
-        </swc-menu-item>
-        <swc-menu-item disabled>
-          <swc-icon-cut slot="visual"></swc-icon-cut>
-          <span slot="label">Cut</span>
-          <span slot="description">Cut the selected text</span>
-          <span slot="secondary">⌘X</span>
-        </swc-menu-item>
-        <swc-menu-item>
-          <swc-thumbnail slot="visual">
-            <img src="./images/avatar-preview.png" alt="" />
-          </swc-thumbnail>
-          <span slot="label">Paste</span>
-          <span slot="secondary">⌘V</span>
-        </swc-menu-item>
-        <swc-menu-item disabled>
-          <swc-thumbnail slot="visual">
-            <img src="./images/landscape-asset.jpg" alt="" />
-          </swc-thumbnail>
-          <span slot="label">Paste special</span>
-          <span slot="description">Keeps the source formatting</span>
-          <span slot="secondary">⌘⇧V</span>
-        </swc-menu-item>
-      `
-    )}
-  `,
-  tags: ['options'],
-};
-ItemContent.storyName = 'Item content';
-
 export const Placements: Story = {
   render: (args) => html`
     <swc-button id="placement-bottom-start-trigger">Edit</swc-button>
@@ -270,27 +224,6 @@ export const States: Story = {
   `,
   tags: ['states'],
 };
-
-export const ItemStates: Story = {
-  args: {
-    for: 'item-states-trigger',
-    'actual-placement': null,
-  },
-  render: (args) => html`
-    <swc-button id="item-states-trigger">Edit</swc-button>
-    ${template(
-      args,
-      html`
-        <swc-menu-item><span slot="label">Default</span></swc-menu-item>
-        <swc-menu-item disabled>
-          <span slot="label">Disabled</span>
-        </swc-menu-item>
-      `
-    )}
-  `,
-  tags: ['states'],
-};
-ItemStates.storyName = 'Item states';
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES

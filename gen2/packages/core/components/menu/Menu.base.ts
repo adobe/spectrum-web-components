@@ -35,6 +35,7 @@ import {
   warnIf,
 } from '@adobe/spectrum-wc-core/utils/index.js';
 
+import { isMenuActivationKey } from '../menu-item/MenuItem.base.js';
 import {
   MENU_ALLOWED_CHILDREN,
   MENU_PLACEMENTS,
@@ -42,7 +43,6 @@ import {
   type MenuPlacement,
   type MenuSize,
 } from './Menu.types.js';
-import { isMenuActivationKey } from './MenuItem.base.js';
 
 // Element-reference IDL, Baseline but not yet in every TypeScript DOM lib.
 interface ARIAControlsElements {

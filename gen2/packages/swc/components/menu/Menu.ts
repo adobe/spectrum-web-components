@@ -14,8 +14,8 @@ import { CSSResultArray, html, TemplateResult } from 'lit';
 
 import { MenuBase } from '@adobe/spectrum-wc-core/components/menu';
 
+import { MenuItem } from '../menu-item/MenuItem.js';
 import { MenuSeparator } from '../menu-separator/MenuSeparator.js';
-import { MenuItem } from './MenuItem.js';
 
 import styles from './menu.css';
 
