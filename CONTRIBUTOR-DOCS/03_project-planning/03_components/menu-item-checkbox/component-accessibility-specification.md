@@ -21,7 +21,7 @@
 
 ## Overview
 
-The draft [Menu Item Checkbox DSDS](../../../../gen2/specs/components/menu-item-checkbox.dsds.yaml) owns the proposed Checkbox Menu Item usage, semantics, interaction, visual accessibility, and verification expectations. This component is not implemented in the inspected checkout and has no standalone migration plan. Extraction neither expands Menu's current allow-list nor establishes WCAG 2.2 Level AA compliance or test results.
+The draft [Menu Item Checkbox DSDS](../../../../gen2/specs/components/menu-item-checkbox.dsds.yaml) owns public guidelines on what Checkbox Menu Item is, when to use it or an alternative, and what it is not, together with proposed semantics, interaction, visual accessibility, and verification expectations. Purpose is recorded in the `component-purpose` guideline, not only the entry description. This component is not implemented in the inspected checkout and has no standalone migration plan. Extraction neither expands Menu's current allow-list nor establishes WCAG 2.2 Level AA compliance or test results.
 
 ## Analysis context and evidence limits
 

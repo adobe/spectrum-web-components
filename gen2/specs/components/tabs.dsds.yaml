@@ -82,6 +82,11 @@ entries:
         for: all
         framing: when-to-use
         items:
+          - id: component-purpose
+            level: should
+            statement: Use Tabs for a tabbed interface consisting of a tablist of tab controls and their associated tabpanel regions. Selecting one tab displays its associated panel while the other panels remain hidden; this is a tabs widget, not a menu or site-navigation link list.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#what-it-is
           - id: related-content-views
             level: should
             statement: Use to switch between related views of the same content without leaving the page.
@@ -96,6 +101,12 @@ entries:
             statement: Communicate single-page application views or routes as distinct pages or regions, with appropriate focus management, document titles, and links, rather than tabpanel semantics, unless the interface is explicitly a tabs widget.
             evidence:
               - href: https://inclusive-components.design/tabbed-interfaces/
+          - id: many-tabs-alternative
+            level: should
+            statement: Consider an accordion when many tabs make the interface difficult to manage. Evaluate responsive layouts and the complexity of switching between tabs and accordion patterns rather than assuming a hybrid is simpler.
+            evidence:
+              - href: https://inclusive-components.design/tabbed-interfaces/
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#pattern-in-the-apg
           - id: site-navigation-exclusion
             level: should-not
             statement: Do not use for site navigation. Use links.
@@ -380,6 +391,16 @@ entries:
     sections:
       - kind: guidelines
         for: all
+        framing: when-to-use
+        items:
+          - id: component-purpose
+            level: should
+            statement: Use Tab as a selectable control within Tabs to identify and reveal one associated panel, not as a standalone command-menu item or a site-navigation link.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#what-it-is
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#what-it-is-not
+      - kind: guidelines
+        for: all
         items:
           - id: tab-accessible-name
             level: must
@@ -458,6 +479,16 @@ entries:
         description: The panel is visible. Set by the parent.
 
     sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - id: component-purpose
+            level: should
+            statement: Use Tab Panel for the content region associated with one tab within Tabs, shown when that tab is selected. Use ordinary page sections or route regions instead when the interface does not provide a complete tabs widget.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#what-it-is
+              - href: https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md#when-to-use-something-else
       - kind: guidelines
         for: all
         title: Contributor accessibility requirements

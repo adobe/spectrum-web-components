@@ -26,7 +26,7 @@
 
 ## Overview
 
-The [Tabs DSDS specification](../../../../gen2/specs/components/tabs.dsds.yaml) maintains component purpose, usage guidance, accessibility requirements, and the contributor test plan for `swc-tabs`, `swc-tab`, and `swc-tab-panel`, targeting WCAG 2.2 Level AA. This document retains supporting context and legacy history, not a second requirements contract or test checklist.
+The [Tabs DSDS specification](../../../../gen2/specs/components/tabs.dsds.yaml) maintains public guidelines for what `swc-tabs`, `swc-tab`, and `swc-tab-panel` are, when to use them or an alternative, and what they are not, together with accessibility requirements and the contributor test plan targeting WCAG 2.2 Level AA. Purpose is recorded in each entry's `component-purpose` guideline, not only its description. This document retains supporting context and legacy history, not a second requirements contract or test checklist.
 
 The [pre-extraction accessibility document](https://github.com/adobe/spectrum-web-components/blob/0ae93850da/CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md) preserves the original recommendations and historical verification marks. DSDS provenance links refer to that revision; those marks do not establish current test results.
 
@@ -40,7 +40,7 @@ The [pre-extraction accessibility document](https://github.com/adobe/spectrum-we
 
 ### Pattern in the APG
 
-The [APG tabs pattern](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/) and its examples support the requirements recorded in DSDS. [Inclusive Components](https://inclusive-components.design/tabbed-interfaces/) provides additional design context on responsive layouts, tabs-to-accordion hybrid complexity, and when many tabs make accordions preferable.
+The original analysis used the APG tabs pattern and Inclusive Components as supporting sources. The extracted pattern identity and guidance on alternatives, including many-tab and responsive-layout considerations, are maintained in the public guidelines rather than as recommendations on this context page.
 
 ### First-gen (`sp-tabs`) activation and keyboard
 

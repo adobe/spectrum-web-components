@@ -20,7 +20,7 @@
 
 ## Overview
 
-The draft [Menu Group DSDS](../../../../gen2/specs/components/menu-group.dsds.yaml) owns the proposed Group usage, naming, structure, focus boundaries, and verification expectations. No gen2 Group implementation or standalone migration plan was found. This is future intent, not current parent-menu acceptance, executed testing, or WCAG 2.2 Level AA compliance.
+The draft [Menu Group DSDS](../../../../gen2/specs/components/menu-group.dsds.yaml) owns public guidelines on what Group is, when to use it or an alternative, and what it is not, together with proposed naming, structure, focus boundaries, and verification expectations. Purpose is recorded in the `component-purpose` guideline, not only the entry description. No gen2 Group implementation or standalone migration plan was found. This is future intent, not current parent-menu acceptance, executed testing, or WCAG 2.2 Level AA compliance.
 
 ## Analysis context and unresolved questions
 

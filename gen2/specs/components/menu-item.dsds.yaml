@@ -50,6 +50,12 @@ entries:
         for: all
         framing: when-to-use
         items:
+          - id: component-purpose
+            level: should
+            statement: Use Menu Item as a named command row participating in its parent menu's keyboard and roving-focus pattern. It is not a link or a checked selection row. A future submenu extension belongs to the item rather than a nested top-level Menu host; that extension is not currently implemented.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/component-accessibility-specification.md#what-swc-menu-item-is-gen2
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#implementation-phasing
           - id: command-row
             level: should
             statement: Use for one clear command in a complete menu-button pattern. Use menu-item-link for a destination, separate checkbox/radio menu items for checked state, picker/combobox for field selection, and disclosure navigation when page links are the main affordance.

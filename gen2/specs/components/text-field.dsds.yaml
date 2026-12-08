@@ -156,21 +156,36 @@ entries:
         for: all
         framing: when-to-use
         items:
+          - id: component-purpose
+            level: should
+            statement: Use Text Field to enter and edit a short, open-ended, single-line string. Its real input supplies the input semantics, with its label and supporting help or error content rendered in the same shadow root; the host is not a separate textbox, combobox, or autocomplete widget.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#what-it-is
           - id: short-open-ended-input
             level: should
             statement: Use for a short custom string such as a name, email address, or job title.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#what-it-is
           - id: multiline-alternative
             level: should
             statement: Use text area for longer-form input such as comments or descriptions, not a wider text field.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#when-to-use-something-else
           - id: closed-choice-alternative
             level: should
             statement: Use a picker, combobox, or radio group for a closed set of choices.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#when-to-use-something-else
           - id: numeric-stepper-alternative
             level: should
             statement: Use number field for a number-only value with stepping; number is not a supported text-field type.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#when-to-use-something-else
           - id: autocomplete-widget-exclusion
             level: should-not
             statement: Treat text field as a combobox or autocomplete widget; browser autofill hints do not provide those widget interactions.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#what-it-is-not
 
       - kind: guidelines
         for: all

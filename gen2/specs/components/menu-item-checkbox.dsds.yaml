@@ -23,6 +23,11 @@ entries:
         for: all
         framing: when-to-use
         items:
+          - id: component-purpose
+            level: should
+            statement: Use Menu Item Checkbox for an independently checked menu setting, such as Show rulers. Activation toggles that setting and multiple settings may remain checked, while focus movement alone changes none. A checked menu setting is not thereby a form control. This component remains proposed pending implementation and parent integration.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#what-a-menu-item-checkbox-is
           - id: independent-menu-setting
             level: should
             statement: Use for independent on/off menu settings. Use ordinary checkbox controls for form questions or standalone settings, picker/combobox for dropdown fields, command items for actions, radio menu items for exclusive choices, and link menu items for destinations. A checkbox menu item is neither a link nor a submenu trigger.

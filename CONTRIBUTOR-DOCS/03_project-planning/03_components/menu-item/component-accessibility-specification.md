@@ -21,7 +21,7 @@
 
 ## Overview
 
-The draft [Menu Item DSDS](../../../../gen2/specs/components/menu-item.dsds.yaml) owns Menu Item's extracted usage, semantics, interaction, and verification expectations. This context page does not assert WCAG 2.2 Level AA compliance, test execution, or future submenu support.
+The draft [Menu Item DSDS](../../../../gen2/specs/components/menu-item.dsds.yaml) owns public guidelines on what Menu Item is, when to use it or an alternative, and what it is not, together with semantics, interaction, and verification expectations. Purpose is recorded in the `component-purpose` guideline, not only the entry description. This context page does not assert WCAG 2.2 Level AA compliance, test execution, or future submenu support.
 
 ## Analysis context
 

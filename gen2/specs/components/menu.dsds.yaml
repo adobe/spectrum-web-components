@@ -120,6 +120,13 @@ entries:
         for: all
         framing: when-to-use
         items:
+          - id: component-purpose
+            level: should
+            statement: Use Menu as a complete menu-button interaction whose externally referenced trigger opens an anchored, shadow-internal menu surface. Menu owns trigger wiring, opening and closing, and in-menu navigation rather than acting as a detached list. Current content is limited to direct command Menu Items; grouping, separators, other row types, and submenus remain future integration.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#what-swc-menu-is-gen2
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#q16-trigger-shadow-rendered-vs-externally-referenced
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#implementation-phasing
           - id: command-menu
             level: should
             statement: Use a menu-button pattern to present commands from a trigger. Use picker or combobox patterns for field-value selection, disclosure navigation for site links, and a dialog for modal content.
@@ -130,6 +137,11 @@ entries:
             statement: Use action menu for the ellipses or more-actions product presentation. This comparison does not specify or migrate action menu.
             evidence:
               - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#when-to-use-something-else
+          - id: distinct-menu-pattern
+            level: should-not
+            statement: Treat Menu as interchangeable with Popover or an ordinary list of navigation links. Placement alone does not provide a menu's semantics and keyboard model. Destinations within a complete menu pattern belong to the separate proposed Menu Item Link; this does not add link rows to Menu's current allow-list.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#what-it-is-not
           - id: unsupported-list-compositions
             level: must-not
             statement: Do not use Menu as a detached list, a combobox-style text-input widget, or an arbitrary content container. Do not slot a top-level menu or action-menu host into a menu or menu-item to create a submenu.

@@ -23,6 +23,11 @@ entries:
         for: all
         framing: when-to-use
         items:
+          - id: component-purpose
+            level: should
+            statement: Use Menu Item Radio for one choice in an exclusive set of menu settings, such as Sort by Name or Date. Explicit activation selects the choice and clears its previous peer; activating the checked choice does not clear it, and focus movement alone changes no setting. It is not thereby a form radio control. This component remains proposed pending implementation and parent integration.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md#what-a-menu-item-radio-is
           - id: exclusive-menu-setting
             level: should
             statement: Use for exclusive menu settings. Use ordinary radio controls for form/inline questions, picker/combobox for dropdown fields, command items for actions, checkbox menu items for independent choices, and menu-item-link for navigation. Unlike ordinary radio-group arrow behavior, menu focus movement does not select. A radio menu item is neither a link nor a submenu trigger; the older nested-anchor recommendation is superseded by Menu's separate-link decision.

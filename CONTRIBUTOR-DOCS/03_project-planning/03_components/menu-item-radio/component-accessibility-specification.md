@@ -21,7 +21,7 @@
 
 ## Overview
 
-The draft [Menu Item Radio DSDS](../../../../gen2/specs/components/menu-item-radio.dsds.yaml) owns Radio Menu Item's proposed usage, semantics, interaction, visual accessibility, and verification expectations. No gen2 implementation or standalone migration plan was found. Parent integration remains future work; extraction is not executed testing or WCAG 2.2 Level AA compliance.
+The draft [Menu Item Radio DSDS](../../../../gen2/specs/components/menu-item-radio.dsds.yaml) owns public guidelines on what Radio Menu Item is, when to use it or an alternative, and what it is not, together with proposed semantics, interaction, visual accessibility, and verification expectations. Purpose is recorded in the `component-purpose` guideline, not only the entry description. No gen2 implementation or standalone migration plan was found. Parent integration remains future work; extraction is not executed testing or WCAG 2.2 Level AA compliance.
 
 ## Analysis context and evidence limits
 

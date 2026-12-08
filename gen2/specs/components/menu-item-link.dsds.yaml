@@ -25,6 +25,11 @@ entries:
         for: all
         framing: when-to-use
         items:
+          - id: component-purpose
+            level: should
+            statement: Use Menu Item Link as a destination row within a complete menu pattern. Its real anchor is the single semantic menuitem, receives DOM focus, preserves native link behavior, and follows the enabled destination once. It is distinct from the command Menu Item despite sharing its menuitem role. This component remains proposed pending implementation and parent integration.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#what-a-menu-item-link-is
           - id: destination-in-menu
             level: should
             statement: Use for destinations only within a complete menu keyboard/focus pattern. Use command items for actions/submenus without nested label anchors, checked menu items for settings, ordinary anchors outside menus, and navigation landmarks/link lists/disclosure navigation for ordinary site navigation. Use form controls for form questions; menu links do not participate in forms.

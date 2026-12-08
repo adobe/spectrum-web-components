@@ -21,7 +21,7 @@
 
 ## Overview
 
-The draft [Menu DSDS](../../../../gen2/specs/components/menu.dsds.yaml) owns extracted purpose, usage, accessibility requirements, phase boundaries, and contributor verification expectations for Menu. Each `menu-*` subcomponent has its own DSDS file, listed in the [spec catalog](../../../../gen2/specs/README.md#files). This page retains analysis context and unverified legacy issues, not a second contract. The target remains WCAG 2.2 Level AA; extraction does not establish compliance or executed coverage.
+The draft [Menu DSDS](../../../../gen2/specs/components/menu.dsds.yaml) owns public guidelines on what Menu is, when to use it or an alternative, and what it is not, together with accessibility requirements, phase boundaries, and contributor verification expectations. Purpose is recorded in the `component-purpose` guideline, not only the entry description. Each `menu-*` subcomponent has its own DSDS file, listed in the [spec catalog](../../../../gen2/specs/README.md#files). This page retains analysis context and unverified legacy issues, not a second contract. The target remains WCAG 2.2 Level AA; extraction does not establish compliance or executed coverage.
 
 ## Analysis context and unresolved questions
 

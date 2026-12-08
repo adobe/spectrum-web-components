@@ -20,7 +20,7 @@
 
 ## Overview
 
-The draft [Menu Separator DSDS](../../../../gen2/specs/components/menu-separator.dsds.yaml) owns Separator's proposed usage, semantics, contrast and focus requirements, and contributor verification plan. No gen2 Separator implementation was found. Parent integration is future work, not demonstrated WCAG 2.2 Level AA compliance or completed testing.
+The draft [Menu Separator DSDS](../../../../gen2/specs/components/menu-separator.dsds.yaml) owns public guidelines on what Separator is, when to use it or an alternative, and what it is not, together with proposed semantics, contrast and focus requirements, and the contributor verification plan. Purpose is recorded in the `component-purpose` guideline, not only the entry description. No gen2 Separator implementation was found. Parent integration is future work, not demonstrated WCAG 2.2 Level AA compliance or completed testing.
 
 ## Analysis context and unresolved questions
 

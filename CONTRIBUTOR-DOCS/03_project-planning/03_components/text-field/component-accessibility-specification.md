@@ -25,7 +25,7 @@
 
 ## Overview
 
-The [Text field DSDS](../../../../gen2/specs/components/text-field.dsds.yaml) is the editing home for Text Field's purpose, usage guidance, current accessibility requirements, and contributor verification expectations. This document retains unique analysis, unresolved accessibility work, and the legacy issue inventory. The target remains WCAG 2.2 Level AA; this cleanup establishes neither compliance nor executed coverage. Text Area and Combobox are outside this extraction and will be specified separately.
+The [Text field DSDS](../../../../gen2/specs/components/text-field.dsds.yaml) is the editing home for public guidelines on what Text Field is, when to use it or an alternative, and what it is not, together with current accessibility requirements and contributor verification expectations. Purpose is recorded in the `component-purpose` guideline, not only the entry description. This document retains unique analysis, unresolved accessibility work, and the legacy issue inventory. The target remains WCAG 2.2 Level AA; this cleanup establishes neither compliance nor executed coverage. Text Area and Combobox are outside this extraction and will be specified separately.
 
 ### Also read
 

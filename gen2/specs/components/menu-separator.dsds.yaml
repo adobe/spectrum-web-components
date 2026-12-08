@@ -26,6 +26,11 @@ entries:
         for: all
         framing: when-to-use
         items:
+          - id: component-purpose
+            level: should
+            statement: Use Menu Separator as a static, non-focusable boundary between menu sections, with no slotted author content. It is a separator rather than a command row; menu navigation passes over it rather than focusing it. The component and parent integration remain proposed.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/component-accessibility-specification.md#what-the-menu-separator-is-swc-menu-separator-gen2
           - id: menu-section-boundary
             level: should
             statement: Use sparingly between labeled menu groups as a direct list child of Menu, Action Menu or a menu-item submenu, never inside a group. Prefer group labels over random lines among loose commands. Outside menus use the general divider/separator or headings/whitespace; for a draggable pane boundary use a window splitter.
