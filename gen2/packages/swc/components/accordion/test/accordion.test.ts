@@ -491,6 +491,112 @@ export const ExclusiveOpenTest: Story = {
   },
 };
 
+// An item added as `open` after the first render fires no toggle event, so
+// the accordion must enforce single-expand when the slot changes.
+export const LateOpenItemExclusiveTest: Story = {
+  render: () => html`
+    <swc-accordion density="regular">
+      <swc-accordion-item open>
+        <span slot="label">Item 1</span>
+        <p>Panel 1</p>
+      </swc-accordion-item>
+      <swc-accordion-item>
+        <span slot="label">Item 2</span>
+        <p>Panel 2</p>
+      </swc-accordion-item>
+    </swc-accordion>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const accordion = await getComponent<Accordion>(
+      canvasElement,
+      'swc-accordion'
+    );
+    const [item1] = await getComponents<AccordionItem>(
+      canvasElement,
+      'swc-accordion-item'
+    );
+
+    await step(
+      'an item added as open after the first render does not leave two items open',
+      async () => {
+        const lateItem = document.createElement(
+          'swc-accordion-item'
+        ) as AccordionItem;
+        lateItem.open = true;
+        lateItem.innerHTML = '<span slot="label">Item 3</span><p>Panel 3</p>';
+        accordion.append(lateItem);
+        await lateItem.updateComplete;
+        await new Promise((r) => requestAnimationFrame(r));
+        await Promise.all([
+          accordion.updateComplete,
+          item1.updateComplete,
+          lateItem.updateComplete,
+        ]);
+
+        expect(item1.open, 'the first open item stays open').toBe(true);
+        expect(lateItem.open, 'the late item is closed').toBe(false);
+        const openCount = Array.from(
+          accordion.querySelectorAll<AccordionItem>('swc-accordion-item')
+        ).filter((i) => i.open).length;
+        expect(openCount, 'exactly one item is open').toBe(1);
+      }
+    );
+
+    await step(
+      'a size change during a toggle does not undo the toggle',
+      async () => {
+        const [, item2] = await getComponents<AccordionItem>(
+          canvasElement,
+          'swc-accordion-item'
+        );
+        accordion.addEventListener(
+          SWC_ACCORDION_ITEM_TOGGLE_EVENT,
+          () => {
+            accordion.size = 'l';
+          },
+          { capture: true, once: true }
+        );
+        getHeader(item2).click();
+        await flushMicrotasks();
+        await accordion.updateComplete;
+        await Promise.all([item1.updateComplete, item2.updateComplete]);
+
+        expect(item2.open, 'the toggled item opens').toBe(true);
+        expect(item1.open, 'the previously open item closes').toBe(false);
+      }
+    );
+
+    await step(
+      'an item added during a toggle does not undo the toggle',
+      async () => {
+        // Item 2 is open; toggle the later Item 3 so keeping the first open
+        // item would pick the wrong one.
+        const [, item2, item3] = await getComponents<AccordionItem>(
+          canvasElement,
+          'swc-accordion-item'
+        );
+        accordion.addEventListener(
+          SWC_ACCORDION_ITEM_TOGGLE_EVENT,
+          () => {
+            const added = document.createElement('swc-accordion-item');
+            added.innerHTML = '<span slot="label">Item 4</span><p>Panel 4</p>';
+            accordion.append(added);
+          },
+          { capture: true, once: true }
+        );
+        getHeader(item3).click();
+        await flushMicrotasks();
+        await new Promise((r) => requestAnimationFrame(r));
+        await accordion.updateComplete;
+        await Promise.all([item2.updateComplete, item3.updateComplete]);
+
+        expect(item3.open, 'the toggled item opens').toBe(true);
+        expect(item2.open, 'the previously open item closes').toBe(false);
+      }
+    );
+  },
+};
+
 export const AllowMultipleTest: Story = {
   ...AllowMultiple,
   play: async ({ canvasElement, step }) => {
