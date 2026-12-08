@@ -28,6 +28,7 @@ import type { ForcedPseudoState } from '../../../../.storybook/helpers/index.js'
 import {
   forcedColorsVrtParameters,
   forcePseudoState,
+  theme,
 } from '../../../../.storybook/helpers/index.js';
 import {
   createOpenPlay,
