@@ -110,30 +110,45 @@ export class SlotTextController implements ReactiveController {
   };
 
   private evaluateNodes(nodes: Iterable<Node>): void {
-    const hasContent = [...nodes].some((node) => {
-      const el = node as HTMLElement;
-      if (el.tagName) {
-        return !this.excludeSelectors.some((sel) => el.matches(sel));
-      }
-      // A bare text node can never carry a `slot` attribute, so it is only
-      // ever assigned to the default slot. When observing a named slot it must
-      // not count as content.
-      if (this.slotName) {
-        return false;
-      }
-      // Only real text nodes count. Comment nodes (e.g. Lit's child-part
-      // markers left behind by a `${cond ? nothing : label}` binding) also
-      // lack a `tagName`, and their `textContent` is the marker data, which
-      // would otherwise be misread as label text.
-      return node.nodeType === Node.TEXT_NODE && node.textContent
-        ? node.textContent.trim().length > 0
-        : false;
-    });
+    const hasContent = [...nodes].some((node) => this.isContent(node));
 
     if (hasContent !== this._hasContent) {
       this._hasContent = hasContent;
       this.host.requestUpdate();
     }
+  }
+
+  /**
+   * Whether a node assigned to the observed slot counts as content. Callers
+   * pass only assigned nodes, so a text node here is either a default-slot
+   * child or text that a forwarded `<slot>` passes through, which counts for
+   * a named slot too.
+   */
+  private isContent(node: Node): boolean {
+    const el = node as HTMLElement;
+    if (el.tagName) {
+      return !this.excludeSelectors.some((sel) => el.matches(sel));
+    }
+    // Only real text nodes count. Comment nodes (e.g. Lit's child-part
+    // markers left behind by a `${cond ? nothing : label}` binding) also
+    // lack a `tagName`, and their `textContent` is the marker data, which
+    // would otherwise be misread as label text.
+    return node.nodeType === Node.TEXT_NODE && node.textContent
+      ? node.textContent.trim().length > 0
+      : false;
+  }
+
+  /** Whether a light DOM child of the host is assigned to the observed slot. */
+  private isAssignedHere(node: Node): boolean {
+    const el = node as HTMLElement;
+    if (el.tagName) {
+      return this.slotName
+        ? el.getAttribute('slot') === this.slotName
+        : !el.hasAttribute('slot');
+    }
+    // A bare text node can never carry a `slot` attribute, so it is only
+    // ever assigned to the default slot.
+    return !this.slotName;
   }
 
   /**
@@ -149,36 +164,21 @@ export class SlotTextController implements ReactiveController {
    * `handleSlotChange` (bound via `@slotchange`) and the `characterData`
    * observer take over and do call `requestUpdate()` on change. The
    * controller stories cover initial content being reflected on first paint.
+   *
+   * It resolves content the way the slot's `assignedNodes({ flatten: true })`
+   * does later, so both checks agree: a `<slot>` child that forwards an
+   * outer slot counts as what it forwards.
    */
   private checkInitialContent(): void {
-    const { childNodes } = this.host;
-    const relevant = [...childNodes].filter((node) => {
-      const el = node as HTMLElement;
-      if (el.tagName) {
-        const excluded = this.excludeSelectors.some((sel) => el.matches(sel));
-        if (excluded) {
-          return false;
-        }
-        // Match slot assignment: named slot checks slot attribute,
-        // default slot checks for no slot attribute
-        return this.slotName
-          ? el.getAttribute('slot') === this.slotName
-          : !el.hasAttribute('slot');
-      }
-      // A bare text node has no `slot` attribute, so it is only assigned to
-      // the default slot; it never counts as content for a named slot.
-      if (this.slotName) {
-        return false;
-      }
-      // Only real text nodes count. Comment nodes (e.g. Lit's child-part
-      // markers left behind by a `${cond ? nothing : label}` binding) also
-      // lack a `tagName`, and their `textContent` is the marker data, which
-      // would otherwise be misread as label text.
-      return node.nodeType === Node.TEXT_NODE && node.textContent
-        ? node.textContent.trim().length > 0
-        : false;
-    });
-    this._hasContent = relevant.length > 0;
+    const nodes = [...this.host.childNodes]
+      .filter((node) => this.isAssignedHere(node))
+      .flatMap((node) =>
+        node instanceof HTMLSlotElement &&
+        node.getRootNode() instanceof ShadowRoot
+          ? node.assignedNodes({ flatten: true })
+          : [node]
+      );
+    this._hasContent = nodes.some((node) => this.isContent(node));
   }
 
   private checkContent(): void {
