@@ -31,7 +31,7 @@ import {
 // Metadata
 
 const meta: Meta = {
-  title: 'Menu/Menu separator VRT',
+  title: 'Menu/Menu separator/Menu separator VRT',
   component: 'swc-menu-separator',
   tags: ['dev'],
 };

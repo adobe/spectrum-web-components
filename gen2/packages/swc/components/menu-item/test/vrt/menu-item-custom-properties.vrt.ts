@@ -37,7 +37,7 @@ import customElementsManifest from '../../../../dist/custom-elements.json';
 // Metadata
 
 const meta: Meta = {
-  title: 'Menu/Menu VRT',
+  title: 'Menu/Menu item/Menu item VRT',
   component: 'swc-menu-item',
   tags: ['dev'],
 };
