@@ -22,6 +22,8 @@ import {
 } from '@swc-test-helpers/dom';
 
 import { Checkbox } from '@adobe/spectrum-wc/checkbox';
+import { Icon } from '@adobe/spectrum-wc/icon';
+import { UiIcon } from '@adobe/spectrum-wc/ui-icons';
 import {
   CHECKBOX_STATUSES,
   CHECKBOX_VALID_SIZES,
@@ -113,6 +115,25 @@ export const RegistrationTest: Story = {
   },
 };
 RegistrationTest.storyName = 'Registration and render';
+
+export const DependenciesTest: Story = {
+  play: async ({ step }) => {
+    await step('registers as swc-checkbox with its icon elements', () => {
+      expect(Checkbox.tagName, 'checkbox tag name').toBe('swc-checkbox');
+      expect(customElements.get('swc-ui-icon'), 'swc-ui-icon registered').toBe(
+        UiIcon
+      );
+      expect(customElements.get('swc-icon'), 'swc-icon registered').toBe(Icon);
+    });
+
+    await step('lists the icon elements it renders as dependencies', () => {
+      expect(Checkbox.dependencies, 'checkbox dependencies').toEqual(
+        expect.arrayContaining([UiIcon, Icon])
+      );
+    });
+  },
+};
+DependenciesTest.storyName = 'Dependencies';
 
 export const OptionControlsTest: Story = {
   ...Playground,
