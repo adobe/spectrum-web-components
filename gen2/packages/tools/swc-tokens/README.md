@@ -374,7 +374,7 @@ sequenceDiagram
 - ❌ Does not read raw Spectrum or custom JSON files
 - ❌ Does not resolve aliases dynamically
 - ❌ Does not perform fallbacks or environment-specific logic
-- ❌ Does not distinguish between light/dark or responsive sets at call time
+- ❌ Does not pick a single light, dark, medium, or large value at call time (sets resolve to custom properties that switch at runtime)
 
 All of those concerns are handled during the token generation phase.
 

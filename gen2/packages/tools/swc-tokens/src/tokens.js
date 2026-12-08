@@ -408,8 +408,9 @@ function isColorSchemeSet(value) {
   );
 }
 
-// Only color tokens are eligible for use with light-dark(). Other light/dark
-// sets are emitted as separate `-light` and `-dark` custom properties.
+// Name heuristic for light/dark sets that generateCSS() emits as one
+// light-dark() custom property, because light-dark() accepts only colors.
+// Other light/dark sets are split into `-light` and `-dark` properties.
 const usesLightDark = (name) => name.includes('color') || /\d$/.test(name);
 
 const COLOR_VALUE =
@@ -855,14 +856,14 @@ export const allTokenData = (prefix, debug = false) => {
 // Lookup individual token values for use in component styles
 export async function lookupToken(key, prefix) {
   const tokens = await allTokens(prefix);
-  if (!(key in tokens)) {
+  if (!(key in tokens) || tokens[key] == null) {
     throw new Error(`token() not found: '${key}'`);
   }
 
   const value = tokens[key];
   const property = createPropertyName(key, prefix);
 
-  if (typeof value !== 'object' || value === null) {
+  if (typeof value !== 'object') {
     return cssSyntaxConversions(key, value);
   }
 

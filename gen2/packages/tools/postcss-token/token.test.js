@@ -160,6 +160,7 @@ describe('postcss-token plugin', () => {
       [...tokensCss.matchAll(/(--[\w-]+)\s*:/g)].map(([, name]) => name)
     );
     const undefinedReferences = [];
+    const unresolvable = [];
 
     for (const name of Object.keys(tokens)) {
       let css;
@@ -171,10 +172,15 @@ describe('postcss-token plugin', () => {
       } catch (error) {
         // Tokens that can't be a single value must fail loudly instead.
         expect(error.message).toMatch(/^token\(\) cannot resolve '/);
+        unresolvable.push(name);
         continue;
       }
 
-      for (const [, property] of css.matchAll(/var\(\s*(--[\w-]+)/g)) {
+      const value = css.match(/^a \{ b: (.+); \}$/s)?.[1];
+      expect(value, `${name} -> ${css}`).toBeTruthy();
+      expect(value, name).not.toMatch(/token\(|undefined|null|\[object /);
+
+      for (const [, property] of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
         if (!defined.has(property)) {
           undefinedReferences.push(`${name} -> ${property}`);
         }
@@ -182,5 +188,18 @@ describe('postcss-token plugin', () => {
     }
 
     expect(undefinedReferences).toEqual([]);
+    // Update this list on purpose when a token update adds or removes tokens
+    // that have no single CSS value.
+    expect(unresolvable.sort()).toEqual(
+      [
+        'overlay-opacity',
+        'popover-border-opacity',
+        ...['xs', 's', 'm', 'l', 'xl'].flatMap((size) =>
+          ['regular', 'medium', 'bold'].map(
+            (weight) => `component-${size}-${weight}`
+          )
+        ),
+      ].sort()
+    );
   });
 });
