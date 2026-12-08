@@ -1,0 +1,96 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: component
+    id: menu-separator
+    name: Menu separator
+    description: A proposed static, non-focusable horizontal separator between sections of a menu, with no author-content slots. It replaces sp-menu-divider, not an existing sp-menu-separator tag. No gen2 implementation was found during extraction.
+    metadata:
+      status: { status: experimental }
+      group: menu
+    refs:
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/migration-plan.md
+        rel: relates-to
+        role: Separator decisions, design questions, and delivery work
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/component-accessibility-specification.md
+        rel: relates-to
+        role: Separator accessibility context
+      - href: https://www.w3.org/TR/wai-aria/#separator
+        rel: cites
+      - href: https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/
+        rel: cites
+        role: Interactive splitter alternative, not separator behavior
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - id: menu-section-boundary
+            level: should
+            statement: Use sparingly between labeled menu groups as a direct list child of Menu, Action Menu or a menu-item submenu, never inside a group. Prefer group labels over random lines among loose commands. Outside menus use the general divider/separator or headings/whitespace; for a draggable pane boundary use a window splitter.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/component-accessibility-specification.md#when-to-use-something-else
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements (proposed)
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: fixed-static-separator
+            level: must
+            statement: Expose the fixed separator role on the host, with horizontal semantics and no competing menuitem/presentation role, command states, splitter value attributes or default accessible name. Do not add tabindex or author-content slots. Arrow and Tab navigation must skip the separator while moving between adjacent menu items; it does not own a focus controller.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks:
+              [
+                { to: menu-separator#separator-tree-verification },
+                { to: menu-separator#separator-keyboard-verification },
+              ]
+          - id: separator-contrast
+            level: must
+            statement: Review the separator line's non-text contrast against the menu background and its forced-colors presentation. There is no interactive focus indicator, form value or default announcement region on this primitive.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/migration-plan.md#accessibility-semantics-notes-gen2
+            checks: [{ to: menu-separator#separator-visual-verification }]
+      - kind: definitions
+        for: all
+        title: API and design boundaries
+        items:
+          - id: separator-surface
+            term: Static separator surface
+            definition: The proposed element has no public properties, events, vertical/static-color variants or slots. Legacy size is removed; menu context owns thickness and spacing. Source-reported design is a 2px medium line in a 10px small-row or 16px larger-row container, inset 10 to 12px. Exact context sizing and role timing remain open in its plan. No mod properties carry forward; any later swc override requires review and cssprop JSDoc, not an invented thickness API.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/migration-plan.md#public-api
+                rel: cites
+      - kind: steps
+        for: all
+        title: Contributor verification plan (future integration)
+        ordered: false
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: separator-tree-verification
+            title: Static role and composition
+            description: Unit/axe/Storybook and menu ARIA snapshots must show a fixed separator among supported siblings, no default name, slots, invalid splitter attributes, or menuitem/expanded/haspopup semantics. Prefer a full Menu story with at least one separator between named groups. Verify deterministic role timing when implemented and the lack of legacy size API.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: separator-keyboard-verification
+            title: Skip separator boundaries
+            description: In a full menu or supported submenu, ArrowUp/ArrowDown and Tab must not focus the separator. Verify adjacent item traversal and Escape focus return through the owning menu/item; no focus or action belongs to the separator.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/component-accessibility-specification.md#keyboard-testing
+                rel: cites
+          - id: separator-visual-verification
+            title: Line contrast and context sizes
+            description: Review contrast, thickness, margins and forced colors against the menu surface across supported menu sizes. Validate source-reported 2px medium thickness without introducing a size attribute or treating Figma interpretation as fresh verification.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/migration-plan.md#visual-matrix-gen2
+                rel: cites
+          - id: separator-screen-reader-verification
+            title: Separator discoverability without command noise
+            description: Follow the screen-reader guide in menu+separator+items compositions, including browse mode for this non-focusable primitive. Confirm static separator exposure and default name omission, not a command stop; optionally compare sp-menu-divider announcements before freezing parity. Record AT differences rather than assuming they match.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/component-accessibility-specification.md#manual-and-screen-reader-testing
+                rel: cites

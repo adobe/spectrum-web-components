@@ -1,0 +1,161 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: component
+    id: menu-item
+    name: Menu item
+    description: A named command row in a menu's roving-focus set. The command component is not a link or checked selection row; its submenu extension is deferred.
+    metadata:
+      status: { status: experimental }
+      group: menu
+    sourceFiles:
+      - platform: web-component
+        file: gen2/packages/swc/components/menu/MenuItem.ts
+    refs:
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md
+        rel: relates-to
+        role: Item decisions, open design questions, and historical delivery evidence
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/component-accessibility-specification.md
+        rel: relates-to
+        role: Item accessibility context
+    traits:
+      - traitType: variant
+        kind: enum
+        id: size
+        name: Size
+        description: Row size, normally set by the owning Menu. Default m.
+        values:
+          - { id: m, description: Default medium size. }
+          - { id: s, description: Small size. }
+          - { id: l, description: Large size. }
+          - { id: xl, description: Extra-large size. }
+      - traitType: state
+        kind: boolean
+        id: disabled
+        name: Disabled
+        description: Announces unavailability and prevents activation without removing the row from arrow navigation. Default false; Menu policy review Q4 remains open.
+      - traitType: state
+        kind: boolean
+        id: hover
+        name: Hover
+        description: Pointer hover presentation, not a public state property.
+      - traitType: state
+        kind: boolean
+        id: keyboard-focus
+        name: Keyboard focus
+        description: Visible keyboard focus; pointer-focus is an internal modality hook, not consumer API.
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - id: command-row
+            level: should
+            statement: Use for one clear command in a complete menu-button pattern. Use menu-item-link for a destination, separate checkbox/radio menu items for checked state, picker/combobox for field selection, and disclosure navigation when page links are the main affordance.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/component-accessibility-specification.md#when-to-use-something-else
+      - kind: guidelines
+        for: all
+        title: Accessibility
+        items:
+          - id: named-noninteractive-content
+            level: must
+            statement: Supply label text and only non-interactive row content. Leading visual is an icon or thumbnail, not both; description and secondary are supporting and trailing text. Do not nest interactive anchors, switches, or other controls in a command row, and do not use href to turn it into a link.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#slots
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#must-ship
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: one-command-role
+            level: must
+            statement: Establish exactly one menuitem role on the host before parent discovery. Do not add an anchor, competing interactive role, selected state, or public role-switching API. Expose aria-disabled=true for disabled rows and remove it when enabled; leave tabindex ownership to the parent controller rather than DisabledMixin.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#must-ship
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#blockers-and-open-questions
+            checks: [{ to: menu-item#role-and-name-verification }]
+          - id: label-and-description-relationships
+            level: must
+            statement: Name the row from label content alone, and describe it from description followed by secondary text. Use element-reference relationships rather than cross-root ID strings, with defaults that preserve consumer ARIA overrides. Required-label validation must catch missing labels; description or secondary text must not accidentally become the default label or the printable-navigation search prefix.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#decision-log
+              - href: ../../packages/core/components/menu/MenuItem.base.ts
+                role: Inspected name and description controlling path; not test coverage
+            checks: [{ to: menu-item#role-and-name-verification }]
+          - id: single-command-activation
+            level: must
+            statement: Activate enabled rows once on unmodified Enter or Space keydown, through the same click path as pointer activation. Ignore repeats and modified presses; keyup must not activate again. Swallow disabled activation before consumer handlers, keep the menu open, and prevent Space scrolling. A held activation key must neither repeat the command nor reopen the trigger; opening with Enter must not activate the first row on the same press.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#testing
+            checks: [{ to: menu-item#activation-verification }]
+          - id: parent-focus-and-modality
+            level: must
+            statement: Participate in the parent's real row-focus model without a second navigation controller. Preserve current disabled-row arrow reachability. Show keyboard focus and suppress the ring for pointer-focused rows using the parent's modality hook; internal pointer-focus must not become a public replacement for focused.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#css
+            checks: [{ to: menu-item#composition-and-visual-verification }]
+      - kind: definitions
+        for: all
+        title: API and deferred boundaries
+        items:
+          - id: content-and-size
+            term: Row content and size
+            definition: Named slots are label, visual, description, and secondary. Default label and icon/value slot names do not carry forward. Size is s/m/l/xl, default m; Menu writes its resolved size attribute on assignment and menu-size changes, so row-authored size lasts only until the next propagation. Disabled defaults false; public active/focused/selected/value, setRole, dispatchUpdate and item-registration events are removed. Plain activation is click, not a new public change event.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#gen2-api-decisions
+                rel: cites
+          - id: future-submenu
+            term: Deferred submenu requirements
+            definition: When a submenu extension ships, a populated submenu slot makes the row a submenu parent with aria-haspopup=menu and synchronized aria-expanded on its trigger. Its child role=menu and trigger belong to the item's shadow tree, anchored through PlacementController, not swc-popover or a nested top-level Menu. Target children are item/group/separator. Parent and child focus, Escape/return, and cascading-arrow behavior must match the complete menu pattern. This does not declare hasSubmenu, open, or submenu slots implemented today.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/component-accessibility-specification.md#aria-roles-states-and-properties
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#architecture-core-vs-swc-split
+                rel: cites
+          - id: row-styling-boundaries
+            term: Styling, form, and announcements
+            definition: Row chrome is on the internal swc-MenuItem element. Public swc-menu-item properties require cssprop JSDoc; all legacy mod properties are removed. Hover/focus/disabled colors, description/secondary typography and forced colors need review. No form-associated value or default live region is specified. noWrap, aria-current product policy, highlight badge, unavailable content and non-text trailing content remain unresolved or deferred, not current public properties.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#css-custom-properties
+                rel: cites
+      - kind: steps
+        for: all
+        title: Contributor verification plan
+        ordered: false
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: role-and-name-verification
+            title: Role, names, descriptions, and disabled defaults
+            description: Unit/axe/Storybook and ARIA snapshots must expose one host menuitem, label-only name, supporting description then secondary text, and aria-disabled only when disabled. Exercise slot order, empty/missing labels, real rows in the parent menu and no link mode or nested interactive anchor. Check default size m and disabled false. These expectations are not a new execution result.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#testing
+                rel: cites
+          - id: activation-verification
+            title: Enabled and disabled keyboard/pointer activation
+            description: Verify Enter/Space and pointer reach the enabled row's consumer click handler once and close the menu; disabled rows reach no handler and remain open. Cover keydown versus keyup, repeats/held keys, Shift+Enter and Ctrl+Space, and Enter opening the trigger without same-press row activation. Held-key/reopen assertions require real Playwright input, not synthetic events. Verify disabled arrow reachability after focus settles.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#testing
+                rel: cites
+          - id: composition-and-visual-verification
+            title: Parent integration, row permutations, and focus
+            description: Test Menu discovering real rows, size propagation overriding row-authored values, slot ordering, icon/thumbnail and description/secondary combinations, all sizes, disabled state, keyboard versus pointer focus and forced colors. Review the row and custom-property VRT fixtures and pending Chromatic approval separately; do not infer design sign-off from their existence.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#testing
+                rel: cites
+          - id: future-submenu-verification
+            title: Conditional submenu keyboard and tree coverage
+            description: Once submenus ship, verify populated/empty slot behavior, expansion and child-menu roles, arrow navigation, Escape and parent focus return, no cross-root item IDREF dependence and printable-navigation parity. Do not gate the current command row on checkbox/radio or link coverage; those are separate components.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/component-accessibility-specification.md#keyboard-testing
+                rel: cites
+          - id: screen-reader-verification
+            title: Composed command-row screen-reader checks
+            description: Follow the screen-reader guide in a complete menu-button composition. Confirm one named command row, separate supporting description, disabled state and absence of nested interactive links. Include submenu announcements when supported; native navigation and duplicate-link activation belong to the link entry.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/component-accessibility-specification.md#manual-and-screen-reader-testing
+                rel: cites

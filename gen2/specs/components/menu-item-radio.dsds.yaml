@@ -1,0 +1,102 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: component
+    id: menu-item-radio
+    name: Menu item radio
+    description: A proposed choice in an exclusive set of menu settings, such as Sort by Name or Date. Explicit activation selects a choice; focus movement never selects it. Not implemented in the inspected checkout, with no standalone migration plan found.
+    metadata:
+      status: { status: experimental }
+      group: menu
+    refs:
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md
+        rel: relates-to
+        role: Historical analysis, evidence limitations, and Jira inventory
+      - href: https://www.w3.org/TR/wai-aria-1.2/#menuitemradio
+        rel: cites
+      - href: https://www.w3.org/WAI/ARIA/apg/patterns/menubar/examples/menubar-editor/
+        rel: cites
+        role: Illustrative exclusive selection and key-specific dismissal, not production AT evidence
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - id: exclusive-menu-setting
+            level: should
+            statement: Use for exclusive menu settings. Use ordinary radio controls for form/inline questions, picker/combobox for dropdown fields, command items for actions, checkbox menu items for independent choices, and menu-item-link for navigation. Unlike ordinary radio-group arrow behavior, menu focus movement does not select. A radio menu item is neither a link nor a submenu trigger; the older nested-anchor recommendation is superseded by Menu's separate-link decision.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md#when-to-use-something-else
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#decision-log
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements (proposed)
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: radio-role-and-state
+            level: must
+            statement: Expose fixed menuitemradio on the focusable row within its menu or supported named group. Always synchronize visual, row and parent selection state through aria-checked=true/false, never mixed, aria-selected or aria-pressed. At most one item per defined set is checked; activation unchecks only the prior peer, not another group/submenu's choice. Activating the checked row does not independently clear it. A menu may define one set; independent sets need exposed names/boundaries, not radiogroup wrappers or nested menus.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks: [{ to: menu-item-radio#radio-semantics-verification }]
+          - id: radio-name-and-single-target
+            level: must
+            statement: Name the semantic row with its visible label and keep supporting descriptions separate. Resolve naming across supported roots without cross-root string IDREF dependence. Hide redundant icons, thumbnails and checked glyphs; supply essential image text equivalents. Keep one row/control/focus target with no role-switching, nested interactive radio/checkbox/link/button/field or submenu expanded/haspopup states. Thumbnail presence and highlight do not change role or selection scope.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks: [{ to: menu-item-radio#radio-semantics-verification }]
+          - id: radio-keyboard-and-disabled
+            level: must
+            statement: Extend parent support before claiming radio-row navigation; current Menu collects command rows only. Real-focus arrows/Home/End/printable navigation, hover, opening and focus repair do not select. Enter checks the enabled row then closes with parent focus return; Space checks without closing, prevents scrolling/duplicates and retains row focus. Pointer/touch applies exclusive selection once per gesture. Escape preserves settings while dismissing; Tab/Shift+Tab provide a working exit without a separate radio-group sequence. Disabled rows retain name/checked state and aria-disabled=true and remain arrow-discoverable, but all keyboard/pointer/touch/AT selection, action and activation dismissal are suppressed. Family disabled-focus review Q4 remains open.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md#keyboard-and-focus
+            checks: [{ to: menu-item-radio#radio-input-verification }]
+          - id: radio-visual-accessibility
+            level: must
+            statement: Convey checked state without color alone, distinct from focus and hover. Enabled text meets 4.5:1 or 3:1 for qualifying large text; necessary checked/focus indicators meet 3:1 adjacent contrast. Preserve visible, not entirely obscured focus and 24 by 24 CSS pixel targets or permitted exceptions at each supported size. Inactive controls have the WCAG contrast exception; review forced colors, zoom and long/localized labels.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md#guidelines-that-apply
+            checks: [{ to: menu-item-radio#radio-visual-verification }]
+      - kind: definitions
+        for: all
+        title: State and documentation boundaries
+        items:
+          - id: radio-non-form-state
+            term: Persistent exclusive settings
+            definition: Closing/reopening preserves selection unless application state changes. Groups name sets without extra keyboard scopes. No form submission/validation/reset contract, default live region repeating state, or row animation is specified; ElementInternals naming does not create form association. Demonstrate a complete trigger/menu/exclusive-set example and distinguish menu settings from ordinary radios. This proposed semantic contract does not establish a checked-property name or selection event API.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md#accessibility-tree-expectations
+                rel: cites
+      - kind: steps
+        for: all
+        title: Contributor verification plan (future implementation)
+        ordered: false
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: radio-semantics-verification
+            title: Exclusive state, role, names, and tree
+            description: Unit/Storybook interactions, axe and Playwright ARIA snapshots must show one named menuitemradio with boolean checked/disabled state and no duplicate control. Activating unchecked selects only its set; reactivating checked does not clear it. Independent supported sets preserve one another. Cover thumbnail/non-thumbnail variants, group names, persistence after reopen and supported shadow-root compositions; use AT when snapshots cannot expose a naming relationship.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: radio-input-verification
+            title: Trusted-input selection workflow
+            description: With the keyboard guide and a real trigger/menu, move from checked to unchecked using arrows/Home/End/printable keys without selection. Activate with Enter, Space and supported pointer/touch/AT inputs; revisit checked rows without deselection. Verify keep-open/close paths, return focus, Tab/Shift+Tab exit, disabled suppression, scrollable menu, pointer opening and supported group/submenu contexts. Hover, opening and focus repair after removal must not select. Verify persistent state after reopening.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md#keyboard-testing
+                rel: cites
+          - id: radio-visual-verification
+            title: Selection, focus, and visual accessibility
+            description: Review checked/unchecked/disabled and thumbnail/non-thumbnail presentations, distinct focus/hover/checked states, text and indicator contrast, forced colors, zoom, long/localized labels, unobscured focus and minimum targets or documented exceptions at each size. No fixture execution or approval is asserted.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: radio-screen-reader-verification
+            title: Exclusive-choice announcements and activation
+            description: Follow the screen-reader guide with VoiceOver/Safari, NVDA/Firefox or Chrome and JAWS/Chrome or Edge, recording OS/browser/AT versions. Add mobile VoiceOver/TalkBack only for supported touch presentations, not the deferred tray. Confirm name, radio-menu-item role, checked/disabled and group context without duplicate labels/glyphs or false selection-change announcements on focus. Verify keep-open and close-on-selection, single activation, meaningful focus return and persistence. Exact speech may vary; axe/snapshots do not substitute.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md#manual-and-screen-reader-testing
+                rel: cites

@@ -1,8 +1,8 @@
 # Component specs proof of concept
 
-These [Design System Documentation Spec (DSDS)](https://designsystemdocspec.org/) documents explore a spec-first planning workflow for gen2. Status light, tabs, and text field are draft samples, not a complete or verified description of the current implementation.
+These [Design System Documentation Spec (DSDS)](https://designsystemdocspec.org/) documents explore a spec-first planning workflow for gen2. Status light, tabs, text field, and the Menu family are draft samples, not a complete or verified description of the current implementation.
 
-The goal is to maintain component requirements in DSDS, review implementation-specific details during planning, and eventually generate MDX documentation from the specs. No generator, upstream import, or build integration is included in this proof of concept. Published component documentation remains unchanged; the tabs and text field contributor planning documents have been reconciled with their draft specs.
+The goal is to maintain component requirements in DSDS, review implementation-specific details during planning, and eventually generate MDX documentation from the specs. No generator, upstream import, or build integration is included in this proof of concept. Published component documentation remains unchanged; the tabs, text field, and Menu family contributor planning documents have been reconciled with their draft specs.
 
 Start with the [experiment plan](experiment-plan.md) for proposed next steps and review checkpoints. The [exploration log](exploration-log.md) records what changed and why, for use in a later presentation.
 
@@ -14,6 +14,13 @@ Start with the [experiment plan](experiment-plan.md) for proposed next steps and
 | [Status light](components/status-light.dsds.yaml)               | Status light traits and usage guidelines                                                                                       |
 | [Tabs](components/tabs.dsds.yaml)                               | Tabs, tab, and tab-panel entries, including keyboard and event definitions                                                     |
 | [Text field](components/text-field.dsds.yaml)                   | Accessibility and migration-plan extraction with usage, current decision precedence, and contributor verification expectations |
+| [Menu](components/menu.dsds.yaml)                               | Menu host requirements and verification plan; references child entries across their individual files                           |
+| [Menu item](components/menu-item.dsds.yaml)                     | Command-row contract, named content, disabled semantics, activation, and verification plan                                     |
+| [Menu group](components/menu-group.dsds.yaml)                   | Proposed named menu sections and parent-managed focus                                                                          |
+| [Menu separator](components/menu-separator.dsds.yaml)           | Proposed static separator semantics, placement, contrast, and verification plan                                                |
+| [Menu item checkbox](components/menu-item-checkbox.dsds.yaml)   | Proposed independent checked settings and verification plan                                                                    |
+| [Menu item radio](components/menu-item-radio.dsds.yaml)         | Proposed exclusive menu settings and verification plan                                                                         |
+| [Menu item link](components/menu-item-link.dsds.yaml)           | Proposed anchor-backed destinations, native activation, and verification plan                                                  |
 | [Decisions log](dsds-decisions.md)                              | Cross-component modeling decisions, proposals, and unresolved questions                                                        |
 | [Experiment plan](experiment-plan.md)                           | Scope, content ownership proposals, and phased evaluation                                                                      |
 | [Tabs planning inventory](tabs-planning-inventory.md)           | Phase 1 section dispositions, source reconciliation, and comparison with accordion and button plans                            |
@@ -33,6 +40,8 @@ The [JSDoc and CEM findings](jsdoc-cem-findings.md) record the remaining Phase 4
 The worked tabs example starts at its [context index](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/README.md). It links the draft spec, one [component decision record](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/decisions.md), and a [temporary migration checklist](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-checklist.md). The old plan and styling-placeholder paths are navigation pointers; the index links the complete historical plan and verification procedures at a fixed revision.
 
 The [Text field accessibility context](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md) retains unique analysis and the unverified legacy Jira inventory. Its [migration plan](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md) retains decisions, dependencies, open work, and historical completion marks. Extracted requirements and verification expectations are maintained in DSDS, with immutable references to the original source sections. Text area and combobox documents are unchanged.
+
+The [Menu accessibility context](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md) and six `menu-*` context pages retain unique analysis and unverified Jira history. The Menu, Menu Item, and Menu Separator plans retain decisions, unresolved questions, legacy comparisons, and delivery evidence. No standalone Group, Checkbox Item, Radio Item, or Link Item plan was found. The DSDS distinguishes the current Menu/Item slice from proposed components and does not expand the parent allow-list, resolve disabled-focus or selection-design questions, or specify Action Menu, Popover, Picker, Combobox, or Divider.
 
 The [status light planning directory](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/status-light/) is unchanged. This trial does not establish historical migration completion or verified accessibility compliance.
 

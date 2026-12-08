@@ -158,16 +158,9 @@ Two things worth noting against this plan:
 
 ## gen2 API decisions
 
-**Confirmed** unless marked otherwise. This table is `swc-menu`'s "Phase A minimal `swc-menu-item` surface", promoted here from provisional to authoritative.
+The draft [Menu Item DSDS](../../../../gen2/specs/components/menu-item.dsds.yaml) owns the extracted Menu Item contract and contributor verification expectations. Maintain size propagation, disabled semantics, named slots, role timing, activation, and naming requirements there. Source declarations remain authoritative for implemented types and attribute metadata. This plan retains legacy comparisons, decisions, dependencies, unresolved questions, and historical delivery evidence; extraction does not mark any task complete or re-run the recorded tests.
 
-| Property | Attribute | Type | Default | Status |
-| --- | --- | --- | --- | --- |
-| `size` | `size` | `'s' \| 'm' \| 'l' \| 'xl'` | `'m'` | Confirmed. Owned by the parent: `swc-menu` propagates its own `size` onto every row via `SlotAttributePropagationController`. The attribute is written rather than the property, so it lands whether or not the row class has upgraded. Propagation runs on slot assignment and when the menu's own size changes, not on a row's own `size` being set, so a value set on a row out of band holds until the next propagation |
-| `disabled` | `disabled` | `boolean` | `false` | Confirmed; mapping via [Q20](#blockers-and-open-questions) |
-
-Slots: `label` (text), `visual` (optional leading icon or thumbnail), `description` (optional supporting text below the label), `secondary` (optional trailing text, such as a keyboard shortcut).
-
-Role: `menuitem`, set on the host before the owning menu's first discovery pass.
+This item plan supersedes Menu's earlier narrower Phase A content description. The older `swc-menu-link` spelling in historical comparison/checklist text is superseded by Menu Q17's `swc-menu-item-link`. Other future-family folder/API proposals are not implementation evidence; the standalone separator plan still proposes a different folder placement. No sibling migration phase is completed by this reconciliation.
 
 ## Architecture: core vs SWC split
 

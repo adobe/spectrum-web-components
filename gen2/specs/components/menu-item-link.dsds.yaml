@@ -1,0 +1,114 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: component
+    id: menu-item-link
+    name: Menu item link
+    description: A proposed menu destination whose real anchor receives focus, native link behavior and the single menuitem role. Commands and links share that ARIA role but remain distinct components. Not implemented in the inspected checkout, with no standalone migration plan found.
+    metadata:
+      status: { status: experimental }
+      group: menu
+    refs:
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md
+        rel: relates-to
+        role: Historical analysis, integration blockers, and Jira inventory
+      - href: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/examples/menu-button-links/
+        rel: cites
+        role: Anchor-backed menuitem example, not production AT evidence
+      - href: https://www.w3.org/TR/wai-aria-1.2/#menuitem
+        rel: cites
+      - href: https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-a-element
+        rel: cites
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - id: destination-in-menu
+            level: should
+            statement: Use for destinations only within a complete menu keyboard/focus pattern. Use command items for actions/submenus without nested label anchors, checked menu items for settings, ordinary anchors outside menus, and navigation landmarks/link lists/disclosure navigation for ordinary site navigation. Use form controls for form questions; menu links do not participate in forms.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#when-to-use-something-else
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements (proposed)
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: anchor-role-name-and-focus
+            level: must
+            statement: Put fixed menuitem and actual DOM focus on the real enabled a[href], not a proxy or second host menuitem/link/button. The anchor is the sole interaction target under the menu or supported group, without intervening widget/list-item roles. Name, descriptions, aria-disabled and applicable aria-current=page resolve on the anchor, not merely the host, without cross-root string-ID assumptions. No nested controls, submenu expanded/haspopup mode, or public role switching is supported.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks: [{ to: menu-item-link#link-tree-verification }]
+          - id: native-single-activation
+            level: must
+            statement: Preserve one enabled native Enter or pointer/touch/AT navigation, target/download behavior, modified activation, middle click and browser link context-menu actions. Menu Space support activates the same anchor once and prevents scrolling, without duplicating native Enter. Do not proxy/replay host clicks, replace modifiers with synthetic unmodified clicks, force a canceled router navigation, or cancel enabled native navigation during dismissal. Opening the context menu, hover, scrolling, surrounding-host presses and focus movement do not navigate.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#keyboard-and-focus
+            checks: [{ to: menu-item-link#link-native-activation-verification }]
+          - id: link-disabled-and-dismissal
+            level: must
+            statement: Extend parent support to manage anchor focus before claiming integration; current Menu collects command rows only and its command-key handling is not native-link support. Arrows/Home/End/printable navigation move focus without navigation. Escape/Tab/Shift+Tab provide dismissal/exit; closed links leave sequential focus. Disabled anchors remain arrow-discoverable with aria-disabled=true but cannot navigate, download, act or trigger dismissal through any supported input, modifier, middle click or context-menu action. Q4's disabled-focus decision remains open. Allow document navigation to complete; when the current document remains, preserve meaningful focus without stealing application-managed destination focus or unconditionally returning to the trigger.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#keyboard-and-focus
+            checks:
+              [
+                { to: menu-item-link#link-native-activation-verification },
+                { to: menu-item-link#link-keyboard-verification },
+              ]
+          - id: link-content-and-visual-accessibility
+            level: must
+            statement: The name includes the visible destination/purpose label; supporting descriptions remain separate. Hide redundant graphics and supply text equivalents for essential images. Announce intentional new-tab/window outcomes without duplicate icons; external alone does not mean new window. Use aria-current=page, not checked/selected/pressed state, for a current page, distinct from focus/hover. Do not convey state by color alone. Enabled text meets 4.5:1 or 3:1 for qualifying large text, necessary indicators meet 3:1 adjacent contrast, focus is visible/not entirely obscured, and each size has a 24 by 24 CSS pixel target or permitted exception; inactive contrast exceptions apply.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#guidelines-that-apply
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks: [{ to: menu-item-link#link-visual-verification }]
+      - kind: definitions
+        for: all
+        title: Documentation and API boundaries
+        items:
+          - id: native-destination-contract
+            term: Anchor-backed destination
+            definition: Demonstrate complete trigger/menu/destination compositions and the command/link distinction despite their common menuitem role. Render one visible row hit area and focus indication belonging to the anchor. No public rendering/delegation mechanism, href-property mapping or native-option API is invented here. Links navigate/download rather than submitting/validating/resetting a form value. There is no default live region or row animation; application destination loading and page-focus announcements remain outside the row.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#form-associated-custom-properties-labels-elementinternals
+                rel: cites
+      - kind: steps
+        for: all
+        title: Contributor verification plan (future implementation)
+        ordered: false
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: link-tree-verification
+            title: Anchor semantics and composed ownership
+            description: Unit, axe/Storybook and Playwright ARIA snapshots must show exactly one named menuitem per anchor with description, disabled/current state and supported group context, including another Lit element's shadow root. No host role/stop, nested control or duplicate link is allowed; command components remain anchor-free. Naming the host alone is insufficient. Verify actual deep focus in a browser.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: link-native-activation-verification
+            title: Trusted native navigation and disabled affordances
+            description: Verify actual navigation/download/router calls occur once using text/icon/row hit areas, native Enter, enhanced Space, pointer/touch and AT activation. Check modifiers, middle click, targets/new tabs, same-document destinations, downloads, browser context-menu actions and canceled routing without replay. Context-menu opening must not navigate. Disabled rows must block all available destination actions and activation dismissal without losing arrow discoverability. Synthetic event counts alone are insufficient evidence.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: link-keyboard-verification
+            title: Full-menu keyboard and destination focus
+            description: Use the keyboard guide and trusted input. Open from Enter/Space/supported arrows, verify initial anchor focus, then arrows/Home/End through supported mixed command/link and disabled rows without navigation. Enter/Space must activate once without parent default cancellation, scroll or trigger reactivation. Check meaningful new-tab/same-document focus, Escape return, Tab exit, closed-popup exclusion and supported shadow-root/layered compositions. Jira-specific scenarios require issue-description/applicability review before being claimed as regressions.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#keyboard-testing
+                rel: cites
+          - id: link-visual-verification
+            title: Destination presentation and visual accessibility
+            description: Review supported sizes, description/external-link treatments, disabled/current/hover/focus distinctions, text and indicator contrast, unobscured focus, minimum targets or documented exceptions, forced colors and zoom. This is a review expectation, not a result or design approval.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: link-screen-reader-verification
+            title: Destination announcements and one activation
+            description: Follow the screen-reader guide with VoiceOver/Safari, NVDA/Firefox or Chrome and JAWS/Chrome or Edge, recording OS/browser/AT versions; add mobile VoiceOver/TalkBack for supported touch presentations without expanding to the tray. Confirm name, menu-item role, disabled/current/group context and new-window information with no duplicate host/link/icon speech or stops. AT activation navigates once, disabled links cannot activate, focus-only movement does not navigate, and dismissal leaves meaningful focus. Inspect browser link affordances separately; axe/snapshots do not prove them.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-link/component-accessibility-specification.md#manual-and-screen-reader-testing
+                rel: cites

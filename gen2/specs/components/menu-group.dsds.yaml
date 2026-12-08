@@ -1,0 +1,86 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: component
+    id: menu-group
+    name: Menu group
+    description: A proposed labeled group of menu rows, adding section structure and naming without another menu-button host or keyboard/focus manager. No gen2 implementation or standalone migration plan was found during extraction.
+    metadata:
+      status: { status: experimental }
+      group: menu
+    uses: [{ to: menu-item }]
+    refs:
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-group/component-accessibility-specification.md
+        rel: relates-to
+        role: Group context and unresolved design
+      - href: https://www.w3.org/WAI/ARIA/apg/patterns/menubar/examples/menubar-editor/
+        rel: cites
+        role: Named menu sections and presentation labels
+      - href: https://www.w3.org/TR/wai-aria/#presentation
+        rel: cites
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - id: menu-section
+            level: should
+            statement: Use for a labeled section as a direct list child of Menu, Action Menu, or a future menu-item submenu. Flatten sections into sibling groups rather than nesting a group inside another group in one list. Outside a menu use headings, field groups or ordinary lists; use disclosure navigation for site links.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-group/component-accessibility-specification.md#when-to-use-something-else
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements (proposed)
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: group-and-label-relationship
+            level: must
+            statement: Expose one group container wrapping a presentation/none label region and the row slot. A visible title supplies the group name through a stable, locally resolvable label ID; absent label content requires an aria-label on the group. Do not expose the title as a menuitem. If roots split, repair the naming relationship rather than relying on an unresolved cross-root IDREF.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-group/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks: [{ to: menu-group#group-structure-verification }]
+          - id: group-content-and-focus-boundary
+            level: must
+            statement: The proposed default slot contains command menu-item rows only, without nested groups or separators. The group and its label add no Tab/roving stops and no independent arrow-key controller. The parent list collects grouped items alongside direct items, skips separator boundaries, and preserves disabled state on each row rather than assigning group-level disabled state. This remains conditional on group integration shipping.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-group/component-accessibility-specification.md#keyboard-and-focus
+            checks: [{ to: menu-group#group-keyboard-verification }]
+      - kind: definitions
+        for: all
+        title: Group boundaries
+        items:
+          - id: independent-group-primitive
+            term: Independent grouping primitive
+            definition: Intended slots are label and default rows. The Menu plan rejects MenuGroup extending Menu; a grouping primitive must not inherit the menu-button/roving API. Later independent group-selection modes are design intent in Menu's plan, but their detailed API, supported checked-row composition and mixed-section UX await a group plan and selection work. No form association, group live region, or independent motion mode is specified.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-group/component-accessibility-specification.md#what-swc-menu-group-is-gen2
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#behavioral-semantics
+                rel: cites
+      - kind: steps
+        for: all
+        title: Contributor verification plan (future integration)
+        ordered: false
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: group-structure-verification
+            title: Group structure and naming
+            description: Unit/axe/Storybook checks must expose a named group with presentation label, stable resolving ID/name fallback, only supported rows and no invalid child roles. Include absent-header naming, disabled child semantics and no group-level disabled proxy. Run group variants in full menu compositions; action-menu comparisons are conditional on that sibling existing.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-group/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: group-keyboard-verification
+            title: Navigation across sections
+            description: In a full menu, verify arrow movement across group boundaries without a group/title stop, second focus layer, or trap. Parent roving focus must reach enabled and currently discoverable disabled rows. Verify item activation and Escape/return follow the parent, not a group controller.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-group/component-accessibility-specification.md#keyboard-testing
+                rel: cites
+          - id: group-screen-reader-verification
+            title: Section announcements
+            description: Follow the screen-reader guide in labeled-group menu stories and confirm group names remain discoverable as focus crosses sections. Document implementation-specific announcement differences and no extra title/menuitem or group focus stop. These are manual expectations, not executed tests.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-group/component-accessibility-specification.md#manual-and-screen-reader-testing
+                rel: cites
