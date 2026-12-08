@@ -171,14 +171,15 @@ Role: `menuitem`, set on the host before the owning menu's first discovery pass.
 
 ## Architecture: core vs SWC split
 
-Rows ship **inside the menu component folder**, not as a folder of their own. `swc-accordion-item` and `swc-tab` set the precedent: a sub-element that only exists inside its parent lives beside it and shares one Storybook entry and one docs page. `swc-close-button` and `swc-infield-button` get their own folders because they are reusable across parents; a menu row is not. The rest of the family (`swc-menu-link`, `swc-menuitem-checkbox`, `swc-menuitem-radio`, `swc-menu-group`, `swc-menu-divider`) should land the same way, which also matches 1st-gen's single `packages/menu` package.
+Rows ship in **their own component folder**, as every member of the menu family does. The row first shipped inside the menu folder, following the `swc-accordion-item` and `swc-tab` precedent of a sub-element living beside its parent and sharing one Storybook entry. That was reversed: `swc-menu-separator` shipped as its own folder with its own docs page and Playground, and the team decided each menu sub-component gets the same. The rest of the family (`swc-menu-item-link`, `swc-menu-item-checkbox`, `swc-menu-item-radio`, `swc-menu-group`) lands the same way.
 
-- `core/components/menu/MenuItem.base.ts`: role, disabled semantics, size, roving-tabindex participation
-- `core/components/menu/MenuItem.types.ts`: `MENU_ITEM_VALID_SIZES`, `MenuItemSize`
-- `swc/components/menu/MenuItem.ts` + `menu-item.css`: render template and row chrome
-- Stories, tests and docs extend the menu's own (`Menu/Tests`, `menu.mdx`); there is no separate `Menu item` Storybook entry
+- `core/components/menu-item/MenuItem.base.ts`: role, disabled semantics, size, roving-tabindex participation
+- `core/components/menu-item/MenuItem.types.ts`: `MENU_ITEM_VALID_SIZES`, `MenuItemSize`
+- `swc/components/menu-item/MenuItem.ts` + `menu-item.css`: render template and row chrome
+- `swc/components/menu-item/menu-item.mdx` and `stories/menu-item.stories.ts`: its own docs page and Playground, nested under `Menu` as `Menu/Menu item`
+- Tests and the accessibility spec live in `swc/components/menu-item/test/`
 
-The Jira ticket's `menu/menu-item/` nested directory is not the convention; no gen2 component nests a sub-element in its own subdirectory.
+Sub-components nest in the Storybook sidebar through the story `title` (`Menu/Menu item`), not through a nested directory. Each component folder stays a direct child of `components/`.
 
 Row chrome belongs here, not in `swc-menu`: in `spectrum-css`, `.spectrum-Menu` carries no background, border, radius or shadow, and every visual property is scoped under `.spectrum-Menu-item`.
 
