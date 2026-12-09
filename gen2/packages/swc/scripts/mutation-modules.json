@@ -1,0 +1,63 @@
+{
+  "color-contrast": {
+    "break": 71,
+    "mutate": ["core/components/color-handle/color-contrast.ts"],
+    "tests": ["core/components/color-handle/test/unit/*.test.ts"]
+  },
+  "focusgroup-index-math": {
+    "break": 96,
+    "mutate": [
+      "core/controllers/focusgroup-navigation-controller/src/index-math.ts"
+    ],
+    "tests": [
+      "core/controllers/focusgroup-navigation-controller/test/unit/index-math.test.ts"
+    ]
+  },
+  "live-selection": {
+    "break": 80,
+    "mutate": [
+      "core/controllers/live-selection-controller/src/live-selection-controller.ts"
+    ],
+    "tests": ["core/controllers/live-selection-controller/test/unit/*.test.ts"]
+  },
+  "page-scroll-lock": {
+    "break": 91,
+    "mutate": [
+      "core/controllers/page-scroll-lock-controller/src/page-scroll-lock.ts"
+    ],
+    "tests": [
+      "core/controllers/page-scroll-lock-controller/test/unit/*.test.ts"
+    ]
+  },
+  "pending": {
+    "break": 89,
+    "mutate": ["core/controllers/pending-controller/src/pending-controller.ts"],
+    "tests": ["core/controllers/pending-controller/test/unit/*.test.ts"]
+  },
+  "placement-conversion": {
+    "break": 65,
+    "mutate": [
+      "core/controllers/placement-controller/src/placement-conversion.ts",
+      "core/controllers/placement-controller/src/fallback-placements.ts"
+    ],
+    "tests": [
+      "core/controllers/placement-controller/test/unit/placement-conversion.test.ts"
+    ]
+  },
+  "progress-range": {
+    "break": 89,
+    "mutate": [
+      "core/utils/progress-range.ts",
+      "core/utils/attribute-converters.ts"
+    ],
+    "tests": ["core/utils/test/unit/numeric.test.ts"]
+  },
+  "trigger-press": {
+    "break": 74,
+    "mutate": [
+      "core/controllers/trigger-press-controller/src/trigger-press-controller.ts",
+      "core/controllers/trigger-press-controller/src/trigger-press.machine.ts"
+    ],
+    "tests": ["core/controllers/trigger-press-controller/test/unit/*.test.ts"]
+  }
+}
