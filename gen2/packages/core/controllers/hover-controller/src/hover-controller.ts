@@ -12,6 +12,12 @@
 
 import type { ReactiveController, ReactiveElement } from 'lit';
 
+import {
+  type Clock,
+  type ClockTimerId,
+  defaultClock,
+} from '../../../utils/clock.js';
+
 // ─────────────────────────
 //     TYPES
 // ─────────────────────────
@@ -57,17 +63,22 @@ export interface HoverControllerOptions {
    * vary per instance.
    */
   warmStateKey: string;
+
+  /**
+   * Timer source. Defaults to the platform clock; tests pass a manual clock.
+   */
+  clock?: Clock;
 }
 
 // Minimum time the pointer has to reach the popover bubble after leaving the
 // trigger before the popover closes. Independent of `delay` so WCAG 1.4.13
 // bridge always has enough time regardless of the open delay.
-const DEFAULT_CLOSE_DELAY = 300;
+export const DEFAULT_CLOSE_DELAY = 300;
 
 /** @internal */
 type WarmState = {
   isWarm: boolean;
-  cooldownTimer: ReturnType<typeof setTimeout> | null;
+  cooldownTimer: ClockTimerId | null;
 };
 
 // ─────────────────────────────────────────────────
@@ -115,8 +126,9 @@ function getWarmState(doc: Document, key: symbol): WarmState {
 export class HoverController implements ReactiveController {
   private readonly host: HoverControllerHost;
   private readonly warmStateKey: symbol;
+  private readonly clock: Clock;
   private target: HTMLElement | null = null;
-  private warmupTimer: ReturnType<typeof setTimeout> | null = null;
+  private warmupTimer: ClockTimerId | null = null;
   private isBridgeWired = false;
 
   /**
@@ -152,6 +164,7 @@ export class HoverController implements ReactiveController {
   constructor(host: HoverControllerHost, options: HoverControllerOptions) {
     this.host = host;
     this.warmStateKey = Symbol.for(`swc-hover-state:${options.warmStateKey}`);
+    this.clock = options.clock ?? defaultClock;
     host.addController(this);
   }
 
@@ -281,7 +294,7 @@ export class HoverController implements ReactiveController {
 
   private clearWarmupTimer(): void {
     if (this.warmupTimer !== null) {
-      clearTimeout(this.warmupTimer);
+      this.clock.clearTimeout(this.warmupTimer);
       this.warmupTimer = null;
     }
   }
@@ -289,7 +302,7 @@ export class HoverController implements ReactiveController {
   private clearCooldownTimer(): void {
     const warmState = getWarmState(this.host.ownerDocument, this.warmStateKey);
     if (warmState.cooldownTimer !== null) {
-      clearTimeout(warmState.cooldownTimer);
+      this.clock.clearTimeout(warmState.cooldownTimer);
       warmState.cooldownTimer = null;
     }
   }
@@ -303,7 +316,7 @@ export class HoverController implements ReactiveController {
     // gesture fire synchronously in the same task, so the bridge always runs
     // before this queued callback.
     const closeDelay = this.host.closeDelay ?? DEFAULT_CLOSE_DELAY;
-    warmState.cooldownTimer = setTimeout(() => {
+    warmState.cooldownTimer = this.clock.setTimeout(() => {
       warmState.cooldownTimer = null;
       warmState.isWarm = false;
       this.callHidePopover();
@@ -318,7 +331,7 @@ export class HoverController implements ReactiveController {
     this.hadPointerdown = true;
     // Cleared asynchronously so the flag is still true when focusin fires
     // synchronously later in the same click event sequence.
-    setTimeout(() => {
+    this.clock.setTimeout(() => {
       this.hadPointerdown = false;
     }, 0);
   }
@@ -335,7 +348,7 @@ export class HoverController implements ReactiveController {
     if (this.host.delay === 0 || warmState.isWarm) {
       this.showWithBridge();
     } else {
-      this.warmupTimer = setTimeout(() => {
+      this.warmupTimer = this.clock.setTimeout(() => {
         this.warmupTimer = null;
         // Guard against the race where disabled/manual became true after the
         // timer fired but before this callback ran (clearTimeout is a no-op

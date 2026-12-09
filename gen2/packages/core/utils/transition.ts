@@ -10,6 +10,14 @@
  * governing permissions and limitations under the License.
  */
 
+import { type Clock, defaultClock } from './clock.js';
+
+/**
+ * Extra time the {@link runAfterTransition} fallback timer waits past the
+ * longest declared `transition-duration`, in milliseconds.
+ */
+export const TRANSITION_FALLBACK_BUFFER_MS = 100;
+
 /**
  * Parse an element's computed `transition-duration` into milliseconds per entry.
  * The value is comma-separated when multiple properties transition (for example
@@ -81,6 +89,10 @@ function hasRunningTransition(element: Element): boolean {
  *
  * @param element - The element whose transition completion is awaited.
  * @param callback - Invoked once when the transition settles.
+ * @param options - Optional settings.
+ * @param options.fallback - Arm the fallback timer. Defaults to `true`.
+ * @param options.clock - Timer source for the fallback. Defaults to the
+ *   platform clock; tests pass a manual clock.
  * @returns A cancel function that removes the listeners and clears the timer
  *   **without** running the callback. Call it to supersede a pending run (for
  *   example a new open/close cycle) or to clean up on disconnect.
@@ -88,8 +100,9 @@ function hasRunningTransition(element: Element): boolean {
 export function runAfterTransition(
   element: Element,
   callback: () => void,
-  { fallback = true }: { fallback?: boolean } = {}
+  options: { fallback?: boolean; clock?: Clock } = {}
 ): () => void {
+  const { fallback = true, clock = defaultClock } = options;
   if (!hasActiveTransition(element)) {
     callback();
     return () => {};
@@ -111,14 +124,17 @@ export function runAfterTransition(
   };
   const cancel = (): void => {
     if (timer !== undefined) {
-      clearTimeout(timer);
+      clock.clearTimeout(timer);
     }
     element.removeEventListener('transitionend', settle as EventListener);
     element.removeEventListener('transitioncancel', settle as EventListener);
   };
 
   const timer = fallback
-    ? setTimeout(settle, maxTransitionDurationMs(element) + 100)
+    ? clock.setTimeout(
+        () => settle(),
+        maxTransitionDurationMs(element) + TRANSITION_FALLBACK_BUFFER_MS
+      )
     : undefined;
   element.addEventListener('transitionend', settle as EventListener);
   element.addEventListener('transitioncancel', settle as EventListener);

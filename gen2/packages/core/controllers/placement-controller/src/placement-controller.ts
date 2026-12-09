@@ -21,6 +21,7 @@ import {
   size,
 } from '@floating-ui/dom';
 
+import { type Clock, defaultClock } from '../../../utils/clock.js';
 import { validateFinite } from '../../../utils/dev-validation.js';
 import { componentDocsHref } from '../../../utils/docs-href.js';
 import { getFallbackPlacements } from './fallback-placements.js';
@@ -77,6 +78,26 @@ function isWebKit(): boolean {
   const ua = navigator.userAgent;
   return /AppleWebKit/.test(ua) && !/Chrome/.test(ua);
 }
+
+/**
+ * @internal
+ *
+ * Sources of asynchrony in a placement compute. Tests replace them to control
+ * the order in which concurrent computes settle.
+ */
+export interface PlacementControllerDependencies {
+  /** Frame scheduler for the WebKit visual viewport path. */
+  clock?: Clock;
+  /** Floating UI's `computePosition`, or a replacement. */
+  computePosition?: typeof computePosition;
+  /** Floating UI's `autoUpdate`, or a replacement. */
+  autoUpdate?: typeof autoUpdate;
+  /** Resolves when web fonts are ready. Defaults to `document.fonts.ready`. */
+  fontsReady?: () => Promise<unknown>;
+}
+
+const defaultFontsReady = (): Promise<unknown> =>
+  document.fonts ? document.fonts.ready : Promise.resolve();
 
 type ActiveSession = {
   trigger: HTMLElement | VirtualTrigger;
@@ -199,12 +220,24 @@ export class PlacementController implements ReactiveController {
     tip?: HTMLElement | undefined;
   } | null = null;
 
+  private readonly clock: Clock;
+  private readonly computePositionImpl: typeof computePosition;
+  private readonly autoUpdateImpl: typeof autoUpdate;
+  private readonly fontsReady: () => Promise<unknown>;
+
   /**
    * Registers this controller on `host` via `addController`.
    *
    * @param host - Reactive element that owns the floating surface lifecycle.
    */
-  constructor(host: ReactiveControllerHost) {
+  constructor(
+    host: ReactiveControllerHost,
+    dependencies: PlacementControllerDependencies = {}
+  ) {
+    this.clock = dependencies.clock ?? defaultClock;
+    this.computePositionImpl = dependencies.computePosition ?? computePosition;
+    this.autoUpdateImpl = dependencies.autoUpdate ?? autoUpdate;
+    this.fontsReady = dependencies.fontsReady ?? defaultFontsReady;
     host.addController(this);
   }
 
@@ -238,7 +271,7 @@ export class PlacementController implements ReactiveController {
     // `ancestorResize`, `elementResize`, and `layoutShift` by default. The
     // controller owns geometry only and just repositions on every event;
     // the caller decides whether ancestor scroll should close the surface.
-    const autoUpdateCleanup = autoUpdate(trigger, floating, () => {
+    const autoUpdateCleanup = this.autoUpdateImpl(trigger, floating, () => {
       void this.computePlacement();
     });
 
@@ -260,7 +293,7 @@ export class PlacementController implements ReactiveController {
         if (cancelled || rafId) {
           return;
         }
-        rafId = requestAnimationFrame(() => {
+        rafId = this.clock.requestAnimationFrame(() => {
           rafId = 0;
           if (cancelled) {
             return;
@@ -277,7 +310,7 @@ export class PlacementController implements ReactiveController {
       visualViewportCleanup = () => {
         cancelled = true;
         if (rafId) {
-          cancelAnimationFrame(rafId);
+          this.clock.cancelAnimationFrame(rafId);
           rafId = 0;
         }
         visualViewport.removeEventListener('resize', onViewportChange);
@@ -384,19 +417,18 @@ export class PlacementController implements ReactiveController {
     }
 
     const { trigger, floating, options } = session;
+    const isCurrent = (): boolean => this.session === session;
 
-    if (document.fonts) {
-      await document.fonts.ready;
-    }
-    if (this.session !== session) {
+    await this.fontsReady();
+    if (!isCurrent()) {
       return;
     }
 
     if (session.isWebKit) {
       await new Promise<void>((resolve) =>
-        requestAnimationFrame(() => resolve())
+        this.clock.requestAnimationFrame(() => resolve())
       );
-      if (this.session !== session) {
+      if (!isCurrent()) {
         return;
       }
     }
@@ -456,7 +488,7 @@ export class PlacementController implements ReactiveController {
           // Ignore a superseded compute: a new `start()` (or `stop()`) may
           // have replaced the session while this `computePosition` was in
           // flight, and writing baseline state here would bleed into it.
-          if (this.session !== session) {
+          if (!isCurrent()) {
             return;
           }
           const maxHeight = Math.max(
@@ -490,7 +522,7 @@ export class PlacementController implements ReactiveController {
       tipElement ? arrow({ element: tipElement, padding: tipPadding }) : null,
     ];
 
-    const { x, y, placement, middlewareData } = await computePosition(
+    const { x, y, placement, middlewareData } = await this.computePositionImpl(
       trigger,
       floating,
       {
@@ -499,7 +531,7 @@ export class PlacementController implements ReactiveController {
         strategy: 'absolute', // Required for correct top-layer element placement
       }
     );
-    if (this.session !== session) {
+    if (!isCurrent()) {
       return;
     }
 

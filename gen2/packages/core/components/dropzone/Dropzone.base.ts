@@ -16,7 +16,10 @@ import { property } from 'lit/decorators.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
+  Clock,
+  defaultClock,
   docsUrl,
+  lazyClock,
   resolveEnum,
   stringAttribute,
   validateEnum,
@@ -131,9 +134,18 @@ export abstract class DropzoneBase extends SizedMixin(SpectrumElement, {
   //     IMPLEMENTATION
   // ──────────────────────────
 
+  /**
+   * @internal
+   *
+   * Timer source for the drag-leave debounce. Tests replace it with a manual
+   * clock.
+   */
+  protected clock: Clock = defaultClock;
+
   constructor() {
     super();
     new DragAndDropController(this, {
+      clock: lazyClock(() => this.clock),
       isDragged: () => this.dragged,
       shouldAccept: (event) =>
         this.dispatchEvent(

@@ -19,7 +19,12 @@ import {
   LabellingMixin,
   SizedMixin,
 } from '@adobe/spectrum-wc-core/mixins/index.js';
-import { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils/index.js';
+import {
+  Clock,
+  defaultClock,
+  docsUrl,
+  validateEnum,
+} from '@adobe/spectrum-wc-core/utils/index.js';
 
 import {
   TEXT_FIELD_LABEL_POSITIONS,
@@ -178,6 +183,14 @@ export abstract class TextFieldBase extends SizedMixin(
   //     IMPLEMENTATION
   // ──────────────────────
 
+  /**
+   * @internal
+   *
+   * Timer source for deferred Enter handling. Tests replace it with a manual
+   * clock.
+   */
+  protected clock: Clock = defaultClock;
+
   // Form association: `formAssociated` (static, above) and `attachInternals` stay
   // on the element; the controller wraps the rest.
   private internals = this.attachInternals();
@@ -289,7 +302,7 @@ export abstract class TextFieldBase extends SizedMixin(
       return;
     }
     // Let the event finish propagating so consumer handlers can cancel it.
-    setTimeout(() => {
+    this.clock.setTimeout(() => {
       const form = this.form;
       if (
         event.defaultPrevented ||

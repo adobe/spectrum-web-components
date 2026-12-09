@@ -12,6 +12,12 @@
 
 import type { ReactiveController, ReactiveElement } from 'lit';
 
+import {
+  type Clock,
+  type ClockTimerId,
+  defaultClock,
+} from '../../../utils/clock.js';
+
 // ─────────────────────────
 //     TYPES
 // ─────────────────────────
@@ -54,12 +60,17 @@ export interface DragAndDropControllerOptions {
 
   /** OS cursor feedback while an accepted drag hovers. Defaults to `'copy'`. */
   dropEffect?: () => DataTransfer['dropEffect'];
+
+  /**
+   * Timer source. Defaults to the platform clock; tests pass a manual clock.
+   */
+  clock?: Clock;
 }
 
 // Long enough that passing over a child element's own dragleave/dragover pair
 // doesn't flicker the state; short enough that leaving the host still reads
 // as immediate.
-const DRAG_LEAVE_DEBOUNCE_MS = 100;
+export const DRAG_LEAVE_DEBOUNCE_MS = 100;
 
 // ─────────────────────────
 //     CONTROLLER
@@ -89,12 +100,14 @@ const DRAG_LEAVE_DEBOUNCE_MS = 100;
 export class DragAndDropController implements ReactiveController {
   private readonly _host: ReactiveElement;
   private readonly _options: DragAndDropControllerOptions;
-  private _dragLeaveTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly _clock: Clock;
+  private _dragLeaveTimer: ClockTimerId | null = null;
   private _abortController: AbortController | null = null;
 
   constructor(host: ReactiveElement, options: DragAndDropControllerOptions) {
     this._host = host;
     this._options = options;
+    this._clock = options.clock ?? defaultClock;
     host.addController(this);
   }
 
@@ -158,7 +171,7 @@ export class DragAndDropController implements ReactiveController {
     // Capture synchronously; browsers recycle DragEvent objects after the
     // synchronous handler returns, so reading them inside setTimeout is unsafe.
     const { clientX, clientY, relatedTarget } = event;
-    this._dragLeaveTimer = setTimeout(() => {
+    this._dragLeaveTimer = this._clock.setTimeout(() => {
       this._dragLeaveTimer = null;
       this._options.onDragLeave?.({ clientX, clientY, relatedTarget });
     }, DRAG_LEAVE_DEBOUNCE_MS);
@@ -176,7 +189,7 @@ export class DragAndDropController implements ReactiveController {
 
   private _clearDragLeaveTimer(): void {
     if (this._dragLeaveTimer !== null) {
-      clearTimeout(this._dragLeaveTimer);
+      this._clock.clearTimeout(this._dragLeaveTimer);
       this._dragLeaveTimer = null;
     }
   }
