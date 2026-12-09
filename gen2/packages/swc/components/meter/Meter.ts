@@ -15,7 +15,6 @@ import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
 import {
-  METER_VARIANTS,
   MeterBase,
   type MeterVariant,
 } from '@adobe/spectrum-wc-core/components/meter';
@@ -57,11 +56,6 @@ export class Meter extends MeterBase {
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────
-
-  /**
-   * @internal
-   */
-  static override readonly VARIANTS = METER_VARIANTS;
 
   // Re-declare so the `reflect: true` setting from the base is honored on
   // the concrete element class (ES2022 class-field semantics).

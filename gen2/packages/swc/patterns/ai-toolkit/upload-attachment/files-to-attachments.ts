@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { uniqueId } from '../../../utils/id.js';
+import { uniqueId } from '@adobe/spectrum-wc-core/utils';
 
 /**
  * Plain data for one file, ready to render as an `swc-upload-attachment` tile

@@ -10,17 +10,34 @@
  * governing permissions and limitations under the License.
  */
 
-import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
+import {
+  CSSResultArray,
+  html,
+  nothing,
+  PropertyValues,
+  TemplateResult,
+} from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
 import { Icon } from '@adobe/spectrum-wc/components/icon/Icon.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import { docsUrl, warnIf } from '@adobe/spectrum-wc-core/utils/index.js';
 import { Icon_AlertDiamond } from '@adobe/spectrum-wc-icons/AlertDiamond.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 import { Icon_CheckmarkCircle } from '@adobe/spectrum-wc-icons/CheckmarkCircle.js';
 import { Icon_InfoCircle } from '@adobe/spectrum-wc-icons/InfoCircle.js';
 
 import styles from './thread-alert.css';
+
+export const THREAD_ALERT_VARIANTS = [
+  'informative',
+  'positive',
+  'notice',
+  'negative',
+  'neutral',
+] as const;
+
+export type ThreadAlertVariant = (typeof THREAD_ALERT_VARIANTS)[number];
 
 /**
  * A rendering-only message with a status icon, required close button, and optional action.
@@ -64,6 +81,10 @@ import styles from './thread-alert.css';
  */
 export class ThreadAlert extends SpectrumElement {
   public static override readonly tagName = 'swc-thread-alert';
+
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-thread-alert';
+
   public static override readonly dependencies = [Icon];
 
   public static override get observedAttributes(): string[] {
@@ -79,6 +100,20 @@ export class ThreadAlert extends SpectrumElement {
     if (name === 'variant' && oldValue !== newValue) {
       this.requestUpdate();
     }
+  }
+
+  protected override update(changedProperties: PropertyValues<this>): void {
+    // `variant` has no property, so `validateEnum` can't check it.
+    const variant = this.getAttribute('variant');
+    warnIf(
+      this,
+      variant !== null &&
+        !(THREAD_ALERT_VARIANTS as readonly string[]).includes(variant),
+      `<${this.localName}> expects "variant" to be one of: ${THREAD_ALERT_VARIANTS.join(', ')}. Received "${variant}".`,
+      docsUrl('patterns-ai-toolkit-thread-alert'),
+      { issues: [`variant="${variant}"`] }
+    );
+    super.update(changedProperties);
   }
 
   public static override get styles(): CSSResultArray {

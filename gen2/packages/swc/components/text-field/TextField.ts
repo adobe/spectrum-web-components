@@ -20,6 +20,7 @@ import {
   type TextFieldSize,
 } from '@adobe/spectrum-wc-core/components/text-field';
 import { SlotAttributePropagationController } from '@adobe/spectrum-wc-core/controllers/index.js';
+import { DEFAULT_NECESSITY_INDICATOR_TEXT } from '@adobe/spectrum-wc-core/types';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 
 import { Icon } from '../icon/Icon.js';
@@ -34,10 +35,6 @@ import styles from './text-field.css';
  * only needs to be unique within this component's own shadow root.
  */
 const INPUT_ID = 'input';
-const NECESSITY_INDICATOR_TEXT = {
-  required: '(required)',
-  optional: '(optional)',
-};
 const PREFIX_AVATAR_SIZE = {
   s: '50',
   m: '75',
@@ -152,7 +149,7 @@ export class TextField extends TextFieldBase {
             : {
                 required: this.required,
                 necessityIndicator: this.necessityIndicator,
-                necessityIndicatorText: NECESSITY_INDICATOR_TEXT,
+                necessityIndicatorText: DEFAULT_NECESSITY_INDICATOR_TEXT,
                 // prettier-ignore
                 necessityIcon: html`<swc-ui-icon icon="asterisk" size=${this.resolvedSize}></swc-ui-icon>`,
               }

@@ -119,36 +119,34 @@ Spectrum 2 exposes a new set of public CSS custom properties on `<swc-status-lig
 
 Replace every `--mod-status-light-*` property with its `--swc-status-light-*` equivalent:
 
-| Removed (Spectrum 1)                         | Replacement (Spectrum 2)                                 |
-| -------------------------------------------- | -------------------------------------------------------- |
-| `--mod-status-light-height`                  | `--swc-status-light-height`                              |
-| `--mod-status-light-dot-size`                | `--swc-status-light-dot-size`                            |
-| `--mod-status-light-font-size`               | `--swc-status-light-font-size`                           |
-| `--mod-status-light-spacing-dot-to-label`    | `--swc-status-light-text-to-visual`                      |
-| `--mod-status-light-spacing-top-to-dot`      | `--swc-status-light-top-to-dot`                          |
-| `--mod-status-light-spacing-top-to-label`    | `--swc-status-light-padding-block` (covers top + bottom) |
-| `--mod-status-light-spacing-bottom-to-label` | `--swc-status-light-padding-block` (covers top + bottom) |
-| `--mod-status-light-corner-radius`           | No replacement                                           |
-| `--mod-status-light-font-weight`             | No replacement                                           |
-| `--mod-status-light-content-color-default`   | `--swc-status-light-content-color`                       |
-| `--mod-status-light-semantic-*-color`        | `--swc-status-light-dot-color`                           |
-| `--mod-status-light-nonsemantic-*-color`     | `--swc-status-light-dot-color`                           |
+| Removed (Spectrum 1)                         | Replacement (Spectrum 2)            |
+| -------------------------------------------- | ----------------------------------- |
+| `--mod-status-light-height`                  | No replacement                      |
+| `--mod-status-light-dot-size`                | `--swc-status-light-dot-size`       |
+| `--mod-status-light-font-size`               | `--swc-status-light-font-size`      |
+| `--mod-status-light-spacing-dot-to-label`    | `--swc-status-light-text-to-visual` |
+| `--mod-status-light-spacing-top-to-dot`      | No replacement                      |
+| `--mod-status-light-spacing-top-to-label`    | No replacement                      |
+| `--mod-status-light-spacing-bottom-to-label` | No replacement                      |
+| `--mod-status-light-corner-radius`           | No replacement                      |
+| `--mod-status-light-font-weight`             | No replacement                      |
+| `--mod-status-light-content-color-default`   | `--swc-status-light-content-color`  |
+| `--mod-status-light-semantic-*-color`        | `--swc-status-light-dot-color`      |
+| `--mod-status-light-nonsemantic-*-color`     | `--swc-status-light-dot-color`      |
 
 ### Public custom properties
 
 {/* @todo Replace the Description column with the `@cssproperty` JSDoc descriptions from `<swc-status-light>`'s CEM entry once they are added in a follow-up PR. */}
 
-| Custom property                     | Description                                           | Notes                                                                                                  |
-| ----------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `--swc-status-light-height`         | Minimum block size of the component.                  |                                                                                                        |
-| `--swc-status-light-padding-block`  | Block (top/bottom) padding.                           |                                                                                                        |
-| `--swc-status-light-top-to-dot`     | Distance from the block-start edge to the dot center. |                                                                                                        |
-| `--swc-status-light-text-to-visual` | Gap between the indicator dot and the label.          |                                                                                                        |
-| `--swc-status-light-line-height`    | Line height of the label text.                        |                                                                                                        |
-| `--swc-status-light-dot-size`       | Size of the indicator dot.                            |                                                                                                        |
-| `--swc-status-light-dot-color`      | Color of the indicator dot.                           | Semantic variants only. Non-semantic color variants bake in their dot color; retoken globally instead. |
-| `--swc-status-light-content-color`  | Color of the label text.                              |                                                                                                        |
-| `--swc-status-light-font-size`      | Font size of the label text.                          |                                                                                                        |
+| Custom property                     | Description                                  | Notes                                                                                                  |
+| ----------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `--swc-status-light-font-size`      | Font size of the label.                      |                                                                                                        |
+| `--swc-status-light-text-to-visual` | Gap between the indicator dot and the label. |                                                                                                        |
+| `--swc-status-light-line-height`    | Line height of the label text.               |                                                                                                        |
+| `--swc-status-light-dot-size`       | Size of the indicator dot.                   |                                                                                                        |
+| `--swc-status-light-dot-color`      | Color of the indicator dot.                  | Semantic variants only. Non-semantic color variants bake in their dot color; retoken globally instead. |
+| `--swc-status-light-content-color`  | Color of the label text.                     |                                                                                                        |
+| `--swc-status-light-font-size`      | Font size of the label text.                 |                                                                                                        |
 
 <div
   style={{

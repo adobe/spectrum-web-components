@@ -40,6 +40,9 @@ import styles from './tab.css';
 export class Tab extends TabBase {
   public static override readonly tagName = 'swc-tab';
 
+  /** @internal */
+  static override readonly docsSlug = 'components-tabs';
+
   // ─────────────────────────────
   //     RENDERING & STYLING
   // ─────────────────────────────

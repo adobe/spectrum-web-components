@@ -12,7 +12,7 @@
 
 :host {
   display: block;
-  padding-block-start: var(--_swc-tab-panel-padding-top, token("spacing-200"));
+  padding-block-start: token("spacing-200");
 }
 
 :host([hidden]) {

@@ -14,8 +14,13 @@ import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils/index.js';
 
 import styles from './conversation-turn.css';
+
+export const CONVERSATION_TURN_TYPES = ['system', 'user'] as const;
+
+export type ConversationTurnType = (typeof CONVERSATION_TURN_TYPES)[number];
 
 /**
  * Aligns one turn in a chat column: user content toward the end (right in LTR)
@@ -44,12 +49,15 @@ import styles from './conversation-turn.css';
 export class ConversationTurn extends SpectrumElement {
   public static override readonly tagName = 'swc-conversation-turn';
 
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-conversation-turn';
+
   /**
    * `user` — end-aligned; `system` — start-aligned, full width of the column.
    * Drives the accessible name of the turn (`User message` vs `System message`).
    */
   @property({ type: String, reflect: true })
-  public type: 'system' | 'user' = 'user';
+  public type: ConversationTurnType = 'user';
 
   /**
    * Optional accessible label override for the turn group.
@@ -72,6 +80,15 @@ export class ConversationTurn extends SpectrumElement {
   public override connectedCallback(): void {
     super.connectedCallback();
     this._applyHostSemantics();
+  }
+
+  protected override update(changedProperties: PropertyValues<this>): void {
+    validateEnum(this, {
+      property: 'type',
+      valid: CONVERSATION_TURN_TYPES,
+      url: docsUrl('patterns-ai-toolkit-conversation-turn'),
+    });
+    super.update(changedProperties);
   }
 
   protected override willUpdate(changedProperties: PropertyValues<this>): void {

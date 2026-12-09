@@ -14,7 +14,7 @@ A user message consists of:
 - **Bubble**: rounded container with a neutral gray background (`gray-50`)
 - **Message text**, provided through the default slot for `type="copy"` (the default)
 - **Attachments**, provided through the `thumbnail` slot for card and media messages
-- **File metadata**, provided through each nested upload card's `title` and `subtitle` slots
+- **File metadata**, provided through the `title` and `subtitle` slots of each nested `swc-upload-attachment`
 
 <Canvas of={UserMessageStories.Anatomy} />
 
@@ -73,7 +73,7 @@ The `<swc-user-message>` element implements the following accessibility features
 
 - Ensure message text is descriptive and self-contained
 - For card attachments, provide descriptive filenames and metadata, and keep redundant previews and file icons decorative
-- For media attachments, provide a filename through the upload tile's `title` slot or `accessible-label`. Give standalone images descriptive `alt` text
+- For media attachments, provide a filename through the `title` slot or `accessible-label` of the `swc-upload-attachment` tile. Give standalone images descriptive `alt` text
 
 <Canvas of={UserMessageStories.Accessibility} />
 

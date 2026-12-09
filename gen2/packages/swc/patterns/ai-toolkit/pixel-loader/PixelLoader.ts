@@ -15,7 +15,7 @@ import { property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { validateEnum } from '@adobe/spectrum-wc-core/utils';
+import { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils';
 
 import {
   buildCompleteMsFor,
@@ -64,8 +64,7 @@ export type { PixelLoaderIconName, PixelLoaderPresetName } from './data.js';
 type AnimationMode = 'static' | 'reduced' | 'full';
 
 /** Docs URL attributed to dev-mode validation warnings. */
-const DOCS_URL =
-  'https://spectrum-web-components.adobe.com/?path=/docs/patterns-ai-toolkit-pixel-loader--docs';
+const DOCS_URL = docsUrl('patterns-ai-toolkit-pixel-loader');
 
 /**
  * The AI pixel loader: an assembling/disassembling "pixel-fall"
@@ -83,6 +82,9 @@ const DOCS_URL =
  */
 export class PixelLoader extends SpectrumElement {
   public static override readonly tagName = 'swc-pixel-loader';
+
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-pixel-loader';
 
   // Relative so the rounding scales with `--swc-pixel-loader-size` and reads as
   // a soft "squircle" pixel at every size (a fixed px radius looks square when
@@ -210,8 +212,7 @@ export class PixelLoader extends SpectrumElement {
   private _validateProps(changed: PropertyValues): void {
     if (changed.has('icon')) {
       validateEnum(this, {
-        prop: 'icon',
-        value: this.icon,
+        property: 'icon',
         valid: PIXEL_LOADER_ICON_NAMES,
         url: DOCS_URL,
       });
@@ -222,7 +223,7 @@ export class PixelLoader extends SpectrumElement {
     const preset = this.preset as string | undefined;
     if (changed.has('preset') && preset && preset !== 'undefined') {
       validateEnum(this, {
-        prop: 'preset',
+        property: 'preset',
         value: preset,
         valid: PIXEL_LOADER_PRESET_NAMES,
         url: DOCS_URL,
