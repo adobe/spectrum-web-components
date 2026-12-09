@@ -12,7 +12,11 @@
 
 import type { ElementSize } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
+  FIELD_LABEL_POSITIONS,
+  FIELD_NECESSITY_INDICATORS,
   FIELD_STATUSES,
+  type FieldLabelPosition,
+  type FieldNecessityIndicator,
   type FieldStatus,
 } from '@adobe/spectrum-wc-core/types/index.js';
 
@@ -35,9 +39,9 @@ export const TEXT_FIELD_TYPES = [
   'password',
 ] as const;
 
-export const TEXT_FIELD_LABEL_POSITIONS = ['top', 'side'] as const;
+export const TEXT_FIELD_LABEL_POSITIONS = FIELD_LABEL_POSITIONS;
 
-export const TEXT_FIELD_NECESSITY_INDICATORS = ['icon', 'label'] as const;
+export const TEXT_FIELD_NECESSITY_INDICATORS = FIELD_NECESSITY_INDICATORS;
 
 export const TEXT_FIELD_STATUSES = FIELD_STATUSES;
 
@@ -47,10 +51,8 @@ export const TEXT_FIELD_STATUSES = FIELD_STATUSES;
 
 export type TextFieldSize = (typeof TEXT_FIELD_VALID_SIZES)[number];
 export type TextFieldType = (typeof TEXT_FIELD_TYPES)[number];
-export type TextFieldLabelPosition =
-  (typeof TEXT_FIELD_LABEL_POSITIONS)[number];
-export type TextFieldNecessityIndicator =
-  (typeof TEXT_FIELD_NECESSITY_INDICATORS)[number];
+export type TextFieldLabelPosition = FieldLabelPosition;
+export type TextFieldNecessityIndicator = FieldNecessityIndicator;
 export type TextFieldStatus = FieldStatus;
 
 /**

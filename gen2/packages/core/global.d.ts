@@ -18,8 +18,15 @@ type SWCWarningOptions = {
   level?: WarningLevel;
   issues?: string[];
 };
+/**
+ * The deduplication key of a dev-mode warning. gen1 installs its own
+ * `window.__swc` and keys by element, type, and level; gen2 adds the message so
+ * distinct warnings don't suppress each other. A page that loads both keeps
+ * whichever installed last.
+ */
 type BrandedSWCWarningID =
-  `${ElementLocalName}:${WarningType}:${WarningLevel}:${string}`;
+  | `${ElementLocalName}:${WarningType}:${WarningLevel}`
+  | `${ElementLocalName}:${WarningType}:${WarningLevel}:${string}`;
 
 /**
  * ARIA element-reflection properties (IDRef-free associations). Not yet in the

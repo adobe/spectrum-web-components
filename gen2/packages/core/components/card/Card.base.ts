@@ -19,6 +19,8 @@ import {
   SizedMixin,
 } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
+  constructorOf,
+  docsUrl,
   isDebug,
   validateEnum,
   warnIf,
@@ -77,9 +79,9 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
    */
   declare public size: CardSize;
 
-  // ─────────────────────────
-  //     API TO OVERRIDE
-  // ─────────────────────────
+  // ──────────────────
+  //     SHARED API
+  // ──────────────────
 
   /**
    * @internal
@@ -90,10 +92,6 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
    * @internal
    */
   static readonly DENSITIES: readonly CardDensity[] = CARD_DENSITIES;
-
-  // ──────────────────
-  //     SHARED API
-  // ──────────────────
 
   /**
    * The visual variant of the card.
@@ -190,23 +188,21 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
   }
 
   protected override update(changedProperties: PropertyValues): void {
-    const { VARIANTS, DENSITIES } = this.constructor as typeof CardBase;
+    const { VARIANTS, DENSITIES } = constructorOf(this, CardBase);
 
     if (changedProperties.has('variant')) {
       validateEnum(this, {
-        prop: 'variant',
-        value: this.variant,
+        property: 'variant',
         valid: VARIANTS,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-card--docs',
+        url: docsUrl('components-card'),
       });
     }
 
     if (changedProperties.has('density')) {
       validateEnum(this, {
-        prop: 'density',
-        value: this.density,
+        property: 'density',
         valid: DENSITIES,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-card--docs',
+        url: docsUrl('components-card'),
         options: { level: 'low' },
       });
     }
@@ -233,7 +229,7 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
         this.titleAsLink &&
         !this.getTitleLinkElement(),
       `<${this.localName}> has "title-as-link" set but no link element was found in the "title" slot.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-card--docs',
+      docsUrl('components-card'),
       { level: 'high', issues: ['title-as-link'] }
     );
 
@@ -286,7 +282,7 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
         (this.getActionsSlotElement()?.assignedElements({ flatten: true })
           .length ?? 0) > 0,
       `<${this.localName}> has content in the "actions" slot, but actions are not supported for this card (size="${this.size}").`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-card--docs',
+      docsUrl('components-card'),
       { level: 'medium', issues: ['actions'] }
     );
   }

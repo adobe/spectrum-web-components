@@ -20,6 +20,8 @@ import {
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
+  constructorOf,
+  docsUrl,
   isDebug,
   numberAttribute,
   parseNumericText,
@@ -28,8 +30,9 @@ import {
 } from '@adobe/spectrum-wc-core/utils/index.js';
 
 import {
+  PROGRESS_CIRCLE_STATIC_COLORS,
   PROGRESS_CIRCLE_VALID_SIZES,
-  ProgressCircleStaticColor,
+  type ProgressCircleStaticColor,
 } from './ProgressCircle.types.js';
 
 /**
@@ -48,40 +51,28 @@ export abstract class ProgressCircleBase extends SizedMixin(SpectrumElement, {
    */
   declare public size: (typeof PROGRESS_CIRCLE_VALID_SIZES)[number];
 
-  // ─────────────────────────
-  //     API TO OVERRIDE
-  // ─────────────────────────
-
-  /**
-   * @internal
-   *
-   * A readonly array of the valid static colors for the progress circle.
-   *
-   * This is an actual internal property, intended not for customer use
-   * but for use in internal validation logic, stories, tests, etc.
-   *
-   * Because S1 and S2 support different static colors, the value of this
-   * property must be set in each subclass.
-   */
-  static readonly STATIC_COLORS: readonly string[];
-
-  /**
-   * @internal
-   *
-   * Static color variant for use on different backgrounds.
-   *
-   * This is a public property, but its valid values vary between S1 and S2,
-   * so the property (and its docs) need to be redefined in each subclass.
-   *
-   * The type declared here is a union of the valid values for S1 and S2,
-   * and should be narrowed in each subclass.
-   */
-  @property({ type: String, reflect: true, attribute: 'static-color' })
-  public staticColor?: ProgressCircleStaticColor;
-
   // ──────────────────
   //     SHARED API
   // ──────────────────
+
+  /**
+   * @internal
+   *
+   * The valid static colors for the progress circle, for validation, stories,
+   * and tests.
+   */
+  static readonly STATIC_COLORS: readonly ProgressCircleStaticColor[] =
+    PROGRESS_CIRCLE_STATIC_COLORS;
+
+  /**
+   * Static color variant for use on different backgrounds.
+   *
+   * When set to 'white', the component uses white styling for images with a dark tinted background.
+   *
+   * When set to 'black', the component uses black styling for images with a light tinted background.
+   */
+  @property({ type: String, reflect: true, attribute: 'static-color' })
+  public staticColor?: ProgressCircleStaticColor;
 
   /**
    * Accessible label for the progress circle.
@@ -180,7 +171,7 @@ export abstract class ProgressCircleBase extends SizedMixin(SpectrumElement, {
       this,
       ProgressCircleBase.hasMeaningfulLightDomChildren(this),
       `<${this.localName}> no longer has a default slot. Light DOM children are not rendered and are not used for an accessible name. Use the "label" attribute or property, or "aria-label" / "aria-labelledby" on the host instead.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-progress-circle--docs',
+      docsUrl('components-progress-circle'),
       { level: 'deprecation' }
     );
   }
@@ -193,17 +184,16 @@ export abstract class ProgressCircleBase extends SizedMixin(SpectrumElement, {
         this,
         this.clampedProgress !== parseNumericText(this.progress),
         `<${this.localName}> expects "progress" to be a number from 0 to 100. Received "${received}"; rendering ${this.clampedProgress}.`,
-        'https://spectrum-web-components.adobe.com/?path=/docs/components-progress-circle--docs',
+        docsUrl('components-progress-circle'),
         { issues: [`progress="${received}"`] }
       );
     }
     // `static-color` is optional; unset means the default colors.
     if (this.staticColor != null) {
       validateEnum(this, {
-        prop: 'static-color',
-        value: this.staticColor,
-        valid: (this.constructor as typeof ProgressCircleBase).STATIC_COLORS,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-progress-circle--docs',
+        property: 'staticColor',
+        valid: constructorOf(this, ProgressCircleBase).STATIC_COLORS,
+        url: docsUrl('components-progress-circle'),
       });
     }
     super.update(changes);
@@ -251,7 +241,7 @@ export abstract class ProgressCircleBase extends SizedMixin(SpectrumElement, {
         this,
         true,
         `<${this.localName}> requires an accessible name. A default label of "${ProgressCircleBase.DEFAULT_LABEL}" has been applied, but a more specific label should be provided via:`,
-        'https://spectrum-web-components.adobe.com/?path=/docs/components-progress-circle--docs',
+        docsUrl('components-progress-circle'),
         {
           type: 'accessibility',
           issues: [

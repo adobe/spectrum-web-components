@@ -15,7 +15,11 @@ import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
-import { validateEnum } from '@adobe/spectrum-wc-core/utils/index.js';
+import {
+  constructorOf,
+  docsUrl,
+  validateEnum,
+} from '@adobe/spectrum-wc-core/utils/index.js';
 
 import {
   DIVIDER_STATIC_COLORS,
@@ -53,7 +57,8 @@ export abstract class DividerBase extends SizedMixin(SpectrumElement, {
    *
    * A readonly array of the valid static color variants for the divider.
    */
-  static readonly STATIC_COLORS: readonly string[] = DIVIDER_STATIC_COLORS;
+  static readonly STATIC_COLORS: readonly DividerStaticColor[] =
+    DIVIDER_STATIC_COLORS;
 
   /**
    * Whether the divider is vertical. If false, the divider is horizontal. The default is false.
@@ -73,12 +78,11 @@ export abstract class DividerBase extends SizedMixin(SpectrumElement, {
 
   protected override update(changedProperties: PropertyValues): void {
     if (typeof this.staticColor !== 'undefined') {
-      const constructor = this.constructor as typeof DividerBase;
+      const constructor = constructorOf(this, DividerBase);
       validateEnum(this, {
-        prop: 'static-color',
-        value: this.staticColor,
+        property: 'staticColor',
         valid: constructor.STATIC_COLORS,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-divider--docs',
+        url: docsUrl('components-divider'),
       });
     }
     super.update(changedProperties);

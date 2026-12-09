@@ -239,6 +239,55 @@ export const InstallDevModeTest: Story = {
         expect(window.__swc.verbose).toBe(true);
         expect(window.__swc.ignoreWarningLocalNames['swc-badge']).toBe(true);
       });
+
+      // A page that loads both generations keeps whichever `window.__swc`
+      // installed last, so gen2 can take over one that gen1 installed first.
+      await step('takes over a dev-mode API that gen1 installed', async () => {
+        const firstGenWarn = (): void => {};
+        window.__swc = {
+          DEBUG: true,
+          warn: firstGenWarn,
+          issuedWarnings: new Set<BrandedSWCWarningID>([
+            'sp-badge:api:default',
+          ]),
+          ignoreWarningLocalNames: {},
+          ignoreWarningTypes: {
+            default: false,
+            accessibility: true,
+            api: false,
+          },
+          ignoreWarningLevels: {
+            default: false,
+            low: false,
+            medium: false,
+            high: false,
+            deprecation: false,
+          },
+        };
+        installDevMode();
+        await flushWarnings();
+        consoleWarn.mockClear();
+
+        expect(window.__swc.warn).not.toBe(firstGenWarn);
+        expect(window.__swc.ignoreWarningTypes.accessibility).toBe(true);
+        const element = document.createElement('sp-badge');
+        window.__swc.warn(
+          element,
+          'Ignored by type.',
+          'https://opensource.adobe.com/spectrum-web-components/components/badge/',
+          {
+            type: 'accessibility',
+          }
+        );
+        window.__swc.warn(
+          element,
+          'Logged.',
+          'https://opensource.adobe.com/spectrum-web-components/components/badge/'
+        );
+        await flushWarnings();
+        expect(consoleWarn).toHaveBeenCalledTimes(1);
+        expect(String(consoleWarn.mock.calls[0][0])).toContain('Logged.');
+      });
     } finally {
       consoleWarn.mockRestore();
       window.__swc = original;

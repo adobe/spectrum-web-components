@@ -19,6 +19,7 @@ import {
 } from '@adobe/spectrum-wc-core/controllers/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
+  docsUrl,
   resolveEnum,
   stringAttribute,
   validateEnum,
@@ -642,22 +643,19 @@ export abstract class TabsBase extends SpectrumElement {
 
   protected override update(changes: PropertyValues): void {
     validateEnum(this, {
-      prop: 'direction',
-      value: this.direction,
+      property: 'direction',
       valid: TABS_DIRECTIONS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-tabs--docs',
+      url: docsUrl('components-tabs'),
     });
     validateEnum(this, {
-      prop: 'density',
-      value: this.density,
+      property: 'density',
       valid: TAB_DENSITIES,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-tabs--docs',
+      url: docsUrl('components-tabs'),
     });
     validateEnum(this, {
-      prop: 'keyboard-activation',
-      value: this.keyboardActivation,
+      property: 'keyboardActivation',
       valid: KEYBOARD_ACTIVATIONS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-tabs--docs',
+      url: docsUrl('components-tabs'),
     });
     super.update(changes);
   }
@@ -749,7 +747,7 @@ export abstract class TabsBase extends SpectrumElement {
       this,
       !this.accessibleLabel,
       `<${this.localName}> requires an "accessible-label" attribute to provide an accessible name for the tablist.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-tabs--docs',
+      docsUrl('components-tabs'),
       { type: 'accessibility', level: 'high' }
     );
   }

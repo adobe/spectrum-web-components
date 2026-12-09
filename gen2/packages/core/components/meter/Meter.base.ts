@@ -20,6 +20,8 @@ import {
   SizedMixin,
 } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
+  constructorOf,
+  docsUrl,
   stringAttribute,
   validateEnum,
 } from '@adobe/spectrum-wc-core/utils/index.js';
@@ -46,18 +48,16 @@ export abstract class MeterBase extends LinearProgressMixin(
    */
   declare public size: (typeof LINEAR_PROGRESS_VALID_SIZES)[number];
 
-  // ─────────────────────────
-  //     API TO OVERRIDE
-  // ─────────────────────────
+  // ──────────────────
+  //     SHARED API
+  // ──────────────────
 
   /**
    * @internal
    *
-   * A readonly array of all valid variants for the meter. Concrete
-   * subclasses re-declare with their own valid set so validation logic
-   * resolves against `(this.constructor as typeof MeterBase).VARIANTS`.
+   * All valid variants for the meter, for validation, stories, and tests.
    */
-  static readonly VARIANTS: readonly string[] = METER_VARIANTS;
+  static readonly VARIANTS: readonly MeterVariant[] = METER_VARIANTS;
 
   /**
    * The variant of the meter. Drives the bar fill color.
@@ -78,10 +78,9 @@ export abstract class MeterBase extends LinearProgressMixin(
     // An unknown variant is kept as set; it matches no variant selector in
     // the stylesheet, so the fill renders the default (informative) color.
     validateEnum(this, {
-      prop: 'variant',
-      value: this.variant,
-      valid: (this.constructor as typeof MeterBase).VARIANTS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-meter--docs',
+      property: 'variant',
+      valid: constructorOf(this, MeterBase).VARIANTS,
+      url: docsUrl('components-meter'),
     });
     super.update(changes);
   }

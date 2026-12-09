@@ -35,6 +35,11 @@ import {
  *   medium when no parent sets it, though standalone usage is not supported.
  */
 export abstract class InfieldButtonBase extends ButtonBase {
+  /**
+   * Size delegated from the parent field.
+   */
+  declare public size: InfieldButtonSize;
+
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────

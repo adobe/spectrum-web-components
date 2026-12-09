@@ -13,7 +13,7 @@ For more information, visit the [Spectrum Web Components repository](https://git
 ```text
 core/
   element/      # SpectrumElement, defineElement, scoped registry helpers, version tracking
-  mixins/       # DisabledMixin, FieldDescriptionMixin, LabellingMixin, LinearProgressMixin, PendingMixin, SizedMixin
+  mixins/       # FieldDescriptionMixin, LabellingMixin, LinearProgressMixin, PendingMixin, SizedMixin
   controllers/  # Reactive controllers (field association, focus group navigation, placement, slot presence and text, …)
   utils/        # Pure helpers (dev validation, label extraction, focus and dismissal helpers, …)
   directives/   # Shared Lit render helpers (pending spinner, field label, field description)
@@ -30,7 +30,7 @@ All new folders and files in `core/` use kebab-case. Component base classes keep
 
 ### Imports
 
-Inside this repository, import from the top-level entry points, for example `@adobe/spectrum-wc-core/element`, `@adobe/spectrum-wc-core/mixins`, `@adobe/spectrum-wc-core/controllers`, `@adobe/spectrum-wc-core/utils`, and `@adobe/spectrum-wc-core/directives`. Every new module needs a matching entry in this package's `exports` map, because `@adobe/spectrum-wc` imports it through the published package.
+Inside this repository, import from the top-level entry points, for example `@adobe/spectrum-wc-core/element`, `@adobe/spectrum-wc-core/mixins`, `@adobe/spectrum-wc-core/controllers`, `@adobe/spectrum-wc-core/utils`, and `@adobe/spectrum-wc-core/directives`. `@adobe/spectrum-wc` imports these modules through the published package, so every module needs an `exports` entry. The entries are generated (`tools/entries.js`): after adding a module, run `yarn validate:exports --write` and commit `package.json`.
 
 ### Placement
 
