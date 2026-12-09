@@ -1,0 +1,139 @@
+name: Agent evals
+#
+# Runs the agent evals in `evals/` (see `evals/README.md`).
+#
+# - Graders (every pull request that changes agent instructions or the evals,
+#   and every scheduled or manual run): `node evals/run.mjs --agent none` runs
+#   each case's graders against its reference and a seeded bad solution, so a
+#   grader that passes everything, or a lesson without a test, fails the build.
+#   No secrets.
+# - Agent run (weekly and manual only): the GitHub Copilot CLI runs the E6
+#   canary and E7 lesson suites headless. It needs a fine-grained personal
+#   access token with the "Copilot Requests" permission in the
+#   `COPILOT_EVALS_TOKEN` repository secret; without it the job skips. Results
+#   and transcripts are uploaded as an artifact.
+#
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '.ai/**'
+      - '**/AGENTS.md'
+      - 'evals/**'
+      - '.github/workflows/agent-evals.yml'
+
+  schedule:
+    # Mondays at 06:00 UTC
+    - cron: '0 6 * * 1'
+
+  workflow_dispatch:
+    inputs:
+      evals:
+        description: 'Suites to run with the agent, comma-separated (E1 to E10)'
+        default: 'E6,E7'
+        required: false
+      model:
+        description: 'Model for the Copilot CLI (empty: the CLI default)'
+        default: ''
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: '${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  graders:
+    name: Eval graders (reference and seeded bad solutions)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Use Node version from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: yarn
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Run harness tests (yarn test:evals)
+        run: yarn test:evals
+
+      - name: Run E6 and E7 graders (yarn eval:dry)
+        run: yarn eval:dry --workdir "$RUNNER_TEMP/swc-evals"
+
+  agent:
+    name: Agent run (Copilot CLI)
+    if: github.event_name != 'pull_request'
+    needs: graders
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    env:
+      COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_EVALS_TOKEN }}
+      EVALS: ${{ inputs.evals || 'E6,E7' }}
+      MODEL: ${{ inputs.model || '' }}
+    steps:
+      - name: Skip without a token
+        if: env.COPILOT_GITHUB_TOKEN == ''
+        run: echo "::notice::COPILOT_EVALS_TOKEN is not set, so the agent run is skipped. See evals/README.md."
+
+      - name: Check out code
+        if: env.COPILOT_GITHUB_TOKEN != ''
+        uses: actions/checkout@v7
+        with:
+          # Replay suites (E1, E3) start from the parent commits of merged
+          # migrations, so they need the history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Use Node version from .nvmrc
+        if: env.COPILOT_GITHUB_TOKEN != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: yarn
+
+      - name: Enable Corepack
+        if: env.COPILOT_GITHUB_TOKEN != ''
+        run: corepack enable
+
+      - name: Install dependencies
+        if: env.COPILOT_GITHUB_TOKEN != ''
+        run: yarn install --immutable
+
+      - name: Install the Copilot CLI
+        if: env.COPILOT_GITHUB_TOKEN != ''
+        run: npm install --global @github/copilot
+
+      - name: Run the evals
+        if: env.COPILOT_GITHUB_TOKEN != ''
+        run: |
+          args=(--eval "$EVALS" --agent copilot --workdir "$RUNNER_TEMP/swc-evals" --out evals/results/agent-run.json)
+          if [ -n "$MODEL" ]; then args+=(--model "$MODEL"); fi
+          node evals/run.mjs "${args[@]}"
+
+      - name: Upload results and transcripts
+        if: always() && env.COPILOT_GITHUB_TOKEN != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: agent-evals-${{ github.run_id }}
+          path: evals/results/
+          retention-days: 30
