@@ -207,6 +207,11 @@ export function recordAffectedElement(
  * @internal
  */
 export function installDevMode(): void {
+  // Lets the production build drop the body, which is exported for tests and
+  // so isn't tree-shaken.
+  if (process.env.NODE_ENV === 'production') {
+    return;
+  }
   const ignoreWarningTypes = {
     default: false,
     accessibility: false,

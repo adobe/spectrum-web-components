@@ -1,7 +1,7 @@
 {
   "name": "@adobe/spectrum-wc-core",
   "version": "2.0.0-beta.7",
-  "description": "Abstract base classes for Spectrum Web Components",
+  "description": "Internal base classes, controllers, and utilities for @adobe/spectrum-wc. Not a public API: import components from @adobe/spectrum-wc instead.",
   "license": "Apache-2.0",
   "author": "Adobe",
   "homepage": "https://spectrum-web-components.adobe.com/",
@@ -16,756 +16,821 @@
   "type": "module",
   "exports": {
     "./components/accordion": {
+      "source": "./components/accordion/index.ts",
       "types": "./dist/components/accordion/index.d.ts",
+      "development": "./dist/components/accordion/index.dev.js",
       "import": "./dist/components/accordion/index.js"
     },
     "./components/accordion/index.js": {
+      "source": "./components/accordion/index.ts",
       "types": "./dist/components/accordion/index.d.ts",
+      "development": "./dist/components/accordion/index.dev.js",
       "import": "./dist/components/accordion/index.js"
     },
     "./components/action-button": {
+      "source": "./components/action-button/index.ts",
       "types": "./dist/components/action-button/index.d.ts",
+      "development": "./dist/components/action-button/index.dev.js",
       "import": "./dist/components/action-button/index.js"
     },
     "./components/action-button/index.js": {
+      "source": "./components/action-button/index.ts",
       "types": "./dist/components/action-button/index.d.ts",
+      "development": "./dist/components/action-button/index.dev.js",
       "import": "./dist/components/action-button/index.js"
     },
     "./components/action-group": {
+      "source": "./components/action-group/index.ts",
       "types": "./dist/components/action-group/index.d.ts",
+      "development": "./dist/components/action-group/index.dev.js",
       "import": "./dist/components/action-group/index.js"
     },
     "./components/action-group/index.js": {
+      "source": "./components/action-group/index.ts",
       "types": "./dist/components/action-group/index.d.ts",
+      "development": "./dist/components/action-group/index.dev.js",
       "import": "./dist/components/action-group/index.js"
     },
     "./components/alert-banner": {
+      "source": "./components/alert-banner/index.ts",
       "types": "./dist/components/alert-banner/index.d.ts",
+      "development": "./dist/components/alert-banner/index.dev.js",
       "import": "./dist/components/alert-banner/index.js"
     },
     "./components/alert-banner/index.js": {
+      "source": "./components/alert-banner/index.ts",
       "types": "./dist/components/alert-banner/index.d.ts",
+      "development": "./dist/components/alert-banner/index.dev.js",
       "import": "./dist/components/alert-banner/index.js"
     },
     "./components/asset": {
+      "source": "./components/asset/index.ts",
       "types": "./dist/components/asset/index.d.ts",
+      "development": "./dist/components/asset/index.dev.js",
       "import": "./dist/components/asset/index.js"
     },
     "./components/asset/index.js": {
+      "source": "./components/asset/index.ts",
       "types": "./dist/components/asset/index.d.ts",
+      "development": "./dist/components/asset/index.dev.js",
       "import": "./dist/components/asset/index.js"
     },
     "./components/avatar": {
+      "source": "./components/avatar/index.ts",
       "types": "./dist/components/avatar/index.d.ts",
+      "development": "./dist/components/avatar/index.dev.js",
       "import": "./dist/components/avatar/index.js"
     },
     "./components/avatar/index.js": {
+      "source": "./components/avatar/index.ts",
       "types": "./dist/components/avatar/index.d.ts",
+      "development": "./dist/components/avatar/index.dev.js",
       "import": "./dist/components/avatar/index.js"
     },
     "./components/badge": {
+      "source": "./components/badge/index.ts",
       "types": "./dist/components/badge/index.d.ts",
+      "development": "./dist/components/badge/index.dev.js",
       "import": "./dist/components/badge/index.js"
     },
     "./components/badge/index.js": {
+      "source": "./components/badge/index.ts",
       "types": "./dist/components/badge/index.d.ts",
+      "development": "./dist/components/badge/index.dev.js",
       "import": "./dist/components/badge/index.js"
     },
     "./components/button": {
+      "source": "./components/button/index.ts",
       "types": "./dist/components/button/index.d.ts",
+      "development": "./dist/components/button/index.dev.js",
       "import": "./dist/components/button/index.js"
     },
     "./components/button-group": {
+      "source": "./components/button-group/index.ts",
       "types": "./dist/components/button-group/index.d.ts",
+      "development": "./dist/components/button-group/index.dev.js",
       "import": "./dist/components/button-group/index.js"
     },
     "./components/button-group/index.js": {
+      "source": "./components/button-group/index.ts",
       "types": "./dist/components/button-group/index.d.ts",
+      "development": "./dist/components/button-group/index.dev.js",
       "import": "./dist/components/button-group/index.js"
     },
     "./components/button/index.js": {
+      "source": "./components/button/index.ts",
       "types": "./dist/components/button/index.d.ts",
+      "development": "./dist/components/button/index.dev.js",
       "import": "./dist/components/button/index.js"
     },
     "./components/card": {
+      "source": "./components/card/index.ts",
       "types": "./dist/components/card/index.d.ts",
+      "development": "./dist/components/card/index.dev.js",
       "import": "./dist/components/card/index.js"
     },
     "./components/card/index.js": {
+      "source": "./components/card/index.ts",
       "types": "./dist/components/card/index.d.ts",
+      "development": "./dist/components/card/index.dev.js",
       "import": "./dist/components/card/index.js"
     },
     "./components/color-handle": {
+      "source": "./components/color-handle/index.ts",
       "types": "./dist/components/color-handle/index.d.ts",
+      "development": "./dist/components/color-handle/index.dev.js",
       "import": "./dist/components/color-handle/index.js"
     },
     "./components/color-handle/index.js": {
+      "source": "./components/color-handle/index.ts",
       "types": "./dist/components/color-handle/index.d.ts",
+      "development": "./dist/components/color-handle/index.dev.js",
       "import": "./dist/components/color-handle/index.js"
     },
     "./components/color-loupe": {
+      "source": "./components/color-loupe/index.ts",
       "types": "./dist/components/color-loupe/index.d.ts",
+      "development": "./dist/components/color-loupe/index.dev.js",
       "import": "./dist/components/color-loupe/index.js"
     },
     "./components/color-loupe/index.js": {
+      "source": "./components/color-loupe/index.ts",
       "types": "./dist/components/color-loupe/index.d.ts",
+      "development": "./dist/components/color-loupe/index.dev.js",
       "import": "./dist/components/color-loupe/index.js"
     },
     "./components/divider": {
+      "source": "./components/divider/index.ts",
       "types": "./dist/components/divider/index.d.ts",
+      "development": "./dist/components/divider/index.dev.js",
       "import": "./dist/components/divider/index.js"
     },
     "./components/divider/index.js": {
+      "source": "./components/divider/index.ts",
       "types": "./dist/components/divider/index.d.ts",
+      "development": "./dist/components/divider/index.dev.js",
       "import": "./dist/components/divider/index.js"
     },
     "./components/dropzone": {
+      "source": "./components/dropzone/index.ts",
       "types": "./dist/components/dropzone/index.d.ts",
+      "development": "./dist/components/dropzone/index.dev.js",
       "import": "./dist/components/dropzone/index.js"
     },
     "./components/dropzone/index.js": {
+      "source": "./components/dropzone/index.ts",
       "types": "./dist/components/dropzone/index.d.ts",
+      "development": "./dist/components/dropzone/index.dev.js",
       "import": "./dist/components/dropzone/index.js"
     },
     "./components/icon": {
+      "source": "./components/icon/index.ts",
       "types": "./dist/components/icon/index.d.ts",
+      "development": "./dist/components/icon/index.dev.js",
       "import": "./dist/components/icon/index.js"
     },
     "./components/icon/index.js": {
+      "source": "./components/icon/index.ts",
       "types": "./dist/components/icon/index.d.ts",
+      "development": "./dist/components/icon/index.dev.js",
       "import": "./dist/components/icon/index.js"
     },
     "./components/illustrated-message": {
+      "source": "./components/illustrated-message/index.ts",
       "types": "./dist/components/illustrated-message/index.d.ts",
+      "development": "./dist/components/illustrated-message/index.dev.js",
       "import": "./dist/components/illustrated-message/index.js"
     },
     "./components/illustrated-message/index.js": {
+      "source": "./components/illustrated-message/index.ts",
       "types": "./dist/components/illustrated-message/index.d.ts",
+      "development": "./dist/components/illustrated-message/index.dev.js",
       "import": "./dist/components/illustrated-message/index.js"
     },
     "./components/infield-button": {
+      "source": "./components/infield-button/index.ts",
       "types": "./dist/components/infield-button/index.d.ts",
+      "development": "./dist/components/infield-button/index.dev.js",
       "import": "./dist/components/infield-button/index.js"
     },
     "./components/infield-button/index.js": {
+      "source": "./components/infield-button/index.ts",
       "types": "./dist/components/infield-button/index.d.ts",
+      "development": "./dist/components/infield-button/index.dev.js",
       "import": "./dist/components/infield-button/index.js"
     },
     "./components/menu": {
+      "source": "./components/menu/index.ts",
       "types": "./dist/components/menu/index.d.ts",
+      "development": "./dist/components/menu/index.dev.js",
       "import": "./dist/components/menu/index.js"
     },
     "./components/menu-separator": {
+      "source": "./components/menu-separator/index.ts",
       "types": "./dist/components/menu-separator/index.d.ts",
+      "development": "./dist/components/menu-separator/index.dev.js",
       "import": "./dist/components/menu-separator/index.js"
     },
     "./components/menu-separator/index.js": {
+      "source": "./components/menu-separator/index.ts",
       "types": "./dist/components/menu-separator/index.d.ts",
+      "development": "./dist/components/menu-separator/index.dev.js",
       "import": "./dist/components/menu-separator/index.js"
     },
     "./components/menu/index.js": {
+      "source": "./components/menu/index.ts",
       "types": "./dist/components/menu/index.d.ts",
+      "development": "./dist/components/menu/index.dev.js",
       "import": "./dist/components/menu/index.js"
     },
     "./components/meter": {
+      "source": "./components/meter/index.ts",
       "types": "./dist/components/meter/index.d.ts",
+      "development": "./dist/components/meter/index.dev.js",
       "import": "./dist/components/meter/index.js"
     },
     "./components/meter/index.js": {
+      "source": "./components/meter/index.ts",
       "types": "./dist/components/meter/index.d.ts",
+      "development": "./dist/components/meter/index.dev.js",
       "import": "./dist/components/meter/index.js"
     },
     "./components/popover": {
+      "source": "./components/popover/index.ts",
       "types": "./dist/components/popover/index.d.ts",
+      "development": "./dist/components/popover/index.dev.js",
       "import": "./dist/components/popover/index.js"
     },
     "./components/popover/index.js": {
+      "source": "./components/popover/index.ts",
       "types": "./dist/components/popover/index.d.ts",
+      "development": "./dist/components/popover/index.dev.js",
       "import": "./dist/components/popover/index.js"
     },
     "./components/progress-bar": {
+      "source": "./components/progress-bar/index.ts",
       "types": "./dist/components/progress-bar/index.d.ts",
+      "development": "./dist/components/progress-bar/index.dev.js",
       "import": "./dist/components/progress-bar/index.js"
     },
     "./components/progress-bar/index.js": {
+      "source": "./components/progress-bar/index.ts",
       "types": "./dist/components/progress-bar/index.d.ts",
+      "development": "./dist/components/progress-bar/index.dev.js",
       "import": "./dist/components/progress-bar/index.js"
     },
     "./components/progress-circle": {
+      "source": "./components/progress-circle/index.ts",
       "types": "./dist/components/progress-circle/index.d.ts",
+      "development": "./dist/components/progress-circle/index.dev.js",
       "import": "./dist/components/progress-circle/index.js"
     },
     "./components/progress-circle/index.js": {
+      "source": "./components/progress-circle/index.ts",
       "types": "./dist/components/progress-circle/index.d.ts",
+      "development": "./dist/components/progress-circle/index.dev.js",
       "import": "./dist/components/progress-circle/index.js"
     },
     "./components/radio-group": {
+      "source": "./components/radio-group/index.ts",
       "types": "./dist/components/radio-group/index.d.ts",
+      "development": "./dist/components/radio-group/index.dev.js",
       "import": "./dist/components/radio-group/index.js"
     },
     "./components/radio-group/index.js": {
+      "source": "./components/radio-group/index.ts",
       "types": "./dist/components/radio-group/index.d.ts",
+      "development": "./dist/components/radio-group/index.dev.js",
       "import": "./dist/components/radio-group/index.js"
     },
     "./components/status-light": {
+      "source": "./components/status-light/index.ts",
       "types": "./dist/components/status-light/index.d.ts",
+      "development": "./dist/components/status-light/index.dev.js",
       "import": "./dist/components/status-light/index.js"
     },
     "./components/status-light/index.js": {
+      "source": "./components/status-light/index.ts",
       "types": "./dist/components/status-light/index.d.ts",
+      "development": "./dist/components/status-light/index.dev.js",
       "import": "./dist/components/status-light/index.js"
     },
     "./components/tabs": {
+      "source": "./components/tabs/index.ts",
       "types": "./dist/components/tabs/index.d.ts",
+      "development": "./dist/components/tabs/index.dev.js",
       "import": "./dist/components/tabs/index.js"
     },
     "./components/tabs/index.js": {
+      "source": "./components/tabs/index.ts",
       "types": "./dist/components/tabs/index.d.ts",
+      "development": "./dist/components/tabs/index.dev.js",
       "import": "./dist/components/tabs/index.js"
     },
     "./components/text-field": {
+      "source": "./components/text-field/index.ts",
       "types": "./dist/components/text-field/index.d.ts",
+      "development": "./dist/components/text-field/index.dev.js",
       "import": "./dist/components/text-field/index.js"
     },
     "./components/text-field/index.js": {
+      "source": "./components/text-field/index.ts",
       "types": "./dist/components/text-field/index.d.ts",
+      "development": "./dist/components/text-field/index.dev.js",
       "import": "./dist/components/text-field/index.js"
     },
     "./components/thumbnail": {
+      "source": "./components/thumbnail/index.ts",
       "types": "./dist/components/thumbnail/index.d.ts",
+      "development": "./dist/components/thumbnail/index.dev.js",
       "import": "./dist/components/thumbnail/index.js"
     },
     "./components/thumbnail/index.js": {
+      "source": "./components/thumbnail/index.ts",
       "types": "./dist/components/thumbnail/index.d.ts",
+      "development": "./dist/components/thumbnail/index.dev.js",
       "import": "./dist/components/thumbnail/index.js"
     },
     "./components/tooltip": {
+      "source": "./components/tooltip/index.ts",
       "types": "./dist/components/tooltip/index.d.ts",
+      "development": "./dist/components/tooltip/index.dev.js",
       "import": "./dist/components/tooltip/index.js"
     },
     "./components/tooltip/index.js": {
+      "source": "./components/tooltip/index.ts",
       "types": "./dist/components/tooltip/index.d.ts",
+      "development": "./dist/components/tooltip/index.dev.js",
       "import": "./dist/components/tooltip/index.js"
     },
     "./controllers": {
+      "source": "./controllers/index.ts",
       "types": "./dist/controllers/index.d.ts",
+      "development": "./dist/controllers/index.dev.js",
       "import": "./dist/controllers/index.js"
     },
-    "./controllers/color-controller.js": {
+    "./controllers/color-controller": {
+      "source": "./controllers/color-controller/index.ts",
       "types": "./dist/controllers/color-controller/index.d.ts",
+      "development": "./dist/controllers/color-controller/index.dev.js",
       "import": "./dist/controllers/color-controller/index.js"
     },
-    "./controllers/drag-and-drop-controller.js": {
+    "./controllers/color-controller.js": {
+      "source": "./controllers/color-controller/index.ts",
+      "types": "./dist/controllers/color-controller/index.d.ts",
+      "development": "./dist/controllers/color-controller/index.dev.js",
+      "import": "./dist/controllers/color-controller/index.js"
+    },
+    "./controllers/color-controller/index.js": {
+      "source": "./controllers/color-controller/index.ts",
+      "types": "./dist/controllers/color-controller/index.d.ts",
+      "development": "./dist/controllers/color-controller/index.dev.js",
+      "import": "./dist/controllers/color-controller/index.js"
+    },
+    "./controllers/drag-and-drop-controller": {
+      "source": "./controllers/drag-and-drop-controller/index.ts",
       "types": "./dist/controllers/drag-and-drop-controller/index.d.ts",
+      "development": "./dist/controllers/drag-and-drop-controller/index.dev.js",
+      "import": "./dist/controllers/drag-and-drop-controller/index.js"
+    },
+    "./controllers/drag-and-drop-controller.js": {
+      "source": "./controllers/drag-and-drop-controller/index.ts",
+      "types": "./dist/controllers/drag-and-drop-controller/index.d.ts",
+      "development": "./dist/controllers/drag-and-drop-controller/index.dev.js",
+      "import": "./dist/controllers/drag-and-drop-controller/index.js"
+    },
+    "./controllers/drag-and-drop-controller/index.js": {
+      "source": "./controllers/drag-and-drop-controller/index.ts",
+      "types": "./dist/controllers/drag-and-drop-controller/index.d.ts",
+      "development": "./dist/controllers/drag-and-drop-controller/index.dev.js",
       "import": "./dist/controllers/drag-and-drop-controller/index.js"
     },
     "./controllers/field-association-controller": {
+      "source": "./controllers/field-association-controller/index.ts",
       "types": "./dist/controllers/field-association-controller/index.d.ts",
+      "development": "./dist/controllers/field-association-controller/index.dev.js",
       "import": "./dist/controllers/field-association-controller/index.js"
     },
     "./controllers/field-association-controller/index.js": {
+      "source": "./controllers/field-association-controller/index.ts",
       "types": "./dist/controllers/field-association-controller/index.d.ts",
+      "development": "./dist/controllers/field-association-controller/index.dev.js",
       "import": "./dist/controllers/field-association-controller/index.js"
     },
     "./controllers/focus-group-navigation-controller.js": {
-      "types": "./dist/controllers/focus-group-navigation-controller/focus-group-navigation-controller.d.ts",
-      "import": "./dist/controllers/focus-group-navigation-controller/focus-group-navigation-controller.js"
+      "source": "./controllers/focusgroup-navigation-controller/index.ts",
+      "types": "./dist/controllers/focusgroup-navigation-controller/index.d.ts",
+      "development": "./dist/controllers/focusgroup-navigation-controller/index.dev.js",
+      "import": "./dist/controllers/focusgroup-navigation-controller/index.js"
+    },
+    "./controllers/focusgroup-navigation-controller": {
+      "source": "./controllers/focusgroup-navigation-controller/index.ts",
+      "types": "./dist/controllers/focusgroup-navigation-controller/index.d.ts",
+      "development": "./dist/controllers/focusgroup-navigation-controller/index.dev.js",
+      "import": "./dist/controllers/focusgroup-navigation-controller/index.js"
+    },
+    "./controllers/focusgroup-navigation-controller/index.js": {
+      "source": "./controllers/focusgroup-navigation-controller/index.ts",
+      "types": "./dist/controllers/focusgroup-navigation-controller/index.d.ts",
+      "development": "./dist/controllers/focusgroup-navigation-controller/index.dev.js",
+      "import": "./dist/controllers/focusgroup-navigation-controller/index.js"
+    },
+    "./controllers/hover-controller": {
+      "source": "./controllers/hover-controller/index.ts",
+      "types": "./dist/controllers/hover-controller/index.d.ts",
+      "development": "./dist/controllers/hover-controller/index.dev.js",
+      "import": "./dist/controllers/hover-controller/index.js"
     },
     "./controllers/hover-controller.js": {
+      "source": "./controllers/hover-controller/index.ts",
       "types": "./dist/controllers/hover-controller/index.d.ts",
+      "development": "./dist/controllers/hover-controller/index.dev.js",
+      "import": "./dist/controllers/hover-controller/index.js"
+    },
+    "./controllers/hover-controller/index.js": {
+      "source": "./controllers/hover-controller/index.ts",
+      "types": "./dist/controllers/hover-controller/index.d.ts",
+      "development": "./dist/controllers/hover-controller/index.dev.js",
       "import": "./dist/controllers/hover-controller/index.js"
     },
     "./controllers/index.js": {
+      "source": "./controllers/index.ts",
       "types": "./dist/controllers/index.d.ts",
+      "development": "./dist/controllers/index.dev.js",
       "import": "./dist/controllers/index.js"
     },
     "./controllers/language-resolution.js": {
+      "source": "./controllers/language-resolution.ts",
       "types": "./dist/controllers/language-resolution.d.ts",
+      "development": "./dist/controllers/language-resolution.dev.js",
       "import": "./dist/controllers/language-resolution.js"
     },
-    "./controllers/live-selection-controller/index.js": {
+    "./controllers/live-selection-controller": {
+      "source": "./controllers/live-selection-controller/index.ts",
       "types": "./dist/controllers/live-selection-controller/index.d.ts",
+      "development": "./dist/controllers/live-selection-controller/index.dev.js",
       "import": "./dist/controllers/live-selection-controller/index.js"
     },
-    "./controllers/page-scroll-lock-controller.js": {
+    "./controllers/live-selection-controller/index.js": {
+      "source": "./controllers/live-selection-controller/index.ts",
+      "types": "./dist/controllers/live-selection-controller/index.d.ts",
+      "development": "./dist/controllers/live-selection-controller/index.dev.js",
+      "import": "./dist/controllers/live-selection-controller/index.js"
+    },
+    "./controllers/page-scroll-lock-controller": {
+      "source": "./controllers/page-scroll-lock-controller/index.ts",
       "types": "./dist/controllers/page-scroll-lock-controller/index.d.ts",
+      "development": "./dist/controllers/page-scroll-lock-controller/index.dev.js",
+      "import": "./dist/controllers/page-scroll-lock-controller/index.js"
+    },
+    "./controllers/page-scroll-lock-controller.js": {
+      "source": "./controllers/page-scroll-lock-controller/index.ts",
+      "types": "./dist/controllers/page-scroll-lock-controller/index.d.ts",
+      "development": "./dist/controllers/page-scroll-lock-controller/index.dev.js",
+      "import": "./dist/controllers/page-scroll-lock-controller/index.js"
+    },
+    "./controllers/page-scroll-lock-controller/index.js": {
+      "source": "./controllers/page-scroll-lock-controller/index.ts",
+      "types": "./dist/controllers/page-scroll-lock-controller/index.d.ts",
+      "development": "./dist/controllers/page-scroll-lock-controller/index.dev.js",
       "import": "./dist/controllers/page-scroll-lock-controller/index.js"
     },
     "./controllers/pending-controller": {
+      "source": "./controllers/pending-controller/index.ts",
       "types": "./dist/controllers/pending-controller/index.d.ts",
+      "development": "./dist/controllers/pending-controller/index.dev.js",
       "import": "./dist/controllers/pending-controller/index.js"
     },
     "./controllers/pending-controller/index.js": {
+      "source": "./controllers/pending-controller/index.ts",
       "types": "./dist/controllers/pending-controller/index.d.ts",
+      "development": "./dist/controllers/pending-controller/index.dev.js",
       "import": "./dist/controllers/pending-controller/index.js"
     },
     "./controllers/placement-controller": {
+      "source": "./controllers/placement-controller/index.ts",
       "types": "./dist/controllers/placement-controller/index.d.ts",
+      "development": "./dist/controllers/placement-controller/index.dev.js",
       "import": "./dist/controllers/placement-controller/index.js"
     },
     "./controllers/placement-controller/index.js": {
+      "source": "./controllers/placement-controller/index.ts",
       "types": "./dist/controllers/placement-controller/index.d.ts",
+      "development": "./dist/controllers/placement-controller/index.dev.js",
       "import": "./dist/controllers/placement-controller/index.js"
     },
-    "./controllers/slot-attribute-propagation-controller.js": {
+    "./controllers/slot-attribute-propagation-controller": {
+      "source": "./controllers/slot-attribute-propagation-controller/index.ts",
       "types": "./dist/controllers/slot-attribute-propagation-controller/index.d.ts",
+      "development": "./dist/controllers/slot-attribute-propagation-controller/index.dev.js",
+      "import": "./dist/controllers/slot-attribute-propagation-controller/index.js"
+    },
+    "./controllers/slot-attribute-propagation-controller.js": {
+      "source": "./controllers/slot-attribute-propagation-controller/index.ts",
+      "types": "./dist/controllers/slot-attribute-propagation-controller/index.d.ts",
+      "development": "./dist/controllers/slot-attribute-propagation-controller/index.dev.js",
+      "import": "./dist/controllers/slot-attribute-propagation-controller/index.js"
+    },
+    "./controllers/slot-attribute-propagation-controller/index.js": {
+      "source": "./controllers/slot-attribute-propagation-controller/index.ts",
+      "types": "./dist/controllers/slot-attribute-propagation-controller/index.d.ts",
+      "development": "./dist/controllers/slot-attribute-propagation-controller/index.dev.js",
       "import": "./dist/controllers/slot-attribute-propagation-controller/index.js"
     },
     "./controllers/slot-presence-controller": {
+      "source": "./controllers/slot-presence-controller/index.ts",
       "types": "./dist/controllers/slot-presence-controller/index.d.ts",
+      "development": "./dist/controllers/slot-presence-controller/index.dev.js",
       "import": "./dist/controllers/slot-presence-controller/index.js"
     },
     "./controllers/slot-presence-controller/index.js": {
+      "source": "./controllers/slot-presence-controller/index.ts",
       "types": "./dist/controllers/slot-presence-controller/index.d.ts",
+      "development": "./dist/controllers/slot-presence-controller/index.dev.js",
       "import": "./dist/controllers/slot-presence-controller/index.js"
     },
     "./controllers/slot-text-controller": {
+      "source": "./controllers/slot-text-controller/index.ts",
       "types": "./dist/controllers/slot-text-controller/index.d.ts",
+      "development": "./dist/controllers/slot-text-controller/index.dev.js",
       "import": "./dist/controllers/slot-text-controller/index.js"
     },
     "./controllers/slot-text-controller/index.js": {
+      "source": "./controllers/slot-text-controller/index.ts",
       "types": "./dist/controllers/slot-text-controller/index.d.ts",
+      "development": "./dist/controllers/slot-text-controller/index.dev.js",
       "import": "./dist/controllers/slot-text-controller/index.js"
     },
     "./controllers/trigger-press-controller": {
+      "source": "./controllers/trigger-press-controller/index.ts",
       "types": "./dist/controllers/trigger-press-controller/index.d.ts",
+      "development": "./dist/controllers/trigger-press-controller/index.dev.js",
       "import": "./dist/controllers/trigger-press-controller/index.js"
     },
     "./controllers/trigger-press-controller/index.js": {
+      "source": "./controllers/trigger-press-controller/index.ts",
       "types": "./dist/controllers/trigger-press-controller/index.d.ts",
+      "development": "./dist/controllers/trigger-press-controller/index.dev.js",
       "import": "./dist/controllers/trigger-press-controller/index.js"
     },
     "./directives": {
+      "source": "./directives/index.ts",
       "types": "./dist/directives/index.d.ts",
+      "development": "./dist/directives/index.dev.js",
       "import": "./dist/directives/index.js"
     },
     "./directives/index.js": {
+      "source": "./directives/index.ts",
       "types": "./dist/directives/index.d.ts",
+      "development": "./dist/directives/index.dev.js",
       "import": "./dist/directives/index.js"
     },
     "./directives/pending-spinner": {
+      "source": "./directives/pending-spinner/index.ts",
       "types": "./dist/directives/pending-spinner/index.d.ts",
+      "development": "./dist/directives/pending-spinner/index.dev.js",
       "import": "./dist/directives/pending-spinner/index.js"
     },
     "./directives/pending-spinner/index.js": {
+      "source": "./directives/pending-spinner/index.ts",
       "types": "./dist/directives/pending-spinner/index.d.ts",
+      "development": "./dist/directives/pending-spinner/index.dev.js",
       "import": "./dist/directives/pending-spinner/index.js"
     },
     "./directives/render-field-description": {
+      "source": "./directives/render-field-description/index.ts",
       "types": "./dist/directives/render-field-description/index.d.ts",
+      "development": "./dist/directives/render-field-description/index.dev.js",
       "import": "./dist/directives/render-field-description/index.js"
     },
     "./directives/render-field-description/index.js": {
+      "source": "./directives/render-field-description/index.ts",
       "types": "./dist/directives/render-field-description/index.d.ts",
+      "development": "./dist/directives/render-field-description/index.dev.js",
       "import": "./dist/directives/render-field-description/index.js"
     },
     "./directives/render-label": {
+      "source": "./directives/render-label/index.ts",
       "types": "./dist/directives/render-label/index.d.ts",
+      "development": "./dist/directives/render-label/index.dev.js",
       "import": "./dist/directives/render-label/index.js"
     },
     "./directives/render-label/index.js": {
+      "source": "./directives/render-label/index.ts",
       "types": "./dist/directives/render-label/index.d.ts",
+      "development": "./dist/directives/render-label/index.dev.js",
       "import": "./dist/directives/render-label/index.js"
     },
     "./element": {
+      "source": "./element/index.ts",
       "types": "./dist/element/index.d.ts",
+      "development": "./dist/element/index.dev.js",
       "import": "./dist/element/index.js"
     },
     "./element/define-element.js": {
+      "source": "./element/define-element.ts",
       "types": "./dist/element/define-element.d.ts",
+      "development": "./dist/element/define-element.dev.js",
       "import": "./dist/element/define-element.js"
     },
     "./element/index.js": {
+      "source": "./element/index.ts",
       "types": "./dist/element/index.d.ts",
+      "development": "./dist/element/index.dev.js",
       "import": "./dist/element/index.js"
     },
     "./element/scoped-registry.js": {
+      "source": "./element/scoped-registry.ts",
       "types": "./dist/element/scoped-registry.d.ts",
+      "development": "./dist/element/scoped-registry.dev.js",
       "import": "./dist/element/scoped-registry.js"
     },
     "./element/spectrum-element.js": {
+      "source": "./element/spectrum-element.ts",
       "types": "./dist/element/spectrum-element.d.ts",
+      "development": "./dist/element/spectrum-element.dev.js",
       "import": "./dist/element/spectrum-element.js"
     },
     "./element/version.js": {
+      "source": "./element/version.ts",
       "types": "./dist/element/version.d.ts",
+      "development": "./dist/element/version.dev.js",
       "import": "./dist/element/version.js"
     },
     "./mixins": {
+      "source": "./mixins/index.ts",
       "types": "./dist/mixins/index.d.ts",
+      "development": "./dist/mixins/index.dev.js",
       "import": "./dist/mixins/index.js"
+    },
+    "./mixins/disabled-mixin.js": {
+      "source": "./mixins/disabled-mixin.ts",
+      "types": "./dist/mixins/disabled-mixin.d.ts",
+      "development": "./dist/mixins/disabled-mixin.dev.js",
+      "import": "./dist/mixins/disabled-mixin.js"
+    },
+    "./mixins/field-description-mixin.js": {
+      "source": "./mixins/field-description-mixin.ts",
+      "types": "./dist/mixins/field-description-mixin.d.ts",
+      "development": "./dist/mixins/field-description-mixin.dev.js",
+      "import": "./dist/mixins/field-description-mixin.js"
     },
     "./mixins/index.js": {
+      "source": "./mixins/index.ts",
       "types": "./dist/mixins/index.d.ts",
+      "development": "./dist/mixins/index.dev.js",
       "import": "./dist/mixins/index.js"
     },
+    "./mixins/labelling-mixin.js": {
+      "source": "./mixins/labelling-mixin.ts",
+      "types": "./dist/mixins/labelling-mixin.d.ts",
+      "development": "./dist/mixins/labelling-mixin.dev.js",
+      "import": "./dist/mixins/labelling-mixin.js"
+    },
+    "./mixins/linear-progress-mixin.js": {
+      "source": "./mixins/linear-progress-mixin.ts",
+      "types": "./dist/mixins/linear-progress-mixin.d.ts",
+      "development": "./dist/mixins/linear-progress-mixin.dev.js",
+      "import": "./dist/mixins/linear-progress-mixin.js"
+    },
+    "./mixins/pending-mixin.js": {
+      "source": "./mixins/pending-mixin.ts",
+      "types": "./dist/mixins/pending-mixin.d.ts",
+      "development": "./dist/mixins/pending-mixin.dev.js",
+      "import": "./dist/mixins/pending-mixin.js"
+    },
     "./mixins/sized-mixin.js": {
+      "source": "./mixins/sized-mixin.ts",
       "types": "./dist/mixins/sized-mixin.d.ts",
+      "development": "./dist/mixins/sized-mixin.dev.js",
       "import": "./dist/mixins/sized-mixin.js"
     },
     "./types": {
+      "source": "./types/index.ts",
       "types": "./dist/types/index.d.ts",
+      "development": "./dist/types/index.dev.js",
       "import": "./dist/types/index.js"
     },
     "./types/field-status.js": {
+      "source": "./types/field-status.ts",
       "types": "./dist/types/field-status.d.ts",
+      "development": "./dist/types/field-status.dev.js",
       "import": "./dist/types/field-status.js"
     },
     "./types/index.js": {
+      "source": "./types/index.ts",
       "types": "./dist/types/index.d.ts",
+      "development": "./dist/types/index.dev.js",
       "import": "./dist/types/index.js"
     },
     "./utils": {
+      "source": "./utils/index.ts",
       "types": "./dist/utils/index.d.ts",
+      "development": "./dist/utils/index.dev.js",
       "import": "./dist/utils/index.js"
     },
+    "./utils/actual-placement.js": {
+      "source": "./utils/actual-placement.ts",
+      "types": "./dist/utils/actual-placement.d.ts",
+      "development": "./dist/utils/actual-placement.dev.js",
+      "import": "./dist/utils/actual-placement.js"
+    },
+    "./utils/attribute-converters.js": {
+      "source": "./utils/attribute-converters.ts",
+      "types": "./dist/utils/attribute-converters.d.ts",
+      "development": "./dist/utils/attribute-converters.dev.js",
+      "import": "./dist/utils/attribute-converters.js"
+    },
     "./utils/capitalize.js": {
+      "source": "./utils/capitalize.ts",
       "types": "./dist/utils/capitalize.d.ts",
+      "development": "./dist/utils/capitalize.dev.js",
       "import": "./dist/utils/capitalize.js"
     },
+    "./utils/deep-contains.js": {
+      "source": "./utils/deep-contains.ts",
+      "types": "./dist/utils/deep-contains.d.ts",
+      "development": "./dist/utils/deep-contains.dev.js",
+      "import": "./dist/utils/deep-contains.js"
+    },
+    "./utils/dev-validation.js": {
+      "source": "./utils/dev-validation.ts",
+      "types": "./dist/utils/dev-validation.d.ts",
+      "development": "./dist/utils/dev-validation.dev.js",
+      "import": "./dist/utils/dev-validation.js"
+    },
     "./utils/dismissible-stack.js": {
+      "source": "./utils/dismissible-stack.ts",
       "types": "./dist/utils/dismissible-stack.d.ts",
+      "development": "./dist/utils/dismissible-stack.dev.js",
       "import": "./dist/utils/dismissible-stack.js"
     },
+    "./utils/docs-href.js": {
+      "source": "./utils/docs-href.ts",
+      "types": "./dist/utils/docs-href.d.ts",
+      "development": "./dist/utils/docs-href.dev.js",
+      "import": "./dist/utils/docs-href.js"
+    },
+    "./utils/focusable-selectors.js": {
+      "source": "./utils/focusable-selectors.ts",
+      "types": "./dist/utils/focusable-selectors.d.ts",
+      "development": "./dist/utils/focusable-selectors.dev.js",
+      "import": "./dist/utils/focusable-selectors.js"
+    },
+    "./utils/get-active-element.js": {
+      "source": "./utils/get-active-element.ts",
+      "types": "./dist/utils/get-active-element.d.ts",
+      "development": "./dist/utils/get-active-element.dev.js",
+      "import": "./dist/utils/get-active-element.js"
+    },
     "./utils/get-label-from-slot.js": {
+      "source": "./utils/get-label-from-slot.ts",
       "types": "./dist/utils/get-label-from-slot.d.ts",
+      "development": "./dist/utils/get-label-from-slot.dev.js",
       "import": "./dist/utils/get-label-from-slot.js"
     },
     "./utils/index.js": {
+      "source": "./utils/index.ts",
       "types": "./dist/utils/index.d.ts",
+      "development": "./dist/utils/index.dev.js",
       "import": "./dist/utils/index.js"
     },
+    "./utils/is-focus-visible-in-tree.js": {
+      "source": "./utils/is-focus-visible-in-tree.ts",
+      "types": "./dist/utils/is-focus-visible-in-tree.d.ts",
+      "development": "./dist/utils/is-focus-visible-in-tree.dev.js",
+      "import": "./dist/utils/is-focus-visible-in-tree.js"
+    },
+    "./utils/resolve-enum.js": {
+      "source": "./utils/resolve-enum.ts",
+      "types": "./dist/utils/resolve-enum.d.ts",
+      "development": "./dist/utils/resolve-enum.dev.js",
+      "import": "./dist/utils/resolve-enum.js"
+    },
     "./utils/resolve-trigger.js": {
+      "source": "./utils/resolve-trigger.ts",
       "types": "./dist/utils/resolve-trigger.d.ts",
+      "development": "./dist/utils/resolve-trigger.dev.js",
       "import": "./dist/utils/resolve-trigger.js"
+    },
+    "./utils/transition.js": {
+      "source": "./utils/transition.ts",
+      "types": "./dist/utils/transition.d.ts",
+      "development": "./dist/utils/transition.dev.js",
+      "import": "./dist/utils/transition.js"
     }
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
   "files": [
     "dist/"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build --mode development",
     "clean": "rimraf dist",
     "dev": "vite build --watch",
+    "postpack": "node ../../../scripts/package-exports.js postpack",
+    "postpublish": "node ../../../scripts/package-exports.js postpublish",
+    "prepack": "node ../../../scripts/package-exports.js prepack",
     "prepublishOnly": "yarn build"
-  },
-  "typesVersions": {
-    "*": {
-      "components/accordion": [
-        "dist/components/accordion/index.d.ts"
-      ],
-      "components/accordion/index.js": [
-        "dist/components/accordion/index.d.ts"
-      ],
-      "components/action-button": [
-        "dist/components/action-button/index.d.ts"
-      ],
-      "components/action-button/index.js": [
-        "dist/components/action-button/index.d.ts"
-      ],
-      "components/action-group": [
-        "dist/components/action-group/index.d.ts"
-      ],
-      "components/action-group/index.js": [
-        "dist/components/action-group/index.d.ts"
-      ],
-      "components/alert-banner": [
-        "dist/components/alert-banner/index.d.ts"
-      ],
-      "components/alert-banner/index.js": [
-        "dist/components/alert-banner/index.d.ts"
-      ],
-      "components/asset": [
-        "dist/components/asset/index.d.ts"
-      ],
-      "components/asset/index.js": [
-        "dist/components/asset/index.d.ts"
-      ],
-      "components/avatar": [
-        "dist/components/avatar/index.d.ts"
-      ],
-      "components/avatar/index.js": [
-        "dist/components/avatar/index.d.ts"
-      ],
-      "components/badge": [
-        "dist/components/badge/index.d.ts"
-      ],
-      "components/badge/index.js": [
-        "dist/components/badge/index.d.ts"
-      ],
-      "components/button": [
-        "dist/components/button/index.d.ts"
-      ],
-      "components/button-group": [
-        "dist/components/button-group/index.d.ts"
-      ],
-      "components/button-group/index.js": [
-        "dist/components/button-group/index.d.ts"
-      ],
-      "components/button/index.js": [
-        "dist/components/button/index.d.ts"
-      ],
-      "components/card": [
-        "dist/components/card/index.d.ts"
-      ],
-      "components/card/index.js": [
-        "dist/components/card/index.d.ts"
-      ],
-      "components/color-handle": [
-        "dist/components/color-handle/index.d.ts"
-      ],
-      "components/color-handle/index.js": [
-        "dist/components/color-handle/index.d.ts"
-      ],
-      "components/color-loupe": [
-        "dist/components/color-loupe/index.d.ts"
-      ],
-      "components/color-loupe/index.js": [
-        "dist/components/color-loupe/index.d.ts"
-      ],
-      "components/divider": [
-        "dist/components/divider/index.d.ts"
-      ],
-      "components/divider/index.js": [
-        "dist/components/divider/index.d.ts"
-      ],
-      "components/dropzone": [
-        "dist/components/dropzone/index.d.ts"
-      ],
-      "components/dropzone/index.js": [
-        "dist/components/dropzone/index.d.ts"
-      ],
-      "components/icon": [
-        "dist/components/icon/index.d.ts"
-      ],
-      "components/icon/index.js": [
-        "dist/components/icon/index.d.ts"
-      ],
-      "components/illustrated-message": [
-        "dist/components/illustrated-message/index.d.ts"
-      ],
-      "components/illustrated-message/index.js": [
-        "dist/components/illustrated-message/index.d.ts"
-      ],
-      "components/infield-button": [
-        "dist/components/infield-button/index.d.ts"
-      ],
-      "components/infield-button/index.js": [
-        "dist/components/infield-button/index.d.ts"
-      ],
-      "components/menu": [
-        "dist/components/menu/index.d.ts"
-      ],
-      "components/menu-separator": [
-        "dist/components/menu-separator/index.d.ts"
-      ],
-      "components/menu-separator/index.js": [
-        "dist/components/menu-separator/index.d.ts"
-      ],
-      "components/menu/index.js": [
-        "dist/components/menu/index.d.ts"
-      ],
-      "components/meter": [
-        "dist/components/meter/index.d.ts"
-      ],
-      "components/meter/index.js": [
-        "dist/components/meter/index.d.ts"
-      ],
-      "components/popover": [
-        "dist/components/popover/index.d.ts"
-      ],
-      "components/popover/index.js": [
-        "dist/components/popover/index.d.ts"
-      ],
-      "components/progress-bar": [
-        "dist/components/progress-bar/index.d.ts"
-      ],
-      "components/progress-bar/index.js": [
-        "dist/components/progress-bar/index.d.ts"
-      ],
-      "components/progress-circle": [
-        "dist/components/progress-circle/index.d.ts"
-      ],
-      "components/progress-circle/index.js": [
-        "dist/components/progress-circle/index.d.ts"
-      ],
-      "components/radio-group": [
-        "dist/components/radio-group/index.d.ts"
-      ],
-      "components/radio-group/index.js": [
-        "dist/components/radio-group/index.d.ts"
-      ],
-      "components/status-light": [
-        "dist/components/status-light/index.d.ts"
-      ],
-      "components/status-light/index.js": [
-        "dist/components/status-light/index.d.ts"
-      ],
-      "components/tabs": [
-        "dist/components/tabs/index.d.ts"
-      ],
-      "components/tabs/index.js": [
-        "dist/components/tabs/index.d.ts"
-      ],
-      "components/text-field": [
-        "dist/components/text-field/index.d.ts"
-      ],
-      "components/text-field/index.js": [
-        "dist/components/text-field/index.d.ts"
-      ],
-      "components/thumbnail": [
-        "dist/components/thumbnail/index.d.ts"
-      ],
-      "components/thumbnail/index.js": [
-        "dist/components/thumbnail/index.d.ts"
-      ],
-      "components/tooltip": [
-        "dist/components/tooltip/index.d.ts"
-      ],
-      "components/tooltip/index.js": [
-        "dist/components/tooltip/index.d.ts"
-      ],
-      "controllers": [
-        "dist/controllers/index.d.ts"
-      ],
-      "controllers/color-controller.js": [
-        "dist/controllers/color-controller/index.d.ts"
-      ],
-      "controllers/drag-and-drop-controller.js": [
-        "dist/controllers/drag-and-drop-controller/index.d.ts"
-      ],
-      "controllers/field-association-controller": [
-        "dist/controllers/field-association-controller/index.d.ts"
-      ],
-      "controllers/field-association-controller/index.js": [
-        "dist/controllers/field-association-controller/index.d.ts"
-      ],
-      "controllers/focus-group-navigation-controller/focus-group-navigation-controller.js": [
-        "dist/controllers/focus-group-navigation-controller/focus-group-navigation-controller.d.ts"
-      ],
-      "controllers/hover-controller.js": [
-        "dist/controllers/hover-controller/index.d.ts"
-      ],
-      "controllers/index.js": [
-        "dist/controllers/index.d.ts"
-      ],
-      "controllers/language-resolution.js": [
-        "dist/controllers/language-resolution.d.ts"
-      ],
-      "controllers/live-selection-controller/index.js": [
-        "dist/controllers/live-selection-controller/index.d.ts"
-      ],
-      "controllers/page-scroll-lock-controller.js": [
-        "dist/controllers/page-scroll-lock-controller/index.d.ts"
-      ],
-      "controllers/pending-controller": [
-        "dist/controllers/pending-controller/index.d.ts"
-      ],
-      "controllers/pending-controller/index.js": [
-        "dist/controllers/pending-controller/index.d.ts"
-      ],
-      "controllers/placement-controller": [
-        "dist/controllers/placement-controller/index.d.ts"
-      ],
-      "controllers/placement-controller/index.js": [
-        "dist/controllers/placement-controller/index.d.ts"
-      ],
-      "controllers/slot-attribute-propagation-controller.js": [
-        "dist/controllers/slot-attribute-propagation-controller/index.d.ts"
-      ],
-      "controllers/slot-presence-controller": [
-        "dist/controllers/slot-presence-controller/index.d.ts"
-      ],
-      "controllers/slot-presence-controller/index.js": [
-        "dist/controllers/slot-presence-controller/index.d.ts"
-      ],
-      "controllers/slot-text-controller": [
-        "dist/controllers/slot-text-controller/index.d.ts"
-      ],
-      "controllers/slot-text-controller/index.js": [
-        "dist/controllers/slot-text-controller/index.d.ts"
-      ],
-      "controllers/trigger-press-controller": [
-        "dist/controllers/trigger-press-controller/index.d.ts"
-      ],
-      "controllers/trigger-press-controller/index.js": [
-        "dist/controllers/trigger-press-controller/index.d.ts"
-      ],
-      "directives": [
-        "dist/directives/index.d.ts"
-      ],
-      "directives/index.js": [
-        "dist/directives/index.d.ts"
-      ],
-      "directives/pending-spinner": [
-        "dist/directives/pending-spinner/index.d.ts"
-      ],
-      "directives/pending-spinner/index.js": [
-        "dist/directives/pending-spinner/index.d.ts"
-      ],
-      "directives/render-field-description": [
-        "dist/directives/render-field-description/index.d.ts"
-      ],
-      "directives/render-field-description/index.js": [
-        "dist/directives/render-field-description/index.d.ts"
-      ],
-      "directives/render-label": [
-        "dist/directives/render-label/index.d.ts"
-      ],
-      "directives/render-label/index.js": [
-        "dist/directives/render-label/index.d.ts"
-      ],
-      "element": [
-        "dist/element/index.d.ts"
-      ],
-      "element/define-element.js": [
-        "dist/element/define-element.d.ts"
-      ],
-      "element/index.js": [
-        "dist/element/index.d.ts"
-      ],
-      "element/scoped-registry.js": [
-        "dist/element/scoped-registry.d.ts"
-      ],
-      "element/spectrum-element.js": [
-        "dist/element/spectrum-element.d.ts"
-      ],
-      "element/version.js": [
-        "dist/element/version.d.ts"
-      ],
-      "mixins": [
-        "dist/mixins/index.d.ts"
-      ],
-      "mixins/index.js": [
-        "dist/mixins/index.d.ts"
-      ],
-      "mixins/sized-mixin.js": [
-        "dist/mixins/sized-mixin.d.ts"
-      ],
-      "types": [
-        "dist/types/index.d.ts"
-      ],
-      "types/field-status.js": [
-        "dist/types/field-status.d.ts"
-      ],
-      "types/index.js": [
-        "dist/types/index.d.ts"
-      ],
-      "utils": [
-        "dist/utils/index.d.ts"
-      ],
-      "utils/capitalize.js": [
-        "dist/utils/capitalize.d.ts"
-      ],
-      "utils/get-label-from-slot.js": [
-        "dist/utils/get-label-from-slot.d.ts"
-      ],
-      "utils/index.js": [
-        "dist/utils/index.d.ts"
-      ]
-    }
   },
   "dependencies": {
     "@floating-ui/dom": "1.7.6",

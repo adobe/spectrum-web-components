@@ -15,11 +15,8 @@
   },
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
     "./*": {
+      "source": "./components/*/index.ts",
       "types": "./dist/components/*/index.d.ts",
       "import": "./dist/components/*/index.js"
     },
@@ -28,10 +25,13 @@
       "default": "./dist/*.css"
     },
     "./components/*": {
+      "source": "./components/*/index.ts",
       "types": "./dist/components/*/index.d.ts",
       "import": "./dist/components/*/index.js"
     },
+    "./components/*.css.js": null,
     "./components/*.js": {
+      "source": "./components/*.ts",
       "types": "./dist/components/*.d.ts",
       "default": "./dist/components/*.js"
     },
@@ -49,28 +49,32 @@
       "default": "./dist/link.css"
     },
     "./patterns/*": {
+      "source": "./patterns/*/index.ts",
       "types": "./dist/patterns/*/index.d.ts",
       "import": "./dist/patterns/*/index.js"
     },
+    "./patterns/*.css.js": null,
     "./patterns/*.js": {
+      "source": "./patterns/*.ts",
       "types": "./dist/patterns/*.d.ts",
       "default": "./dist/patterns/*.js"
     },
     "./patterns/*/index.js": {
+      "source": "./patterns/*/index.ts",
       "types": "./dist/patterns/*/index.d.ts",
       "import": "./dist/patterns/*/index.js"
     },
     "./registry": {
+      "source": "./registry/index.ts",
       "types": "./dist/registry/index.d.ts",
       "import": "./dist/registry/index.js"
     },
     "./utils/*": {
+      "source": "./utils/*.ts",
       "types": "./dist/utils/*.d.ts",
       "import": "./dist/utils/*.js"
     }
   },
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
   "files": [
     "dist/"
   ],
@@ -83,6 +87,9 @@
     "dev:core": "yarn workspace @adobe/spectrum-wc-core dev",
     "generate:contributor-docs": "node .storybook/scripts/generate-contributor-docs.mjs",
     "generate:ui-icons": "node components/ui-icons/scripts/generate-ui-icons.mjs && prettier --write \"components/ui-icons/icon-set/*.ts\"",
+    "postpack": "node ../../../scripts/package-exports.js postpack",
+    "postpublish": "node ../../../scripts/package-exports.js postpublish",
+    "prepack": "node ../../../scripts/package-exports.js prepack",
     "storybook": "yarn generate:contributor-docs && yarn analyze && storybook dev -p 6006",
     "storybook:build": "yarn generate:contributor-docs && yarn analyze && storybook build",
     "storybook:build:vrt": "yarn analyze && SWC_STORYBOOK_MODE=vrt storybook build",
