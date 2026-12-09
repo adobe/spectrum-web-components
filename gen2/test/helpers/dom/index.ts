@@ -16,5 +16,6 @@ export { getComponent } from './get-component.js';
 export { getComponents } from './get-components.js';
 export { getSwcTestGlobals } from './get-swc-test-globals.js';
 export { setupSwcWarningSpy } from './setup-swc-warning-spy.js';
+export { takeStoryProblems } from './take-story-problems.js';
 export { waitForEvent } from './wait-for-event.js';
 export { withWarningSpy } from './with-warning-spy.js';

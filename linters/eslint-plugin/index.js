@@ -24,6 +24,7 @@ import noTestSleep from './rules/no-test-sleep.js';
 import noticeAfterShebang from './rules/notice-after-shebang.js';
 import playRequiresAssertion from './rules/play-requires-assertion.js';
 import preventArgumentNames from './rules/prevent-argument-names.js';
+import requireDevGuard from './rules/require-dev-guard.js';
 import requireDisableDescription from './rules/require-disable-description.js';
 import requireElementExample from './rules/require-element-example.js';
 import testTagRequiresReason from './rules/test-tag-requires-reason.js';
@@ -49,6 +50,7 @@ const swcPlugin = {
     'notice-after-shebang': noticeAfterShebang,
     'play-requires-assertion': playRequiresAssertion,
     'prevent-argument-names': preventArgumentNames,
+    'require-dev-guard': requireDevGuard,
     'require-disable-description': requireDisableDescription,
     'require-element-example': requireElementExample,
     'test-tag-requires-reason': testTagRequiresReason,

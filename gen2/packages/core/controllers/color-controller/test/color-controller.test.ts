@@ -64,6 +64,17 @@ export const ValidatesColorStrings: Story = {
     expect(colorController.validateColorString('invalidColor').isValid).toBe(
       false
     );
+    for (const padded of [
+      'xrgb(1, 2, 3)',
+      'rgb(1, 2, 3) x',
+      'hsl(1, 2%, 3%);',
+      'hsva(1, 2%, 3%, 0.5)x',
+    ]) {
+      expect(
+        colorController.validateColorString(padded).isValid,
+        `rejects "${padded}"`
+      ).toBe(false);
+    }
 
     const percentage =
       colorController.validateColorString('rgb(50%, 25%, 75%)');
@@ -80,6 +91,7 @@ export const ValidatesColorStrings: Story = {
 };
 
 export const SetsColor: Story = {
+  parameters: { expectedWarnings: ['SWC-COLOR-INVALID'] },
   render: noRender,
   play: async () => {
     const colorController = createController();
@@ -167,6 +179,7 @@ export const ColorValueStringRoundTrips: Story = {
 };
 
 export const ColorValueObjects: Story = {
+  parameters: { expectedWarnings: ['SWC-COLOR-INVALID'] },
   render: noRender,
   play: async () => {
     const colorController = createController();

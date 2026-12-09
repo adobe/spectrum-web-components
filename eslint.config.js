@@ -854,6 +854,23 @@ export default defineConfig([
       'swc/no-direct-dev-warning': 'error',
     },
   },
+  // Dev-mode warning calls must be dead code in production builds, so the
+  // production entries ship no warning messages or codes (`yarn test:packages`
+  // checks the built files).
+  {
+    files: [
+      'gen2/packages/core/**/*.ts',
+      'gen2/packages/swc/components/**/*.ts',
+      'gen2/packages/swc/patterns/**/*.ts',
+    ],
+    ignores: [
+      ...nonProductionFiles,
+      'gen2/packages/core/utils/dev-validation.ts',
+    ],
+    rules: {
+      'swc/require-dev-guard': 'error',
+    },
+  },
   {
     files: [
       'gen2/packages/swc/components/**/*.ts',
@@ -1086,6 +1103,22 @@ export default defineConfig([
     rules: {
       'swc/no-external-resources': 'error',
       'swc/no-test-sleep': 'error',
+    },
+  },
+  // Playwright specs use the shared `test`, which runs the story checks
+  // (undeclared dev warnings, dev-mode invariants) after each test.
+  {
+    files: ['gen2/**/*.spec.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "ImportDeclaration[source.value='@playwright/test'] > ImportSpecifier[imported.name=/^(test|expect)$/]",
+          message:
+            "Import `test` and `expect` from '@swc-test-helpers/playwright', which fails a test on undeclared dev warnings and broken dev-mode invariants.",
+        },
+      ],
     },
   },
 

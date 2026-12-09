@@ -333,6 +333,13 @@ export const ReflectedAttributesTest: Story = {
 const INVALID_VALUE = 'cem-invalid-value';
 
 export const InvalidEnumValueWarnsTest: Story = {
+  parameters: {
+    expectedWarnings: [
+      'SWC-ACCESSIBLE-NAME-MISSING',
+      'SWC-ENUM-INVALID',
+      'SWC-SLOT-REQUIRED',
+    ],
+  },
   play: async ({ canvasElement }) => {
     const missing: string[] = [];
     let checked = 0;

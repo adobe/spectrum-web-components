@@ -533,6 +533,7 @@ export const AltProvidedNoWarningTest: Story = {
 };
 
 export const DecorativeNoWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-avatar src=${PLACEHOLDER_SRC}></swc-avatar>
   `,
