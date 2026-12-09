@@ -747,6 +747,12 @@
       "development": "./dist/utils/capitalize.dev.js",
       "import": "./dist/utils/capitalize.js"
     },
+    "./utils/clock.js": {
+      "source": "./utils/clock.ts",
+      "types": "./dist/utils/clock.d.ts",
+      "development": "./dist/utils/clock.dev.js",
+      "import": "./dist/utils/clock.js"
+    },
     "./utils/constructor-of.js": {
       "source": "./utils/constructor-of.ts",
       "types": "./dist/utils/constructor-of.d.ts",
@@ -812,6 +818,12 @@
       "types": "./dist/utils/is-focus-visible-in-tree.d.ts",
       "development": "./dist/utils/is-focus-visible-in-tree.dev.js",
       "import": "./dist/utils/is-focus-visible-in-tree.js"
+    },
+    "./utils/progress-range.js": {
+      "source": "./utils/progress-range.ts",
+      "types": "./dist/utils/progress-range.d.ts",
+      "development": "./dist/utils/progress-range.dev.js",
+      "import": "./dist/utils/progress-range.js"
     },
     "./utils/resolve-enum.js": {
       "source": "./utils/resolve-enum.ts",

@@ -16,6 +16,11 @@ import {
   type PendingSpinnerResult,
   renderPendingSpinner,
 } from '../../../directives/pending-spinner/index.js';
+import {
+  type Clock,
+  type ClockTimerId,
+  defaultClock,
+} from '../../../utils/clock.js';
 
 // ─────────────────────────
 //     TYPES
@@ -57,9 +62,15 @@ export interface PendingControllerOptions {
    * host resolves its own name.
    */
   resolveAccessibleName?: () => string | null;
+
+  /**
+   * Timer source. Defaults to the platform clock; tests pass a manual clock.
+   */
+  clock?: Clock;
 }
 
-const DEFAULT_DELAY = 1000;
+/** Default {@link PendingControllerOptions.delay}, in milliseconds. */
+export const DEFAULT_PENDING_DELAY = 1000;
 
 /**
  * Custom property the controller sets on the freeze target to lock its measured
@@ -97,8 +108,9 @@ export class PendingController implements ReactiveController {
   private readonly _delay: number;
   private readonly _targetSelector: string | null;
   private readonly _resolveAccessibleName: () => string | null;
+  private readonly _clock: Clock;
 
-  private _timer: ReturnType<typeof setTimeout> | null = null;
+  private _timer: ClockTimerId | null = null;
 
   /** Tracks the last-seen `pending` value so transitions can be detected in `hostUpdate`. */
   private _wasPending = false;
@@ -118,7 +130,8 @@ export class PendingController implements ReactiveController {
     options: PendingControllerOptions = {}
   ) {
     this._host = host;
-    this._delay = options.delay ?? DEFAULT_DELAY;
+    this._delay = options.delay ?? DEFAULT_PENDING_DELAY;
+    this._clock = options.clock ?? defaultClock;
     this._targetSelector =
       options.targetSelector === undefined ? 'button' : options.targetSelector;
     this._resolveAccessibleName = options.resolveAccessibleName ?? (() => null);
@@ -190,7 +203,7 @@ export class PendingController implements ReactiveController {
   // ─────────────────────────
 
   private _activateAfterDelay(): void {
-    this._timer = setTimeout(() => {
+    this._timer = this._clock.setTimeout(() => {
       this._timer = null;
       // Guard against `pending` flipping back to false after the timer fired
       // but before this callback ran.
@@ -214,7 +227,7 @@ export class PendingController implements ReactiveController {
 
   private _clearTimer(): void {
     if (this._timer !== null) {
-      clearTimeout(this._timer);
+      this._clock.clearTimeout(this._timer);
       this._timer = null;
     }
   }
