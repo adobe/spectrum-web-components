@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect } from '@storybook/test';
+import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 
@@ -1141,9 +1141,12 @@ export const DisabledButtonNeverTabStop: Story = {
         buttons[0].disabled = true;
 
         // Focus another item so the controller recalculates via handleFocusin.
-        buttons[1].focus();
-
-        expect(buttons[0].tabIndex).not.toBe(0);
+        // Retried, because the recalculation only happens once focus lands and
+        // sibling test frames compete for it in Firefox.
+        await waitFor(() => {
+          buttons[1].focus();
+          expect(buttons[0].tabIndex).not.toBe(0);
+        });
 
         const tabStop = buttons.find((b) => b.tabIndex === 0 && !b.disabled);
         expect(tabStop).toBeTruthy();
@@ -1227,9 +1230,12 @@ export const SkipDisabledFalseFirstItemDisabled: Story = {
         buttons[0].disabled = true;
 
         // Focus another item so the controller recalculates via handleFocusin.
-        buttons[1].focus();
-
-        expect(buttons[0].tabIndex).not.toBe(0);
+        // Retried, because the recalculation only happens once focus lands and
+        // sibling test frames compete for it in Firefox.
+        await waitFor(() => {
+          buttons[1].focus();
+          expect(buttons[0].tabIndex).not.toBe(0);
+        });
 
         const tabStop = buttons.find((b) => b.tabIndex === 0 && !b.disabled);
         expect(tabStop).toBeTruthy();

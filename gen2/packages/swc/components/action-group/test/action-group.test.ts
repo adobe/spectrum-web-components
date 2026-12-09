@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect, userEvent } from '@storybook/test';
+import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 
@@ -416,10 +416,14 @@ export const RovingTabindexTest: Story = {
     await step(
       'mouse focus moves the roving tab stop to the clicked item (SWC-250)',
       async () => {
-        buttons[2].focus();
-        await group.updateComplete;
-        expect(buttons[2].tabIndex, 'clicked child becomes tab stop').toBe(0);
-        expect(buttons[0].tabIndex, 'previous tab stop reverts').toBe(-1);
+        // Retry focus while sibling test frames compete for it in Firefox:
+        // the tab stop only moves once focus actually lands.
+        await waitFor(async () => {
+          buttons[2].focus();
+          await group.updateComplete;
+          expect(buttons[2].tabIndex, 'clicked child becomes tab stop').toBe(0);
+          expect(buttons[0].tabIndex, 'previous tab stop reverts').toBe(-1);
+        });
       }
     );
 
