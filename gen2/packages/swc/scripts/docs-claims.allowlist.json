@@ -1,0 +1,122 @@
+[
+  {
+    "claim": "truncate member",
+    "file": "components/action-group/action-group.mdx",
+    "reason": "Describes a planned swc-action-button property."
+  },
+  {
+    "claim": "preserveAspectRatio member",
+    "file": "components/asset/asset.mdx",
+    "reason": "An attribute of the slotted SVG, not of the element."
+  },
+  {
+    "claim": "alt member",
+    "file": "components/asset/asset.mdx",
+    "reason": "An attribute of the slotted <img>, not of the element."
+  },
+  {
+    "claim": "<swc-color-area>",
+    "file": "components/color-handle/color-handle.mdx",
+    "reason": "Names a planned parent color component that has not migrated yet."
+  },
+  {
+    "claim": "<swc-color-slider>",
+    "file": "components/color-handle/color-handle.mdx",
+    "reason": "Names a planned parent color component that has not migrated yet."
+  },
+  {
+    "claim": "<swc-color-wheel>",
+    "file": "components/color-handle/color-handle.mdx",
+    "reason": "Names a planned parent color component that has not migrated yet."
+  },
+  {
+    "claim": "<swc-color-area>",
+    "file": "components/color-loupe/color-loupe.mdx",
+    "reason": "Names a planned parent color component that has not migrated yet."
+  },
+  {
+    "claim": "<swc-color-slider>",
+    "file": "components/color-loupe/color-loupe.mdx",
+    "reason": "Names a planned parent color component that has not migrated yet."
+  },
+  {
+    "claim": "<swc-color-wheel>",
+    "file": "components/color-loupe/color-loupe.mdx",
+    "reason": "Names a planned parent color component that has not migrated yet."
+  },
+  {
+    "claim": "actual-placement member",
+    "file": "components/menu/menu.mdx",
+    "reason": "Runtime attribute that PlacementController writes; intentionally not a declared property."
+  },
+  {
+    "claim": "<swc-dialog>",
+    "file": "components/popover/popover.mdx",
+    "reason": "Describes a planned future wrapper component."
+  },
+  {
+    "claim": "actual-placement member",
+    "file": "components/popover/popover.mdx",
+    "reason": "Runtime attribute that PlacementController writes; intentionally not a declared property."
+  },
+  {
+    "claim": "sp-tabs-scroll event",
+    "file": "components/tabs/migration-guide.mdx",
+    "reason": "gen1 Tabs dispatches it without @fires, so the gen1 manifest misses it."
+  },
+  {
+    "claim": "<swc-picker>",
+    "file": "components/tabs/tabs.mdx",
+    "reason": "Listed under \"Upcoming features\"; the picker has not migrated yet."
+  },
+  {
+    "claim": "<swc-text-area>",
+    "file": "components/text-field/migration-guide.mdx",
+    "reason": "Points to a component that the page says is not migrated yet."
+  },
+  {
+    "claim": "<swc-combobox>",
+    "file": "components/text-field/migration-guide.mdx",
+    "reason": "Points to a component that the page says is not migrated yet."
+  },
+  {
+    "claim": "<sp-thumbnail selected>",
+    "file": "components/thumbnail/migration-guide.mdx",
+    "reason": "CSS-only attribute that gen1 sp-thumbnail styles without a declared property, as the guide says."
+  },
+  {
+    "claim": "disabled member",
+    "file": "components/thumbnail/migration-guide.mdx",
+    "reason": "CSS-only attribute that gen1 sp-thumbnail styles without a declared property, as the guide says."
+  },
+  {
+    "claim": "focused member",
+    "file": "components/thumbnail/migration-guide.mdx",
+    "reason": "CSS-only attribute that gen1 sp-thumbnail styles without a declared property, as the guide says."
+  },
+  {
+    "claim": "selected member",
+    "file": "components/thumbnail/migration-guide.mdx",
+    "reason": "CSS-only attribute that gen1 sp-thumbnail styles without a declared property, as the guide says."
+  },
+  {
+    "claim": "sp-closed event",
+    "file": "components/tooltip/migration-guide.mdx",
+    "reason": "Dispatched by the gen1 overlay that sp-tooltip uses; the gen1 manifest does not list it on sp-tooltip."
+  },
+  {
+    "claim": "manual event",
+    "file": "components/tooltip/migration-guide.mdx",
+    "reason": "Heading about the \"manual\" trigger mode; \"event\" here is not a claim about an event name."
+  },
+  {
+    "claim": "accessible-label member",
+    "file": "components/tooltip/tooltip.mdx",
+    "reason": "Refers to gen2 trigger components in general, not to swc-tooltip."
+  },
+  {
+    "claim": "card slot",
+    "file": "patterns/ai-toolkit/upload-attachment/upload-attachment.mdx",
+    "reason": "\"slot\" is a verb here, not a slot name."
+  }
+]

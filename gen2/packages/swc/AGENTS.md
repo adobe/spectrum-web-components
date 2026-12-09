@@ -18,7 +18,7 @@ swc/
 ├── patterns/          # Composed patterns (forms, ai-toolkit)
 ├── registry/          # Scoped registry entry point
 ├── stylesheets/       # Design tokens, typography, global element CSS (generated files: don't edit by hand)
-├── utils/             # id.ts (ID generation), test-setup.ts (Vitest setup)
+├── utils/             # test-setup.ts (Vitest setup); shared helpers such as uniqueId() live in core/utils
 └── .storybook/        # Storybook config, decorators, blocks, guides
 ```
 
