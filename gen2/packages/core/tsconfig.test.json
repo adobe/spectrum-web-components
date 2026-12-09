@@ -1,0 +1,28 @@
+{
+  // Type-checks the core tests, stories, and demo hosts, which the emitting
+  // project excludes. Nothing is written.
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "noEmit": true,
+    // Tests and stories don't use the index-access flags yet.
+    "noPropertyAccessFromIndexSignature": false,
+    "noUncheckedIndexedAccess": false,
+    "types": ["@vitest/browser-playwright"]
+  },
+  "exclude": ["node_modules", "dist"],
+  "extends": "./tsconfig.json",
+  "include": [
+    "*.d.ts",
+    "**/*.test.ts",
+    "**/*.stories.ts",
+    "**/stories/**/*.ts"
+  ],
+  // The trigger-press demo host renders `swc-button`.
+  "references": [
+    { "path": "../../test/helpers" },
+    { "path": "./tsconfig.json" },
+    { "path": "../swc" }
+  ]
+}

@@ -13,8 +13,10 @@ import React, {
   Children,
   cloneElement,
   type ComponentPropsWithoutRef,
+  type ComponentType,
   isValidElement,
   lazy,
+  type PropsWithChildren,
   type ReactNode,
   Suspense,
   useLayoutEffect,
@@ -39,7 +41,11 @@ const CodeOrSourceMdx = lazy(() =>
 
 const HeaderMdx = lazy(() =>
   import('@storybook/addon-docs/blocks').then((module) => ({
-    default: module.HeaderMdx,
+    // `HeaderMdx` renders a plain heading when `id` is missing, but its props
+    // type requires one.
+    default: module.HeaderMdx as ComponentType<
+      PropsWithChildren<{ as: string; id?: string }>
+    >,
   }))
 );
 
@@ -304,7 +310,11 @@ export const DocsCallout = ({
     );
   }
   return (
-    <div role="note" className={classes} {...props}>
+    <div
+      role="note"
+      className={classes}
+      {...(props as ComponentPropsWithoutRef<'div'>)}
+    >
       {withVariantIcon(children, variant)}
     </div>
   );
