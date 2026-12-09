@@ -37,7 +37,7 @@
  *   --skip <a,b>      Skip these checks.
  *   --help            Show this help.
  *
- * Checks: eslint, stylelint, prettier, typecheck, validate, ai, knip,
+ * Checks: eslint, stylelint, prettier, typecheck, lit, validate, ai, knip,
  * duplication, tools, cem, tests.
  *
  * Exit code: 0 when every check passes or is skipped, 1 otherwise.
@@ -68,6 +68,7 @@ export const CHECK_NAMES = [
   'stylelint',
   'prettier',
   'typecheck',
+  'lit',
   'validate',
   'ai',
   'knip',
@@ -284,6 +285,16 @@ export function classifyFiles(files, isPresent = () => true) {
         file === 'package.json' ||
         file === 'yarn.lock'
     ),
+    // A template can break when another element's API changes, so any
+    // template-relevant change runs lit-analyzer over all of gen2.
+    lit: files.some(
+      (file) =>
+        /^gen2\/packages\/(core|swc)\/.*\.ts$/.test(file) ||
+        file === 'gen2/tsconfig.json' ||
+        file.startsWith('scripts/lint-lit.') ||
+        file === 'package.json' ||
+        file === 'yarn.lock'
+    ),
   };
 }
 
@@ -321,6 +332,7 @@ export function planChecks({ changed, only, skip }, classification) {
     ),
     plan('prettier', c.prettier.length > 0, 'no changed files to format'),
     plan('typecheck', c.typecheck, 'no changed gen2 or TypeScript config'),
+    plan('lit', c.lit, 'no changed gen2 core or swc TypeScript'),
     plan('validate', true),
     plan('ai', c.ai, 'no changed AI instructions or contributor docs'),
     plan('knip', false, 'runs in the full gate (yarn verify)'),
@@ -358,6 +370,24 @@ export function parseTsc(output) {
     }
   }
   return diagnostics;
+}
+
+/** Parses `node scripts/lint-lit.js` output into diagnostics. */
+export function parseLitAnalyzer(output) {
+  const pattern =
+    /^(?<file>[^\s:][^:]*):(?<line>\d+):(?<column>\d+): (?<rule>[\w-]+): (?<message>.*)$/;
+  return output
+    .split(/\r?\n/)
+    .map((line) => pattern.exec(line.trim())?.groups)
+    .filter(Boolean)
+    .map(({ file, line, column, rule, message }) => ({
+      file,
+      line: Number(line),
+      column: Number(column),
+      severity: 'error',
+      rule,
+      message,
+    }));
 }
 
 /** Parses `prettier --check` output into diagnostics. */
@@ -720,6 +750,18 @@ function runners({ changed, classification, base }) {
       };
     },
 
+    async lit() {
+      const command = ['yarn', 'lint:lit'];
+      const { code, stdout, stderr } = await run(command);
+      const output = `${stdout}\n${stderr}`;
+      return {
+        command,
+        ok: code === 0,
+        diagnostics: parseLitAnalyzer(output),
+        output: code === 0 ? '' : output,
+      };
+    },
+
     // The API report check compares with the same base as the other checks.
     validate: () =>
       simple(
@@ -889,6 +931,7 @@ const PARALLEL = [
   'stylelint',
   'prettier',
   'typecheck',
+  'lit',
   'validate',
   'ai',
   'knip',
