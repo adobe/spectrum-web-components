@@ -54,10 +54,11 @@ entries:
               ]
           - id: separator-contrast
             level: must
-            statement: Review the separator line's non-text contrast against the menu background and its forced-colors presentation. Consume the intended menu-context thickness and spacing tokens rather than hard-coding source-reported pixel measurements; the spacing-token discrepancy remains unresolved in the plan. There is no interactive focus indicator, form value or default announcement region on this primitive.
+            statement: Ensure the separator line meets WCAG 2.2 SC 1.4.11 non-text contrast, with at least a 3:1 contrast ratio against the adjacent menu background. Preserve its visibility in forced-colors mode. Consume the intended menu-context thickness and spacing tokens rather than hard-coding source-reported pixel measurements; the spacing-token discrepancy remains unresolved in the plan. There is no interactive focus indicator, form value or default announcement region on this primitive.
             evidence:
               - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/migration-plan.md#accessibility-semantics-notes-gen2
               - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/migration-plan.md
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
             checks: [{ to: menu-separator#separator-visual-verification }]
       - kind: definitions
         for: all
@@ -90,9 +91,11 @@ entries:
                 rel: cites
           - id: separator-visual-verification
             title: Line contrast and context sizes
-            description: Review contrast, thickness, margins and forced colors against the menu surface across supported menu sizes. Validate source-reported 2px medium thickness and intended context-token consumption without introducing a size attribute, hard-coding the disputed spacing, or treating Figma interpretation as fresh verification. Keep the 7px design versus 5px reviewed-token discrepancy open until the design/token decision is settled.
+            description: Measure the separator line's contrast against the adjacent menu background across supported menu sizes; pass only when the ratio is at least 3:1 as required by WCAG 2.2 SC 1.4.11. Verify that the line remains visible in forced-colors mode. Review thickness and margins, and validate source-reported 2px medium thickness and intended context-token consumption without introducing a size attribute, hard-coding the disputed spacing, or treating Figma interpretation as fresh verification. Keep the 7px design versus 5px reviewed-token discrepancy open until the design/token decision is settled.
             refs:
               - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/migration-plan.md#visual-matrix-gen2
+                rel: cites
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
                 rel: cites
           - id: separator-screen-reader-verification
             title: Separator discoverability without command noise

@@ -63,6 +63,8 @@ Before removing or moving source content, assign it to its owning DSDS guideline
 
 An entry `description` is only a discovery summary; it does not replace purpose guidelines. Do not hide consumer purpose/usage guidance in internal contributor sections or definitions. Keep intended requirements distinct from source declarations and generated API metadata.
 
+Before removing source content, complete the DSDS skill's [lossless accessibility migration gate](../dsds-specification/SKILL.md#lossless-accessibility-migration-gate). Inventory atomic source claims and their destinations, preserve obligation strength, conditions, exceptions, and pass criteria, then check both for missing source content and unsupported DSDS additions. Do not weaken mandatory outcomes into review activities or combine required and optional guidance under a single weaker level. Unreadable evidence, unmapped content, and unapproved semantic differences block deletion of the affected passages; retain them and report the discrepancy rather than guessing.
+
 Preserve historical check marks and execution evidence in their original records. A planned test step is not an executed test, and `checkedBy` is not a pass/fail result. Follow the declared schema version; do not invent executable checks or change verification methods merely to silence lint. The DSDS skill defines version-specific validation and internal-section metadata.
 
 ## Accessibility research checklist

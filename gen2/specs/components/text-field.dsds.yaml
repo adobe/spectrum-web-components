@@ -207,10 +207,16 @@ entries:
             evidence:
               - href: https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html
           - id: input-purpose
-            level: should
-            statement: Set the matching autocomplete token for common personal-data input and use inputmode where a virtual-keyboard hint is appropriate.
+            level: must
+            statement: For inputs collecting information about the user whose purpose is covered by WCAG 2.2 SC 1.3.5, set the matching autocomplete token so the input purpose can be programmatically determined.
             evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#guidelines-that-apply
               - href: https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html
+          - id: virtual-keyboard-hint
+            level: should
+            statement: Use inputmode where a virtual-keyboard hint is appropriate; it does not replace the required autocomplete token for applicable personal-data inputs.
+            evidence:
+              - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#decision-log
           - id: actionable-error
             level: should
             statement: Supply actionable, localized error-text when authoring invalid status; an icon or color alone does not identify the error.
