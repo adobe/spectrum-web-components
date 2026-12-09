@@ -14,3 +14,10 @@ export {
   TriggerPressController,
   type TriggerPressControllerOptions,
 } from './src/trigger-press-controller.js';
+export {
+  reduceTriggerPress,
+  TRIGGER_PRESS_IDLE,
+  type TriggerPressEvent,
+  type TriggerPressState,
+  type TriggerPressTransition,
+} from './src/trigger-press.machine.js';

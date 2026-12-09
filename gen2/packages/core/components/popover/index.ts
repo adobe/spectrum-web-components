@@ -11,3 +11,4 @@
  */
 export * from './Popover.base.js';
 export * from './Popover.types.js';
+export * from './popover-lifecycle.js';

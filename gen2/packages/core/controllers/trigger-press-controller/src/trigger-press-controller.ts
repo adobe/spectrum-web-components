@@ -12,6 +12,13 @@
 
 import type { ReactiveController, ReactiveControllerHost } from 'lit';
 
+import {
+  reduceTriggerPress,
+  TRIGGER_PRESS_IDLE,
+  type TriggerPressEvent,
+  type TriggerPressState,
+} from './trigger-press.machine.js';
+
 /**
  * Options for {@link TriggerPressController.attach}.
  */
@@ -107,21 +114,16 @@ export class TriggerPressController implements ReactiveController {
   private options: TriggerPressControllerOptions | null = null;
 
   /**
-   * True between a trigger press start (`pointerdown`/`touchstart`) and its
+   * Gesture state, advanced only by {@link reduceTriggerPress}. A press is in
+   * flight between a trigger press start (`pointerdown`/`touchstart`) and its
    * `click`, so a native dismissal observed inside that window is attributed
-   * to the press.
+   * to the press and the trailing `click` of that same gesture is read as the
+   * close rather than a reopen.
    */
-  private pointerActive = false;
+  private state: TriggerPressState = TRIGGER_PRESS_IDLE;
 
   /** Cancels the pending press-end listeners armed in {@link onPressStart}. */
   private pressEndAbort: AbortController | null = null;
-
-  /**
-   * Set by {@link noteNativeDismiss} when a native dismissal is observed
-   * while {@link pointerActive}, so the trailing `click` of that same
-   * gesture is read as the close rather than a reopen.
-   */
-  private dismissedByPress = false;
 
   /**
    * Registers this controller on `host` via `addController`.
@@ -181,8 +183,7 @@ export class TriggerPressController implements ReactiveController {
     this.trigger = null;
     this.pressEndAbort?.abort();
     this.pressEndAbort = null;
-    this.pointerActive = false;
-    this.dismissedByPress = false;
+    this.dispatch({ type: 'detach' });
   }
 
   /**
@@ -194,9 +195,7 @@ export class TriggerPressController implements ReactiveController {
    * correlated with the trailing click.
    */
   public noteNativeDismiss(): void {
-    if (this.pointerActive) {
-      this.dismissedByPress = true;
-    }
+    this.dispatch({ type: 'native-dismiss' });
   }
 
   /**
@@ -213,8 +212,15 @@ export class TriggerPressController implements ReactiveController {
 
   // Capture phase, before a native light-dismiss (which runs on the same
   // press) gets a chance to close the surface first.
+  /** Advances the gesture state; returns whether the consumer toggles. */
+  private dispatch(event: TriggerPressEvent): boolean {
+    const { state, toggle } = reduceTriggerPress(this.state, event);
+    this.state = state;
+    return toggle;
+  }
+
   private readonly onPressStart = (): void => {
-    this.pointerActive = true;
+    this.dispatch({ type: 'press-start' });
     // A touch gesture fires both `pointerdown` and `touchstart` on the same
     // trigger, so this runs twice per press. Without aborting the previous
     // controller first, the second `addEventListener` below is a no-op (the
@@ -241,33 +247,27 @@ export class TriggerPressController implements ReactiveController {
   private readonly onPressEnd = (event: PointerEvent): void => {
     this.pressEndAbort?.abort();
     // A same-target pointerup still gets its own click, which reads and
-    // clears `dismissedByPress` itself; clearing it here too would race that
+    // clears the noted dismissal itself; clearing it here too would race that
     // read. Any other press end (pointercancel, or a pointerup that lands off
-    // the trigger) means no click is coming for this gesture, so both flags
-    // are cleared here instead — otherwise a dismissal noted during a press
-    // that never resolves to a click would incorrectly consume the next,
-    // unrelated click on the trigger.
-    if (
-      event.type === 'pointerup' &&
-      this.trigger !== null &&
-      event.composedPath().includes(this.trigger)
-    ) {
-      return;
-    }
-    this.pointerActive = false;
-    this.dismissedByPress = false;
+    // the trigger) means no click is coming for this gesture, so the state
+    // returns to idle here instead — otherwise a dismissal noted during a
+    // press that never resolves to a click would incorrectly consume the
+    // next, unrelated click on the trigger.
+    this.dispatch({
+      type: 'press-end',
+      onTrigger:
+        event.type === 'pointerup' &&
+        this.trigger !== null &&
+        event.composedPath().includes(this.trigger),
+    });
   };
 
   // If a native dismissal already consumed this gesture (recorded via
   // `noteNativeDismiss`), consume this click so it does not toggle back
   // open; otherwise call the consumer's own toggle.
   private readonly onClick = (): void => {
-    const dismissedByThisGesture = this.dismissedByPress;
-    this.pointerActive = false;
-    this.dismissedByPress = false;
-    if (dismissedByThisGesture) {
-      return;
+    if (this.dispatch({ type: 'click' })) {
+      this.options?.onToggle();
     }
-    this.options?.onToggle();
   };
 }
