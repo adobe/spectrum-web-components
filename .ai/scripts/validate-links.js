@@ -13,19 +13,29 @@
  */
 
 /**
- * Validate that relative links in agent-facing Markdown resolve to real files.
+ * Reference checker for agent-facing and contributor Markdown.
  *
- * A broken path silently breaks agent bootstrapping: the agent never finds the guidance
- * and reports no error. This check catches drift early.
+ * A stale reference silently misleads an agent: it runs a script that doesn't exist, imports
+ * a renamed package, or looks for a moved file, and nothing reports it. Every check here is
+ * an error.
  *
- * Checks:
- * - Every relative Markdown link in an AGENTS.md file resolves (error)
- * - Every relative Markdown link in `.ai/**` Markdown resolves, ignoring fenced and inline
- *   code, which hold examples for other documents (error)
- * - Every backticked `.ai/...` path in `.ai/**` Markdown resolves (warning)
+ * Scope (git-tracked files only): `.ai/**` Markdown (except skill `assets/` templates),
+ * every `AGENTS.md`, `gen2/packages/ai/skills/**`, and `CONTRIBUTOR-DOCS/**`.
  *
- * Only git-tracked files are scanned (staged new files count), so ignored local notes such
- * as `.ai/handoffs/` never produce errors or warnings.
+ * Checks (rule IDs in brackets):
+ * - [refs/link] relative Markdown links resolve to a tracked file or directory
+ * - [refs/anchor] `#anchors` in links match a GitHub heading slug or an `<a id>` in the target
+ * - [refs/path] backticked repository paths resolve (from the file, or from the repository
+ *   root when the path starts with a top-level entry); placeholders, globs, URLs, and build
+ *   output are skipped
+ * - [refs/script] `yarn <script>` and `yarn workspace <pkg> <script>` in code name a script
+ *   in a workspace `package.json`, a Yarn builtin, or a binary listed in the allowlist
+ * - [refs/specifier] `@adobe/...` and `@spectrum-web-components/...` specifiers in code match
+ *   a workspace package and its `exports`
+ * - [refs/tree] entries in directory trees (fenced blocks with `├──`) in `AGENTS.md` exist
+ * - [refs/allowlist] every allowlist entry still matches a finding, so the list only shrinks
+ *
+ * Intentional exceptions live in `.ai/reference-allowlist.json` with a reason.
  *
  * Usage:
  *   node .ai/scripts/validate-links.js
@@ -33,167 +43,205 @@
 
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
-import { ROOT as repoRoot, trackedFilesOnDisk } from './ai-files.js';
+import { ROOT, trackedFiles } from './ai-files.js';
+import {
+  anchorsOf,
+  buildRepoModel,
+  checkPath,
+  checkSpecifiers,
+  checkTree,
+  checkYarnCommands,
+  existsInRepo,
+  inlineCode,
+  markdownLinks,
+  splitMarkdown,
+} from './references.js';
 
-// Runtime folders that agents create on demand and git ignores.
-const RUNTIME_PATHS = ['.ai/handoffs'];
+const posix = path.posix;
+export const ALLOWLIST_FILE = path.join(ROOT, '.ai/reference-allowlist.json');
 
-// Links inside quoted writing samples, which resolve from the sampled document, not here.
-const SAMPLE_LINKS = new Set([
-  '.ai/skills/documentation-standards/SKILL.md ../accordion-item/',
-]);
-
-/**
- * Every tracked AGENTS.md file.
- */
-function findAgentsFiles() {
-  return trackedFilesOnDisk((f) => path.posix.basename(f) === 'AGENTS.md');
-}
-
-/**
- * Every tracked Markdown file under `.ai/`.
- */
-function findAiMarkdown() {
-  return trackedFilesOnDisk(
+/** Tracked Markdown files the reference checker reads. */
+export function referenceScope(files = trackedFiles()) {
+  return files.filter(
     (f) =>
-      f.startsWith('.ai/') &&
-      f.endsWith('.md') &&
-      // Skill templates hold links that resolve from wherever the template is copied.
-      !f.split('/').includes('assets')
+      posix.basename(f) === 'AGENTS.md' ||
+      (f.endsWith('.md') &&
+        ((f.startsWith('.ai/') && !f.split('/').includes('assets')) ||
+          f.startsWith('gen2/packages/ai/skills/') ||
+          f.startsWith('CONTRIBUTOR-DOCS/')))
   );
 }
 
 /**
- * Replace fenced code blocks and inline code with blank space of the same shape, so line
- * numbers stay accurate and example links inside code are ignored.
+ * Check one Markdown file. `readTarget(rel)` returns the source of another tracked file for
+ * anchor checks. Returns `[{ rule, line, ref, message }]`.
  */
-function stripCode(source) {
-  return source
-    .replace(/^([ \t]*)(```|~~~)[\s\S]*?^\1\2[^\n]*$/gm, (block) =>
-      block.replace(/[^\n]/g, ' ')
-    )
-    .replace(/`[^`\n]*`/g, (span) => ' '.repeat(span.length));
-}
-
-/**
- * Extract relative markdown links from source text.
- * Returns array of { href, line }; skips external URLs, pure anchors, and mailto.
- */
-function extractRelativeLinks(source) {
-  const links = [];
-  const linkPattern = /\[([^\]]*)\]\(([^)]+)\)/g;
-  let match;
-
-  while ((match = linkPattern.exec(source)) !== null) {
-    const href = match[2].split('#')[0].split('?')[0].trim(); // strip anchor and query
-    if (
-      !href ||
-      href.startsWith('http://') ||
-      href.startsWith('https://') ||
-      href.startsWith('//') ||
-      href.startsWith('mailto:')
-    ) {
-      continue;
+export function checkReferences({
+  rel,
+  source,
+  repo,
+  bins = new Set(),
+  runtimePaths = [],
+  readTarget = () => null,
+}) {
+  const findings = [];
+  const add = (rule, line, ref, message) =>
+    findings.push({ rule, line, ref, message });
+  const { fences, prose } = splitMarkdown(source);
+  const anchorCache = new Map();
+  const anchorsFor = (target) => {
+    if (!anchorCache.has(target)) {
+      const text = target === rel ? source : readTarget(target);
+      anchorCache.set(target, text === null ? null : anchorsOf(text));
     }
+    return anchorCache.get(target);
+  };
 
-    const line = source.slice(0, match.index).split('\n').length;
-    links.push({ href, line });
-  }
-
-  return links;
-}
-
-/**
- * Extract backticked repository paths that start with `.ai/`, skipping placeholders.
- */
-function extractAiPaths(source) {
-  const results = [];
-  const pattern = /`(\.ai\/[^`\s]+)`/g;
-  let inFence = false;
-  source.split('\n').forEach((text, index) => {
-    if (/^\s*(```|~~~)/.test(text)) {
-      inFence = !inFence;
-      return;
-    }
-    if (inFence) {
-      return;
-    }
-    let match;
-    while ((match = pattern.exec(text)) !== null) {
-      const ref = match[1].replace(/[.,:;)]+$/, '');
-      if (/[<>{}[\]*$]/.test(ref)) {
+  for (const { href, anchor, line } of markdownLinks(prose)) {
+    let target = rel;
+    if (href) {
+      let decoded = href;
+      try {
+        decoded = decodeURI(href);
+      } catch {
+        // Keep the raw href; it reports as missing below.
+      }
+      target = posix
+        .normalize(posix.join(posix.dirname(rel), decoded))
+        .replace(/\/+$/, '');
+      // Links that leave the repository point at sibling checkouts such as spectrum-css.
+      if (target.startsWith('../')) {
         continue;
       }
-      results.push({ ref, line: index + 1 });
+      // Agent skill references are generated next to SKILL.md when the skills publish.
+      if (
+        rel.startsWith('gen2/packages/ai/skills/') &&
+        decoded.startsWith('references/')
+      ) {
+        continue;
+      }
+      if (!existsInRepo(repo, target)) {
+        add('refs/link', line, href, `broken link '${href}'`);
+        continue;
+      }
     }
-  });
-  return results;
+    if (anchor && target.endsWith('.md') && repo.files.has(target)) {
+      const anchors = anchorsFor(target);
+      if (
+        anchors &&
+        !anchors.has(anchor.toLowerCase()) &&
+        !anchors.has(anchor)
+      ) {
+        add(
+          'refs/anchor',
+          line,
+          `${href}#${anchor}`,
+          `anchor '#${anchor}' doesn't match a heading in ${target}`
+        );
+      }
+    }
+  }
+
+  // Migration plans and specs describe files that the migration will create.
+  const plansFutureFiles = rel.startsWith(
+    'CONTRIBUTOR-DOCS/03_project-planning/03_components/'
+  );
+  for (const { code, line } of inlineCode(prose)) {
+    const pathProblem = plansFutureFiles
+      ? null
+      : checkPath(repo, rel, code, runtimePaths);
+    if (pathProblem) {
+      add('refs/path', line, code, pathProblem);
+    }
+    for (const p of checkYarnCommands(repo, code, bins)) {
+      add('refs/script', line, p.ref, p.message);
+    }
+    for (const p of checkSpecifiers(repo, code)) {
+      add('refs/specifier', line, p.ref, p.message);
+    }
+  }
+
+  for (const fence of fences) {
+    for (const { text, line } of fence.lines) {
+      for (const p of checkYarnCommands(repo, text, bins)) {
+        add('refs/script', line, p.ref, p.message);
+      }
+      for (const p of checkSpecifiers(repo, text)) {
+        add('refs/specifier', line, p.ref, p.message);
+      }
+    }
+    if (posix.basename(rel) === 'AGENTS.md') {
+      for (const p of checkTree(repo, rel, fence)) {
+        add('refs/tree', p.line, p.ref, p.message);
+      }
+    }
+  }
+  return findings;
 }
 
-function checkLinks(filePath, source, errors) {
-  const fileDir = path.dirname(filePath);
-  const rel = path.relative(repoRoot, filePath);
-  for (const { href, line } of extractRelativeLinks(source)) {
-    if (SAMPLE_LINKS.has(`${rel} ${href}`)) {
-      continue;
+export const readAllowlist = (file = ALLOWLIST_FILE) =>
+  JSON.parse(fs.readFileSync(file, 'utf8'));
+
+/**
+ * Run the reference checker. Returns { errors, warnings, fileCount }.
+ */
+export function validateLinks({ allowlistFile = ALLOWLIST_FILE } = {}) {
+  const files = trackedFiles();
+  const repo = buildRepoModel(files);
+  const allowlist = readAllowlist(allowlistFile);
+  const bins = new Set(allowlist.bins ?? []);
+  const runtimePaths = allowlist.runtimePaths ?? [];
+  const ignored = new Map(
+    (allowlist.ignore ?? []).map((entry) => [
+      `${entry.file}\0${entry.ref}`,
+      { ...entry, used: false },
+    ])
+  );
+  const readTarget = (target) => {
+    const abs = path.join(ROOT, target);
+    return fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : null;
+  };
+
+  const scope = referenceScope(files).filter((f) =>
+    fs.existsSync(path.join(ROOT, f))
+  );
+  const errors = [];
+  for (const rel of scope) {
+    const source = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+    for (const f of checkReferences({
+      rel,
+      source,
+      repo,
+      bins,
+      runtimePaths,
+      readTarget,
+    })) {
+      const entry = ignored.get(`${rel}\0${f.ref}`);
+      if (entry) {
+        entry.used = true;
+        continue;
+      }
+      errors.push(`${rel}:${f.line}: ${f.rule}: ${f.message}`);
     }
-    const resolved = path.resolve(fileDir, decodeURI(href));
-    if (!fs.existsSync(resolved)) {
+  }
+  for (const entry of ignored.values()) {
+    if (!entry.used) {
       errors.push(
-        `${rel}:${line}: broken link '${href}' (resolved to ${path.relative(repoRoot, resolved)})`
+        `${path.relative(ROOT, allowlistFile)}: refs/allowlist: entry for '${entry.ref}' in ${entry.file} no longer matches a finding; remove it`
       );
     }
   }
+  return { errors, warnings: [], fileCount: scope.length };
 }
 
-/**
- * Validate a single AGENTS.md file. Returns array of error strings.
- */
-function validateFile(filePath) {
-  const errors = [];
-  checkLinks(filePath, fs.readFileSync(filePath, 'utf-8'), errors);
-  return errors;
-}
-
-/**
- * Validate a single `.ai/` Markdown file. Returns { errors, warnings }.
- */
-function validateAiFile(filePath) {
-  const errors = [];
-  const warnings = [];
-  const source = fs.readFileSync(filePath, 'utf-8');
-  const rel = path.relative(repoRoot, filePath);
-  checkLinks(filePath, stripCode(source), errors);
-  for (const { ref, line } of extractAiPaths(source)) {
-    if (RUNTIME_PATHS.some((p) => ref === p || ref.startsWith(`${p}/`))) {
-      continue;
-    }
-    if (!fs.existsSync(path.join(repoRoot, ref))) {
-      warnings.push(`${rel}:${line}: path '${ref}' doesn't exist`);
-    }
-  }
-  return { errors, warnings };
-}
-
-/**
- * Run validation across AGENTS.md files and `.ai/` Markdown.
- * Returns { errors, warnings, fileCount }.
- */
-export function validateLinks() {
-  const agentsFiles = findAgentsFiles();
-  const aiFiles = findAiMarkdown();
-  const errors = agentsFiles.flatMap(validateFile);
-  const warnings = [];
-  for (const file of aiFiles) {
-    const result = validateAiFile(file);
-    errors.push(...result.errors);
-    warnings.push(...result.warnings);
-  }
-
-  return {
-    errors,
-    warnings,
-    fileCount: agentsFiles.length + aiFiles.length,
-  };
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  const { errors, fileCount } = validateLinks();
+  errors.forEach((error) => console.error(error));
+  console.log(`${fileCount} file(s), ${errors.length} error(s)`);
+  process.exit(errors.length ? 1 : 0);
 }

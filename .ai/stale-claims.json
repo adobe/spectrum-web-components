@@ -1,0 +1,33 @@
+{
+  "$comment": "Claims that contradict the code or a recorded decision. .ai/scripts/validate-claims.js fails when one appears in agent-facing or contributor prose. A claim with `unless` is allowed only while that condition holds. `count` claims compare the captured number with the filesystem. Entries in `temporary` are known hits that another change removes; the check fails when one no longer matches, so the list only shrinks.",
+  "claims": [
+    {
+      "id": "core-shared-with-1st-gen",
+      "message": "no gen1 package depends on @adobe/spectrum-wc-core; the generations are independent",
+      "pattern": "shared by both 1st-gen and gen2|so both benefit|1st-gen also needs",
+      "unless": "first-gen-depends-on-core"
+    },
+    {
+      "id": "move-to-base-after-1st-gen",
+      "message": "core is gen2-only, so S2-only props and logic go in the base class now (decision 3)",
+      "pattern": "to (?:the )?base(?: class)? once (?:we are no longer maintaining )?1st-gen|S2-only, it should not be in the base"
+    },
+    {
+      "id": "jira-id-ban",
+      "message": "Jira IDs such as SWC-1234 are allowed (decision 5)",
+      "pattern": "no jira ticket references|do not include jira ticket"
+    },
+    {
+      "id": "changeset-em-dash",
+      "message": "the changelog format doesn't require an em dash (decision 4)",
+      "pattern": "in backticks, em dash|em dash is required|must use an em dash"
+    }
+  ],
+  "paths": [
+    "AGENTS.md",
+    "gen2/**/AGENTS.md",
+    ".ai/**/*.md",
+    "CONTRIBUTOR-DOCS/**/*.md"
+  ],
+  "temporary": []
+}

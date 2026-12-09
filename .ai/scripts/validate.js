@@ -15,9 +15,11 @@
 /**
  * Entry point for AI tooling CI validation (`yarn lint:ai`).
  *
- * Runs seven checks:
- *   1. Story tags: valid tags in gen2 *.stories.ts files
- *   2. Links: relative links in AGENTS.md files and `.ai/` Markdown resolve to real files
+ * Runs nine checks:
+ *   1. Story tags: tags, meta tag, `autodocs` with an MDX page, and subtitle in gen2 stories
+ *      files, using the lists in `.ai/facts.json`
+ *   2. References: links, anchors, backticked paths, `yarn` scripts, package specifiers, and
+ *      AGENTS.md trees in agent-facing and contributor Markdown resolve (validate-links.js)
  *   3. Conventions: branch and commit types documented in .ai/skills/ match the types
  *      commitlint enforces (this replaced the old .ai/config.json schema check)
  *   4. Frontmatter: `.ai/` instruction and skill metadata matches the canonical schema,
@@ -28,8 +30,11 @@
  *   7. Docs pages: per-unit MDX docs pages for gen2 components, internal
  *      components, patterns, and controllers conform to the per-unit MDX
  *      authoring standards in `.ai/rules/stories-documentation.md`
+ *   8. Stale claims: statements in `.ai/stale-claims.json` that contradict the code or a
+ *      recorded decision don't appear in agent-facing or contributor prose
+ *   9. Budget: instruction files and the always-on total stay within `.ai/budget.json`
  *
- * Checks 1 through 6 read only git-tracked files (staged new files count), so untracked or
+ * Checks 1 through 6, 8, and 9 read only git-tracked files (staged new files count), so untracked or
  * ignored local files, such as tool caches and `.ai/handoffs/` notes, never fail the run.
  *
  * Exits with code 1 if any check has errors; warnings are printed but do not fail.
@@ -40,6 +45,8 @@
 
 import { validateDocsPages } from '../../scripts/validate-docs-pages.js';
 import { syncAi } from './sync.js';
+import { validateBudget } from './validate-budget.js';
+import { validateClaims } from './validate-claims.js';
 import { validateConventions } from './validate-conventions.js';
 import { validateFrontmatter } from './validate-frontmatter.js';
 import { validateLinks } from './validate-links.js';
@@ -82,7 +89,7 @@ printSection('Story tags', tags.errors, [], tags.fileCount);
 const links = validateLinks();
 totalErrors += links.errors.length;
 printSection(
-  'Links (AGENTS.md and .ai/)',
+  'References (AGENTS.md, .ai/, CONTRIBUTOR-DOCS/, gen2 agent skills)',
   links.errors,
   links.warnings,
   links.fileCount
@@ -136,6 +143,26 @@ printSection(
   docsPages.errors,
   [],
   docsPages.fileCount
+);
+
+// 8. Stale claims
+const claims = validateClaims();
+totalErrors += claims.errors.length;
+printSection(
+  'Stale claims (.ai/stale-claims.json)',
+  claims.errors,
+  [],
+  claims.fileCount
+);
+
+// 9. Budget
+const budget = validateBudget();
+totalErrors += budget.errors.length;
+printSection(
+  'Instruction budget (.ai/budget.json)',
+  budget.errors,
+  budget.warnings,
+  budget.fileCount
 );
 
 // Summary

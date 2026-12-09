@@ -1,0 +1,8 @@
+{
+  "$comment": "Instruction size budget checked by .ai/scripts/validate-budget.js (`yarn lint:ai`). A rule or lessons file loads in full for every matching file, so each stays under `instructionMaxBytes`. The always-on total (root AGENTS.md, lessons scoped to `**`, and every skill's name and description) stays under `alwaysOnMaxBytes` (about 8K tokens). `overages` records files that were over the limit when the check was added, at their size then; each may only shrink, and its entry must go once the file fits.",
+  "alwaysOnMaxBytes": 32768,
+  "instructionMaxBytes": 6144,
+  "overages": {
+    ".ai/rules/component-readme.md": 6896
+  }
+}

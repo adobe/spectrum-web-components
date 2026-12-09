@@ -224,7 +224,7 @@ Do not use a `section-order` parameter on stories. The previous `section-order` 
 
 ## Tags
 
-The allowed tags live in `.ai/scripts/validate-story-tags.js`. This section explains what each tag means. If the two disagree, the validator wins; fix this section.
+The allowed tags live in `.ai/facts.json`, which the story tag validator reads. This section explains what each tag means. If the two disagree, the facts file wins; fix this section.
 
 ### Required tags
 

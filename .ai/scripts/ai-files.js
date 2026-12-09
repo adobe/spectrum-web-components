@@ -248,3 +248,9 @@ export function assertGlobSemantics() {
 
 /** Decoded length in Unicode code points, which is how Copilot counts `description`. */
 export const codePointLength = (value) => [...String(value)].length;
+
+export const FACTS_FILE = path.join(AI_DIR, 'facts.json');
+
+/** Conventions shared by the validators and the generated `ai:facts` blocks. */
+export const readFacts = (file = FACTS_FILE) =>
+  JSON.parse(readFileSync(file, 'utf8'));
