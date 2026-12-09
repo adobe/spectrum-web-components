@@ -63,7 +63,7 @@ Current behavior and structure:
 
 ### DOM structure changes
 
-| Area | 1st-gen | 2nd-gen target |
+| Area | 1st-gen | gen2 target |
 | --- | --- | --- |
 | Host tag | `<sp-close-button>` | `<swc-close-button>` |
 | Interactive element | Host-level button-like behavior via `ButtonBase` | Real inner `<button type="button">` with delegated focus |
@@ -84,7 +84,7 @@ Current behavior and structure:
 
 ### CSS => SWC implementation gaps
 
-- No 2nd-gen close-button component exists yet in `2nd-gen/packages/core` or `2nd-gen/packages/swc`.
+- No gen2 close-button component exists yet in `gen2/packages/core` or `gen2/packages/swc`.
 - No SWC close-button CSS exists yet, so no verified `--swc-close-button-*` public property list exists.
 - Migration guide content for close-button styling must remain provisional until SWC CSS and `@cssprop` JSDoc land.
 
@@ -99,7 +99,7 @@ Current behavior and structure:
 
 - `1st-gen/packages/button/src/CloseButton.ts`
 - `1st-gen/packages/button/test/close-button.test.ts`
-- `CONTRIBUTOR-DOCS/03_project-planning/03_components/close-button/accessibility-migration-analysis.md`
+- `CONTRIBUTOR-DOCS/03_project-planning/03_components/close-button/component-accessibility-specification.md`
 - `CONTRIBUTOR-DOCS/03_project-planning/03_components/button/migration-plan.md`
 - [S2 Web Desktop scale (Figma)](https://www.figma.com/design/Mngz9H7WZLbrCvGQf3GnsY/S2---Web--Desktop-scale-?node-id=125265-577&t=99qlf018hYjRXRft-4)
 - [S2 close-button anatomy](https://s2.spectrum.corp.adobe.com/page/close-button/#anatomy)

@@ -1,11 +1,11 @@
 ---
 name: migration-prep
-description: Phase 1 of 1st-gen to 2nd-gen component migration. Use to understand the component, plan breaking changes, and define scope before any refactoring begins.
+description: Phase 1 of 1st-gen to gen2 component migration. Use to understand the component, plan breaking changes, and define scope before any refactoring begins.
 ---
 
 # Migration prep (Phase 1)
 
-[Phase 1](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_2nd-gen-component-migration/README.md) of the 1st-gen → 2nd-gen component migration. The goal is to thoroughly understand the component and produce a written migration plan—covering API surface, breaking changes, file layout, and naming decisions—before any code is moved or refactored.
+[Phase 1](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/README.md) of the 1st-gen → gen2 component migration. The goal is to thoroughly understand the component and produce a written migration plan—covering API surface, breaking changes, file layout, and naming decisions—before any code is moved or refactored.
 
 ## Mindset
 
@@ -21,7 +21,7 @@ Actively watch for drift as you draft. Decisions recorded early can conflict wit
 
 ## When to use this skill
 
-- You are starting a 1st-gen → 2nd-gen component migration
+- You are starting a 1st-gen → gen2 component migration
 - The user asks to "prep" or "prepare" a component for migration
 - The user asks to plan or scope a component migration before implementation
 
@@ -55,10 +55,10 @@ Prompt the user to ensure they have checked out `spectrum-css` at `spectrum-two`
 
 Review these sources before filling out the plan:
 
-- The Phase 1 workflow guidance in **[Phase 1: Preparation](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_2nd-gen-component-migration/02_step-by-step/01_washing-machine-workflow.md#phase-1-preparation)**
-- The 2nd-gen migration status table in `CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_2nd-gen-component-migration/01_status.md`
+- The Phase 1 workflow guidance in **[Phase 1: Preparation](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#phase-1-preparation)**
+- The gen2 migration status table in `CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/01_status.md`
 - The component's rendering and styling analysis doc in `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/`
-- The component's accessibility migration analysis doc in `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/`, if available
+- The component accessibility specification in `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/`, if available
 - The 1st-gen source, tests, README, and any shared mixins or helpers it depends on
 - Relevant gen1 bug tickets and prior migration decisions
 - Relevant Figma and React Spectrum references for naming, variants, and expected behavior
@@ -80,18 +80,18 @@ Use these sources to build a full-enough feature/functionality inventory first, 
 
 During discovery, explicitly check whether the component should:
 
-- extend from another 2nd-gen component or shared base that is already planned or in progress
+- extend from another gen2 component or shared base that is already planned or in progress
 - be migrated before another component that depends on it
 - wait on a prerequisite component or shared base to avoid duplicated work or conflicting APIs
-- share structural CSS patterns with existing or in-flight components — check `2nd-gen/packages/swc/stylesheets/_lit-styles/` for existing shared fragments and note any that this component should consume; if no fragment exists yet but the pattern is real, flag whether it should be extracted as part of this migration or a coordinated one. See [Non-component stylesheets](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/07_stylesheets.md#shared-lit-css-fragments-_lit-styles) for what qualifies
+- share structural CSS patterns with existing or in-flight components — check `gen2/packages/swc/stylesheets/_lit-styles/` for existing shared fragments and note any that this component should consume; if no fragment exists yet but the pattern is real, flag whether it should be extracted as part of this migration or a coordinated one. See [Non-component stylesheets](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/07_stylesheets.md#shared-lit-css-fragments-_lit-styles) for what qualifies
 - share structural render anatomy (wrapper elements, slot layout, conditional regions) with existing or in-flight components — check for an existing shared render template (e.g. `card/card-template.ts`) and note any that this component should consume; if none exists yet but the pattern is real, flag whether it should be extracted as part of this migration, and where the file should live if no single component owns the shared structure. See [Shared render templates](../../../CONTRIBUTOR-DOCS/02_style-guide/02_typescript/09_rendering-patterns.md#shared-render-templates) for what qualifies
 - need a global element stylesheet counterpart — check whether `stylesheets/global/global-[component].css` should be created as part of this migration. If yes, note whether the component CSS will need `@global-exclude` fences and whether the global stylesheet is in scope for this migration cycle. See [Non-component stylesheets](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/07_stylesheets.md#global-element-styles-global) for the authoring options
 
 Use the status table, existing component analyses, and source relationships to make these dependency and ordering calls explicit in the plan.
 
-Do not jump straight to in-scope work without first inventorying what exists today or is expected in 2nd-gen.
+Do not jump straight to in-scope work without first inventorying what exists today or is expected in gen2.
 
-Treat the accessibility migration analysis as a separate-workstream input. If it is missing, do not create it as part of `migration-prep`. Instead, ask the user to provide the existing analysis, or proceed only with clearly provisional accessibility-dependent notes if the user explicitly wants that.
+Treat the component accessibility specification as a separate-workstream input. If it is missing, do not create it as part of `migration-prep`. Instead, ask the user to provide the existing analysis, or proceed only with clearly provisional accessibility-dependent notes if the user explicitly wants that.
 
 ### Generating a table of open gen1 issues
 
@@ -107,7 +107,7 @@ In the section titled "Open gen1 issues" in the [assets/migration-prep-template.
   - **Labels:** Do **not** list issues that carry Jira labels **`a11y`** or **`gen2`**. This section tracks **gen1** (`sp-*`) issues only, not gen2 tickets or a11y issues for the gen1 component.
   - **Resolution:** Do **not** list issues that have been resolved, ie with a Jira Workflow Status of "Done".
   - **Issue types:** Do **not** list issues of the type Epic or Initiative. Track those in Jira or program views, not in per-component tables.
-- **Reference:** See the section "## Related 1st-gen accessibility (Jira)" in **`avatar/rendering-and-styling-migration-analysis.md`** (and sibling component docs) for a full example table. This example only includes accessibility issues. It should follow the same format, but document non-accessibility gen1 issues.
+- **Reference:** See the section "## Related 1st-gen accessibility (Jira)" in **`avatar/component-accessibility-specification.md`** (and sibling component docs) for a full example table. This example only includes accessibility issues. It should follow the same format, but document non-accessibility gen1 issues.
 
 ## Readiness threshold
 
@@ -130,7 +130,7 @@ Critical inputs:
 - Figma PNG reference from **`S2 / Web`**, copied from the _Component_ frame that includes the variants
 - Epic number
 - Ticket numbers and summaries for any known breaking changes, or copied ticket descriptions the agent can evaluate
-- Accessibility migration analysis, if not already available
+- Component accessibility specification, if not already available
 - Confirmation or decision input when a dependency, extension, or shared-base relationship could materially change migration order, API shape, or shared-base strategy
 
 Do not wait until the end of the plan to summarize these gaps. Ask for them early and directly.
@@ -141,7 +141,7 @@ If a critical input is missing:
 - Offer a concrete fallback the user can provide immediately
 - Continue only with clearly labeled provisional scaffolding, not with a review-ready recommendation
 
-Do not resolve a missing accessibility migration analysis by running the accessibility-migration-analysis skill from within this skill. That analysis belongs to a separate workstream and review path.
+Do not resolve a missing component accessibility specification by running the component-accessibility-specification skill from within this skill. That analysis belongs to a separate workstream and review path.
 
 ## Critical missing-input handling
 
@@ -152,7 +152,7 @@ When a critical input is missing, decide first whether it is materially blocking
 Materially blocking inputs:
 
 - Figma PNG visual references from **`S2 / Web`**, copied from the _Component_ frame that includes the variants
-- accessibility analysis
+- component accessibility specification
 - dependency-order or shared-base decisions
 - breaking-change ticket context
 
@@ -199,16 +199,16 @@ Please provide these to continue:
 
 1. Approved visual reference
    Send a PNG copied from the internal Figma file `S2 / Web`, using `Copy as PNG` on the _Component_ frame that includes the variants, so I can validate visual API and supported presentation modes.
-2. Accessibility migration analysis
+2. Component accessibility specification
    Send the analysis if available, or confirm that I should proceed provisionally and leave accessibility-dependent recommendations unresolved.
 3. Breaking-change ticket context
    Send ticket numbers and summaries, or paste the ticket descriptions here and I can assess likely impact from that text.
 
 If you want to proceed provisionally instead, tell me that explicitly and I’ll keep the unresolved areas clearly marked."
 
-For accessibility analysis specifically:
+For component accessibility specifications specifically:
 
-- ask the user to provide the existing accessibility migration analysis if it exists
+- ask the user to provide the existing component accessibility specification if it exists
 - otherwise ask whether they want to pause until that separate workstream is completed, or proceed with accessibility-dependent recommendations explicitly marked as provisional
 
 Do not generate that analysis inside `migration-prep`.
@@ -242,7 +242,7 @@ Pause and actively discuss with the user when you find any of the following:
 - Multiple plausible component boundaries, such as one component vs several
 - A component dependency or extension relationship changes the recommended migration order
 - This component shares structural CSS patterns with another component, suggesting a `_lit-styles/` fragment should be created or consumed — flag the opportunity, name the abstraction, and note whether extraction affects migration order or requires coordination
-- This component needs behavior (trigger resolution, positioning, slot observation, busy state, locale formatting, dev-mode validation, etc.) that a shared core controller, mixin, or utility may already provide — check [2nd-gen shared resources](../../../CONTRIBUTOR-DOCS/01_contributor-guides/16_2nd-gen-shared-resources.md) before proposing new logic, and flag whether an existing resource should be reused, extended, or whether new logic here is itself a candidate for promotion to core
+- This component needs behavior (trigger resolution, positioning, slot observation, busy state, locale formatting, dev-mode validation, etc.) that a shared core controller, mixin, or utility may already provide — check [gen2 shared resources](../../../CONTRIBUTOR-DOCS/01_contributor-guides/16_gen2-shared-resources.md) before proposing new logic, and flag whether an existing resource should be reused, extended, or whether new logic here is itself a candidate for promotion to core
 - Breaking changes that may be justified now to avoid a worse migration later
 - Inconsistencies between source materials that change the recommended API or behavior
 - Missing information that prevents a confident recommendation
@@ -297,7 +297,7 @@ Instead:
 - For any proposed rename, deprecation, or breaking change, include at least one concrete supporting source. If you cannot support it, keep it as an open question instead of presenting it as settled
 - Before finalizing, remove or replace unresolved placeholders such as `[component]`, `[Component]`, `[component-version]`, and `Epic SWC-####`
 - Before finalizing, verify the highest-value links and references in the completed plan: 1st-gen source, analysis docs, tests, README, workflow doc, and React S2 component docs
-- Keep `TL;DR`, `Most blocking open questions`, `Changes overview`, `2nd-gen API decisions`, and `References` populated. If information is unavailable, say so explicitly instead of leaving them blank
+- Keep `TL;DR`, `Most blocking open questions`, `Changes overview`, `gen2 API decisions`, and `References` populated. If information is unavailable, say so explicitly instead of leaving them blank
 - Keep blocker numbering in the template's required `Q{#}` format. Number open questions sequentially across all blocker sections, and reuse those exact `Q{#}` IDs in `Most blocking open questions`. Do not invent a second numbering scheme there or deviate from the existing `Q{#}` format. Do not create empty links for questions.
 - Do not invent slots, events, CSS custom properties, or visual variants that are not supported by source material or guided by the user
 - Call out any dependency-aware sequencing decisions, such as whether the component extends from another migrated component, should become a shared base, or should wait on a prerequisite migration
@@ -310,7 +310,7 @@ Before the plan is considered complete:
 
 - key references have been verified (links resolve, anchors exist, version strings are real)
 - unresolved placeholders have been removed or explicitly addressed with the user (`[component]`, `[Component]`, `[component-version]`, `Epic SWC-####`)
-- required sections are populated or explicitly marked with a reason (`TL;DR`, `Most blocking open questions`, `Changes overview`, `2nd-gen API decisions`, `References`)
+- required sections are populated or explicitly marked with a reason (`TL;DR`, `Most blocking open questions`, `Changes overview`, `gen2 API decisions`, `References`)
 - the feature/functionality inventory is documented well enough across `1st-gen API surface`, `Dependencies`, and `Changes overview` to support `Must ship`, `Additive`, and open-question decisions
 - dependency-aware sequencing decisions are called out
 - major provisional decisions are surfaced back to the user for review
@@ -345,14 +345,14 @@ If the plan is provisional because critical inputs are missing, end with explici
 Example resume hooks:
 
 - "When you have the Figma PNG from `S2 / Web` copied from the _Component_ frame with the variants, send it and I’ll update the visual API and supported presentation modes."
-- "When you have the accessibility migration analysis, send it and I’ll tighten the semantics, state, and testing recommendations."
+- "When you have the component accessibility specification, send it and I’ll tighten the semantics, state, and testing recommendations."
 - "When you have the Epic number, send it and I’ll finalize the header and references."
 - "If you can paste the breaking-change ticket descriptions, I can evaluate likely impact and update the plan’s migration-risk guidance."
 - "If there is already a team decision on the shared dependency / extension relationship, send it and I’ll update the sequencing and architecture sections accordingly."
 
 ## Workflow
 
-1. Follow **[Phase 1: Preparation](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_2nd-gen-component-migration/02_step-by-step/01_washing-machine-workflow.md#phase-1-preparation)** in the washing machine workflow doc.
+1. Follow **[Phase 1: Preparation](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#phase-1-preparation)** in the washing machine workflow doc.
 2. Gather the required inputs listed above before drafting.
 3. Copy [assets/migration-prep-template.md](assets/migration-prep-template.md) to the component's `migration-plan.md`.
 4. Resolve the component's actual repo naming before finalizing links and paths. Prefer existing repo paths over the user's phrasing.
@@ -363,7 +363,7 @@ Example resume hooks:
 9. If materially blocking inputs are missing, follow `Critical missing-input handling` before drafting substantial recommendations.
 10. Ask the user early for any missing critical inputs instead of only summarizing them at the end.
 11. Make assumptions explicit and link blockers to the relevant section in the plan.
-12. Check for contradictions across `Changes overview`, `2nd-gen API decisions`, and `Migration checklist` so the same decision is reflected consistently.
+12. Check for contradictions across `Changes overview`, `gen2 API decisions`, and `Migration checklist` so the same decision is reflected consistently.
 13. Ensure each blocker or open question has clear status, owner, and next action where possible.
 14. Preserve the template's stable tables, checklist items, and section structure unless the user explicitly asks for structural changes.
 15. End with a concise review prompt that asks the user to confirm or refine any major provisional decisions and explains what missing resources can be provided next to tighten the plan.
@@ -375,14 +375,14 @@ This is the **quality reflection** the agent must perform after `Definition of d
 
 Before finalizing the plan, assess whether:
 
-- The proposed 2nd-gen API is simpler and clearer than the 1st-gen API
+- The proposed gen2 API is simpler and clearer than the 1st-gen API
 - Naming is consistent across the plan and aligned with the strongest available source material
 - Any preserved quirks are intentional and justified, not accidental carryovers
 - Breaking changes are minimized where possible, but not avoided at the expense of long-term API quality
 - The migration path for consumers is understandable and realistic
 - Open questions are the right questions, not placeholders for analysis the agent should have done
 - The plan gives reviewers a clear recommendation, not just a list of unresolved facts
-- Proposed new behavior was checked against [2nd-gen shared resources](../../../CONTRIBUTOR-DOCS/01_contributor-guides/16_2nd-gen-shared-resources.md) rather than assumed to be novel
+- Proposed new behavior was checked against [gen2 shared resources](../../../CONTRIBUTOR-DOCS/01_contributor-guides/16_gen2-shared-resources.md) rather than assumed to be novel
 
 ## Final review prompt
 

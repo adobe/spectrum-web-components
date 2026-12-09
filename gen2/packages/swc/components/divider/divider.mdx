@@ -1,0 +1,88 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks';
+
+import * as DividerStories from './stories/divider.stories';
+
+<Meta of={DividerStories} />
+
+<DocsHeader />
+
+## Anatomy
+
+A divider consists of:
+
+- **Line**: the element that creates visual separation between content
+
+<Canvas of={DividerStories.Anatomy} />
+
+## Options
+
+### Sizes
+
+Dividers come in three sizes to fit various contexts:
+
+- **Small (`s`)**: used to divide similar components such as table rows, action button groups, and components within a panel
+- **Medium (`m`)**: used for dividing subsections on a page, or to separate different groupings of components such as panels, rails, etc.
+- **Large (`l`)**: should only be used for page titles or section titles
+
+<Canvas of={DividerStories.Sizes} />
+
+### Orientation
+
+The default **horizontal** divider separates vertically stacked content, such as sections beneath headings. To separate side-by-side content in a flex row (e.g., navigation breadcrumbs, toolbars), use the `vertical` attribute to render a **vertical** divider.
+
+<Canvas of={DividerStories.Orientation} />
+
+#### Match orientation and layout direction
+
+Use a horizontal divider in block flow or a flex column, and a vertical divider in a flex or grid row, where it fills the row's height automatically. A mismatch still renders, with side effects:
+
+- A horizontal divider in a row keeps its minimum width and pushes its siblings out.
+- A vertical divider in a flex column sits at the start instead of centering.
+
+Other things to know:
+
+- A horizontal divider fills the width of its container, including centered flex columns and grids such as a narrow navigation rail. Set `--swc-divider-minimum-inline-size` to change its minimum width. In a content-sized grid track (`place-content: center`) there is no width to fill, so give the divider an inline size.
+- Use padding, not margin, for inline spacing. Inline margins overflow the container.
+- A vertical divider with no height to fill, such as one in a line of text, is one line of text tall. Set `--swc-divider-minimum-block-size` to adjust.
+
+### Static colors
+
+Use `static-color` when the divider needs to sit on top of a photo or colored background. It pins the divider's color to the chosen value regardless of the active color theme:
+
+- **`white`**: use on dark color or image backgrounds
+- **`black`**: use on light color or image backgrounds
+
+Each static color panel shows **horizontal** dividers at sizes `s`, `m`, and `l`, and **vertical** dividers at the same sizes.
+
+<Canvas of={DividerStories.StaticColors} />
+
+## Accessibility
+
+### Features
+
+The `<swc-divider>` element implements several accessibility features:
+
+#### ARIA implementation
+
+1. **ARIA role**: automatically sets `role="separator"` to ensure proper semantic meaning for assistive technologies
+2. **Orientation support**: when `vertical` is true, automatically sets `aria-orientation="vertical"` to indicate the divider's orientation
+3. **Not focusable**: a `separator` is not focusable and receives no keyboard interaction. Only separators that double as interactive resize handles are focusable (and require `aria-valuenow`, `aria-valuemin`, and `aria-valuemax`). `<swc-divider>` is a static separator and should never be made focusable.
+
+#### Visual accessibility
+
+- Dividers use sufficient thickness and color contrast to be perceivable
+- Static color variants ensure contrast on different backgrounds
+- High contrast mode is supported with appropriate color overrides
+
+### Best practices
+
+- Place dividers between complete content sections, not between a heading and its associated body text
+- Use dividers purposefully: they should reinforce existing content groupings, not substitute for clear heading structure
+- Use dividers sparingly; excessive use can diminish their visual impact
+- Ensure sufficient color contrast when using `static-color` variants on colored backgrounds
+- Do not rely on dividers alone to communicate section boundaries to screen reader users; heading structure and landmark regions carry that responsibility
+
+<Canvas of={DividerStories.Accessibility} />
+
+<DocsFooter />

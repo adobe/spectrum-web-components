@@ -1,0 +1,130 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+/* Sidebar icons use Spectrum visual colors. Selected items keep Storybook's
+   white icons for contrast against the accent background. */
+.sidebar-item:not([data-selected="true"]) {
+  svg[type="group"] {
+    color: var(--swc-indigo-visual-color);
+  }
+
+  svg[type="component"] {
+    color: var(--swc-accent-visual-color);
+  }
+
+  svg[type="document"] {
+    color: var(--swc-orange-visual-color);
+  }
+
+  svg[type="story"] {
+    color: var(--swc-seafoam-visual-color);
+  }
+}
+
+/* Overview pages use their own icon. manager.tsx sets the icon image. */
+.sidebar-item[data-item-id$="overview--docs"] svg[type="document"] {
+  background-color: currentcolor;
+  mask: var(--_swc-storybook-overview-icon) center / contain no-repeat;
+
+  use {
+    display: none;
+  }
+}
+
+/* Storybook darkens the selected item's background in dark mode; use the
+   Spectrum accent background in both themes instead. */
+.sidebar-item[data-selected="true"] {
+  background: var(--swc-accent-background-color-default) !important;
+}
+
+/* The sidebar item's context menu button follows the quiet action button.
+   Storybook colors it from its accent instead, which doesn't match the
+   row's Spectrum backgrounds. */
+.sidebar-item button[aria-haspopup] {
+  color: var(--swc-neutral-subdued-content-color-default);
+
+  &:hover {
+    color: var(--swc-neutral-content-color-hover);
+    background: var(--swc-gray-200);
+  }
+}
+
+/* On the selected item, the button and the glow that fades the label behind
+   it match the row. */
+.sidebar-item[data-selected="true"] button[aria-haspopup] {
+  color: inherit;
+  background: var(--swc-accent-background-color-default);
+  box-shadow: 0 0 5px 5px var(--swc-accent-background-color-default);
+
+  &:hover {
+    color: inherit;
+    background: var(--swc-accent-background-color-hover);
+  }
+}
+
+/* Storybook offsets the sidebar icons for its default font. Adobe Clean sits
+   higher in the line box, so move the icons up to center them on the text. */
+.sidebar-item div:has(> svg[type]) {
+  margin-block-start: 1px;
+}
+
+button[data-action="collapse-root"] {
+  margin-block-start: 0;
+  margin-block-end: 0;
+  font-family: var(--swc-sans-font-family-stack);
+  font-size: var(--swc-detail-size-m);
+  font-style: var(--swc-detail-sans-serif-font-style);
+  font-weight: var(--swc-detail-sans-serif-font-weight);
+  line-height: var(--swc-detail-line-height);
+  color: var(--swc-detail-color);
+  text-transform: uppercase;
+  letter-spacing: var(--swc-detail-letter-spacing);
+}
+
+/* Storybook UI nav list item */
+.sidebar-item {
+  padding-block: 0.25rem;
+  font-weight: var(--swc-bold-font-weight);
+}
+
+/* Table of Contents aside */
+.sbdocs-toc--custom {
+  width: 12rem;
+
+  nav {
+    width: 100%;
+  }
+}
+
+/* Playground args table */
+.docblock-argstable-body tr td {
+  font-size: var(--swc-body-size-s);
+  letter-spacing: unset;
+}
+
+.docblock-argstable-body td > span:has(select),
+.docblock-argstable-body td textarea {
+  max-inline-size: 192px;
+}
+
+/* Storybook always renders a separator ahead of the global toolbar controls.
+   On docs pages no tool precedes it, which leaves it dangling at the start
+   of the bar, so hide it whenever nothing comes before it. */
+.sb-bar [role="toolbar"] > div > span:first-child:empty {
+  display: none;
+}
+
+/* Storybook's layout sets `color-scheme: light dark`, which makes tokens follow
+   the OS instead of the Theme toolbar's `.swc-theme--*` class on the root. */
+#root > div {
+  color-scheme: inherit;
+}

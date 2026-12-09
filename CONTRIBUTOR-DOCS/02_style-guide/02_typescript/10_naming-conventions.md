@@ -1,6 +1,6 @@
 <!-- Generated breadcrumbs - DO NOT EDIT -->
 
-[CONTRIBUTOR-DOCS](../../README.md) / [Style guide](../README.md) / [2nd-gen TypeScript](README.md) / Naming conventions
+[CONTRIBUTOR-DOCS](../../README.md) / [Style guide](../README.md) / [gen2 TypeScript](README.md) / Naming conventions
 
 <!-- Document title (editable) -->
 
@@ -23,7 +23,7 @@
 
 <!-- Document content (editable) -->
 
-This guide lists the naming rules for all identifiers in 2nd-gen components.
+This guide lists the naming rules for all identifiers in gen2 components.
 
 ## Class names
 
@@ -219,13 +219,15 @@ Custom element tags use the `swc-` prefix with lowercase kebab-case.
 | Progress Circle | `swc-progress-circle` |
 | Alert Banner | `swc-alert-banner` |
 
+The concrete class declares its tag as a static `tagName` field. See [Element registration](01_file-organization.md#element-registration).
+
 ```ts
 // ✅ Good
-defineElement('swc-badge', Badge);
+public static override readonly tagName = 'swc-badge';
 
-// ❌ Bad — no prefix
-defineElement('badge', Badge);
+// ❌ Bad: no prefix
+public static override readonly tagName = 'badge';
 
-// ❌ Bad — camelCase
-defineElement('swcBadge', Badge);
+// ❌ Bad: camelCase
+public static override readonly tagName = 'swcBadge';
 ```

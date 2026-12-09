@@ -20,10 +20,10 @@
 
 ## Overview
 
-This file is a **placeholder** for **`swc-action-menu`**, **`swc-menu`**, and related **2nd-gen** rendering, CSS, and DOM migration planning. Until it is expanded, treat **`1st-gen/packages/action-menu/src/ActionMenu.ts`** (`<sp-action-menu>`) and **`1st-gen/packages/menu`** as references.
+This file is a **placeholder** for **`swc-action-menu`**, **`swc-menu`**, and related **gen2** rendering, CSS, and DOM migration planning. Until it is expanded, treat **`1st-gen/packages/action-menu/src/ActionMenu.ts`** (`<sp-action-menu>`) and **`1st-gen/packages/menu`** as references.
 
-For **accessibility** targets, APG alignment, and **menu** vs **navigation** patterns, see [Action menu accessibility migration analysis](./accessibility-migration-analysis.md).
+For **accessibility** targets, APG alignment, and **menu** vs **navigation** patterns, see [Action menu component accessibility specification](./component-accessibility-specification.md).
 
 ## Resources
 
-- [Action menu accessibility migration analysis](./accessibility-migration-analysis.md)
+- [Action menu component accessibility specification](./component-accessibility-specification.md)

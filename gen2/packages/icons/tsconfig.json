@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": false,
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": "./dist",
+    "paths": {
+      "@adobe/spectrum-wc-core/*": ["../core/*"],
+      "@swc-test-helpers/dom": ["../../test/helpers/dom/index.ts"],
+      "@swc-test-helpers/playwright": ["../../test/helpers/playwright/index.ts"]
+    },
+    "rootDir": "./",
+    "types": ["@vitest/browser-playwright"]
+  },
+  "exclude": ["node_modules", "dist", "**/*.vrt.ts", "**/*.a11y.spec.ts"],
+  "extends": "../../tsconfig.json",
+  "include": ["**/*.ts", "**/*.d.ts", "src/vite-env.d.ts"],
+  "references": [
+    {
+      "path": "../core"
+    }
+  ]
+}

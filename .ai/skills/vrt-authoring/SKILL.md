@@ -1,6 +1,6 @@
 ---
 name: vrt-authoring
-description: Author dedicated Storybook visual regression stories for 2nd-gen components. Use when adding or reviewing `.vrt.ts` files, Chromatic VRT coverage, forced-colors coverage, pseudo-state snapshots, global stylesheet coverage, or custom-property VRT coverage.
+description: Author dedicated Storybook visual regression stories for gen2 components. Use when adding or reviewing `.vrt.ts` files, Chromatic VRT coverage, forced-colors coverage, pseudo-state snapshots, global stylesheet coverage, or custom-property VRT coverage.
 ---
 
 # VRT authoring
@@ -9,7 +9,7 @@ This skill is the quick reference. The authoritative guide is `CONTRIBUTOR-DOCS/
 
 ## Pattern
 
-- Put VRT stories in `2nd-gen/packages/swc/components/<component>/test/vrt/*.vrt.ts` or `2nd-gen/packages/swc/patterns/<pattern>/test/vrt/*.vrt.ts`.
+- Put VRT stories in `gen2/packages/swc/components/<component>/test/vrt/*.vrt.ts` or `gen2/packages/swc/patterns/<pattern>/test/vrt/*.vrt.ts`.
 - Keep docs stories for examples; keep `.vrt.ts` stories for dense visual coverage.
 - Aim for maximum meaningful coverage: include every size, variant, state, anatomy, theme, static-color, global-style, custom-property, and component-specific visual axis that can produce a useful visual difference. Cover CJK language rendering explicitly when text metrics can change, e.g. `lang="ja"` / `lang="ko"` / `lang="zh"` line-height, wrapping, or truncation. Skip only impossible, unsupported, or truly redundant combinations.
 - Don't cover a visual axis your component only forwards to a slotted or composed child with no CSS of its own for it (e.g. a layout component passing `static-color` through to its children); that's already covered by the child's own VRT file. Only cover it here if this component's own CSS does something with that state.
@@ -29,13 +29,14 @@ A single dense row of every permutation is hard to scan in a Chromatic diff. Use
 - Once the row heading conveys the grouping axis (variant/state), keep the component's own label plain (e.g. `Button`). Do not print the permutation's axis values into the component — the row heading and visual rendering already carry that.
 - Label rows with the `swc-Detail` typography classes (`swc-Detail swc-Detail--sizeM`), not inline font styles. `staticColorBackground` stacks its rows vertically and overrides `--swc-detail-font-color: currentColor` so labels stay legible on the contrast backgrounds.
 - For composed patterns, prefer deterministic realistic content over behavior demos: fixed prompts, sources, attachments, feedback states, and response text.
-- Before skipping global styles, check `2nd-gen/packages/swc/stylesheets/global/` for a matching generated stylesheet such as `global-<component>.css` and cover its plain-class API when present.
+- Before skipping global styles, check `gen2/packages/swc/stylesheets/global/` for a matching generated stylesheet such as `global-<component>.css` and cover its plain-class API when present.
 
 ## Story shape
 
 - `<component>.vrt.ts`: permutations for size, variant, state, anatomy, static-color, wrapping, and truncation.
 - `*-global-styles.vrt.ts`: plain global class coverage for `<a>` / `<button>` or equivalent elements.
 - `*-custom-properties.vrt.ts`: one reference/override row per public custom property.
+- `*-layout.vrt.ts`: one `LayoutContexts` story built with `layoutContexts()`, checking the host box in flex and grid parents. See the guide's [Layout contexts](../../../CONTRIBUTOR-DOCS/02_style-guide/04_testing/04_visual-regresssion-testing.md#layout-contexts) section.
 
 ## Forced pseudo-states
 
@@ -51,6 +52,14 @@ Full rationale (attribute-vs-class, nested-rule mirroring, the custom-function p
 ## Positioned overlay components
 
 Components that position a surface with `PlacementController` use Floating UI `shift` (clipping ancestors capped by the visual viewport; `autoUpdate` recomputes on scroll). Opening many instances on a taller-than-viewport page can clamp `start`/`end` (not `top`/`bottom`) onto the same spot. Keep every trigger in the initial viewport (place `start`/`end` first, pin the capture viewport, or split the story), disable `shouldFlip`, and do not use `row()`. Full rationale and a worked example (popover's `test/vrt/`) are in the VRT testing guide's "Positioned overlay components" section.
+
+## Layout contexts
+
+Build the story as the guide's [Layout contexts](../../../CONTRIBUTOR-DOCS/02_style-guide/04_testing/04_visual-regresssion-testing.md#layout-contexts) section describes. When you author or change one:
+
+- Measure every cell in a browser, for example with Playwright against the running Storybook: the host box, the rendered box, and its position in the container. Write the cell `descriptions` from those measurements, not from expectations.
+- Report the outcome to the user so they know what to review: the cells where the host and rendered boxes intentionally differ, any surprise that led to a CSS change, and what you could only check in one browser engine.
+- Don't add contexts for the cases the guide leaves to the consumer, such as shrink-to-fit parents and `1fr` tracks. See [what the contexts do and don't cover](../../../CONTRIBUTOR-DOCS/02_style-guide/04_testing/04_visual-regresssion-testing.md#what-the-contexts-do-and-dont-cover).
 
 ## Custom properties
 

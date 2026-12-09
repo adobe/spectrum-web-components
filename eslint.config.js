@@ -109,6 +109,21 @@ const testLibGlobals = {
   Mocha: 'readonly',
 };
 
+/**
+ * Relative imports end in `.js`, the extension of the built output, even
+ * when the source file is `.ts` or `.tsx`. Package imports are skipped
+ * because their specifiers depend on each package's `exports` map.
+ */
+const importExtensionsRule = [
+  'error',
+  'ignorePackages',
+  {
+    js: 'always',
+    ts: 'never',
+    tsx: 'never',
+  },
+];
+
 // ────────────────────────────────────────────────────────────────────────────────
 // ESLint Flat Config
 // ────────────────────────────────────────────────────────────────────────────────
@@ -138,7 +153,7 @@ export default defineConfig([
       '1st-gen/test/*.js',
       '1st-gen/test/plugins/*.js',
       '1st-gen/test/visual/*.js',
-      '2nd-gen/packages/**/dist/**',
+      'gen2/packages/**/dist/**',
       // Icons
       '1st-gen/packages/icons/**',
       '1st-gen/packages/iconset/**',
@@ -149,7 +164,7 @@ export default defineConfig([
       '**/custom-elements.json',
       '**/tokens.css',
       '**/tokens.json',
-      '2nd-gen/packages/swc/stylesheets/global/**',
+      'gen2/packages/swc/stylesheets/global/**',
       // Config and tooling files (Node env; skip lint to avoid needing node globals for many files)
       '**/*.config.js',
       '**/*.config.cjs',
@@ -174,7 +189,7 @@ export default defineConfig([
   // TypeScript and JavaScript files (shared rules only; TS rules in next block)
   // ────────────────────────────────────────────────────────────────────────────
   {
-    files: ['**/*.ts', '**/*.js', '**/*.mjs', '**/*.cjs'],
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.mjs', '**/*.cjs'],
     plugins: {
       '@typescript-eslint': tseslint,
       lit: lit,
@@ -232,6 +247,7 @@ export default defineConfig([
         { disallowed: ['e', 'ev', 'evt', 'err'] },
       ],
       'swc/document-active-element': 'error',
+      'swc/no-duplicate-cssprop': 'warn',
 
       // Import rules
       'import/prefer-default-export': 'off',
@@ -333,14 +349,7 @@ export default defineConfig([
       ],
 
       // Import extensions
-      'import/extensions': [
-        'error',
-        'ignorePackages',
-        {
-          js: 'always',
-          ts: 'never',
-        },
-      ],
+      'import/extensions': importExtensionsRule,
     },
   },
 
@@ -357,7 +366,7 @@ export default defineConfig([
       '1st-gen/scripts/**/*.js',
       '1st-gen/projects/**/scripts/**/*.js',
       'CONTRIBUTOR-DOCS/**/*.js',
-      '2nd-gen/packages/tools/**/*.js',
+      'gen2/packages/tools/**/*.js',
     ],
     plugins: { swc: swcPlugin },
     rules: {
@@ -387,7 +396,7 @@ export default defineConfig([
   // no-undef off: TypeScript compiler handles undefined checks and DOM/built-in types.
   // ────────────────────────────────────────────────────────────────────────────
   {
-    files: ['**/*.ts'],
+    files: ['**/*.ts', '**/*.tsx'],
     rules: {
       'no-undef': 'off',
       'no-redeclare': 'off',
@@ -418,6 +427,48 @@ export default defineConfig([
   },
 
   // ────────────────────────────────────────────────────────────────────────────
+  // gen2 component modules: declare rendered and required child elements in
+  // `static dependencies` instead of importing global `swc-*.js` registration
+  // files, so `Component.define(registry)` registers the same elements as the
+  // component's `swc-*.js` file, and class imports stay free of global
+  // registration.
+  // ────────────────────────────────────────────────────────────────────────────
+  {
+    files: [
+      'gen2/packages/swc/components/**/*.ts',
+      'gen2/packages/swc/patterns/**/*.ts',
+    ],
+    ignores: [
+      '**/stories/**',
+      '**/test/**',
+      '**/*.stories.ts',
+      '**/*.test.ts',
+      '**/*.usage.ts',
+      '**/*.vrt.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex:
+                '^(?!@adobe/spectrum-wc-icons/).*(^|/)swc-[a-z0-9-]+(\\.js)?$',
+              message:
+                'Import the class and list it in `static dependencies` instead of importing its registration file.',
+            },
+            {
+              regex: '^@adobe/spectrum-wc-icons/swc-icon-[a-z0-9-]+(\\.js)?$',
+              message:
+                'Workflow icon element modules register globally. Render the `Icon_*` SVG function inside `<swc-icon>` instead.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
+  // ────────────────────────────────────────────────────────────────────────────
   // Node/scripts: globals for .js/.ts that runs in Node (config files are ignored above)
   // ────────────────────────────────────────────────────────────────────────────
   {
@@ -435,8 +486,8 @@ export default defineConfig([
       '1st-gen/web-test-runner*.js',
       '1st-gen/storybook/**/*.js',
       'CONTRIBUTOR-DOCS/**/*.js',
-      '2nd-gen/packages/tools/**/*.ts',
-      '2nd-gen/packages/tools/**/*.js',
+      'gen2/packages/tools/**/*.ts',
+      'gen2/packages/tools/**/*.js',
       '1st-gen/packages/icons-workflow/bin/**/*.js',
       '1st-gen/packages/icons-ui/bin/**/*.js',
     ],
@@ -446,10 +497,33 @@ export default defineConfig([
   },
 
   // ────────────────────────────────────────────────────────────────────────────
+  // Changesets scripts (e.g. changelog generators): Node globals and release-tooling imports
+  // ────────────────────────────────────────────────────────────────────────────
+  {
+    files: ['**/.changeset/*.cjs', '**/.changeset/*.js', '**/.changeset/*.mjs'],
+    languageOptions: {
+      globals: globals.node,
+    },
+    rules: {
+      'import/no-extraneous-dependencies': [
+        'error',
+        {
+          devDependencies: true,
+          optionalDependencies: false,
+          peerDependencies: false,
+        },
+      ],
+    },
+  },
+
+  // ────────────────────────────────────────────────────────────────────────────
   // Storybook config files: Node globals and tooling imports
   // ────────────────────────────────────────────────────────────────────────────
   {
-    files: ['2nd-gen/packages/swc/.storybook/**/*.ts'],
+    files: [
+      'gen2/packages/swc/.storybook/**/*.ts',
+      'gen2/packages/swc/.storybook/**/*.tsx',
+    ],
     languageOptions: {
       globals: globals.node,
     },
@@ -493,6 +567,20 @@ export default defineConfig([
   },
 
   // ────────────────────────────────────────────────────────────────────────────
+  // gen2 Storybook config: require `.js` on relative imports, like component
+  // source. The block above turns `import/extensions` off for `.storybook`.
+  // ────────────────────────────────────────────────────────────────────────────
+  {
+    files: [
+      'gen2/packages/swc/.storybook/**/*.ts',
+      'gen2/packages/swc/.storybook/**/*.tsx',
+    ],
+    rules: {
+      'import/extensions': importExtensionsRule,
+    },
+  },
+
+  // ────────────────────────────────────────────────────────────────────────────
   // Story files: allow console.log
   // ────────────────────────────────────────────────────────────────────────────
   {
@@ -506,9 +594,9 @@ export default defineConfig([
   // Storybook plugin: recommended rules for story files (CSF format, naming, etc.)
   // ────────────────────────────────────────────────────────────────────────────
   ...storybook.configs['flat/recommended'],
-  // 2nd-gen test files are CSF story files using play functions (e.g., asset.test.ts)
+  // gen2 test files are CSF story files using play functions (e.g., asset.test.ts)
   {
-    files: ['2nd-gen/**/test/*.test.ts'],
+    files: ['gen2/**/test/*.test.ts'],
     plugins: { storybook: storybook },
     rules: {
       'storybook/await-interactions': 'error',
@@ -523,7 +611,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['**/*.stories.ts', '**/*.stories.js', '2nd-gen/**/test/*.test.ts'],
+    files: ['**/*.stories.ts', '**/*.stories.js', 'gen2/**/test/*.test.ts'],
     rules: {
       // Project imports from @storybook/web-components intentionally
       'storybook/no-renderer-packages': 'off',

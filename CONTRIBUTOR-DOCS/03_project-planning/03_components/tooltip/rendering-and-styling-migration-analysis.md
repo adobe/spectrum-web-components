@@ -358,7 +358,7 @@ None found for this component.
 
 **Spectrum CSS class not pursued in WC:**
 
-- `.spectrum-Tooltip--noTip` / `.spectrum-Tooltip--no-tip` — Optional removal of the directional tip. Present in Spectrum CSS / Figma, but **not pursuing for 2nd-gen Tooltip (as of 2026-07-22)**.
+- `.spectrum-Tooltip--noTip` / `.spectrum-Tooltip--no-tip` — Optional removal of the directional tip. Present in Spectrum CSS / Figma, but **not pursuing for gen2 Tooltip (as of 2026-07-22)**.
 
 **No structural HTML changes:**
 
@@ -368,7 +368,7 @@ None found for this component.
 
 ## Resources
 
-- [Tooltip accessibility migration analysis](./accessibility-migration-analysis.md)
+- [Tooltip component accessibility specification](./component-accessibility-specification.md)
 - [CSS migration](https://github.com/adobe/spectrum-css/pull/2743)
 - [Spectrum 2 preview](https://spectrumcss.z13.web.core.windows.net/pr-2352/index.html?path=/docs/components-tooltip--docs)
 - [React](https://react-spectrum.adobe.com/Tooltip)

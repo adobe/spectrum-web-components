@@ -15,7 +15,7 @@ export default {
     'stylelint --fix --cache --allow-empty-input',
     'prettier --cache --no-error-on-unmatched-pattern --ignore-unknown --log-level silent --write',
   ],
-  '*.{ts,js,mjs,cjs}': [
+  '*.{ts,tsx,js,mjs,cjs}': [
     'eslint --fix --cache --no-error-on-unmatched-pattern',
     'prettier --cache --no-error-on-unmatched-pattern --ignore-unknown --log-level silent --write',
   ],
@@ -26,10 +26,12 @@ export default {
     'node scripts/generate-versions.js',
     'yarn constraints --fix',
     'yarn install --refresh-lockfile',
-    'git add 1st-gen/tools/base/src/version.ts 2nd-gen/packages/core/element/version.ts yarn.lock',
+    'git add 1st-gen/tools/base/src/version.ts gen2/packages/core/element/version.ts yarn.lock',
   ],
-  '.changeset/*.md': ['node 1st-gen/scripts/escape-changelog-tags.js'],
-  '!(*.css|*.ts)': [
+  '{1st-gen,gen2}/.changeset/*.md': [
+    'node 1st-gen/scripts/escape-changelog-tags.js',
+  ],
+  '!(*.css|*.ts|*.tsx)': [
     'prettier --cache --no-error-on-unmatched-pattern --ignore-unknown --log-level silent --write',
   ],
 };

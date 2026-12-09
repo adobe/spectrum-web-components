@@ -1,6 +1,6 @@
 <!-- Generated breadcrumbs - DO NOT EDIT -->
 
-[CONTRIBUTOR-DOCS](../../README.md) / [Style guide](../README.md) / [2nd-gen TypeScript](README.md) / Mixin composition
+[CONTRIBUTOR-DOCS](../../README.md) / [Style guide](../README.md) / [gen2 TypeScript](README.md) / Mixin composition
 
 <!-- Document title (editable) -->
 
@@ -27,11 +27,11 @@
 
 <!-- Document content (editable) -->
 
-This guide explains how mixins work in 2nd-gen and how to compose them correctly.
+This guide explains how mixins work in gen2 and how to compose them correctly.
 
 ## Mixin pattern
 
-A mixin is a function that takes a class and returns a new class with added behavior. In 2nd-gen, mixins follow this pattern:
+A mixin is a function that takes a class and returns a new class with added behavior. In gen2, mixins follow this pattern:
 
 ```ts
 function MyMixin<T extends Constructor<ReactiveElement>>(
@@ -174,21 +174,24 @@ SizedMixin(SpectrumElement, {
 
 ## Available mixins
 
-For the full inventory (what each one does and which components use it), see [2nd-gen shared resources](../../01_contributor-guides/16_2nd-gen-shared-resources.md#mixins). Composition specifics:
+For the full inventory (what each one does and which components use it), see [gen2 shared resources](../../01_contributor-guides/16_gen2-shared-resources.md#mixins). Composition specifics:
 
 ### SizedMixin
 
-Adds a reactive `size` property with validation. When an invalid size is set, it falls back to the default. The size is reflected to the `size` attribute.
+Adds a reactive `size` property with validation. The size is reflected to the `size` attribute, and the default is reflected when no size is set (unless `noDefaultSize` is set).
+
+An invalid size, including a different letter case such as `"M"`, is kept on the property and the attribute as set and warns in dev mode. It renders the default: it matches no `:host([size="…"])` selector, and code that renders the size or passes it to child elements reads `resolvedSize`, which resolves it to the default. Read `resolvedSize`, not `size`, whenever the value drives rendering or is passed to another element.
 
 **File:** `core/mixins/sized-mixin.ts`
 
 **Adds to the class:**
 
 - `size` property (public getter/setter)
+- `resolvedSize` getter (`@internal`): `size` when valid, otherwise the default
 - `VALID_SIZES` static readonly array
-- `update()` lifecycle override (sets default size attribute)
+- `update()` lifecycle override (validates `size` and sets the default size attribute)
 
-**Interface:** `SizedElementInterface` (`{ size: ElementSize }`)
+**Interface:** `SizedElementInterface` (`{ size: ElementSize; readonly resolvedSize: ElementSize }`)
 
 ### DisabledMixin
 

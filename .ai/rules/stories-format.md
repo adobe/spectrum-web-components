@@ -1,32 +1,32 @@
 ---
-description: Enforces consistent file structure, section separators, meta configuration, story tags, and layout parameters for 2nd-gen Storybook stories files. Story prose lives in per-unit MDX; the stories file is definitions-only.
-globs: 2nd-gen/packages/swc/components/*/stories/**, 2nd-gen/packages/swc/patterns/*/*/stories/**, 2nd-gen/packages/core/controllers/*/stories/**
+description: Enforces consistent file structure, section separators, meta configuration, story tags, and layout parameters for gen2 Storybook stories files. Story prose lives in per-unit MDX; the stories file is definitions-only.
 paths:
-  - '2nd-gen/packages/swc/components/*/stories/**'
-  - '2nd-gen/packages/swc/patterns/*/*/stories/**'
-  - '2nd-gen/packages/core/controllers/*/stories/**'
-alwaysApply: false
+  - 'gen2/packages/swc/components/*/stories/**'
+  - 'gen2/packages/swc/patterns/*/*/stories/**'
+  - 'gen2/packages/core/controllers/*/stories/**'
 ---
 
 # Storybook stories format standards
 
-Enforce consistent formatting and technical structure for Storybook stories files in 2nd-gen components, patterns, and controllers.
+Enforce consistent formatting and technical structure for Storybook stories files in gen2 components, patterns, and controllers.
 
 **See also**: `.ai/rules/stories-documentation.md` for guidance on WHAT to author in the per-unit MDX (content, patterns, examples).
 
+This rule holds the constraints that apply whenever you edit a gen2 stories file. The full reference (file structure, meta configuration, layout and decorators, story naming and ordering, tags, story types, JSDoc, accessibility requirements, and image assets) lives in the `stories-format` skill at `.ai/skills/stories-format/SKILL.md`. Load it when you write or review a stories file.
+
 ## When to apply
 
-- Authoring or reviewing a `.stories.ts` file for a 2nd-gen component, pattern, or controller
-- Applies automatically when Claude reads a file matching the globs below (Cursor: via `globs`; Claude Code: via `paths`)
+- Authoring or reviewing a `.stories.ts` file for a gen2 component, pattern, or controller
+- Loads automatically when you work on a file matching the paths below
 - Adding a new story (Playground, Options, States, Behaviors, Accessibility, etc.) and needing the right tags, layout parameters, or naming convention
 
 ## Scope
 
 Apply to all `.stories.ts` files in:
 
-- `2nd-gen/packages/swc/components/*/stories/` (components)
-- `2nd-gen/packages/swc/patterns/*/*/stories/` (patterns)
-- `2nd-gen/packages/core/controllers/*/stories/` (controllers)
+- `gen2/packages/swc/components/*/stories/` (components)
+- `gen2/packages/swc/patterns/*/*/stories/` (patterns)
+- `gen2/packages/core/controllers/*/stories/` (controllers)
 
 ## Source of truth: per-unit MDX, not JSDoc
 
@@ -47,64 +47,6 @@ The stories file contains story **definitions** (render, args, tags, parameters)
 Stories without a corresponding `<Canvas>` reference in the MDX do not appear on the docs page (subject to the `'!autodocs'` / `'!dev'` global tag exclusion in `preview.ts`).
 
 Component-specific `.usage.mdx` files are no longer used. Units without a per-unit MDX fall back to `DocumentTemplate.mdx`, which renders sections from story tags via the `SpectrumStories` block.
-
-## File structure
-
-### Stories file (`.stories.ts`)
-
-Required structure with visual separators between sections:
-
-1. **Copyright header** (lines 1-11)
-2. **Imports**
-3. **METADATA** - Meta object with component configuration
-4. **HELPERS** - Shared label mappings and utilities (if needed)
-5. **PLAYGROUND STORY** - Playground story
-6. **OVERVIEW STORY** - Emblematic default use case shown on the docs page
-7. **ANATOMY STORIES** - Component structure (if applicable)
-8. **OPTIONS STORIES** - Variants, sizes, styles
-9. **STATES STORIES** - Component states (if applicable)
-10. **BEHAVIORS STORIES** - Built-in functionality (if applicable)
-11. **ACCESSIBILITY STORIES** - A11y demonstration
-
-#### Visual separators
-
-```typescript
-// ────────────────
-//    METADATA
-// ────────────────
-
-// ────────────────────
-//    HELPERS
-// ────────────────────
-
-// ────────────────────
-//    PLAYGROUND STORY
-// ────────────────────
-
-// ──────────────────────────
-//    OVERVIEW STORY
-// ──────────────────────────
-
-// ──────────────────────────
-//    ANATOMY STORIES
-// ──────────────────────────
-
-// ──────────────────────────
-//    OPTIONS STORIES
-// ──────────────────────────
-
-// ──────────────────────────
-//    STATES STORIES
-// ──────────────────────────
-
-// ──────────────────────────────
-//    BEHAVIORS STORIES
-// ──────────────────────────────
-
-// ────────────────────────────────
-//    ACCESSIBILITY STORIES
-// ────────────────────────────────
-```
 
 ## Key Principles
 
@@ -168,7 +110,7 @@ The per-unit MDX file (`<unit>.mdx`) is the source of truth for the docs page la
 - **Upcoming features** — `## Upcoming features` + prose only (no `<Canvas>`); placed before the footer so it reads as forward-looking notes after the current API/behavior
 - **API** — handled by `<DocsFooter />` (rendered automatically with `<ApiTable />` for components and patterns; omitted for controllers)
 
-See `.ai/rules/stories-documentation.md` for full per-section authoring patterns including genre-specific notes (component vs pattern vs controller vs internal).
+See the `stories-documentation` skill at `.ai/skills/stories-documentation/SKILL.md` for full per-section authoring patterns, and `.ai/rules/stories-documentation.md` for the file template, canonical section order, and genre-specific notes (component vs pattern vs controller vs internal).
 
 **What you need to do**: tag each story by section (`anatomy`, `options`, `states`, `behaviors`, `a11y`), then reference it from the per-unit MDX via `<Canvas of={Stories.StoryName} />`.
 
@@ -730,5 +672,5 @@ See `asset.stories.ts` for complete examples.
 - [ ] No `section-order` parameter on any story
 - [ ] No `description-only` tag on any story
 - [ ] All stories accessible with meaningful content
-- [ ] Image assets: use `picsum.photos` with static IDs (if applicable)
+- [ ] Image assets: use checked-in local assets (if applicable)
 - [ ] Per-unit MDX file exists at the unit root and references each section-tagged story via `<Canvas of={Stories.StoryName} />` (see `.ai/rules/stories-documentation.md`)
