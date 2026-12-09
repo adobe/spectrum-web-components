@@ -1,0 +1,17 @@
+[
+  {
+    "file": "CONTRIBUTOR-DOCS/03_project-planning/03_components/opacity-checkerboard/migration-plan.md",
+    "reason": "Historical migration plan. The stylesheets folder is not an export.",
+    "specifier": "@adobe/spectrum-wc/stylesheets"
+  },
+  {
+    "file": "CONTRIBUTOR-DOCS/03_project-planning/05_strategies/icon-rfc.md",
+    "reason": "Proposal in an RFC; the export is @adobe/spectrum-wc/components/icon/swc-icon.js.",
+    "specifier": "@adobe/spectrum-wc/icon/swc-icon.js"
+  },
+  {
+    "file": "CONTRIBUTOR-DOCS/03_project-planning/05_strategies/icon-rfc.md",
+    "reason": "Proposal in an RFC; core has no root export and is internal.",
+    "specifier": "@adobe/spectrum-wc-core"
+  }
+]

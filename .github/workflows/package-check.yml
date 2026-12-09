@@ -1,0 +1,63 @@
+name: Package check
+#
+# Packs @adobe/spectrum-wc-core, @adobe/spectrum-wc, and @adobe/spectrum-wc-icons
+# the way `npm publish` does and checks what consumers would install:
+# publint, attw, Lightning CSS (parse and @import resolution), dev-mode code
+# stripping, and a browser smoke test that installs the tarballs into a fixture
+# with no aliases and imports every exported entry with no bundler.
+# See scripts/check-packed-packages.js. Run locally with
+# `yarn build:gen2 && yarn test:packages`.
+#
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'gen2/packages/core/**'
+      - 'gen2/packages/swc/**'
+      - 'gen2/packages/icons/**'
+      - 'gen2/packages/tools/**'
+      - 'gen2/tsconfig.json'
+      - 'tsconfig.base.json'
+      - 'scripts/check-packed-packages.js'
+      - 'scripts/gen2-packages.js'
+      - 'scripts/package-exports.js'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.github/workflows/package-check.yml'
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: '${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  package-check:
+    name: Package check (gen2)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Setup job and build gen2
+        uses: ./.github/actions/setup-job
+        with:
+          build-command: yarn build:gen2
+
+      - name: Install Chromium
+        run: yarn playwright install --with-deps chromium
+
+      - name: Check packed packages
+        run: yarn test:packages
