@@ -735,11 +735,23 @@
       "development": "./dist/utils/actual-placement.dev.js",
       "import": "./dist/utils/actual-placement.js"
     },
+    "./utils/assert.js": {
+      "source": "./utils/assert.ts",
+      "types": "./dist/utils/assert.d.ts",
+      "development": "./dist/utils/assert.dev.js",
+      "import": "./dist/utils/assert.js"
+    },
     "./utils/attribute-converters.js": {
       "source": "./utils/attribute-converters.ts",
       "types": "./dist/utils/attribute-converters.d.ts",
       "development": "./dist/utils/attribute-converters.dev.js",
       "import": "./dist/utils/attribute-converters.js"
+    },
+    "./utils/branded-numbers.js": {
+      "source": "./utils/branded-numbers.ts",
+      "types": "./dist/utils/branded-numbers.d.ts",
+      "development": "./dist/utils/branded-numbers.dev.js",
+      "import": "./dist/utils/branded-numbers.js"
     },
     "./utils/capitalize.js": {
       "source": "./utils/capitalize.ts",
@@ -825,6 +837,12 @@
       "development": "./dist/utils/progress-range.dev.js",
       "import": "./dist/utils/progress-range.js"
     },
+    "./utils/range-normalization.js": {
+      "source": "./utils/range-normalization.ts",
+      "types": "./dist/utils/range-normalization.d.ts",
+      "development": "./dist/utils/range-normalization.dev.js",
+      "import": "./dist/utils/range-normalization.js"
+    },
     "./utils/resolve-enum.js": {
       "source": "./utils/resolve-enum.ts",
       "types": "./dist/utils/resolve-enum.d.ts",
@@ -836,6 +854,12 @@
       "types": "./dist/utils/resolve-trigger.d.ts",
       "development": "./dist/utils/resolve-trigger.dev.js",
       "import": "./dist/utils/resolve-trigger.js"
+    },
+    "./utils/snap-to-step.js": {
+      "source": "./utils/snap-to-step.ts",
+      "types": "./dist/utils/snap-to-step.d.ts",
+      "development": "./dist/utils/snap-to-step.dev.js",
+      "import": "./dist/utils/snap-to-step.js"
     },
     "./utils/transition.js": {
       "source": "./utils/transition.ts",
