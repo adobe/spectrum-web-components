@@ -1,0 +1,371 @@
+{
+  "$comment": "One entry per gen2 unit. `kind` sets the expected files (see scripts/validate-layout.js). `exceptions` waive a check on purpose, with the reason; `todo` lists known gaps to fill. Both fail once the file exists. `yarn validate:layout` checks this file; `yarn validate:status` generates the status table from it.",
+  "supportDirs": [
+    "gen2/packages/swc/components/test",
+    "gen2/packages/swc/patterns/ai-toolkit/stories",
+    "gen2/packages/swc/patterns/ai-toolkit/utils"
+  ],
+  "units": {
+    "accordion": {
+      "core": "gen2/packages/core/components/accordion",
+      "elements": ["swc-accordion", "swc-accordion-item"],
+      "genre": "component",
+      "kind": "multi-element",
+      "path": "gen2/packages/swc/components/accordion"
+    },
+    "action-button": {
+      "core": "gen2/packages/core/components/action-button",
+      "elements": ["swc-action-button"],
+      "exceptions": {
+        "core:swc-action-button": "Extends ButtonBase from core/components/button with PendingMixin; core/components/action-button holds only its types."
+      },
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/action-button"
+    },
+    "action-group": {
+      "core": "gen2/packages/core/components/action-group",
+      "elements": ["swc-action-group"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/action-group"
+    },
+    "ai-button": {
+      "elements": ["swc-ai-button"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/ai-button",
+      "todo": {
+        "mdx": "Uses autodocs until a per-unit MDX page is written."
+      }
+    },
+    "alert-banner": {
+      "core": "gen2/packages/core/components/alert-banner",
+      "elements": ["swc-alert-banner"],
+      "genre": "component",
+      "kind": "core-only"
+    },
+    "asset": {
+      "core": "gen2/packages/core/components/asset",
+      "elements": ["swc-asset"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/asset"
+    },
+    "avatar": {
+      "core": "gen2/packages/core/components/avatar",
+      "elements": ["swc-avatar"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/avatar"
+    },
+    "badge": {
+      "core": "gen2/packages/core/components/badge",
+      "elements": ["swc-badge"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/badge"
+    },
+    "button": {
+      "core": "gen2/packages/core/components/button",
+      "elements": ["swc-button"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/button"
+    },
+    "button-group": {
+      "core": "gen2/packages/core/components/button-group",
+      "elements": ["swc-button-group"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/button-group"
+    },
+    "card": {
+      "core": "gen2/packages/core/components/card",
+      "elements": ["swc-card"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/card"
+    },
+    "close-button": {
+      "elements": ["swc-close-button"],
+      "exceptions": {
+        "core": "Extends ButtonBase from core/components/button; it has no base class of its own."
+      },
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/close-button"
+    },
+    "color-handle": {
+      "core": "gen2/packages/core/components/color-handle",
+      "elements": ["swc-color-handle"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/color-handle"
+    },
+    "color-loupe": {
+      "core": "gen2/packages/core/components/color-loupe",
+      "elements": ["swc-color-loupe"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/color-loupe"
+    },
+    "conversation-thread": {
+      "elements": ["swc-conversation-thread"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/conversation-thread"
+    },
+    "conversation-turn": {
+      "elements": ["swc-conversation-turn"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/conversation-turn"
+    },
+    "divider": {
+      "core": "gen2/packages/core/components/divider",
+      "elements": ["swc-divider"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/divider"
+    },
+    "dropzone": {
+      "core": "gen2/packages/core/components/dropzone",
+      "elements": ["swc-dropzone"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/dropzone"
+    },
+    "forms": {
+      "elements": [],
+      "genre": "pattern",
+      "kind": "composition",
+      "path": "gen2/packages/swc/patterns/forms",
+      "todo": {
+        "vrt": "No VRT stories yet."
+      }
+    },
+    "icon": {
+      "core": "gen2/packages/core/components/icon",
+      "elements": ["swc-icon"],
+      "exceptions": {
+        "css:swc-icon": "Uses the shared stylesheets/_lit-styles/icon-base.css, which UiIcon also uses."
+      },
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/icon"
+    },
+    "illustrated-message": {
+      "core": "gen2/packages/core/components/illustrated-message",
+      "elements": ["swc-illustrated-message"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/illustrated-message"
+    },
+    "infield-button": {
+      "core": "gen2/packages/core/components/infield-button",
+      "elements": ["swc-infield-button"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/infield-button"
+    },
+    "link": {
+      "elements": [],
+      "genre": "component",
+      "kind": "css-only",
+      "path": "gen2/packages/swc/components/link"
+    },
+    "menu": {
+      "core": "gen2/packages/core/components/menu",
+      "elements": ["swc-menu", "swc-menu-item"],
+      "genre": "component",
+      "kind": "multi-element",
+      "path": "gen2/packages/swc/components/menu"
+    },
+    "menu-separator": {
+      "core": "gen2/packages/core/components/menu-separator",
+      "elements": ["swc-menu-separator"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/menu-separator"
+    },
+    "message-feedback": {
+      "elements": ["swc-message-feedback"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/message-feedback",
+      "todo": {
+        "vrt": "No VRT stories yet."
+      }
+    },
+    "message-sources": {
+      "elements": ["swc-message-sources"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/message-sources"
+    },
+    "meter": {
+      "core": "gen2/packages/core/components/meter",
+      "elements": ["swc-meter"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/meter"
+    },
+    "opacity-checkerboard": {
+      "elements": [],
+      "genre": "component",
+      "kind": "internal",
+      "path": "gen2/packages/swc/components/opacity-checkerboard"
+    },
+    "pixel-loader": {
+      "elements": ["swc-pixel-loader"],
+      "genre": "pattern",
+      "kind": "internal",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/pixel-loader",
+      "todo": {
+        "vrt": "No VRT stories yet."
+      }
+    },
+    "popover": {
+      "core": "gen2/packages/core/components/popover",
+      "elements": ["swc-popover"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/popover"
+    },
+    "progress-bar": {
+      "core": "gen2/packages/core/components/progress-bar",
+      "elements": ["swc-progress-bar"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/progress-bar",
+      "todo": {
+        "a11y": "No aXe accessibility spec yet."
+      }
+    },
+    "progress-circle": {
+      "core": "gen2/packages/core/components/progress-circle",
+      "elements": ["swc-progress-circle"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/progress-circle"
+    },
+    "prompt-field": {
+      "elements": ["swc-prompt-field"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/prompt-field"
+    },
+    "radio-group": {
+      "core": "gen2/packages/core/components/radio-group",
+      "elements": ["swc-radio", "swc-radio-group"],
+      "genre": "component",
+      "kind": "multi-element",
+      "path": "gen2/packages/swc/components/radio-group"
+    },
+    "response-status": {
+      "elements": [
+        "swc-response-status",
+        {
+          "dir": "response-status-step",
+          "tag": "swc-response-status-step"
+        }
+      ],
+      "genre": "pattern",
+      "kind": "multi-element",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/response-status"
+    },
+    "status-light": {
+      "core": "gen2/packages/core/components/status-light",
+      "elements": ["swc-status-light"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/status-light"
+    },
+    "suggestion": {
+      "elements": ["swc-suggestion-group"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/suggestion",
+      "stem": "suggestion-group"
+    },
+    "suggestion-item": {
+      "elements": ["swc-suggestion-item"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/suggestion-item"
+    },
+    "system-message": {
+      "elements": ["swc-system-message"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/system-message",
+      "todo": {
+        "vrt": "No VRT stories yet."
+      }
+    },
+    "tabs": {
+      "core": "gen2/packages/core/components/tabs",
+      "elements": ["swc-tab", "swc-tab-panel", "swc-tabs"],
+      "genre": "component",
+      "kind": "multi-element",
+      "path": "gen2/packages/swc/components/tabs"
+    },
+    "text-field": {
+      "core": "gen2/packages/core/components/text-field",
+      "elements": ["swc-text-field"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/text-field"
+    },
+    "thread-alert": {
+      "elements": ["swc-thread-alert"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/thread-alert"
+    },
+    "thumbnail": {
+      "core": "gen2/packages/core/components/thumbnail",
+      "elements": ["swc-thumbnail"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/thumbnail"
+    },
+    "tooltip": {
+      "core": "gen2/packages/core/components/tooltip",
+      "elements": ["swc-tooltip"],
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/tooltip"
+    },
+    "typography": {
+      "elements": [],
+      "genre": "component",
+      "kind": "css-only",
+      "path": "gen2/packages/swc/components/typography"
+    },
+    "ui-icons": {
+      "elements": ["swc-ui-icon"],
+      "exceptions": {
+        "core": "Extends IconBase from core/components/icon.",
+        "css:swc-ui-icon": "Styles are split into ui-icon-direction.css and ui-icon-sizes.css, and the base comes from stylesheets/_lit-styles/icon-base.css.",
+        "migration-guide": "New in gen2; gen1 UI icons were per-icon elements inside other packages."
+      },
+      "genre": "component",
+      "kind": "full",
+      "path": "gen2/packages/swc/components/ui-icons"
+    },
+    "upload-attachment": {
+      "elements": ["swc-upload-attachment"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/upload-attachment"
+    },
+    "user-message": {
+      "elements": ["swc-user-message"],
+      "genre": "pattern",
+      "kind": "full",
+      "path": "gen2/packages/swc/patterns/ai-toolkit/user-message"
+    }
+  }
+}

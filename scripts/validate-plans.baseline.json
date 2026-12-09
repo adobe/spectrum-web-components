@@ -1,0 +1,107 @@
+{
+  "$comment": "Findings that `yarn validate:plans` tolerates per plan and rule, from before the check existed. Counts only shrink: run `node scripts/validate-plans.js --write-baseline` after fixing findings.",
+  "plans": {
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/accordion/migration-plan.md": {
+      "plans/api-table": 1,
+      "plans/heading": 3
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/action-button/migration-plan.md": {
+      "plans/heading": 2,
+      "plans/resolved-open": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/action-group/migration-plan.md": {
+      "plans/heading": 2,
+      "plans/resolved-open": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/avatar/migration-plan.md": {
+      "plans/api-table": 1,
+      "plans/heading": 12
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/button-group/migration-plan.md": {
+      "plans/heading": 2,
+      "plans/resolved-open": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/button/migration-plan.md": {
+      "plans/heading": 3
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md": {
+      "plans/api-table": 1,
+      "plans/heading": 7,
+      "plans/resolved-open": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/close-button/migration-plan.md": {
+      "plans/api-table": 1,
+      "plans/heading": 2,
+      "plans/resolved-open": 3
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/color-handle/migration-plan.md": {
+      "plans/heading": 2,
+      "plans/resolved-open": 6
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/dropzone/migration-plan.md": {
+      "plans/api-table": 1,
+      "plans/heading": 2,
+      "plans/resolved-open": 10
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/illustrated-message/migration-plan.md": {
+      "plans/api-table": 1,
+      "plans/heading": 4,
+      "plans/resolved-open": 3
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/infield-button/migration-plan.md": {
+      "plans/api-table": 1,
+      "plans/heading": 2,
+      "plans/resolved-open": 5
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/link/migration-plan.md": {
+      "plans/api-table": 1,
+      "plans/heading": 2,
+      "plans/resolved-open": 4
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md": {
+      "plans/api-table": 1,
+      "plans/heading": 2,
+      "plans/question-id": 1,
+      "plans/resolved-open": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md": {
+      "plans/question-id": 2,
+      "plans/resolved-open": 13
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/meter/migration-plan.md": {
+      "plans/heading": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/opacity-checkerboard/migration-plan.md": {
+      "plans/api-table": 1,
+      "plans/heading": 2,
+      "plans/placeholder": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/popover/migration-plan.md": {
+      "plans/duplicate-checklist": 1,
+      "plans/heading": 1,
+      "plans/resolved-open": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/progress-bar/migration-plan.md": {
+      "plans/heading": 2,
+      "plans/resolved-open": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/radio-group/migration-plan.md": {
+      "plans/question-id": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/radio/migration-plan.md": {
+      "plans/question-id": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md": {
+      "plans/api-table": 1,
+      "plans/heading": 3,
+      "plans/question-id": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md": {
+      "plans/question-id": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/tooltip/migration-plan.md": {
+      "plans/heading": 1,
+      "plans/resolved-open": 2
+    }
+  }
+}

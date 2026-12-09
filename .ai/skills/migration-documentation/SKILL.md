@@ -133,7 +133,7 @@ Do not write "when to use" guidance without a verified source. Limit description
 
 ### Other formatting rules
 
-Em dashes in running prose and filler closing sentences are prohibited by the shared formatting rule in `.ai/rules/text-formatting.md` and by the `stories-documentation` skill (`.ai/skills/stories-documentation/SKILL.md`, General guidelines). The rule is active in context; load the skill for the rest and apply them here.
+Run `yarn lint:prose` for the mechanical writing rules (em dashes in running prose, `<kbd>` chords, hard wraps). Avoid filler closing sentences (see the General guidelines in the `stories-documentation` skill).
 
 ---
 

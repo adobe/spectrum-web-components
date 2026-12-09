@@ -27,8 +27,8 @@
 2. **Verify:** From the repo root, run `yarn lint:gen2` (ESLint, Stylelint, Prettier), `yarn type-check:gen2`, and `yarn test:gen2`. Use the [Verification table in the root `AGENTS.md`](../../../../../../AGENTS.md#verification) for which command proves which claim. A green `yarn build:gen2` is not type evidence: it uses esbuild and doesn't type-check, so `yarn type-check:gen2` must pass too.
 3. **Run the conformance pass** with the `conformance` skill if Phase 6 didn't already.
 4. **Storybook:** Load the component in Storybook; click through stories and variants.
-5. **Review and close all resolved 1st-gen bugs:** Verify that all bugs documented in both the accessibility specification and the migration plan have been tested for and resolved.
-6. **Update status:** in the [status table](../../01_status.md), mark the component's row with checkmarks for the steps you completed.
+5. **Review and close all resolved gen1 bugs:** Verify that all bugs documented in both the accessibility specification and the migration plan have been tested for and resolved.
+6. **Update status:** run `yarn validate:status --write` to regenerate the [status table](../../01_status.md) from the filesystem. Don't edit the table by hand.
 7. **Update shared resources:** if the component adds or newly uses a shared core controller, mixin, utility, or directive, update [gen2 shared resources](../../../../../01_contributor-guides/16_gen2-shared-resources.md) in the same PR.
 8. **Choose the VRT label:** add `run_vrt` to the PR so Chromatic runs, or `skip_vrt` when the PR has no visual change. See [Visual regression testing](../../../../../02_style-guide/04_testing/04_visual-regresssion-testing.md#chromatic-labels).
 9. **Create the PR** with a clear description: component name, breaking changes, and a link to this guide or the ticket.

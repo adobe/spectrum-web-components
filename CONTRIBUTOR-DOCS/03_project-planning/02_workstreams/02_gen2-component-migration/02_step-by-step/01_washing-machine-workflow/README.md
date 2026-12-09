@@ -89,7 +89,7 @@ Migration steps:
 Use these pages for what order to do things and what to check; use the linked style guides for how to do each phase.
 
 - **Workstream:** [gen2 Component Migration](../../README.md): README, status table, and the older step-by-step docs.
-- **Status table:** [01_status.md](../../01_status.md) shows which components have completed which steps.
+- **Status table:** [01_status.md](../../01_status.md) shows which components have completed which steps. Don't edit it by hand; run `yarn validate:status --write`, which generates it from the filesystem.
 - **Jira and epics:** [Migration project planning: epics and tickets](../../03_migration-project-planning.md) has epic templates, phase-aligned tickets, and tracking.
 
 How the 8 phases map to the older step-by-step docs:

@@ -43,4 +43,5 @@ Also verify that:
 - Any drift from the plan is corrected or called out for review
 - Open questions were not silently decided in code
 - Any new or newly consumed shared core resource (controller, mixin, utility, directive) is in [`16_gen2-shared-resources.md`](../../../CONTRIBUTOR-DOCS/01_contributor-guides/16_gen2-shared-resources.md). This is the last gate before merge, so treat it as blocking.
+- The status table is regenerated with `yarn validate:status --write`, not edited by hand
 - The PR has the `run_vrt` label (or `skip_vrt` when nothing visual changed), so Chromatic runs

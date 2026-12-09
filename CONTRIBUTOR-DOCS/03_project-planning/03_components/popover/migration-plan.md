@@ -829,7 +829,7 @@ CSS targets the internal `.swc-Popover` element regardless of mode. `popover.css
 
 - [ ] `yarn lint:gen2` passes (ESLint, Stylelint, Prettier)
 - [ ] `yarn test` passes (component, helper, and controller suites)
-- [ ] Status table in workstream doc updated for Popover (all 7 phases)
+- [ ] Status table regenerated with `yarn validate:status --write` for Popover (all 7 phases)
 - [ ] PR created with description referencing Epic SWC-1993
 - [ ] Architecture-review sign-off on the inline dialog-lifecycle pattern and the `resolveTrigger()` helper contract (since `<swc-menu>` migration will reuse the same primitives immediately after)
 - [ ] Peer engineer sign-off

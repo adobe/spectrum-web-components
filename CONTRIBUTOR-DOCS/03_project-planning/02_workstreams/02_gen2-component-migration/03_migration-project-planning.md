@@ -108,7 +108,7 @@ Copy the corresponding phase’s “What to do,” “What to check,” and “Q
 ### Tracking recommendation
 
 - **Board/view:** Filter by the migration Epic so all phase tickets for one component appear together.
-- **Status:** Use the [status table](01_status.md) to mark steps (Analyze, Factor, Move to Core, etc.); use ticket status for phase-level “To Do / In progress / Done.”
+- **Status:** The [status table](01_status.md) is generated from the filesystem with `yarn validate:status --write`; don't edit it by hand. Use ticket status for phase-level “To Do / In progress / Done.”
 - **Done definition:** For **tickets 1–7**, the ticket is done when its quality gate in the [washing machine workflow](02_step-by-step/01_washing-machine-workflow/README.md) is met and the **PR is merged into the migration feature branch**. For **ticket 8**, done when **final Q&A** on that branch is complete and the **feature branch is merged to `main`** (or in the same PR as the following phase when phases are combined: still land on the feature branch first until the final merge to `main`).
 
 ### Quality gate checklist (for Epic closure)
@@ -117,5 +117,5 @@ Before closing the migration Epic, confirm:
 
 - [ ] Tickets 1–5 are done: each phase’s PR merged into the **migration feature branch**.
 - [ ] Phase 8 (Review) is complete: **final Q&A** on the integrated feature branch; **feature branch merged to `main`**.
-- [ ] Component row in the [status table](01_status.md) is updated with checkmarks for all steps.
+- [ ] The [status table](01_status.md) is regenerated with `yarn validate:status --write`.
 - [ ] No open blocking issues or follow-ups that belong to the same migration.
