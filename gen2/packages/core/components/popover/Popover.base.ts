@@ -21,6 +21,7 @@ import {
 } from '@adobe/spectrum-wc-core/controllers/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
+  assertNever,
   constructorOf,
   deepContains,
   docsUrl,
@@ -42,6 +43,11 @@ import {
   type PopoverCloseSource,
   type PopoverSize,
 } from './Popover.types.js';
+import {
+  type NativeShowResult,
+  planPopoverShow,
+  resolveCloseSource,
+} from './popover-lifecycle.js';
 
 /**
  * The `aria-controls` relationship is wired via the element-reference IDL
@@ -553,93 +559,117 @@ export abstract class PopoverBase extends SpectrumElement {
     // Enter the top layer first; only register listeners, the dismissible stack,
     // and positioning once the native show actually succeeds, so a failed
     // `showPopover()`/`showModal()` does not leave the component wired up for a
-    // popover that never opened.
-    if (this.modal) {
-      const dialog = element as HTMLDialogElement;
-      let shown = dialog.open;
-      if (!shown) {
-        // `showModal()` synchronously moves focus into the dialog, scrolling the
-        // page to it, and has no `preventScroll` option. Positioning is async, so
-        // the surface is still at its 0,0 origin when focus lands. Capture and
-        // restore the scroll position around the call; it is synchronous, so the
-        // restore is seamless (no paint between).
-        const { scrollX, scrollY } = window;
-        try {
-          dialog.showModal();
-          shown = true;
-        } catch (error) {
-          // `showModal()` throws when the dialog is disconnected or already open
-          // as a non-modal popover; skip the open side effects below. `open`
-          // stays true (known bug F6, see the agent-reliability audit).
-          shown = false;
-          if (process.env.NODE_ENV !== 'production') {
-            warnIf(
-              this,
-              true,
-              `<${this.localName}> could not open its dialog: showModal() threw "${String(error)}". The popover is not shown, but "open" stays true.`,
-              docsUrl('components-popover'),
-              { level: 'high', code: 'SWC-SHOW-FAILED', subject: 'showModal' }
-            );
-          }
-        }
-        window.scrollTo(scrollX, scrollY);
-      }
-      if (!shown) {
-        return;
-      }
-      // Modal mode uses the native `<dialog>` Escape (`cancel`); drop any
-      // default-mode document listener left over from a prior mode.
-      this._removeEscapeListener();
-      this._scrollLock.lock();
-      registerDismissible(this);
-      // `<dialog>` modal-mode has no native open event, so dispatch here (unless
-      // this is a re-show of an already-open popover).
-      if (!reShow) {
-        this._dispatchOpen();
-      }
-    } else {
-      let shown = element.matches(':popover-open');
-      if (!shown) {
-        // `showPopover()` fires `beforetoggle` synchronously, which dispatches
-        // `swc-open`; suppress that one dispatch on a re-show.
-        this._suppressOpenEvent = reShow;
-        try {
-          element.showPopover();
-          shown = true;
-        } catch (error) {
-          // `showPopover()` throws when the element is disconnected or already
-          // open as a modal; skip the open side effects below. `open` stays
-          // true (known bug F6, see the agent-reliability audit).
-          this._suppressOpenEvent = false;
-          shown = false;
-          if (process.env.NODE_ENV !== 'production') {
-            warnIf(
-              this,
-              true,
-              `<${this.localName}> could not open: showPopover() threw "${String(error)}". The popover is not shown, but "open" stays true.`,
-              docsUrl('components-popover'),
-              { level: 'high', code: 'SWC-SHOW-FAILED', subject: 'showPopover' }
-            );
-          }
-        }
-      }
-      if (!shown) {
-        return;
-      }
-      // Default mode never locks scroll; release a lock left from a prior modal
-      // mode (e.g. `modal` toggled false while open).
-      this._scrollLock.unlock();
-      registerDismissible(this);
-      this._addEscapeListener();
-      // Move focus into the dialog surface so assistive technology lands inside
-      // it (modal mode does this natively via `showModal()`). Deferred to the
-      // first placement compute so focus lands once the surface is anchored on
-      // screen, not at its 0,0 reset origin. Suppressed on the initial render so
-      // an initially-`open` popover does not steal focus.
-      this._pendingFocusOnOpen = this._hasCompletedFirstUpdate;
-      // `swc-open` is dispatched from the `beforetoggle` listener.
+    // popover that never opened. `planPopoverShow` decides the effects.
+    const plan = planPopoverShow({
+      mode: this.modal ? 'modal' : 'default',
+      result: this.modal
+        ? this._showModal(element as HTMLDialogElement)
+        : this._showPopover(element, reShow),
+      reShow,
+      hasCompletedFirstUpdate: this._hasCompletedFirstUpdate,
+    });
+    if (plan.kind === 'failed') {
+      // `open` stays true (known bug F6, see the agent-reliability audit).
+      return;
     }
-    this._startPositioning();
+    for (const effect of plan.effects) {
+      switch (effect) {
+        case 'remove-escape-listener':
+          this._removeEscapeListener();
+          break;
+        case 'add-escape-listener':
+          this._addEscapeListener();
+          break;
+        case 'lock-scroll':
+          this._scrollLock.lock();
+          break;
+        case 'unlock-scroll':
+          this._scrollLock.unlock();
+          break;
+        case 'register-dismissible':
+          registerDismissible(this);
+          break;
+        case 'dispatch-open':
+          this._dispatchOpen();
+          break;
+        case 'focus-after-placement':
+          // Move focus into the dialog surface so assistive technology lands
+          // inside it (modal mode does this natively via `showModal()`).
+          // Deferred to the first placement compute so focus lands once the
+          // surface is anchored on screen, not at its 0,0 reset origin.
+          this._pendingFocusOnOpen = true;
+          break;
+        case 'start-positioning':
+          this._startPositioning();
+          break;
+        default:
+          assertNever(effect);
+      }
+    }
+  }
+
+  private _showModal(dialog: HTMLDialogElement): NativeShowResult {
+    if (dialog.open) {
+      return 'shown';
+    }
+    // `showModal()` synchronously moves focus into the dialog, scrolling the
+    // page to it, and has no `preventScroll` option. Positioning is async, so
+    // the surface is still at its 0,0 origin when focus lands. Capture and
+    // restore the scroll position around the call; it is synchronous, so the
+    // restore is seamless (no paint between).
+    const { scrollX, scrollY } = window;
+    let result: NativeShowResult;
+    try {
+      dialog.showModal();
+      result = 'shown';
+    } catch (error) {
+      // `showModal()` throws when the dialog is disconnected or already open
+      // as a non-modal popover. `open` stays true (known bug F6, see the
+      // agent-reliability audit).
+      result = 'failed';
+      if (process.env.NODE_ENV !== 'production') {
+        warnIf(
+          this,
+          true,
+          `<${this.localName}> could not open its dialog: showModal() threw "${String(error)}". The popover is not shown, but "open" stays true.`,
+          docsUrl('components-popover'),
+          { level: 'high', code: 'SWC-SHOW-FAILED', subject: 'showModal' }
+        );
+      }
+    }
+    window.scrollTo(scrollX, scrollY);
+    return result;
+  }
+
+  private _showPopover(
+    element: HTMLElement,
+    reShow: boolean
+  ): NativeShowResult {
+    if (element.matches(':popover-open')) {
+      return 'shown';
+    }
+    // `showPopover()` fires `beforetoggle` synchronously, which dispatches
+    // `swc-open`; suppress that one dispatch on a re-show.
+    this._suppressOpenEvent = reShow;
+    try {
+      element.showPopover();
+      return 'shown';
+    } catch (error) {
+      // `showPopover()` throws when the element is disconnected or already
+      // open as a modal. `open` stays true (known bug F6, see the
+      // agent-reliability audit).
+      this._suppressOpenEvent = false;
+      if (process.env.NODE_ENV !== 'production') {
+        warnIf(
+          this,
+          true,
+          `<${this.localName}> could not open: showPopover() threw "${String(error)}". The popover is not shown, but "open" stays true.`,
+          docsUrl('components-popover'),
+          { level: 'high', code: 'SWC-SHOW-FAILED', subject: 'showPopover' }
+        );
+      }
+      return 'failed';
+    }
   }
 
   // Move focus into the open default-mode dialog surface. The surface is a named
@@ -717,7 +747,7 @@ export abstract class PopoverBase extends SpectrumElement {
     if (event.newState === 'open') {
       this._dispatchOpen();
     } else {
-      const source = this._closeSource ?? 'outside';
+      const source = resolveCloseSource(this._closeSource, 'default');
       // Attribute an outside light-dismiss that lands during a trigger press
       // to that press, so the trailing click is read as the close rather
       // than a reopen (see `TriggerPressController`).
@@ -755,7 +785,7 @@ export abstract class PopoverBase extends SpectrumElement {
 
   // Modal mode: `close` fires for Escape, backdrop-click, and programmatic close.
   protected _onClose = (): void => {
-    const source = this._closeSource ?? 'programmatic';
+    const source = resolveCloseSource(this._closeSource, 'modal');
     this._syncOpen(false);
     this._dispatchClose(source);
     this._closeTeardown();

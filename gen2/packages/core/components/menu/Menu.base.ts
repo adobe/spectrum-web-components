@@ -23,7 +23,8 @@ import {
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
-  type Clock,
+  assertNever,
+  Clock,
   deepContains,
   defaultClock,
   docsUrl,
@@ -45,6 +46,17 @@ import {
   type MenuPlacement,
   type MenuSize,
 } from './Menu.types.js';
+import {
+  ACTIVATION_GUARD_IDLE,
+  type ActivationGuardEvent,
+  type ActivationGuardState,
+  isActivationGuarded,
+  reduceActivationGuard,
+  reduceTypeahead,
+  TYPEAHEAD_EMPTY,
+  type TypeaheadEvent,
+  type TypeaheadState,
+} from './menu-keyboard.machine.js';
 import { isMenuActivationKey } from './MenuItem.base.js';
 
 // Element-reference IDL, Baseline but not yet in every TypeScript DOM lib.
@@ -298,12 +310,10 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       // own activation and reopen the menu. The press is held off until the
       // key that began it is released. Capture on `document`, because by then
       // neither this menu nor the row is in the event's path.
-      this._activationKeyHeld = true;
-      this._activationKey = event.key;
-      document.addEventListener('keyup', this.releaseActivationKey, {
-        capture: true,
+      this.dispatchActivationGuard({
+        type: 'activation-keydown',
+        key: event.key,
       });
-      window.addEventListener('blur', this.releaseActivationKeyNow);
       return;
     }
     if (isTypeaheadKey(event)) {
@@ -314,23 +324,39 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   // APG's optional printable-character support: typing moves focus to the row
   // whose label starts with what was typed. Buffered, so quick typing matches a
   // prefix rather than restarting at every letter, and the buffer expires so the
-  // next search starts clean.
-  private _typeaheadPrefix = '';
+  // next search starts clean. The buffer is advanced only by `reduceTypeahead`.
+  private _typeahead: TypeaheadState = TYPEAHEAD_EMPTY;
 
   private _typeaheadTimer?: ReturnType<Clock['setTimeout']>;
 
+  private dispatchTypeahead(event: TypeaheadEvent): string | null {
+    const { state, restartTimer, cancelTimer, search } = reduceTypeahead(
+      this._typeahead,
+      event
+    );
+    this._typeahead = state;
+    if (restartTimer || cancelTimer) {
+      this.clock.clearTimeout(this._typeaheadTimer);
+    }
+    if (restartTimer) {
+      this._typeaheadTimer = this.clock.setTimeout(() => {
+        this.dispatchTypeahead({ type: 'timeout' });
+      }, MENU_TYPEAHEAD_TIMEOUT_MS);
+    }
+    return search;
+  }
+
   private typeahead(character: string): void {
-    this._typeaheadPrefix += character;
-    this.clock.clearTimeout(this._typeaheadTimer);
-    this._typeaheadTimer = this.clock.setTimeout(() => {
-      this._typeaheadPrefix = '';
-    }, MENU_TYPEAHEAD_TIMEOUT_MS);
+    const prefix = this.dispatchTypeahead({ type: 'character', character });
+    if (prefix === null) {
+      return;
+    }
     // Disabled rows are skipped during the search, not after it, so one never
     // blocks a later row answering to the same prefix. React Spectrum resolves
     // typeahead the same way. Arrow keys still reach disabled rows; they do not
     // come through here.
     const match = this.focusNavigation.findItemByTextPrefix(
-      this._typeaheadPrefix,
+      prefix,
       (row) => !isRowDisabled(row)
     );
     // Nothing reachable matched, so focus stays where it is, per APG.
@@ -342,50 +368,66 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   }
 
   private clearTypeahead(): void {
-    this.clock.clearTimeout(this._typeaheadTimer);
-    this._typeaheadPrefix = '';
+    this.dispatchTypeahead({ type: 'clear' });
   }
 
-  // True from the keydown that chose a row until that key comes back up. See
-  // `handleKeyDown` for why the trigger has to ignore the rest of that press.
-  private _activationKeyHeld = false;
+  // Guarded from the keydown that chose a row until that key comes back up.
+  // See `handleKeyDown` for why the trigger has to ignore the rest of that
+  // press, and `ActivationGuardState` for the phases. Advanced only by
+  // `reduceActivationGuard`.
+  private _activationGuard: ActivationGuardState = ACTIVATION_GUARD_IDLE;
 
   private _releaseTimer?: ReturnType<Clock['setTimeout']>;
 
-  // The key that armed the guard, so releasing an unrelated one cannot disarm
-  // it while the activating key is still down.
-  private _activationKey: string | null = null;
-
-  private stopWatchingActivationKey(): void {
-    this._activationKey = null;
-    document.removeEventListener('keyup', this.releaseActivationKey, {
-      capture: true,
-    });
-    window.removeEventListener('blur', this.releaseActivationKeyNow);
+  private dispatchActivationGuard(event: ActivationGuardEvent): void {
+    const { state, effects } = reduceActivationGuard(
+      this._activationGuard,
+      event
+    );
+    this._activationGuard = state;
+    for (const effect of effects) {
+      switch (effect) {
+        case 'watch-key':
+          document.addEventListener('keyup', this.releaseActivationKey, {
+            capture: true,
+          });
+          window.addEventListener('blur', this.releaseActivationKeyNow);
+          break;
+        case 'unwatch-key':
+          document.removeEventListener('keyup', this.releaseActivationKey, {
+            capture: true,
+          });
+          window.removeEventListener('blur', this.releaseActivationKeyNow);
+          break;
+        case 'start-release-timer':
+          // Not cleared on the keyup itself. A button activates Space on its
+          // keyup, and the capture-phase keyup listener runs before that:
+          // clearing there would let the click the keyup produces reopen the
+          // menu, which is the very thing being guarded against. The timer
+          // clears it once the key's own default action has run. Enter needs
+          // no such wait, but shares the path.
+          this._releaseTimer = this.clock.setTimeout(() => {
+            this.dispatchActivationGuard({ type: 'release-timer' });
+          });
+          break;
+        case 'cancel-release-timer':
+          this.clock.clearTimeout(this._releaseTimer);
+          break;
+        default:
+          assertNever(effect);
+      }
+    }
   }
 
   private readonly releaseActivationKey = (event: KeyboardEvent): void => {
-    if (event.key !== this._activationKey) {
-      return;
-    }
-    this.stopWatchingActivationKey();
-    // Not cleared on the keyup itself. A button activates Space on its keyup,
-    // and this capture-phase listener runs before that: clearing here would
-    // let the click the keyup produces reopen the menu, which is the very
-    // thing being guarded against. The timer clears it once the key's own
-    // default action has run. Enter needs no such wait, but shares the path.
-    this._releaseTimer = this.clock.setTimeout(() => {
-      this._activationKeyHeld = false;
-    });
+    this.dispatchActivationGuard({ type: 'keyup', key: event.key });
   };
 
   // The matching keyup can never arrive once the window loses focus mid-press,
   // which a row action opening a dialog or another window does. Without this
   // the guard stays armed and the trigger ignores every later press and click.
   private readonly releaseActivationKeyNow = (): void => {
-    this.stopWatchingActivationKey();
-    this.clock.clearTimeout(this._releaseTimer);
-    this._activationKeyHeld = false;
+    this.dispatchActivationGuard({ type: 'release-now' });
   };
 
   // Focus follows the pointer, the way it does in 1st-gen and in the native
@@ -536,7 +578,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       onToggle: () => {
         // The rest of the press that just chose a row belongs to that press,
         // not to the trigger it lands on once focus is restored.
-        if (this._activationKeyHeld) {
+        if (isActivationGuarded(this._activationGuard)) {
           return;
         }
         this.open = !this.open;
