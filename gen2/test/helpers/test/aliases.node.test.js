@@ -31,12 +31,16 @@ const aliases = {
 test('DOM helpers retain their exports through individual modules', () => {
   const helpers = {
     ensureDocumentHasFocus: 'ensure-document-has-focus',
+    finishTransitions: 'finish-transitions',
     fixture: 'fixture',
     getComponent: 'get-component',
     getComponents: 'get-components',
     getSwcTestGlobals: 'get-swc-test-globals',
+    ManualClock: 'manual-clock',
     setupSwcWarningSpy: 'setup-swc-warning-spy',
+    skipTestIf: 'skip-test-if',
     takeStoryProblems: 'take-story-problems',
+    useManualClock: 'use-manual-clock',
     waitForEvent: 'wait-for-event',
     withWarningSpy: 'with-warning-spy',
   };
@@ -72,7 +76,7 @@ test('DOM helpers retain their exports through individual modules', () => {
       true
     );
     const declarations = implementation.statements.flatMap((statement) =>
-      ts.isFunctionDeclaration(statement)
+      ts.isFunctionDeclaration(statement) || ts.isClassDeclaration(statement)
         ? [statement.name?.text]
         : ts.isVariableStatement(statement)
           ? statement.declarationList.declarations.map((declaration) =>
