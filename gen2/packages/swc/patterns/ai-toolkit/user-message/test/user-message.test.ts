@@ -97,14 +97,14 @@ export const ContentTest: Story = {
           expect(group.getAttribute('aria-label')).toBe('Uploaded attachments');
           expect(group.getAttribute('tabindex')).toBe('0');
           expect(message.scrollWidth).toBeLessThanOrEqual(message.clientWidth);
-          if (type === 'card') {
-            expect(
-              message.querySelector('swc-thumbnail[decorative]')
-            ).not.toBeNull();
-            expect(
-              message.querySelector('img, swc-asset, [dismissible]')
-            ).toBeNull();
-          }
+          // Cards carry a decorative thumbnail and no media or dismiss
+          // control; the media collection is an image.
+          expect(
+            message.querySelector('swc-thumbnail[decorative]') !== null
+          ).toBe(type === 'card');
+          expect(
+            message.querySelector('img, swc-asset, [dismissible]') === null
+          ).toBe(type === 'card');
           message.setAttribute('type', 'copy');
           await message.updateComplete;
           expect(message.type).toBe('copy');

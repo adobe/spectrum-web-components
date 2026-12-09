@@ -37,6 +37,9 @@
   }
 </style>
 
+<!-- web-fonts:start
+     Vitest runs drop this block (see `previewHead` in main.ts) so tests don't
+     wait on fonts from the network. -->
 <!-- This preconnect opens the connection for typekit to more quickly load fonts -->
 <link rel="preconnect" href="https://use.typekit.net" crossorigin />
 <link rel="dns-prefetch" href="https://use.typekit.net" />
@@ -121,6 +124,7 @@
   const firstScript = document.getElementsByTagName('script')[0];
   firstScript.parentNode.insertBefore(script, firstScript);
 </script>
+<!-- web-fonts:end -->
 
 <style>
   /* Docs styles that should not impact stories directly */

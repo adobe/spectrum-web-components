@@ -377,9 +377,14 @@ export const Disabled: Story = {
   parameters: {
     flexLayout: 'row-wrap',
     styles: { gap: 'var(--swc-spacing-500)', alignItems: 'start' },
+    a11y: {
+      // WCAG 1.4.3 exempts the text of disabled controls from contrast
+      // requirements, and every radio in this story is disabled or in a
+      // disabled group. Every other axe rule still runs.
+      disabledRules: ['color-contrast'],
+    },
   },
-  // test-exempt: axe flags the disabled radio's text contrast, which WCAG 1.4.3 exempts
-  tags: ['states', '!test'],
+  tags: ['states'],
 };
 
 export const Invalid: Story = {

@@ -27,7 +27,7 @@
         "name": "level",
         "property": "level",
         "reflects": true,
-        "type": "3 | 2 | 4 | 5 | 6"
+        "type": "2 | 3 | 4 | 5 | 6"
       },
       {
         "default": "false",
@@ -67,7 +67,7 @@
         "attribute": "level",
         "default": "3",
         "name": "level",
-        "type": "3 | 2 | 4 | 5 | 6"
+        "type": "2 | 3 | 4 | 5 | 6"
       },
       {
         "attribute": "quiet",

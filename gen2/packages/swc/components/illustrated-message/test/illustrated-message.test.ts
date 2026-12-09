@@ -311,9 +311,15 @@ export const ActionsSlotTest: Story = {
       'swc-illustrated-message'
     );
 
-    await step('renders content in the actions slot', async () => {
-      const button = illustratedMessage.querySelector('[slot="actions"]');
-      expect(button, 'action element present in light DOM').not.toBeNull();
+    await step('assigns the action to the actions slot', async () => {
+      const actionsSlot =
+        illustratedMessage.shadowRoot!.querySelector<HTMLSlotElement>(
+          'slot[name="actions"]'
+        );
+      expect(
+        actionsSlot?.assignedElements().map((el) => el.textContent?.trim()),
+        'the actions slot holds the button'
+      ).toEqual(['Browse files']);
     });
   },
 };
@@ -562,11 +568,12 @@ export const IllustrationAccessibilityTest: Story = {
       'first component has a decorative illustration (aria-hidden)',
       async () => {
         const [first] = elements;
-        const decorativeSvg = first?.querySelector('svg[aria-hidden="true"]');
+        const svg = first?.querySelector('svg');
         expect(
-          decorativeSvg,
-          'decorative svg with aria-hidden="true" in first component'
-        ).not.toBeNull();
+          svg?.getAttribute('aria-hidden'),
+          'the first illustration is hidden from assistive technology'
+        ).toBe('true');
+        expect(svg?.hasAttribute('aria-label'), 'and has no name').toBe(false);
       }
     );
 
@@ -582,7 +589,11 @@ export const IllustrationAccessibilityTest: Story = {
         expect(
           informativeSvg?.getAttribute('aria-label'),
           'informative svg has aria-label'
-        ).not.toBeNull();
+        ).toBe('Cloud storage illustration');
+        expect(
+          informativeSvg?.hasAttribute('aria-hidden'),
+          'an informative illustration is not hidden'
+        ).toBe(false);
       }
     );
   },

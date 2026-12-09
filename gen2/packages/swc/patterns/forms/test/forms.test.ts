@@ -11,9 +11,13 @@
  */
 
 import { html } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
+import { expect, userEvent } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getComponent, getComponents } from '@swc-test-helpers/dom';
+import {
+  getComponent,
+  getComponents,
+  useManualClock,
+} from '@swc-test-helpers/dom';
 
 import type { Radio, RadioGroup } from '@adobe/spectrum-wc/radio-group';
 import type { TextField } from '@adobe/spectrum-wc/text-field';
@@ -783,10 +787,12 @@ export const MultipleTextFieldsImplicitSubmitTest: Story = {
       submissions.push(event.submitter);
     });
     input.focus();
+    const clock = useManualClock(first);
 
     await step('one text field submits without a button', async () => {
       await userEvent.keyboard('{Enter}');
-      await waitFor(() => expect(submissions).toEqual([null]));
+      clock.advance(0);
+      expect(submissions).toEqual([null]);
     });
 
     const second = document.createElement('swc-text-field');
@@ -797,8 +803,8 @@ export const MultipleTextFieldsImplicitSubmitTest: Story = {
 
     await step('a second text field prevents implicit submission', async () => {
       await userEvent.keyboard('{Enter}');
-      // Queue behind deferred Enter handling before asserting no submission.
-      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      expect(clock.pendingCount, 'Enter handling was deferred').toBe(1);
+      clock.advance(0);
       expect(submissions).toEqual([null]);
     });
 
@@ -807,7 +813,8 @@ export const MultipleTextFieldsImplicitSubmitTest: Story = {
       async () => {
         second.remove();
         await userEvent.keyboard('{Enter}');
-        await waitFor(() => expect(submissions).toEqual([null, null]));
+        clock.advance(0);
+        expect(submissions).toEqual([null, null]);
       }
     );
   },

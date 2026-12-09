@@ -15,6 +15,7 @@ import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   ensureDocumentHasFocus,
+  fixture,
   getComponent,
   getComponents,
   withWarningSpy,
@@ -60,14 +61,23 @@ export const OverviewTest: Story = {
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<Button>(canvasElement, 'swc-button');
 
-    await step('renders expected default property values', async () => {
-      expect(button.variant, 'variant defaults to primary').toBe('primary');
-      expect(button.fillStyle, 'fillStyle defaults to fill').toBe('fill');
-      expect(button.size, 'size defaults to m').toBe('m');
-      expect(button.pending, 'pending defaults to false').toBe(false);
-      expect(button.disabled, 'disabled defaults to false').toBe(false);
-      expect(button.truncate, 'truncate defaults to false').toBe(false);
-      expect(button.justified, 'justified defaults to false').toBe(false);
+    await step('a bare button has the documented defaults', async () => {
+      // The Overview story sets variant, fill style, and size itself, so
+      // read the defaults from a button with no attributes.
+      const bare = await fixture<Button>(html`
+        <swc-button>Label</swc-button>
+      `);
+      try {
+        expect(bare.variant, 'variant defaults to primary').toBe('primary');
+        expect(bare.fillStyle, 'fillStyle defaults to fill').toBe('fill');
+        expect(bare.size, 'size defaults to m').toBe('m');
+        expect(bare.pending, 'pending defaults to false').toBe(false);
+        expect(bare.disabled, 'disabled defaults to false').toBe(false);
+        expect(bare.truncate, 'truncate defaults to false').toBe(false);
+        expect(bare.justified, 'justified defaults to false').toBe(false);
+      } finally {
+        bare.parentElement?.remove();
+      }
     });
 
     await step(
@@ -380,20 +390,32 @@ export const AnatomyTest: Story = {
     await step(
       'renders label-only button with visible text content',
       async () => {
-        const labelOnly = buttons[0];
-        expect(labelOnly, 'label-only button is rendered').toBeTruthy();
+        const [labelOnly] = buttons;
+        expect(labelOnly.textContent?.trim(), 'visible label').toBe(
+          'Label only'
+        );
         expect(
-          labelOnly.textContent?.trim(),
-          'label-only button has non-empty text'
-        ).toBeTruthy();
+          labelOnly.renderRoot
+            .querySelector('button')
+            ?.getAttribute('aria-label'),
+          'the visible label names the button'
+        ).toBeNull();
       }
     );
 
     await step('renders icon-and-label button with slotted icon', async () => {
-      const withIcon = buttons.find((b) => b.querySelector('[slot="icon"]'));
-      expect(withIcon, 'icon+label button is rendered').toBeTruthy();
-      const slottedIcon = withIcon?.querySelector('[slot="icon"]');
-      expect(slottedIcon, 'icon slot is populated').toBeTruthy();
+      const withIcon = buttons.find(
+        (b) => b.querySelector('[slot="icon"]') && b.textContent?.trim() !== ''
+      )!;
+      expect(withIcon.textContent?.trim(), 'visible label').toBe(
+        'Icon and label'
+      );
+      const iconSlot =
+        withIcon.renderRoot.querySelector<HTMLSlotElement>('slot[name="icon"]');
+      expect(
+        iconSlot?.assignedElements().map((icon) => icon.localName),
+        'the icon is assigned to the icon slot'
+      ).toEqual(['swc-icon-add']);
     });
 
     await step(
@@ -402,17 +424,11 @@ export const AnatomyTest: Story = {
         const iconOnly = buttons.find((b) =>
           b.hasAttribute('accessible-label')
         );
-        expect(iconOnly, 'icon-only button is rendered').toBeTruthy();
-        expect(
-          iconOnly?.getAttribute('accessible-label'),
-          'accessible-label is set on host'
-        ).toBeTruthy();
-
         const internalButton = iconOnly?.renderRoot.querySelector('button');
         expect(
           internalButton?.getAttribute('aria-label'),
           'aria-label forwarded to internal button'
-        ).toBeTruthy();
+        ).toBe('Add');
       }
     );
   },

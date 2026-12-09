@@ -25,6 +25,8 @@ import { Card } from '@adobe/spectrum-wc/components/card/Card.js';
 import { ProgressCircle } from '@adobe/spectrum-wc/components/progress-circle/ProgressCircle.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
+  Clock,
+  defaultClock,
   docsUrl,
   getLabelFromSlot,
   validateEnum,
@@ -45,6 +47,9 @@ export type UploadAttachmentSize = (typeof UPLOAD_ATTACHMENT_SIZES)[number];
 
 /** Docs URL attributed to dev-mode validation warnings. */
 const DOCS_URL = docsUrl('patterns-ai-toolkit-upload-attachment');
+
+/** How long an upload has to run before the progress circle shows, in ms. */
+export const UPLOAD_PROGRESS_DELAY_MS = 1000;
 
 /**
  * Shared upload attachment primitive with card and media types.
@@ -152,7 +157,15 @@ export class UploadAttachment extends SpectrumElement {
   /** Tracks the last-seen `_shouldShowProgress()` value so `_syncProgressVisibility` only reacts to transitions. */
   private _wasLoading = false;
 
-  private _progressTimer: ReturnType<typeof setTimeout> | null = null;
+  private _progressTimer: ReturnType<Clock['setTimeout']> | null = null;
+
+  /**
+   * @internal
+   *
+   * Timer source for the progress-circle delay. Tests replace it with a
+   * manual clock.
+   */
+  protected clock: Clock = defaultClock;
 
   public static override get styles(): CSSResultArray {
     return [styles, visuallyHiddenStyles];
@@ -318,7 +331,7 @@ export class UploadAttachment extends SpectrumElement {
     this._wasLoading = loading;
     this._clearProgressTimer();
     if (loading) {
-      this._progressTimer = setTimeout(() => {
+      this._progressTimer = this.clock.setTimeout(() => {
         this._progressTimer = null;
         // Guard against the upload finishing after the timer fired but
         // before this callback ran.
@@ -327,7 +340,7 @@ export class UploadAttachment extends SpectrumElement {
         }
         this._progressVisible = true;
         this.requestUpdate();
-      }, 1000);
+      }, UPLOAD_PROGRESS_DELAY_MS);
     } else {
       this._progressVisible = false;
     }
@@ -335,7 +348,7 @@ export class UploadAttachment extends SpectrumElement {
 
   private _clearProgressTimer(): void {
     if (this._progressTimer !== null) {
-      clearTimeout(this._progressTimer);
+      this.clock.clearTimeout(this._progressTimer);
       this._progressTimer = null;
     }
   }

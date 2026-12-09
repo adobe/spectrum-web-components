@@ -13,6 +13,7 @@
 import { html } from 'lit';
 import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { skipTestIf } from '@swc-test-helpers/dom';
 
 import { CloseButton } from '@adobe/spectrum-wc/components/close-button';
 import { UiIcon } from '@adobe/spectrum-wc/components/ui-icons';
@@ -27,9 +28,11 @@ export default {
   `,
 } as Meta;
 
-// Scoped stories return early in browsers without scoped registries, such as
-// Firefox. Playwright's bundled Chromium supports them.
+// Scoped stories are reported as skipped in browsers without scoped
+// registries, such as Firefox. Playwright's bundled Chromium supports them.
 const scoped = supportsScopedRegistries();
+const NO_SCOPED_REGISTRIES =
+  'this browser has no native scoped custom element registries';
 
 // This file imports class modules only. Nothing here may define globally.
 export const ClassImportTest: Story = {
@@ -48,9 +51,7 @@ export const ClassImportTest: Story = {
 
 export const ScopedRegistryTest: Story = {
   play: async ({ step }) => {
-    if (!scoped) {
-      return;
-    }
+    skipTestIf(!scoped, NO_SCOPED_REGISTRIES);
     const registry = new CustomElementRegistry();
 
     await step('define(registry) adds Close Button and its UI icon', () => {
@@ -87,7 +88,11 @@ export const ScopedRegistryTest: Story = {
   },
 };
 
-export const RegistryEntryTest: Story = {
+// `getRegistry()` keeps the registry it creates for the life of the module,
+// and Vitest loads each test file in a fresh page, so this story runs before
+// anything in the file has created one. A replay in the dev Storybook after
+// `RegistryEntryTest` finds the registry already created and fails.
+export const RegistryUnsupportedTest: Story = {
   play: async ({ step }) => {
     await step('getRegistry() throws a clear error without support', () => {
       // Some WebKit builds expose the constructor but reject construction.
@@ -101,11 +106,10 @@ export const RegistryEntryTest: Story = {
           }
         },
       });
-      let result: CustomElementRegistry | Error;
       try {
-        result = getRegistry();
-      } catch (error) {
-        result = error as Error;
+        expect(() => getRegistry()).toThrow(
+          /Scoped custom element registries are not supported/
+        );
       } finally {
         Object.defineProperty(window, 'CustomElementRegistry', {
           configurable: true,
@@ -113,21 +117,13 @@ export const RegistryEntryTest: Story = {
           value: original,
         });
       }
-      // `getRegistry()` keeps the registry it creates. When a replay of this
-      // story or other code already created it, it returns that registry.
-      if (result instanceof Error) {
-        expect(result.message).toMatch(
-          /Scoped custom element registries are not supported/
-        );
-      } else {
-        expect(result).toBeInstanceOf(original);
-      }
     });
+  },
+};
 
-    if (!scoped) {
-      return;
-    }
-
+export const RegistryEntryTest: Story = {
+  play: async ({ step }) => {
+    skipTestIf(!scoped, NO_SCOPED_REGISTRIES);
     await step('getRegistry() returns one registry for this copy', () => {
       const registry = getRegistry();
       expect(registry).toBeInstanceOf(CustomElementRegistry);

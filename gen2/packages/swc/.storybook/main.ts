@@ -128,10 +128,12 @@ const CORE_AND_CONTRIBUTOR_DOCS = [
   },
 ];
 
+// Core `test/unit/` folders hold Node-only tests for the `core-unit` Vitest
+// project, not stories, so core reads only `test/` and `stories/` folders.
 const TEST_FIXTURES = [
   { ...COMPONENT_STORIES, files: '**/*.test.ts' },
   { ...PATTERN_STORIES, files: '**/*.test.ts' },
-  { ...CORE_STORIES, files: '**/*.test.ts' },
+  { ...CORE_STORIES, files: '**/{test,stories}/*.test.ts' },
   { ...ICONS_STORIES, files: '**/*.test.ts' },
   { ...STYLESHEET_STORIES, files: '**/*.test.ts' },
 ];
@@ -216,8 +218,22 @@ if (storybookMode !== 'ci-a11y') {
   );
 }
 
+// Matches the Adobe Fonts (Typekit) block in `preview-head.html`.
+const WEB_FONTS_BLOCK = /<!-- web-fonts:start[\s\S]*?<!-- web-fonts:end -->/;
+
 const config: StorybookConfig = {
   stories,
+  // Vitest runs use the fallback font stack instead of fonts from
+  // use.typekit.net. Code that waits on `document.fonts.ready` (placement,
+  // the tabs selection indicator) otherwise waits on the network, and tests
+  // time out when it's slow. Visual tests (Chromatic) keep the real fonts.
+  previewHead: (head = '') =>
+    process.env.VITEST
+      ? head.replace(
+          WEB_FONTS_BLOCK,
+          '<script>window.__SWC_WEB_FONTS_DISABLED__ = true;</script>'
+        )
+      : head,
   docs: {
     defaultName: 'Docs',
   },
