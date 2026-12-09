@@ -167,7 +167,7 @@ export abstract class AccordionBase extends SizedMixin(SpectrumElement, {
       return ACCORDION_DEFAULT_HEADING_LEVEL;
     }
     const min = ACCORDION_HEADING_LEVELS[0];
-    const max = ACCORDION_HEADING_LEVELS[ACCORDION_HEADING_LEVELS.length - 1];
+    const max = Math.max(...ACCORDION_HEADING_LEVELS);
     return Math.min(
       max,
       Math.max(min, Math.round(level))

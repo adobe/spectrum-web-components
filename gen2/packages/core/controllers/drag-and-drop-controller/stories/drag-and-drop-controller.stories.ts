@@ -23,7 +23,7 @@ const args = {
   acceptFiles: true,
 };
 
-const argTypes = {
+const argTypes: Meta['argTypes'] = {
   acceptFiles: {
     control: 'boolean',
     description:

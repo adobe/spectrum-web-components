@@ -63,7 +63,9 @@ export interface PendingInterface {
  * ```
  */
 export function PendingMixin<
-  T extends Constructor<ReactiveElement & { accessibleLabel?: string }>,
+  T extends Constructor<
+    ReactiveElement & { accessibleLabel?: string | undefined }
+  >,
 >(constructor: T): T & Constructor<PendingInterface> {
   abstract class PendingElement
     extends constructor

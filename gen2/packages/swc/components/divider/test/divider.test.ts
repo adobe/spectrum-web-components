@@ -71,9 +71,9 @@ export const SizesTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders dividers in all valid sizes', async () => {
       for (const size of DIVIDER_VALID_SIZES) {
-        const divider = canvasElement.querySelector(
+        const divider = canvasElement.querySelector<Divider>(
           `swc-divider[size="${size}"]`
-        ) as Divider | null;
+        );
         expect(divider, `divider with size="${size}" is rendered`).toBeTruthy();
         await divider?.updateComplete;
         expect(divider?.size, `divider size property is "${size}"`).toBe(size);
@@ -196,6 +196,7 @@ export const StaticColorToggleTest: Story = {
 
 export const InvalidSizeTest: Story = {
   render: () => html`
+    <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-divider size="banana"></swc-divider>
   `,
   play: async ({ canvasElement, step }) => {

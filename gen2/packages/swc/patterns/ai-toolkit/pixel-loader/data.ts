@@ -88,7 +88,7 @@ export function buildCells(
   return positions.map(([col, row], index) => ({
     col,
     row: row + rowOffset,
-    stagger: staggerValues[index],
+    stagger: staggerValues[index] ?? 0,
   }));
 }
 

@@ -427,7 +427,7 @@ export const UnresolvedDescribedbyTest: Story = {
           const host = document.createElement('demo-field-description-host');
           host.setAttribute('accessible-describedby', 'does-not-exist');
           document.body.append(host);
-          await (host as DemoFieldDescriptionHost).updateComplete;
+          await host.updateComplete;
           const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
           expect(
             messages.some(
@@ -448,7 +448,7 @@ export const UnresolvedDescribedbyTest: Story = {
           'field-description-unresolved-external'
         );
         document.body.append(host);
-        await (host as DemoFieldDescriptionHost).updateComplete;
+        await host.updateComplete;
         const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
         expect(messages.some((m) => m.includes(UNRESOLVED_PHRASE))).toBe(false);
         external.remove();
@@ -467,7 +467,7 @@ export const UnresolvedDescribedbyTest: Story = {
             'field-description-unresolved-external missing-one'
           );
           document.body.append(host);
-          await (host as DemoFieldDescriptionHost).updateComplete;
+          await host.updateComplete;
           const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
           const unresolvedMsg = messages.find((m) =>
             m.includes(UNRESOLVED_PHRASE)

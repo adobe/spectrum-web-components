@@ -465,8 +465,8 @@ class ResponseStatusLabelCadenceDemo extends LitElement {
   private _label = cadenceLabels[0];
 
   private _index = 0;
-  private _cycleTimer?: ReturnType<typeof setInterval>;
-  private _consumerQueueTimer?: ReturnType<typeof setTimeout>;
+  private _cycleTimer?: ReturnType<typeof setInterval> | undefined;
+  private _consumerQueueTimer?: ReturnType<typeof setTimeout> | undefined;
   private _consumerLabelQueue: string[] = [];
   // Time each label stays visible before the next one is applied (~1s readable
   // dwell plus the component roll duration).

@@ -78,7 +78,7 @@ export class CloseButton extends ButtonBase {
    * Static color treatment for display over colored or image backgrounds.
    */
   @property({ type: String, reflect: true, attribute: 'static-color' })
-  public staticColor?: ButtonStaticColor;
+  public staticColor?: ButtonStaticColor | undefined;
 
   /**
    * Close buttons always render a cross icon; treat as icon-present for
@@ -116,7 +116,10 @@ export class CloseButton extends ButtonBase {
         aria-label=${ifDefined(this.accessibleLabel ?? undefined)}
       >
         <span class="swc-CloseButton-icon" aria-hidden="true">
-          <swc-ui-icon icon="cross" size=${this.resolvedSize}></swc-ui-icon>
+          <swc-ui-icon
+            icon="cross"
+            size=${this.resolvedSize as ButtonSize}
+          ></swc-ui-icon>
         </span>
       </button>
     `;

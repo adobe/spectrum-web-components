@@ -73,7 +73,7 @@ export interface SlotAttributePropagationControllerOptions {
 export class SlotAttributePropagationController implements ReactiveController {
   private readonly _host: ReactiveElement;
   private readonly _options: SlotAttributePropagationControllerOptions;
-  private _previousValue?: string | null;
+  private _previousValue?: string | null | undefined;
 
   constructor(
     host: ReactiveElement,

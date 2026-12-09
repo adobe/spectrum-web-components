@@ -95,7 +95,7 @@ const DEFAULT_ROWS = html`
 // sit beside its trigger, so labelling the trigger keeps every case
 // identifiable in a Chromatic diff.
 const renderMenu = (
-  placement: string,
+  placement: Menu['placement'],
   id: string,
   rows: unknown = DEFAULT_ROWS
 ) => html`
@@ -223,7 +223,7 @@ interface RowOptions {
   description?: string;
   secondary?: string;
   disabled?: boolean;
-  forceState?: ForcedPseudoState;
+  forceState?: ForcedPseudoState | undefined;
   lang?: string;
 }
 
@@ -312,7 +312,7 @@ const menuColumn = (
   id: string,
   label: string,
   rows: unknown,
-  size: string = 'm'
+  size: Menu['size'] = 'm'
 ) => html`
   <div style="inline-size: ${COLUMN_WIDTH}px;">
     <swc-button id=${id}>${label}</swc-button>

@@ -288,10 +288,10 @@ export abstract class PopoverBase extends SpectrumElement {
   private _suppressOpenEvent = false;
 
   /** Document Escape listener (default mode) used to label the close source. */
-  private _escapeListener?: (event: KeyboardEvent) => void;
+  private _escapeListener?: ((event: KeyboardEvent) => void) | undefined;
 
   /** Tears down the in-flight `_afterTransition` wiring (listener + fallback timer). */
-  private _cancelAfterTransition?: () => void;
+  private _cancelAfterTransition?: (() => void) | undefined;
 
   /**
    * Set after the first render. Auto-focus on open is suppressed until then so an

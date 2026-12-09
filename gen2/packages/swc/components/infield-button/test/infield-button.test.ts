@@ -107,9 +107,7 @@ export const OverviewTest: Story = {
     await step(
       'does not reflect size attribute when no parent has set it',
       async () => {
-        const bare = document.createElement(
-          'swc-infield-button'
-        ) as InfieldButton;
+        const bare = document.createElement('swc-infield-button');
         bare.setAttribute('accessible-label', 'Bare button');
         canvasElement.appendChild(bare);
         await bare.updateComplete;

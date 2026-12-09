@@ -25,7 +25,7 @@ const args = {
   mode: 'single' as LiveSelectionMode,
 };
 
-const argTypes = {
+const argTypes: Meta['argTypes'] = {
   mode: {
     control: 'select',
     options: ['single', 'multiple'],

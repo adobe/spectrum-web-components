@@ -848,9 +848,7 @@ export const DetailOverflowVisibilityTest: Story = {
         // Freshly created and closed: overflow has never been measured, so
         // this only proves the fix if the tabindex appears from that cold
         // state, not because a prior click already measured it.
-        const freshStep = document.createElement(
-          'swc-response-status-step'
-        ) as ResponseStatusStep;
+        const freshStep = document.createElement('swc-response-status-step');
         freshStep.innerHTML = overflowingStep()!.innerHTML;
         canvasElement.appendChild(freshStep);
         await freshStep.updateComplete;
@@ -883,9 +881,7 @@ export const DetailOverflowVisibilityTest: Story = {
         // region, which can inflate `scrollHeight` even when the content
         // doesn't visually overflow. A short description must not be
         // measured as overflowing because of that.
-        const shortStep = document.createElement(
-          'swc-response-status-step'
-        ) as ResponseStatusStep;
+        const shortStep = document.createElement('swc-response-status-step');
         shortStep.setAttribute('status', 'complete');
         shortStep.innerHTML = `
           <span slot="label">Short step</span>
@@ -915,9 +911,7 @@ export const DetailOverflowVisibilityTest: Story = {
     await step(
       'a short but wide code sample overflows horizontally and still gets a tabindex',
       async () => {
-        const wideStep = document.createElement(
-          'swc-response-status-step'
-        ) as ResponseStatusStep;
+        const wideStep = document.createElement('swc-response-status-step');
         wideStep.setAttribute('status', 'complete');
         wideStep.innerHTML = `
           <span slot="label">Wide step</span>

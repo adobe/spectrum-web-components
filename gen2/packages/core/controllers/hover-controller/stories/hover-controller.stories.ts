@@ -26,7 +26,7 @@ const args = {
   disabled: false,
 };
 
-const argTypes = {
+const argTypes: Meta['argTypes'] = {
   delay: {
     control: 'number',
     description:

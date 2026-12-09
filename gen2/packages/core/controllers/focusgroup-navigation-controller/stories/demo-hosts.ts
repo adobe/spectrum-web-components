@@ -17,7 +17,7 @@ import {
   PropertyValues,
   type TemplateResult,
 } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 
 import {
   type FocusgroupDirection,
@@ -113,28 +113,16 @@ export class DemoFocusgroupPlayground extends LitElement {
     }
   `;
 
-  static override properties = {
-    direction: { type: String },
-    wrap: { type: Boolean },
-    memory: { type: Boolean },
-    skipDisabled: { type: Boolean, attribute: 'skip-disabled' },
-    pageStep: { type: Number, attribute: 'page-step' },
-  };
-
-  declare direction: FocusgroupDirection;
-  declare wrap: boolean;
-  declare memory: boolean;
-  declare skipDisabled: boolean;
-  declare pageStep: number;
-
-  constructor() {
-    super();
-    this.direction = 'horizontal';
-    this.wrap = true;
-    this.memory = true;
-    this.skipDisabled = false;
-    this.pageStep = 0;
-  }
+  @property({ type: String })
+  direction: FocusgroupDirection = 'horizontal';
+  @property({ type: Boolean })
+  wrap: boolean = true;
+  @property({ type: Boolean })
+  memory: boolean = true;
+  @property({ type: Boolean, attribute: 'skip-disabled' })
+  skipDisabled: boolean = false;
+  @property({ type: Number, attribute: 'page-step' })
+  pageStep: number = 0;
 
   private readonly navigation = new FocusgroupNavigationController(this, {
     direction: 'horizontal',
@@ -741,21 +729,13 @@ export class DemoFocusgroupProgrammatic extends LitElement {
       ),
   });
 
-  static override properties = {
-    focusTarget: { type: String, attribute: 'focus-target' },
-  };
-
   /**
    * Which `data-item` value {@link focusProgrammaticTarget} should focus.
    *
    * Reflected as attribute `focus-target` for the Storybook story.
    */
-  declare focusTarget: 'a' | 'b' | 'c';
-
-  constructor() {
-    super();
-    this.focusTarget = 'c';
-  }
+  @property({ type: String, attribute: 'focus-target' })
+  focusTarget: 'a' | 'b' | 'c' = 'c';
 
   /**
    * Runs after first render so toolbar buttons exist before {@link FocusgroupNavigationController.refresh}.
@@ -1039,16 +1019,8 @@ export class DemoFocusgroupDynamic extends LitElement {
     }
   `;
 
-  static override properties = {
-    items: { type: Array },
-  };
-
-  declare items: string[];
-
-  constructor() {
-    super();
-    this.items = ['Alpha', 'Beta', 'Gamma', 'Delta'];
-  }
+  @property({ type: Array })
+  items: string[] = ['Alpha', 'Beta', 'Gamma', 'Delta'];
 
   private readonly navigation = new FocusgroupNavigationController(this, {
     direction: 'horizontal',

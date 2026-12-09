@@ -114,7 +114,7 @@ export function coerceSize(
   requested: TypographySize
 ): TypographySize {
   const allowed = getAllowedSizes(variant);
-  return (allowed.includes(requested) ? requested : 'M') as TypographySize;
+  return allowed.includes(requested) ? requested : 'M';
 }
 
 function cls(...parts: Array<string | false | null | undefined>): string {

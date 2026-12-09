@@ -73,8 +73,9 @@ export class SlotPresenceController implements ReactiveController {
    * `getPresence(selector)` instead.
    */
   get isPresent(): boolean {
-    if (this.selectors.length === 1) {
-      return this.presenceMap.get(this.selectors[0]) ?? false;
+    const [selector] = this.selectors;
+    if (this.selectors.length === 1 && selector !== undefined) {
+      return this.presenceMap.get(selector) ?? false;
     }
     throw new Error(
       'Multiple selectors provided to SlotPresenceController — use getPresence(selector) instead.'

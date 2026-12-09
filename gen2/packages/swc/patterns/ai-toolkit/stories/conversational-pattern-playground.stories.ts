@@ -13,6 +13,7 @@
 import { html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../conversation-thread/swc-conversation-thread.js';
@@ -31,6 +32,7 @@ import {
   PIXEL_LOADER_ICON_NAMES,
   PIXEL_LOADER_PRESET_NAMES,
 } from '../pixel-loader/index.js';
+import type { PromptField } from '../prompt-field/index.js';
 import {
   filesToAttachments,
   revokeAttachment,
@@ -50,7 +52,7 @@ type PlaygroundArgs = {
   layout: PlaygroundLayout;
   variant: 'subtle' | 'balanced' | 'prominent';
   size: 's' | 'm';
-  loader: string;
+  loader: PromptField['loader'];
   'animate-loader': boolean;
   placeholder: string;
   disabled: boolean;
@@ -169,7 +171,7 @@ type DemoTurn = {
   id: string;
   role: 'user' | 'system';
   text: string;
-  attachments?: DemoAttachment[];
+  attachments?: DemoAttachment[] | undefined;
   loading?: boolean;
 
   /** Index of the step currently active while `loading`. Advances on a timer
@@ -661,7 +663,7 @@ class ConversationFullPatternDemo extends LitElement {
                   <swc-message-feedback
                     slot="feedback"
                     data-feedback-id=${turn.id}
-                    status=${turn.feedbackStatus ?? ''}
+                    status=${ifDefined(turn.feedbackStatus)}
                   ></swc-message-feedback>
                 `}
             ${this.renderSources(turn, this.config.layout)}

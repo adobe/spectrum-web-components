@@ -67,10 +67,16 @@ export type { Color, ColorTypes };
 
 type ColorValidationResult = {
   spaceId: string | null;
-  coords: number[];
+  coords: [number, number, number];
   isValid: boolean;
   alpha: number;
 };
+
+/**
+ * The coordinates of a colorjs.io space accessor (`color.srgb`, `color.hsl`),
+ * which colorjs.io types as an index signature.
+ */
+type SpaceCoords<Name extends string> = Color['srgb'] & Record<Name, number>;
 
 /** Loose shape of a color object whose channel values may arrive as strings. */
 type LooseColorObject = {
@@ -263,7 +269,8 @@ export class ColorController {
     );
 
     if (rgbaMatch) {
-      const [, r, g, b, a] = rgbaMatch.filter(
+      // The pattern always captures the three channels.
+      const [, r = '', g = '', b = '', a] = rgbaMatch.filter(
         (element) => typeof element === 'string'
       );
       const alpha = a === undefined ? 1 : Number(a);
@@ -291,11 +298,11 @@ export class ColorController {
         alpha >= 0 &&
         alpha <= 1;
     } else if (hslaMatch) {
-      const [, h, s, l, a] = hslaMatch;
-      const values = [h, s, l, a === undefined ? '1' : a].map((value) =>
-        Number(value.replace(/[^\d.]/g, ''))
-      );
-      const [numericH, numericS, numericL, numericA] = values;
+      // The pattern always captures the three channels.
+      const [, h = '', s = '', l = '', a = '1'] = hslaMatch;
+      const [numericH, numericS, numericL, numericA] = [h, s, l, a].map(
+        (value) => Number(value.replace(/[^\d.]/g, ''))
+      ) as [number, number, number, number];
 
       result.spaceId = 'hsl';
       result.coords = [numericH, numericS, numericL];
@@ -310,11 +317,11 @@ export class ColorController {
         numericA >= 0 &&
         numericA <= 1;
     } else if (hsvaMatch) {
-      const [, h, s, v, a] = hsvaMatch;
-      const values = [h, s, v, a === undefined ? '1' : a].map((value) =>
-        Number(value.replace(/[^\d.]/g, ''))
-      );
-      const [numericH, numericS, numericV, numericA] = values;
+      // The pattern always captures the three channels.
+      const [, h = '', s = '', v = '', a = '1'] = hsvaMatch;
+      const [numericH, numericS, numericV, numericA] = [h, s, v, a].map(
+        (value) => Number(value.replace(/[^\d.]/g, ''))
+      ) as [number, number, number, number];
 
       result.spaceId = 'hsv';
       result.coords = [numericH, numericS, numericV];
@@ -329,7 +336,8 @@ export class ColorController {
         numericA >= 0 &&
         numericA <= 1;
     } else if (hexMatch) {
-      const [, hex, alphaHex] = hexMatch;
+      // The pattern always captures the color digits.
+      const [, hex = '', alphaHex] = hexMatch;
 
       // Function to process 2-digit or repeated 1-digit hex
       const processHex = (hex: string): number => {
@@ -414,7 +422,7 @@ export class ColorController {
    * An optional string property that specifies how the color should be managed(its value is the name of color space in which color object will be managed).
    * This property can be used to define a specific management strategy or identifier.
    */
-  private manageAs?: string;
+  private manageAs?: string | undefined;
 
   /**
    * Stores the previous color value.
@@ -433,7 +441,9 @@ export class ColorController {
    * @returns {string} The color in hex format
    */
   private _getHexString(includeHash: boolean, includeAlpha: boolean): string {
-    const { r, g, b } = (this._color.to('srgb') as Color).srgb;
+    const { r, g, b } = this._color.to('srgb').srgb as SpaceCoords<
+      'r' | 'g' | 'b'
+    >;
     const a = this._color.alpha;
 
     const toHex = (channel: number): string =>
@@ -464,7 +474,7 @@ export class ColorController {
     this._colorOrigin = color;
     let newColor!: Color;
     if (typeof color === 'string') {
-      const colorValidationResult = this.validateColorString(color as string);
+      const colorValidationResult = this.validateColorString(color);
       if (colorValidationResult.isValid) {
         const [coord1, coord2, coord3] = colorValidationResult.coords;
         newColor = new Color(
@@ -499,7 +509,7 @@ export class ColorController {
           typeof l !== 'undefined' ? 'hsl' : 'hsv',
           [
             parseFloat(`${h}`),
-            typeof s !== 'string' ? (s as number) * 100 : parseFloat(s),
+            typeof s !== 'string' ? s * 100 : parseFloat(s),
             typeof lv !== 'string' ? (lv as number) * 100 : parseFloat(lv),
           ],
           parseFloat(`${a ?? '1'}`)
@@ -526,7 +536,7 @@ export class ColorController {
     }
 
     if (this.manageAs) {
-      this._color = newColor.to(this.manageAs) as Color;
+      this._color = newColor.to(this.manageAs);
     } else {
       this._color = newColor;
     }
@@ -576,7 +586,9 @@ export class ColorController {
       switch (spaceId) {
         case 'hsv': {
           const hadAlpha = this._colorOrigin[3] === 'a';
-          const { h, s, v } = (this._color.to('hsv') as Color).hsv;
+          const { h, s, v } = this._color.to('hsv').hsv as SpaceCoords<
+            'h' | 's' | 'v'
+          >;
           const a = this._color.alpha;
           return `hsv${hadAlpha ? `a` : ''}(${Math.round(
             h
@@ -584,7 +596,9 @@ export class ColorController {
         }
         case 'hsl': {
           const hadAlpha = this._colorOrigin[3] === 'a';
-          const { h, s, l } = (this._color.to('hsl') as Color).hsl;
+          const { h, s, l } = this._color.to('hsl').hsl as SpaceCoords<
+            'h' | 's' | 'l'
+          >;
           const a = this._color.alpha;
           return `hsl${hadAlpha ? `a` : ''}(${Math.round(
             h
@@ -606,7 +620,9 @@ export class ColorController {
         }
         //rgb
         default: {
-          const { r, g, b } = (this._color.to('srgb') as Color).srgb;
+          const { r, g, b } = this._color.to('srgb').srgb as SpaceCoords<
+            'r' | 'g' | 'b'
+          >;
           const hadAlpha = this._colorOrigin[3] === 'a';
           const a = this._color.alpha;
           if (this._colorOrigin.search('%') > -1) {
@@ -639,7 +655,9 @@ export class ColorController {
     }
     switch (spaceId) {
       case 'hsv': {
-        const { h, s, v } = (this._color.to('hsv') as Color).hsv;
+        const { h, s, v } = this._color.to('hsv').hsv as SpaceCoords<
+          'h' | 's' | 'v'
+        >;
         return {
           h,
           s: s / 100,
@@ -648,7 +666,9 @@ export class ColorController {
         };
       }
       case 'hsl': {
-        const { h, s, l } = (this._color.to('hsl') as Color).hsl;
+        const { h, s, l } = this._color.to('hsl').hsl as SpaceCoords<
+          'h' | 's' | 'l'
+        >;
         return {
           h,
           s: s / 100,
@@ -657,7 +677,9 @@ export class ColorController {
         };
       }
       case 'srgb': {
-        const { r, g, b } = (this._color.to('srgb') as Color).srgb;
+        const { r, g, b } = this._color.to('srgb').srgb as SpaceCoords<
+          'r' | 'g' | 'b'
+        >;
         if (
           this._colorOrigin &&
           typeof (this._colorOrigin as { r: string }).r === 'string' &&
@@ -677,8 +699,9 @@ export class ColorController {
           a: this._color.alpha,
         };
       }
+      default:
+        return this._color;
     }
-    return this._color;
   }
 
   protected host: ReactiveElement;
@@ -689,7 +712,7 @@ export class ColorController {
    * @returns {number} The hue value as a number.
    */
   get hue(): number {
-    return Number((this._color.to('hsl') as Color).hsl.h);
+    return Number((this._color.to('hsl').hsl as SpaceCoords<'h'>).h);
   }
 
   /**
@@ -714,7 +737,7 @@ export class ColorController {
     {
       manageAs,
     }: {
-      manageAs?: string;
+      manageAs?: string | undefined;
     } = {}
   ) {
     this.host = host;

@@ -103,9 +103,9 @@ export const SizesTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders and reflects each size correctly', async () => {
       for (const size of STATUS_LIGHT_VALID_SIZES) {
-        const statusLight = canvasElement.querySelector(
+        const statusLight = canvasElement.querySelector<StatusLight>(
           `swc-status-light[size="${size}"]`
-        ) as StatusLight | null;
+        );
         expect(
           statusLight,
           `status light with size="${size}" is rendered`
@@ -170,9 +170,9 @@ export const SemanticVariantsTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders all semantic variants', async () => {
       for (const variant of STATUS_LIGHT_VARIANTS_SEMANTIC) {
-        const statusLight = canvasElement.querySelector(
+        const statusLight = canvasElement.querySelector<StatusLight>(
           `swc-status-light[variant="${variant}"]`
-        ) as StatusLight | null;
+        );
         expect(
           statusLight,
           `status light with variant="${variant}" is rendered`
@@ -192,9 +192,9 @@ export const NonSemanticVariantsTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders all non-semantic color variants', async () => {
       for (const variant of STATUS_LIGHT_VARIANTS_COLOR) {
-        const statusLight = canvasElement.querySelector(
+        const statusLight = canvasElement.querySelector<StatusLight>(
           `swc-status-light[variant="${variant}"]`
-        ) as StatusLight | null;
+        );
         expect(
           statusLight,
           `status light with variant="${variant}" is rendered`
