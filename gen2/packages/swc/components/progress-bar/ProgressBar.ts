@@ -67,7 +67,7 @@ export class ProgressBar extends ProgressBarBase {
     const indeterminate = this.indeterminate;
     const sanitizedMin = this.sanitizedMin;
     const sanitizedMax = this.sanitizedMax;
-    const clampedValue = this.clampedValue;
+    const clampedValue: number = this.clampedValue;
     const formattedValue = this.formattedValue;
     const fillPercent = this.fillPercent;
     const ariaLabelledBy = hasLabel ? this.labelContainerId : undefined;
