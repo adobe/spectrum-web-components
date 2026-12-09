@@ -1502,10 +1502,6 @@ export class DemoPlacementArrow extends LitElement {
         rotate: 225deg;
       }
 
-      :host([actual-placement^='right']),
-      :host([actual-placement^='end']) {
-      }
-
       :host([actual-placement^='right']) .tip,
       :host([actual-placement^='end']) .tip {
         inset-inline-start: -7px;

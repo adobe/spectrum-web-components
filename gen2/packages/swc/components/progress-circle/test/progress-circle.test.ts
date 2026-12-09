@@ -450,6 +450,7 @@ export const InvalidProgressInMarkupTest: Story = {
       () =>
         withWarningSpy(async (warnCalls) => {
           const circle = await fixture<ProgressCircle>(html`
+            <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
             <swc-progress-circle
               progress="banana"
               label="Loading"

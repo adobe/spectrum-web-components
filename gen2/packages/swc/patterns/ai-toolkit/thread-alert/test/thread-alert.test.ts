@@ -66,7 +66,7 @@ export default meta;
 export const PlaygroundDefault: Story = {
   ...Playground,
   args: { ...threadAlertMeta.args, ...Playground.args },
-  render: Playground.render ?? threadAlertMeta.render,
+  render: Playground.render ?? threadAlertMeta.render!,
   play: async ({ canvasElement }) => {
     expect(Playground.args?.showButton).toBe(false);
     expect(Playground.argTypes?.showButton?.control).toBe('boolean');
@@ -84,7 +84,7 @@ PlaygroundDefault.storyName = 'Playground default';
 export const PlaygroundWithButton: Story = {
   ...Playground,
   args: { ...threadAlertMeta.args, ...Playground.args, showButton: true },
-  render: Playground.render ?? threadAlertMeta.render,
+  render: Playground.render ?? threadAlertMeta.render!,
   play: async ({ canvasElement }) => {
     const el = await getComponent(canvasElement, 'swc-thread-alert');
     const action = el.querySelector('swc-button[slot="actions"]');
@@ -154,7 +154,7 @@ export const Rendering: Story = {
 
 export const VariantControl: Story = {
   args: { ...threadAlertMeta.args, variant: 'negative' },
-  render: threadAlertMeta.render,
+  render: threadAlertMeta.render!,
   play: async ({ canvasElement }) => {
     expect(threadAlertMeta.argTypes?.variant?.control).toBe('select');
     expect(threadAlertMeta.argTypes?.variant?.options).toEqual([

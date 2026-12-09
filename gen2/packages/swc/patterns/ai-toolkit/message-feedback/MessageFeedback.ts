@@ -115,11 +115,11 @@ export class MessageFeedback extends SpectrumElement {
   private _syncRovingFocusTarget(): void {
     this.focusgroupNavigationController.refresh();
     const buttons = this._feedbackButtons();
-    if (!buttons.length) {
+    const selectedButton = this.status === 'negative' ? buttons[1] : buttons[0];
+    if (!selectedButton) {
       return;
     }
 
-    const selectedButton = this.status === 'negative' ? buttons[1] : buttons[0];
     this.focusgroupNavigationController.setActiveItem(selectedButton);
   }
 

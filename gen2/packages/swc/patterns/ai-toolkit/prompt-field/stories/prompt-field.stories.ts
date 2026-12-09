@@ -563,9 +563,7 @@ class PromptFieldBehaviorDemo extends LitElement {
       return;
     }
 
-    const previousArgs = changedProperties.get('storyArgs') as
-      | PromptFieldStoryArgs
-      | undefined;
+    const previousArgs = changedProperties.get('storyArgs');
     if (this.storyArgs?.value !== previousArgs?.value) {
       this.value = this.storyArgs?.value ?? '';
     }

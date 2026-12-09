@@ -39,7 +39,7 @@ export interface RenderFieldDescriptionOptions {
    * so the invalid state never relies on color alone: it appears beside the
    * description if there is one, and on its own otherwise.
    */
-  errorIcon?: TemplateResult;
+  errorIcon?: TemplateResult | undefined;
 }
 
 /**

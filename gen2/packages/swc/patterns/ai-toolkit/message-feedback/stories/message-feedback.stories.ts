@@ -144,7 +144,8 @@ export const HandlingEvents: Story = {
               status: 'positive' | 'negative' | undefined;
             }>
           ).detail;
-          (feedback as HTMLElement & { status?: string }).status = status;
+          (feedback as HTMLElement & { status?: string | undefined }).status =
+            status;
           readout.textContent = `Last swc-message-feedback-change: detail.status = "${status}" (mirrored to host .status).`;
         }
       );

@@ -57,10 +57,10 @@ export interface LinearProgressInterface {
   minValue: number;
   maxValue: number;
   accessibleLabel: string;
-  valueLabel?: string;
+  valueLabel?: string | undefined;
   formatOptions?: Intl.NumberFormatOptions;
   labelPosition: LinearProgressLabelPosition;
-  staticColor?: LinearProgressStaticColor;
+  staticColor?: LinearProgressStaticColor | undefined;
   readonly sanitizedMin: number;
   readonly sanitizedMax: number;
   readonly clampedValue: number;
@@ -144,7 +144,7 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
      * value in both rendered text and `aria-valuetext`.
      */
     @property({ type: String, attribute: 'value-label' })
-    public valueLabel?: string;
+    public valueLabel?: string | undefined;
 
     /**
      * `Intl.NumberFormatOptions` used to format the visible value and
@@ -170,7 +170,7 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
      * Static color override for use on images or colored backgrounds.
      */
     @property({ type: String, reflect: true, attribute: 'static-color' })
-    public staticColor?: LinearProgressStaticColor;
+    public staticColor?: LinearProgressStaticColor | undefined;
 
     private readonly languageResolver = new LanguageResolutionController(this);
 

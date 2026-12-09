@@ -282,13 +282,11 @@ export abstract class TabsBase extends SpectrumElement {
    */
   protected handleTabSlotChange(event: Event): void {
     const slot = event.target as HTMLSlotElement;
-    this._tabs = slot
-      .assignedElements()
-      .filter(TabsBase.isTabSlotNode) as TabLike[];
+    this._tabs = slot.assignedElements().filter(TabsBase.isTabSlotNode);
 
     this._navigation.refresh();
     this.updateCheckedState();
-    this.updateSelectionIndicator();
+    void this.updateSelectionIndicator();
     // Tabs can change without the panel slot changing, so relink the panels.
     this.syncPanels();
   }
@@ -411,7 +409,7 @@ export abstract class TabsBase extends SpectrumElement {
   private syncPanels(): void {
     const tabs = this.assignedTo('slot:not([name]), slot[name=""]').filter(
       TabsBase.isTabSlotNode
-    ) as TabLike[];
+    );
     const panels = this.assignedTo('slot[name="tab-panel"]') as TabPanelLike[];
     const linkedTabs = new Set<TabLike>();
 
@@ -561,7 +559,7 @@ export abstract class TabsBase extends SpectrumElement {
   };
 
   /** @internal */
-  private _resizeObserver?: ResizeObserver;
+  private _resizeObserver?: ResizeObserver | undefined;
 
   /**
    * @internal
@@ -574,7 +572,7 @@ export abstract class TabsBase extends SpectrumElement {
    * below won't catch it. Mirrors the `dir`-watching pattern in
    * `placement-controller.ts`.
    */
-  private _directionObserver?: MutationObserver;
+  private _directionObserver?: MutationObserver | undefined;
 
   // ───────────────────────────────────
   //     LIFECYCLE
@@ -582,9 +580,7 @@ export abstract class TabsBase extends SpectrumElement {
 
   protected override willUpdate(changes: PropertyValues): void {
     if (!this.hasUpdated) {
-      const selectedChild = this.querySelector(
-        ':scope > [selected]'
-      ) as TabLike | null;
+      const selectedChild = this.querySelector<TabLike>(':scope > [selected]');
 
       if (selectedChild) {
         this.selectTarget(selectedChild);
@@ -600,24 +596,24 @@ export abstract class TabsBase extends SpectrumElement {
 
       const previousValue = changes.get('selected') as string | undefined;
       if (previousValue) {
-        const previous = this.querySelector(
+        const previous = this.querySelector<TabPanelLike>(
           `[role="tabpanel"][tab-id="${previousValue}"]`
-        ) as TabPanelLike | null;
+        );
 
         if (previous) {
           previous.selected = false;
         }
       }
 
-      const next = this.querySelector(
+      const next = this.querySelector<TabPanelLike>(
         `[role="tabpanel"][tab-id="${this.selected}"]`
-      ) as TabPanelLike | null;
+      );
 
       if (next) {
         next.selected = true;
       }
 
-      this.updateSelectionIndicator();
+      void this.updateSelectionIndicator();
     }
 
     if (changes.has('disabled') && this._tabs.length) {
@@ -637,7 +633,7 @@ export abstract class TabsBase extends SpectrumElement {
 
     if (changes.has('direction')) {
       this._navigation.setOptions({ direction: this.resolvedDirection });
-      this.updateSelectionIndicator();
+      void this.updateSelectionIndicator();
     }
   }
 
@@ -660,26 +656,30 @@ export abstract class TabsBase extends SpectrumElement {
     super.update(changes);
   }
 
+  private _handleIndicatorChange = (): void => {
+    void this.updateSelectionIndicator();
+  };
+
   public override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener(
       focusgroupNavigationActiveChange,
       this._handleNavigationActiveChange
     );
-    window.addEventListener('resize', this.updateSelectionIndicator);
+    window.addEventListener('resize', this._handleIndicatorChange);
     if ('fonts' in document) {
       document.fonts.addEventListener(
         'loadingdone',
-        this.updateSelectionIndicator
+        this._handleIndicatorChange
       );
     }
     this._resizeObserver = new ResizeObserver(() => {
-      this.updateSelectionIndicator();
+      void this.updateSelectionIndicator();
     });
     this._resizeObserver.observe(this);
 
     this._directionObserver = new MutationObserver(() => {
-      this.updateSelectionIndicator();
+      void this.updateSelectionIndicator();
     });
     const observeDir = (node: Element | null | undefined) => {
       if (node) {
@@ -698,11 +698,11 @@ export abstract class TabsBase extends SpectrumElement {
       focusgroupNavigationActiveChange,
       this._handleNavigationActiveChange
     );
-    window.removeEventListener('resize', this.updateSelectionIndicator);
+    window.removeEventListener('resize', this._handleIndicatorChange);
     if ('fonts' in document) {
       document.fonts.removeEventListener(
         'loadingdone',
-        this.updateSelectionIndicator
+        this._handleIndicatorChange
       );
     }
     this._resizeObserver?.disconnect();

@@ -33,7 +33,7 @@ export const OverviewTest: Story = {
   ...Overview,
   play: async ({ canvasElement, step }) => {
     const els = canvasElement.querySelectorAll('swc-conversation-turn');
-    const first = els[0] as ConversationTurn;
+    const first = els[0];
 
     await step('type reflects on host', async () => {
       expect(first.type).toBe('user');

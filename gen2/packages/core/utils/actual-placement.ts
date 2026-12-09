@@ -21,5 +21,5 @@ import { type Placement } from '../controllers/placement-controller/index.js';
  * @param placement - A resolved (physical) placement value.
  */
 export function physicalSide(placement: Placement): string {
-  return placement.split('-')[0];
+  return placement.replace(/-.*/, '');
 }

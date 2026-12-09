@@ -29,7 +29,7 @@ const args = {
   pageStep: 0,
 };
 
-const argTypes = {
+const argTypes: Meta['argTypes'] = {
   direction: {
     control: 'select',
     options: ['horizontal', 'vertical', 'both', 'grid'],

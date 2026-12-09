@@ -294,6 +294,7 @@ export const AttributeRemovalResetsTest: Story = {
 
 export const InvalidSizeTest: Story = {
   render: () => html`
+    <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-accordion size="XL">
       <swc-accordion-item>
         <span slot="label">Item</span>
@@ -1534,6 +1535,7 @@ export const InvalidHeadingLevelInMarkupTest: Story = {
       () =>
         withWarningSpy(async (warnCalls) => {
           const accordion = await fixture<Accordion>(html`
+            <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
             <swc-accordion level="banana">
               <swc-accordion-item>
                 <span slot="label">Item 1</span>
@@ -1781,7 +1783,7 @@ export const EnforceExclusiveOpenOnReenableTest: Story = {
 
 export const InitialSingleSelectEnforcedTest: Story = {
   render: () => html`
-    <swc-accordion accessible-label="Initial single-select test">
+    <swc-accordion>
       <swc-accordion-item open>
         <span slot="label">Item 1</span>
         <p>Panel 1</p>
@@ -1819,10 +1821,10 @@ export const InitialSingleSelectEnforcedTest: Story = {
 
 export const NestedAccordionIsolationTest: Story = {
   render: () => html`
-    <swc-accordion accessible-label="Outer accordion">
+    <swc-accordion>
       <swc-accordion-item open>
         <span slot="label">Outer item</span>
-        <swc-accordion accessible-label="Inner accordion">
+        <swc-accordion>
           <swc-accordion-item>
             <span slot="label">Inner item</span>
             <p>Inner panel</p>

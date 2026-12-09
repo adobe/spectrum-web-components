@@ -121,10 +121,10 @@ export class LanguageResolutionController implements ReactiveController {
   language = this.getDocumentLanguage();
 
   /** Unsubscribe from the sp-language-context provider (if any). */
-  private unsubscribe?: () => void;
+  private unsubscribe?: (() => void) | undefined;
 
   /** Unsubscribe from the shared <html lang> observer. */
-  private removeLangListener?: () => void;
+  private removeLangListener?: (() => void) | undefined;
 
   constructor(host: ReactiveElement) {
     this.host = host;

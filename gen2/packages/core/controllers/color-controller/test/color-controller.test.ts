@@ -11,7 +11,6 @@
  */
 
 import type { ReactiveElement } from 'lit';
-import { nothing } from 'lit';
 import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import Color from 'colorjs.io';
@@ -36,7 +35,9 @@ function createController(): ColorController {
   return new ColorController(host);
 }
 
-const noRender = (): typeof nothing => nothing;
+// Storybook's web-components renderer shows an error for `nothing`; an empty
+// string renders an empty canvas.
+const noRender = (): string => '';
 
 export const Initialization: Story = {
   render: noRender,

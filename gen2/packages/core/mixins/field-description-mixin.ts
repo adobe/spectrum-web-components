@@ -59,7 +59,7 @@ export interface FieldDescriptionInterface {
    */
   renderFieldDescription(options?: {
     invalid?: boolean;
-    errorIcon?: TemplateResult;
+    errorIcon?: TemplateResult | undefined;
   }): RenderFieldDescriptionResult;
 }
 
@@ -174,7 +174,7 @@ export function FieldDescriptionMixin<T extends Constructor<ReactiveElement>>(
     /** @internal */
     public renderFieldDescription(options?: {
       invalid?: boolean;
-      errorIcon?: TemplateResult;
+      errorIcon?: TemplateResult | undefined;
     }): RenderFieldDescriptionResult {
       return renderFieldDescription({
         hasDescriptionSlotContent: this.hasDescriptionSlotContent,

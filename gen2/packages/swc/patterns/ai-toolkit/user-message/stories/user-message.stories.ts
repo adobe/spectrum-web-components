@@ -114,8 +114,8 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  args: Playground.args,
-  render: Playground.render,
+  args: Playground.args!,
+  render: Playground.render!,
   tags: ['overview'],
 };
 
@@ -124,7 +124,7 @@ export const Overview: Story = {
 // ──────────────────────────
 
 export const Anatomy: Story = {
-  args: Playground.args,
+  args: Playground.args!,
   render: (args) => html`
     ${renderWithAttachments({ ...args, type: 'card' }, attachments('card', 2))}
     ${template({ ...args, type: 'copy', 'thumbnail-slot': '' })}
@@ -138,7 +138,7 @@ export const Anatomy: Story = {
 
 export const Card: Story = {
   args: { type: 'card' },
-  render: Playground.render,
+  render: Playground.render!,
   tags: ['options'],
 };
 
@@ -187,7 +187,7 @@ export const Overflow: Story = {
 // ────────────────────────────────
 
 export const Accessibility: Story = {
-  args: Overflow.args,
-  render: Overflow.render,
+  args: Overflow.args!,
+  render: Overflow.render!,
   tags: ['a11y'],
 };

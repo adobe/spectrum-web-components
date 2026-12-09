@@ -20,7 +20,7 @@ export const renderAttachmentPreview = ({
   src,
 }: {
   fileName: string;
-  src?: string;
+  src?: string | undefined;
 }): TemplateResult =>
   src
     ? html`

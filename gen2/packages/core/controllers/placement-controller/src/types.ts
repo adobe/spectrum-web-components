@@ -152,7 +152,7 @@ export interface PlacementOptions {
    * negative offset for the half-size of the arrow); the controller only
    * moves it along that edge.
    */
-  tipElement?: HTMLElement;
+  tipElement?: HTMLElement | undefined;
 
   /**
    * Minimum inset of the tip element from the floating element's
