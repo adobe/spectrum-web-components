@@ -20,7 +20,7 @@ import {
   ButtonBase,
   type ButtonSize,
 } from '@adobe/spectrum-wc-core/components/button';
-import { validateEnum } from '@adobe/spectrum-wc-core/utils';
+import { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils';
 import { Icon_AIChatConversation } from '@adobe/spectrum-wc-icons/AIChatConversation.js';
 import { Icon_AIExpand } from '@adobe/spectrum-wc-icons/AIExpand.js';
 import { Icon_AIFill } from '@adobe/spectrum-wc-icons/AIFill.js';
@@ -33,8 +33,7 @@ import { Icon_AISearch } from '@adobe/spectrum-wc-icons/AISearch.js';
 import styles from './ai-button.css';
 
 /** Docs URL attributed to dev-mode validation warnings. */
-const DOCS_URL =
-  'https://spectrum-web-components.adobe.com/?path=/docs/patterns-ai-toolkit-ai-button--docs';
+const DOCS_URL = docsUrl('patterns-ai-toolkit-ai-button');
 
 /**
  * The icons that `icon` accepts: the AI mark, which is the default, and 7 AI
@@ -109,6 +108,9 @@ export type AiButtonSize = (typeof AI_BUTTON_VALID_SIZES)[number];
 export class AiButton extends ButtonBase {
   public static override readonly tagName = 'swc-ai-button';
 
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-ai-button';
+
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────
@@ -146,11 +148,6 @@ export class AiButton extends ButtonBase {
    */
   protected override get hasIcon(): boolean {
     return true;
-  }
-
-  /** @internal */
-  protected override get docsHref(): string {
-    return DOCS_URL;
   }
 
   /** The SVG of the icon. Unknown or missing names show the AI mark. */
@@ -200,8 +197,7 @@ export class AiButton extends ButtonBase {
     // A removed attribute (`null`) or empty value means the default icon.
     if (changedProperties.has('icon') && this.icon) {
       validateEnum(this, {
-        prop: 'icon',
-        value: this.icon,
+        property: 'icon',
         valid: AI_BUTTON_ICONS,
         url: DOCS_URL,
       });

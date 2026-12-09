@@ -68,9 +68,9 @@
 }
 
 /* Color fill layer — displays the picked color set by the component via
-   the --swc-color-loupe-picked-color custom property. */
+   the --_swc-color-loupe-picked-color custom property. */
 .swc-ColorLoupe-colorFill {
-  background: var(--swc-color-loupe-picked-color);
+  background: var(--_swc-color-loupe-picked-color);
 }
 
 /* SVG overlay — inherits host dimensions */

@@ -61,7 +61,7 @@ export const OverviewTest: Story = {
       ) as HTMLElement;
       expect(fill).toBeTruthy();
       expect(
-        fill.style.getPropertyValue('--swc-color-handle-picked-color')
+        fill.style.getPropertyValue('--_swc-color-handle-picked-color')
       ).toContain('0, 128, 255');
     });
 

@@ -19,9 +19,13 @@ import { MutationController } from '@lit-labs/observers/mutation-controller.js';
 
 import { Icon } from '@adobe/spectrum-wc/components/icon/Icon.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { stringAttribute, validateEnum } from '@adobe/spectrum-wc-core/utils';
+import {
+  docsUrl,
+  stringAttribute,
+  uniqueId,
+  validateEnum,
+} from '@adobe/spectrum-wc-core/utils';
 
-import { uniqueId } from '../../../../utils/id.js';
 import {
   StepDotIcon,
   StepDotOutlineIcon,
@@ -71,6 +75,10 @@ export type ResponseStatusStepStatus =
  */
 export class ResponseStatusStep extends SpectrumElement {
   public static override readonly tagName = 'swc-response-status-step';
+
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-response-status';
+
   public static override readonly dependencies = [Icon];
 
   private readonly _toggleId = uniqueId('swc-response-status-step-toggle');
@@ -184,10 +192,9 @@ export class ResponseStatusStep extends SpectrumElement {
   protected override update(changed: PropertyValues<this>): void {
     // An invalid status is kept as set; `_resolvedStatus` renders `active`.
     validateEnum(this, {
-      prop: 'status',
-      value: this.status,
+      property: 'status',
       valid: RESPONSE_STATUS_STEP_STATUSES,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/patterns-ai-toolkit-response-status--docs',
+      url: docsUrl('patterns-ai-toolkit-response-status'),
     });
     super.update(changed);
   }

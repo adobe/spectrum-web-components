@@ -30,9 +30,13 @@ import { MutationController } from '@lit-labs/observers/mutation-controller.js';
 import { Icon } from '@adobe/spectrum-wc/components/icon/Icon.js';
 import { UiIcon } from '@adobe/spectrum-wc/components/ui-icons/UiIcon.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { stringAttribute, validateEnum } from '@adobe/spectrum-wc-core/utils';
+import {
+  docsUrl,
+  stringAttribute,
+  uniqueId,
+  validateEnum,
+} from '@adobe/spectrum-wc-core/utils';
 
-import { uniqueId } from '../../../utils/id.js';
 import {
   PIXEL_LOADER_ICON_NAMES,
   PIXEL_LOADER_PRESET_NAMES,
@@ -82,6 +86,10 @@ export type ResponseStatusStatus = (typeof RESPONSE_STATUSES)[number];
  */
 export class ResponseStatus extends SpectrumElement {
   public static override readonly tagName = 'swc-response-status';
+
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-response-status';
+
   public static override readonly dependencies = [
     Icon,
     UiIcon,
@@ -267,16 +275,14 @@ export class ResponseStatus extends SpectrumElement {
     // Invalid values are kept as set; `_resolvedStatus` and `_resolvedLoader`
     // render the defaults.
     validateEnum(this, {
-      prop: 'status',
-      value: this.status,
+      property: 'status',
       valid: RESPONSE_STATUSES,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/patterns-ai-toolkit-response-status--docs',
+      url: docsUrl('patterns-ai-toolkit-response-status'),
     });
     validateEnum(this, {
-      prop: 'loader',
-      value: this.loader,
+      property: 'loader',
       valid: [...PIXEL_LOADER_PRESET_NAMES, ...PIXEL_LOADER_ICON_NAMES],
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/patterns-ai-toolkit-response-status--docs',
+      url: docsUrl('patterns-ai-toolkit-response-status'),
     });
     super.update(changed);
   }

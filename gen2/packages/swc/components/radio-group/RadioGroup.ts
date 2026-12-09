@@ -14,6 +14,7 @@ import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
 import { RadioGroupBase } from '@adobe/spectrum-wc-core/components/radio-group';
+import { DEFAULT_NECESSITY_INDICATOR_TEXT } from '@adobe/spectrum-wc-core/types';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 
 import { Icon } from '../icon/Icon.js';
@@ -25,11 +26,6 @@ import styles from './radio-group.css';
 
 /** The id of the rendered group label, the slotted-label name fallback. */
 const LABEL_ID = 'swc-radio-group-label';
-
-const NECESSITY_INDICATOR_TEXT = {
-  required: '(required)',
-  optional: '(optional)',
-};
 
 /**
  * Coordinates a set of `swc-radio` items as a single mutually-exclusive selection.
@@ -130,7 +126,7 @@ export class RadioGroup extends RadioGroupBase {
             : {
                 required: this.required,
                 necessityIndicator: this.necessityIndicator,
-                necessityIndicatorText: NECESSITY_INDICATOR_TEXT,
+                necessityIndicatorText: DEFAULT_NECESSITY_INDICATOR_TEXT,
                 necessityIcon: html`
                   <swc-ui-icon
                     icon="asterisk"

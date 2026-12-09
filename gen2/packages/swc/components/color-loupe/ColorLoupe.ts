@@ -61,7 +61,7 @@ export class ColorLoupe extends ColorLoupeBase {
         <div
           class="swc-ColorLoupe-layer swc-ColorLoupe-colorFill swc-ColorLoupe--clipped"
           style=${styleMap({
-            '--swc-color-loupe-picked-color': this.color,
+            '--_swc-color-loupe-picked-color': this.color,
           })}
         ></div>
         <svg aria-hidden="true" class="swc-ColorLoupe-svg" overflow="visible">

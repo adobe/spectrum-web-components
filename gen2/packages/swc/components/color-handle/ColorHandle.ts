@@ -63,7 +63,7 @@ export class ColorHandle extends ColorHandleBase {
         ></div>
         <div
           class="swc-ColorHandle-layer swc-ColorHandle-colorFill"
-          style=${styleMap({ '--swc-color-handle-picked-color': this.color })}
+          style=${styleMap({ '--_swc-color-handle-picked-color': this.color })}
         ></div>
       </div>
       <swc-color-loupe

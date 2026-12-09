@@ -16,8 +16,7 @@ import { ref } from 'lit/directives/ref.js';
 
 import { UiIcon } from '@adobe/spectrum-wc/components/ui-icons/UiIcon.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-
-import { uniqueId } from '../../../utils/id.js';
+import { uniqueId } from '@adobe/spectrum-wc-core/utils';
 
 import styles from './message-sources.css';
 
@@ -43,6 +42,10 @@ import styles from './message-sources.css';
  */
 export class MessageSources extends SpectrumElement {
   public static override readonly tagName = 'swc-message-sources';
+
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-message-sources';
+
   public static override readonly dependencies = [UiIcon];
 
   private readonly panelId = uniqueId('swc-sources-panel');

@@ -52,6 +52,10 @@ import styles from './accordion-item.css';
  */
 export class AccordionItem extends AccordionItemBase {
   public static override readonly tagName = 'swc-accordion-item';
+
+  /** @internal */
+  static override readonly docsSlug = 'components-accordion';
+
   public static override readonly dependencies = [UiIcon];
 
   // ──────────────────────────────

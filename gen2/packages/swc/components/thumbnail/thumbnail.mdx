@@ -37,7 +37,7 @@ Thumbnails come in 12 sizes, from `50` (16 px) to `1000` (64 px). The default si
 
 ### Consumer-styled states
 
-A thumbnail has no built-in `disabled` or `selected` state. The interactive parent that wraps it owns that state and applies its own visual treatment directly to the `<swc-thumbnail>` element. In the example below, an [Action button](../?path=/docs/components-action-button--docs) holds a thumbnail in its `icon` slot and dims it with `--swc-thumbnail-opacity-disabled` when disabled, and a radio group outlines the thumbnail of its checked option. Each thumbnail is `decorative`, because its control's text already names it.
+A thumbnail has no built-in `disabled` or `selected` state. The interactive parent that wraps it owns that state and applies its own visual treatment directly to the `<swc-thumbnail>` element. In the example below, an [action button](../?path=/docs/components-action-button--docs) (`swc-action-button`) holds a thumbnail in its `icon` slot and dims it with `--swc-thumbnail-opacity-disabled` when disabled, and a radio group outlines the thumbnail of its checked option. Each thumbnail is `decorative`, because its control's text already names it.
 
 <Canvas of={ThumbnailStories.ConsumerStyledStates} />
 

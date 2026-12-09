@@ -10,14 +10,17 @@
  * governing permissions and limitations under the License.
  */
 
-import { CSSResultArray, html, TemplateResult } from 'lit';
+import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils/index.js';
 
 import styles from './user-message.css';
 
-export type UserMessageType = 'copy' | 'card' | 'media';
+export const USER_MESSAGE_TYPES = ['copy', 'card', 'media'] as const;
+
+export type UserMessageType = (typeof USER_MESSAGE_TYPES)[number];
 
 /**
  * User-authored conversation bubble for AI Toolkit pattern exploration.
@@ -35,12 +38,27 @@ export type UserMessageType = 'copy' | 'card' | 'media';
 export class UserMessage extends SpectrumElement {
   public static override readonly tagName = 'swc-user-message';
 
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-user-message';
+
   /** Visual content type. Defaults to `copy` for message text. */
   @property({ type: String, reflect: true })
   public type: UserMessageType = 'copy';
 
   public static override get styles(): CSSResultArray {
     return [styles];
+  }
+
+  protected override update(changedProperties: PropertyValues<this>): void {
+    // A removed `type` attribute renders as `copy`.
+    if (this.type) {
+      validateEnum(this, {
+        property: 'type',
+        valid: USER_MESSAGE_TYPES,
+        url: docsUrl('patterns-ai-toolkit-user-message'),
+      });
+    }
+    super.update(changedProperties);
   }
 
   protected override render(): TemplateResult {
