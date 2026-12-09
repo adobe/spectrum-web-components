@@ -1,6 +1,6 @@
 # Continuation config, launched by config.yml. Workflows here are gated on the
-# run_gen1 / run_gen2 / is_base_main parameters that `decide` sets, so jobs for
-# an unaffected gen are never created.
+# run_gen1 / run_gen2 parameters that `decide` sets, so jobs for an unaffected
+# gen are never created.
 #
 # Branch protection: per-gen job checks are absent when their gen is untouched,
 # so they can't be required. Instead, `decide` and each workflow's
@@ -16,37 +16,30 @@ executors:
   # xlarge — heavy builds (Vite, Storybook), VRT, and single-container coverage.
   node:
     parameters:
-      # Gen1's Web Test Runner stays on its golden-image browser version and
-      # needs page.accessibility.snapshot(), removed in Playwright 1.57.
-      # Match the root resolution and install:browsers:1st-gen.
+      # See the playwright-image and gen1-playwright-image pipeline parameters.
       playwright-version:
         type: string
-        default: v1.64.1-resolute
+        default: << pipeline.parameters.playwright-image >>
     docker:
       - image: mcr.microsoft.com/playwright:<< parameters.playwright-version >>
     resource_class: xlarge
+    # Azure credentials are not set here: only the deploy steps get them, from
+    # the install-azcopy command, so test jobs that run PR code don't see them
+    # in their environment.
     environment:
       NODE_ENV: development
-      AZCOPY_AUTO_LOGIN_TYPE: SPN
-      AZCOPY_SPA_APPLICATION_ID: $AZURE_CLIENT_ID
-      AZCOPY_SPA_CLIENT_SECRET: $AZURE_CLIENT_SECRET
-      AZCOPY_TENANT_ID: $AZURE_TENANT_ID
   # large — sharded test jobs. Each container runs a fraction of the suite
   # (parallelism + test splitting / vitest --shard), so half the RAM is plenty.
   node-large:
     parameters:
       playwright-version:
         type: string
-        default: v1.64.1-resolute
+        default: << pipeline.parameters.playwright-image >>
     docker:
       - image: mcr.microsoft.com/playwright:<< parameters.playwright-version >>
     resource_class: large
     environment:
       NODE_ENV: development
-      AZCOPY_AUTO_LOGIN_TYPE: SPN
-      AZCOPY_SPA_APPLICATION_ID: $AZURE_CLIENT_ID
-      AZCOPY_SPA_CLIENT_SECRET: $AZURE_CLIENT_SECRET
-      AZCOPY_TENANT_ID: $AZURE_TENANT_ID
 
 parameters:
   # Set by `decide`. Default true so a continuation without params fails safe by
@@ -57,12 +50,22 @@ parameters:
   run_gen2:
     type: boolean
     default: true
-  # True when the base is main (a push to main, or a PR targeting main).
-  # Resolved in `decide`, which has git + GitHub API context. Gates gen2
-  # coverage below.
-  is_base_main:
-    type: boolean
-    default: false
+  # Playwright Docker image tags: the one place CircleCI pins Playwright.
+  # - playwright-image: gen2 and everything else. Keep it equal to the
+  #   `playwright` version in gen2/packages/swc/package.json and
+  #   `@playwright/test` in the root package.json. Renovate updates all three
+  #   in one "playwright" pull request (.github/renovate.json).
+  # - gen1-playwright-image: gen1's Web Test Runner stays on its golden-image
+  #   browser version and needs page.accessibility.snapshot(), removed in
+  #   Playwright 1.57. Keep it equal to the root
+  #   `@web/test-runner-playwright/playwright` resolution and
+  #   `install:browsers:1st-gen`. Renovate leaves these alone.
+  playwright-image:
+    type: string
+    default: v1.64.1-resolute
+  gen1-playwright-image:
+    type: string
+    default: v1.53.1-noble
   # In order to update the VRT baseline images:
   # 1. Copy the hash of the latest golden images hash from the left sidebar in the VRT preview link (not to be confused with the arbitrary hash in the URL).
   # 2. Paste the hash in the current_golden_images_hash default parameter below.
@@ -72,6 +75,31 @@ parameters:
     default: c789d6535940421238d3f52ab423d1d51339f62f
 
 commands:
+  # Posts `<gen>-tests-status = failure` when an earlier step in the job fails,
+  # so the required check goes red right away instead of staying pending. Must
+  # be the last step of every job in a gen workflow. `report-gen-status` posts
+  # success only after every job passes, so a later success can't hide this.
+  # Forks have no token and skip it.
+  report-failure:
+    parameters:
+      gen:
+        type: enum
+        enum: [gen1, gen2]
+    steps:
+      - run:
+          name: Mark << parameters.gen >>-tests-status failed
+          when: on_fail
+          command: |
+            if [ -z "$GITHUB_TOKEN" ]; then
+              echo "No GITHUB_TOKEN (forked pull request); not posting a status."
+              exit 0
+            fi
+            curl -sS -X POST \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$CIRCLE_PROJECT_USERNAME/$CIRCLE_PROJECT_REPONAME/statuses/$CIRCLE_SHA1" \
+              -d "{\"state\":\"failure\",\"context\":\"<< parameters.gen >>-tests-status\",\"description\":\"$CIRCLE_JOB failed\",\"target_url\":\"$CIRCLE_BUILD_URL\"}" \
+              || echo "Could not post the failure status."
   install-azcopy:
     description: 'Install AzCopy and set up authentication'
     steps:
@@ -294,6 +322,8 @@ jobs:
             - 1st-gen/scripts
             - 1st-gen/storybook
             - 1st-gen/projects
+      - report-failure:
+          gen: gen1
 
   # Build gen2 packages + CEM once; the browser and coverage jobs attach this
   # workspace instead of each rebuilding.
@@ -316,13 +346,18 @@ jobs:
           paths:
             - gen2/packages/core/dist
             - gen2/packages/swc/dist
+      - report-failure:
+          gen: gen2
 
-  # Build the ci-a11y Storybook once; the a11y and axe jobs attach it. Uses
-  # `downstream` because the Storybook build still pulls in gen1 refs.
+  # Build the ci-a11y Storybook once; the a11y and axe jobs attach it. It
+  # builds from source (Vite aliases) and generates its own CEM, so it needs
+  # neither the gen1 build nor build-gen2 and starts right away. The ci-a11y
+  # mode drops the gen1 Storybook ref and the core and contributor docs, which
+  # were the only gen1-linked inputs (see .storybook/main.ts).
   build-gen2-storybook:
     executor: node
     steps:
-      - downstream
+      - setup-node-dependencies
       - run:
           name: Build gen2 Storybook (a11y/axe — ci-a11y mode)
           command: |
@@ -331,6 +366,8 @@ jobs:
           root: .
           paths:
             - gen2/packages/swc/storybook-static
+      - report-failure:
+          gen: gen2
 
   # ---------------------------------------------------------------------------
   # gen1 unit tests (sharded across 5 containers, split by timings)
@@ -338,7 +375,7 @@ jobs:
   test-chromium:
     executor:
       name: node-large
-      playwright-version: v1.53.1-noble
+      playwright-version: << pipeline.parameters.gen1-playwright-image >>
     parallelism: 5
     steps:
       - downstream
@@ -349,11 +386,13 @@ jobs:
             yarn workspace @spectrum-web-components/1st-gen test:start --files $TEST --config ./web-test-runner.config.ci-chromium.js --group unit-ci
       - store_test_results:
           path: /root/project/1st-gen/results/
+      - report-failure:
+          gen: gen1
 
   test-chromium-coverage:
     executor:
       name: node
-      playwright-version: v1.53.1-noble
+      playwright-version: << pipeline.parameters.gen1-playwright-image >>
     steps:
       - downstream
       - run:
@@ -364,11 +403,13 @@ jobs:
       # Coverage artifact lives on the job that actually runs `--coverage`.
       - store_artifacts:
           path: 1st-gen/coverage
+      - report-failure:
+          gen: gen1
 
   test-chromium-memory:
     executor:
       name: node-large
-      playwright-version: v1.53.1-noble
+      playwright-version: << pipeline.parameters.gen1-playwright-image >>
     parallelism: 5
     steps:
       - downstream
@@ -380,11 +421,13 @@ jobs:
             yarn workspace @spectrum-web-components/1st-gen test:start --files $TEST --config web-test-runner.config.ci-chromium-memory.js --group unit-ci
       - store_test_results:
           path: /root/project/1st-gen/results/
+      - report-failure:
+          gen: gen1
 
   test-firefox:
     executor:
       name: node-large
-      playwright-version: v1.53.1-noble
+      playwright-version: << pipeline.parameters.gen1-playwright-image >>
     parallelism: 5
     steps:
       - downstream
@@ -395,11 +438,13 @@ jobs:
             yarn workspace @spectrum-web-components/1st-gen test:start --files $TEST --config web-test-runner.config.ci-firefox.js --group unit-ci
       - store_test_results:
           path: /root/project/1st-gen/results/
+      - report-failure:
+          gen: gen1
 
   test-webkit:
     executor:
       name: node-large
-      playwright-version: v1.53.1-noble
+      playwright-version: << pipeline.parameters.gen1-playwright-image >>
     parallelism: 5
     steps:
       - downstream
@@ -410,6 +455,8 @@ jobs:
             yarn workspace @spectrum-web-components/1st-gen test:start --files $TEST --config web-test-runner.config.ci-webkit.js --group unit-ci
       - store_test_results:
           path: /root/project/1st-gen/results/
+      - report-failure:
+          gen: gen1
 
   # ---------------------------------------------------------------------------
   # gen2 integration tests (Vitest browser mode)
@@ -443,22 +490,14 @@ jobs:
             fi
       - store_test_results:
           path: /root/project/gen2/packages/swc/test-results
+      - report-failure:
+          gen: gen2
 
-  # gen2 coverage — Chromium only, base=main only. It stays in the gen2 workflow
-  # (not a separate is_base_main-gated one) so it can attach the shared
-  # build-gen2 workspace; workspaces can't cross workflows. On a non-main base
-  # the first step halts before setup. Unsharded because v8 coverage needs one
-  # process.
+  # gen2 coverage: Chromium only, on every pipeline. It attaches the shared
+  # build-gen2 workspace. Unsharded because v8 coverage needs one process.
   test-gen2-coverage:
     executor: node
     steps:
-      - run:
-          name: Skip coverage unless base is main
-          command: |
-            if [ "<< pipeline.parameters.is_base_main >>" != "true" ]; then
-              echo "Base is not main; skipping gen2 coverage."
-              circleci-agent step halt
-            fi
       - setup-node-dependencies
       - attach_workspace:
           at: .
@@ -469,6 +508,8 @@ jobs:
           path: /root/project/gen2/packages/swc/test-results
       - store_artifacts:
           path: gen2/packages/swc/coverage
+      - report-failure:
+          gen: gen2
 
   # gen2 ARIA snapshot tests (Playwright), against the prebuilt Storybook.
   test-gen2-a11y:
@@ -484,6 +525,8 @@ jobs:
           path: /root/project/gen2/test/playwright-a11y/results
       - store_artifacts:
           path: gen2/test/playwright-a11y/report
+      - report-failure:
+          gen: gen2
 
   # gen2 axe-core WCAG tests (Storybook test-runner), against the prebuilt Storybook.
   test-gen2-axe:
@@ -499,6 +542,8 @@ jobs:
             yarn start-server-and-test "npx http-server gen2/packages/swc/storybook-static -p 6006 --silent" http://127.0.0.1:6006 "JEST_JUNIT_OUTPUT_DIR=./test-results JEST_JUNIT_OUTPUT_NAME=junit.xml yarn workspace @adobe/spectrum-wc test:storybook --url http://127.0.0.1:6006 --index-json --ci --junit --maxWorkers=2 --testTimeout=30000"
       - store_test_results:
           path: /root/project/gen2/packages/swc/test-results
+      - report-failure:
+          gen: gen2
 
   # ---------------------------------------------------------------------------
   # Docs + visual regression (gen1)
@@ -551,7 +596,7 @@ jobs:
   hcm-visual:
     executor:
       name: node
-      playwright-version: v1.53.1-noble
+      playwright-version: << pipeline.parameters.gen1-playwright-image >>
     steps:
       - downstream
       - restore_cache:
@@ -671,11 +716,13 @@ jobs:
           paths:
             - 1st-gen/test/visual/screenshots-baseline
           key: v2-golden-images-{{ .Branch }}-hcm-{{ .Revision }}
+      - report-failure:
+          gen: gen1
 
   visual:
     executor:
       name: node
-      playwright-version: v1.53.1-noble
+      playwright-version: << pipeline.parameters.gen1-playwright-image >>
     parameters:
       system:
         type: string
@@ -692,14 +739,16 @@ jobs:
           regression_color: << parameters.color >>
           regression_scale: << parameters.scale >>
           regression_dir: << parameters.dir >>
+      - report-failure:
+          gen: gen1
 
   # Merge-gate reporter. Runs only after every required job in its workflow
-  # succeeds (native `requires`), then POSTs `<gen>-tests=success` as a GitHub
-  # commit status — the context branch protection requires. If any required job
-  # fails, this is skipped and the status never posts, so the required check
-  # stays pending and blocks the merge. `decide` posts the same context up front
-  # (pending for an affected gen, success for a skipped one), so it's never left
-  # missing.
+  # succeeds (native `requires`), then POSTs `<gen>-tests-status=success` as a
+  # GitHub commit status, the context branch protection requires. If a job
+  # fails, its `report-failure` step posts `failure` with the job name and a
+  # link, so the required check goes red instead of staying pending. `decide`
+  # posts the same context up front (pending for an affected gen, success for
+  # a skipped one), so it's never left missing.
   report-gen-status:
     docker:
       - image: cimg/base:current
@@ -722,10 +771,11 @@ workflows:
   # Workflows are gated on the `decide` parameters — a workflow and its jobs are
   # created only when its gen is affected.
   #
-  # Branch protection: require `gen1-tests` and `gen2-tests` (and `decide`).
-  # `decide` posts those commit statuses up front (pending if the gen runs,
-  # success if it's skipped); each workflow's `report-gen-status` fan-in flips
-  # its own to success once the gen's jobs pass.
+  # Branch protection: require `gen1-tests-status` and `gen2-tests-status`
+  # (and `decide`). `decide` posts those commit statuses up front (pending if
+  # the gen runs, success if it's skipped); a failing job flips its gen's
+  # status to failure (`report-failure`), and each workflow's
+  # `report-gen-status` fan-in flips it to success once the gen's jobs pass.
   # ---------------------------------------------------------------------------
   gen1:
     when: << pipeline.parameters.run_gen1 >>
@@ -805,12 +855,8 @@ workflows:
     jobs:
       # gen2 package build — used by the browser + coverage jobs.
       - build-gen2
-      # gen1 build, needed only by the Storybook build. Renamed so its check
-      # doesn't collide with the gen1 workflow's `build`.
-      - build:
-          name: build-gen1-for-storybook-docs
-      - build-gen2-storybook:
-          requires: [build-gen1-for-storybook-docs]
+      # Runs in parallel with build-gen2; see the job comment.
+      - build-gen2-storybook
       - test-gen2-browser:
           name: test-gen2-browser-<< matrix.browser >>
           requires: [build-gen2]
@@ -829,7 +875,6 @@ workflows:
           gen: gen2
           requires:
             - build-gen2
-            - build-gen1-for-storybook-docs
             - build-gen2-storybook
             - test-gen2-browser-chromium
             - test-gen2-browser-firefox

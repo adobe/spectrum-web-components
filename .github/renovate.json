@@ -1,11 +1,25 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "datasourceTemplate": "npm",
+      "depNameTemplate": "playwright",
+      "description": "CircleCI Playwright image tag for gen2 (the gen1 tag stays pinned).",
+      "managerFilePatterns": ["/^\\.circleci/continue_config\\.yml$/"],
+      "matchStrings": [
+        "playwright-image:\\n\\s+type: string\\n\\s+default: v(?<currentValue>\\d+\\.\\d+\\.\\d+)-\\w+"
+      ]
+    }
+  ],
   "extends": [
     "config:recommended",
     ":widenPeerDependencies",
     "group:githubArtifactActions"
   ],
+  "internalChecksFilter": "strict",
   "labels": ["dependencies"],
+  "minimumReleaseAge": "1 day",
   "packageRules": [
     {
       "labels": ["Spectrum CSS"],
@@ -38,6 +52,17 @@
     {
       "groupName": "chromedriver",
       "matchPackageNames": ["chromedriver"]
+    },
+    {
+      "description": "Playwright and its CircleCI Docker image must move together, or the browser binaries won't match. See the playwright-image pipeline parameter in .circleci/continue_config.yml.",
+      "groupName": "playwright",
+      "matchPackageNames": ["playwright", "playwright-core", "@playwright/test"]
+    },
+    {
+      "description": "gen1 Web Test Runner needs Playwright 1.53.1 (page.accessibility.snapshot was removed in 1.57). Keep the root resolution on 1.53.1, with install:browsers:1st-gen and the gen1-playwright-image CircleCI parameter.",
+      "enabled": false,
+      "matchDepTypes": ["resolutions"],
+      "matchPackageNames": ["playwright"]
     }
   ],
   "rebaseWhen": "behind-base-branch",

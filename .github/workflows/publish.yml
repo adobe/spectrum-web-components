@@ -26,6 +26,7 @@ concurrency:
 jobs:
   check-changesets:
     runs-on: ubuntu-26.04
+    timeout-minutes: 10
     # Always runs - on push to main and on manual dispatch from any branch - so the
     # snapshot job (dispatchable from any branch) can read its outputs. The main-only
     # restriction lives on version-pr/publish instead, since only those must be limited
@@ -80,6 +81,7 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       needs.check-changesets.outputs.has_changesets == 'true'
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     environment: npm-publish
     permissions:
       id-token: write # Required for OIDC trusted publishing (1st-gen)
@@ -229,6 +231,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       needs.check-changesets.outputs.has_changesets == 'true'
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     permissions:
       contents: write # commits the Version PR branch
       pull-requests: write # opens/updates the Version PR
@@ -290,6 +293,7 @@ jobs:
       needs.check-changesets.outputs.has_changesets == 'false' &&
       needs.check-changesets.outputs.needs_publish == 'true'
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     environment: npm-publish
     permissions:
       id-token: write # Required for OIDC trusted publishing (1st-gen)

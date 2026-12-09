@@ -12,11 +12,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-env:
-  AZCOPY_AUTO_LOGIN_TYPE: SPN
-  AZCOPY_SPA_APPLICATION_ID: ${{ secrets.AZURE_CLIENT_ID }}
-  AZCOPY_SPA_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
-  AZCOPY_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+# AZCOPY_* credentials are set only on the steps that upload or delete blobs,
+# not on the workflow or job, so install, build, and test steps (which run PR
+# code and dependency install scripts) never see them. Same pattern as
+# publish-gen2-docs.yml.
 
 jobs:
   build_and_deploy_job:
@@ -60,7 +59,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: |
-            .cache/yarn
+            ~/.cache/yarn
             node_modules
           key: ubuntu-26.04-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock') }}
 
@@ -125,6 +124,10 @@ jobs:
       - name: Deploy Gen1 documentation to Azure Blob Storage
         env:
           PR_HASH: ${{ steps.pr_hash.outputs.hash }}
+          AZCOPY_AUTO_LOGIN_TYPE: SPN
+          AZCOPY_SPA_APPLICATION_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZCOPY_SPA_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZCOPY_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         run: |
           echo "Uploading Gen1 documentation to ${PR_HASH}/docs/gen1-docs/"
           azcopy copy "1st-gen/projects/documentation/dist/*" \
@@ -136,6 +139,10 @@ jobs:
       - name: Deploy Gen1 Storybook to Azure Blob Storage
         env:
           PR_HASH: ${{ steps.pr_hash.outputs.hash }}
+          AZCOPY_AUTO_LOGIN_TYPE: SPN
+          AZCOPY_SPA_APPLICATION_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZCOPY_SPA_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZCOPY_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         run: |
           echo "Uploading Gen1 Storybook to ${PR_HASH}/docs/gen1-storybook/"
           azcopy copy "1st-gen/projects/documentation/dist/storybook/*" \
@@ -147,6 +154,10 @@ jobs:
       - name: Deploy Gen2 Storybook (dev mode) to Azure Blob Storage
         env:
           PR_HASH: ${{ steps.pr_hash.outputs.hash }}
+          AZCOPY_AUTO_LOGIN_TYPE: SPN
+          AZCOPY_SPA_APPLICATION_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZCOPY_SPA_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZCOPY_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         run: |
           echo "Uploading Gen2 Storybook (dev) to ${PR_HASH}/docs/gen2-storybook-dev/"
           azcopy copy "gen2/packages/swc/storybook-static-dev/*" \
@@ -158,6 +169,10 @@ jobs:
       - name: Deploy Gen2 Storybook (prod mode) to Azure Blob Storage
         env:
           PR_HASH: ${{ steps.pr_hash.outputs.hash }}
+          AZCOPY_AUTO_LOGIN_TYPE: SPN
+          AZCOPY_SPA_APPLICATION_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZCOPY_SPA_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZCOPY_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         run: |
           echo "Uploading Gen2 Storybook (prod) to ${PR_HASH}/docs/gen2-storybook-prod/"
           azcopy copy "gen2/packages/swc/storybook-static-prod/*" \
@@ -268,7 +283,7 @@ jobs:
       - name: Check out code
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 1
       - name: Generate PR hash
         id: pr_hash
         run: |
@@ -282,6 +297,10 @@ jobs:
       - name: Clean up PR deployment
         env:
           PR_HASH: ${{ steps.pr_hash.outputs.hash }}
+          AZCOPY_AUTO_LOGIN_TYPE: SPN
+          AZCOPY_SPA_APPLICATION_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZCOPY_SPA_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZCOPY_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         run: |
           echo "Cleaning up deployment: ${PR_HASH}/"
           azcopy remove "https://swcpreviews.blob.core.windows.net/\$web/${PR_HASH}/" \
