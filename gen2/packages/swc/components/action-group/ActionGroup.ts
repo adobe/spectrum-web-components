@@ -206,13 +206,15 @@ export class ActionGroup extends ActionGroupBase {
   }
 
   protected override update(changed: PropertyValues<this>): void {
-    // `static-color` is optional; unset means children render their default.
-    if (this.staticColor) {
-      validateEnum(this, {
-        property: 'staticColor',
-        valid: constructorOf(this, ActionGroup).STATIC_COLORS,
-        url: docsUrl('components-action-group'),
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      // `static-color` is optional; unset means children render their default.
+      if (this.staticColor) {
+        validateEnum(this, {
+          property: 'staticColor',
+          valid: constructorOf(this, ActionGroup).STATIC_COLORS,
+          url: docsUrl('components-action-group'),
+        });
+      }
     }
     super.update(changed);
   }

@@ -272,18 +272,20 @@ export class ResponseStatus extends SpectrumElement {
   }
 
   protected override update(changed: PropertyValues<this>): void {
-    // Invalid values are kept as set; `_resolvedStatus` and `_resolvedLoader`
-    // render the defaults.
-    validateEnum(this, {
-      property: 'status',
-      valid: RESPONSE_STATUSES,
-      url: docsUrl('patterns-ai-toolkit-response-status'),
-    });
-    validateEnum(this, {
-      property: 'loader',
-      valid: [...PIXEL_LOADER_PRESET_NAMES, ...PIXEL_LOADER_ICON_NAMES],
-      url: docsUrl('patterns-ai-toolkit-response-status'),
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      // Invalid values are kept as set; `_resolvedStatus` and `_resolvedLoader`
+      // render the defaults.
+      validateEnum(this, {
+        property: 'status',
+        valid: RESPONSE_STATUSES,
+        url: docsUrl('patterns-ai-toolkit-response-status'),
+      });
+      validateEnum(this, {
+        property: 'loader',
+        valid: [...PIXEL_LOADER_PRESET_NAMES, ...PIXEL_LOADER_ICON_NAMES],
+        url: docsUrl('patterns-ai-toolkit-response-status'),
+      });
+    }
     super.update(changed);
   }
 

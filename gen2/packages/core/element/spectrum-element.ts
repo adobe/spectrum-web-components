@@ -12,7 +12,9 @@
 
 import { LitElement } from 'lit';
 
+import { scheduleInvariantCheck } from '../utils/dev-invariants.js';
 import { docsUrl } from '../utils/docs-href.js';
+import { warningCodeHref } from '../utils/warning-codes.js';
 import { defineElement } from './define-element.js';
 import { ScopedRenderMixin } from './scoped-registry.js';
 import { coreVersion, version } from './version.js';
@@ -63,6 +65,15 @@ export class SpectrumElement extends ScopedRenderMixin(LitElement) {
    */
   static readonly dependencies: readonly DefinableElement[] = [];
 
+  constructor() {
+    super();
+    // Opt-in app monitor: check the dev-mode invariants after updates. See
+    // `window.__swc.monitor` in the dev mode warnings guide.
+    if (process.env.NODE_ENV !== 'production' && window.__swc?.monitor) {
+      this.addController({ hostUpdated: scheduleInvariantCheck });
+    }
+  }
+
   /**
    * Defines this component and its `dependencies` in `registry`. The global
    * registry is the default. Pass a scoped registry to use more than one
@@ -87,18 +98,27 @@ export class SpectrumElement extends ScopedRenderMixin(LitElement) {
 }
 
 /**
- * Builds the deduplication key for a dev-mode warning. The `message` is part of
- * the key so two distinct problems that share a `type`/`level` (the common
- * case) do not suppress each other; only a verbatim repeat of the same warning
- * is deduplicated. Exported so the dedup key can be unit tested without relying
- * on the `NODE_ENV`-gated `window.__swc` setup below.
+ * Builds the deduplication key for a dev-mode warning. A warning with a `code`
+ * is identified by the element's tag name, the code, and the optional
+ * `subject`, so editing a message never changes its identity, and two
+ * problems with different codes or subjects don't suppress each other. A
+ * warning without a code (gen1, or a caller outside gen2) falls back to
+ * the type, level, and message. Exported so the dedup key can be unit tested
+ * without relying on the `NODE_ENV`-gated `window.__swc` setup below.
  */
 export function warningId(
   localName: string,
   type: WarningType,
   level: WarningLevel,
-  message: string
+  message: string,
+  code?: string,
+  subject?: string
 ): BrandedSWCWarningID {
+  if (code) {
+    return (
+      subject ? `${localName}:${code}:${subject}` : `${localName}:${code}`
+    ) as BrandedSWCWarningID;
+  }
   return `${localName}:${type}:${level}:${message}` as BrandedSWCWarningID;
 }
 
@@ -109,9 +129,12 @@ export function warningId(
 type BatchedWarning = {
   message: string;
   url: string;
+  code?: string | undefined;
+  subject?: string | undefined;
   localName: string;
   type: WarningType;
   level: WarningLevel;
+  issues?: string[] | undefined;
   listedIssues: string;
   elements: HTMLElement[];
   count: number;
@@ -130,11 +153,13 @@ type BatchedWarning = {
 };
 
 /**
- * Builds the `console.warn` arguments for a grouped dev warning: the message
- * and a count line, then the element ref(s) to inspect. By default one
- * representative element is shown; `verbose` shows every collected element
- * (already capped at collection time). Exported so the grouped output can be
- * unit tested without the `NODE_ENV`-gated `window.__swc` setup below.
+ * Builds the `console.warn` arguments for a grouped dev warning: the code and
+ * message and a count line, then the element ref(s) to inspect, then the
+ * component docs URL and the URL of the code's section in the dev mode
+ * warnings guide. By default one representative element is shown; `verbose`
+ * shows every collected element (already capped at collection time). Exported
+ * so the grouped output can be unit tested without the `NODE_ENV`-gated
+ * `window.__swc` setup below.
  *
  * @internal
  */
@@ -145,6 +170,7 @@ export function buildGroupedWarningArgs(
   const {
     message,
     url,
+    code,
     localName,
     type,
     level,
@@ -152,7 +178,9 @@ export function buildGroupedWarningArgs(
     elements,
     count,
   } = batch;
-  const intro = level === 'deprecation' ? 'DEPRECATION NOTICE: ' : '';
+  const intro =
+    (code ? `[${code}] ` : '') +
+    (level === 'deprecation' ? 'DEPRECATION NOTICE: ' : '');
   const shown = verbose ? elements : elements.slice(0, 1);
   let countLine = '';
   if (count === 1) {
@@ -164,8 +192,9 @@ export function buildGroupedWarningArgs(
   for (const el of shown) {
     args.push(el);
   }
-  args.push((shown.length ? '\n\n' : '\n') + url + '\n', {
-    data: { localName, type, level, count },
+  const codeLine = code ? `About ${code}: ${warningCodeHref(code)}\n` : '';
+  args.push((shown.length ? '\n\n' : '\n') + url + '\n' + codeLine, {
+    data: { code, localName, type, level, count },
   });
   return args;
 }
@@ -213,8 +242,9 @@ export function recordAffectedElement(
 /**
  * Creates the dev-mode `window.__swc` API. Keeps the settings that the page
  * put on `window.__swc` before the first component loaded, including
- * `DEBUG: false`, which also turns off the dev-mode notice. Runs once when this
- * module loads outside production; exported so tests can run it again.
+ * `DEBUG: false`, which also turns off the dev-mode notice, and the handlers
+ * registered with `onWarning()`. Runs once when this module loads outside
+ * production; exported so tests can run it again.
  *
  * @internal
  */
@@ -244,6 +274,34 @@ export function installDevMode(): void {
   const WARNING_ELEMENT_CAP = 10;
   const batchedWarnings = new Map<BrandedSWCWarningID, BatchedWarning>();
   let flushScheduled = false;
+  const warningHandlers: Set<(warning: SWCWarning) => void> =
+    window.__swc?.warningHandlers ?? new Set();
+
+  const notifyHandlers = (batch: BatchedWarning): void => {
+    if (!warningHandlers.size) {
+      return;
+    }
+    const warning: SWCWarning = {
+      code: batch.code,
+      subject: batch.subject,
+      message: batch.message,
+      url: batch.url,
+      localName: batch.localName,
+      type: batch.type,
+      level: batch.level,
+      issues: batch.issues ?? [],
+      elements: [...batch.elements],
+      count: batch.count,
+    };
+    for (const handler of warningHandlers) {
+      try {
+        handler(warning);
+      } catch (error) {
+        // One failing handler must not stop the others or the console output.
+        console.error(error);
+      }
+    }
+  };
 
   const flushWarnings = (): void => {
     flushScheduled = false;
@@ -252,6 +310,7 @@ export function installDevMode(): void {
         ...buildGroupedWarningArgs(batch, Boolean(window.__swc.verbose))
       );
       window.__swc.issuedWarnings.add(id);
+      notifyHandlers(batch);
     });
     batchedWarnings.clear();
   };
@@ -271,14 +330,21 @@ export function installDevMode(): void {
       ...(window.__swc?.ignoreWarningLevels || {}),
     },
     issuedWarnings: new Set(),
+    warningHandlers,
+    onWarning: (handler) => {
+      warningHandlers.add(handler);
+      return () => {
+        warningHandlers.delete(handler);
+      };
+    },
     warn: (
       element,
       message,
       url,
-      { type = 'api', level = 'default', issues } = {}
+      { type = 'api', level = 'default', issues, code, subject } = {}
     ): void => {
       const { localName = 'base' } = element || {};
-      const id = warningId(localName, type, level, message);
+      const id = warningId(localName, type, level, message, code, subject);
       // Ignore filters short-circuit before any batching.
       if (window.__swc.ignoreWarningLocalNames[localName]) {
         return;
@@ -300,15 +366,17 @@ export function installDevMode(): void {
       if (!batch) {
         let listedIssues = '';
         if (issues && issues.length) {
-          issues.unshift('');
-          listedIssues = issues.join('\n    - ') + '\n';
+          listedIssues = ['', ...issues].join('\n    - ') + '\n';
         }
         batch = {
           message,
           url,
+          code,
+          subject,
           localName,
           type,
           level,
+          issues: issues ? [...issues] : undefined,
           listedIssues,
           elements: [],
           count: 0,
@@ -328,9 +396,52 @@ export function installDevMode(): void {
       undefined,
       'Spectrum Web Components is in dev mode. Not recommended for production!',
       docsUrl('guides-dev-mode-warnings'),
-      { type: 'default' }
+      { type: 'default', code: 'SWC-DEV-MODE' }
     );
   }
+}
+
+const CORE_VERSIONS = Symbol.for('swc.core.versions');
+
+/**
+ * Records `version` in a realm-wide list of the `@adobe/spectrum-wc-core`
+ * versions that loaded on the page, and warns in development when it holds
+ * more than one. Each copy of core has its own module state (see the dev mode
+ * warnings guide), so two versions on one page can disagree about shared page
+ * state such as the scroll lock. The list is only for detection; it changes
+ * no behavior. Runs once when this module loads; exported for tests.
+ *
+ * @param version - The core version that is loading.
+ * @returns The versions recorded so far, in load order.
+ * @internal
+ */
+export function registerCoreVersion(version: string): readonly string[] {
+  const realm = globalThis as { [CORE_VERSIONS]?: string[] };
+  const versions = (realm[CORE_VERSIONS] ??= []);
+  if (versions.includes(version)) {
+    return versions;
+  }
+  versions.push(version);
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    versions.length > 1 &&
+    typeof window !== 'undefined' &&
+    window.__swc?.DEBUG
+  ) {
+    window.__swc.warn(
+      undefined,
+      `More than one version of @adobe/spectrum-wc-core loaded on this page: ${versions.join(', ')}. Each copy keeps its own page state, such as the scroll lock and the Escape key order, so overlays from different copies can conflict. Load one version per page, or isolate each version in an iframe.`,
+      docsUrl('guides-dev-mode-warnings'),
+      {
+        type: 'default',
+        level: 'high',
+        code: 'SWC-MULTIPLE-CORE-VERSIONS',
+        subject: versions.join(','),
+        issues: versions.map((loaded) => `@adobe/spectrum-wc-core@${loaded}`),
+      }
+    );
+  }
+  return versions;
 }
 
 // Enabled in every environment except production (the ecosystem convention);
@@ -338,3 +449,5 @@ export function installDevMode(): void {
 if (process.env.NODE_ENV !== 'production') {
   installDevMode();
 }
+
+registerCoreVersion(coreVersion);

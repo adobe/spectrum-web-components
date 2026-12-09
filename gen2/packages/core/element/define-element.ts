@@ -31,14 +31,17 @@ export function defineElement(
   if (existing === constructor) {
     return;
   }
-  if (window.__swc && window.__swc.DEBUG) {
-    if (existing) {
-      window.__swc.warn(
-        undefined,
-        `Attempted to redefine <${name}>. This usually indicates that multiple versions of the same web component were loaded onto a single page.`,
-        docsUrl('guides-dev-mode-warnings')
-      );
-    }
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    existing &&
+    window.__swc?.DEBUG
+  ) {
+    window.__swc.warn(
+      undefined,
+      `Attempted to redefine <${name}>. This usually indicates that multiple versions of the same web component were loaded onto a single page.`,
+      docsUrl('guides-dev-mode-warnings'),
+      { code: 'SWC-ELEMENT-REDEFINED', subject: name }
+    );
   }
   registry.define(name, constructor);
 }

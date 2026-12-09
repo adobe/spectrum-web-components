@@ -17,16 +17,53 @@ type SWCWarningOptions = {
   type?: WarningType;
   level?: WarningLevel;
   issues?: string[];
+  /**
+   * The stable code of the warning, such as `SWC-ENUM-INVALID`. gen2 sets it
+   * on every warning; gen1 doesn't. With a code, the warning's identity is
+   * the element's tag name, the code, and `subject`, not the message text.
+   */
+  code?: string;
+  /**
+   * What the warning is about, such as the attribute name, when one element
+   * can have the same code for more than one reason. Part of the identity.
+   */
+  subject?: string;
 };
+
+/**
+ * A dev-mode warning as `window.__swc.onWarning()` handlers receive it: one
+ * call per grouped console warning.
+ */
+type SWCWarning = {
+  /** The stable warning code, or `undefined` for a warning without one. */
+  code: string | undefined;
+  /** What the warning is about, when the code alone is ambiguous. */
+  subject: string | undefined;
+  message: string;
+  /** The docs URL of the component the warning is about. */
+  url: string;
+  /** The tag name of the element, or `base` for a page-level warning. */
+  localName: string;
+  type: WarningType;
+  level: WarningLevel;
+  issues: string[];
+  /** Up to 10 of the affected elements. */
+  elements: HTMLElement[];
+  /** How many distinct elements have the problem. */
+  count: number;
+};
+
 /**
  * The deduplication key of a dev-mode warning. gen1 installs its own
- * `window.__swc` and keys by element, type, and level; gen2 adds the message so
- * distinct warnings don't suppress each other. A page that loads both keeps
- * whichever installed last.
+ * `window.__swc` and keys by element, type, and level. gen2 keys by element,
+ * warning code, and subject, and falls back to type, level, and message for a
+ * warning without a code. A page that loads both keeps whichever installed
+ * last.
  */
 type BrandedSWCWarningID =
   | `${ElementLocalName}:${WarningType}:${WarningLevel}`
-  | `${ElementLocalName}:${WarningType}:${WarningLevel}:${string}`;
+  | `${ElementLocalName}:${WarningType}:${WarningLevel}:${string}`
+  | `${ElementLocalName}:SWC-${string}`;
 
 declare namespace NodeJS {
   interface ProcessEnv {
@@ -69,5 +106,25 @@ interface Window {
     ignoreWarningLevels: Record<WarningLevel, boolean>;
     ignoreWarningLocalNames: Record<ElementLocalName, boolean>;
     verbose?: boolean;
+    /**
+     * Calls `handler` with each warning that reaches the console, after the
+     * ignore filters and the once-per-page dedup. Returns a function that
+     * removes the handler. gen2 development builds only.
+     */
+    onWarning?(handler: (warning: SWCWarning) => void): () => void;
+    /**
+     * The handlers registered with `onWarning()`, kept on the global so a
+     * second install of dev mode keeps them.
+     *
+     * @internal
+     */
+    warningHandlers?: Set<(warning: SWCWarning) => void>;
+    /**
+     * Set to `true` before components load to check the dev-mode invariants
+     * (ID references, roving tab stops, undefined elements, the top-layer
+     * stack) after component updates, and report each violation as an
+     * `SWC-INVARIANT-VIOLATION` warning. gen2 development builds only.
+     */
+    monitor?: boolean;
   };
 }

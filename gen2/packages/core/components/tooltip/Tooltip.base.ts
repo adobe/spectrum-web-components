@@ -314,13 +314,15 @@ export abstract class TooltipBase
     if (this.for) {
       const root = this.getRootNode() as Document | ShadowRoot;
       const trigger = root.getElementById(this.for);
-      warnIf(
-        this,
-        !trigger,
-        `<${this.localName}> for="${this.for}" did not resolve to an element in the current tree root. Check that the referenced id exists in the same document tree root.`,
-        docsUrl('components-tooltip'),
-        { level: 'high' }
-      );
+      if (process.env.NODE_ENV !== 'production') {
+        warnIf(
+          this,
+          !trigger,
+          `<${this.localName}> for="${this.for}" did not resolve to an element in the current tree root. Check that the referenced id exists in the same document tree root.`,
+          docsUrl('components-tooltip'),
+          { level: 'high', code: 'SWC-IDREF-UNRESOLVED', subject: 'for' }
+        );
+      }
       return trigger;
     }
     return null;
@@ -499,16 +501,18 @@ export abstract class TooltipBase
 
   protected override update(changedProperties: PropertyValues): void {
     const constructor = constructorOf(this, TooltipBase);
-    validateEnum(this, {
-      property: 'variant',
-      valid: constructor.VARIANTS,
-      url: docsUrl('components-tooltip'),
-    });
-    validateEnum(this, {
-      property: 'placement',
-      valid: constructor.PLACEMENTS,
-      url: docsUrl('components-tooltip'),
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      validateEnum(this, {
+        property: 'variant',
+        valid: constructor.VARIANTS,
+        url: docsUrl('components-tooltip'),
+      });
+      validateEnum(this, {
+        property: 'placement',
+        valid: constructor.PLACEMENTS,
+        url: docsUrl('components-tooltip'),
+      });
+    }
     super.update(changedProperties);
   }
 

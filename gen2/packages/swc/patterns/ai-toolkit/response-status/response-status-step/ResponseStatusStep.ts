@@ -190,12 +190,14 @@ export class ResponseStatusStep extends SpectrumElement {
   }
 
   protected override update(changed: PropertyValues<this>): void {
-    // An invalid status is kept as set; `_resolvedStatus` renders `active`.
-    validateEnum(this, {
-      property: 'status',
-      valid: RESPONSE_STATUS_STEP_STATUSES,
-      url: docsUrl('patterns-ai-toolkit-response-status'),
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      // An invalid status is kept as set; `_resolvedStatus` renders `active`.
+      validateEnum(this, {
+        property: 'status',
+        valid: RESPONSE_STATUS_STEP_STATUSES,
+        url: docsUrl('patterns-ai-toolkit-response-status'),
+      });
+    }
     super.update(changed);
   }
 

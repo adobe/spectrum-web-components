@@ -179,47 +179,53 @@ export abstract class AssetBase extends SpectrumElement {
   private _appliedAccessibleLabelTo: Element | null = null;
 
   protected override update(changes: PropertyValues): void {
-    if (changes.has('fit')) {
-      validateEnum(this, {
-        property: 'fit',
-        valid: ASSET_FIT_VALUES,
-        url: DOCS_URL,
-      });
-    }
-    if (changes.has('background')) {
-      validateEnum(this, {
-        property: 'background',
-        valid: ASSET_BACKGROUND_VALUES,
-        url: DOCS_URL,
-      });
-    }
-    if (changes.has('loadState')) {
-      validateEnum(this, {
-        property: 'loadState',
-        valid: ASSET_LOAD_STATE_VALUES,
-        url: DOCS_URL,
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      if (changes.has('fit')) {
+        validateEnum(this, {
+          property: 'fit',
+          valid: ASSET_FIT_VALUES,
+          url: DOCS_URL,
+        });
+      }
+      if (changes.has('background')) {
+        validateEnum(this, {
+          property: 'background',
+          valid: ASSET_BACKGROUND_VALUES,
+          url: DOCS_URL,
+        });
+      }
+      if (changes.has('loadState')) {
+        validateEnum(this, {
+          property: 'loadState',
+          valid: ASSET_LOAD_STATE_VALUES,
+          url: DOCS_URL,
+        });
+      }
     }
     if (
       changes.has('aspectRatio') ||
       changes.has('width') ||
       changes.has('height')
     ) {
-      warnIf(
-        this,
-        typeof this.aspectRatio !== 'undefined' &&
-          !ASPECT_RATIO_PATTERN.test(this.aspectRatio),
-        `<${this.localName}> expects "aspect-ratio" to be a CSS <ratio> (e.g. "16/9"), the "square" keyword, or a ":"-separated ratio (e.g. "16:9"). Received "${this._rawAspectRatio}".`,
-        DOCS_URL
-      );
-      warnIf(
-        this,
-        typeof this.aspectRatio !== 'undefined' &&
-          typeof this.width !== 'undefined' &&
-          typeof this.height !== 'undefined',
-        `<${this.localName}> "aspect-ratio" has no effect when both "width" and "height" are set.`,
-        DOCS_URL
-      );
+      if (process.env.NODE_ENV !== 'production') {
+        warnIf(
+          this,
+          typeof this.aspectRatio !== 'undefined' &&
+            !ASPECT_RATIO_PATTERN.test(this.aspectRatio),
+          `<${this.localName}> expects "aspect-ratio" to be a CSS <ratio> (e.g. "16/9"), the "square" keyword, or a ":"-separated ratio (e.g. "16:9"). Received "${this._rawAspectRatio}".`,
+          DOCS_URL,
+          { code: 'SWC-VALUE-INVALID', subject: 'aspect-ratio' }
+        );
+        warnIf(
+          this,
+          typeof this.aspectRatio !== 'undefined' &&
+            typeof this.width !== 'undefined' &&
+            typeof this.height !== 'undefined',
+          `<${this.localName}> "aspect-ratio" has no effect when both "width" and "height" are set.`,
+          DOCS_URL,
+          { code: 'SWC-ATTRIBUTE-CONFLICT', subject: 'aspect-ratio' }
+        );
+      }
     }
 
     const children = Array.from(this.children);
@@ -238,21 +244,27 @@ export abstract class AssetBase extends SpectrumElement {
    * so its assigned elements are the host's own light DOM children.
    */
   private validateSlottedContent(children: Element[]): void {
-    warnIf(
-      this,
-      children.length > 1,
-      `<${this.localName}> only supports a single slotted <img> or <svg> element. Received ${children.length} children.`,
-      DOCS_URL
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        children.length > 1,
+        `<${this.localName}> only supports a single slotted <img> or <svg> element. Received ${children.length} children.`,
+        DOCS_URL,
+        { code: 'SWC-SLOT-CONTENT-INVALID', subject: 'count' }
+      );
+    }
     const [child] = children;
     if (child) {
       const tagName = child.tagName.toLowerCase();
-      warnIf(
-        this,
-        tagName !== 'img' && tagName !== 'svg',
-        `<${this.localName}> expects its slotted content to be an <img> or <svg> element. Received <${tagName}>.`,
-        DOCS_URL
-      );
+      if (process.env.NODE_ENV !== 'production') {
+        warnIf(
+          this,
+          tagName !== 'img' && tagName !== 'svg',
+          `<${this.localName}> expects its slotted content to be an <img> or <svg> element. Received <${tagName}>.`,
+          DOCS_URL,
+          { code: 'SWC-SLOT-CHILD-NOT-ALLOWED', subject: 'default' }
+        );
+      }
     }
   }
 
@@ -317,12 +329,15 @@ export abstract class AssetBase extends SpectrumElement {
       }
     }
 
-    warnIf(
-      this,
-      !hasOwnName && !this.accessibleLabel,
-      `<${this.localName}> requires an accessible name: set "alt" on the slotted <img> (or "aria-label"/"aria-labelledby"/a child <title> on the slotted <svg>), set "accessible-label" on <${this.localName}>, or set "decorative".`,
-      DOCS_URL
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        !hasOwnName && !this.accessibleLabel,
+        `<${this.localName}> requires an accessible name: set "alt" on the slotted <img> (or "aria-label"/"aria-labelledby"/a child <title> on the slotted <svg>), set "accessible-label" on <${this.localName}>, or set "decorative".`,
+        DOCS_URL,
+        { code: 'SWC-ACCESSIBLE-NAME-MISSING' }
+      );
+    }
   }
 
   /**

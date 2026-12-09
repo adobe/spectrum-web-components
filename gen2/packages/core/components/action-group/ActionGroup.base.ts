@@ -187,11 +187,13 @@ export abstract class ActionGroupBase extends SizedMixin(SpectrumElement, {
   }
 
   protected override update(changed: PropertyValues<this>): void {
-    validateEnum(this, {
-      property: 'orientation',
-      valid: constructorOf(this, ActionGroupBase).ORIENTATIONS,
-      url: docsUrl('components-action-group'),
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      validateEnum(this, {
+        property: 'orientation',
+        valid: constructorOf(this, ActionGroupBase).ORIENTATIONS,
+        url: docsUrl('components-action-group'),
+      });
+    }
     super.update(changed);
   }
 

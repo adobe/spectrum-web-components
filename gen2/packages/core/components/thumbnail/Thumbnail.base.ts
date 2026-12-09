@@ -127,19 +127,21 @@ export abstract class ThumbnailBase extends SpectrumElement {
   private _appliedAltImg: HTMLImageElement | null = null;
 
   protected override update(changes: PropertyValues): void {
-    // Invalid values are kept as set; they match no size or fit selector in
-    // the stylesheet, so the thumbnail renders the defaults.
-    validateEnum(this, {
-      property: 'size',
-      value: parseNumericText(this.size),
-      valid: THUMBNAIL_VALID_SIZES,
-      url: DOCS_URL,
-    });
-    validateEnum(this, {
-      property: 'fit',
-      valid: THUMBNAIL_VALID_FITS,
-      url: DOCS_URL,
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      // Invalid values are kept as set; they match no size or fit selector in
+      // the stylesheet, so the thumbnail renders the defaults.
+      validateEnum(this, {
+        property: 'size',
+        value: parseNumericText(this.size),
+        valid: THUMBNAIL_VALID_SIZES,
+        url: DOCS_URL,
+      });
+      validateEnum(this, {
+        property: 'fit',
+        valid: THUMBNAIL_VALID_FITS,
+        url: DOCS_URL,
+      });
+    }
     super.update(changes);
   }
 
@@ -200,20 +202,23 @@ export abstract class ThumbnailBase extends SpectrumElement {
       !!img.getAttribute('aria-label') ||
       !!img.getAttribute('aria-labelledby');
 
-    warnIf(
-      this,
-      !hasAccessibleName,
-      `<${this.localName}> requires an accessible name on its slotted image.`,
-      DOCS_URL,
-      {
-        type: 'accessibility',
-        issues: [
-          'add an `alt` attribute (an empty string is valid when the image is already described by surrounding context) to the slotted `<img>`, or',
-          'add `aria-label` or `aria-labelledby` to the slotted `<img>`, or',
-          'set `decorative` on the thumbnail if the image is purely presentational.',
-        ],
-      }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        !hasAccessibleName,
+        `<${this.localName}> requires an accessible name on its slotted image.`,
+        DOCS_URL,
+        {
+          type: 'accessibility',
+          issues: [
+            'add an `alt` attribute (an empty string is valid when the image is already described by surrounding context) to the slotted `<img>`, or',
+            'add `aria-label` or `aria-labelledby` to the slotted `<img>`, or',
+            'set `decorative` on the thumbnail if the image is purely presentational.',
+          ],
+          code: 'SWC-ACCESSIBLE-NAME-MISSING',
+        }
+      );
+    }
   }
 
   private syncAriaHidden(): void {

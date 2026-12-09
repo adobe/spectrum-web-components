@@ -198,11 +198,13 @@ export abstract class DropzoneBase extends SizedMixin(SpectrumElement, {
   }
 
   protected override update(changes: PropertyValues): void {
-    validateEnum(this, {
-      property: 'dropEffect',
-      valid: DROP_EFFECTS,
-      url: docsUrl('components-drop-zone'),
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      validateEnum(this, {
+        property: 'dropEffect',
+        valid: DROP_EFFECTS,
+        url: docsUrl('components-drop-zone'),
+      });
+    }
     super.update(changes);
   }
 }

@@ -58,3 +58,13 @@ export function isTopDismissible(key: object): boolean {
   // `undefined` and never equals a (non-null) key.
   return dismissibleStack[dismissibleStack.length - 1] === key;
 }
+
+/**
+ * A copy of the stack, bottom first, for the dev-mode invariant checks
+ * (`utils/dev-invariants.ts`). Reading it changes nothing.
+ *
+ * @internal
+ */
+export function getDismissibleStack(): readonly object[] {
+  return [...dismissibleStack];
+}

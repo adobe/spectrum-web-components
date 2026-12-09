@@ -77,13 +77,15 @@ export abstract class DividerBase extends SizedMixin(SpectrumElement, {
   // ──────────────────────
 
   protected override update(changedProperties: PropertyValues): void {
-    if (typeof this.staticColor !== 'undefined') {
+    if (this.staticColor != null) {
       const constructor = constructorOf(this, DividerBase);
-      validateEnum(this, {
-        property: 'staticColor',
-        valid: constructor.STATIC_COLORS,
-        url: docsUrl('components-divider'),
-      });
+      if (process.env.NODE_ENV !== 'production') {
+        validateEnum(this, {
+          property: 'staticColor',
+          valid: constructor.STATIC_COLORS,
+          url: docsUrl('components-divider'),
+        });
+      }
     }
     super.update(changedProperties);
   }

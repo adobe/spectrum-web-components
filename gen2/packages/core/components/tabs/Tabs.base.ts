@@ -638,21 +638,23 @@ export abstract class TabsBase extends SpectrumElement {
   }
 
   protected override update(changes: PropertyValues): void {
-    validateEnum(this, {
-      property: 'direction',
-      valid: TABS_DIRECTIONS,
-      url: docsUrl('components-tabs'),
-    });
-    validateEnum(this, {
-      property: 'density',
-      valid: TAB_DENSITIES,
-      url: docsUrl('components-tabs'),
-    });
-    validateEnum(this, {
-      property: 'keyboardActivation',
-      valid: KEYBOARD_ACTIVATIONS,
-      url: docsUrl('components-tabs'),
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      validateEnum(this, {
+        property: 'direction',
+        valid: TABS_DIRECTIONS,
+        url: docsUrl('components-tabs'),
+      });
+      validateEnum(this, {
+        property: 'density',
+        valid: TAB_DENSITIES,
+        url: docsUrl('components-tabs'),
+      });
+      validateEnum(this, {
+        property: 'keyboardActivation',
+        valid: KEYBOARD_ACTIVATIONS,
+        url: docsUrl('components-tabs'),
+      });
+    }
     super.update(changes);
   }
 
@@ -743,13 +745,19 @@ export abstract class TabsBase extends SpectrumElement {
       this.setAttribute('direction', this.direction);
     }
 
-    warnIf(
-      this,
-      !this.accessibleLabel,
-      `<${this.localName}> requires an "accessible-label" attribute to provide an accessible name for the tablist.`,
-      docsUrl('components-tabs'),
-      { type: 'accessibility', level: 'high' }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        !this.accessibleLabel,
+        `<${this.localName}> requires an "accessible-label" attribute to provide an accessible name for the tablist.`,
+        docsUrl('components-tabs'),
+        {
+          type: 'accessibility',
+          level: 'high',
+          code: 'SWC-ACCESSIBLE-NAME-MISSING',
+        }
+      );
+    }
   }
 
   /**

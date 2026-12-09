@@ -164,27 +164,35 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
 
   protected override update(changedProperties: PropertyValues): void {
     const constructor = constructorOf(this, BadgeBase);
-    validateEnum(this, {
-      property: 'variant',
-      valid: constructor.VARIANTS,
-      url: docsUrl('components-badge'),
-    });
-    // `fixed` is optional; unset means the badge is not fixed.
-    if (this.fixed) {
+    if (process.env.NODE_ENV !== 'production') {
       validateEnum(this, {
-        property: 'fixed',
-        valid: constructor.FIXED_VALUES,
+        property: 'variant',
+        valid: constructor.VARIANTS,
         url: docsUrl('components-badge'),
       });
+      // `fixed` is optional; unset means the badge is not fixed.
+      if (this.fixed) {
+        validateEnum(this, {
+          property: 'fixed',
+          valid: constructor.FIXED_VALUES,
+          url: docsUrl('components-badge'),
+        });
+      }
     }
     const semantic: readonly BadgeVariant[] = constructor.VARIANTS_SEMANTIC;
-    warnIf(
-      this,
-      this.outline && !semantic.includes(this.variant),
-      `<${this.localName}> element only supports the outline styling if the variant is a semantic color variant.`,
-      docsUrl('components-badge'),
-      { issues: [...constructor.VARIANTS_SEMANTIC] }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        this.outline && !semantic.includes(this.variant),
+        `<${this.localName}> element only supports the outline styling if the variant is a semantic color variant.`,
+        docsUrl('components-badge'),
+        {
+          issues: [...constructor.VARIANTS_SEMANTIC],
+          code: 'SWC-ATTRIBUTE-CONFLICT',
+          subject: 'outline',
+        }
+      );
+    }
     super.update(changedProperties);
   }
 }

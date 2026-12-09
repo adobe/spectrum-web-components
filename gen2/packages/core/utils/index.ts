@@ -16,9 +16,12 @@ export { componentDocsHref, docsUrl } from './docs-href.js';
 export { constructorOf } from './constructor-of.js';
 export { deepContains } from './deep-contains.js';
 export {
+  type DevWarningOptions,
   isDebug,
+  type SWCWarningCode,
   validateAllowedChildren,
   validateEnum,
+  validateFinite,
   validateRequiredSlot,
   warnIf,
 } from './dev-validation.js';

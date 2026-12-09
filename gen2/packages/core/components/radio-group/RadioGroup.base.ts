@@ -505,13 +505,19 @@ export abstract class RadioGroupBase extends SizedMixin(
             ? child.checked
             : child.hasAttribute('checked')
         );
-      warnIf(
-        this,
-        checkedItems.length > 1,
-        'Multiple <swc-radio> items are initially checked; the first checked item takes precedence.',
-        DOCS_URL,
-        { type: 'api' }
-      );
+      if (process.env.NODE_ENV !== 'production') {
+        warnIf(
+          this,
+          checkedItems.length > 1,
+          'Multiple <swc-radio> items are initially checked; the first checked item takes precedence.',
+          DOCS_URL,
+          {
+            type: 'api',
+            code: 'SWC-SELECTION-CONFLICT',
+            subject: 'multiple-checked',
+          }
+        );
+      }
       const preChecked = checkedItems[0];
       if (preChecked) {
         this.selected =
@@ -528,27 +534,29 @@ export abstract class RadioGroupBase extends SizedMixin(
   }
 
   protected override update(changedProperties: PropertyValues): void {
-    validateEnum(this, {
-      property: 'labelPosition',
-      valid: constructorOf(this, RadioGroupBase).LABEL_POSITIONS,
-      url: DOCS_URL,
-    });
-    validateEnum(this, {
-      property: 'orientation',
-      valid: constructorOf(this, RadioGroupBase).ORIENTATIONS,
-      url: DOCS_URL,
-    });
-    validateEnum(this, {
-      property: 'necessityIndicator',
-      valid: RADIO_GROUP_NECESSITY_INDICATORS,
-      url: DOCS_URL,
-    });
-    if (this.fieldStatus !== undefined) {
+    if (process.env.NODE_ENV !== 'production') {
       validateEnum(this, {
-        property: 'fieldStatus',
-        valid: RADIO_GROUP_STATUSES,
+        property: 'labelPosition',
+        valid: constructorOf(this, RadioGroupBase).LABEL_POSITIONS,
         url: DOCS_URL,
       });
+      validateEnum(this, {
+        property: 'orientation',
+        valid: constructorOf(this, RadioGroupBase).ORIENTATIONS,
+        url: DOCS_URL,
+      });
+      validateEnum(this, {
+        property: 'necessityIndicator',
+        valid: RADIO_GROUP_NECESSITY_INDICATORS,
+        url: DOCS_URL,
+      });
+      if (this.fieldStatus !== undefined) {
+        validateEnum(this, {
+          property: 'fieldStatus',
+          valid: RADIO_GROUP_STATUSES,
+          url: DOCS_URL,
+        });
+      }
     }
     this.fieldAssoc.syncDisabledState();
     super.update(changedProperties);
@@ -713,13 +721,20 @@ export abstract class RadioGroupBase extends SizedMixin(
         written === undefined
           ? this.checkedSynced && item.checked && item.value !== this.selected
           : item.checked !== written;
-      warnIf(
-        this,
-        external,
-        `<${item.localName}> "checked" was changed directly. Set "selected" on <${this.localName}> instead; the group controls which radio is checked.`,
-        DOCS_URL,
-        { type: 'api', issues: [`value="${item.value}"`] }
-      );
+      if (process.env.NODE_ENV !== 'production') {
+        warnIf(
+          this,
+          external,
+          `<${item.localName}> "checked" was changed directly. Set "selected" on <${this.localName}> instead; the group controls which radio is checked.`,
+          DOCS_URL,
+          {
+            type: 'api',
+            issues: [`value="${item.value}"`],
+            code: 'SWC-SELECTION-CONFLICT',
+            subject: 'checked',
+          }
+        );
+      }
     }
   }
 
@@ -729,13 +744,20 @@ export abstract class RadioGroupBase extends SizedMixin(
       if (!item.value) {
         continue;
       }
-      warnIf(
-        this,
-        seen.has(item.value),
-        `Multiple <swc-radio> items share the value "${item.value}". Selection matching by value will not distinguish between them.`,
-        DOCS_URL,
-        { type: 'api', issues: [`value="${item.value}"`] }
-      );
+      if (process.env.NODE_ENV !== 'production') {
+        warnIf(
+          this,
+          seen.has(item.value),
+          `Multiple <swc-radio> items share the value "${item.value}". Selection matching by value will not distinguish between them.`,
+          DOCS_URL,
+          {
+            type: 'api',
+            issues: [`value="${item.value}"`],
+            code: 'SWC-VALUE-DUPLICATE',
+            subject: 'value',
+          }
+        );
+      }
       seen.add(item.value);
     }
   }
