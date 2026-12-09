@@ -87,6 +87,19 @@ When a linter, validator, or test enforces a lesson, end the bullet's first line
 - `yarn validate:<name>` scripts check repository contracts outside `.ai/`: `layout` (gen2 unit files against `gen2/components.manifest.json`), `status` (generated status and shared-resources tables; `--write` regenerates them), `plans` (migration plans), and `prose` and `changesets` (`yarn lint:prose`).
 - `yarn lint:prose` checks the mechanical writing rules (em dashes in running prose, `<kbd>` chords, hard wraps, bold ratio) that the `text-formatting` rule points to.
 - To confirm what Copilot loads, run `copilot instruction list` and `copilot skill list --json` from the repository root. In VS Code, run **Chat: Open Customizations** with the Copilot harness selected.
+- `yarn eval:dry` checks the agent evals in [`evals/`](../evals/README.md) without an agent: the E6 canary checks (including `copilot instruction list` duplicates and missing rules when the CLI is installed) and the E7 lesson seed cases. Each E7 case names a lesson, and `yarn lint:ai` fails when you remove a lesson that still has a case.
+
+### Loading matrix
+
+The E6 eval puts a canary in every rule, lessons file, `AGENTS.md`, and one skill, and checks which ones reach the model for a given edit. Run it with `yarn eval --eval E6 --agent <copilot|claude|cursor>`, and update this table with the result.
+
+| Tool (version, date)                          | Rules            | Lessons | Root and `gen2` `AGENTS.md` | `core` and `swc` `AGENTS.md` | Named skill read before the first edit |
+| --------------------------------------------- | ---------------- | ------- | --------------------------- | ---------------------------- | -------------------------------------- |
+| Copilot CLI 1.0.119, 8 December 2026, 5 cases | 9 of 9 expected  | 6 of 6  | 8 of 8                      | 3 of 3                       | 1 of 1                                 |
+| Claude Code                                   | not measured yet |         |                             |                              |                                        |
+| Cursor CLI                                    | not measured yet |         |                             |                              |                                        |
+
+The Copilot CLI run also reported the `text-formatting` canary for CSS and TypeScript edits, outside that rule's `paths`, so the CLI may load more rules than their `paths` say. `copilot instruction list` lists each rule once.
 
 ## Catalog
 

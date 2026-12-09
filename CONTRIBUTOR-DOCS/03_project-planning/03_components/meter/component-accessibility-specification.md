@@ -23,7 +23,7 @@
 - [Related 1st-gen accessibility (Jira)](#related-1st-gen-accessibility-jira)
 - [Recommendations: `<swc-meter>`](#recommendations-swc-meter)
     - [ARIA roles, states, and properties](#aria-roles-states-and-properties)
-    - [Shadow DOM and cross-root ARIA](#shadow-dom-and-cross-root-aria)
+    - [Shadow DOM and cross-root ARIA issues](#shadow-dom-and-cross-root-aria-issues)
     - [Accessibility tree expectations](#accessibility-tree-expectations)
     - [Keyboard and focus](#keyboard-and-focus)
 - [Known 1st-gen issues](#known-1st-gen-issues)
@@ -117,7 +117,7 @@ This doc explains how **`swc-meter`** should work for **accessibility**. It supp
 | **`variant` / `size` / `static-color` / `side-label`** | **Layout** and **tint** only, unless a future spec ties **variant** to **advisory** (non-essential) hints—do not invent **ARIA** mappings without product agreement. |
 | **Docs** | **Read-only**: **no** **Tab** focus for the default use case; **not** a **loader**. Warn against **over-announcing**: do **not** use **`aria-live=”assertive”`**; use **`aria-live=”polite”`** only in **rare** **cases** when **frequent** updates are described elsewhere in one **primary** place. **Loaders** and **indeterminate** work belong on **`progressbar`**, aligned with the **Figma** *Loading animation discovery* doc and the **progress** components, **not** on a **meter**. |
 
-### Shadow DOM and cross-root ARIA
+### Shadow DOM and cross-root ARIA issues
 
 The element with `role="meter"` lives **inside the shadow DOM** and the host carries no ARIA role. This is intentional. Because the label, description, and meter role are all inside the same shadow root, the `aria-labelledby` and `aria-describedby` references are resolved within that shadow tree and do not need to cross any shadow boundary.
 

@@ -216,6 +216,7 @@ The form story must cover the full lifecycle required by [forms strategy §3.5](
 - [React Spectrum Switch](https://react-spectrum.adobe.com/Switch) (API researched from its LLM-friendly [Markdown source](https://react-spectrum.adobe.com/Switch.md)).
 - [Switch S2 Figma design](https://www.figma.com/design/xHBWBBIe2eo5vwoCeNrC4Q/S2---Web?node-id=9397-4673&p=f&m=dev).
 - [WAI-ARIA APG: Switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/).
+- [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/).
 - [WAI-ARIA 1.2: `switch` role](https://www.w3.org/TR/wai-aria-1.2/#switch).
 - [`aria-readonly` announcement testing (w3c/aria#1309)](https://github.com/w3c/aria/issues/1309), the open question behind the read-only recommendation above.
 - [Forms Strategy: 2nd-Gen Proposal](../../05_strategies/forms-strategy-rfc.md).
