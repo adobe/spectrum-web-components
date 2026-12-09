@@ -1,6 +1,6 @@
 ---
 name: test-driven-development
-description: Use when implementing any feature or bugfix, before writing implementation code
+description: Red-green-refactor discipline for gen2 code. Use when the user asks for test-driven development or tests first, when fixing a reported bug that needs a regression test, or when migration Phase 6 tests must prove they can fail. Not for docs, config, or prose edits.
 ---
 
 # Test-Driven Development (TDD)

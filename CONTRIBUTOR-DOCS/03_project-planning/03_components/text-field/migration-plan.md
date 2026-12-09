@@ -27,11 +27,11 @@
     - [Related components and ordering notes](#related-components-and-ordering-notes)
 - [Changes overview](#changes-overview)
     - [Must ship: breaking or a11y-required](#must-ship-breaking-or-a11y-required)
-    - [Additive: ships when ready, zero breakage for consumers already on 2nd-gen](#additive-ships-when-ready-zero-breakage-for-consumers-already-on-2nd-gen)
-- [2nd-gen API decisions](#2nd-gen-api-decisions)
+    - [Additive: ships when ready, zero breakage for consumers already on gen2](#additive-ships-when-ready-zero-breakage-for-consumers-already-on-gen2)
+- [gen2 API decisions](#gen2-api-decisions)
     - [Public API](#public-api)
     - [Behavioral semantics](#behavioral-semantics)
-    - [Accessibility semantics notes (2nd-gen)](#accessibility-semantics-notes-2nd-gen)
+    - [Accessibility semantics notes (gen2)](#accessibility-semantics-notes-gen2)
 - [Architecture: core vs SWC split](#architecture-core-vs-swc-split)
 - [Migration checklist](#migration-checklist)
     - [Preparation (this ticket)](#preparation-this-ticket)
@@ -65,11 +65,11 @@
 
 - **Scope narrows to single-line.** 1st-gen `sp-textfield` covers both single-line and multiline (`multiline`/`grows`/`rows`). 2nd-gen splits these: `swc-text-field` is **single-line only**, and multiline moves to a separate **`swc-text-area`** component (per the [a11y analysis](./component-accessibility-specification.md#recommendations-swc-text-field)). `multiline`, `grows`, and `rows` therefore leave this component's surface. **Scope split confirmed (Q6).**
 - **Labelling and description/error move in-shadow.** 2nd-gen does **not** depend on a migrated `swc-field-label`/`swc-help-text`. Shared mixins render the visible label, required indicator, description, and error message inside the field's own shadow root, eliminating 1st-gen's cross-root ARIA reach-in and two-writer hazard: **`LabellingMixin`** (name/label) and **`FieldDescriptionMixin`** (description/error-text). Form participation uses a shared **`FieldAssociationController`** (SWC-2467) via `ElementInternals`. The controller remains a sequenced dependency delivered under epic SWC-2323 (Q8).
-- **Build the controllers iteratively, following the `LinearProgressMixin` precedent.** Progress bar and meter share a single [`LinearProgressMixin`](../../../../2nd-gen/packages/core/mixins/linear-progress-mixin.ts) that owns the typed property surface, `label`/`description` slots (via `SlotPresenceController`), container ids, and the accessible-name dev warning, while staying deliberately silent on each component's own concerns (`role`, animation). The field controllers should be scoped the same way: prove them on `swc-text-field` first, generalize to `number-field`/`color-field`/`text-area`, and refactor toward a richer shared shape only as real similarities surface. Do not over-build the shared abstraction ahead of a second consumer.
+- **Build the controllers iteratively, following the `LinearProgressMixin` precedent.** Progress bar and meter share a single [`LinearProgressMixin`](../../../../gen2/packages/core/mixins/linear-progress-mixin.ts) that owns the typed property surface, `label`/`description` slots (via `SlotPresenceController`), container ids, and the accessible-name dev warning, while staying deliberately silent on each component's own concerns (`role`, animation). The field controllers should be scoped the same way: prove them on `swc-text-field` first, generalize to `number-field`/`color-field`/`text-area`, and refactor toward a richer shared shape only as real similarities surface. Do not over-build the shared abstraction ahead of a second consumer.
 - **Headline breaking changes (must ship):** remove `quiet` (removed in S2, Q1); rename `label` → `accessible-label` and add `accessible-labelledby`/`accessible-describedby`, dropping the placeholder-as-`aria-label` fallback in favor of a dev-warning (Q10); drop the `TruncatedValueTooltipController` and its tooltip dependency entirely (Q9).
 - **A11y is non-negotiable and well-specified.** Add error association via `aria-describedby` when invalid (not `aria-errormessage`; see [Decision log](#decision-log)), `inputmode`, native form association, `delegatesFocus: true`, and `:focus-visible` keyboard-focus differentiation (a WCAG 2.4.7 gap in 1st-gen).
 - **Largest risks / decisions:** now largely settled: the single-line/multiline split (Q6, confirmed), the field-family sharing model (Q7, direction set: shared controllers, iterate), and the sequenced delivery of the two shared controllers (Q8). The remaining architectural work is executing on the controllers, not choosing the approach.
-- **Side-label is core, not additive.** `label-position` (`top`/`side`) is a core layout mode of the field, following the meter/progress-bar precedent in [`LinearProgressMixin`](../../../../2nd-gen/packages/core/mixins/linear-progress-mixin.ts). It is owned by the shared `.swc-FormField` grid, not `field-label`.
+- **Side-label is core, not additive.** `label-position` (`top`/`side`) is a core layout mode of the field, following the meter/progress-bar precedent in [`LinearProgressMixin`](../../../../gen2/packages/core/mixins/linear-progress-mixin.ts). It is owned by the shared `.swc-FormField` grid, not `field-label`.
 - **Deferred, not dropped:** character count, in-field pending (infield progress circle, not yet built), required-without-asterisk styling, the new inline variant, and in-field ContextualHelp. (`prefix` affix was pulled into scope during implementation; see the [Decision log](#decision-log).)
 
 ### Blocker status
@@ -217,7 +217,7 @@ Migrate `swc-text-field` **first among the field family**, using it as the provi
 - **`number-field`, `color-field`**: both `extends TextfieldBase` in 1st-gen. In 2nd-gen they should consume the same field resources; whether they also share a base class is Q7.
 - **`help-text`, `field-label`**: only *analyzed*, not migrated. Deliberately **not** prerequisites: 2nd-gen renders label/description/error in-shadow via `LabellingMixin` and `FieldDescriptionMixin` instead of composing separate elements.
 - **`tooltip`, `progress-circle`**: migrated. `tooltip` is no longer needed here (truncation tooltip dropped). `progress-circle` is not the pending surface; **`infield-progress-circle`** is, and it is not yet built (defers in-field pending, Q15).
-- **Shared `_lit-styles/` fragment**: the label/required/description/error stylesheet is a genuine shared structural pattern across every field that adopts `LabellingMixin` and `FieldDescriptionMixin` (`2nd-gen/packages/swc/stylesheets/_lit-styles/` already hosts `pending-spinner.css` as precedent). Recommend it live as a shared fragment created and owned alongside the controllers and consumed by `text-field`, not authored inside `text-field`. Name the classes **generically for the whole form family, not per-component** (e.g. `.swc-FormFieldLabel`, `.swc-FormFieldDescription`, `.swc-FormFieldErrorText`) and name the stylesheet `form-fields`. The render-root wrapper should be a shared `.swc-FormField` that sets up a CSS **grid template** reused across all form components, with a `label-position="side"` grid variant supporting the core side-label mode (C1):
+- **Shared `_lit-styles/` fragment**: the label/required/description/error stylesheet is a genuine shared structural pattern across every field that adopts `LabellingMixin` and `FieldDescriptionMixin` (`gen2/packages/swc/stylesheets/_lit-styles/` already hosts `pending-spinner.css` as precedent). Recommend it live as a shared fragment created and owned alongside the controllers and consumed by `text-field`, not authored inside `text-field`. Name the classes **generically for the whole form family, not per-component** (e.g. `.swc-FormFieldLabel`, `.swc-FormFieldDescription`, `.swc-FormFieldErrorText`) and name the stylesheet `form-fields`. The render-root wrapper should be a shared `.swc-FormField` that sets up a CSS **grid template** reused across all form components, with a `label-position="side"` grid variant supporting the core side-label mode (C1):
 
   ```css
   .swc-FormField {
@@ -290,9 +290,9 @@ Migrate `swc-text-field` **first among the field family**, using it as the provi
 
 | #   | What ships | 2nd-gen behavior | Consumer migration path |
 | --- | ---------- | ---------------- | ----------------------- |
-| C1 | `label-position` (`top`/`side`) | Core layout mode: the visible label renders above (`top`, default) or beside (`side`) the input. Owned by the shared `.swc-FormField` CSS grid, following the meter/progress-bar precedent in [`LinearProgressMixin`](../../../../2nd-gen/packages/core/mixins/linear-progress-mixin.ts), **not** `field-label`. Reclassified from additive to core. | None (new capability; default `top` matches prior single-position behavior). Ships with the shared form-field styles. |
+| C1 | `label-position` (`top`/`side`) | Core layout mode: the visible label renders above (`top`, default) or beside (`side`) the input. Owned by the shared `.swc-FormField` CSS grid, following the meter/progress-bar precedent in [`LinearProgressMixin`](../../../../gen2/packages/core/mixins/linear-progress-mixin.ts), **not** `field-label`. Reclassified from additive to core. | None (new capability; default `top` matches prior single-position behavior). Ships with the shared form-field styles. |
 
-### Additive: ships when ready, zero breakage for consumers already on 2nd-gen
+### Additive: ships when ready, zero breakage for consumers already on gen2
 
 > The former item A3 (side-label position) was reclassified as a core feature; see item C1 in the Core layout table above.
 
@@ -308,7 +308,7 @@ Migrate `swc-text-field` **first among the field family**, using it as the provi
 
 ---
 
-## 2nd-gen API decisions
+## gen2 API decisions
 
 These are derived from the 1st-gen implementation, the [component accessibility specification](./component-accessibility-specification.md), the [rendering-and-styling analysis](../textfield/rendering-and-styling-migration-analysis.md), the approved forms strategy (SWC-1888), and React Spectrum. The Figma `S2 / Web (Desktop scale)` visual spec and a `spectrum-css@spectrum-two` checkout were not available while drafting; visual-matrix items are provisional.
 
@@ -318,7 +318,7 @@ These are derived from the 1st-gen implementation, the [component accessibility 
 
 ### Public API
 
-#### Properties / attributes (2nd-gen)
+#### Properties / attributes (gen2)
 
 | Property | Type | Default | Attribute | Notes |
 | -------- | ---- | ------- | --------- | ----- |
@@ -342,11 +342,11 @@ These are derived from the 1st-gen implementation, the [component accessibility 
 | `focused` | — | — | — | **Inferred: remove.** Replace the reflected `focused` attribute with CSS `:focus-visible`/`:focus-within` (Q12). |
 | `quiet`, `multiline`, `grows`, `rows`, `truncatedValueTooltipPlacement` | — | — | — | **Removed** (see B1, B3, B4). |
 
-#### Visual matrix (2nd-gen)
+#### Visual matrix (gen2)
 
 **Visual axes confirmed by the received S2 state matrix (2026-08-18); exact token values still to be extracted from Figma (the source of truth), Q20.** Axes: sizes `s`/`m`/`l`/`xl`; label position **top and side** (both present at every size; a core layout mode, C1, Q2); states default / hover / focus+hover / focus+not-hover / disabled; content empty / value / placeholder; invalid (red border + trailing AlertTriangle + error message). No `quiet` column (removed, Q1). **Not shown in the matrix:** an explicit valid/checkmark state (deferred, A8) and the pending/`Loading` state (A2: documented in Spectrum CSS but absent from the shared Figma matrix and React Spectrum). Read-only intentionally has no distinct visual treatment (follows RS; Q3 resolved). Character count and in-field pending remain additive (A1, A2).
 
-#### Slots (2nd-gen)
+#### Slots (gen2)
 
 | Slot | Content | Notes |
 | ---- | ------- | ----- |
@@ -354,7 +354,7 @@ These are derived from the 1st-gen implementation, the [component accessibility 
 | `description` | Guidance / non-error help text | **Confirmed (renamed).** Was 1st-gen `help-text`; renamed to `description` to match React Spectrum and the `LinearProgressMixin` precedent, and to disambiguate from contextual-help content. Associated via same-root `aria-describedby` only when present. |
 | `error-text` | Error message shown when `field-status="invalid"` | **Confirmed (renamed).** Was 1st-gen `negative-help-text`; renamed to `error-text` for simplicity and to match design terminology. Replaces the description in `aria-describedby` while invalid; `aria-errormessage` is intentionally not used (see [Decision log](#decision-log)). |
 
-#### CSS custom properties (2nd-gen)
+#### CSS custom properties (gen2)
 
 No `--mod-*` properties will be exposed. New `--swc-*` component-level properties may be introduced where needed; these are additive and not breaking. See [Component Custom Property Exposure](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md#component-custom-property-exposure).
 
@@ -372,7 +372,7 @@ Initial expectation for Text field is a small reviewed set (likely field width/m
 - **Focus:** `delegatesFocus: true`; keyboard-only focus ring via JS modality tracking + a `keyboard-focused` custom state (See B12 and the [Decision log](#decision-log)).
 - **Truncated value:** no reveal mechanism; native caret/selection/scroll suffices; optional pointer-only `title` mirroring `value`.
 
-### Accessibility semantics notes (2nd-gen)
+### Accessibility semantics notes (gen2)
 
 Authoritative source: [component accessibility specification](./component-accessibility-specification.md). Key points: host sets no `role` (native `<input>` supplies `textbox`); exactly one accessible-name writer via `LabellingMixin` in precedence order `accessible-labelledby` > `accessible-label` > slotted label; `aria-invalid` only when invalid (never explicit `"false"`); the error replaces the description in `aria-describedby` while invalid (not `aria-errormessage`; see [Decision log](#decision-log)); validation icon stays `aria-hidden`; `readonly` and `disabled` stay distinct in tab order; no default `aria-live="assertive"`.
 
@@ -382,19 +382,19 @@ Authoritative source: [component accessibility specification](./component-access
 
 > The 1st-gen component is a **reference only**; 2nd-gen is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_2nd-gen-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) for the core/SWC split.
 
 | Layer    | Path                                            | Contains                                                                                                                                                                                                 |
 | -------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Core** | `2nd-gen/packages/core/components/text-field/`  | `TextField.base.ts`, `TextField.types.ts`, enum/required validation, value normalization, and wiring of the shared `LabellingMixin`, `FieldDescriptionMixin`, and `FieldAssociationController`. No rendering.                 |
-| **SWC**  | `2nd-gen/packages/swc/components/text-field/`   | `TextField.ts`, `text-field.css`, `swc-text-field` registration, stories, tests, and S2 rendering/styling.                                                                                              |
+| **Core** | `gen2/packages/core/components/text-field/`  | `TextField.base.ts`, `TextField.types.ts`, enum/required validation, value normalization, and wiring of the shared `LabellingMixin`, `FieldDescriptionMixin`, and `FieldAssociationController`. No rendering.                 |
+| **SWC**  | `gen2/packages/swc/components/text-field/`   | `TextField.ts`, `text-field.css`, `swc-text-field` registration, stories, tests, and S2 rendering/styling.                                                                                              |
 
 Planned rendering shape:
 
 - Core owns API normalization, enum/required dev-warnings (via `validateEnum`/`warnIf`), value/validity state, and controller wiring.
 - SWC renders: a `.swc-FormField swc-TextField` wrapper containing the shared mixin output (label, required indicator, description/error), the real `<input class="input">`, and the invalid icon (`aria-hidden`).
 
-**Field-family sharing (Q7, direction confirmed).** The 1st-gen `TextfieldBase` inheritance (used by `number-field`/`color-field`) is expressed in 2nd-gen through shared field resources: `text-area`, `number-field`, and `color-field` compose the same `LabellingMixin`, `FieldDescriptionMixin`, and `FieldAssociationController` rather than deep-inheriting a single class. This mirrors how meter and progress-bar share the [`LinearProgressMixin`](../../../../2nd-gen/packages/core/mixins/linear-progress-mixin.ts) while keeping component-specific concerns (there: `role`/animation; here: `type`/validation/stepper) in each component's own base. Prove the resources on `swc-text-field` first, then generalize; introduce a small shared base only if a second consumer demonstrates the need. Iterate rather than over-engineering the shared abstraction ahead of that second consumer.
+**Field-family sharing (Q7, direction confirmed).** The gen1 `TextfieldBase` inheritance (used by `number-field`/`color-field`) is expressed in gen2 through shared field resources: `text-area`, `number-field`, and `color-field` compose the same `LabellingMixin`, `FieldDescriptionMixin`, and `FieldAssociationController` rather than deep-inheriting a single class. This mirrors how meter and progress-bar share the [`LinearProgressMixin`](../../../../gen2/packages/core/mixins/linear-progress-mixin.ts) while keeping component-specific concerns (there: `role`/animation; here: `type`/validation/stepper) in each component's own base. Prove the resources on `swc-text-field` first, then generalize; introduce a small shared base only if a second consumer demonstrates the need. Iterate rather than over-engineering the shared abstraction ahead of that second consumer.
 
 ---
 
@@ -410,8 +410,8 @@ Planned rendering shape:
 
 ### Setup
 
-- [x] Create `2nd-gen/packages/core/components/text-field/` (`TextField.base.ts`, `TextField.types.ts`, `index.ts`)
-- [x] Create `2nd-gen/packages/swc/components/text-field/` (`TextField.ts`, `text-field.css`, `index.ts`, `swc-text-field.ts`)
+- [x] Create `gen2/packages/core/components/text-field/` (`TextField.base.ts`, `TextField.types.ts`, `index.ts`)
+- [x] Create `gen2/packages/swc/components/text-field/` (`TextField.ts`, `text-field.css`, `index.ts`, `swc-text-field.ts`)
 - [x] Wire exports in both `package.json` files — core `package.json` gained explicit `./components/text-field` entries (`exports` + `typesVersions`); the SWC `package.json` uses wildcard exports (`./components/*`, `./components/*.js`), so no change was needed there
 - [ ] Check out `spectrum-css` at `spectrum-two` branch as sibling directory — deferred to Phase 5 (styling); not needed to build the scaffold
 - [x] Confirm the shared `LabellingMixin`, `FieldDescriptionMixin`, and `FieldAssociationController` are available and wired into `text-field`; the original `LabellingController` proposal is superseded for this implementation
@@ -507,7 +507,7 @@ Planned rendering shape:
 
 ### Review
 
-- [ ] `yarn lint:2nd-gen` passes (ESLint, Stylelint, Prettier)
+- [ ] `yarn lint:gen2` passes (ESLint, Stylelint, Prettier)
 - [ ] Status table in workstream doc updated
 - [ ] PR created with description referencing Epic SWC-2323
 - [ ] Peer engineer sign-off
@@ -580,8 +580,8 @@ Settled decisions from planning and PR review, kept here as a historical record 
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_2nd-gen-component-migration/02_step-by-step/01_washing-machine-workflow.md)
-- [2nd-gen migration status table](../../02_workstreams/02_2nd-gen-component-migration/01_status.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
+- [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md)
 - [Rendering and styling migration analysis](../textfield/rendering-and-styling-migration-analysis.md): currently under the `textfield/` slug; see Q21
 - [Forms strategy RFC (SWC-1888)](../../05_strategies/forms-strategy-rfc.md)
@@ -593,7 +593,7 @@ Settled decisions from planning and PR review, kept here as a historical record 
 - [1st-gen README](../../../../1st-gen/packages/textfield/README.md)
 - [React Spectrum TextField](https://react-spectrum.adobe.com/TextField)
 - [Spectrum CSS: `spectrum-two` branch](https://github.com/adobe/spectrum-css/tree/spectrum-two): replace with the reviewed `spectrum-css/components/textfield/index.css` path once a sibling checkout exists (Q20)
-- [Badge migration reference](../../02_workstreams/02_2nd-gen-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - Epic: [SWC-2323](https://jira.corp.adobe.com/browse/SWC-2323), Text field migration epic
 - [SWC-2466](https://jira.corp.adobe.com/browse/SWC-2466), `LabellingController`
 - [SWC-2467](https://jira.corp.adobe.com/browse/SWC-2467), `FieldAssociationController`

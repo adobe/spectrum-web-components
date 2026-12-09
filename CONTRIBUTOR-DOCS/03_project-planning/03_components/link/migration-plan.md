@@ -269,7 +269,7 @@ Follow the [component accessibility specification](./component-accessibility-spe
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-**Link-specific deviation:** the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) describes the default **core + `sp-*` SWC** split. For Link, the **primary** gen2 deliverable is **shared CSS + documentation** with **native anchors** (**Q2** resolved). Packaging defaults are **set** in [Recommended packaging (default)](#recommended-packaging-default) (including **PR 6304** review).
+**Link-specific deviation:** the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) describes the default **core + `sp-*` SWC** split. For Link, the **primary** gen2 deliverable is **shared CSS + documentation** with **native anchors** (**Q2** resolved). Packaging defaults are **set** in [Recommended packaging (default)](#recommended-packaging-default) (including **PR 6304** review).
 
 | Layer | Path | Contains |
 | ----- | ---- | -------- |
@@ -404,7 +404,7 @@ Planned rendering shape (native-`<a>` model — **preferred**):
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md)
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)
@@ -418,7 +418,7 @@ Planned rendering shape (native-`<a>` model — **preferred**):
 - [React Spectrum — Link](https://react-spectrum.adobe.com/Link)
 - [Spectrum CSS — `spectrum-two` / `components/link`](https://github.com/adobe/spectrum-css/tree/spectrum-two/components/link)
 - [Spectrum CSS migration PR (context)](https://github.com/adobe/spectrum-css/pull/3570)
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - [gen2 Typography migration guide](../../../../gen2/packages/swc/components/typography/migration-guide.mdx)
 - [gen2 — Semantic HTML and ARIA](../../../../gen2/packages/swc/.storybook/guides/accessibility-guides/semantic_html_aria.mdx)
 - Epic: [SWC-1956](https://jira.corp.adobe.com/browse/SWC-1956) — Link migration (program Epic)

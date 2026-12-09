@@ -59,10 +59,11 @@ import { when } from 'lit/directives/when.js';
 Imports from `@adobe/spectrum-wc` or `@spectrum-web-components`.
 
 ```ts
+import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller/index.js';
+import { SlotTextController } from '@adobe/spectrum-wc-core/controllers/slot-text-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
-import { ObserveSlotPresence } from '@adobe/spectrum-wc-core/mixins/observe-slot-presence.js';
-import { ObserveSlotText } from '@adobe/spectrum-wc-core/mixins/observe-slot-text.js';
+import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils/index.js';
 ```
 
 ### Group 3: Side-effect imports
@@ -122,14 +123,20 @@ import { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
 // Group 2: Internal packages
+import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller/index.js';
+import { SlotTextController } from '@adobe/spectrum-wc-core/controllers/slot-text-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
-import { ObserveSlotPresence } from '@adobe/spectrum-wc-core/mixins/observe-slot-presence.js';
-import { ObserveSlotText } from '@adobe/spectrum-wc-core/mixins/observe-slot-text.js';
+import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils/index.js';
 
 // Group 4: Relative imports
 import {
+  BADGE_VALID_SIZES,
+  BADGE_VARIANTS,
+  BADGE_VARIANTS_COLOR,
   BADGE_VARIANTS_SEMANTIC,
+  type BadgeColorVariant,
+  type BadgeSize,
   type BadgeVariant,
   FIXED_VALUES,
   type FixedValues,
@@ -146,13 +153,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { when } from 'lit/directives/when.js';
 
 // Group 2: Internal packages
-import {
-  BADGE_VALID_SIZES,
-  BADGE_VARIANTS,
-  BADGE_VARIANTS_COLOR,
-  BadgeBase,
-  type BadgeVariant,
-} from '@adobe/spectrum-wc-core/components/badge';
+import { BadgeBase } from '@adobe/spectrum-wc-core/components/badge';
 
 // Group 5: Style imports
 import styles from './badge.css';
@@ -241,7 +242,7 @@ The SWC `index.ts` only re-exports the concrete class. It doesn't register anyth
 export * from './Badge.js';
 ```
 
-For more on type file patterns (naming, structure, S1/S2 split), see [Component types](08_component-types.md).
+For more on type file patterns (naming, structure, derived types), see [Component types](08_component-types.md).
 
 ## Element registration
 

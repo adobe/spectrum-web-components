@@ -30,10 +30,10 @@ This guide explains when to use each composition pattern in gen2. There are four
 
 | Pattern | What it does | Adds to class hierarchy? | Example in gen2 |
 |---------|-------------|--------------------------|---------------------|
-| **Mixin** | Adds properties, methods, and lifecycle to a class | Yes | `SizedMixin`, `ObserveSlotText`, `ObserveSlotPresence` |
-| **Controller** | Attaches optional behavior to a host element | No | `LanguageResolutionController` |
-| **Directive** | Encapsulates rendering logic used in templates | No | `classMap`, `when`, `ifDefined`, `styleMap` |
-| **Interface** | Defines a structural contract (shape of an object) | No | `SizedElementInterface`, `SlotPresenceObservingInterface` |
+| **Mixin** | Adds properties, methods, and lifecycle to a class | Yes | `SizedMixin`, `PendingMixin`, `LabellingMixin` |
+| **Controller** | Attaches optional behavior to a host element | No | `SlotPresenceController`, `SlotTextController`, `LanguageResolutionController` |
+| **Directive** | Encapsulates rendering logic used in templates | No | `classMap`, `when`, `renderFieldLabel`, `renderPendingSpinner` |
+| **Interface** | Defines a structural contract (shape of an object) | No | `SizedElementInterface`, `PendingInterface` |
 
 ## When to use each pattern
 
@@ -50,8 +50,8 @@ Use a mixin when the shared behavior needs to **become part of the class**. Mixi
 **Examples in gen2:**
 
 - `SizedMixin` — adds a `size` property with validation and default values
-- `ObserveSlotText` — observes slotted text content and sets `slotHasContent`
-- `ObserveSlotPresence` — observes whether slotted elements are present
+- `PendingMixin`: adds the `pending` state and its accessible busy label
+- `LabellingMixin`: adds the label and accessible-name properties shared by form fields
 
 ### Controller
 
@@ -65,11 +65,13 @@ Use a controller when the behavior is **optional and self-contained**. Controlle
 
 **Examples in gen2:**
 
+- `SlotPresenceController`: reports whether elements matching a selector are slotted
+- `SlotTextController`: reports whether a slot has meaningful text content
 - `LanguageResolutionController` — resolves the component's language from `<html lang>`, browser settings, or a provider
 
 ### Directive
 
-Use a directive when the shared logic is **template rendering logic**. Directives transform values in `html` templates. Lit provides many built-in directives; custom directives are possible but not currently used in gen2.
+Use a directive when the shared logic is **template rendering logic**. Directives and render helpers transform values or return templates in `html`. Lit provides many built-in directives. gen2's own render helpers live in `core/directives/`, the only place in core that renders templates; see [Directive composition](15_directive-composition.md).
 
 **Good for:**
 
@@ -78,12 +80,12 @@ Use a directive when the shared logic is **template rendering logic**. Directive
 - Dynamic styles (`styleMap`)
 - Handling undefined attribute values (`ifDefined`)
 
-**Examples in gen2 (all built-in Lit directives):**
+**Examples in gen2:**
 
-- `classMap` — builds a class string from an object
-- `when` — conditionally renders content
-- `ifDefined` — only sets an attribute if the value is defined
-- `styleMap` — builds an inline style string from an object
+- `classMap`: builds a class string from an object (Lit)
+- `when`: conditionally renders content (Lit)
+- `ifDefined`: only sets an attribute if the value is defined (Lit)
+- `renderFieldLabel`, `renderFieldDescription`, `renderPendingSpinner`: gen2 render helpers in `core/directives/`
 
 ### Interface
 
@@ -98,8 +100,7 @@ Use an interface when you need to define the **shape** of an object without addi
 **Examples in gen2:**
 
 - `SizedElementInterface` — describes the public API of `SizedMixin`
-- `SlotTextObservingInterface` — describes the public API of `ObserveSlotText`
-- `SlotPresenceObservingInterface` — describes the public API of `ObserveSlotPresence`
+- `PendingInterface`: describes the public API of `PendingMixin`
 - `HTMLElementTagNameMap` augmentation — declares custom element tag types
 
 ## Decision guide

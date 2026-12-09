@@ -184,7 +184,7 @@ Then add rows for **name**, **states**, **ARIA properties**, **accessibility eff
 
 ### Shadow DOM and cross-root ARIA Issues
 
-- **Heading text must be exactly:** `### Shadow DOM and cross-root ARIA Issues` (word **Issues** capitalized).
+- **Heading text must be exactly:** `### Shadow DOM and cross-root ARIA issues` (sentence case, like every heading).
 - **If** the component has **no** cross-root ARIA concerns (no reliance on **ID references** that must resolve across shadow boundaries, e.g. `aria-labelledby` / `aria-describedby` pointing at shadow-only IDs) **and** it is **not** a **form-associated** control (or otherwise dependent on cross-root labeling in ways that need a written plan), the **entire body** of the subsection should be a single word: **`None`** (no extra sentences).
 - **Otherwise** describe the concrete issues and required accessibility outcomes (e.g. names and descriptions must resolve across supported compositions). Reference existing supported mechanisms such as `ElementInternals` or `aria-*` delegation when relevant; leave new implementation-strategy selection to the migration plan.
 
@@ -266,12 +266,12 @@ When the analysis doc is complete and ready for review, generate a GitHub PR des
 
 ### Variable substitution rules
 
-| Placeholder                      | Value                                                                 | Example                 |
-| -------------------------------- | --------------------------------------------------------------------- | ----------------------- |
-| `{{component-name}}`             | Package name, kebab-case                                              | `icon`, `picker-button` |
-| `{{branch-name}}`                | GitHub branch, format `<username>/swc-<jira-number>-<component>-a11y` | `nikkimk/icon-a11y`     |
-| `{{component-a11y-JIRA-ticket}}` | Jira ID for this component's accessibility specification ticket       | `SWC-2146`              |
-| `{{component-readable-name}}`    | Human-readable name, first letter capitalized                         | `Icon`, `Color handle`  |
+| Placeholder                      | Value                                                           | Example                                |
+| -------------------------------- | --------------------------------------------------------------- | -------------------------------------- |
+| `{{component-name}}`             | Package name, kebab-case                                        | `icon`, `picker-button`                |
+| `{{branch-name}}`                | GitHub branch name; follow the `branch-naming` skill            | `nikkimk/docs-icon-a11y-spec-swc-1757` |
+| `{{component-a11y-JIRA-ticket}}` | Jira ID for this component's accessibility specification ticket | `SWC-2146`                             |
+| `{{component-readable-name}}`    | Human-readable name, first letter capitalized                   | `Icon`, `Color handle`                 |
 
 ### PR settings
 

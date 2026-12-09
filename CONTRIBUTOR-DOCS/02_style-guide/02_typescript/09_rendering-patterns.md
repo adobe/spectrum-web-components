@@ -86,7 +86,7 @@ const divider = (): TemplateResult => html`<hr />`;
 
 ## Shared render templates
 
-When the same anatomy is rendered by **multiple concrete components** (not just multiple call sites within one file), promote the shared markup out of `render()` entirely into its own file: a standalone function that takes an options object and returns a `TemplateResult`. This is the render-logic counterpart to a `_lit-styles/` CSS fragment (see [Shared Lit CSS fragments](../01_css/07_stylesheets.md#shared-lit-css-fragments-lit-styles)) — same motivation, one structural definition with several consumers, applied to markup instead of CSS.
+When the same anatomy is rendered by **multiple concrete components** (not just multiple call sites within one file), promote the shared markup out of `render()` entirely into its own file: a standalone function that takes an options object and returns a `TemplateResult`. This is the render-logic counterpart to a `_lit-styles/` CSS fragment (see [Shared Lit CSS fragments](../01_css/07_stylesheets.md#shared-lit-css-fragments-lit-styles)): same motivation, one structural definition with several consumers, applied to markup instead of CSS.
 
 **Example from `card/card-template.ts`:**
 

@@ -191,7 +191,7 @@ Inherited: `SizedMixin(Focusable)` — `tabIndex` / `focus` / `blur` / `click` d
 
 | Topic | Assessment |
 |---|---|
-| **Upstream gen2 components** | Accordion does not require another incomplete gen2 composite; it uses **core** + **base** + **icons** patterns. Follow the [badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) for core/SWC layout. |
+| **Upstream gen2 components** | Accordion does not require another incomplete gen2 composite; it uses **core** + **base** + **icons** patterns. Follow the [badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) for core/SWC layout. |
 | **Cross-component API alignment** | **`level`** / heading naming should stay aligned with **illustrated message** and **card** when those specs exist ([component accessibility specification](./component-accessibility-specification.md)). **`quiet`** / host **`disabled`** naming should match other gen2 components that expose the same Spectrum concepts ([React Spectrum alignment considerations](#react-spectrum-alignment-considerations)). |
 | **Step 1 (analyze rendering and styling)** | Complete — key findings and DOM changes are captured in this plan. |
 
@@ -282,7 +282,7 @@ For **`allow-multiple` false**, the parent must keep **at most one** item **`ope
 | Document | Use |
 |---|---|
 | [Component accessibility specification](./component-accessibility-specification.md) | WCAG 2.2 AA target, disabled matrix, keyboard, testing expectations. |
-| [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md) | Phase order and quality gates. |
+| [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md) | Phase order and quality gates. |
 
 ---
 
@@ -290,7 +290,7 @@ For **`allow-multiple` false**, the parent must keep **at most one** item **`ope
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other at runtime.
 
-Follow the [washing machine — core vs SWC](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#core-vs-swc-where-does-code-go) split. The [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) is the concrete pattern for file layout.
+Follow the [washing machine, core vs SWC](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#core-vs-swc-where-does-code-go) split. The [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) is the concrete pattern for file layout.
 
 | Layer | Path | Contains |
 |---|---|---|
@@ -365,7 +365,7 @@ The disclosure **`<button>`** is the **only** toggle target (`@click=${this.togg
 
 ## Migration checklist
 
-Gates align with [01_washing-machine-workflow.md](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md).
+Gates align with [01_washing-machine-workflow/README.md](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md).
 
 ### Preparation (this ticket)
 
@@ -447,7 +447,7 @@ Gates align with [01_washing-machine-workflow.md](../../02_workstreams/02_gen2-c
 ## References
 
 - [React Spectrum S2 — Accordion](https://react-spectrum.adobe.com/Accordion) (`isQuiet`, `isDisabled` on **`Accordion`**, item-level flags)
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [Migration project planning (epics / tickets)](../../02_workstreams/02_gen2-component-migration/03_migration-project-planning.md)
 - [Component accessibility specification](./component-accessibility-specification.md)
 - [1st-gen source — `Accordion.ts`](../../../../1st-gen/packages/accordion/src/Accordion.ts)
@@ -455,4 +455,4 @@ Gates align with [01_washing-machine-workflow.md](../../02_workstreams/02_gen2-c
 - [1st-gen tests directory](../../../../1st-gen/packages/accordion/test/)
 - [1st-gen README](../../../../1st-gen/packages/accordion/README.md)
 - [1st-gen accordion item doc](../../../../1st-gen/packages/accordion/accordion-item.md)
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)

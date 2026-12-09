@@ -315,7 +315,7 @@ Sourced from [`component-accessibility-specification.md`](./component-accessibil
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) for structural patterns.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) for structural patterns.
 
 | Layer | Path | Contains |
 | --- | --- | --- |
@@ -517,7 +517,7 @@ All drafting-time questions are resolved. Resolutions:
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md)
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)
@@ -535,6 +535,6 @@ All drafting-time questions are resolved. Resolutions:
 - [React Spectrum S2 Meter](https://react-spectrum.adobe.com/Meter)
 - [gen2 code reference — `ProgressCircleBase`](../../../../gen2/packages/core/components/progress-circle/ProgressCircle.base.ts) — locale formatting via `LanguageResolutionController` + `Intl.NumberFormat`; DEBUG accessible-name warning pattern
 - [gen2 code reference — `ProgressCircle`](../../../../gen2/packages/swc/components/progress-circle/ProgressCircle.ts) — SWC layer render shape and `aria-value*` binding pattern
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - [Figma — Loading animation discovery](https://www.figma.com/design/42VzvpW262EAUbYsadO4e8/Loading-animation-discovery?node-id=478-948207)
 - Epic: [SWC-2005](https://jira.corp.adobe.com/browse/SWC-2005) — Meter component migration

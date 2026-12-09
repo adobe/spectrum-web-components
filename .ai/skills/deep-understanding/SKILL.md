@@ -76,6 +76,6 @@ Phrases that signal depth: **"deeply"**, **"in great detail"**, **"intricacies"*
 
 ## Output file
 
-- **Default**: `research.md` (in the folder under study, or repo root if scope is broad).
+- **Default**: `research.md` at the repo root. `.gitignore` ignores only that path, so a `research.md` anywhere else ends up in a commit.
 - **User can specify**: e.g. `docs/notifications-research.md`, `CONTRIBUTOR-DOCS/.../findings.md`.
 - **Format**: Markdown with clear headings (overview, how it works, components, specifics, bugs/risks if applicable, open questions).

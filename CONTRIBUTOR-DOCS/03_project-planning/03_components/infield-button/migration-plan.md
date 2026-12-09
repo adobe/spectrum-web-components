@@ -153,9 +153,9 @@ This full modifier surface will not be carried forward to gen2.
 
 | Package | Role |
 | ------- | ---- |
-| `@spectrum-web-components/core/components/button` | Provides gen2 `ButtonBase`, `BUTTON_VALID_SIZES`, `ObserveSlotPresence`, `ObserveSlotText` |
-| `@spectrum-web-components/core/element` | Provides `SpectrumElement` |
-| `@spectrum-web-components/core/mixins` | Provides `SizedMixin` |
+| `@adobe/spectrum-wc-core/components/button` | Provides gen2 `ButtonBase`, `BUTTON_VALID_SIZES`, `ObserveSlotPresence`, `ObserveSlotText` |
+| `@adobe/spectrum-wc-core/element` | Provides `SpectrumElement` |
+| `@adobe/spectrum-wc-core/mixins` | Provides `SizedMixin` |
 | `spectrum-css` (`spectrum-two` branch) `components/infieldbutton/index.css` | S2 CSS baseline (**confirmed — Q2 resolved; see [Styling](#styling)**) |
 
 ---
@@ -347,7 +347,7 @@ Full details are in the [component accessibility specification](./component-acce
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
 
 | Layer | Path | Contains |
 | ----- | ---- | -------- |
@@ -553,7 +553,7 @@ html`
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md)
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)
@@ -571,6 +571,6 @@ html`
 - [S2 Token specs — In-field button (Figma)](https://www.figma.com/design/eoZHKJH9WZLbrCvGQf3GnsY/S2-Token-specs?node-id=814-8689) — token values reference
 - [WAI-ARIA APG: Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
 - [Focus management (contributor guide)](../../../01_contributor-guides/14_focus-management.md)
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - Epic: SWC-2105 — Infield Button epic
 - Migration plan ticket: SWC-2107

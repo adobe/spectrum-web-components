@@ -1,6 +1,6 @@
 ---
 name: session-retrospective
-description: Document lessons learned after completing work, especially when the user corrected planning documents or implementation. Creates and maintains topic lessons files in .ai/memory/ that load as path-scoped instructions. Use when the user says "remember this", "log this lesson", "save this for next time", "add to memory", or "review the session and update memory", when the user corrects your work, or after substantial work.
+description: Turns corrections and surprises into a check (lint rule, validator, or test) when a machine can catch them, and into a lesson in .ai/memory/ only when they need judgment. Use when the user says "remember this", "log this lesson", "save this for next time", "add to memory", or "review the session and update memory", when the user corrects your work, or after substantial work.
 ---
 
 # Session retrospective
@@ -44,11 +44,20 @@ For each correction or surprise, ask: **what would have prevented this mistake?*
 
 Skip corrections that are one-offs or already obvious from the error message.
 
-### 2. Check existing lessons first
+### 2. Route it: check, not lesson, when a machine can catch it
 
-Read every file in `.ai/memory/` before writing. Update an existing lesson if the new information adds nuance or corrects it. Never create a duplicate entry.
+For each item, ask: **can a linter, validator, or test catch this?**
 
-### 3. Write to the matching `.ai/memory/<descriptor>-lessons.md` file
+- **Yes:** write the check (an ESLint or Stylelint rule, a `.ai/scripts` or `scripts/validate-*` check, or a test), and fix the existing violations or add a baseline. If you can't write it now, open a GitHub issue labeled `ai-check` that describes the rule and an example violation. Don't add a lesson for it; the check is the lesson.
+- **No, it needs judgment:** continue to step 3 and write a lesson.
+
+When a check later covers an existing lesson, delete the lesson, or mark it with `enforcedBy:` frontmatter if the validators support it for that file.
+
+### 3. Check existing lessons first
+
+Read the `.ai/memory/` file for the topic before writing (its `paths` frontmatter says when it loads). Update an existing lesson if the new information adds nuance or corrects it. Never create a duplicate entry.
+
+### 4. Write to the matching `.ai/memory/<descriptor>-lessons.md` file
 
 Group lessons by **category**, not by date. Categories:
 
@@ -62,7 +71,7 @@ Group lessons by **category**, not by date. Categories:
 
 Add new categories when none of the above fit.
 
-### 4. Format
+### 5. Format
 
 Each lesson is **one or two sentences**:
 
@@ -79,12 +88,12 @@ Each lesson is **one or two sentences**:
 
 Lessons should be actionable. A future agent reading them should know exactly what to do differently.
 
-### 5. Keep it scannable
+### 6. Keep it scannable
 
 - Max 1–2 sentences per lesson
 - Update existing lessons rather than appending duplicates
 - If a lesson turns out to be wrong, remove or correct it — stale lessons cause the same problems they were meant to prevent
-- Keep the total file under ~100 lines; if it grows past that, consolidate or remove stale entries
+- Keep the total file under about 100 lines; if it grows past that, consolidate or remove stale entries
 
 ---
 
@@ -99,7 +108,7 @@ Every lessons file needs instruction frontmatter so it loads automatically for m
 description: Accumulated lessons about <topic> in this repository.
 paths:
   - '**' # or a narrower glob, such as '**/*.css'
-excludeAgent: code-review # optional; omit it if code review should use the lessons
+excludeAgent: code-review # optional; omit it when code review should use the lessons, which is the usual case
 ---
 ```
 
@@ -109,6 +118,7 @@ After editing, run `yarn ai:sync` (the pre-commit hook does this) to regenerate 
 
 ## Checklist
 
+- [ ] Each item that a linter, validator, or test can catch became a check or an `ai-check` issue, not a lesson
 - [ ] Lessons are in `.ai/memory/<descriptor>-lessons.md`, not in a session-specific file
 - [ ] The file has instruction frontmatter (`description`, quoted `paths`) and `yarn lint:ai` passes
 - [ ] Each lesson is in the correct category
@@ -122,4 +132,4 @@ After editing, run `yarn ai:sync` (the pre-commit hook does this) to regenerate 
 
 A retrospective is complete when:
 
-> Every significant correction from the session is captured as an actionable lesson in the correct category; no duplicates exist; lessons are scannable in under 60 seconds.
+> Every significant correction from the session is either a check (or an `ai-check` issue) or an actionable lesson in the correct category; no duplicates exist; lessons are scannable in under 60 seconds.
