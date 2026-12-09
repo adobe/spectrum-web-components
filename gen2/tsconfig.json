@@ -20,6 +20,32 @@
       "@swc-test-helpers/dom": ["./test/helpers/dom/index.ts"],
       "@swc-test-helpers/playwright": ["./test/helpers/playwright/index.ts"]
     },
+    // Template checks for `yarn lint:lit` (scripts/lint-lit.js) and the Lit
+    // editor plugin. `popover` and `inert` are HTML attributes that
+    // lit-analyzer's HTML data predates. `swc-creation-scope-probe` is never
+    // defined: `core/element/scoped-registry.ts` renders it to see which
+    // registry Lit uses. `no-missing-import` is off because
+    // gen2 registers child elements through `static dependencies` and scoped
+    // registries, not side-effect imports. `no-missing-element-type-definition`
+    // stays off because the `swc-*.ts` files, not the classes with a
+    // `static tagName`, declare `HTMLElementTagNameMap`.
+    "plugins": [
+      {
+        "globalAttributes": ["popover", "inert"],
+        "globalTags": ["swc-creation-scope-probe"],
+        "name": "ts-lit-plugin",
+        "rules": {
+          "no-incompatible-type-binding": "error",
+          "no-missing-element-type-definition": "off",
+          "no-missing-import": "off",
+          "no-unknown-attribute": "error",
+          "no-unknown-property": "error",
+          "no-unknown-slot": "error",
+          "no-unknown-tag-name": "error"
+        },
+        "strict": true
+      }
+    ],
     "rootDir": "./"
   },
   "exclude": [

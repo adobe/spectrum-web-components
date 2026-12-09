@@ -46,7 +46,7 @@ function getImplicitRole(element: Element): string | null {
 
   // Check aria-query's elementRoles map
   // elementRoles is a Map where keys are objects like { name: 'button' }
-  for (const [key, roleSet] of elementRoles) {
+  for (const [key, roleSet] of elementRoles.entries()) {
     const roleKey = key as ElementRoleKey;
     if (roleKey.name === tagName) {
       // Check if attributes match (for elements like input with type)
@@ -830,11 +830,11 @@ export default class ScreenReader {
     }
 
     mutations.forEach((mutation) => {
-      const target = mutation.target as Element;
+      const target = mutation.target;
 
       // Check if this is inside a live region
       const liveRegion = (
-        target.closest ? target : (target.parentElement as Element)
+        target instanceof Element ? target : target.parentElement
       )?.closest('[aria-live], [role="alert"], [role="status"], [role="log"]');
       if (!liveRegion) {
         return;

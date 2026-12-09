@@ -1,0 +1,32 @@
+{
+  // Type-checks the shipped source with the index-access flags on. The swc
+  // project also holds the tests and stories, which don't use these flags
+  // yet. Nothing is written.
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "noEmit": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.stories.ts",
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "**/*.vrt.ts",
+    "**/stories/**",
+    "**/test/**"
+  ],
+  "extends": "./tsconfig.json",
+  "include": [
+    "components/**/*.ts",
+    "patterns/**/*.ts",
+    "registry/**/*.ts",
+    "utils/**/*.ts",
+    "*.d.ts"
+  ],
+  "references": [{ "path": "../core" }, { "path": "../icons" }]
+}

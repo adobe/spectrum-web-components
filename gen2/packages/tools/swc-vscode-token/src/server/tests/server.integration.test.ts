@@ -87,7 +87,11 @@ function runCase({
     );
   }
 
-  const result = applyTextEdit(doc, item.textEdit!);
+  if (!item.textEdit || !TextEdit.is(item.textEdit)) {
+    throw new Error(`Completion "${select}" has no plain text edit.`);
+  }
+
+  const result = applyTextEdit(doc, item.textEdit);
   expect(result).toBe(expected);
 }
 

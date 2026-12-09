@@ -28,7 +28,7 @@ export const OverviewStory = () => {
   if (!primaryStory) {
     return null;
   }
-  primaryStory.args = null;
+  primaryStory.args = undefined;
 
   const componentName = formatTitle(resolvedOf.preparedMeta?.title);
   const fileName: string | undefined =
