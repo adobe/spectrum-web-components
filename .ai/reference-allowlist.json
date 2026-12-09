@@ -38,12 +38,6 @@
       "file": "CONTRIBUTOR-DOCS/03_project-planning/03_components/tooltip/migration-plan.md",
       "reason": "Links to a sibling spectrum-css checkout, outside this repository.",
       "ref": "../../../../../spectrum-css/components/tooltip/index.css"
-    },
-    {
-      "file": "CONTRIBUTOR-DOCS/03_project-planning/03_components/tooltip/migration-plan.md",
-      "reason": "refs/specifier: core's package.json lists its exports by hand and has no hover-controller entry yet; generating the exports from the source tree adds it.",
-      "ref": "@adobe/spectrum-wc-core/controllers/hover-controller",
-      "temporary": true
     }
   ],
   "runtimePaths": [".ai/handoffs"]
