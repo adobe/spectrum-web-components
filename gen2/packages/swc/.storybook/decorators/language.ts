@@ -51,6 +51,11 @@ function applyLanguageAndFontKit(
 
   root.setAttribute('dir', textDirection);
 
+  // Vitest runs don't load web fonts; see `previewHead` in main.ts.
+  if (window.__SWC_WEB_FONTS_DISABLED__) {
+    return;
+  }
+
   // If the fonts are actively loading, do not re-trigger the load
   if (window.FontsLoading === true) {
     return;

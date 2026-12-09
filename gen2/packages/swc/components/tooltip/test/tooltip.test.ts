@@ -835,13 +835,10 @@ export const PlacementsTest: Story = {
         canvasElement,
         'swc-tooltip'
       );
-      for (const placement of TOOLTIP_PLACEMENTS) {
-        const tooltip = tooltips.find((t) => t.placement === placement);
-        expect(
-          tooltip,
-          `tooltip with placement="${placement}" is rendered`
-        ).toBeTruthy();
-      }
+      expect(
+        tooltips.map((t) => t.placement).sort(),
+        'one tooltip per placement'
+      ).toEqual([...TOOLTIP_PLACEMENTS].sort());
     });
 
     // Open each placement in turn via focus. DOM render order: top → right → end → bottom → left → start.
@@ -859,6 +856,13 @@ export const PlacementsTest: Story = {
         `opens ${placementOrder[i]} placement tooltip via focus`,
         async () => {
           await focusOpen(buttons[i], tooltips[i]);
+          expect(tooltips[i].placement).toBe(placementOrder[i]);
+          await waitFor(() =>
+            expect(
+              tooltips[i].getAttribute('actual-placement'),
+              'the tooltip resolves a physical side'
+            ).toMatch(/^(top|bottom|left|right)$/)
+          );
         }
       );
     }

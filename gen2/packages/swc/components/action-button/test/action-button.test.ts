@@ -379,20 +379,26 @@ export const AnatomyTest: Story = {
     await step(
       'renders label-only button with visible text content',
       async () => {
-        const labelOnly = buttons[0];
-        expect(labelOnly, 'label-only button is rendered').toBeTruthy();
-        expect(
-          labelOnly.textContent?.trim(),
-          'label-only button has non-empty text'
-        ).toBeTruthy();
+        const [labelOnly] = buttons;
+        expect(labelOnly.textContent?.trim(), 'visible label').toBe(
+          'Label only'
+        );
       }
     );
 
     await step('renders icon-and-label button with slotted icon', async () => {
-      const withIcon = buttons.find((b) => b.querySelector('[slot="icon"]'));
-      expect(withIcon, 'icon+label button is rendered').toBeTruthy();
-      const slottedIcon = withIcon?.querySelector('[slot="icon"]');
-      expect(slottedIcon, 'icon slot is populated').toBeTruthy();
+      const withIcon = buttons.find(
+        (b) => b.querySelector('[slot="icon"]') && b.textContent?.trim() !== ''
+      )!;
+      expect(withIcon.textContent?.trim(), 'visible label').toBe(
+        'Icon and label'
+      );
+      const iconSlot =
+        withIcon.renderRoot.querySelector<HTMLSlotElement>('slot[name="icon"]');
+      expect(
+        iconSlot?.assignedElements().map((icon) => icon.localName),
+        'the icon is assigned to the icon slot'
+      ).toEqual(['swc-icon-edit']);
     });
   },
 };

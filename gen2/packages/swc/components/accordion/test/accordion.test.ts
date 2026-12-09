@@ -334,23 +334,25 @@ export const AnatomyTest: Story = {
 
     await step('label slot projects into the header button', async () => {
       for (const item of items) {
-        const header = getHeader(item);
-        const labelSlot = header.querySelector('slot[name="label"]');
+        const labelSlot =
+          getHeader(item).querySelector<HTMLSlotElement>('slot[name="label"]');
         expect(
-          labelSlot,
-          'label slot is inside the header button'
-        ).toBeTruthy();
+          labelSlot?.assignedElements(),
+          'the label is assigned to the slot inside the header button'
+        ).toEqual([item.querySelector('[slot="label"]')]);
       }
     });
 
     await step('default slot is the panel content area', async () => {
       for (const item of items) {
-        const panel = getContentPanel(item);
-        const defaultSlot = panel.querySelector('slot:not([name])');
+        const defaultSlot =
+          getContentPanel(item).querySelector<HTMLSlotElement>(
+            'slot:not([name])'
+          );
         expect(
-          defaultSlot,
-          'unnamed slot is inside the content panel'
-        ).toBeTruthy();
+          defaultSlot?.assignedElements(),
+          'unslotted children are assigned inside the content panel'
+        ).toEqual(Array.from(item.querySelectorAll(':scope > :not([slot])')));
       }
     });
 
@@ -365,13 +367,16 @@ export const AnatomyTest: Story = {
           'at least one item has slotted actions content'
         ).toBeTruthy();
 
-        const actionsContainer = itemWithActions!.shadowRoot!.querySelector(
-          '.swc-AccordionItem-actions'
-        );
+        const actionsSlot =
+          itemWithActions!.shadowRoot!.querySelector<HTMLSlotElement>(
+            '.swc-AccordionItem-actions slot[name="actions"]'
+          );
         expect(
-          actionsContainer,
-          'actions container renders when actions slot is used'
-        ).toBeTruthy();
+          actionsSlot?.assignedElements(),
+          'the actions container holds the slotted actions'
+        ).toEqual(
+          Array.from(itemWithActions!.querySelectorAll('[slot="actions"]'))
+        );
       }
     );
   },

@@ -325,11 +325,18 @@ export const DescriptionPresentTest: Story = {
     const roleEl = getRoleEl(meter);
 
     await step('description slot is referenced via aria-describedby', () => {
-      const describedBy = roleEl.getAttribute('aria-describedby');
-      expect(describedBy).toBeTruthy();
+      const describedBy = roleEl.getAttribute('aria-describedby') ?? '';
+      const description = meter.shadowRoot?.getElementById(describedBy);
+      const slot = description?.querySelector<HTMLSlotElement>(
+        'slot[name="description"]'
+      );
       expect(
-        meter.shadowRoot?.getElementById(describedBy as string)
-      ).toBeTruthy();
+        slot
+          ?.assignedNodes()
+          .map((node) => node.textContent)
+          .join(''),
+        'aria-describedby points at the slotted description'
+      ).toBe('2 GB of 5 GB used');
     });
   },
 };

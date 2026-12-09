@@ -14,7 +14,9 @@ import { html } from 'lit';
 import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
+  finishTransitions,
   getComponent,
+  useManualClock,
   waitForEvent,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
@@ -23,6 +25,7 @@ import { Menu, MenuItem } from '@adobe/spectrum-wc/menu';
 import {
   MENU_ITEM_VALID_SIZES,
   MENU_PLACEMENTS,
+  MENU_TYPEAHEAD_TIMEOUT_MS,
   MENU_VALID_SIZES,
 } from '@adobe/spectrum-wc-core/components/menu';
 import { isTopDismissible } from '@adobe/spectrum-wc-core/utils/index.js';
@@ -213,6 +216,13 @@ export const LifecycleEventsTest: Story = {
   ...OpenAndClose,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const surface = menu.shadowRoot!.querySelector('.swc-Menu')!;
+    // The after-events wait on the surface's transition. Finish it rather
+    // than wait it out, so a slow machine can't miss the event timeout.
+    const settle = async (): Promise<void> => {
+      await menu.updateComplete;
+      finishTransitions(surface);
+    };
 
     await step('fires swc-open and swc-after-open when opened', async () => {
       // swc-after-open waits on the transition, so it can land either side
@@ -222,6 +232,7 @@ export const LifecycleEventsTest: Story = {
 
       menu.open = true;
       await openPromise;
+      await settle();
       await afterOpenPromise;
     });
 
@@ -231,6 +242,7 @@ export const LifecycleEventsTest: Story = {
 
       menu.open = false;
       await closePromise;
+      await settle();
       await afterClosePromise;
     });
 
@@ -239,12 +251,14 @@ export const LifecycleEventsTest: Story = {
       const afterOpenPromise = waitForEvent(menu, 'swc-after-open');
       menu.open = true;
       const openEvent = await openPromise;
+      await settle();
       const afterOpenEvent = await afterOpenPromise;
 
       const closePromise = waitForEvent(menu, 'swc-close');
       const afterClosePromise = waitForEvent(menu, 'swc-after-close');
       menu.open = false;
       const closeEvent = await closePromise;
+      await settle();
       const afterCloseEvent = await afterClosePromise;
 
       for (const [name, event] of [
@@ -1037,29 +1051,37 @@ export const CloseDuringEntranceKeepsPositionTest: Story = {
     await step(
       'a surface closed mid-entrance keeps its position until it fades out',
       async () => {
+        // Slow the fade so a loaded machine still renders several frames
+        // of it; the behavior under test doesn't depend on the duration.
+        surface.style.transitionDuration = '600ms';
         menu.open = true;
         // Close mid-entrance, once the fade-in is visibly under way.
-        for (
-          let frame = 0;
-          frame < 60 && parseFloat(getComputedStyle(surface).opacity) < 0.3;
-          frame++
-        ) {
-          await nextFrame();
-        }
+        await waitFor(() =>
+          expect(parseFloat(getComputedStyle(surface).opacity)).toBeGreaterThan(
+            0.3
+          )
+        );
         menu.open = false;
-        for (let frame = 0; frame < 60; frame++) {
+        const frames: { opacity: number; translate: string }[] = [];
+        for (let frame = 0; frame < 240; frame++) {
           await nextFrame();
           const opacity = parseFloat(getComputedStyle(surface).opacity);
-          if (opacity > 0) {
-            expect(
-              surface.style.translate,
-              `a visible surface (opacity ${opacity}) keeps its position`
-            ).not.toBe('');
-          } else if (surface.style.translate === '') {
+          frames.push({ opacity, translate: surface.style.translate });
+          if (opacity === 0 && surface.style.translate === '') {
             break;
           }
         }
+        const visibleFrames = frames.filter(({ opacity }) => opacity > 0);
+        expect(
+          visibleFrames.length,
+          'the surface was still fading out after the close'
+        ).toBeGreaterThan(0);
+        expect(
+          visibleFrames.filter(({ translate }) => translate === ''),
+          'every visible frame keeps its position'
+        ).toEqual([]);
         expect(surface.style.translate, 'cleared once faded out').toBe('');
+        surface.style.removeProperty('transition-duration');
       }
     );
   },
@@ -1480,14 +1502,18 @@ export const DisconnectCleanupTest: Story = {
 
         // Wait for swc-close so `_dispatchClose` has actually armed the
         // deferred after-event, then remove while it is still pending.
+        const clock = useManualClock(menu3);
         const closePromise = waitForEvent(menu3, 'swc-close');
         menu3.open = false;
         await closePromise;
+        expect(
+          clock.pendingCount,
+          'precondition: the close armed the fallback timer'
+        ).toBe(1);
         menu3.remove();
 
-        // Longer than the surface's 200ms transition plus runAfterTransition's
-        // 100ms fallback buffer, so a surviving timer would have fired by now.
-        await new Promise((r) => setTimeout(r, 500));
+        expect(clock.pendingCount, 'removal cancelled the fallback').toBe(0);
+        clock.runAll();
 
         expect(
           afterCloseFired,
@@ -1916,6 +1942,7 @@ export const ItemTypeaheadTest: Story = {
     await waitFor(() => expect(menu.open).toBe(true));
     const rows = getRows(canvasElement);
     await waitFor(() => expect(document.activeElement).toBe(rows[0]));
+    const clock = useManualClock(menu);
 
     await step('a letter moves focus to the row it starts', async () => {
       // Rows are Cut, Copy, Paste; focus starts on Cut.
@@ -1928,31 +1955,34 @@ export const ItemTypeaheadTest: Story = {
     // The buffer is deliberately shared across presses, so each step that
     // means to start a fresh search has to outwait it. Anything shorter and
     // the previous step's letters are still part of the prefix.
-    const letItExpire = (): Promise<void> =>
-      new Promise((resolve) => setTimeout(resolve, 600));
+    const letItExpire = (): void => clock.advance(MENU_TYPEAHEAD_TIMEOUT_MS);
 
     await step('letters accumulate into one prefix', async () => {
-      await letItExpire();
+      letItExpire();
 
       // 'c' matches Cut. 'cu' has to still match it rather than restarting the
       // search at 'u', which would find nothing and leave focus behind.
       rows[2].dispatchEvent(keyEvent('keydown', 'c'));
       expect(document.activeElement, 'c matches Cut').toBe(rows[0]);
 
+      clock.advance(MENU_TYPEAHEAD_TIMEOUT_MS - 1);
       rows[0].dispatchEvent(keyEvent('keydown', 'u'));
-      expect(document.activeElement, 'cu still matches Cut').toBe(rows[0]);
+      expect(
+        document.activeElement,
+        'cu still matches Cut just inside the timeout'
+      ).toBe(rows[0]);
 
       // Reaching the second row needs a prefix only it answers to, and `Copy`
       // is the disabled row here, which typeahead leaves alone. See
       // `ItemTypeaheadDisabledOnlyMatchTest` for what a prefix only it answers
       // to does.
-      await letItExpire();
+      letItExpire();
       rows[0].dispatchEvent(keyEvent('keydown', 'p'));
       expect(document.activeElement, 'p reaches Paste').toBe(rows[2]);
     });
 
     await step('an unmatched letter leaves focus alone', async () => {
-      await letItExpire();
+      letItExpire();
 
       const before = document.activeElement;
       rows[1].dispatchEvent(keyEvent('keydown', 'z'));
@@ -1961,7 +1991,7 @@ export const ItemTypeaheadTest: Story = {
     });
 
     await step('the buffer expires between searches', async () => {
-      await letItExpire();
+      letItExpire();
 
       // A bare 'p' only reaches Paste if 'z' is no longer part of the prefix.
       rows[1].dispatchEvent(keyEvent('keydown', 'p'));
@@ -2603,15 +2633,12 @@ export const ItemActivationKeyGuardTest: Story = {
     const menu = canvasElement.querySelector('swc-menu') as HTMLElement & {
       open: boolean;
     };
-    // The guard's reset is deferred by a macrotask so a key's own default
-    // action runs first, so each check has to let one pass.
-    const settle = (): Promise<void> =>
-      new Promise((resolve) => {
-        setTimeout(resolve);
-      });
-
     await userEvent.click(trigger);
     await waitFor(() => expect(menu.open).toBe(true));
+    // The guard's reset is deferred by a zero-delay timer so a key's own
+    // default action runs first, so each check runs that timer.
+    const clock = useManualClock(menu);
+    const settle = (): void => clock.advance(0);
 
     await step(
       'an unrelated key release does not disarm the guard',
@@ -2628,7 +2655,7 @@ export const ItemActivationKeyGuardTest: Story = {
         // Shift goes down and up inside that Enter press. Only the key that
         // armed the guard may disarm it.
         document.dispatchEvent(keyEvent('keyup', 'Shift'));
-        await settle();
+        settle();
 
         // What the rest of the Enter press produces on the refocused trigger.
         trigger.click();
@@ -2640,7 +2667,7 @@ export const ItemActivationKeyGuardTest: Story = {
 
     await step('releasing the activation key disarms the guard', async () => {
       document.dispatchEvent(keyEvent('keyup', 'Enter'));
-      await settle();
+      settle();
 
       trigger.click();
       await waitFor(() =>
@@ -2660,7 +2687,7 @@ export const ItemActivationKeyGuardTest: Story = {
         // window, or focus moved away mid-press. Without a second release path
         // the guard stays armed and the trigger stops responding for good.
         window.dispatchEvent(new Event('blur'));
-        await settle();
+        settle();
 
         trigger.click();
         await waitFor(() =>
