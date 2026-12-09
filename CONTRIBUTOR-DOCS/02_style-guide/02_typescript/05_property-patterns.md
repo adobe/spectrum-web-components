@@ -32,34 +32,23 @@ Within each [class section](02_class-structure.md), order properties by access l
 2. **protected** properties second
 3. **private** properties last
 
-Static properties appear with their section, not grouped separately. For example, `static readonly VARIANTS` goes in `API TO OVERRIDE`, not in a separate "statics" block.
-
-**Example from Badge.base.ts: API TO OVERRIDE section:**
-
-```ts
-// Static declarations (public by default)
-static readonly VARIANTS_COLOR: readonly string[];
-static readonly VARIANTS: readonly string[];
-
-// Public reactive property
-@property({ type: String, reflect: true })
-public variant: BadgeVariant = 'informative';
-```
+Static properties appear with their section, not grouped separately. For example, `static readonly VARIANTS` goes in `SHARED API`, next to the `variant` property it validates, not in a separate "statics" block.
 
 **Example from Badge.base.ts: SHARED API section:**
 
 ```ts
-// Public static constants
-static readonly FIXED_VALUES: readonly string[] = FIXED_VALUES;
-static readonly VARIANTS_SEMANTIC: readonly string[] = BADGE_VARIANTS_SEMANTIC;
+// Public static arrays of valid values, initialized and precisely typed
+static readonly VARIANTS: readonly BadgeVariant[] = BADGE_VARIANTS;
+static readonly VARIANTS_SEMANTIC: readonly BadgeSemanticVariant[] =
+  BADGE_VARIANTS_SEMANTIC;
+static readonly FIXED_VALUES: readonly FixedValues[] = FIXED_VALUES;
 
-// Public getter/setter
-@property({ reflect: true })
-public get fixed(): FixedValues | undefined { ... }
-public set fixed(fixed: FixedValues | undefined) { ... }
+// Public reactive properties
+@property({ type: String, reflect: true })
+public variant: BadgeVariant = 'neutral';
 
-// Private backing field
-private _fixed?: FixedValues;
+@property({ type: String, reflect: true })
+public fixed?: FixedValues;
 ```
 
 ## Static properties
@@ -69,24 +58,25 @@ Static properties hold values that are the same for every instance of a componen
 - Arrays of valid values (`VARIANTS`, `VALID_SIZES`, `STATIC_COLORS`)
 - The `styles` getter in concrete classes
 
-Static properties always use `static readonly` and are typed as `readonly string[]` or a more specific readonly array type.
+Static properties always use `static readonly`, are typed as a readonly array of the value union, and are initialized in the base class from the `*.types.ts` array. `validateEnum` then checks the values against the property type.
 
 ```ts
-// ✅ Good: static readonly with readonly array type
+// ✅ Good: initialized, readonly, typed with the union
+static readonly VARIANTS_COLOR: readonly BadgeColorVariant[] =
+  BADGE_VARIANTS_COLOR;
+
+// ❌ Bad: uninitialized and typed as string[]
 static readonly VARIANTS_COLOR: readonly string[];
 
-// ❌ Bad: missing readonly on the property
-static VARIANTS_COLOR: readonly string[];
-
-// ❌ Bad: mutable array type
-static readonly VARIANTS_COLOR: string[];
+// ❌ Bad — missing readonly on the property
+static VARIANTS_COLOR: readonly BadgeColorVariant[] = BADGE_VARIANTS_COLOR;
 ```
 
-In concrete classes, static overrides use `static override readonly`:
+A concrete class overrides a static only to narrow it, with `static override readonly`:
 
 ```ts
-// ✅ Good
-static override readonly VARIANTS_COLOR = BADGE_VARIANTS_COLOR;
+// ✅ Good: this element supports fewer variants than the base
+static override readonly VARIANTS: readonly ExampleVariant[] = ['neutral', 'accent'];
 ```
 
 ## Reactive properties with @property()

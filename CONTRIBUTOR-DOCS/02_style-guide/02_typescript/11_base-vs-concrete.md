@@ -65,8 +65,8 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
   validSizes: BADGE_VALID_SIZES,
   defaultSize: 's',
 }) {
-  // API TO OVERRIDE: VARIANTS_COLOR, VARIANTS, variant
-  // SHARED API: FIXED_VALUES, VARIANTS_SEMANTIC, fixed, subtle, outline
+  // SHARED API: VARIANTS, VARIANTS_COLOR, VARIANTS_SEMANTIC, FIXED_VALUES,
+  //   variant, fixed, subtle, outline
   // CONTROLLERS: slotPresence, slotText
   // IMPLEMENTATION: hasIcon getter, update() validation
 }
@@ -112,7 +112,7 @@ When you are not sure where to put code, use this table:
 | Does it import a directive (`classMap`, `when`)? | **SWC** (concrete) |
 | Does it attach a controller? | **Core** (base) |
 | Does it use a mixin? | **Core** (base), in the `extends` clause |
-| Is it a static array of valid values? | **Core** (base), in `API TO OVERRIDE` |
+| Is it a static array of valid values? | **Core** (base), initialized in `SHARED API` |
 | Is it the element's tag name, or an element it renders or requires? | **SWC** (concrete), as `tagName` or in `dependencies` |
 
 **Rule of thumb:** If it has nothing to do with how the component looks, it belongs in core. If it touches styles or templates, it belongs in SWC.
@@ -144,8 +144,7 @@ export class Badge extends BadgeBase {
 export class Badge extends BadgeBase {
   protected override update(changedProperties: PropertyValues): void {
     validateEnum(this, {
-      prop: 'variant',
-      value: this.variant,
+      property: 'variant',
       valid: BadgeBase.VARIANTS,
       url: '…',
     });
@@ -157,9 +156,8 @@ export class Badge extends BadgeBase {
 export abstract class BadgeBase extends SizedMixin(...) {
   protected override update(changedProperties: PropertyValues): void {
     validateEnum(this, {
-      prop: 'variant',
-      value: this.variant,
-      valid: (this.constructor as typeof BadgeBase).VARIANTS,
+      property: 'variant',
+      valid: constructorOf(this, BadgeBase).VARIANTS,
       url: '…',
     });
     super.update(changedProperties);

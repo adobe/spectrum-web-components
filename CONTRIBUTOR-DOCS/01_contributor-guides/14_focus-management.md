@@ -12,7 +12,7 @@
 <summary><strong>In this doc</strong></summary>
 
 - [Overview](#overview)
-- [The three primitives](#the-three-primitives)
+- [The primitives](#the-primitives)
 - [Choosing a focus strategy](#choosing-a-focus-strategy)
 - [delegatesFocus: true](#delegatesfocus-true)
     - [When to use](#when-to-use)
@@ -20,11 +20,11 @@
     - [Gotchas](#gotchas)
     - [CSS and focus styling](#css-and-focus-styling)
     - [Common mistakes (delegatesFocus)](#common-mistakes-delegatesfocus)
-- [DisabledMixin](#disabledmixin)
+- [Disabled state](#disabled-state)
     - [When to use](#when-to-use)
     - [How to use](#how-to-use)
     - [Why aria-disabled](#why-aria-disabled)
-    - [Common mistakes (DisabledMixin)](#common-mistakes-disabledmixin)
+    - [Common mistakes (disabled state)](#common-mistakes-disabled-state)
 - [FocusgroupNavigationController](#focusgroupnavigationcontroller)
     - [When to use](#when-to-use)
     - [How to use](#how-to-use)
@@ -51,12 +51,11 @@ gen2 Spectrum Web Components use three composable, opt-in primitives for focus m
 
 ```
 SpectrumElement (base, no focus logic)
- ├── + DisabledMixin                    (opt-in disabled state)
  ├── + delegatesFocus: true             (native browser focus delegation)
  └── + FocusgroupNavigationController   (opt-in roving tabindex + arrow keys)
 ```
 
-This guide explains when and how to use each primitive, with correct examples and common mistakes to avoid.
+Each component that can be disabled declares its own `disabled` property; see [Disabled state](#disabled-state). This guide explains when and how to use each primitive, with correct examples and common mistakes to avoid. The examples assume the class declares `disabled`.
 
 > **Scope:** This guide covers core focus management for standard components. Overlay, dialog, and dropdown focus concerns (focus trapping, focus restoration, overlay stacking) are **out of scope** and will be documented when those components are migrated.
 
@@ -64,12 +63,11 @@ For the full technical rationale, see the [Focus Management Strategy RFC](../03_
 
 ---
 
-## The three primitives
+## The primitives
 
 | Primitive | What it does | Import |
 |-----------|-------------|--------|
 | `delegatesFocus: true` | Browser-native focus delegation from host to first focusable child | Built-in (shadow root option) |
-| `DisabledMixin` | Reactive `disabled` property with `aria-disabled`, tabindex, blur | `@adobe/spectrum-wc-core/mixins` |
 | `FocusgroupNavigationController` | Arrow key navigation + tabindex management for composite widgets (Open UI `focusgroup` aligned) | `@adobe/spectrum-wc-core/controllers` |
 
 ---
@@ -82,12 +80,12 @@ Use this decision tree for every component:
    - **Yes** → Use `FocusgroupNavigationController`
 
 2. **Does the host element itself receive focus?** (e.g., button, menu item)
-   - **Yes** → Use `DisabledMixin` only. No delegation needed.
+   - **Yes** → No delegation needed. Handle the disabled state on the host.
 
 3. **Should focus go to a single inner element?** (e.g., textfield → `<input>`, link → `<a>`)
    - **Yes** → Use `delegatesFocus: true`. Ensure the focus target is the **first focusable element** in the shadow DOM template.
 
-Most components also need `DisabledMixin` regardless of which focus strategy they use.
+Most components also need a [disabled state](#disabled-state) regardless of which focus strategy they use.
 
 ---
 
@@ -105,11 +103,10 @@ Use `delegatesFocus` when there is **exactly one place focus should ever go** in
 ### How to use
 
 ```typescript
-import { DisabledMixin } from '@adobe/spectrum-wc-core/mixins';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element';
 import { html, css } from 'lit';
 
-class SpCheckbox extends DisabledMixin(SpectrumElement) {
+class SpCheckbox extends SpectrumElement {
   static override shadowRootOptions = {
     ...SpectrumElement.shadowRootOptions,
     delegatesFocus: true,
@@ -186,7 +183,7 @@ class SpCheckbox extends DisabledMixin(SpectrumElement) {
 
 ```typescript
 // BAD: tabindex on the host creates a double tab stop
-class SpTextfield extends DisabledMixin(SpectrumElement) {
+class SpTextfield extends SpectrumElement {
   static override shadowRootOptions = {
     ...SpectrumElement.shadowRootOptions,
     delegatesFocus: true,
@@ -200,7 +197,7 @@ class SpTextfield extends DisabledMixin(SpectrumElement) {
 
 ```typescript
 // BAD: focus target is NOT the first focusable element
-class SpTextfield extends DisabledMixin(SpectrumElement) {
+class SpTextfield extends SpectrumElement {
   static override shadowRootOptions = {
     ...SpectrumElement.shadowRootOptions,
     delegatesFocus: true,
@@ -216,7 +213,7 @@ class SpTextfield extends DisabledMixin(SpectrumElement) {
 
 ```typescript
 // BAD: using delegatesFocus when the host should receive focus directly
-class SpButton extends DisabledMixin(SpectrumElement) {
+class SpButton extends SpectrumElement {
   static override shadowRootOptions = {
     ...SpectrumElement.shadowRootOptions,
     delegatesFocus: true, // WRONG — the host IS the interactive element
@@ -224,48 +221,52 @@ class SpButton extends DisabledMixin(SpectrumElement) {
 }
 
 // GOOD: host receives focus directly, no delegation needed
-class SpButton extends DisabledMixin(SpectrumElement) {
-  // No delegatesFocus: the host is the focus target
+class SpButton extends SpectrumElement {
+  // No delegatesFocus — the host is the focus target
 }
 ```
 
 ---
 
-## DisabledMixin
+## Disabled state
+
+Core has no disabled mixin. Each component that can be disabled declares `disabled` in its base class and handles it by hand, because the right behavior depends on how the component takes focus. A shared `DisabledMixin` was removed: no component used it, and it saved and restored the host `tabindex`, which conflicts with `FocusgroupNavigationController` (see the menu item and checkbox migration plans).
 
 ### When to use
 
-Any interactive component that can be disabled: buttons, inputs, links, menu items, sliders, etc. Most components that use `delegatesFocus` or `FocusgroupNavigationController` will also use `DisabledMixin`.
+Any interactive component that can be disabled: buttons, inputs, links, menu items, sliders, and so on.
 
 ### How to use
 
 ```typescript
-import { DisabledMixin } from '@adobe/spectrum-wc-core/mixins';
+import { PropertyValues } from 'lit';
+import { property } from 'lit/decorators.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element';
-import { html } from 'lit';
 
-class SpButton extends DisabledMixin(SpectrumElement) {
-  override render() {
-    return html`
-      <!-- Also set disabled on the native inner element -->
-      <button ?disabled=${this.disabled}>
-        <slot></slot>
-      </button>
+class SpMenuItem extends SpectrumElement {
+  @property({ type: Boolean, reflect: true })
+  public disabled = false;
     `;
+  protected override update(changedProperties: PropertyValues): void {
+    // Before render, so there is no frame where the state and ARIA disagree.
+    if (changedProperties.has('disabled')) {
+      this.ariaDisabled = this.disabled ? 'true' : null;
+    }
+    super.update(changedProperties);
   }
 }
 ```
 
-**What it does automatically:**
-- Adds `disabled` as a reflected boolean property
-- Sets `aria-disabled="true"` on the host when disabled
-- Sets `tabindex="-1"` when disabled (preserves and restores the previous value)
-- Blurs the element if it has focus when disabled
-- Applies side effects in `update()` (before render) to prevent a 1-frame focusable gap
+Follow these rules:
+
+- Reflect `disabled` and map it to `aria-disabled` on the element that has the role, in `update()` (before render).
+- Guard every interaction handler with `if (this.disabled) return;`.
+- When the component wraps a native control, also set `disabled` on that control in `render()`.
+- Don't write the host `tabindex` when `FocusgroupNavigationController` manages it. Set the controller's `skipDisabled` option when disabled items should leave the arrow-key sequence.
 
 ### Why aria-disabled
 
-The mixin uses `aria-disabled` on the host instead of the native `disabled` attribute. This is intentional:
+gen2 components use `aria-disabled` on the host instead of the native `disabled` attribute. This is intentional:
 
 | | `disabled` | `aria-disabled` |
 |--|-----------|-----------------|
@@ -279,11 +280,11 @@ Custom elements are not native form controls — the browser's `disabled` attrib
 
 For the full rationale, see [On disabled and aria-disabled attributes](https://kittygiraudel.com/2024/03/29/on-disabled-and-aria-disabled-attributes/).
 
-### Common mistakes (DisabledMixin)
+### Common mistakes (disabled state)
 
 ```typescript
 // BAD: not setting disabled on the inner native element
-class SpTextfield extends DisabledMixin(SpectrumElement) {
+class SpTextfield extends SpectrumElement {
   static override shadowRootOptions = {
     ...SpectrumElement.shadowRootOptions,
     delegatesFocus: true,
@@ -295,7 +296,7 @@ class SpTextfield extends DisabledMixin(SpectrumElement) {
 }
 
 // GOOD: propagate disabled to the inner element
-class SpTextfield extends DisabledMixin(SpectrumElement) {
+class SpTextfield extends SpectrumElement {
   static override shadowRootOptions = {
     ...SpectrumElement.shadowRootOptions,
     delegatesFocus: true,
@@ -308,13 +309,13 @@ class SpTextfield extends DisabledMixin(SpectrumElement) {
 
 ```typescript
 // BAD: using updated() instead of update() for disabled side effects
-class SpButton extends DisabledMixin(SpectrumElement) {
+class SpButton extends SpectrumElement {
   override updated(changed: PropertyValues) {
     super.updated(changed);
     // WRONG — this runs AFTER render, leaving a 1-frame gap where
     // the element is visually enabled but behaviorally disabled
-    if (changed.has('disabled') && this.disabled) {
-      this.style.pointerEvents = 'none';
+    if (changed.has('disabled')) {
+      this.ariaDisabled = this.disabled ? 'true' : null;
     }
   }
 }
@@ -322,7 +323,7 @@ class SpButton extends DisabledMixin(SpectrumElement) {
 
 ```typescript
 // BAD: not guarding click handlers when disabled
-class SpButton extends DisabledMixin(SpectrumElement) {
+class SpButton extends SpectrumElement {
   private handleClick() {
     // WRONG — aria-disabled doesn't block click events!
     this.dispatchEvent(new Event('action'));
@@ -552,10 +553,9 @@ class SpTextfield extends Focusable {
 }
 
 // gen2
-import { DisabledMixin } from '@adobe/spectrum-wc-core/mixins';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element';
 
-class SpTextfield extends DisabledMixin(SpectrumElement) {
+class SpTextfield extends SpectrumElement {
   static override shadowRootOptions = {
     ...SpectrumElement.shadowRootOptions,
     delegatesFocus: true,
@@ -564,7 +564,7 @@ class SpTextfield extends DisabledMixin(SpectrumElement) {
 }
 ```
 
-> **⚠️ `aria-disabled` does not block click events.** Unlike the native `disabled` attribute used in 1st-gen's `Focusable`, `DisabledMixin` uses `aria-disabled` which leaves the element interactive at the DOM level. Every interaction handler must explicitly guard with `if (this.disabled) return;`. This is the most common migration mistake: in 1st-gen, the native `disabled` attribute on inner elements blocked clicks automatically; in gen2, you must guard them yourself.
+> **⚠️ `aria-disabled` does not block click events.** Unlike the native `disabled` attribute used in 1st-gen's `Focusable`, gen2 components use `aria-disabled`, which leaves the element interactive at the DOM level. Every interaction handler must explicitly guard with `if (this.disabled) return;`. This is the most common migration mistake: in gen1, the native `disabled` attribute on inner elements blocked clicks automatically; in gen2, you must guard them yourself.
 
 ### Replacing focusElement getter
 
@@ -634,9 +634,9 @@ When submitting a PR that affects focus management, you must verify:
 
 ## Resources
 
-- [Focus Management Strategy RFC](../03_project-planning/05_strategies/focus-management-strategy-rfc.md): Full technical rationale
-- [WAI-ARIA Roving Tabindex](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#kbd_roving_tabindex): The pattern `FocusgroupNavigationController` implements
-- [Open UI Focusgroup Explainer](https://open-ui.org/components/focusgroup.explainer/): The emerging standard the controller aligns with
-- [Shadow DOM delegatesFocus](https://frontendmasters.com/blog/shadow-dom-focus-delegation-getting-delegatesfocus-right/): Implementation deep-dive
-- [On disabled and aria-disabled](https://kittygiraudel.com/2024/03/29/on-disabled-and-aria-disabled-attributes/): Why `DisabledMixin` uses `aria-disabled`
-- [Accessibility Testing Guide](09_accessibility-testing.md): Automated and manual a11y testing
+- [Focus Management Strategy RFC](../03_project-planning/05_strategies/focus-management-strategy-rfc.md) — Full technical rationale
+- [WAI-ARIA Roving Tabindex](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#kbd_roving_tabindex) — The pattern `FocusgroupNavigationController` implements
+- [Open UI Focusgroup Explainer](https://open-ui.org/components/focusgroup.explainer/) — The emerging standard the controller aligns with
+- [Shadow DOM delegatesFocus](https://frontendmasters.com/blog/shadow-dom-focus-delegation-getting-delegatesfocus-right/) — Implementation deep-dive
+- [On disabled and aria-disabled](https://kittygiraudel.com/2024/03/29/on-disabled-and-aria-disabled-attributes/): Why gen2 components use `aria-disabled`
+- [Accessibility Testing Guide](09_accessibility-testing.md) — Automated and manual a11y testing

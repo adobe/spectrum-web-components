@@ -357,7 +357,7 @@ Some components accept a property whose value is a CSS string — for example, `
 <div
   class="swc-ColorLoupe-colorFill"
   style=${styleMap({
-    '--swc-color-loupe-picked-color': this.color,
+    '--_swc-color-loupe-picked-color': this.color,
   })}
 ></div>
 ```
@@ -365,20 +365,20 @@ Some components accept a property whose value is a CSS string — for example, `
 ```css
 /* color-loupe.css */
 .swc-ColorLoupe-colorFill {
-  background: var(--swc-color-loupe-picked-color);
+  background: var(--_swc-color-loupe-picked-color);
 }
 ```
 
 When a property value reaches an inline `style` attribute — directly or via `styleMap` — the browser's CSS parser reads it verbatim. That means:
 
 - **Only accept CSS strings from trusted sources.** Component properties that participate in an inline `style` (or a `styleMap` entry) must be treated as trusted input. Do not expose such properties to arbitrary user-generated content without validation at the call site.
-- **Use a CSS custom property, not a full declaration.** Set `--swc-<component>-<role>: ${value}` via `styleMap` rather than interpolating an entire declaration. This scopes what the property can affect to what the component's CSS explicitly consumes.
+- **Use a CSS custom property, not a full declaration.** Set a private `--_swc-<component>-<role>: ${value}` via `styleMap` rather than interpolating an entire declaration. This scopes what the property can affect to what the component's CSS explicitly consumes.
 - **Document the contract on the property.** The property's JSDoc must state that the value is passed to the CSS parser as-is and that callers are responsible for ensuring it is a valid, trusted CSS value.
 
 ```ts
 // ✅ Good — typed CSS property, scoped via a custom property
 style=${styleMap({
-  '--swc-color-loupe-picked-color': this.color,
+  '--_swc-color-loupe-picked-color': this.color,
 })}
 
 // ❌ Bad — full inline declaration interpolated from a property.

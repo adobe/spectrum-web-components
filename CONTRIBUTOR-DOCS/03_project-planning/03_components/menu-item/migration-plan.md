@@ -121,7 +121,7 @@ Two things worth noting against this plan:
 | `swc-menu` | Shipped | Imposes the `:scope > swc-menu-item` tag-name contract and owns open/close and arrow-key navigation |
 | `FocusgroupNavigationController` | Shipped | Owns roving tabindex; the row must not fight it |
 | `SizedMixin` | Shipped | `s`/`m`/`l`/`xl`, default `m`, matching `swc-menu` |
-| `DisabledMixin` | Shipped, **no consumers yet** | Maps `disabled` to `aria-disabled` and manages tabindex. See [Q20](#blockers-and-open-questions) |
+| `DisabledMixin` | Removed | Had no consumers; its tabindex handling fought the controller, so the row maps `disabled` to `aria-disabled` by hand. See [Q20](#blockers-and-open-questions) |
 | `swc-thumbnail` | Shipped | Slotted into `visual`; the row detects it and sizes it with `--swc-menu-item-thumbnail-size` ([A4](#additive)) |
 | `swc-menu-link` | Not planned | Owner of link rows ([Q17](#blockers-and-open-questions)) |
 | `swc-menuitem-checkbox`, `swc-menuitem-radio` | Not planned | Owners of selection, exposed as `aria-checked`. Selection never returns to `swc-menu-item` |

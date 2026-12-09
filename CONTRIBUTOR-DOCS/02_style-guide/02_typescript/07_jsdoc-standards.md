@@ -323,10 +323,10 @@ static override readonly VARIANTS_COLOR = BADGE_VARIANTS_COLOR;
  *
  * A readonly array of the valid color variants for the badge.
  *
- * Concrete classes override this property with their own set of color
- * variants.
+ * A concrete class may narrow it with its own set of color variants.
  */
-static readonly VARIANTS_COLOR: readonly string[];
+static readonly VARIANTS_COLOR: readonly BadgeColorVariant[] =
+  BADGE_VARIANTS_COLOR;
 ```
 
 ```ts

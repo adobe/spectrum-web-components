@@ -155,7 +155,7 @@ This full modifier surface will not be carried forward to gen2.
 | `registerDismissible()` / `unregisterDismissible()` / `isTopDismissible()` (`dismissibleStack`, `gen2/packages/core/utils/dismissible-stack.ts`) | already built | Coordinates `Escape`-to-collapse in the expanded view with other open top-layer surfaces (a popover or tooltip open at the same time), so only the topmost one closes. Already shared by `swc-popover`'s `modal` mode and `swc-tooltip`. |
 | `getActiveElement()` / `deepContains()` (`gen2/packages/core/utils/`) | already built | Shadow-DOM-aware focus tracking, needed to know which toast currently has focus and what was focused before the user entered the region (focus-management-on-close). Already used by `swc-popover`. |
 | `focusableSelector` (`gen2/packages/core/utils/focusable-selectors.ts`) | already built | Spec-based focusable-element selector, needed to enumerate the expanded list's focusable elements for the focus trap. Already used by `prompt-field`. |
-| `uniqueId()` (`gen2/packages/swc/utils/id.ts`) | already built | Generates the content-element ID the host's `aria-labelledby` references. |
+| `uniqueId()` (`gen2/packages/core/utils/unique-id.ts`) | already built | Generates the content-element ID the host's `aria-labelledby` references. |
 | `warnIf()` / `validateEnum()` (`gen2/packages/core/utils/dev-validation.ts`) | already built | The established dev-mode warning framework; use for variant validation and the timeout-plus-action dev warning (Q2) rather than a hand-rolled `console.warn`. |
 
 None of the shared core resources above are sequenced dependencies; all are already built and available now.
