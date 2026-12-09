@@ -1,0 +1,72 @@
+name: Formal checks
+#
+# Runs the gen2 formal checks in gen2/formal: the fast-check property tests,
+# the Z3 proofs of the numeric kernels, the Quint models of the overlay
+# protocols (typecheck, `quint test`, fixed-seed simulation, and known-bug
+# checks), and the ITF trace replay against the real components in Chromium
+# (the replay generates its traces first). See gen2/formal/README.md. Run locally with
+# `yarn test:formal && yarn test:formal:replay`.
+#
+# Runs on pull requests that touch the protocol code, the kernels, or the
+# formal checks, and weekly so a dependency or browser change can't break the
+# replay unnoticed.
+#
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'gen2/formal/**'
+      - 'gen2/packages/core/components/popover/**'
+      - 'gen2/packages/core/components/tooltip/**'
+      - 'gen2/packages/core/components/menu/menu-keyboard.machine.ts'
+      - 'gen2/packages/core/controllers/hover-controller/**'
+      - 'gen2/packages/core/controllers/page-scroll-lock-controller/**'
+      - 'gen2/packages/core/controllers/trigger-press-controller/**'
+      - 'gen2/packages/core/utils/**'
+      - 'gen2/packages/swc/components/popover/**'
+      - 'gen2/packages/swc/components/tooltip/**'
+      - 'gen2/packages/swc/vitest.config.js'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.github/workflows/formal.yml'
+  schedule:
+    # Mondays at 06:00 UTC.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: '${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  formal:
+    name: Formal checks (gen2)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Setup job
+        uses: ./.github/actions/setup-job
+        with:
+          # The checks run from source; nothing needs a build.
+          build-command: 'true'
+
+      - name: Property tests, Z3 proofs, and Quint models
+        run: yarn test:formal
+
+      - name: Install Chromium
+        run: yarn workspace @adobe/spectrum-wc playwright install --with-deps chromium
+
+      - name: Replay the model traces against the components
+        run: yarn test:formal:replay
