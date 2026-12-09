@@ -84,28 +84,36 @@ The `'!test'` tag excludes a story from all three automated test runners at once
 - **aXe WCAG compliance** (`test:a11y` via `test-runner.ts`) — axe does not analyze the story
 - **Visual regression tests** — the story is not captured in VRT snapshots
 
-Use `'!test'` only when automated testing would produce **false positives** — results that appear as failures but do not reflect real defects. The most common case is static-color stories: axe evaluates contrast against the page background, not the decorator's gradient, so a `static-color="white"` button fails contrast thresholds in isolation even though it passes in real usage on a dark background.
+Don't use `'!test'` to get around an axe finding. When one axe rule gives a false positive for a story, skip only that rule, scoped to the elements it misreads where you can, and say why in `reasons`. The test-runner fails a story that skips a rule without a reason:
 
 ```typescript
-export const StaticColors: Story = {
-  // axe reports false-positive contrast failures because it evaluates colors
-  // against the page background, not the staticColorsDemo gradient decorator.
-  tags: ['options', '!test'],
-  parameters: { staticColorsDemo: true },
+export const Labelling: Story = {
+  parameters: {
+    a11y: {
+      exclude: { label: ['#labelling-labelledby-field'] },
+      reasons: {
+        label:
+          'axe-core cannot read the ariaLabelledByElements reflection that accessible-labelledby uses.',
+      },
+    },
+  },
 };
 ```
 
-**Appropriate uses:**
+Use `parameters.a11y.disabledRules` instead of `exclude` only when the rule misreads the whole story. The axe scan runs after the story's play function, so a play function that opens an overlay or an invalid state gets that state scanned.
 
-- A story depends on a background or layout context (e.g., a gradient decorator) that axe cannot account for when checking contrast
+**Appropriate uses of `'!test'`:**
+
 - A story is a pure animation or motion demo with no stable DOM state to assert against
+- A story depends on a Storybook toolbar or global that the test runners don't set
 
 **Inappropriate uses:**
 
+- An axe rule gives a false positive — skip the rule with a reason instead
 - The story is complex or hard to test — simplify or split it instead
 - The story has a real accessibility issue — fix the issue rather than excluding the story
 - The story simply lacks a `play` function — omitting `play` is fine; adding `!test` creates a gap in aXe and VRT coverage too
 
-Every `'!test'` story is a blind spot across all three test layers. Add a comment explaining the reason when you apply the tag, and add a corresponding test story with a custom render (see [Testing static color variants](02_storybook-testing.md#testing-static-color-variants)) to restore behavioral coverage.
+Every `'!test'` story is a blind spot across all three test layers. Add a `// test-exempt: <reason>` comment when you apply the tag (`swc/test-tag-requires-reason` enforces it).
 
 The `'!dev'` tag is separate: it removes a story from the development Storybook sidebar without affecting any test runner.
