@@ -17,6 +17,7 @@ import { LiveSelectionController } from '@adobe/spectrum-wc-core/controllers/ind
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
+  docsUrl,
   numberAttribute,
   parseNumericText,
   stringAttribute,
@@ -39,7 +40,7 @@ import { AccordionItemBase } from './AccordionItem.base.js';
  * Base class for accordion components. Manages item propagation, heading
  * level, density, and the exclusive-open constraint.
  *
- * @attribute {boolean} allowMultiple - Reflected as `allow-multiple`. When set,
+ * @attribute {boolean} allow-multiple - When set,
  *   multiple items may be open at the same time.
  * @attribute {number} level - Heading level (2–6) applied to every item header.
  *   Other values are kept as set and warn in dev mode; other numbers render
@@ -181,16 +182,15 @@ export abstract class AccordionBase extends SizedMixin(SpectrumElement, {
 
   protected override update(changedProperties: PropertyValues): void {
     validateEnum(this, {
-      prop: 'level',
+      property: 'level',
       value: parseNumericText(this.level),
       valid: ACCORDION_HEADING_LEVELS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-accordion--docs',
+      url: docsUrl('components-accordion'),
     });
     validateEnum(this, {
-      prop: 'density',
-      value: this.density,
+      property: 'density',
       valid: ACCORDION_DENSITIES,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-accordion--docs',
+      url: docsUrl('components-accordion'),
     });
     if (
       changedProperties.has('level') ||

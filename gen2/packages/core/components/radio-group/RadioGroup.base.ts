@@ -25,7 +25,12 @@ import {
   LabellingMixin,
   SizedMixin,
 } from '@adobe/spectrum-wc-core/mixins/index.js';
-import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils/index.js';
+import {
+  constructorOf,
+  docsUrl,
+  validateEnum,
+  warnIf,
+} from '@adobe/spectrum-wc-core/utils/index.js';
 
 import { RadioBase } from './Radio.base.js';
 import {
@@ -41,8 +46,7 @@ import {
   type RadioSize,
 } from './RadioGroup.types.js';
 
-const DOCS_URL =
-  'https://spectrum-web-components.adobe.com/?path=/docs/components-radio-group--docs';
+const DOCS_URL = docsUrl('components-radio-group');
 
 /** The validation message when no `error-text` is supplied. */
 const FALLBACK_VALIDATION_MESSAGE = 'Select an option.';
@@ -523,27 +527,23 @@ export abstract class RadioGroupBase extends SizedMixin(
 
   protected override update(changedProperties: PropertyValues): void {
     validateEnum(this, {
-      prop: 'label-position',
-      value: this.labelPosition,
-      valid: (this.constructor as typeof RadioGroupBase).LABEL_POSITIONS,
+      property: 'labelPosition',
+      valid: constructorOf(this, RadioGroupBase).LABEL_POSITIONS,
       url: DOCS_URL,
     });
     validateEnum(this, {
-      prop: 'orientation',
-      value: this.orientation,
-      valid: (this.constructor as typeof RadioGroupBase).ORIENTATIONS,
+      property: 'orientation',
+      valid: constructorOf(this, RadioGroupBase).ORIENTATIONS,
       url: DOCS_URL,
     });
     validateEnum(this, {
-      prop: 'necessity-indicator',
-      value: this.necessityIndicator,
+      property: 'necessityIndicator',
       valid: RADIO_GROUP_NECESSITY_INDICATORS,
       url: DOCS_URL,
     });
     if (this.fieldStatus !== undefined) {
       validateEnum(this, {
-        prop: 'field-status',
-        value: this.fieldStatus,
+        property: 'fieldStatus',
         valid: RADIO_GROUP_STATUSES,
         url: DOCS_URL,
       });

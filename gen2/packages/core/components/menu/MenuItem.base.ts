@@ -15,12 +15,14 @@ import { property, query } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
-import { validateRequiredSlot } from '@adobe/spectrum-wc-core/utils/index.js';
+import {
+  docsUrl,
+  validateRequiredSlot,
+} from '@adobe/spectrum-wc-core/utils/index.js';
 
 import { MENU_ITEM_VALID_SIZES, type MenuItemSize } from './MenuItem.types.js';
 
-const DOCS_URL =
-  'https://spectrum-web-components.adobe.com/?path=/docs/components-menu--docs';
+const DOCS_URL = docsUrl('components-menu');
 
 /**
  * Whether a key press should activate a row. Shared with `MenuBase`, which
@@ -236,8 +238,8 @@ export abstract class MenuItemBase extends SizedMixin(SpectrumElement, {
 
   protected override update(changedProperties: PropertyValues): void {
     super.update(changedProperties);
-    // Mapped by hand rather than via `DisabledMixin` (Q20): the mixin also
-    // writes `tabindex`, which `FocusgroupNavigationController` owns here.
+    // Mapped to `aria-disabled` by hand, without touching `tabindex`, which
+    // `FocusgroupNavigationController` owns here (Q20).
     // This runs on the first update too, so a hand-authored `aria-disabled`
     // is replaced by whatever `disabled` says. That is deliberate: the menu
     // reads the attribute to decide activation, so letting the two disagree

@@ -12,6 +12,7 @@
 
 import { LitElement } from 'lit';
 
+import { docsUrl } from '../utils/docs-href.js';
 import { defineElement } from './define-element.js';
 import { ScopedRenderMixin } from './scoped-registry.js';
 import { coreVersion, version } from './version.js';
@@ -41,6 +42,17 @@ export class SpectrumElement extends ScopedRenderMixin(LitElement) {
    * @internal
    */
   declare static readonly tagName?: string;
+
+  /**
+   * The Storybook docs id of the component's docs page, without `--docs`, for
+   * example `components-drop-zone`. Declare it only when the page isn't
+   * `components-<tagName without swc->`, such as for a child element that is
+   * documented on its parent's page, or a pattern. Dev-mode warnings link to
+   * this page through `componentDocsHref()`.
+   *
+   * @internal
+   */
+  declare static readonly docsSlug?: string;
 
   /**
    * Elements this component renders in its shadow root, and child elements it
@@ -315,7 +327,7 @@ export function installDevMode(): void {
     window.__swc.warn(
       undefined,
       'Spectrum Web Components is in dev mode. Not recommended for production!',
-      'https://spectrum-web-components.adobe.com/?path=/docs/guides-dev-mode-warnings--docs',
+      docsUrl('guides-dev-mode-warnings'),
       { type: 'default' }
     );
   }

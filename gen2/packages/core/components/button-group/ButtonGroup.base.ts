@@ -16,7 +16,11 @@ import { property, queryAssignedElements } from 'lit/decorators.js';
 import type { ButtonBase } from '@adobe/spectrum-wc-core/components/button';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
-import { validateEnum } from '@adobe/spectrum-wc-core/utils/index.js';
+import {
+  constructorOf,
+  docsUrl,
+  validateEnum,
+} from '@adobe/spectrum-wc-core/utils/index.js';
 
 import { SlotAttributePropagationController } from '../../controllers/slot-attribute-propagation-controller/index.js';
 import {
@@ -59,14 +63,16 @@ export abstract class ButtonGroupBase extends SizedMixin(SpectrumElement, {
    *
    * Valid orientation values for validation.
    */
-  static readonly ORIENTATIONS: readonly string[] = BUTTON_GROUP_ORIENTATIONS;
+  static readonly ORIENTATIONS: readonly ButtonGroupOrientation[] =
+    BUTTON_GROUP_ORIENTATIONS;
 
   /**
    * @internal
    *
    * Valid alignment values for validation.
    */
-  static readonly ALIGNMENTS: readonly string[] = BUTTON_GROUP_ALIGNMENTS;
+  static readonly ALIGNMENTS: readonly ButtonGroupAlignment[] =
+    BUTTON_GROUP_ALIGNMENTS;
 
   /**
    * The layout direction of the button group.
@@ -123,18 +129,16 @@ export abstract class ButtonGroupBase extends SizedMixin(SpectrumElement, {
   }
 
   protected override update(changedProperties: PropertyValues): void {
-    const constructor = this.constructor as typeof ButtonGroupBase;
+    const constructor = constructorOf(this, ButtonGroupBase);
     validateEnum(this, {
-      prop: 'orientation',
-      value: this.orientation,
+      property: 'orientation',
       valid: constructor.ORIENTATIONS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-button-group--docs',
+      url: docsUrl('components-button-group'),
     });
     validateEnum(this, {
-      prop: 'align',
-      value: this.align,
+      property: 'align',
       valid: constructor.ALIGNMENTS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-button-group--docs',
+      url: docsUrl('components-button-group'),
     });
     super.update(changedProperties);
   }

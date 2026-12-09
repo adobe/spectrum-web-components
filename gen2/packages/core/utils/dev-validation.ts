@@ -71,30 +71,60 @@ export function isDebug(): boolean {
 }
 
 /**
- * Warns when `value` is not one of `valid`. Covers union-type/enum property
- * validation (e.g. `variant`, `size`), including numeric enums such as a
- * numeric `size` or heading `level`.
+ * The attribute Lit observes for `property` on `element`, as Lit derives it:
+ * the `attribute` option when it is a string, otherwise the lowercased
+ * property name. Falls back to the property name for a property that has no
+ * attribute or isn't a reactive property.
+ */
+function attributeNameOf(element: HTMLElement, property: string): string {
+  const declaration = (
+    element.constructor as {
+      elementProperties?: Map<PropertyKey, { attribute?: boolean | string }>;
+    }
+  ).elementProperties?.get(property);
+  if (!declaration || declaration.attribute === false) {
+    return property;
+  }
+  return typeof declaration.attribute === 'string'
+    ? declaration.attribute
+    : property.toLowerCase();
+}
+
+/**
+ * Warns when the value of an enum-like property is not one of `valid`. Covers
+ * union-type/enum property validation (e.g. `variant`, `size`), including
+ * numeric enums such as a numeric `size` or heading `level`.
+ *
+ * `property` must be a public property of `element`, and every entry in
+ * `valid` must be a value of that property's type, so a typo in the property
+ * name or a list for another property fails type-checking. The warning names
+ * the attribute that Lit derives from the property's declaration.
  *
  * @param element - The component instance the warning is attributed to.
  * @param check - The enum check to perform.
- * @param check.prop - The property name, for the warning message.
- * @param check.value - The value received.
+ * @param check.property - The property to check.
+ * @param check.value - The value to check. Defaults to `element[property]`.
+ *   Pass it when the value to check differs from what the getter returns, for
+ *   example a backing field or numeric text parsed with `parseNumericText`.
  * @param check.valid - The allowed values.
  * @param check.url - Documentation URL for the component.
  * @param check.options - Passed through to `window.__swc.warn`.
+ *
+ * @example
+ * ```typescript
+ * validateEnum(this, {
+ *   property: 'variant',
+ *   valid: BADGE_VARIANTS,
+ *   url: componentDocsHref(this.localName),
+ * });
+ * ```
  */
-export function validateEnum<T extends string | number>(
-  element: HTMLElement,
-  {
-    prop,
-    value,
-    valid,
-    url,
-    options,
-  }: {
-    prop: string;
-    value: string | number;
-    valid: readonly T[];
+export function validateEnum<E extends HTMLElement, K extends keyof E & string>(
+  element: E,
+  check: {
+    property: K;
+    value?: unknown;
+    valid: readonly E[K][];
     url: string;
     options?: SWCWarningOptions;
   }
@@ -102,14 +132,17 @@ export function validateEnum<T extends string | number>(
   if (process.env.NODE_ENV === 'production') {
     return;
   }
-  if ((valid as readonly (string | number)[]).includes(value)) {
+  const { property, valid, url, options } = check;
+  const value = 'value' in check ? check.value : element[property];
+  if ((valid as readonly unknown[]).includes(value)) {
     return;
   }
+  const attribute = attributeNameOf(element, property);
   emitWarning(
     element,
-    `<${element.localName}> expects "${prop}" to be one of: ${valid.join(', ')}. Received "${value}".`,
+    `<${element.localName}> expects "${attribute}" to be one of: ${valid.join(', ')}. Received "${value}".`,
     url,
-    { issues: [`${prop}="${value}"`], ...options }
+    { issues: [`${attribute}="${value}"`], ...options }
   );
 }
 

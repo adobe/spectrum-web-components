@@ -19,7 +19,7 @@ import {
   LabellingMixin,
   SizedMixin,
 } from '@adobe/spectrum-wc-core/mixins/index.js';
-import { validateEnum } from '@adobe/spectrum-wc-core/utils/index.js';
+import { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils/index.js';
 
 import {
   TEXT_FIELD_LABEL_POSITIONS,
@@ -35,8 +35,7 @@ import {
   type TextFieldType,
 } from './TextField.types.js';
 
-const DOCS_URL =
-  'https://spectrum-web-components.adobe.com/?path=/docs/components-text-field--docs';
+const DOCS_URL = docsUrl('components-text-field');
 
 /**
  * A single-line text field for entering and editing text.
@@ -429,27 +428,23 @@ export abstract class TextFieldBase extends SizedMixin(
 
   protected override update(changedProperties: PropertyValues): void {
     validateEnum(this, {
-      prop: 'type',
-      value: this.type,
+      property: 'type',
       valid: TEXT_FIELD_TYPES,
       url: DOCS_URL,
     });
     validateEnum(this, {
-      prop: 'label-position',
-      value: this.labelPosition,
+      property: 'labelPosition',
       valid: TEXT_FIELD_LABEL_POSITIONS,
       url: DOCS_URL,
     });
     validateEnum(this, {
-      prop: 'necessity-indicator',
-      value: this.necessityIndicator,
+      property: 'necessityIndicator',
       valid: TEXT_FIELD_NECESSITY_INDICATORS,
       url: DOCS_URL,
     });
     if (this.fieldStatus !== undefined) {
       validateEnum(this, {
-        prop: 'field-status',
-        value: this.fieldStatus,
+        property: 'fieldStatus',
         valid: TEXT_FIELD_STATUSES,
         url: DOCS_URL,
       });

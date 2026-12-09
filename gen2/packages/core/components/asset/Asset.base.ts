@@ -15,6 +15,7 @@ import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
+  docsUrl,
   isDebug,
   validateEnum,
   warnIf,
@@ -32,8 +33,7 @@ import {
   SWC_ASSET_LOAD_EVENT,
 } from './Asset.types.js';
 
-const DOCS_URL =
-  'https://spectrum-web-components.adobe.com/?path=/docs/components-asset--docs';
+const DOCS_URL = docsUrl('components-asset');
 
 // A plain CSS <number>: "16", "1.5", or ".5".
 const NUMBER = String.raw`(?:\d+\.?\d*|\.\d+)`;
@@ -181,24 +181,21 @@ export abstract class AssetBase extends SpectrumElement {
   protected override update(changes: PropertyValues): void {
     if (changes.has('fit')) {
       validateEnum(this, {
-        prop: 'fit',
-        value: this.fit,
+        property: 'fit',
         valid: ASSET_FIT_VALUES,
         url: DOCS_URL,
       });
     }
     if (changes.has('background')) {
       validateEnum(this, {
-        prop: 'background',
-        value: this.background,
+        property: 'background',
         valid: ASSET_BACKGROUND_VALUES,
         url: DOCS_URL,
       });
     }
     if (changes.has('loadState')) {
       validateEnum(this, {
-        prop: 'load-state',
-        value: this.loadState,
+        property: 'loadState',
         valid: ASSET_LOAD_STATE_VALUES,
         url: DOCS_URL,
       });

@@ -14,6 +14,8 @@ import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
+  constructorOf,
+  docsUrl,
   isTopDismissible,
   registerDismissible,
   stringAttribute,
@@ -69,7 +71,7 @@ export abstract class TooltipBase
    *
    * All valid variants for the tooltip.
    */
-  static readonly VARIANTS: readonly string[] = TOOLTIP_VARIANTS;
+  static readonly VARIANTS: readonly TooltipVariant[] = TOOLTIP_VARIANTS;
 
   /**
    * @internal
@@ -77,7 +79,7 @@ export abstract class TooltipBase
    * All valid placement values: physical cardinals (`top`, `bottom`, `left`, `right`)
    * and logical inline values (`start`, `end`).
    */
-  static readonly PLACEMENTS: readonly string[] = TOOLTIP_PLACEMENTS;
+  static readonly PLACEMENTS: readonly TooltipPlacement[] = TOOLTIP_PLACEMENTS;
 
   /**
    * The semantic variant of the tooltip.
@@ -313,7 +315,7 @@ export abstract class TooltipBase
         this,
         !trigger,
         `<${this.localName}> for="${this.for}" did not resolve to an element in the current tree root. Check that the referenced id exists in the same document tree root.`,
-        'https://spectrum-web-components.adobe.com/?path=/docs/components-tooltip--docs',
+        docsUrl('components-tooltip'),
         { level: 'high' }
       );
       return trigger;
@@ -493,18 +495,16 @@ export abstract class TooltipBase
   }
 
   protected override update(changedProperties: PropertyValues): void {
-    const constructor = this.constructor as typeof TooltipBase;
+    const constructor = constructorOf(this, TooltipBase);
     validateEnum(this, {
-      prop: 'variant',
-      value: this.variant,
+      property: 'variant',
       valid: constructor.VARIANTS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-tooltip--docs',
+      url: docsUrl('components-tooltip'),
     });
     validateEnum(this, {
-      prop: 'placement',
-      value: this.placement,
+      property: 'placement',
       valid: constructor.PLACEMENTS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-tooltip--docs',
+      url: docsUrl('components-tooltip'),
     });
     super.update(changedProperties);
   }

@@ -10,6 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
+import { docsUrl } from '../utils/docs-href.js';
+
 interface CustomElementConstructor {
   new (...params: unknown[]): HTMLElement;
 }
@@ -34,7 +36,7 @@ export function defineElement(
       window.__swc.warn(
         undefined,
         `Attempted to redefine <${name}>. This usually indicates that multiple versions of the same web component were loaded onto a single page.`,
-        'https://spectrum-web-components.adobe.com/?path=/docs/guides-dev-mode-warnings--docs'
+        docsUrl('guides-dev-mode-warnings')
       );
     }
   }

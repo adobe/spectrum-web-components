@@ -14,10 +14,20 @@ import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
-import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils/index.js';
+import {
+  constructorOf,
+  docsUrl,
+  validateEnum,
+  warnIf,
+} from '@adobe/spectrum-wc-core/utils/index.js';
 
 import {
   STATUS_LIGHT_VALID_SIZES,
+  STATUS_LIGHT_VARIANTS,
+  STATUS_LIGHT_VARIANTS_COLOR,
+  STATUS_LIGHT_VARIANTS_SEMANTIC,
+  type StatusLightColorVariant,
+  type StatusLightSemanticVariant,
   type StatusLightSize,
   type StatusLightVariant,
 } from './StatusLight.types.js';
@@ -37,59 +47,37 @@ export abstract class StatusLightBase extends SizedMixin(SpectrumElement, {
    */
   declare public size: StatusLightSize;
 
-  // ─────────────────────────
-  //     API TO OVERRIDE
-  // ─────────────────────────
+  // ──────────────────
+  //     SHARED API
+  // ──────────────────
 
   /**
    * @internal
    *
-   * A readonly array of the valid color variants for the status light.
-   *
-   * This is an actual internal property, intended not for customer use
-   * but for use in internal validation logic, stories, tests, etc.
-   *
-   * Because S1 and S2 support different color variants, the value of this
-   * property must be set in each subclass.
+   * All valid variants for the status light, for validation, stories, and
+   * tests.
    */
-  static readonly VARIANTS_COLOR: readonly string[];
+  static readonly VARIANTS: readonly StatusLightVariant[] =
+    STATUS_LIGHT_VARIANTS;
 
   /**
    * @internal
    *
-   * A readonly array of the valid semantic variants for the status light.
-   *
-   * This is an actual internal property, intended not for customer use
-   * but for use in internal validation logic, stories, tests, etc.
-   *
-   * Because S1 and S2 support different semantic variants, the value of this
-   * property must be set in each subclass.
+   * The valid color (non-semantic) variants for the status light.
    */
-  static readonly VARIANTS_SEMANTIC: readonly string[];
+  static readonly VARIANTS_COLOR: readonly StatusLightColorVariant[] =
+    STATUS_LIGHT_VARIANTS_COLOR;
 
   /**
    * @internal
    *
-   * A readonly array of all valid variants for the status light.
-   *
-   * This is an actual internal property, intended not for customer use
-   * but for use in internal validation logic, stories, tests, etc.
-   *
-   * Because S1 and S2 support different variants, the value of this
-   * property must be set in each subclass.
+   * The valid semantic variants for the status light.
    */
-  static readonly VARIANTS: readonly string[];
+  static readonly VARIANTS_SEMANTIC: readonly StatusLightSemanticVariant[] =
+    STATUS_LIGHT_VARIANTS_SEMANTIC;
 
   /**
-   * @internal
-   *
-   * The variant of the status light.
-   *
-   * This is a public property, but its valid values vary between S1 and S2,
-   * so the property (and its docs) need to be redefined in each subclass.
-   *
-   * The type declared here is a union of the valid values for S1 and S2,
-   * and should be narrowed in each subclass.
+   * Changes the color of the status dot. The variant list includes both semantic and non-semantic options.
    */
   @property({ type: String, reflect: true })
   public variant: StatusLightVariant = 'neutral';
@@ -99,29 +87,29 @@ export abstract class StatusLightBase extends SizedMixin(SpectrumElement, {
   // ──────────────────────
 
   protected override update(changes: PropertyValues): void {
-    const constructor = this.constructor as typeof StatusLightBase;
-    // @ts-expect-error -- intentional runtime guard: 1st-gen consumers may pass 'accent'
-    if (this.variant === 'accent') {
+    // `accent` isn't a valid variant, so the type excludes it, but markup
+    // carried over from gen1 may still set it. Name the replacement
+    // instead of only listing the valid values.
+    if ((this.variant as string) === 'accent') {
       warnIf(
         this,
         true,
         `<${this.localName}> does not support the "accent" variant in Spectrum 2. Use "neutral" or "info" depending on intent.`,
-        'https://spectrum-web-components.adobe.com/?path=/docs/components-status-light-migration-guide--docs',
+        docsUrl('components-status-light-migration-guide'),
         { level: 'deprecation' }
       );
     } else {
       validateEnum(this, {
-        prop: 'variant',
-        value: this.variant,
-        valid: constructor.VARIANTS,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-status-light--docs',
+        property: 'variant',
+        valid: constructorOf(this, StatusLightBase).VARIANTS,
+        url: docsUrl('components-status-light'),
       });
     }
     warnIf(
       this,
       this.hasAttribute('disabled'),
       `<${this.localName}> does not support the "disabled" attribute. It was deprecated in Spectrum 1 and has been removed in Spectrum 2.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-status-light-migration-guide--docs',
+      docsUrl('components-status-light-migration-guide'),
       { level: 'deprecation' }
     );
 

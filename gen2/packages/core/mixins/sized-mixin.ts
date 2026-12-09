@@ -168,10 +168,10 @@ export function SizedMixin<T extends Constructor<ReactiveElement>>(
         .constructor as unknown as SizedElementConstructor;
       if (this._size !== null) {
         validateEnum(this, {
-          prop: 'size',
+          property: 'size',
           value: this._size,
           valid: sizedConstructor.VALID_SIZES,
-          url: componentDocsHref(this.localName),
+          url: componentDocsHref(this),
         });
       }
       if (!this.hasAttribute('size') && !sizedConstructor.NO_DEFAULT_SIZE) {

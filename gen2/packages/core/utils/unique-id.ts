@@ -11,8 +11,14 @@
  */
 
 /**
- * Returns a collision-resistant component id with the provided prefix.
- * Uses getRandomValues() to remain compatible in non-secure contexts.
+ * Returns a collision-resistant id with the provided prefix. Use it for every
+ * new generated id that must be unique in the document, such as an IDREF
+ * target in light DOM. An id that only needs to be unique inside one shadow
+ * root can be a fixed string instead.
+ *
+ * Uses `getRandomValues()` to remain compatible in non-secure contexts.
+ *
+ * @param prefix - Prefix for the id, such as `swc-sources-panel`.
  */
 export function uniqueId(prefix: string): string {
   const randomPart = Array.from(

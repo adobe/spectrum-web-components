@@ -16,11 +16,20 @@ import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot
 import { SlotTextController } from '@adobe/spectrum-wc-core/controllers/slot-text-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
-import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils/index.js';
+import {
+  constructorOf,
+  docsUrl,
+  validateEnum,
+  warnIf,
+} from '@adobe/spectrum-wc-core/utils/index.js';
 
 import {
   BADGE_VALID_SIZES,
+  BADGE_VARIANTS,
+  BADGE_VARIANTS_COLOR,
   BADGE_VARIANTS_SEMANTIC,
+  type BadgeColorVariant,
+  type BadgeSemanticVariant,
   type BadgeSize,
   type BadgeVariant,
   FIXED_VALUES,
@@ -47,64 +56,47 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
    */
   declare public size: BadgeSize;
 
-  // ─────────────────────────
-  //     API TO OVERRIDE
-  // ─────────────────────────
-
-  /**
-   * @internal
-   *
-   * A readonly array of the valid color variants for the badge.
-   *
-   * This is an actual internal property, intended not for customer use
-   * but for use in internal validation logic, stories, tests, etc.
-   *
-   * Because S1 and S2 support different color variants, the value of this
-   * property must be set in each subclass.
-   */
-  static readonly VARIANTS_COLOR: readonly string[];
-
-  /**
-   * @internal
-   *
-   * A readonly array of all valid variants for the badge.
-   *
-   * This is an actual internal property, intended not for customer use
-   * but for use in internal validation logic, stories, tests, etc.
-   *
-   * Because S1 and S2 support different variants, the value of this
-   * property must be set in each subclass.
-   */
-  static readonly VARIANTS: readonly string[];
-
-  /**
-   * @internal
-   *
-   * The variant of the badge.
-   *
-   * This is a public property, but its valid values vary between S1 and S2,
-   * so the property (and its docs) need to be redefined in each subclass.
-   *
-   * The type declared here is a union of the valid values for S1 and S2,
-   * and should be narrowed in each subclass.
-   */
-  @property({ type: String, reflect: true })
-  public variant: BadgeVariant = 'neutral';
-
   // ──────────────────
   //     SHARED API
   // ──────────────────
 
   /**
    * @internal
+   *
+   * All valid variants for the badge, for validation, stories, and tests.
    */
-  static readonly FIXED_VALUES: readonly string[] = FIXED_VALUES;
+  static readonly VARIANTS: readonly BadgeVariant[] = BADGE_VARIANTS;
 
   /**
    * @internal
+   *
+   * The valid color (non-semantic) variants for the badge.
    */
-  static readonly VARIANTS_SEMANTIC: readonly string[] =
+  static readonly VARIANTS_COLOR: readonly BadgeColorVariant[] =
+    BADGE_VARIANTS_COLOR;
+
+  /**
+   * @internal
+   *
+   * The valid semantic variants for the badge. Only these support `outline`.
+   */
+  static readonly VARIANTS_SEMANTIC: readonly BadgeSemanticVariant[] =
     BADGE_VARIANTS_SEMANTIC;
+
+  /**
+   * @internal
+   *
+   * The valid values for `fixed`.
+   */
+  static readonly FIXED_VALUES: readonly FixedValues[] = FIXED_VALUES;
+
+  /**
+   * The semantic or non-semantic color variant of the badge.
+   *
+   * @default neutral
+   */
+  @property({ type: String, reflect: true })
+  public variant: BadgeVariant = 'neutral';
 
   /**
    * The fixed position of the badge.
@@ -171,30 +163,26 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
   }
 
   protected override update(changedProperties: PropertyValues): void {
-    const constructor = this.constructor as typeof BadgeBase;
+    const constructor = constructorOf(this, BadgeBase);
     validateEnum(this, {
-      prop: 'variant',
-      value: this.variant,
+      property: 'variant',
       valid: constructor.VARIANTS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs',
+      url: docsUrl('components-badge'),
     });
     // `fixed` is optional; unset means the badge is not fixed.
     if (this.fixed) {
       validateEnum(this, {
-        prop: 'fixed',
-        value: this.fixed,
+        property: 'fixed',
         valid: constructor.FIXED_VALUES,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs',
+        url: docsUrl('components-badge'),
       });
     }
-    // Check outline property if it exists (S2 only)
+    const semantic: readonly BadgeVariant[] = constructor.VARIANTS_SEMANTIC;
     warnIf(
       this,
-      'outline' in this &&
-        (this as { outline: boolean }).outline === true &&
-        !constructor.VARIANTS_SEMANTIC.includes(this.variant),
+      this.outline && !semantic.includes(this.variant),
       `<${this.localName}> element only supports the outline styling if the variant is a semantic color variant.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs',
+      docsUrl('components-badge'),
       { issues: [...constructor.VARIANTS_SEMANTIC] }
     );
     super.update(changedProperties);

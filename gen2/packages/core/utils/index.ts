@@ -12,7 +12,8 @@
 
 export { physicalSide } from './actual-placement.js';
 export { capitalize } from './capitalize.js';
-export { componentDocsHref } from './docs-href.js';
+export { componentDocsHref, docsUrl } from './docs-href.js';
+export { constructorOf } from './constructor-of.js';
 export { deepContains } from './deep-contains.js';
 export {
   isDebug,
@@ -36,6 +37,7 @@ export {
   stringAttribute,
 } from './attribute-converters.js';
 export { resolveEnum } from './resolve-enum.js';
+export { uniqueId } from './unique-id.js';
 export {
   resolveTrigger,
   type ResolvedTrigger,
