@@ -1,31 +1,32 @@
 # core
 
-`@adobe/spectrum-wc-core` — abstract base classes, mixins, types, and utilities shared by both 1st-gen and gen2. No rendering, no CSS, no element registration.
+`@adobe/spectrum-wc-core` is the gen2 behavior layer: abstract base classes, mixins, controllers, utilities, directives, and types. Only gen2 uses it. gen1 has its own copies, so a fix here doesn't fix gen1.
+
+Core is internal, not public API. `@adobe/spectrum-wc` and `@adobe/spectrum-wc-icons` consume it, so keep its `exports` correct and complete, but don't document its subpaths for consumers. It may become a first-party package later.
 
 ## Structure
 
 ```text
 core/
-├── element/       # SpectrumElement base class, defineElement, scoped registry helpers, version tracking
-├── mixins/        # SizedMixin, PendingMixin, LinearProgressMixin
-├── controllers/   # LanguageResolutionController, PlacementController, SlotPresenceController, SlotTextController, …
-├── utils/         # capitalize, getLabelFromSlot
-├── tools/         # build-time helpers, not built or published (icons/: shared icon generator helpers)
+├── element/       # SpectrumElement, defineElement, scoped registry helpers, version tracking
+├── mixins/        # DisabledMixin, FieldDescriptionMixin, LabellingMixin, LinearProgressMixin, PendingMixin, SizedMixin
+├── controllers/   # One folder per controller (FieldAssociationController, PlacementController, SlotPresenceController, …), plus language-resolution.ts
+├── utils/         # Pure helpers: dev validation (validateEnum, warnIf), getLabelFromSlot, focus and dismissal helpers, …
+├── directives/    # Shared render helpers: pending-spinner, render-field-description, render-label
+├── types/         # Shared types, such as FieldStatus
+├── tools/         # Build-time helpers, not built or published (icons/: shared icon generator helpers)
 └── components/    # One folder per component
     └── badge/
-        ├── Badge.base.ts    # Abstract base class — logic only, no render()
-        ├── Badge.types.ts   # Const arrays, enums, TypeScript types
+        ├── Badge.base.ts    # Abstract base class: behavior and validation, no render()
+        ├── Badge.types.ts   # Const arrays and TypeScript types
         └── index.ts
 ```
 
-Use [Badge](./components/badge/) as the reference implementation.
+Use [Badge](./components/badge/) as the reference implementation. Check [gen2 shared resources](../../../CONTRIBUTOR-DOCS/01_contributor-guides/16_gen2-shared-resources.md) before you write a new controller, mixin, utility, or directive.
 
-## Does NOT belong here
+## Placement
 
-- `render()` — goes in the SWC concrete class
-- CSS / `static get styles()` — goes in SWC
-- `tagName`, `dependencies`, and registration calls (`define()`, `defineElement()`): go in the SWC concrete class and its `swc-<tag>.ts` file
-- S2-only props — goes in SWC with a `@todo` to move to base once 1st-gen is removed
+Shared behavior, validation, and types go in the core base class. `render()`, CSS, and registration go in swc. `directives/` is the only place in core that renders templates. The [`gen2-placement`](../../../.ai/rules/gen2-placement.md) rule has the full list.
 
 ## Where to look next
 

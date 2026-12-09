@@ -550,6 +550,16 @@ const preview = {
                   [
                     'Analyze rendering and styling',
                     'Washing machine workflow',
+                    [
+                      'Phase 1 preparation',
+                      'Phase 2 setup',
+                      'Phase 3 API migration',
+                      'Phase 4 accessibility',
+                      'Phase 5 styling',
+                      'Phase 6 testing',
+                      'Phase 7 documentation',
+                      'Phase 8 review',
+                    ],
                     'Factor rendering out of 1st gen component',
                     'Move base class to gen2 core',
                     'Formalize spectrum data model',
