@@ -1,6 +1,8 @@
 ---
 description: Points to the consumer-migration-guide skill when a gen2 component consumer migration guide is being written or edited.
 applyTo: gen2/packages/swc/components/*/migration-guide.mdx
+paths:
+  - gen2/packages/swc/components/*/migration-guide.mdx
 excludeAgent: code-review
 ---
 

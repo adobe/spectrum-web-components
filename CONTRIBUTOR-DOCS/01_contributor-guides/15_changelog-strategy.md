@@ -38,7 +38,7 @@ Every changelog entry — whether in a `.changeset/*.md` file or in the final `C
 `Component` — Description of the change. [#PR](link)
 ```
 
-That's it. Component name in backticks, em dash, consumer-facing description. You do not need to add a PR link — `@changesets/changelog-github` auto-prepends the PR link and commit reference at release time.
+That's it. Component name in backticks, an em dash or a colon, and a consumer-facing description. You do not need to add a PR link: `@changesets/changelog-github` auto-prepends the PR link and commit reference at release time.
 
 The leading component name is how the release tooling groups your entry. A conventional commit scope also works (`fix(menu): Fixed…` or `**fix(menu):** Fixed…`). Entries that start with neither stay in an ungrouped list below the component groups, so always lead with the component.
 
@@ -190,7 +190,7 @@ Changesets asks the generator for one entry at a time, so the wrapper waits unti
 - The `Updated dependencies` entry stays last, as before.
 - Internal packages (`@adobe/spectrum-wc-core`) are left out of the `Updated dependencies` entry. When core is the only updated dependency, the entry is dropped.
 
-Changesets always writes a `CHANGELOG.md` for every released package, so the release workflow (`.github/workflows/publish-gen2.yml`) deletes `gen2/packages/core/CHANGELOG.md` right after `yarn changeset version`.
+Changesets always writes a `CHANGELOG.md` for every released package, so the release workflow (`.github/workflows/publish-gen2.yml`) deletes core's generated `CHANGELOG.md` right after `yarn changeset version`.
 
 ## Gen1's changelog rollup
 

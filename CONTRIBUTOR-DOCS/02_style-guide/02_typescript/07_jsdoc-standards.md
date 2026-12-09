@@ -364,15 +364,7 @@ Marks future work or known issues. Use it to flag things that need attention lat
  */
 ```
 
-**Example from Badge.ts:**
-
-```ts
-/**
- * Whether the badge is subtle.
- *
- * @todo This can be moved to the base class once we are no longer maintaining 1st-gen.
- */
-```
+A Jira ID is fine in a `@todo`, for example `@todo SWC-1234 Replace the bespoke getter.` Don't add a `@todo` to move a Spectrum 2 property into the base class later: core is gen2-only, so the property goes in the base class now.
 
 ### @param and @returns
 

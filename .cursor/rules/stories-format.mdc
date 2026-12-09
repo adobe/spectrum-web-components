@@ -12,14 +12,14 @@ These constraints apply when you edit a gen2 `.stories.ts` file. The full refere
 
 ## Checked by validators
 
-`yarn lint:ai` checks story tags against the allowed list in `.ai/scripts/validate-story-tags.js` and requires the `migrated` tag on the meta (except `*.internal.stories.ts`). `yarn lint:docs-pages` checks that every section-tagged story has a `<Canvas>` in the per-unit MDX.
+`yarn lint:ai` checks story tags against the allowed list in `.ai/facts.json` and requires the `migrated` tag on the meta (except `*.internal.stories.ts`). `yarn lint:docs-pages` checks that every section-tagged story has a `<Canvas>` in the per-unit MDX.
 
 ## Not checked: follow these by hand
 
 - **No prose in the stories file.** Prose lives in the per-unit MDX. The only JSDoc in a stories file is the meta-level JSDoc above `const meta`, which renders as the docs-page description. This is the single source for that rule; other docs link here.
 - **Meta:** `title`, `component`, `args`, `argTypes`, `render`, `parameters.docs.subtitle` (plain text, no links, not a repeat of the JSDoc), and `tags: ['migrated']` (or `'controller'` for controllers). The `title` is sentence case and has no single-component wrapper group.
 - **Spread `...args`** into every template call in a custom `render`, so controls and Playground args still apply: `template({ ...args, size: 's' })`, not `template({ size: 's' })`. Use plain `args` when the default render is enough.
-- **Tags:** tag each story by section (`anatomy`, `options`, `states`, `behaviors`, `a11y`; the full list is in `.ai/scripts/validate-story-tags.js`). The Playground uses `['dev']` when a per-unit MDX exists, not `['autodocs', 'dev']`, which creates a duplicate Docs entry. Don't use the retired `usage` or `description-only` tags or the `section-order` parameter.
+- **Tags:** tag each story by section (`anatomy`, `options`, `states`, `behaviors`, `a11y`; the full list is in `.ai/facts.json`). The Playground uses `['dev']` when a per-unit MDX exists, not `['autodocs', 'dev']`, which creates a duplicate Docs entry. Don't use the retired `usage` or `description-only` tags or the `section-order` parameter.
 - **Internal attributes:** an attribute the component writes with `setAttribute` (not a declared `@property`, for example Tooltip's `actual-placement`) is declared in `argTypes` as `{ table: { disable: true }, control: false }`, so the Storybook helper doesn't round-trip and clobber it.
 - **Layout:** multi-item stories use `flexLayout: 'row-wrap'`. A static-color story uses the `staticColorsDemo` decorator with exactly two direct children.
 - **Content:** accessible, meaningful content with required labels; no placeholder or lorem ipsum text; no inaccessible patterns.

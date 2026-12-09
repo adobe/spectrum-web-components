@@ -42,7 +42,7 @@ The `<sp-accordion>` element contains a list of items that can be expanded or co
 - **Meta-level JSDoc:** above `const meta` in the stories file; see the `stories-format` rule.
 - **Changesets:** follow the [changelog strategy](../../../CONTRIBUTOR-DOCS/01_contributor-guides/15_changelog-strategy.md).
 
-Follow the `text-formatting` rule for the writing rules.
+Run `yarn lint:prose` for the mechanical writing rules, and follow the `text-formatting` rule for the rest.
 
 ## Resources
 

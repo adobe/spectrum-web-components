@@ -72,8 +72,8 @@ Verify claims against the real implementation and docs before writing:
 
 - Write for **application developers upgrading their code**, not only for component maintainers
 - Prefer **before/after examples**, explicit upgrade actions, and rollout guidance over implementation detail
-- Do not invent upgrade paths. If a mapping is uncertain, omit it and ask the user rather than guessing: wrong instructions can break consumer apps
-- Em dashes are prohibited in the running prose of this guide; see `.ai/rules/text-formatting.md`
+- Do not invent upgrade paths. If a mapping is uncertain, omit it and ask the user rather than guessing — wrong instructions can break consumer apps
+- Run `yarn lint:prose` for the mechanical writing rules (no em dashes in running prose); see `.ai/rules/text-formatting.md` for the rest
 
 ### Scope: minimal, public API only
 

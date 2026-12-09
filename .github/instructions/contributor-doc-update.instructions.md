@@ -1,6 +1,8 @@
 ---
 description: Useful for updating auto-generated navigation and validating links in the contributor docs
 applyTo: CONTRIBUTOR-DOCS/**
+paths:
+  - CONTRIBUTOR-DOCS/**
 excludeAgent: code-review
 ---
 
