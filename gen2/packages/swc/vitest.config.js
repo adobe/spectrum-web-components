@@ -11,11 +11,16 @@
  */
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { configDefaults, defineConfig, mergeConfig } from 'vitest/config';
 
 import viteConfig from './vite.config.ts';
+
+const coverageThresholds = JSON.parse(
+  readFileSync(new URL('./coverage-thresholds.json', import.meta.url), 'utf8')
+);
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 const allowedBrowsers = new Set(['chromium', 'firefox', 'webkit']);
@@ -63,74 +68,36 @@ export default mergeConfig(
         : ['default'],
       coverage: {
         provider: 'v8',
-        reporter: ['text', 'json', 'html'],
+        reporter: ['text', 'json', 'html', 'json-summary'],
         allowExternal: true,
         reportOnFailure: true,
         include: [
           'components/**/*.{ts,js}',
+          'patterns/**/*.{ts,js}',
           '**/packages/core/components/**/*.{ts,js}',
           '**/packages/core/controllers/**/*.{ts,js}',
+          '**/packages/core/directives/**/*.{ts,js}',
           '**/packages/core/element/*.{ts,js}',
           '**/packages/core/mixins/*.{ts,js}',
           '**/packages/core/utils/*.{ts,js}',
         ],
         exclude: [
-          '**/test/helpers/**',
+          '**/test/**',
+          '**/stories/**',
           '**/*.test.ts',
           '**/*.stories.ts',
           '**/*.vrt.ts',
-          '**/test/vrt/**',
           '**/.storybook/**',
-          '**/utils/**',
           '**/node_modules/**',
           '**/dist/**',
           '**/*.d.ts',
         ],
-        thresholds: {
-          // Automatically ratchet thresholds upward when coverage improves.
-          // Uses Math.floor to avoid noisy decimal diffs in the config.
-          autoUpdate: (value) => Math.floor(value),
-
-          // SWC component implementations
-          'components/**/*.{ts,js}': {
-            lines: 99,
-            functions: 99,
-            statements: 99,
-          },
-
-          // Threshold globs match paths relative to this package's root, so
-          // core files resolve as `../core/...`. A `**/packages/core/...` glob
-          // matches nothing and passes silently.
-
-          // Core component logic
-          '../core/components/**/*.{ts,js}': {
-            lines: 95,
-            functions: 94,
-            statements: 95,
-          },
-
-          // Shared controllers, element, mixins, and utils
-          '../core/controllers/**/*.{ts,js}': {
-            lines: 87,
-            functions: 85,
-            statements: 87,
-          },
-          '../core/element/*.{ts,js}': {
-            lines: 94,
-            functions: 100,
-            statements: 94,
-          },
-          '../core/mixins/*.{ts,js}': {
-            lines: 95,
-            functions: 97,
-            statements: 95,
-          },
-          '../core/utils/*.{ts,js}': {
-            lines: 70,
-            functions: 70,
-            statements: 70,
-          },
-        },
+        // Aggregate thresholds per area, with branches. Values live in
+        // coverage-thresholds.json, which `scripts/check-coverage.mjs` also
+        // reads after the run to check per-file minimums and that every
+        // glob matches files. Raise them with
+        // `node scripts/check-coverage.mjs --update` after coverage improves.
+        thresholds: coverageThresholds.globs,
       },
       projects: [
         {
@@ -189,6 +156,11 @@ export default mergeConfig(
               '**/*.vrt.ts',
               '../**/*.vrt.ts',
             ],
+            globalSetup: ['./utils/fast-check-global-setup.ts'],
+            setupFiles: [
+              './utils/fast-check-setup.ts',
+              './utils/vitest-context-setup.ts',
+            ],
             browser: {
               enabled: true,
               provider: playwright(
@@ -202,33 +174,8 @@ export default mergeConfig(
             globals: true,
           },
         },
-        // Below is what AI recommended but I noticed all of our tools also use
-        // a node environment for their tests. So I wanted to leave this here to
-        // modify so all our tools and utils can use a node environment for their tests.
-        //
-        // Slot for pure-logic Node tests in `@adobe/spectrum-wc-core`
-        // (controllers, mixins, utils) that do not need a browser. These are
-        // ~100x cheaper to run than the storybook project and are the right
-        // home for any test that does not render Lit elements or dispatch DOM
-        // events. The `include` glob is intentionally narrow so the project
-        // is inert until a `__unit__/` directory exists alongside the source
-        // being tested.
-        //
-        // Run a subset with: `vitest --project core-unit`
-        //
-        // To activate, drop a test at e.g.
-        //   gen2/packages/core/utils/test/__unit__/language-resolution.test.ts
-        // and uncomment this block.
-        //
-        // {
-        //   extends: true,
-        //   test: {
-        //     name: 'core-unit',
-        //     environment: 'node',
-        //     include: ['../core/**/test/__unit__/*.test.ts'],
-        //     browser: { enabled: false },
-        //   },
-        // },
+        // Node tests for core logic; see vitest.unit.config.js.
+        './vitest.unit.config.js',
       ],
     },
     compilerOptions: {
