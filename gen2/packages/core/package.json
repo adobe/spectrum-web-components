@@ -159,6 +159,10 @@
       "types": "./dist/components/menu-item/index.d.ts",
       "import": "./dist/components/menu-item/index.js"
     },
+    "./components/menu-item/index.js": {
+      "types": "./dist/components/menu-item/index.d.ts",
+      "import": "./dist/components/menu-item/index.js"
+    },
     "./components/menu-separator": {
       "types": "./dist/components/menu-separator/index.d.ts",
       "import": "./dist/components/menu-separator/index.js"
@@ -170,10 +174,6 @@
     "./components/menu/index.js": {
       "types": "./dist/components/menu/index.d.ts",
       "import": "./dist/components/menu/index.js"
-    },
-    "./components/menu-item/index.js": {
-      "types": "./dist/components/menu-item/index.d.ts",
-      "import": "./dist/components/menu-item/index.js"
     },
     "./components/meter": {
       "types": "./dist/components/meter/index.d.ts",

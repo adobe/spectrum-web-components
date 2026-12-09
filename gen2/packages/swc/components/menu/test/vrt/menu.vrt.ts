@@ -20,6 +20,7 @@ import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 
 import { theme } from '../../../../.storybook/helpers/index.js';
+import type { PlacementBase } from './menu-vrt-helpers.js';
 import {
   createOpenPlay,
   menuVrtParameters,
