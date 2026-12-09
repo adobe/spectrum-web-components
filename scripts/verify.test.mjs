@@ -1,0 +1,264 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+import assert from 'node:assert/strict';
+import { describe, test } from 'node:test';
+
+import {
+  classifyFiles,
+  parseArgs,
+  parseEslint,
+  parsePrettier,
+  parseTsc,
+  parseVitest,
+  planChecks,
+} from './verify.mjs';
+import {
+  compare,
+  countTests,
+  nodeTestGlobs,
+} from './verify-test-collection.mjs';
+
+const planFor = (files, options = {}) =>
+  Object.fromEntries(
+    planChecks(
+      { changed: true, skip: [], ...options },
+      classifyFiles(files)
+    ).map((check) => [check.name, check.run])
+  );
+
+describe('verify: file selection', () => {
+  test('lints gen2 and root files strictly and skips gen1', () => {
+    const c = classifyFiles([
+      'gen2/packages/swc/components/badge/Badge.ts',
+      'gen2/packages/swc/components/badge/badge.mdx',
+      'gen2/packages/swc/package.json',
+      'gen2/packages/core/global.d.ts',
+      '1st-gen/packages/button/src/Button.ts',
+      'scripts/verify.mjs',
+    ]);
+    assert.deepEqual(c.eslintStrict, [
+      'gen2/packages/swc/components/badge/Badge.ts',
+      'gen2/packages/swc/components/badge/badge.mdx',
+      'gen2/packages/swc/package.json',
+      'scripts/verify.mjs',
+    ]);
+    assert.deepEqual(
+      c.prettier.includes('1st-gen/packages/button/src/Button.ts'),
+      false
+    );
+  });
+
+  test('lints the whole repo when a lint config changes', () => {
+    for (const file of [
+      'eslint.config.js',
+      'stylelint.config.js',
+      'eslint-suppressions.json',
+      'linters/eslint-plugin/rules/foo.js',
+      'gen2/packages/swc/tsconfig.json',
+    ]) {
+      assert.equal(classifyFiles([file]).wholeLint, true, file);
+    }
+    assert.equal(classifyFiles(['gen2/README.md']).wholeLint, false);
+  });
+
+  test('runs related tests for gen2 source and nothing for docs', () => {
+    assert.deepEqual(planFor(['CONTRIBUTOR-DOCS/README.md']), {
+      eslint: true,
+      stylelint: false,
+      prettier: true,
+      typecheck: false,
+      validate: true,
+      ai: true,
+      knip: false,
+      duplication: false,
+      tools: false,
+      cem: false,
+      tests: false,
+    });
+    const plan = planFor(['gen2/packages/core/utils/resolve-enum.ts']);
+    assert.equal(plan.tests, true);
+    assert.equal(plan.cem, true);
+    assert.equal(plan.typecheck, true);
+  });
+
+  test('runs the whole test suite when shared test infra changes', () => {
+    assert.equal(
+      classifyFiles(['gen2/packages/swc/.storybook/preview.ts']).wholeTestSuite,
+      true
+    );
+    assert.equal(
+      classifyFiles(['gen2/packages/swc/components/badge/Badge.ts'])
+        .wholeTestSuite,
+      false
+    );
+  });
+
+  test('maps tool files to their suites', () => {
+    assert.deepEqual(
+      classifyFiles(['gen2/packages/tools/swc-tokens/index.js']).toolSuites,
+      ['swc-tokens', 'postcss-token', 'swc-vscode-token']
+    );
+    assert.deepEqual(
+      classifyFiles(['gen2/test/helpers/dom/index.ts']).toolSuites,
+      ['test-helpers']
+    );
+  });
+
+  test('honors --only and --skip', () => {
+    const files = ['gen2/packages/core/utils/resolve-enum.ts'];
+    const only = planFor(files, { only: ['typecheck'] });
+    assert.deepEqual(
+      Object.keys(only).filter((name) => only[name]),
+      ['typecheck']
+    );
+    assert.equal(planFor(files, { skip: ['tests'] }).tests, false);
+  });
+
+  test('rejects unknown options and checks', () => {
+    assert.throws(() => parseArgs(['--fast']), /Unknown option/);
+    assert.throws(() => parseArgs(['--only', 'lint']), /Unknown check/);
+    assert.deepEqual(parseArgs(['--changed', '--base=HEAD^1', '--json']), {
+      changed: true,
+      base: 'HEAD^1',
+      json: true,
+      only: undefined,
+      skip: [],
+      help: false,
+    });
+  });
+});
+
+describe('verify: output parsers', () => {
+  test('parses tsc diagnostics', () => {
+    assert.deepEqual(
+      parseTsc(
+        "gen2/packages/swc/components/badge/Badge.ts(12,5): error TS2304: Cannot find name 'foo'.\nother line"
+      ),
+      [
+        {
+          file: 'gen2/packages/swc/components/badge/Badge.ts',
+          line: 12,
+          column: 5,
+          severity: 'error',
+          rule: 'TS2304',
+          message: "Cannot find name 'foo'.",
+        },
+      ]
+    );
+  });
+
+  test('parses prettier --check output', () => {
+    const diagnostics = parsePrettier(
+      'Checking formatting...\n[warn] gen2/a.ts\n[warn] Code style issues found in the above file. Run Prettier with --write to fix.'
+    );
+    assert.deepEqual(
+      diagnostics.map((d) => d.file),
+      ['gen2/a.ts']
+    );
+  });
+
+  test('keeps ESLint warnings only in strict mode', () => {
+    const json = JSON.stringify([
+      {
+        filePath: 'gen2/a.ts',
+        messages: [
+          { ruleId: 'r1', severity: 1, message: 'warn', line: 1, column: 1 },
+          { ruleId: 'r2', severity: 2, message: 'err', line: 2, column: 1 },
+        ],
+      },
+    ]);
+    assert.equal(parseEslint(json, { strict: true }).length, 2);
+    assert.deepEqual(
+      parseEslint(json, { strict: false }).map((d) => d.rule),
+      ['r2']
+    );
+  });
+
+  test('reports failed Vitest tests and files that failed to load', () => {
+    const diagnostics = parseVitest(
+      JSON.stringify({
+        testResults: [
+          {
+            name: 'gen2/a.test.ts',
+            status: 'failed',
+            assertionResults: [
+              {
+                fullName: 'A > works',
+                status: 'failed',
+                failureMessages: ['expected 1 to be 2'],
+              },
+              { fullName: 'A > other', status: 'passed' },
+            ],
+          },
+          {
+            name: 'gen2/b.test.ts',
+            status: 'failed',
+            message: 'Failed to fetch dynamically imported module',
+            assertionResults: [],
+          },
+        ],
+      })
+    );
+    assert.deepEqual(
+      diagnostics.map((d) => d.message),
+      [
+        'A > works: expected 1 to be 2',
+        'Failed to fetch dynamically imported module',
+      ]
+    );
+  });
+});
+
+describe('verify-test-collection', () => {
+  test('counts story exports in Storybook files and calls elsewhere', () => {
+    const story = `import type { Meta } from '@storybook/web-components';
+export default meta;
+export const One: Story = {};
+export const Two: Story = {};`;
+    assert.equal(countTests(story, 'a.test.ts'), 2);
+    const unit = `test('a', () => {});
+it.each([1, 2])('b %s', () => {});
+test.skip('c', () => {});
+describe('d', () => { it('e', () => {}); });
+foo.test('not a test');`;
+    assert.equal(countTests(unit, 'a.test.js'), 4);
+    assert.equal(countTests('# Docs', 'a.mdx'), 0);
+  });
+
+  test('reads node test files from scripts', () => {
+    assert.deepEqual(
+      nodeTestGlobs({
+        a: 'node --test gen2/test/*.test.js',
+        b: 'node --test x.test.mjs && node y.test.mjs',
+        c: 'node scripts/build.js',
+      }),
+      ['gen2/test/*.test.js', 'x.test.mjs', 'y.test.mjs']
+    );
+  });
+
+  test('fails when a project loses files or tests', () => {
+    const baseline = {
+      a: { files: 2, tests: 10 },
+      b: { files: 1, tests: 1 },
+    };
+    const { errors, notes } = compare(baseline, {
+      a: { files: 2, tests: 9 },
+      c: { files: 1, tests: 1 },
+    });
+    assert.deepEqual(errors, [
+      'a: 9 tests collected, baseline is 10.',
+      'b: project no longer collects any tests (baseline 1 files, 1 tests).',
+    ]);
+    assert.deepEqual(notes, ['c: new project, not in the baseline yet.']);
+  });
+});

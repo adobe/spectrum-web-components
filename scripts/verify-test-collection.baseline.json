@@ -1,0 +1,34 @@
+{
+  "@adobe/postcss-token": {
+    "files": 1,
+    "tests": 12
+  },
+  "@adobe/spectrum-wc:storybook": {
+    "files": 162,
+    "tests": 1501
+  },
+  "@adobe/swc-tokens": {
+    "files": 4,
+    "tests": 50
+  },
+  "@adobe/vite-global-elements-css": {
+    "files": 1,
+    "tests": 57
+  },
+  "node:test (@adobe/spectrum-wc)": {
+    "files": 1,
+    "tests": 8
+  },
+  "node:test (@adobe/spectrum-wc-icons)": {
+    "files": 2,
+    "tests": 5
+  },
+  "node:test (root)": {
+    "files": 4,
+    "tests": 30
+  },
+  "swc-vscode-token": {
+    "files": 3,
+    "tests": 23
+  }
+}
