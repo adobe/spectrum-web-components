@@ -22,6 +22,10 @@
   block-size: fit-content;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -80,5 +84,6 @@
 /* ── States ───────────────────────────────────────── */
 
 :host([field-status="readonly"]) {
+  /* stylelint-disable-next-line swc/no-private-property-on-host -- slotted swc-radio children read it in an `@container style()` query, so it must inherit from the host */
   --_swc-radio-group-is-readonly: true;
 }

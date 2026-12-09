@@ -32,6 +32,10 @@
   inline-size: 100%;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 *,
 *::before,
 *::after {
@@ -126,7 +130,7 @@
 
 /* stylelint-disable no-descending-specificity -- flagged pairs are mutually exclusive variant/state combinations, never simultaneously active. */
 
-/* .dragged (set by PromptField while a file is dragged over the field) is
+/* .is-dragged (set by PromptField while a file is dragged over the field) is
  * handled separately at the end of this block, after all variant/state
  * rules: dragging uses its own high-intensity solid fill regardless of the
  * field's resting `variant`. */
@@ -386,8 +390,10 @@
 
 /* Only a color on purpose: every consuming site hardcodes the shadow's own shape and varies just this. A trailing comma baked into a custom property's OWN value (unlike inside a var() fallback) reproducibly breaks Chromium's box-shadow to `none` -- don't reintroduce that pattern here. */
 :host([variant="prominent"]) {
+  /* stylelint-disable swc/no-private-property-on-host -- read by both `.swc-PromptField-box` and `.swc-PromptField-outer-border`; moving them needs a visual review */
   --_swc-prompt-field-prominent-outer-glow-color: light-dark(oklch(from var(--swc-prompt-field-brand-color) 85.78% 0.1222 calc(h + 0.4)), oklch(from var(--swc-prompt-field-brand-color) 37.57% 0.1726 calc(h - 2.6)));
   --_swc-prompt-field-prominent-inset-glow-color: light-dark(oklch(from var(--swc-prompt-field-brand-color) 85.78% 0.1222 calc(h + 0.4)), oklch(from var(--swc-prompt-field-brand-color) 37.57% 0.1726 calc(h - 2.6)));
+  /* stylelint-enable swc/no-private-property-on-host */
 }
 
 :host([variant="prominent"]:not([generating])) .swc-PromptField-box {
@@ -494,7 +500,7 @@
 /* The dragged state tints only the container surface and exposes the drop
  * target with a focus ring. Placed last so it wins across every variant and
  * generating state. */
-:host .swc-PromptField-outer-border.dragged {
+:host .swc-PromptField-outer-border.is-dragged {
   --_swc-prompt-field-drag-fill: light-dark(color-mix(in oklch, white, oklch(from var(--swc-prompt-field-brand-color) 91.32% 0.0721 calc(h + 0.1)) 30%), color-mix(in srgb, token("background-layer-2-color") 85%, token("static-fuchsia-600") 15%));
   --_swc-prompt-field-drag-focus-indicator-color: token("indigo-800");
   --_swc-prompt-field-outer-stop-1: var(--_swc-prompt-field-outer-recede-stop);
@@ -504,19 +510,19 @@
   box-shadow: none;
 }
 
-:host .swc-PromptField-outer-border.dragged .swc-PromptField-box {
+:host .swc-PromptField-outer-border.is-dragged .swc-PromptField-box {
   background: var(--_swc-prompt-field-drag-fill);
   box-shadow: none;
   outline: token("focus-indicator-thickness") solid var(--_swc-prompt-field-drag-focus-indicator-color);
   outline-offset: calc(token("focus-indicator-thickness") * -1);
 }
 
-:host .swc-PromptField-outer-border.dragged .swc-PromptField-box::before,
-:host .swc-PromptField-outer-border.dragged .swc-PromptField-gloss {
+:host .swc-PromptField-outer-border.is-dragged .swc-PromptField-box::before,
+:host .swc-PromptField-outer-border.is-dragged .swc-PromptField-gloss {
   background: none;
 }
 
-:host .swc-PromptField-outer-border.dragged .swc-PromptField-box::after {
+:host .swc-PromptField-outer-border.is-dragged .swc-PromptField-box::after {
   box-shadow: inset 0 0 0 token("border-width-100") var(--_swc-prompt-field-border-color);
 }
 

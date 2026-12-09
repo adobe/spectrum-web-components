@@ -38,6 +38,10 @@
   color: var(--swc-icon-color, currentColor);
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 :host([size="xs"]) {
   --swc-icon-inline-size: token("workflow-icon-extra-small");
   --swc-icon-block-size: token("workflow-icon-extra-small");

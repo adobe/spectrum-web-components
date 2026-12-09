@@ -16,6 +16,10 @@
   --swc-menu-item-padding-inline: token("base-padding-horizontal-medium");
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 /* Set on the host so consumers can override per size, and so rows and
  * `swc-menu-separator` inherit one shared inline inset. */
 :host([size="s"]) {

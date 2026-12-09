@@ -14,6 +14,10 @@
   display: block;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -203,7 +207,9 @@
   outline-offset: calc(token("focus-ring-gap") * -1);
 }
 
-:host(:focus) {
+/* The ring is drawn on `.swc-MenuItem` above, so hide the UA ring on the
+ * host. User agents only draw it for `:focus-visible`. */
+:host(:focus-visible) {
   outline: none;
 }
 
@@ -211,7 +217,7 @@
  *    SLOTS
  * ────────────── */
 
-/* stylelint-disable-next-line no-descending-specificity */
+/* stylelint-disable-next-line no-descending-specificity -- the earlier, more specific `--hasDescription` rule only sets `align-self`, which this rule does not set */
 ::slotted([slot="label"]) {
   grid-area: label;
   min-inline-size: 0; /* Enables overflow text wrapping */
@@ -226,7 +232,7 @@
   color: var(--swc-menu-item-description-color, token("neutral-subdued-content-color-default"));
 }
 
-/* stylelint-disable-next-line no-descending-specificity */
+/* stylelint-disable-next-line no-descending-specificity -- the earlier, more specific `--hasDescription` rule only sets `align-self`, which this rule does not set */
 ::slotted([slot="secondary"]) {
   grid-area: secondary;
   min-inline-size: 0; /* Enables overflow text wrapping */
