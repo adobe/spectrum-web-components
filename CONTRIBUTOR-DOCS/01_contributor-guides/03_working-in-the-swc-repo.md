@@ -136,7 +136,7 @@ Run the same gate that CI and the pre-push hook run before you open or update a 
 yarn verify:changed
 ```
 
-It checks the files changed since the merge base with `origin/main`, including uncommitted and untracked files: ESLint, Stylelint, and Prettier on whole changed files, `yarn type-check:gen2`, `yarn validate`, `yarn lint:ai` when `.ai/`, an `AGENTS.md`, or contributor docs changed, the tool tests that cover changed tool files, and `vitest related` for changed gen2 files. Useful flags:
+It checks the files changed since the merge base with `origin/main`, including uncommitted and untracked files: ESLint, Stylelint, and Prettier on whole changed files, `yarn type-check:gen2`, `yarn lint:lit` when gen2 core or swc TypeScript changed, `yarn validate`, `yarn lint:ai` when `.ai/`, an `AGENTS.md`, or contributor docs changed, the tool tests that cover changed tool files, and `vitest related` for changed gen2 files. Useful flags:
 
 - `--base <ref>`: compare with another ref instead of `origin/main`.
 - `--only <checks>` and `--skip <checks>`: run a subset, for example `--only eslint,prettier`.
