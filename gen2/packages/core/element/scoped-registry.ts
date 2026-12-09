@@ -31,7 +31,7 @@ declare global {
 
 // Abstract-capable so the mixin can be applied over abstract base classes.
 type Constructor<T> =
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TypeScript requires `any[]` constructor arguments for a mixin base class (TS2545)
   abstract new (...args: any[]) => T;
 
 /**
@@ -44,6 +44,7 @@ export function supportsScopedRegistries(): boolean {
   try {
     return typeof new CustomElementRegistry().initialize === 'function';
   } catch {
+    // "Illegal constructor" (see above): treat it as unsupported.
     return false;
   }
 }

@@ -16,7 +16,7 @@ gen2/
     └── tools/   # Build tooling: token PostCSS plugin, token data, VS Code token extension, global element CSS
 ```
 
-**Dependency direction: core builds first, swc builds second.** TypeScript project references and the root `yarn build` script enforce this. Core never imports swc.
+**Dependency direction: core builds first, swc builds second.** TypeScript project references and the root `yarn build` script enforce this. Core never imports swc or icons, swc never reaches into core by relative path, and no gen2 package imports gen1; ESLint (`no-restricted-imports` and `swc/no-restricted-relative-imports` in `eslint.config.js`) reports each of these.
 
 ## Where code goes
 

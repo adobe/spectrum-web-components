@@ -12,7 +12,7 @@
  * governing permissions and limitations under the License.
  */
 
-/* eslint-disable no-console */
+/* eslint-disable no-console -- CLI that reports progress on stdout */
 
 import fs from 'node:fs';
 import path from 'node:path';

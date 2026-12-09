@@ -168,6 +168,7 @@ function debugWarn(
   if (!isDebug()) {
     return;
   }
+  // eslint-disable-next-line swc/no-direct-dev-warning -- `host` can be undefined here, and `warnIf()` needs an element
   window.__swc?.warn(host, message, COLOR_PARSE_HELP_URL, {
     issues: [error instanceof Error ? error.message : 'Unknown error'],
   });

@@ -34,6 +34,12 @@ import styles from './message-sources.css';
  * @fires swc-message-sources-toggle - Dispatched when the panel is toggled.
  * Detail: `{ open: boolean }`
  * @since 2.0.0-beta.3
+ *
+ * @example
+ * <swc-message-sources>
+ *   <a href="/reports/2023-annual-report.pdf">2023 annual report</a>
+ *   <a href="/press/q4-results">Q4 results press release</a>
+ * </swc-message-sources>
  */
 export class MessageSources extends SpectrumElement {
   public static override readonly tagName = 'swc-message-sources';

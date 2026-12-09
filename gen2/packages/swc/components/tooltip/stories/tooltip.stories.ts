@@ -138,18 +138,6 @@ const meta: Meta = {
     stackblitz: {
       url: 'https://stackblitz.com/edit/vitejs-vite-wr38rbib?file=src%2Fmy-element.ts',
     },
-    chromatic: {
-      delay: 500,
-      cropToViewport: true,
-      modes: {
-        small: {
-          viewport: {
-            height: 300,
-            width: 800,
-          },
-        },
-      },
-    },
   },
   args,
   argTypes,
@@ -549,5 +537,6 @@ export const CoexistenceWithPopover: Story = {
       Popover content
     </swc-popover>
   `,
+  // test-exempt: docs-only demo; tooltip and popover coexistence is covered by test/tooltip.test.ts
   tags: ['!dev', '!test'],
 };

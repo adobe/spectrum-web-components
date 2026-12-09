@@ -223,6 +223,7 @@ export const StaticColors: Story = {
   args: {
     href: '#',
   },
+  // test-exempt: docs-only static color showcase; static colors are covered by test/vrt/link.vrt.ts
   tags: ['options', '!test'],
   parameters: {
     flexLayout: false,

@@ -20,7 +20,7 @@ import { componentDocsHref, warnIf } from '../utils/index.js';
 // Abstract-capable so the mixin can be applied over abstract base classes such
 // as `ButtonBase`; `new` alone cannot construct an abstract class.
 type Constructor<T = Record<string, unknown>> =
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TypeScript requires `any[]` constructor arguments for a mixin base class (TS2545)
   abstract new (...args: any[]) => T;
 
 /** The API {@link PendingMixin} adds to its host. */

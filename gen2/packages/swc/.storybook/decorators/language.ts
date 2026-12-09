@@ -145,7 +145,7 @@ function applyLanguageAndFontKit(
             clearTimeout(loadingTimeout);
             observer.disconnect();
             window.FontsLoading = false;
-            // eslint-disable-next-line no-console
+            // eslint-disable-next-line no-console -- Storybook-only diagnostic for the font kit that loaded
             console.log(`Current font loaded [id: ${this.kitId}]`);
             document.dispatchEvent(
               new CustomEvent('typekit-loaded', {

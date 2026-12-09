@@ -21,18 +21,18 @@ import {
 } from '@swc-test-helpers/dom';
 
 import { Accordion, AccordionItem } from '@adobe/spectrum-wc/accordion';
-
-import '@adobe/spectrum-wc/components/accordion/swc-accordion.js';
-import '@adobe/spectrum-wc/components/accordion/swc-accordion-item.js';
-import '@adobe/spectrum-wc/components/button/swc-button.js';
-
 import {
   SWC_ACCORDION_ITEM_AFTER_CLOSE_EVENT,
   SWC_ACCORDION_ITEM_AFTER_OPEN_EVENT,
   SWC_ACCORDION_ITEM_CLOSE_EVENT,
   SWC_ACCORDION_ITEM_OPEN_EVENT,
   SWC_ACCORDION_ITEM_TOGGLE_EVENT,
-} from '../../../../core/components/accordion/Accordion.types.js';
+} from '@adobe/spectrum-wc-core/components/accordion';
+
+import '@adobe/spectrum-wc/components/accordion/swc-accordion.js';
+import '@adobe/spectrum-wc/components/accordion/swc-accordion-item.js';
+import '@adobe/spectrum-wc/components/button/swc-button.js';
+
 import meta, {
   AllowMultiple,
   Anatomy,
@@ -1247,6 +1247,7 @@ export const AfterEventsTest: Story = {
       header.click();
       await item.updateComplete;
       await afterOpenPromise;
+      expect(item.open, 'item is open when swc-after-open fires').toBe(true);
     });
 
     await step('swc-after-close fires after the item closes', async () => {
@@ -1256,6 +1257,9 @@ export const AfterEventsTest: Story = {
       header.click();
       await item.updateComplete;
       await afterClosePromise;
+      expect(item.open, 'item is closed when swc-after-close fires').toBe(
+        false
+      );
     });
   },
 };

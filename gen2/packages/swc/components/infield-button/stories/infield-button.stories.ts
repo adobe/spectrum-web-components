@@ -108,12 +108,12 @@ const renderField = ({
     >
       <label
         for=${id}
-        style="font-size:var(--spectrum-font-size-75,12px);font-weight:var(--spectrum-regular-font-weight,400);color:inherit;"
+        style="font-size:var(--swc-font-size-75,12px);font-weight:var(--swc-regular-font-weight,400);color:inherit;"
       >
         ${label}
       </label>
       <div
-        style="display:flex;align-items:stretch;padding:6px;border:1px solid var(--spectrum-gray-300,#cacaca);border-radius:var(--spectrum-corner-radius-100,4px);overflow:hidden;"
+        style="display:flex;align-items:stretch;padding:6px;border:1px solid var(--swc-gray-300,#cacaca);border-radius:var(--swc-corner-radius-100,4px);overflow:hidden;"
       >
         ${type === 'stepper'
           ? html`

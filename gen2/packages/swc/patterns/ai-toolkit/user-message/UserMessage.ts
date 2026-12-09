@@ -28,6 +28,9 @@ export type UserMessageType = 'copy' | 'card' | 'media';
  * @slot - Message text for `type="copy"` (the default) or when the `type` attribute is removed.
  * @slot thumbnail - Attachments grouped by their card or media presentation, regardless of file format.
  * @since 2.0.0-beta.3
+ *
+ * @example
+ * <swc-user-message>Summarize this report.</swc-user-message>
  */
 export class UserMessage extends SpectrumElement {
   public static override readonly tagName = 'swc-user-message';

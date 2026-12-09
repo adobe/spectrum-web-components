@@ -152,7 +152,8 @@ export const Sizes: Story = {
   tags: ['options'],
 };
 
-/** Kept for test reuse (all dividers vertical): not tagged for docs; the Options page uses {@link Orientation} instead. */
+// Kept for test reuse (all dividers vertical). Not tagged for docs; the
+// Options page uses `Orientation` instead.
 export const Vertical: Story = {
   render: (args) => html`
     <div style="display: flex; align-items: center; gap: 8px;">
@@ -179,7 +180,6 @@ export const Vertical: Story = {
   `,
   parameters: {
     flexLayout: 'column-center',
-    chromatic: { disableSnapshot: true },
   },
   args: {
     vertical: true,

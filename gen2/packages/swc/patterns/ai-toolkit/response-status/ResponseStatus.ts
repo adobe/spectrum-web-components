@@ -69,6 +69,16 @@ export type ResponseStatusStatus = (typeof RESPONSE_STATUSES)[number];
  * a step's description. Detail: `{ open: boolean, index: number }`
  * @cssprop --swc-response-status-label-max-lines - Maximum number of lines for a settled header label. Defaults to 1; a label with no disclosure to open into (any status with no steps) shows in full unless a cap is set.
  * @since 2.0.0-beta.3
+ *
+ * @example
+ * <swc-response-status>
+ *   <swc-response-status-step status="complete">
+ *     <span slot="label">Looked through documentation</span>
+ *   </swc-response-status-step>
+ *   <swc-response-status-step status="active">
+ *     <span slot="label">Searching the web</span>
+ *   </swc-response-status-step>
+ * </swc-response-status>
  */
 export class ResponseStatus extends SpectrumElement {
   public static override readonly tagName = 'swc-response-status';
