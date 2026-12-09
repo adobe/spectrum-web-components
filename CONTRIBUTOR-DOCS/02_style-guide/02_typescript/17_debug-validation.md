@@ -52,10 +52,16 @@ interface SWCDebug {
       type?: string;
       level?: 'default' | 'low' | 'medium' | 'high' | 'deprecation';
       issues?: string[];
+      code?: string;
+      subject?: string;
     }
   ): void;
+  onWarning?(handler: (warning: SWCWarning) => void): () => void;
+  monitor?: boolean;
 }
 ```
+
+**Warning codes:** every gen2 warning has a stable `code` from `SWCWarningCode` (`core/utils/warning-codes.ts`), such as `SWC-ENUM-INVALID`. The code, not the message, is the warning's identity: the dedup key is the tag name, the code, and the optional `subject` (for example the attribute name, when one element can raise the same code for more than one reason). Pick the code that names the class of problem. To add a code, add it to `SWCWarningCode` and add a `### <CODE>` section to the consumer [dev mode warnings guide](../../../gen2/packages/swc/.storybook/guides/dev-mode/dev-mode-warnings.mdx); `yarn validate:warning-codes` checks that the two match. Never rename or reuse a code.
 
 **Initialization:** The `window.__swc` object is automatically created when the first Spectrum Web Component loads, for every environment except production (`process.env.NODE_ENV !== 'production'`, so `'development'`, `'staging'`, `'test'`, and unset all qualify). Settings that the page puts on `window.__swc` before that, including `DEBUG: false`, are kept. The initialization lives in `gen2/packages/core/element/spectrum-element.ts`. In production builds, `window.__swc` is not created, so all debug checks short-circuit via the optional chaining pattern (`window.__swc?.DEBUG`).
 
@@ -82,7 +88,7 @@ import {
 } from '@adobe/spectrum-wc-core/utils';
 ```
 
-None of the four require an outer `if (window.__swc?.DEBUG)` check. They gate on `DEBUG` internally. **They do not manage lifecycle timing for you.** Calling the right helper from the wrong place can check stale data (a property that hasn't updated yet) or DOM that doesn't exist yet (slot content before it's assigned). Which hook to call each helper from:
+None of the four require an outer `if (window.__swc?.DEBUG)` check. They gate on `DEBUG` internally. Wrap every call in `if (process.env.NODE_ENV !== 'production') { ... }`, or return early with `if (process.env.NODE_ENV === 'production') { return; }` at the top of the method, so the production build drops the call and its message text. ESLint `swc/require-dev-guard` enforces this, and `yarn test:packages` fails when a production file contains a warning code. **They do not manage lifecycle timing for you.** Calling the right helper from the wrong place can check stale data (a property that hasn't updated yet) or DOM that doesn't exist yet (slot content before it's assigned). Which hook to call each helper from:
 
 | Helper / check | Call from | Why |
 | --- | --- | --- |
@@ -101,11 +107,13 @@ Never call any of these from the constructor: no property values have been set a
 
 ```ts
 protected override update(changedProperties: PropertyValues): void {
-  validateEnum(this, {
-    property: 'variant',
-    valid: BadgeBase.VARIANTS,
-    url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs',
-  });
+  if (process.env.NODE_ENV !== 'production') {
+    validateEnum(this, {
+      property: 'variant',
+      valid: BadgeBase.VARIANTS,
+      url: docsUrl('components-badge'),
+    });
+  }
   super.update(changedProperties);
 }
 ```
@@ -135,7 +143,7 @@ Don't reassign the property, call `setAttribute` or `removeAttribute` on it, or 
 
 ### warnIf(): Required, conditionally required, mutually exclusive, and one-off checks
 
-`warnIf(element, condition, message, url, options?)` is the general-purpose primitive: it warns when `condition` is `true`. It covers every validation shape that isn't an enum or a slot check.
+`warnIf(element, condition, message, url, options)` is the general-purpose primitive: it warns when `condition` is `true`. It covers every validation shape that isn't an enum or a slot check. `options.code` is required. The examples below leave out the `process.env.NODE_ENV` guard for brevity.
 
 **Required property:**
 
@@ -146,8 +154,8 @@ protected override firstUpdated(changed: PropertyValues): void {
     this,
     !this.accessibleLabel,
     `<${this.localName}> requires an "accessible-label" attribute to provide an accessible name for the tablist.`,
-    'https://spectrum-web-components.adobe.com/?path=/docs/components-tabs--docs',
-    { type: 'accessibility', level: 'high' }
+    docsUrl('components-tabs'),
+    { type: 'accessibility', level: 'high', code: 'SWC-ACCESSIBLE-NAME-MISSING' }
   );
 }
 ```
@@ -162,8 +170,8 @@ protected override updated(changed: PropertyValues<this>): void {
     this,
     !this.accessibleLabel && !hasLabelSlotContent,
     `<${this.localName}> requires either slotted label content or an "accessible-label" attribute.`,
-    'https://spectrum-web-components.adobe.com/?path=/docs/components-tabs--docs',
-    { type: 'accessibility', level: 'high' }
+    docsUrl('components-tabs'),
+    { type: 'accessibility', level: 'high', code: 'SWC-ACCESSIBLE-NAME-MISSING' }
   );
 }
 ```
@@ -175,8 +183,12 @@ warnIf(
   this,
   this.outline && !BadgeBase.VARIANTS_SEMANTIC.includes(this.variant),
   `Outline styling requires a semantic variant. Current variant "${this.variant}" is not semantic.`,
-  'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs',
-  { issues: [`outline + variant="${this.variant}"`] }
+  docsUrl('components-badge'),
+  {
+    issues: [`outline + variant="${this.variant}"`],
+    code: 'SWC-ATTRIBUTE-CONFLICT',
+    subject: 'outline',
+  }
 );
 ```
 
@@ -187,8 +199,8 @@ warnIf(
   this,
   this.indeterminate && this.value !== undefined,
   `Indeterminate progress should not have a value. The value will be ignored.`,
-  'https://spectrum-web-components.adobe.com/?path=/docs/components-progress-circle--docs',
-  { issues: ['indeterminate + value'] }
+  docsUrl('components-progress-circle'),
+  { issues: ['indeterminate + value'], code: 'SWC-ATTRIBUTE-CONFLICT' }
 );
 ```
 
@@ -540,10 +552,8 @@ componentDocsHref(this);
 
 ## Known limitations
 
-**Dedup is per-message, not per-instance.** Warnings are deduplicated on `${localName}:${type}:${level}:${message}` in one global `Set` (`window.__swc.issuedWarnings`). Two distinct problems on the same component each warn, but multiple instances with the _same_ problem collapse to a single warning: ten `<swc-badge>` elements set to the same invalid `variant` log once, not ten. Set `window.__swc.verbose = true` before components load to skip dedup and log every occurrence.
+**Dedup is per-code, not per-instance.** Warnings are deduplicated on `${localName}:${code}:${subject}` in one global `Set` (`window.__swc.issuedWarnings`); a warning without a code (gen1) falls back to `${localName}:${type}:${level}:${message}`. Two distinct problems on the same component each warn, but multiple instances with the _same_ problem collapse to a single warning: ten `<swc-badge>` elements set to the same invalid `variant` log once, not ten. Set `window.__swc.verbose = true` before components load to skip dedup and log every occurrence.
 
-**Production stripping happens in core's build, but call sites still ship.** Each helper guards on `if (process.env.NODE_ENV === 'production') return;`. Core builds twice: the production files (the `import` condition) have the guard replaced, so the helpers and the dev-mode engine are dropped; the `*.dev.js` files (the `development` condition) keep them. Neither build references `process`, so a raw `<script type="module">` import works. It does not cover:
+**Production stripping happens in the packages' builds.** Core and swc each build twice: the production files (the `import` condition) replace `process.env.NODE_ENV` with `"production"`, so the guarded call sites, the helpers, and the dev-mode engine are dropped; the `*.dev.js` files (the `development` condition) keep them. Neither build references `process`, so a raw `<script type="module">` import works.
 
-- **Call-site cost.** The `validateEnum(...)`/`warnIf(...)` arguments (message strings, `options` objects) are built in swc and in core components on every `update()`/`updated()` pass even when the helper immediately no-ops, and their strings ship in production files.
-
-Guarding the call sites too is tracked as a follow-up. For per-bundler stripping recipes, see the ["Only in development"](https://github.com/adobe/spectrum-web-components/blob/main/gen2/packages/swc/.storybook/guides/dev-mode/dev-mode-warnings.mdx) section of the consumer guide.
+For per-bundler stripping recipes, see the ["Only in development"](https://github.com/adobe/spectrum-web-components/blob/main/gen2/packages/swc/.storybook/guides/dev-mode/dev-mode-warnings.mdx) section of the consumer guide.

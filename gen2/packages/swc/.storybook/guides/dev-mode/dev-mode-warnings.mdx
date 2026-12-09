@@ -8,6 +8,8 @@ Spectrum Web Components Gen2 components run extra validation checks in developme
 
 These warnings exist to catch configuration mistakes early, in your own development environment, rather than surfacing as a subtle visual or accessibility bug later.
 
+Each warning starts with a stable code, such as `[SWC-ENUM-INVALID]`, and links to the section for that code in [Warning codes](#warning-codes). The code stays the same when the message text changes, so filter and allowlist warnings by code, not by message.
+
 ## What triggers a warning
 
 - **Invalid enum/union values**: e.g. setting `variant` to a value that isn't one of the component's documented options.
@@ -20,7 +22,7 @@ These warnings exist to catch configuration mistakes early, in your own developm
 
 ## Only in development
 
-`@adobe/spectrum-wc-core` ships two builds, and the `development` [export condition](https://nodejs.org/api/packages.html#conditional-exports) picks between them:
+`@adobe/spectrum-wc-core` and `@adobe/spectrum-wc` each ship two builds, and the `development` [export condition](https://nodejs.org/api/packages.html#conditional-exports) picks between them:
 
 - **Development build** (`*.dev.js` files): runs the checks. `window.__swc.DEBUG` defaults to `true`, and you can turn it off (see below).
 - **Production build** (the default): the checks, the message building, and the console output are removed when the package is built, and the code never references `process`. You don't need to configure anything.
@@ -30,15 +32,15 @@ Your build tool chooses the build when it resolves the package:
 - **Vite**: the dev server (`vite`) uses the development build, and `vite build` uses the production build.
 - **Webpack / Next.js**: `mode: 'development'` uses the development build, and `mode: 'production'` uses the production build.
 - **esbuild and Rollup**: they use the production build unless you add the `development` condition, with `--conditions=development` for esbuild or `exportConditions: ['development']` for [`@rollup/plugin-node-resolve`](https://github.com/rollup/plugins/tree/master/packages/node-resolve).
-- **No bundler** (an import map or a CDN): you get the production build, and nothing throws, because no file references `process`. To see warnings, map the `@adobe/spectrum-wc-core` imports to the `*.dev.js` files.
+- **No bundler** (an import map or a CDN): you get the production build, and nothing throws, because no file references `process`. To see warnings, map the `@adobe/spectrum-wc-core` and `@adobe/spectrum-wc` imports to the `*.dev.js` files.
 
 To check which build your app loads, search the output for `"Spectrum Web Components is in dev mode"`. Only the development build contains it.
 
-The production build removes the validation logic, not the call sites: every component still calls a validation helper that returns at once, on every update. Message text that a component passes to a helper can stay in your bundle unless your minifier removes the unused arguments. See [Known limitations](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/02_style-guide/02_typescript/17_debug-validation.md#known-limitations).
+The production build also removes the call sites: components don't call the validation helpers, and their message text and warning codes aren't in the production files.
 
 ## Configuring which warnings you see
 
-Each distinct warning message fires once per element type per page load, not once per problem occurrence; this keeps a single repeated mistake from flooding your console. Two different problems on the same component (even ones that share a warning type and severity) each get their own warning; the one case that's still collapsed is **multiple instances of the same component with the identical problem**: ten badges all set to the same invalid `variant` produce one console warning, not ten, from whichever badge updates first.
+Each distinct warning fires once per element type per page load, not once per problem occurrence; this keeps a single repeated mistake from flooding your console. A warning's identity is the tag name, the warning code, and what the warning is about (for example the attribute and its value), not the message text. Two different problems on the same component each get their own warning; the one case that's still collapsed is **multiple instances of the same component with the identical problem**: ten badges all set to the same invalid `variant` produce one console warning, not ten, from whichever badge updates first.
 
 If you want to see every occurrence while debugging (e.g. auditing a page for every instance of an issue), set:
 
@@ -69,3 +71,160 @@ window.__swc = { ...window.__swc, DEBUG: false };
 ```
 
 Set these before your first `<swc-*>` element is defined (e.g. before your component imports run), since `window.__swc` is created once, the first time a Spectrum Web Component initializes.
+
+## Forward warnings to your app
+
+`window.__swc.onWarning(handler)` calls `handler` with each warning that reaches the console, after the ignore filters and the once-per-page dedup. It returns a function that removes the handler. Use it to fail your own end-to-end tests on Spectrum Web Components warnings, or to send them to your logging in development:
+
+```js
+const stop = window.__swc.onWarning((warning) => {
+  // warning.code, warning.message, warning.localName, warning.elements, ...
+  if (warning.code !== 'SWC-DEV-MODE') {
+    myTestRunner.fail(`[${warning.code}] ${warning.message}`);
+  }
+});
+```
+
+`onWarning` exists only in the development build. In the production build, `window.__swc` isn't created, so check for it first: `window.__swc?.onWarning?.(handler)`.
+
+## Check page invariants
+
+Set `window.__swc.monitor = true` before your first component loads to check a set of rules that hold for every page built from Spectrum Web Components. After components update, the development build checks the whole page and reports each broken rule as an `SWC-INVARIANT-VIOLATION` warning that names the [invariant code](#invariant-codes):
+
+```js
+window.__swc = { ...window.__swc, monitor: true };
+```
+
+The checks read the page and change nothing, but they walk the whole document after each batch of updates, so leave the monitor off unless you're debugging. The Spectrum Web Components test suite runs the same checks after every story and test.
+
+## Warning codes
+
+Every warning has one of these codes. A code names a class of problem, not a component.
+
+### SWC-ACCESSIBLE-NAME-MISSING
+
+An element that needs an accessible name has none. Set the attribute that the message names, such as `accessible-label`, or add visible label content.
+
+### SWC-ACCESSIBLE-NAME-PLACEHOLDER
+
+A field is named only by its `placeholder`. Assistive technology doesn't announce a placeholder reliably, and it disappears when the user types. Add a visible label, `accessible-label`, or `accessible-labelledby`.
+
+### SWC-ATTRIBUTE-CONFLICT
+
+Two attributes are set together, but one of them has no effect or overrides the other. Remove one of them.
+
+### SWC-ATTRIBUTE-IGNORED
+
+An attribute is set where the component doesn't use it, such as `aria-label` on the host of a field. The message names the attribute to use instead.
+
+### SWC-COLOR-INVALID
+
+A color value can't be parsed. Use a CSS color string, such as `#ff0000` or `rgb(255 0 0)`, or a color object the component supports.
+
+### SWC-DEPRECATED
+
+An attribute, value, or slot was removed or deprecated in Spectrum 2. The message names the replacement, when there is one.
+
+### SWC-DEV-MODE
+
+The page loads the development build. This notice shows once per page. Production builds don't show it.
+
+### SWC-ELEMENT-REDEFINED
+
+Two copies of a component try to register the same tag, usually because the page loads more than one copy or version of a Spectrum Web Components package. The browser then throws an error for the second definition. Make sure your app installs only one version of each package.
+
+### SWC-ENUM-INVALID
+
+An attribute has a value that isn't one of the component's documented options. The component renders its default instead. The message lists the valid values.
+
+### SWC-IDREF-UNRESOLVED
+
+An ID reference, such as `for` or `accessible-labelledby`, names no element in the same document or shadow root. Check that the element exists, in the same root, before the component renders.
+
+### SWC-INVARIANT-VIOLATION
+
+A page invariant is broken. You see this only with `window.__swc.monitor = true`. The message starts with the [invariant code](#invariant-codes).
+
+### SWC-LANGUAGE-INVALID
+
+The resolved language (from `lang`) isn't a valid BCP 47 language tag, so the component formats for `en-US`. Set `lang` to a tag such as `fr-FR`.
+
+### SWC-MULTIPLE-CORE-VERSIONS
+
+More than one version of `@adobe/spectrum-wc-core` loaded on the page. Each copy keeps its own page state, such as the page scroll lock and the order in which the Escape key closes overlays, so overlays from different copies can conflict. Load one version per page, or isolate each version in an iframe.
+
+### SWC-PARENT-REQUIRED
+
+A component is used outside the parent it needs, such as an `<swc-radio>` outside an `<swc-radio-group>`.
+
+### SWC-SELECTION-CONFLICT
+
+The selection of a group is set in a way that conflicts with how the group manages it, such as more than one item checked at first, or an item's `checked` changed directly instead of the group's `selected`. The message says which value the group uses.
+
+### SWC-SHOW-FAILED
+
+The browser refused to show a component's surface: `showPopover()` or `showModal()` threw, for example because the element isn't connected or is already open in another mode. The surface isn't shown. Open the component only while it's connected.
+
+### SWC-SLOT-CHILD-NOT-ALLOWED
+
+A slot received an element type it doesn't support, such as a `<p>` in a slot that only accepts headings.
+
+### SWC-SLOT-CONTENT-INVALID
+
+A slot has content the component can't use: too many elements, a mix of content types that must not be mixed, content that the current options don't support, or no element that another attribute needs.
+
+### SWC-SLOT-REQUIRED
+
+A slot that must have content is empty.
+
+### SWC-VALUE-DUPLICATE
+
+Two items in a group have the same value, so the component can't tell them apart.
+
+### SWC-VALUE-INVALID
+
+A value has the wrong format, such as an `aspect-ratio` that isn't a CSS ratio, or a range whose minimum is greater than its maximum.
+
+### SWC-VALUE-NOT-FINITE
+
+A component computed a number that isn't finite (`NaN` or an infinity), for example a position, so it can render in the wrong place.
+
+### SWC-VALUE-OUT-OF-RANGE
+
+A number is outside the range the component supports. The component renders the nearest valid value.
+
+## Invariant codes
+
+The page invariants that `window.__swc.monitor` and the test suite check.
+
+### INV-IDREF
+
+Every ID in `aria-labelledby`, `aria-describedby`, `aria-controls`, and `for` names exactly one element in the same document or shadow root.
+
+### INV-ELREF
+
+Every element in `ariaLabelledByElements`, `ariaDescribedByElements`, and `ariaControlsElements` is connected.
+
+### INV-ROVING
+
+A visible composite widget (`tablist`, `radiogroup`, `menu`, `menubar`, `toolbar`, `listbox`, or `grid`) that moves a roving tab stop between its items has exactly one enabled item with `tabIndex` 0, so the Tab key reaches it once.
+
+### INV-UNDEFINED
+
+No `swc-*` element is undefined after the component that renders it has rendered. Inside a component, this usually means a missing `static dependencies` entry, so the element works with the global registry but not with a scoped one.
+
+### INV-STACK
+
+Every surface in the stack that the Escape key closes in order is connected and open.
+
+### INV-LOCK
+
+The page scroll lock is held only while a component has an open modal surface, and `<html>` has `overflow: hidden` while it is held.
+
+### INV-FOCUS
+
+When a surface closes with focus inside it, focus doesn't fall back to `<body>`.
+
+### INV-OPEN-NATIVE
+
+After `swc-after-open` or `swc-after-close`, a component's `open` property matches the native open state of its surface.
