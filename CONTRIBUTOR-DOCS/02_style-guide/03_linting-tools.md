@@ -36,6 +36,7 @@
 - [Disabling rules](#disabling-rules)
     - [ESLint](#eslint)
     - [Stylelint](#stylelint)
+    - [Suppressions baseline](#suppressions-baseline)
     - [When to disable rules](#when-to-disable-rules)
 - [Performance tips](#performance-tips)
 - [Version policy](#version-policy)
@@ -84,6 +85,24 @@ Pre-commit hooks via `lint-staged` run linting and formatting on staged files au
 
 The local `@spectrum-web-components/eslint-plugin` also provides `swc/no-duplicate-cssprop`. This rule warns when a CSS custom property, CSS part, slot, or CSS state appears more than once within a JSDoc block or across leading JSDoc blocks on the same class. It recognizes the aliases `@cssprop`/`@cssproperty`, `@csspart`/`@part`, and `@cssstate`/`@cssState`, as well as named and default `@slot` tags. Each category has its own namespace, and different classes can document the same name independently. Duplicate tags produce duplicate rows in the Custom Elements Manifest and Storybook API tables. Keep one tag per entry and merge any useful description details manually; the rule does not autofix conflicting descriptions. Warnings appear in the IDE through the ESLint extension and in `yarn lint:eslint` output.
 
+The plugin also enforces gen2 architecture, conventions, and test quality. Every rule is an error:
+
+| Rule | What it reports |
+| --- | --- |
+| `swc/no-restricted-relative-imports` | Relative imports across package boundaries (swc into core, gen2 into gen1, gen1 into gen2) |
+| `swc/no-legacy-spectrum-names` | `sp-*` elements and `--spectrum-*`/`--mod-*` properties in gen2 source, strings, and JSDoc |
+| `swc/no-direct-dev-warning` | `window.__swc.warn` and `window.__swc.DEBUG` in gen2 source; use `warnIf()`, `validateEnum()`, or `isDebug()` |
+| `swc/require-element-example` | A concrete swc element without an `@example` in its class JSDoc |
+| `swc/no-story-jsdoc` | JSDoc on an individual story (the meta keeps its JSDoc) |
+| `swc/no-external-resources` | Stories and tests that load images, fonts, or scripts from external hosts |
+| `swc/play-requires-assertion`, `swc/no-early-return-in-play`, `swc/no-conditional-expect-in-play` | Play functions that can pass without asserting |
+| `swc/no-test-sleep` | Real-time sleeps (`setTimeout` promises, `wait(n)`) in gen2 tests |
+| `swc/test-tag-requires-reason` | A `'!test'` tag without a `// test-exempt: <reason>` comment |
+| `swc/chromatic-only-in-vrt` | `parameters.chromatic` outside `*.vrt.ts` files |
+| `swc/require-disable-description` | An `eslint-disable` comment without a `-- <reason>` |
+
+`eslint.config.js` also bans imports that break the dependency direction: core and icons never import swc, core source never imports rendering APIs from `lit` or registers elements (except `core/directives/` and the registration code in `core/element/`), no gen2 package imports `@spectrum-web-components/*`, and gen1 never imports `@adobe/spectrum-wc*`.
+
 The rule uses the same `comment-parser` version as the Custom Elements Manifest analyzer to handle type annotations and optional names consistently. Like the analyzer, it ignores any JSDoc block containing `@typedef`.
 
 The local plugin keeps rule implementations in `linters/eslint-plugin/rules/`, supporting utilities in `utils/`, and tests in `test/`. Its `index.js` only registers the rules. Add new rules and their tests to the corresponding folders.
@@ -98,6 +117,9 @@ Run the custom rule tests with `yarn test:linters` or `yarn workspace @spectrum-
 | `stylelint-order`                                  | Logical order property ordering         |
 | `stylelint-declaration-strict-value`               | Design token enforcement (gen2 only) |
 | `@spectrum-web-components/stylelint-header-plugin` | Custom header comment rule              |
+| `@spectrum-web-components/stylelint-plugin`        | gen2 CSS conventions (see below)        |
+
+The local stylelint plugin (`linters/stylelint-plugin`) adds `swc/host-hidden` (a `:host` that sets `display` also needs `:host([hidden]) { display: none }`; autofix), `swc/no-private-property-on-host`, `swc/no-host-compound-nesting`, `swc/no-focus-outline-none`, and `swc/no-invalid-attribute-selector`. The gen2 config also requires the `--swc-*`/`--_swc-*` custom property prefix, `swc-` keyframe names, and `.swc-Name`, `.swc-Name-part`, `.swc-Name--modifier`, `is-*`, and `has-*` class names, and bans `cursor: pointer` outside `link.css`.
 
 ## Running linters
 
@@ -305,10 +327,14 @@ const x = something();
 }
 ```
 
+### Suppressions baseline
+
+Violations that predate a rule are frozen in `eslint-suppressions.json` at the repository root. ESLint applies it automatically. The file can only shrink: when you fix a suppressed violation, run `npx eslint <paths> --prune-suppressions` and commit the file, because a stale entry fails the lint. Never add entries for new code.
+
 ### When to disable rules
 
 - **Prefer fixing the issue** over disabling the rule
-- **Add a comment** explaining why the rule is disabled
+- **Add a reason** after `--` (`// eslint-disable-next-line rule-name -- why`); ESLint and Stylelint report disables without one, and unused disables
 - **Use the most specific disable** (single line > block > file)
 - **Re-enable rules** as soon as possible
 
