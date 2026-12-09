@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": false,
+    // Types for the `tools/*.mjs` helpers the tests import, inferred from the JavaScript.
+    "allowJs": true,
+    "checkJs": false,
+    "composite": true,
+    // Type check only: tsc writes declarations to a cache, never next to the tests.
+    "emitDeclarationOnly": true,
+    "lib": ["ES2022", "DOM"],
+    "noEmit": false,
+    "outDir": "../../node_modules/.cache/tsc/formal",
+    "rootDir": "./",
+    "target": "ES2022",
+    "types": ["node"]
+  },
+  "exclude": ["node_modules", "replay"],
+  "extends": "../tsconfig.json",
+  "include": ["test/**/*.ts", "tools/**/*.mjs"],
+  "references": [{ "path": "../packages/core" }, { "path": "./replay" }]
+}

@@ -22,6 +22,9 @@ gen2/packages/swc/stylesheets/global/
 # Written by `eslint --suppress-all` and `eslint --prune-suppressions`
 eslint-suppressions.json
 
+# Written by `yarn formal:traces`
+gen2/formal/traces/
+
 # Documentation infrastructure scripts maintained by AI agents
 CONTRIBUTOR-DOCS/
 templates/
