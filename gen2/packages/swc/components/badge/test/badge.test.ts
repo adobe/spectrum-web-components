@@ -146,6 +146,7 @@ export const FixedClearingTest: Story = {
 };
 
 export const InvalidSizeTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-badge size="M">Uppercase</swc-badge>
@@ -453,6 +454,7 @@ export const ValidVariantNoWarningTest: Story = {
 };
 
 export const OutlineNonSemanticWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ATTRIBUTE-CONFLICT'] },
   render: () => html`
     <swc-badge variant="seafoam" outline>Seafoam</swc-badge>
   `,

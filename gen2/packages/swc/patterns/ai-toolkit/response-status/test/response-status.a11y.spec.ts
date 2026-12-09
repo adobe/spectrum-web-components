@@ -10,8 +10,12 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect, test } from '@playwright/test';
-import { gotoStory, waitForCustomElement } from '@swc-test-helpers/playwright';
+import {
+  expect,
+  gotoStory,
+  test,
+  waitForCustomElement,
+} from '@swc-test-helpers/playwright';
 
 import type { ResponseStatusStep } from '../response-status-step/ResponseStatusStep.js';
 

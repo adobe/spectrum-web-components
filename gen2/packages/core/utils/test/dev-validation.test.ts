@@ -18,6 +18,7 @@ import {
   isDebug,
   validateAllowedChildren,
   validateEnum,
+  validateFinite,
   validateRequiredSlot,
   warnIf,
 } from '../index.js';
@@ -163,11 +164,30 @@ export const DevValidationTest: Story = {
     await step('warnIf warns only when the condition is true', () =>
       withWarningSpy((warnCalls) => {
         const el = document.createElement('div');
-        warnIf(el, false, 'should not fire', URL);
+        warnIf(el, false, 'should not fire', URL, {
+          code: 'SWC-VALUE-INVALID',
+        });
         expect(warnCalls.length).toBe(0);
-        warnIf(el, true, 'required property missing', URL);
+        warnIf(el, true, 'required property missing', URL, {
+          code: 'SWC-VALUE-INVALID',
+        });
         expect(warnCalls.length).toBe(1);
         expect(String(warnCalls[0]?.[1] || '')).toContain('required property');
+      })
+    );
+
+    await step('validateFinite warns only for NaN and infinities', () =>
+      withWarningSpy((warnCalls) => {
+        const el = document.createElement('div');
+        validateFinite(el, 'value', 1, URL);
+        expect(warnCalls.length).toBe(0);
+        validateFinite(el, 'value', Number.NaN, URL);
+        validateFinite(el, 'value', Number.POSITIVE_INFINITY, URL);
+        expect(warnCalls.length).toBe(2);
+        expect(warnCalls[0]?.[3]).toMatchObject({
+          code: 'SWC-VALUE-NOT-FINITE',
+          subject: 'value',
+        });
       })
     );
 
@@ -260,7 +280,9 @@ export const DevValidationTest: Story = {
             valid: ['positive'],
             url: URL,
           });
-          warnIf(el, true, 'should be gated by DEBUG', URL);
+          warnIf(el, true, 'should be gated by DEBUG', URL, {
+            code: 'SWC-VALUE-INVALID',
+          });
 
           const host = document.createElement('div');
           const shadow = host.attachShadow({ mode: 'open' });
@@ -313,7 +335,9 @@ export const DevValidationTest: Story = {
             valid: ['positive'],
             url: URL,
           });
-          warnIf(el, true, 'no throw', URL);
+          warnIf(el, true, 'no throw', URL, {
+            code: 'SWC-VALUE-INVALID',
+          });
           validateRequiredSlot(host, null, 'label', URL);
           validateAllowedChildren(host, slot, ['h2'], 'heading', URL);
         }).not.toThrow();

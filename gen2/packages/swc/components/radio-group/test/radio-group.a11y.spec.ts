@@ -10,8 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect, test } from '@playwright/test';
-import { gotoStory } from '@swc-test-helpers/playwright';
+import { expect, gotoStory, test } from '@swc-test-helpers/playwright';
 
 test.describe('Radio group - ARIA snapshots', () => {
   test('group and radio items expose their accessible structure', async ({

@@ -739,6 +739,7 @@ export const StatesTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const DropEffectTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <swc-dropzone aria-label="Upload files">
       <swc-button variant="accent">Browse files</swc-button>
@@ -876,6 +877,7 @@ export const DropEffectTest: Story = {
 // ──────────────────────────────────────────
 
 export const MissingLabelWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-dropzone>
       <swc-button variant="accent">Browse files</swc-button>

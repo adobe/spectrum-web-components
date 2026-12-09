@@ -293,6 +293,7 @@ export const AttributeRemovalResetsTest: Story = {
 };
 
 export const InvalidSizeTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-accordion size="XL">

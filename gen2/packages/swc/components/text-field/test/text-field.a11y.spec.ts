@@ -10,8 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect, type Page, test } from '@playwright/test';
-import { gotoStory } from '@swc-test-helpers/playwright';
+import type { Page } from '@playwright/test';
+import { expect, gotoStory, test } from '@swc-test-helpers/playwright';
 
 import type { TextField } from '@adobe/spectrum-wc/text-field';
 

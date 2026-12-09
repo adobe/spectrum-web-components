@@ -460,7 +460,15 @@ export const Accessibility: Story = {
     </div>
   `,
   tags: ['a11y'],
-  parameters: { flexLayout: 'row-wrap' },
+  parameters: {
+    flexLayout: 'row-wrap',
+    invariants: {
+      disable: {
+        'INV-ROVING':
+          'Known issue: each swc-action-group keeps its own tab stop, so a role="toolbar" wrapper around two groups has two. The APG toolbar pattern expects one.',
+      },
+    },
+  },
 };
 
 // Outer `role="toolbar"` landmark wrapping two named `role="group"` clusters,
@@ -488,5 +496,13 @@ export const ToolbarComposition: Story = {
     </div>
   `,
   tags: ['!dev'],
+  parameters: {
+    invariants: {
+      disable: {
+        'INV-ROVING':
+          'Known issue: each swc-action-group keeps its own tab stop, so a role="toolbar" wrapper around two groups has two. The APG toolbar pattern expects one.',
+      },
+    },
+  },
 };
 ToolbarComposition.storyName = 'Toolbar wrapper composition';

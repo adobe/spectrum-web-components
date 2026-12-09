@@ -187,6 +187,7 @@ export const ValueToAriaTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const CustomRangeClampTest: Story = {
+  parameters: { expectedWarnings: ['SWC-VALUE-OUT-OF-RANGE'] },
   render: () => html`
     <swc-meter min-value="0" max-value="10" value="3">
       <span slot="label">Inputs filled</span>
@@ -566,6 +567,33 @@ export const LocaleFormattingTest: Story = {
         await applyLang('ar-SA');
         expect(roleEl.getAttribute('aria-valuetext')).toContain('٪');
       });
+    } finally {
+      document.documentElement.lang = originalLang;
+    }
+  },
+};
+
+export const InvalidLanguageWarningTest: Story = {
+  render: () => html`
+    <span></span>
+  `,
+  play: async ({ step }) => {
+    const originalLang = document.documentElement.lang;
+    try {
+      await step('warns on an invalid <html lang> and formats for en-US', () =>
+        withWarningSpy(async (warnCalls) => {
+          document.documentElement.lang = 'en_US';
+          const meter = await fixture<Meter>(html`
+            <swc-meter value="45" accessible-label="Storage used"></swc-meter>
+          `);
+          await meter.updateComplete;
+          expect(
+            warnCalls.map((call) => (call[3] as { code?: string })?.code)
+          ).toContain('SWC-LANGUAGE-INVALID');
+          expect(getRoleEl(meter).getAttribute('aria-valuetext')).toBe('45%');
+          meter.parentElement?.remove();
+        })
+      );
     } finally {
       document.documentElement.lang = originalLang;
     }

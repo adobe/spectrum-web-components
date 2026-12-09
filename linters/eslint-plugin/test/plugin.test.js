@@ -36,6 +36,7 @@ const ruleNames = [
   'notice-after-shebang',
   'play-requires-assertion',
   'prevent-argument-names',
+  'require-dev-guard',
   'require-disable-description',
   'require-element-example',
   'test-tag-requires-reason',

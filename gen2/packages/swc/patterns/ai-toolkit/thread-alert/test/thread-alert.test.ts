@@ -181,6 +181,7 @@ export const VariantControl: Story = {
 VariantControl.storyName = 'Variant control';
 
 export const VariantIcons: Story = {
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <swc-thread-alert>
       <span>Request status</span>

@@ -26,6 +26,10 @@ import { withFlexLayout, withStaticColorsDemo } from './decorators/index.js';
 import { withLanguageWrapper } from './decorators/language.js';
 import { withStaticColorPlayground } from './decorators/static-color-playground.js';
 import DocumentTemplate from './DocumentTemplate.mdx';
+import {
+  storyChecksAfterEach,
+  storyChecksBeforeEach,
+} from './helpers/story-checks.js';
 import { FontLoader } from './loaders/font-loader.js';
 import { transformDocsSource } from './utils/docs-source-transform.js';
 
@@ -598,6 +602,10 @@ const preview = {
   // each Storybook upgrade.
   tags: ['!autodocs', '!dev'],
   loaders: [FontLoader],
+  // Fail a story on an undeclared dev warning or a broken dev-mode invariant.
+  // See `helpers/story-checks.ts` and the dev mode warnings guide.
+  beforeEach: [storyChecksBeforeEach],
+  afterEach: [storyChecksAfterEach],
 };
 
 export default preview;

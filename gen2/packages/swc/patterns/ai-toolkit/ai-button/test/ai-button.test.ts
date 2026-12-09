@@ -416,6 +416,7 @@ export const SizesTest: Story = {
 };
 
 export const NoSmallSizeTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-ai-button size="s">Ask AI</swc-ai-button>

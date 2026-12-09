@@ -170,6 +170,45 @@ tester.run('no-direct-dev-warning', rules['no-direct-dev-warning'], {
   ],
 });
 
+tester.run('require-dev-guard', rules['require-dev-guard'], {
+  valid: [
+    "if (process.env.NODE_ENV !== 'production') { warnIf(this, c, 'm', URL, { code: 'SWC-X' }); }",
+    "if ('production' !== process.env.NODE_ENV && isDebug()) validateEnum(this, opts);",
+    "if (process.env.NODE_ENV !== 'production') { if (c) { validateEnum(this, opts); } }",
+    "process.env.NODE_ENV !== 'production' && warnIf(this, c, 'm', URL, o);",
+    "function warnX() { if (process.env.NODE_ENV === 'production') { return; } warnIf(this, c, 'm', URL, o); }",
+    "function warnX() { if (process.env.NODE_ENV === 'production' || !isDebug()) return; window.__swc?.warn(el, 'm', URL); }",
+    "if (process.env.NODE_ENV !== 'production') { list.forEach((x) => warnIf(x, c, 'm', URL, o)); }",
+    'other(this, "message");',
+  ],
+  invalid: [
+    {
+      code: "warnIf(this, c, 'm', URL, { code: 'SWC-X' });",
+      errors: [{ messageId: 'unguarded' }],
+    },
+    {
+      code: 'if (isDebug()) { validateEnum(this, opts); }',
+      errors: [{ messageId: 'unguarded' }],
+    },
+    {
+      code: "if (process.env.NODE_ENV === 'production') { warnIf(this, c, 'm', URL, o); }",
+      errors: [{ messageId: 'unguarded' }],
+    },
+    {
+      code: "if (process.env.NODE_ENV !== 'production' || force) { warnIf(this, c, 'm', URL, o); }",
+      errors: [{ messageId: 'unguarded' }],
+    },
+    {
+      code: "function warnX() { warnIf(this, c, 'm', URL, o); if (process.env.NODE_ENV === 'production') { return; } }",
+      errors: [{ messageId: 'unguarded' }],
+    },
+    {
+      code: "window.__swc?.warn(el, 'm', URL);",
+      errors: [{ messageId: 'unguarded' }],
+    },
+  ],
+});
+
 tester.run('no-legacy-spectrum-names', rules['no-legacy-spectrum-names'], {
   valid: [
     'const style = "color: var(--swc-gray-800)";',

@@ -353,7 +353,9 @@ jobs:
   # builds from source (Vite aliases) and generates its own CEM, so it needs
   # neither the gen1 build nor build-gen2 and starts right away. The ci-a11y
   # mode drops the gen1 Storybook ref and the core and contributor docs, which
-  # were the only gen1-linked inputs (see .storybook/main.ts).
+  # were the only gen1-linked inputs (see .storybook/main.ts). It builds with
+  # NODE_ENV=development so dev mode stays in: the Playwright specs fail on
+  # undeclared dev warnings and broken invariants, and need those checks.
   build-gen2-storybook:
     executor: node
     steps:
@@ -361,7 +363,7 @@ jobs:
       - run:
           name: Build gen2 Storybook (a11y/axe — ci-a11y mode)
           command: |
-            NODE_ENV=production SWC_STORYBOOK_MODE=ci-a11y yarn workspace @adobe/spectrum-wc storybook:build
+            NODE_ENV=development SWC_STORYBOOK_MODE=ci-a11y yarn workspace @adobe/spectrum-wc storybook:build
       - persist_to_workspace:
           root: .
           paths:

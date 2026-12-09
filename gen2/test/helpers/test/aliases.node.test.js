@@ -36,6 +36,7 @@ test('DOM helpers retain their exports through individual modules', () => {
     getComponents: 'get-components',
     getSwcTestGlobals: 'get-swc-test-globals',
     setupSwcWarningSpy: 'setup-swc-warning-spy',
+    takeStoryProblems: 'take-story-problems',
     waitForEvent: 'wait-for-event',
     withWarningSpy: 'with-warning-spy',
   };

@@ -206,6 +206,7 @@ export const AccessibleLabelUpdatesOwnAppliedNameTest: Story = {
 };
 
 export const MissingAccessibleNameWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-asset><img src="./images/avatar-preview.png" /></swc-asset>
   `,
@@ -229,6 +230,7 @@ export const MissingAccessibleNameWarningTest: Story = {
 };
 
 export const EmptyNonDecorativeAssetWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-asset></swc-asset>
   `,
@@ -1068,6 +1070,7 @@ export const AspectRatioWidthHeightCombinationWarningTest: Story = {
 };
 
 export const MultipleChildrenWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-SLOT-CONTENT-INVALID'] },
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="First" />
@@ -1093,6 +1096,7 @@ export const MultipleChildrenWarningTest: Story = {
 };
 
 export const UnsupportedChildTypeWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-SLOT-CHILD-NOT-ALLOWED'] },
   render: () => html`
     <swc-asset><span>Not an image</span></swc-asset>
   `,

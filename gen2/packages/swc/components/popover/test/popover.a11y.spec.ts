@@ -10,8 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect, type Page, test } from '@playwright/test';
-import { gotoStory } from '@swc-test-helpers/playwright';
+import type { Page } from '@playwright/test';
+import { expect, gotoStory, test } from '@swc-test-helpers/playwright';
 
 /**
  * Playwright tests for Popover : ARIA-tree snapshots of the open states,
@@ -113,6 +113,9 @@ test.describe('Popover - native dismissal', () => {
 
     await page.locator('#anatomy-trigger').click();
     await expect(popover).toHaveJSProperty('open', true);
+    // Until placement runs (after web fonts load), the surface sits at the
+    // top-left corner that the outside press targets.
+    await expect(popover).toHaveAttribute('actual-placement');
     // A trusted pointer press in the empty top-left corner is outside the popover
     // and its trigger, so it light-dismisses.
     await page.mouse.click(2, 2);
