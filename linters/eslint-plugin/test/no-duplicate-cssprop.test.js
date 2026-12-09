@@ -349,7 +349,7 @@ for (const { name, code, messages: expected, location } of manifestCases) {
   });
 }
 
-test('enables IDE warnings for TypeScript components in the repository config', async () => {
+test('reports errors for TypeScript components in the repository config', async () => {
   const eslint = new ESLint({
     cwd: fileURLToPath(new URL('../../../', import.meta.url)),
   });
@@ -362,8 +362,8 @@ test('enables IDE warnings for TypeScript components in the repository config', 
   );
 
   assert.equal(messages.length, 2);
-  assert.equal(messages[0].severity, 1);
+  assert.equal(messages[0].severity, 2);
   assert.equal(messages[0].line, 3);
-  assert.equal(messages[1].severity, 1);
+  assert.equal(messages[1].severity, 2);
   assert.equal(messages[1].line, 4);
 });
