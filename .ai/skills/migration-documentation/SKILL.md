@@ -5,9 +5,9 @@ description: Phase 7 of 1st-gen to gen2 component migration. Use to author the
   component is usable and understandable by others.
 ---
 
-# Migration documentation ([Phase 7](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/README.md))
+# Migration documentation (Phase 7)
 
-[Phase 7](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/README.md) of the 1st-gen → gen2 component migration. The goal is the per-component MDX docs page (`<component>.mdx`) authored to render every Storybook section with prose and `<Canvas>` references, plus JSDoc on the public API exposed by `Component.ts` (the source class).
+Phase 7 of the gen1 → gen2 component migration. The goal is the per-component MDX docs page (`<component>.mdx`) authored to render every Storybook section with prose and `<Canvas>` references, plus JSDoc on the public API exposed by `Component.ts` (the source class).
 
 See also:
 
@@ -19,9 +19,9 @@ See also:
 
 You are writing for the next contributor, not for yourself. Every MDX section and JSDoc line on a public API member should answer the question a new engineer would ask six months from now. Avoid restating the implementation. Explain the intent and the constraints. Follow the `documentation-standards` skill for writing style and content expectations.
 
-**Where prose lives**: long-form documentation for Storybook is authored in the **per-component MDX file** (`gen2/packages/swc/components/[component]/[component].mdx`), not in JSDoc comments above story exports. JSDoc above story exports is not used in gen2. The only JSDoc retained in the stories file is the meta-level JSDoc above `const meta: Meta = { ... }`, which is rendered by the `<Description />` block at the top of the docs page.
+**Where prose lives**: long-form documentation for Storybook is authored in the **per-component MDX file** (`gen2/packages/swc/components/[component]/[component].mdx`). The stories file holds definitions only (see the `stories-format` rule).
 
-Read the migration plan at `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-plan.md` when available before documenting the component. Use it to understand constraints, behavioral decisions, and deferred work. If it is missing, stale, or intentionally incomplete, derive the needed context from the implemented component and source material and call out the missing plan as a risk. See also [`migration-plan-contract`](../migration-prep/references/migration-plan-contract.md).
+Start with the [migration plan contract](../migration-prep/references/migration-plan-contract.md). Use the plan to understand constraints, behavioral decisions, and deferred work.
 
 ## When to use this skill
 
@@ -64,7 +64,7 @@ If no source is available at authoring time, limit the prose to technically veri
 
 ### Step 2: Check for a Phase 5 stories scaffold
 
-If Phase 5 (migration-styling) was completed, `gen2/packages/swc/components/[component]/stories/[component].stories.ts` likely already exists with Playground, Overview, Anatomy, Options, States, and Behaviors stories — all structurally correct, no story-level JSDoc, and the Accessibility story body left as a `// TODO` comment. Phase 7's job is to:
+If Phase 5 (migration-styling) was completed, `gen2/packages/swc/components/[component]/stories/[component].stories.ts` likely already exists with Playground, Overview, Anatomy, Options, States, and Behaviors stories, all structurally correct, and the Accessibility story body left as a `// TODO` comment. Phase 7's job is to:
 
 1. Create (or augment) `gen2/packages/swc/components/[component]/[component].mdx` as the per-component docs page — see the [`stories-documentation` rule](../../rules/stories-documentation.md) for the file template, canonical section order, required imports, and `<DocsHeader />` / `<DocsFooter />` placement, and the [`stories-documentation` skill](../stories-documentation/SKILL.md) for per-section authoring patterns.
 2. Author the prose for each section (`## Anatomy`, `## Options`, `## States`, `## Behaviors`, `## Accessibility`) in the per-component MDX, with a `<Canvas of={Stories.StoryName} />` reference under each `### Story Title` heading (for `hideTitle=false` sections) or directly under the `## Section` heading (for `hideTitle=true` sections like Anatomy and Accessibility).
@@ -72,22 +72,17 @@ If Phase 5 (migration-styling) was completed, `gen2/packages/swc/components/[com
 4. Add any stories that were deferred or were not CSS-visible enough to include in Phase 5. For each new story, add a `<Canvas>` reference and accompanying prose to the MDX.
 5. For each item in the migration plan's Additive table:
    - If the feature is implemented and has no story yet, add a story in the relevant section (Options, Behaviors, etc.) and reference it from the MDX with a `<Canvas of={Stories.NewStory} />`.
-   - If the feature is not yet implemented, add an `## Upcoming features` section to the per-component MDX with bullet-point prose describing the roadmap intent. Do **not** create a story export to hang the prose on — MDX renders prose-only sections directly without a story. Keep it brief and consumer-focused (what it does for them); omit internal framing like "not part of the initial scope" or "deferred pending a decision". Do not include ticket numbers or TODO language.
+   - If the feature is not yet implemented, add an `## Upcoming features` section to the per-component MDX with bullet-point prose describing the roadmap intent. Do **not** create a story export to hang the prose on: MDX renders prose-only sections directly without a story. Keep it brief and consumer-focused (what it does for them); omit internal framing like "not part of the initial scope" or "deferred pending a decision", and TODO language.
 
 If the stories file or the per-component MDX already exists, do **not** recreate them from scratch. Augment what is already there.
 
-Follow
-**[Phase 7: Documentation](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#phase-7-documentation)**
-in the washing machine workflow doc — it covers what to do, what to check,
-common problems, and the quality gate for this phase.
-
-If the docs need to describe behavior that differs from the approved migration plan, follow [`migration-plan-contract`](../migration-prep/references/migration-plan-contract.md).
+Follow **[Phase 7: Documentation](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/07_phase-7-documentation.md)**. It covers what to do, what to check, common problems, and the quality gate. If the docs need to describe behavior that differs from the approved plan, follow the contract's drift rule.
 
 ### Step 3: Write the per-component MDX prose and finalize JSDoc on `Component.ts`
 
 Author the prose for each section in the per-component MDX following the patterns in [`stories-documentation`](../../rules/stories-documentation.md). Drop the `'autodocs'` tag from the Playground story (keep `'dev'`) so the MDX is the unit's Docs page rather than a duplicate.
 
-Then add or update JSDoc on the public API surface in `gen2/packages/swc/components/[component]/Component.ts` — `@property` decorators, public methods, dispatched events, slots. This is the developer-facing API doc that the `<ApiTable />` block renders from the Custom Elements Manifest. It is **not** the same as story-level JSDoc (which is not used).
+Then add or update JSDoc on the public API surface in `gen2/packages/swc/components/[component]/Component.ts`: `@property` decorators, public methods, dispatched events, slots. This is the developer-facing API doc that the `<ApiTable />` block renders from the Custom Elements Manifest.
 
 Follow the rules in [What NOT to include](#what-not-to-include-in-mdx-or-jsdoc) strictly. Write prose and JSDoc that is technically accurate and sourced. Where no source is available for usage guidance, describe what the attribute does (its effect) rather than when to use it.
 
@@ -112,10 +107,6 @@ Fix any missing or inaccurate `@cssprop` tags before marking Phase 7 complete. I
 ## What NOT to include in MDX or JSDoc
 
 The following must never appear in the per-component MDX, in the meta-level JSDoc, or in JSDoc on the public API in `Component.ts`:
-
-### Story-level JSDoc
-
-Do not author JSDoc comments above any `export const Foo: Story = ...` declaration in `.stories.ts` files. Story prose lives in the per-component MDX. The only JSDoc retained in the stories file is the meta-level JSDoc above `const meta: Meta = { ... }` (rendered by `<Description />` at the top of the docs page).
 
 ### Migration notes
 

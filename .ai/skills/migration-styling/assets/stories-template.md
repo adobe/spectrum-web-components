@@ -1,6 +1,6 @@
 # Phase 5 stories template
 
-A minimal `[component].stories.ts` file for visual verification of gen2 CSS during Phase 5. The per-component MDX file (`[component].mdx`) and the Accessibility story body are deferred to Phase 7 (Documentation). No story-level JSDoc is authored in gen2 — prose lives in the per-component MDX.
+A minimal `[component].stories.ts` file for visual verification of gen2 CSS during Phase 5. The per-component MDX file (`[component].mdx`) and the Accessibility story body are deferred to Phase 7 (Documentation).
 
 ## What to replace
 
@@ -24,7 +24,7 @@ A minimal `[component].stories.ts` file for visual verification of gen2 CSS duri
 
 **Anatomy** should show every meaningful slot combination (e.g. label-only, icon + label). Icon-only buttons belong in Behaviors (they depend on a property, not just a slot).
 
-**Behaviors** covers properties that change rendering in a non-obvious way: `icon-only`, `truncate`, text-wrapping constraints, etc. Prefer `template({ ...args, propName: value })` over raw `html\`\``— raw html is acceptable only when slot content (e.g. inline SVG with`slot="icon"`) cannot cleanly flow through `template()`.
+**Behaviors** covers properties that change rendering in a non-obvious way: `icon-only`, `truncate`, text-wrapping constraints, etc. Prefer `template({ ...args, propName: value })` over a raw ` html` ``template; a raw template is acceptable only when slot content (e.g. inline SVG with`slot="icon"`) cannot cleanly flow through `template()`.
 
 **States** covers interactive states the CSS must style: default, disabled, pending (or selected, invalid, etc.) — whatever the component declares.
 

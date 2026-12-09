@@ -26,11 +26,11 @@
 
 <!-- Document content (editable) -->
 
-This doc is **project-management guidance** for tracking a component migration in Jira (or similar). For the technical sequence, quality gates, and phase checklists, use the [washing machine workflow](02_step-by-step/01_washing-machine-workflow.md).
+This doc is **project-management guidance** for tracking a component migration in Jira (or similar). For the technical sequence, quality gates, and phase checklists, use the [washing machine workflow](02_step-by-step/01_washing-machine-workflow/README.md).
 
 ## TODO: Greenfield gen2 contributor guide
 
-> **Planned:** A separate contributor guide for **new** gen2 components **without** a 1st-gen counterpart is not written yet (Rise outlined this track). The [washing machine workflow](02_step-by-step/01_washing-machine-workflow.md) applies only when a 1st-gen package exists or is the migration target. **Add the Jira epic or ticket link here** when it is filed.
+> **Planned:** A separate contributor guide for **new** gen2 components **without** a gen1 counterpart is not written yet (Rise outlined this track). The [washing machine workflow](02_step-by-step/01_washing-machine-workflow/README.md) applies only when a gen1 package exists or is the migration target. **Add the Jira epic or ticket link here** when it is filed.
 
 ---
 
@@ -40,12 +40,12 @@ Use one **Epic** per component migration and create **standard tickets** aligned
 
 - **One feature branch per Epic** (e.g. `gen2/migrate-<component>`). All migration work lands there first—not on `main` until the Epic is finished.
 - **Tickets 1–5:** Each ticket is delivered as a **PR merged into that feature branch**. Close the ticket when the PR is merged; the branch should always carry the integrated result of completed phases.
-- **Ticket 6 (Phase 8: Review):** After **all seven** prior phase PRs are merged into the feature branch, run **final Q&A** on the full integration (lint, tests, Storybook, checklist, status table—see the [washing machine workflow](02_step-by-step/01_washing-machine-workflow.md) Phase 8). Then **merge the feature branch to `main`** (or your repo’s default integration branch). Phase 8 is the last gate before that merge.
+- **Ticket 6 (Phase 8: Review):** After **all seven** prior phase PRs are merged into the feature branch, run **final Q&A** on the full integration (`yarn lint:gen2`, `yarn type-check:gen2`, Storybook, checklist, regenerated status table; see [Phase 8](02_step-by-step/01_washing-machine-workflow/08_phase-8-review.md)). Then **merge the feature branch to `main`** (or your repo’s default integration branch). Phase 8 is the last gate before that merge.
 
 ### Rationale
 
 - **One Epic per component:** One migration = one Epic. All phase-level work is linked under it, so backlogs and boards stay easy to filter and report on. Follow-up work outside of the MVP scope should be added into a separate epic (use the Gen 2 migration epic). 
-- **Tickets aligned to phases:** Each phase becomes a ticket (or a small set). Acceptance criteria map to the phase’s “What to do” and quality gate in the [washing machine workflow](02_step-by-step/01_washing-machine-workflow.md), so the guide and the tickets stay in sync.
+- **Tickets aligned to phases:** Each phase becomes a ticket (or a small set). Acceptance criteria map to the phase’s “What to do” and quality gate in the [washing machine workflow](02_step-by-step/01_washing-machine-workflow/README.md), so the guide and the tickets stay in sync.
 - **Consistent naming:** Same ticket titles across components (e.g. “Migrate [Component] — API”) so teams know what to expect and can reuse templates.
 
 ### Epic template
@@ -54,7 +54,7 @@ Use one **Epic** per component migration and create **standard tickets** aligned
 
 - Branching: use a **dedicated feature branch** for this Epic; **tickets 1–5** merge via PR into that branch; **ticket 6** is final QA on the integrated branch, then **merge the feature branch to `main`**.
 
-- Migrate [Component] from 1st-gen to gen2 following the [washing machine workflow](02_step-by-step/01_washing-machine-workflow.md).
+- Migrate [Component] from gen1 to gen2 following the [washing machine workflow](02_step-by-step/01_washing-machine-workflow/README.md).
 - Scope: core base + types, SWC component, styles, a11y, tests, stories, and PR.
 - Branching: use a **dedicated feature branch** for this Epic; **tickets 1–5** merge via PR into that branch; **ticket 6** is final Q&A on the integrated branch, then **merge the feature branch to `main`**.
 - Reference: gen2 Badge (`gen2/packages/core/components/badge/`, `gen2/packages/swc/components/badge/`).
@@ -78,7 +78,7 @@ Note that as of 8 May 2026, tickets correspond to multiple phases.
 | Documentation and consumer migration guide | 7 | Per-component MDX docs page; finalized stories file (drop `'autodocs'`, complete Accessibility story); public-API JSDoc on `Component.ts`; consumer migration guide if needed. |
 | Review & PR | 8 | Final Q&A on feature branch with phases 1–7 merged; checklist and status table done; **feature branch merged to `main`**. |
 
-Copy the corresponding phase’s “What to do,” “What to check,” and “Quality gate” from the [washing machine workflow](02_step-by-step/01_washing-machine-workflow.md) into each ticket’s description or acceptance criteria.
+Copy the corresponding phase’s “What to do,” “What to check,” and “Quality gate” from the [washing machine workflow](02_step-by-step/01_washing-machine-workflow/README.md) into each ticket’s description or acceptance criteria.
 
 ### Mapping: tickets to phases
 
@@ -97,7 +97,7 @@ Copy the corresponding phase’s “What to do,” “What to check,” and “Q
 
 - **Epic:** `[Migration] gen2 Badge`
 - **Tickets:** “Migrate Badge — Preparation,” “Migrate Badge — Setup,” … “Migrate Badge — Review & PR.”
-- Link each ticket to the [washing machine workflow](02_step-by-step/01_washing-machine-workflow.md) and to the Badge paths (core and SWC). Use the [Reference: Badge migration](02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) table in that guide as an acceptance-criteria reference.
+- Link each ticket to the [washing machine workflow](02_step-by-step/01_washing-machine-workflow/README.md) and to the Badge paths (core and SWC). Use the [Reference: Badge migration](02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) table in that guide as an acceptance-criteria reference.
 
 ### When to split or combine tickets
 
@@ -109,7 +109,7 @@ Copy the corresponding phase’s “What to do,” “What to check,” and “Q
 
 - **Board/view:** Filter by the migration Epic so all phase tickets for one component appear together.
 - **Status:** Use the [status table](01_status.md) to mark steps (Analyze, Factor, Move to Core, etc.); use ticket status for phase-level “To Do / In progress / Done.”
-- **Done definition:** For **tickets 1–7**, the ticket is done when its quality gate in the [washing machine workflow](02_step-by-step/01_washing-machine-workflow.md) is met and the **PR is merged into the migration feature branch**. For **ticket 8**, done when **final Q&A** on that branch is complete and the **feature branch is merged to `main`** (or in the same PR as the following phase when phases are combined—still land on the feature branch first until the final merge to `main`).
+- **Done definition:** For **tickets 1–7**, the ticket is done when its quality gate in the [washing machine workflow](02_step-by-step/01_washing-machine-workflow/README.md) is met and the **PR is merged into the migration feature branch**. For **ticket 8**, done when **final Q&A** on that branch is complete and the **feature branch is merged to `main`** (or in the same PR as the following phase when phases are combined: still land on the feature branch first until the final merge to `main`).
 
 ### Quality gate checklist (for Epic closure)
 
