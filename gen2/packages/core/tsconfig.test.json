@@ -11,7 +11,8 @@
     "noUncheckedIndexedAccess": false,
     "types": ["@vitest/browser-playwright"]
   },
-  "exclude": ["node_modules", "dist"],
+  // `test/unit/` is the Node `core-unit` project (`tsconfig.unit.json`).
+  "exclude": ["node_modules", "dist", "**/test/unit/**"],
   "extends": "./tsconfig.json",
   "include": [
     "*.d.ts",

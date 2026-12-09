@@ -1,0 +1,109 @@
+name: Core slow tests
+#
+# Tests too slow for every pull request:
+#
+# - Mutation testing (StrykerJS) of core logic that the Node `core-unit`
+#   tests cover. Each module in gen2/packages/swc/scripts/mutation-modules.json has a
+#   minimum mutation score (`break`); the job fails below it. Locally:
+#   `yarn workspace @adobe/spectrum-wc test:mutation [module...]`.
+# - The exhaustive color-handle contrast check over all 2^24 sRGB colors.
+#   It also runs on pull requests that change color-contrast.ts. Locally:
+#   `SWC_EXHAUSTIVE=1 yarn workspace @adobe/spectrum-wc test:unit color-contrast`.
+#
+
+on:
+  schedule:
+    # Mondays at 05:00 UTC.
+    - cron: '0 5 * * 1'
+
+  workflow_dispatch:
+    inputs:
+      modules:
+        description: 'Mutation modules to run, space-separated (empty runs all)'
+        required: false
+        default: ''
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'gen2/packages/core/components/color-handle/color-contrast.ts'
+      - 'gen2/packages/core/components/color-handle/test/unit/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: '${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  exhaustive:
+    name: Exhaustive contrast check
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Use Node version from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: yarn
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Check every sRGB color
+        env:
+          SWC_EXHAUSTIVE: '1'
+        run: yarn workspace @adobe/spectrum-wc test:unit color-contrast
+
+  mutation:
+    name: Mutation testing
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Use Node version from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: yarn
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Run StrykerJS
+        env:
+          MODULES: ${{ github.event.inputs.modules }}
+        # MODULES is split into words on purpose: one argument per module.
+        run: yarn workspace @adobe/spectrum-wc test:mutation $MODULES
+
+      - name: Upload mutation reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-reports
+          path: gen2/packages/swc/reports/mutation/
+          retention-days: 14
