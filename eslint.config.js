@@ -295,6 +295,7 @@ export default defineConfig([
       // StrykerJS mutation reports and its in-place backup folder.
       'gen2/packages/swc/reports/**',
       '**/.stryker-tmp/**',
+      'evals/results/**',
       '**/playwright.config.js',
       '**/*.d.ts',
       '1st-gen/packages/icons/src/icons-*.svg.ts',
@@ -923,6 +924,7 @@ export default defineConfig([
       'gen2/formal/tools/**/*.mjs',
       '1st-gen/packages/icons-workflow/bin/**/*.js',
       '1st-gen/packages/icons-ui/bin/**/*.js',
+      'evals/**/*.mjs',
     ],
     languageOptions: {
       globals: globals.node,
@@ -1170,6 +1172,7 @@ export default defineConfig([
       '**/scripts/**/*.mjs',
       'scripts/**/*',
       'gen2/formal/tools/**/*.mjs',
+      'evals/**/*.mjs',
     ],
     rules: {
       'no-console': 'off',
