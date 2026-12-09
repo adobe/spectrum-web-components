@@ -292,6 +292,9 @@ export default defineConfig([
       '**/.tmp/**',
       '**/playwright-report/**',
       '**/test-results/**',
+      // StrykerJS mutation reports and its in-place backup folder.
+      'gen2/packages/swc/reports/**',
+      '**/.stryker-tmp/**',
       '**/playwright.config.js',
       '**/*.d.ts',
       '1st-gen/packages/icons/src/icons-*.svg.ts',
@@ -589,6 +592,7 @@ export default defineConfig([
           './gen2/packages/core/tsconfig.json',
           './gen2/packages/swc/tsconfig.src.json',
           './gen2/packages/core/tsconfig.test.json',
+          './gen2/packages/core/tsconfig.unit.json',
           './gen2/packages/swc/tsconfig.json',
         ],
         tsconfigRootDir: import.meta.dirname,
@@ -957,6 +961,21 @@ export default defineConfig([
   },
 
   // ────────────────────────────────────────────────────────────────────────────
+  // Vitest setup files: test tooling that loads dev dependencies and prints
+  // the fast-check seed. Not built or published.
+  // ────────────────────────────────────────────────────────────────────────────
+  {
+    files: [
+      'gen2/packages/swc/utils/fast-check-*.ts',
+      'gen2/packages/swc/utils/vitest-*.ts',
+    ],
+    rules: {
+      'import/no-extraneous-dependencies': 'off',
+      'no-console': 'off',
+    },
+  },
+
+  // ────────────────────────────────────────────────────────────────────────────
   // Test and story files: relaxed rules and Mocha globals for .js
   // ────────────────────────────────────────────────────────────────────────────
   {
@@ -1029,10 +1048,11 @@ export default defineConfig([
   },
   // gen2 test files are CSF story files using play functions (e.g.,
   // asset.test.ts, or core controller tests in `stories/`). The tools
-  // packages hold plain Node tests.
+  // packages and the core `test/unit/` folders (the `core-unit` Vitest
+  // project) hold plain Node tests.
   {
     files: ['gen2/packages/**/*.test.ts'],
-    ignores: ['gen2/packages/tools/**'],
+    ignores: ['gen2/packages/tools/**', 'gen2/packages/**/test/unit/**'],
     plugins: { storybook: storybook },
     rules: {
       'storybook/await-interactions': 'error',
@@ -1052,7 +1072,7 @@ export default defineConfig([
   },
   {
     files: ['**/*.stories.ts', '**/*.stories.js', 'gen2/packages/**/*.test.ts'],
-    ignores: ['gen2/packages/tools/**'],
+    ignores: ['gen2/packages/tools/**', 'gen2/packages/**/test/unit/**'],
     rules: {
       // Project imports from @storybook/web-components intentionally
       'storybook/no-renderer-packages': 'off',
