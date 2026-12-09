@@ -185,15 +185,14 @@ export class ActionButton extends PendingMixin(ActionButtonBase) {
   private _ariaForwardingInProgress = false;
 
   protected override update(changedProperties: PropertyValues): void {
-    if (
-      changedProperties.has('staticColor') &&
-      this.staticColor !== undefined
-    ) {
-      validateEnum(this, {
-        property: 'staticColor',
-        valid: ACTION_BUTTON_STATIC_COLORS,
-        url: docsUrl('components-action-button'),
-      });
+    if (changedProperties.has('staticColor') && this.staticColor != null) {
+      if (process.env.NODE_ENV !== 'production') {
+        validateEnum(this, {
+          property: 'staticColor',
+          valid: ACTION_BUTTON_STATIC_COLORS,
+          url: docsUrl('components-action-button'),
+        });
+      }
     }
     super.update(changedProperties);
   }

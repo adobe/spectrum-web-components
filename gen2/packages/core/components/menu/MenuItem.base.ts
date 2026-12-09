@@ -229,11 +229,13 @@ export abstract class MenuItemBase extends SizedMixin(SpectrumElement, {
     this.internals.ariaLabelledByElements = label.length > 0 ? label : null;
     this.internals.ariaDescribedByElements =
       description.length > 0 ? description : null;
-    // Without a label the row falls back to naming from contents, which folds
-    // any description into the name. Every row needs one.
-    validateRequiredSlot(this, this.labelSlot, 'label', DOCS_URL, {
-      type: 'accessibility',
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      // Without a label the row falls back to naming from contents, which folds
+      // any description into the name. Every row needs one.
+      validateRequiredSlot(this, this.labelSlot, 'label', DOCS_URL, {
+        type: 'accessibility',
+      });
+    }
   }
 
   protected override update(changedProperties: PropertyValues): void {

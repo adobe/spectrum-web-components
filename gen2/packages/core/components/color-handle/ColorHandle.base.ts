@@ -14,6 +14,10 @@ import { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import {
+  componentDocsHref,
+  validateFinite,
+} from '@adobe/spectrum-wc-core/utils/index.js';
 
 import { computeBorderAlpha } from './color-contrast.js';
 import { ColorHandleProperties } from './ColorHandle.types.js';
@@ -83,7 +87,11 @@ export abstract class ColorHandleBase
    * @internal
    */
   protected get borderAlpha(): number {
-    return computeBorderAlpha(this.color);
+    const alpha = computeBorderAlpha(this.color);
+    if (process.env.NODE_ENV !== 'production') {
+      validateFinite(this, 'borderAlpha', alpha, componentDocsHref(this));
+    }
+    return alpha;
   }
 
   // ──────────────────────────

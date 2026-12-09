@@ -184,16 +184,18 @@ export class UploadAttachment extends SpectrumElement {
   }
 
   protected override update(changed: PropertyValues<this>): void {
-    validateEnum(this, {
-      property: 'type',
-      valid: UPLOAD_ATTACHMENT_TYPES,
-      url: DOCS_URL,
-    });
-    validateEnum(this, {
-      property: 'size',
-      valid: UPLOAD_ATTACHMENT_SIZES,
-      url: DOCS_URL,
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      validateEnum(this, {
+        property: 'type',
+        valid: UPLOAD_ATTACHMENT_TYPES,
+        url: DOCS_URL,
+      });
+      validateEnum(this, {
+        property: 'size',
+        valid: UPLOAD_ATTACHMENT_SIZES,
+        url: DOCS_URL,
+      });
+    }
     super.update(changed);
   }
 

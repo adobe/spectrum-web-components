@@ -91,27 +91,37 @@ export abstract class StatusLightBase extends SizedMixin(SpectrumElement, {
     // carried over from gen1 may still set it. Name the replacement
     // instead of only listing the valid values.
     if ((this.variant as string) === 'accent') {
+      if (process.env.NODE_ENV !== 'production') {
+        warnIf(
+          this,
+          true,
+          `<${this.localName}> does not support the "accent" variant in Spectrum 2. Use "neutral" or "info" depending on intent.`,
+          docsUrl('components-status-light-migration-guide'),
+          {
+            level: 'deprecation',
+            code: 'SWC-DEPRECATED',
+            subject: 'variant=accent',
+          }
+        );
+      }
+    } else {
+      if (process.env.NODE_ENV !== 'production') {
+        validateEnum(this, {
+          property: 'variant',
+          valid: constructorOf(this, StatusLightBase).VARIANTS,
+          url: docsUrl('components-status-light'),
+        });
+      }
+    }
+    if (process.env.NODE_ENV !== 'production') {
       warnIf(
         this,
-        true,
-        `<${this.localName}> does not support the "accent" variant in Spectrum 2. Use "neutral" or "info" depending on intent.`,
+        this.hasAttribute('disabled'),
+        `<${this.localName}> does not support the "disabled" attribute. It was deprecated in Spectrum 1 and has been removed in Spectrum 2.`,
         docsUrl('components-status-light-migration-guide'),
-        { level: 'deprecation' }
+        { level: 'deprecation', code: 'SWC-DEPRECATED', subject: 'disabled' }
       );
-    } else {
-      validateEnum(this, {
-        property: 'variant',
-        valid: constructorOf(this, StatusLightBase).VARIANTS,
-        url: docsUrl('components-status-light'),
-      });
     }
-    warnIf(
-      this,
-      this.hasAttribute('disabled'),
-      `<${this.localName}> does not support the "disabled" attribute. It was deprecated in Spectrum 1 and has been removed in Spectrum 2.`,
-      docsUrl('components-status-light-migration-guide'),
-      { level: 'deprecation' }
-    );
 
     super.update(changes);
   }

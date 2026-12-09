@@ -110,20 +110,24 @@ export abstract class IllustratedMessageBase extends SpectrumElement {
   }
 
   protected override update(changedProperties: PropertyValues): void {
-    if (changedProperties.has('size')) {
-      validateEnum(this, {
-        property: 'size',
-        valid: ILLUSTRATED_MESSAGE_VALID_SIZES,
-        url: docsUrl('components-illustrated-message'),
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      if (changedProperties.has('size')) {
+        validateEnum(this, {
+          property: 'size',
+          valid: ILLUSTRATED_MESSAGE_VALID_SIZES,
+          url: docsUrl('components-illustrated-message'),
+        });
+      }
     }
 
-    if (changedProperties.has('orientation')) {
-      validateEnum(this, {
-        property: 'orientation',
-        valid: ILLUSTRATED_MESSAGE_VALID_ORIENTATIONS,
-        url: docsUrl('components-illustrated-message'),
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      if (changedProperties.has('orientation')) {
+        validateEnum(this, {
+          property: 'orientation',
+          valid: ILLUSTRATED_MESSAGE_VALID_ORIENTATIONS,
+          url: docsUrl('components-illustrated-message'),
+        });
+      }
     }
 
     super.update(changedProperties);
@@ -145,20 +149,28 @@ export abstract class IllustratedMessageBase extends SpectrumElement {
   protected handleHeadingSlotChange(event: Event): void {
     const slot = event.target as HTMLSlotElement;
     const url = docsUrl('components-illustrated-message');
-    validateAllowedChildren(
-      this,
-      slot,
-      ['h2', 'h3', 'h4', 'h5', 'h6'],
-      'heading',
-      url
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      validateAllowedChildren(
+        this,
+        slot,
+        ['h2', 'h3', 'h4', 'h5', 'h6'],
+        'heading',
+        url
+      );
+    }
     const headingCount = slot.assignedElements().length;
-    warnIf(
-      this,
-      headingCount > 1,
-      `<${this.localName}> "heading" slot accepts a single heading element but received ${headingCount}.`,
-      url,
-      { issues: [`heading slot: ${headingCount} elements`] }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        headingCount > 1,
+        `<${this.localName}> "heading" slot accepts a single heading element but received ${headingCount}.`,
+        url,
+        {
+          issues: [`heading slot: ${headingCount} elements`],
+          code: 'SWC-SLOT-CONTENT-INVALID',
+          subject: 'heading',
+        }
+      );
+    }
   }
 }

@@ -166,7 +166,7 @@ export function SizedMixin<T extends Constructor<ReactiveElement>>(
     protected override update(changes: PropertyValues): void {
       const sizedConstructor = this
         .constructor as unknown as SizedElementConstructor;
-      if (this._size !== null) {
+      if (process.env.NODE_ENV !== 'production' && this._size !== null) {
         validateEnum(this, {
           property: 'size',
           value: this._size,

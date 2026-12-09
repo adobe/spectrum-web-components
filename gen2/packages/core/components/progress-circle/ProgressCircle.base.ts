@@ -167,34 +167,43 @@ export abstract class ProgressCircleBase extends SizedMixin(SpectrumElement, {
   }
 
   private warnDeprecatedLightDomChildren(): void {
+    if (process.env.NODE_ENV === 'production') {
+      return;
+    }
     warnIf(
       this,
       ProgressCircleBase.hasMeaningfulLightDomChildren(this),
       `<${this.localName}> no longer has a default slot. Light DOM children are not rendered and are not used for an accessible name. Use the "label" attribute or property, or "aria-label" / "aria-labelledby" on the host instead.`,
       docsUrl('components-progress-circle'),
-      { level: 'deprecation' }
+      { level: 'deprecation', code: 'SWC-DEPRECATED', subject: 'default-slot' }
     );
   }
 
   protected override update(changes: PropertyValues): void {
-    // `null` is the indeterminate state, not an invalid value.
-    if (this.progress != null) {
-      const received = String(this.progress);
-      warnIf(
-        this,
-        this.clampedProgress !== parseNumericText(this.progress),
-        `<${this.localName}> expects "progress" to be a number from 0 to 100. Received "${received}"; rendering ${this.clampedProgress}.`,
-        docsUrl('components-progress-circle'),
-        { issues: [`progress="${received}"`] }
-      );
-    }
-    // `static-color` is optional; unset means the default colors.
-    if (this.staticColor != null) {
-      validateEnum(this, {
-        property: 'staticColor',
-        valid: constructorOf(this, ProgressCircleBase).STATIC_COLORS,
-        url: docsUrl('components-progress-circle'),
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      // `null` is the indeterminate state, not an invalid value.
+      if (this.progress != null) {
+        const received = String(this.progress);
+        warnIf(
+          this,
+          this.clampedProgress !== parseNumericText(this.progress),
+          `<${this.localName}> expects "progress" to be a number from 0 to 100. Received "${received}"; rendering ${this.clampedProgress}.`,
+          docsUrl('components-progress-circle'),
+          {
+            issues: [`progress="${received}"`],
+            code: 'SWC-VALUE-OUT-OF-RANGE',
+            subject: 'progress',
+          }
+        );
+      }
+      // `static-color` is optional; unset means the default colors.
+      if (this.staticColor != null) {
+        validateEnum(this, {
+          property: 'staticColor',
+          valid: constructorOf(this, ProgressCircleBase).STATIC_COLORS,
+          url: docsUrl('components-progress-circle'),
+        });
+      }
     }
     super.update(changes);
   }
@@ -237,20 +246,23 @@ export abstract class ProgressCircleBase extends SizedMixin(SpectrumElement, {
     // Apply default accessible name fallback after handling explicit label changes.
     if (changes.has('label') && !this.hasAccessibleName()) {
       this.setAttribute('aria-label', ProgressCircleBase.DEFAULT_LABEL);
-      warnIf(
-        this,
-        true,
-        `<${this.localName}> requires an accessible name. A default label of "${ProgressCircleBase.DEFAULT_LABEL}" has been applied, but a more specific label should be provided via:`,
-        docsUrl('components-progress-circle'),
-        {
-          type: 'accessibility',
-          issues: [
-            'value supplied to the "label" attribute, which will be displayed visually as part of the element, or',
-            'value supplied to the "aria-label" attribute, which will only be provided to screen readers, or',
-            'an element ID reference supplied to the "aria-labelledby" attribute, which will be provided by screen readers and will need to be managed manually by the parent application.',
-          ],
-        }
-      );
+      if (process.env.NODE_ENV !== 'production') {
+        warnIf(
+          this,
+          true,
+          `<${this.localName}> requires an accessible name. A default label of "${ProgressCircleBase.DEFAULT_LABEL}" has been applied, but a more specific label should be provided via:`,
+          docsUrl('components-progress-circle'),
+          {
+            type: 'accessibility',
+            issues: [
+              'value supplied to the "label" attribute, which will be displayed visually as part of the element, or',
+              'value supplied to the "aria-label" attribute, which will only be provided to screen readers, or',
+              'an element ID reference supplied to the "aria-labelledby" attribute, which will be provided by screen readers and will need to be managed manually by the parent application.',
+            ],
+            code: 'SWC-ACCESSIBLE-NAME-MISSING',
+          }
+        );
+      }
     }
 
     // Guard the call site: `hasMeaningfulLightDomChildren` traverses the light

@@ -12,6 +12,9 @@
 
 import type { ReactiveController, ReactiveElement } from 'lit';
 
+import { warnIf } from '../utils/dev-validation.js';
+import { componentDocsHref } from '../utils/docs-href.js';
+
 // TODO: Update this when theme is migrated to gen2
 type ProvideLang = {
   callback: (lang: string, unsubscribe: () => void) => void;
@@ -141,7 +144,18 @@ export class LanguageResolutionController implements ReactiveController {
       Intl.DateTimeFormat.supportedLocalesOf([raw]);
       return raw;
     } catch {
-      // `supportedLocalesOf()` throws a RangeError for an invalid tag.
+      // `supportedLocalesOf()` throws a RangeError for an invalid tag. The
+      // field initializer calls this before `host` is set; the warning comes
+      // from the call in `hostConnected()`.
+      if (process.env.NODE_ENV !== 'production' && this.host) {
+        warnIf(
+          this.host,
+          true,
+          `"${raw}" is not a valid language tag, so <${this.host.localName}> formats for "en-US". Set <html lang> to a BCP 47 language tag such as "fr-FR".`,
+          componentDocsHref(this.host),
+          { code: 'SWC-LANGUAGE-INVALID', subject: raw }
+        );
+      }
       return 'en-US';
     }
   }

@@ -105,15 +105,17 @@ export abstract class AlertBannerBase extends SpectrumElement {
   }
 
   protected override update(changes: PropertyValues): void {
-    // An empty variant is the unset default, not an invalid value.
-    if (this.variant) {
-      validateEnum(this, {
-        property: 'variant',
-        valid: ALERT_BANNER_VALID_VARIANTS,
-        // No gen2 alert banner docs page exists yet; link the dev-mode
-        // warnings guide until `swc-alert-banner` ships with one.
-        url: docsUrl('guides-dev-mode-warnings'),
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      // An empty variant is the unset default, not an invalid value.
+      if (this.variant) {
+        validateEnum(this, {
+          property: 'variant',
+          valid: ALERT_BANNER_VALID_VARIANTS,
+          // No gen2 alert banner docs page exists yet; link the dev-mode
+          // warnings guide until `swc-alert-banner` ships with one.
+          url: docsUrl('guides-dev-mode-warnings'),
+        });
+      }
     }
     super.update(changes);
   }

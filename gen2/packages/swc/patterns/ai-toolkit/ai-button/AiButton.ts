@@ -194,13 +194,15 @@ export class AiButton extends ButtonBase {
 
   protected override update(changedProperties: PropertyValues): void {
     super.update(changedProperties);
-    // A removed attribute (`null`) or empty value means the default icon.
-    if (changedProperties.has('icon') && this.icon) {
-      validateEnum(this, {
-        property: 'icon',
-        valid: AI_BUTTON_ICONS,
-        url: DOCS_URL,
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      // A removed attribute (`null`) or empty value means the default icon.
+      if (changedProperties.has('icon') && this.icon) {
+        validateEnum(this, {
+          property: 'icon',
+          valid: AI_BUTTON_ICONS,
+          url: DOCS_URL,
+        });
+      }
     }
   }
 }
