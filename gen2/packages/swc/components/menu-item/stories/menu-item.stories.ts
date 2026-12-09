@@ -23,15 +23,16 @@ import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 
+import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
 
 const { args, argTypes } = getStorybookHelpers('swc-menu-item');
 
-// Set by the owning menu, which propagates its own resolved size onto every
-// row it slots; excluded so the helper's attribute round-trip cannot clobber
-// it with a stale value.
+// The owning menu toggles this internal attribute for pointer focus.
+// Exclude it so the helper cannot reapply a stale value.
 argTypes['pointer-focus'] = {
   table: { disable: true },
   control: false,
@@ -49,6 +50,7 @@ const meta: Meta = {
   args,
   argTypes,
   parameters: {
+    designGuidanceSlug: 'menu',
     docs: {
       subtitle: `A single action or option inside a menu.`,
     },
@@ -70,9 +72,13 @@ export default meta;
 const renderInMenu = (
   id: string,
   rows: TemplateResult,
-  { open = false, size }: { open?: boolean; size?: string } = {}
+  {
+    open = false,
+    size,
+    triggerLabel = 'Edit',
+  }: { open?: boolean; size?: string; triggerLabel?: string } = {}
 ): TemplateResult => html`
-  <swc-button id="${id}-trigger">Edit</swc-button>
+  <swc-button id="${id}-trigger">${triggerLabel}</swc-button>
   <swc-menu ?open=${open} size=${size ?? 'm'} for="${id}-trigger">
     ${rows}
   </swc-menu>
@@ -127,9 +133,13 @@ export const Anatomy: Story = {
 export const Sizes: Story = {
   render: () => html`
     ${MENU_ITEM_VALID_SIZES.map((size) =>
-      renderInMenu(`sizes-${size}`, defaultRows, { size })
+      renderInMenu(`sizes-${size}`, defaultRows, {
+        size,
+        triggerLabel: SIZE_LABELS[size],
+      })
     )}
   `,
+  parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
 };
 

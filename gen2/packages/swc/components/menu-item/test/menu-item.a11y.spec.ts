@@ -22,6 +22,18 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  */
 
 test.describe('Menu item - ARIA Snapshots', () => {
+  test('size examples have distinct accessible trigger names', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-menu-menu-item--sizes', 'swc-button');
+
+    for (const name of ['Small', 'Medium', 'Large', 'Extra large']) {
+      await expect(
+        page.getByRole('button', { name, exact: true })
+      ).toBeVisible();
+    }
+  });
+
   test('a row with every slot filled is a single menu item', async ({
     page,
   }) => {
