@@ -339,6 +339,10 @@ export const Labelling: Story = {
           '#labelling-shipping-city',
         ],
       },
+      reasons: {
+        label:
+          'axe-core cannot read the ariaLabelledByElements reflection that accessible-labelledby uses, so it reports a missing label that browsers and assistive technology resolve.',
+      },
     },
   },
 };

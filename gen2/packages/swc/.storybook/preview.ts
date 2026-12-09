@@ -31,6 +31,7 @@ import {
   storyChecksBeforeEach,
 } from './helpers/story-checks.js';
 import { FontLoader } from './loaders/font-loader.js';
+import { isAxeTestRunner } from './utils/axe-test-runner.js';
 import { transformDocsSource } from './utils/docs-source-transform.js';
 
 import '../stylesheets/swc.css';
@@ -155,8 +156,9 @@ const preview = {
     // functions on initial render behind `parameters.autoplay` so they do not run
     // automatically while browsing the dev UI. Chromatic renders each story via that
     // same initial path, so without this it would snapshot the pre-play state. Enable
-    // autoplay only under Chromatic to restore correct visual regression snapshots.
-    autoplay: isChromatic(),
+    // autoplay only under Chromatic to restore correct visual regression snapshots,
+    // and under the axe test-runner so axe scans the state a play function opens.
+    autoplay: isChromatic() || isAxeTestRunner(),
     backgrounds: { disable: true }, // Use custom context switches
     controls: {
       expanded: true,

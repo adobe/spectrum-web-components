@@ -223,10 +223,11 @@ ProseContainer.storyName = 'Prose container';
 
 export const LinkList: Story = {
   tags: ['options'],
+  // The row gap keeps stacked links 24px apart (WCAG 2.5.8 target size).
   render: () => html`
     <ul
       class="swc-Typography--links"
-      style="list-style: none; padding: 0; margin: 0;"
+      style="list-style: none; padding: 0; margin: 0; display: grid; row-gap: var(--swc-spacing-200);"
     >
       <li><a href="#">Privacy policy</a></li>
       <li><a href="#">Terms of use</a></li>

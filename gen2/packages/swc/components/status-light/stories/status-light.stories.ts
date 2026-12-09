@@ -288,6 +288,4 @@ export const WithLocaleWrapper: Story = {
       source: { code: null },
     },
   },
-  // test-exempt: docs-only font-loading demo for the Fonts guide; it depends on the Language toolbar
-  tags: ['!test'],
 };

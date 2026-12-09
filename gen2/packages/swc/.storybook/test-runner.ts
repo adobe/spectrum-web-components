@@ -15,15 +15,53 @@ import { getStoryContext } from '@storybook/test-runner';
 import type { Page } from 'playwright';
 
 type StorybookA11yConfig = {
+  /** Axe rules to skip for the whole story. Each needs an entry in `reasons`. */
   disabledRules?: string[];
+
+  /**
+   * Selectors to skip for one rule each: `{ 'rule-id': ['selector'] }`. Every
+   * other rule still checks those elements. Each rule needs an entry in
+   * `reasons`.
+   */
   exclude?: Record<string, string[]>;
+  /** Why each rule in `disabledRules` and `exclude` doesn't apply, by rule id. */
+  reasons?: Record<string, string>;
 };
 
 type StorybookTestContext = {
-  tags?: string[];
   parameters?: {
     a11y?: StorybookA11yConfig;
   };
+};
+
+/**
+ * WCAG 2.0, 2.1, and 2.2 level A and AA. axe has no rules under `wcag22a`
+ * today; the tag is listed so new ones apply when axe adds them.
+ */
+// Must equal `AXE_TEST_RUNNER_FLAG` in `utils/axe-test-runner.ts`, which
+// `preview.ts` reads. Jest runs this file and can't resolve that module's `.js`
+// import specifier to its `.ts` source, so the value is repeated here.
+const AXE_TEST_RUNNER_FLAG = '__SWC_AXE_TEST_RUNNER__';
+
+const AXE_TAGS = [
+  'wcag2a',
+  'wcag2aa',
+  'wcag21a',
+  'wcag21aa',
+  'wcag22a',
+  'wcag22aa',
+];
+
+/**
+ * Returns the rules in `disabledRules` and `exclude` that have no entry in
+ * `reasons`. An exception without a reason can't be reviewed or removed later.
+ */
+const rulesWithoutReason = (config: StorybookA11yConfig): string[] => {
+  const rules = [
+    ...(config.disabledRules ?? []),
+    ...Object.keys(config.exclude ?? {}),
+  ];
+  return [...new Set(rules)].filter((rule) => !config.reasons?.[rule]?.trim());
 };
 
 // Wait for web fonts to settle so axe measures color-contrast against the final
@@ -42,6 +80,24 @@ const waitForFonts = (page: Page) =>
   );
 
 const config: TestRunnerConfig = {
+  // The default prepare step, plus a flag that `preview.ts` reads to turn on
+  // `autoplay`. The Storybook patch skips play functions on the first render
+  // unless `parameters.autoplay` is set, so without the flag axe would scan
+  // every story before its play function opens a menu, a tooltip, or an
+  // invalid state. The test-runner waits for the play function to finish
+  // before `postVisit`, and fails the story if it throws.
+  async prepare({ page, browserContext, testRunnerConfig }) {
+    await browserContext.addInitScript((flag: string) => {
+      (window as unknown as Record<string, boolean>)[flag] = true;
+    }, AXE_TEST_RUNNER_FLAG);
+    const iframeURL = new URL('iframe.html', process.env.TARGET_URL).toString();
+    if (testRunnerConfig?.getHttpHeaders) {
+      await browserContext.setExtraHTTPHeaders(
+        await testRunnerConfig.getHttpHeaders(iframeURL)
+      );
+    }
+    await page.goto(iframeURL, { waitUntil: 'load' });
+  },
   // Render every story with reduced motion so axe never scans a mid-animation
   // frame (e.g. pixel-loader, response-status agentic steps), which produces
   // flaky color-contrast violations and shifting target elements.
@@ -54,11 +110,14 @@ const config: TestRunnerConfig = {
       context
     )) as StorybookTestContext;
 
-    if (storyContext.tags?.includes('!test')) {
-      return;
-    }
-
     const a11yConfig = storyContext.parameters?.a11y;
+
+    const missingReasons = a11yConfig ? rulesWithoutReason(a11yConfig) : [];
+    if (missingReasons.length > 0) {
+      throw new Error(
+        `${context.id} skips axe rules without a reason: ${missingReasons.join(', ')}. Add parameters.a11y.reasons['<rule-id>'] that says why the rule doesn't apply.`
+      );
+    }
 
     // Only the story view is scanned. In docs mode Storybook renders into
     // `#storybook-docs`, with each embedded example in its own nested
@@ -70,7 +129,7 @@ const config: TestRunnerConfig = {
 
     const axeBuilder = new AxeBuilder({ page })
       .include('#storybook-root')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']);
+      .withTags(AXE_TAGS);
 
     if (a11yConfig?.disabledRules && Array.isArray(a11yConfig.disabledRules)) {
       axeBuilder.disableRules(a11yConfig.disabledRules);
