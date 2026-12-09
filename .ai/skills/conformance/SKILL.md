@@ -1,6 +1,6 @@
 ---
 name: conformance
-description: Checks changed gen2 files and the component migration plan before you declare a migration phase or implementation task complete. Runs the linters and the type-check, then reviews only what no linter catches, checks plan validity and the shared-resources doc, and surfaces style-guide gaps. Use for "check my work", "consistency pass", "conformance for [component]", a style-guide review of gen2 code, and the last step of migration Phase 6.
+description: Checks changed gen2 files and the component migration plan before you declare a migration phase or implementation task complete. Runs `yarn verify`, then reviews only what no linter catches, checks plan validity and the shared-resources doc, and surfaces style-guide gaps. Use for "check my work", "consistency pass", "conformance for [component]", a style-guide review of gen2 code, and the last step of migration Phase 6.
 ---
 
 # Conformance
@@ -23,7 +23,7 @@ Scope the pass to the files changed in the current task or phase unless the user
 
 ## Part 1: Automated checks
 
-Run `yarn lint:gen2` and `yarn type-check:gen2` before you report the pass. See the [Verification table](../../../AGENTS.md#verification) for which command proves which claim; `yarn type-check:gen2` is the only proof of types.
+Run `yarn verify:changed` while you work and `yarn verify` before you report the pass. See the [Verification table](../../../AGENTS.md#verification) for which command proves which claim; `yarn type-check:gen2` is the only proof of types.
 
 Fix every error before the manual review. If you must disable a lint rule, add an inline comment with the reason and flag it in the report.
 
@@ -91,7 +91,7 @@ Report all four parts before you end your response:
 ```markdown
 **Conformance pass: [component], Phase [N]**
 
-Automated checks: `yarn lint:gen2` and `yarn type-check:gen2` [passed | failed: summary]
+Automated checks: `yarn verify` [passed | failed: summary]
 
 Manual review:
 
