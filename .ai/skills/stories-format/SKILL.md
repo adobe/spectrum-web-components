@@ -99,9 +99,10 @@ const meta: Meta = {
 
 **Important notes:**
 
-- **Rendering**: `meta` has no `render`. Stories without their own `render`, such as Playground and Overview, use Storybook's built-in render, which renders `meta.component` from args: primitive args as attributes or properties, `default-slot` and `<name>-slot` args as children, `--*` keys as custom properties, and `<name>-event` functions as listeners. Every other story writes its elements in a Lit `html` template and binds the args it needs, for example `variant=${args.variant}`.
+- **Rendering**: stories without their own `render`, such as Playground and Overview, use `renderFromArgs`, the default render in `preview.ts`. It is Storybook's built-in render of `meta.component` from args (args the element has a property for as properties, other primitives as attributes, `default-slot` and `<name>-slot` args as children, `--*` keys as custom properties, and `<name>-event` functions as listeners), and it also leaves out `''` args and lets `false` turn off a default-true property such as `should-flip`. In a file whose `meta` has a `render`, write `render: renderFromArgs` on those stories. Add a sibling the component needs, such as a popover's trigger, with a story decorator. Every other story writes its elements in a Lit `html` template and binds the args it needs, for example `variant=${args.variant}`.
+- **`meta.render`**: leave it out, except where the built-in render can't produce the markup. Because it sets a property whenever the element has one, a property that doesn't reflect (such as a color handle's `color`) loses its attribute; give `meta` an explicit `html` render then. Keep one too when stories share a wrapper or tests reuse `meta.render`.
 - **Events**: for each event the component dispatches, add `'<event-name>-event': fn()` (`fn` from `storybook/test`) to `meta.args`; the built-in render adds it as a listener and the Actions panel logs each call. Use the core event-name constant in a computed key when one exists. `parameters.actions.handles` does nothing in this setup.
-- **"None" options**: a select control's empty option is `undefined`, not `''`. The built-in render sets `''` as an attribute value, which fails the component's value validation.
+- **"None" options and clearable values**: a select control's empty option is `undefined`, not `''`. In an explicit `html` template, bind a value that can be cleared as `attr=${args.attr || nothing}`, so it never renders `attr=""`, which fails the component's value validation.
 - **`argTypes`**: Storybook generates them from the manifest, so `meta.argTypes` holds only your overrides, keyed like Storybook's rows: attributes and properties by name, events, slots, and CSS parts with an `-event`, `-slot`, or `-part` suffix (`default-slot` for the default slot). Omit `argTypes` when there are no overrides.
 - **JSDoc description above meta**: Displayed in the Overview story. Can include markdown links to other components.
 - **`parameters.docs.subtitle`**: Displayed as the subtitle in the Overview story. Cannot include links (plain text only).
@@ -292,13 +293,13 @@ export const Overview: Story = {
 
 Document the component's parts as a flat, unordered list. Call out a slot name inline in the list only where a reader needs to know content is passed as a slot rather than a property to compose it correctly. Don't enumerate every content-rendering property separately; that's the API table's job. Combine variations into one story.
 
-**Important**: In a `render: (args) =>` story, bind the args the element reads (`size=${args.size}`) so the story follows `meta.args`.
+**Important**: bind the args the story should follow (`size=${args.size}`), so it follows `meta.args` and Controls. A render that reads no args is `render: () =>`.
 
 ```typescript
 export const Anatomy: Story = {
   render: (args) => html`
     <swc-component-name size=${args.size}>Text only</swc-component-name>
-    <swc-component-name size=${args.size} aria-label="Icon only">
+    <swc-component-name size=${args.size} accessible-label="Icon only">
       <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
     </swc-component-name>
     <swc-component-name size=${args.size}>
@@ -340,7 +341,7 @@ Document every attribute/property not covered in Anatomy, States, or Behaviors. 
 
 ```typescript
 export const Sizes: Story = {
-  render: (args) => html`
+  render: () => html`
     <swc-component-name size="s" label="Small"></swc-component-name>
     <swc-component-name size="m" label="Medium"></swc-component-name>
     <swc-component-name size="l" label="Large"></swc-component-name>
@@ -405,7 +406,7 @@ export const StaticColors: Story = {
 
 ```typescript
 export const StaticColors: Story = {
-  render: (args) => html`
+  render: () => html`
     <div
       style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;"
     >
@@ -539,7 +540,7 @@ All stories must demonstrate accessible usage:
 ```typescript
 // ✅ Good
 export const Sizes: Story = {
-  render: (args) => html`
+  render: () => html`
     <swc-component-name size="s" label="Uploading file"></swc-component-name>
     <swc-component-name
       size="m"
@@ -550,7 +551,7 @@ export const Sizes: Story = {
 
 // ❌ Bad - missing required label
 export const Sizes: Story = {
-  render: (args) => html`
+  render: () => html`
     <swc-component-name size="s"></swc-component-name>
     <swc-component-name size="m"></swc-component-name>
   `,

@@ -157,19 +157,27 @@ If a component supports both `static-color` values **and** multiple fill styles 
 ```typescript
 // ✅ Correct — two direct children, each color group in its own div
 export const StaticColors: Story = {
-  render: (args) => html`
+  render: () => html`
     <div
       style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;"
     >
-      ${FILL_STYLES.map((fillStyle) =>
-        template({ ...args, 'static-color': 'white', 'fill-style': fillStyle })
+      ${FILL_STYLES.map(
+        (fillStyle) => html`
+          <swc-button static-color="white" fill-style=${fillStyle}>
+            Button
+          </swc-button>
+        `
       )}
     </div>
     <div
       style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;"
     >
-      ${FILL_STYLES.map((fillStyle) =>
-        template({ ...args, 'static-color': 'black', 'fill-style': fillStyle })
+      ${FILL_STYLES.map(
+        (fillStyle) => html`
+          <swc-button static-color="black" fill-style=${fillStyle}>
+            Button
+          </swc-button>
+        `
       )}
     </div>
   `,
@@ -179,10 +187,14 @@ export const StaticColors: Story = {
 
 // ❌ Wrong — four flat siblings; middle two get no background
 export const StaticColors: Story = {
-  render: (args) => html`
+  render: () => html`
     ${STATIC_COLORS.flatMap((color) =>
-      FILL_STYLES.map((fillStyle) =>
-        template({ ...args, 'static-color': color, 'fill-style': fillStyle })
+      FILL_STYLES.map(
+        (fillStyle) => html`
+          <swc-button static-color=${color} fill-style=${fillStyle}>
+            Button
+          </swc-button>
+        `
       )
     )}
   `,

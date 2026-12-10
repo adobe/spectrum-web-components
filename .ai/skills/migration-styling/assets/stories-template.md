@@ -26,7 +26,7 @@ A minimal `[component].stories.ts` file for visual verification of gen2 CSS duri
 
 **Behaviors** covers properties that change rendering in a non-obvious way: `icon-only`, `truncate`, text-wrapping constraints, etc.
 
-**Rendering**: `Playground` and `Overview` have no `render`, so Storybook's built-in render draws `meta.component` from args. Every other story writes its elements in a Lit `html` template and binds the args it needs, such as `size=${args.size}`.
+**Rendering**: `Playground` and `Overview` have no `render`, so `renderFromArgs` (Storybook's built-in render, set as the default in `preview.ts`) draws `meta.component` from args and every control works. Every other story writes its elements in a Lit `html` template and binds the args it needs, such as `size=${args.size}`. If the built-in render drops an attribute (it sets a property whenever the element has one, so a property that doesn't reflect loses its attribute), give `meta` an explicit `html` render instead; see the `stories-format` skill.
 
 **States** covers interactive states the CSS must style: default, disabled, pending (or selected, invalid, etc.) — whatever the component declares.
 

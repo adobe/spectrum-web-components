@@ -105,7 +105,7 @@ Section order within the file:
 
 ## Key patterns
 
-- Leave `render` off `meta`: `Playground` and `Overview` use Storybook's built-in render, which draws `meta.component` from args. Storybook generates argTypes from the manifest.
+- Leave `render` off `meta`: `Playground` and `Overview` use Storybook's built-in render, which draws `meta.component` from args. Give `meta` an explicit `html` render only when the built-in render can't produce the markup, such as for a property that doesn't reflect. Storybook generates argTypes from the manifest.
 - Set in `meta.args` the starting values your stories read; add `argTypes` overrides only for what the type can't express (a curated order or a "none" option), sourcing options from the constant array in the types file.
 - Define label maps in HELPERS using `as const satisfies Record<Type, string>` for type safety.
 - Write every other story's elements in a Lit `html` template, binding the args they read (for example `size=${args.size}`).
