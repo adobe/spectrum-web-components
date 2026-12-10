@@ -40,10 +40,12 @@ import {
   deepContains,
   focusableSelector,
   getActiveElement,
+  isDebug,
   isFocusVisibleInTree,
   resolveEnum,
   stringAttribute,
   validateEnum,
+  warnIf,
 } from '@adobe/spectrum-wc-core/utils/index.js';
 import { Icon_ChevronLeft } from '@adobe/spectrum-wc-icons/ChevronLeft.js';
 import { Icon_ChevronRight } from '@adobe/spectrum-wc-icons/ChevronRight.js';
@@ -1283,7 +1285,7 @@ export class PromptField extends SpectrumElement {
   private _warnedMissingAccessibleLabel = false;
 
   private _warnIfMissingAccessibleLabel(): void {
-    if (!window.__swc?.DEBUG) {
+    if (!isDebug()) {
       return;
     }
 
@@ -1297,8 +1299,9 @@ export class PromptField extends SpectrumElement {
     }
 
     this._warnedMissingAccessibleLabel = true;
-    window.__swc.warn(
+    warnIf(
       this,
+      true,
       'The accessible-label is empty, so the prompt textarea has no accessible name. Set accessible-label to a localized name such as "AI prompt".',
       DOCS_URL,
       { type: 'accessibility', level: 'high' }
@@ -1306,7 +1309,7 @@ export class PromptField extends SpectrumElement {
   }
 
   private _warnIfMixedAttachmentTypes(): void {
-    if (!window.__swc?.DEBUG) {
+    if (!isDebug()) {
       return;
     }
 
@@ -1330,15 +1333,16 @@ export class PromptField extends SpectrumElement {
     }
 
     this._warnedMixedAttachmentTypes = true;
-    window.__swc.warn(
+    warnIf(
       this,
+      true,
       'The attachment slot contains both card and media upload attachments. Use one layout type per composer session (all card or all media). When uploads mix images and documents, normalize to media tiles with thumbnails and optional badges.',
       DOCS_URL
     );
   }
 
   private _warnIfMissingLegalContent(): void {
-    if (!window.__swc?.DEBUG) {
+    if (!isDebug()) {
       return;
     }
 
@@ -1354,8 +1358,9 @@ export class PromptField extends SpectrumElement {
     }
 
     this._warnedMissingLegalContent = true;
-    window.__swc.warn(
+    warnIf(
       this,
+      true,
       'The legal slot is empty. Product implementations must provide Legal-approved disclaimer content via the legal slot.',
       DOCS_URL
     );
@@ -1570,7 +1575,7 @@ export class PromptField extends SpectrumElement {
         <div
           class=${classMap({
             'swc-PromptField-outer-border': true,
-            dragged: this._dragged,
+            'is-dragged': this._dragged,
           })}
         >
           <div

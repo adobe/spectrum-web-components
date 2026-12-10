@@ -34,6 +34,13 @@ import styles from './suggestion-group.css';
  * @slot heading - Required heading content; consumer controls semantic element.
  * @slot - Suggestion items (recommended: `<swc-suggestion-item>`)
  * @since 2.0.0-beta.3
+ *
+ * @example
+ * <swc-suggestion-group>
+ *   <h3 slot="heading">Suggestions</h3>
+ *   <swc-suggestion-item>Make it shorter</swc-suggestion-item>
+ *   <swc-suggestion-item>Add a table</swc-suggestion-item>
+ * </swc-suggestion-group>
  */
 export class SuggestionGroup extends SpectrumElement {
   public static override readonly tagName = 'swc-suggestion-group';

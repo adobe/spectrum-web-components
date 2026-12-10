@@ -22,6 +22,10 @@
   block-size: fit-content;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 :host([size="s"]) {
   --swc-infield-button-padding: token("accessory-item-padding-small");
 }

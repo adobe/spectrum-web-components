@@ -76,10 +76,6 @@ const meta: Meta = {
     docs: {
       subtitle: `An overlay element positioned relative to a trigger`,
     },
-    // Docs stories render the popover closed (just a trigger), which is not
-    // visually meaningful, so disable Chromatic snapshots here. Dense VRT
-    // coverage of the open surface lives in test/vrt/popover.vrt.ts instead.
-    chromatic: { disableSnapshot: true },
   },
   tags: ['migrated'],
 };

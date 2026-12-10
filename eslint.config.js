@@ -90,6 +90,7 @@ const packageJsonKeyOrder = [
 // ────────────────────────────────────────────────────────────────────────────────
 
 const clickEventsAllowList = [
+  // gen1
   'sp-button',
   'sp-action-button',
   'sp-checkbox',
@@ -98,6 +99,15 @@ const clickEventsAllowList = [
   'sp-menu-item',
   'sp-clear-button',
   'sp-underlay',
+  // gen2
+  'swc-button',
+  'swc-action-button',
+  'swc-close-button',
+  'swc-infield-button',
+  'swc-ai-button',
+  'swc-radio',
+  'swc-menu-item',
+  'swc-tab',
 ];
 
 /**
@@ -124,11 +134,150 @@ const importExtensionsRule = [
   },
 ];
 
+/** `jsonc/sort-keys` options for package.json files. */
+const packageJsonSortKeys = [
+  {
+    hasProperties: ['type'],
+    order: packageJsonKeyOrder,
+    pathPattern: '^$',
+  },
+  {
+    hasProperties: ['development', 'default'],
+    order: ['development', 'default'],
+    pathPattern: '^exports\\[[^\\]]+\\]$',
+  },
+  {
+    order: { type: 'asc' },
+    pathPattern: '^(?!exports\\[).*',
+  },
+];
+
+// ────────────────────────────────────────────────────────────────────────────────
+// Dependency boundaries (core, swc, icons)
+//
+// Flat config replaces a rule's options instead of merging them, so a later
+// block that sets `no-restricted-imports` drops the patterns of an earlier
+// one. Each block below spreads every pattern that applies to its files.
+// ────────────────────────────────────────────────────────────────────────────────
+
+/** gen2 never imports gen1 packages. */
+const noGen1Packages = {
+  regex: '^@spectrum-web-components/',
+  message:
+    'gen2 must not import gen1 packages. Shared logic belongs in @adobe/spectrum-wc-core.',
+};
+
+/** core is the lowest layer: no swc, no icons. */
+const coreUpwardImports = [
+  {
+    regex: '^@adobe/spectrum-wc(/|$)',
+    message:
+      'core must not depend on swc. Move the shared code into core, or keep it in swc.',
+  },
+  {
+    regex: '^@adobe/spectrum-wc-icons(/|$)',
+    message: 'core must not depend on icons.',
+  },
+];
+
+/** swc reaches core through the package exports, not a relative path. */
+const relativeCoreImport = {
+  // `core/tools/` holds build-time helpers that aren't published, so the
+  // swc ui-icons generator scripts import them by path.
+  regex: '^(\\.\\./)+core/(?!tools/)',
+  message:
+    'Import core through `@adobe/spectrum-wc-core/...`. A relative path bypasses the package exports and breaks in consumers.',
+};
+
+/** Global `swc-*.js` registration files from component modules. */
+const swcRegistrationImports = [
+  {
+    regex: '^(?!@adobe/spectrum-wc-icons/).*(^|/)swc-[a-z0-9-]+(\\.js)?$',
+    message:
+      'Import the class and list it in `static dependencies` instead of importing its registration file.',
+  },
+  {
+    regex: '^@adobe/spectrum-wc-icons/swc-icon-[a-z0-9-]+(\\.js)?$',
+    message:
+      'Workflow icon element modules register globally. Render the `Icon_*` SVG function inside `<swc-icon>` instead.',
+  },
+];
+
+/** core has no templates and no styles (`core/directives/` is the exception). */
+const coreRenderingImports = [
+  {
+    name: 'lit',
+    importNames: ['html', 'svg', 'css', 'unsafeCSS', 'render'],
+    message:
+      'core has no rendering or styles. Templates and CSS go in the swc concrete class; shared render helpers go in core/directives/.',
+  },
+];
+
+/** Production files: stories, tests, and demo hosts are excluded. */
+const nonProductionFiles = [
+  '**/stories/**',
+  '**/test/**',
+  '**/*.stories.ts',
+  '**/*.test.ts',
+  '**/*.spec.ts',
+  '**/*.vrt.ts',
+  '**/*.usage.ts',
+];
+
+const coreRenderingSyntax = [
+  {
+    selector: "MethodDefinition[static=false][key.name='render']",
+    message:
+      'core base classes have no render(). Put the template in the swc concrete class.',
+  },
+  {
+    selector: "MethodDefinition[static=true][key.name='styles']",
+    message: 'core has no styles. Put `static get styles()` in the swc class.',
+  },
+  {
+    selector: "PropertyDefinition[static=true][key.name='styles']",
+    message: 'core has no styles. Put `static get styles()` in the swc class.',
+  },
+];
+
+const coreRegistrationSyntax = [
+  {
+    selector:
+      "PropertyDefinition[static=true][key.name='tagName']:not([declare=true])",
+    message:
+      '`static tagName` belongs in the swc concrete class, which owns registration.',
+  },
+  {
+    selector: "MethodDefinition[static=true][key.name='tagName']",
+    message:
+      '`static tagName` belongs in the swc concrete class, which owns registration.',
+  },
+  {
+    selector: "CallExpression[callee.property.name='define']",
+    message:
+      'core never registers elements. Call `define()` from the swc `swc-<tag>.ts` file.',
+  },
+  {
+    selector: "CallExpression[callee.name='defineElement']",
+    message:
+      'core never registers elements. Call `define()` from the swc `swc-<tag>.ts` file.',
+  },
+];
+
 // ────────────────────────────────────────────────────────────────────────────────
 // ESLint Flat Config
 // ────────────────────────────────────────────────────────────────────────────────
 
 export default defineConfig([
+  // Unused disable directives and inline configs are errors, so stale
+  // suppressions can't pile up.
+  {
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+  },
+
   // Global ignores
   {
     ignores: [
@@ -247,7 +396,8 @@ export default defineConfig([
         { disallowed: ['e', 'ev', 'evt', 'err'] },
       ],
       'swc/document-active-element': 'error',
-      'swc/no-duplicate-cssprop': 'warn',
+      'swc/no-duplicate-cssprop': 'error',
+      'swc/require-disable-description': 'error',
 
       // Import rules
       'import/prefer-default-export': 'off',
@@ -276,11 +426,12 @@ export default defineConfig([
       'lit/no-legacy-template-syntax': 'error',
       'lit/no-private-properties': 'error',
       'lit/no-property-change-update': 'error',
-      'lit/no-template-arrow': 'warn',
-      'lit/no-template-bind': 'warn',
+      'lit/lifecycle-super': 'error',
+      'lit/no-template-arrow': 'error',
+      'lit/no-template-bind': 'error',
       'lit/no-useless-template-literals': 'error',
       'lit/no-value-attribute': 'error',
-      'lit/prefer-nothing': 'warn',
+      'lit/prefer-nothing': 'error',
       'lit/quoted-expressions': ['error', 'never'],
 
       // Web Components plugin rules (recommended)
@@ -317,10 +468,10 @@ export default defineConfig([
           ],
         },
       ],
-      'jsdoc/check-types': 'warn', // Valid type syntax in JSDoc (prefer lowercase primitives)
+      'jsdoc/check-types': 'error', // Valid type syntax in JSDoc (prefer lowercase primitives)
       'jsdoc/no-undefined-types': 'off', // Disabled: TS handles type checking, JSDoc types are often custom
-      'jsdoc/require-param-description': 'warn', // Params should have descriptions
-      'jsdoc/require-returns-description': 'warn', // Returns should have descriptions
+      'jsdoc/require-param-description': 'error', // Params should have descriptions
+      'jsdoc/require-returns-description': 'error', // Returns should have descriptions
       'jsdoc/valid-types': 'off', // Disabled: @fires event names use hyphens which aren't valid namepaths; TS handles type checking
       'jsdoc/lines-before-block': 'error',
       'jsdoc/tag-lines': ['error', 'any', { startLines: 1, endLines: 0 }],
@@ -404,7 +555,7 @@ export default defineConfig([
       '@typescript-eslint/no-array-constructor': 'error',
       '@typescript-eslint/no-duplicate-enum-values': 'error',
       '@typescript-eslint/no-empty-object-type': 'error',
-      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-extra-non-null-assertion': 'error',
       '@typescript-eslint/no-misused-new': 'error',
       '@typescript-eslint/no-namespace': 'error',
@@ -427,44 +578,249 @@ export default defineConfig([
   },
 
   // ────────────────────────────────────────────────────────────────────────────
-  // gen2 component modules: declare rendered and required child elements in
-  // `static dependencies` instead of importing global `swc-*.js` registration
-  // files, so `Component.define(registry)` registers the same elements as the
-  // component's `swc-*.js` file, and class imports stay free of global
-  // registration.
+  // Dependency boundaries. Later blocks narrow the file set and repeat the
+  // patterns of earlier ones (see the constants above).
+  //
+  // gen2 (all files): no gen1 packages and no relative paths into gen1.
   // ────────────────────────────────────────────────────────────────────────────
+  {
+    files: ['gen2/**/*.{ts,tsx,js,mjs,cjs}'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [noGen1Packages] }],
+      'swc/no-restricted-relative-imports': [
+        'error',
+        {
+          zones: [{ from: '1st-gen', message: 'gen2 must not import gen1.' }],
+        },
+      ],
+    },
+  },
+
+  // swc (all files): reach core through its package exports.
+  {
+    files: ['gen2/packages/swc/**/*.{ts,tsx,js,mjs,cjs}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [noGen1Packages, relativeCoreImport] },
+      ],
+    },
+  },
+
+  // swc component and pattern modules: declare rendered and required child
+  // elements in `static dependencies` instead of importing global `swc-*.js`
+  // registration files, so `Component.define(registry)` registers the same
+  // elements as the component's `swc-*.js` file, and class imports stay free
+  // of global registration.
   {
     files: [
       'gen2/packages/swc/components/**/*.ts',
       'gen2/packages/swc/patterns/**/*.ts',
     ],
-    ignores: [
-      '**/stories/**',
-      '**/test/**',
-      '**/*.stories.ts',
-      '**/*.test.ts',
-      '**/*.usage.ts',
-      '**/*.vrt.ts',
-    ],
+    ignores: nonProductionFiles,
     rules: {
       'no-restricted-imports': [
         'error',
         {
           patterns: [
+            noGen1Packages,
+            relativeCoreImport,
+            ...swcRegistrationImports,
+          ],
+        },
+      ],
+    },
+  },
+
+  // icons source: no swc.
+  {
+    files: ['gen2/packages/icons/**/*.{ts,js,mjs}'],
+    ignores: nonProductionFiles,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [noGen1Packages, coreUpwardImports[0]] },
+      ],
+      'swc/no-restricted-relative-imports': [
+        'error',
+        {
+          zones: [
+            { from: '1st-gen', message: 'gen2 must not import gen1.' },
             {
-              regex:
-                '^(?!@adobe/spectrum-wc-icons/).*(^|/)swc-[a-z0-9-]+(\\.js)?$',
-              message:
-                'Import the class and list it in `static dependencies` instead of importing its registration file.',
-            },
-            {
-              regex: '^@adobe/spectrum-wc-icons/swc-icon-[a-z0-9-]+(\\.js)?$',
-              message:
-                'Workflow icon element modules register globally. Render the `Icon_*` SVG function inside `<swc-icon>` instead.',
+              from: 'gen2/packages/swc',
+              message: 'icons must not depend on swc.',
             },
           ],
         },
       ],
+    },
+  },
+
+  // core source: no swc, no icons, no rendering, no styles, no registration.
+  // `core/directives/` is the one place for shared render helpers.
+  {
+    files: ['gen2/packages/core/**/*.{ts,js,mjs}'],
+    ignores: nonProductionFiles,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: coreRenderingImports,
+          patterns: [noGen1Packages, ...coreUpwardImports],
+        },
+      ],
+      'swc/no-restricted-relative-imports': [
+        'error',
+        {
+          zones: [
+            { from: '1st-gen', message: 'gen2 must not import gen1.' },
+            {
+              from: 'gen2/packages/swc',
+              message: 'core must not depend on swc.',
+            },
+            {
+              from: 'gen2/packages/icons',
+              message: 'core must not depend on icons.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // `core/directives/` may import lit's template tags, but keeps every core
+  // dependency boundary.
+  {
+    files: ['gen2/packages/core/directives/**/*.{ts,js,mjs}'],
+    ignores: nonProductionFiles,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [noGen1Packages, ...coreUpwardImports] },
+      ],
+    },
+  },
+  {
+    files: [
+      'gen2/packages/core/components/**/*.ts',
+      'gen2/packages/core/controllers/**/*.ts',
+      'gen2/packages/core/mixins/**/*.ts',
+      'gen2/packages/core/element/**/*.ts',
+      'gen2/packages/core/utils/**/*.ts',
+    ],
+    ignores: nonProductionFiles,
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...coreRenderingSyntax,
+        ...coreRegistrationSyntax,
+      ],
+    },
+  },
+  // The registration machinery itself: `SpectrumElement.define()` and
+  // `defineElement()` are what the swc `swc-<tag>.ts` files call.
+  {
+    files: [
+      'gen2/packages/core/element/define-element.ts',
+      'gen2/packages/core/element/spectrum-element.ts',
+    ],
+    rules: {
+      'no-restricted-syntax': ['error', ...coreRenderingSyntax],
+    },
+  },
+  // Lit only reads a scoped registry from `importNode()` in some versions,
+  // so the scoped-registry helper renders a probe template to detect it.
+  {
+    files: ['gen2/packages/core/element/scoped-registry.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [noGen1Packages, ...coreUpwardImports] },
+      ],
+    },
+  },
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // gen2 conventions
+  // ────────────────────────────────────────────────────────────────────────────
+  {
+    files: ['gen2/packages/{core,swc,icons}/**/*.{ts,tsx,js,mjs}'],
+    rules: {
+      'swc/no-legacy-spectrum-names': 'error',
+      // An empty `catch` hides failures. Explain why the error is ignored.
+      'no-empty': ['error', { allowEmptyCatch: false }],
+      // The lit-a11y rules with no violations in gen2. The block for tests
+      // and stories below turns `no-autofocus` and `tabindex-no-positive`
+      // back off.
+      'lit-a11y/accessible-name': 'error',
+      'lit-a11y/anchor-is-valid': 'error',
+      'lit-a11y/aria-activedescendant-has-tabindex': 'error',
+      'lit-a11y/aria-attr-valid-value': 'error',
+      'lit-a11y/aria-attrs': 'error',
+      'lit-a11y/aria-role': 'error',
+      'lit-a11y/aria-unsupported-elements': 'error',
+      'lit-a11y/autocomplete-valid': 'error',
+      'lit-a11y/definition-list': 'error',
+      'lit-a11y/heading-hidden': 'error',
+      'lit-a11y/iframe-title': 'error',
+      'lit-a11y/img-redundant-alt': 'error',
+      'lit-a11y/mouse-events-have-key-events': 'error',
+      'lit-a11y/no-access-key': 'error',
+      'lit-a11y/no-autofocus': 'error',
+      'lit-a11y/no-distracting-elements': 'error',
+      'lit-a11y/obj-alt': 'error',
+      'lit-a11y/role-supports-aria-attr': 'error',
+      'lit-a11y/scope': 'error',
+      'lit-a11y/tabindex-no-positive': 'error',
+      'lit-a11y/valid-lang': 'error',
+    },
+  },
+  // These have no violations in gen2 source; stories and tests still have a
+  // few deliberate ones (for example images without `alt` in fixtures).
+  // `list`, `no-aria-slot`, and `no-redundant-role` stay off: ActionGroup and
+  // ResponseStatus use `role` on a slot and on an `<ol>` on purpose.
+  {
+    files: ['gen2/packages/{core,swc,icons}/**/*.{ts,tsx,js,mjs}'],
+    ignores: [...nonProductionFiles, 'gen2/packages/swc/.storybook/**'],
+    rules: {
+      'lit-a11y/accessible-emoji': 'error',
+      'lit-a11y/alt-text': 'error',
+      'lit-a11y/no-invalid-change-handler': 'error',
+      'lit-a11y/role-has-required-aria-attrs': 'error',
+    },
+  },
+  {
+    files: [
+      'gen2/packages/core/**/*.ts',
+      'gen2/packages/swc/components/**/*.ts',
+      'gen2/packages/swc/patterns/**/*.ts',
+    ],
+    ignores: [
+      ...nonProductionFiles,
+      // The dev-mode API and the helpers that wrap it.
+      'gen2/packages/core/element/**',
+      'gen2/packages/core/utils/dev-validation.ts',
+    ],
+    rules: {
+      'swc/no-direct-dev-warning': 'error',
+    },
+  },
+  {
+    files: [
+      'gen2/packages/swc/components/**/*.ts',
+      'gen2/packages/swc/patterns/**/*.ts',
+    ],
+    ignores: nonProductionFiles,
+    rules: {
+      'swc/require-element-example': 'error',
+    },
+  },
+  // The package tool scripts compare gen2 with gen1 (docs claims, default
+  // parity, custom property prefixes), so they name `sp-*` elements and
+  // `--mod-*`/`--spectrum-*` properties on purpose. They don't ship.
+  {
+    files: ['gen2/packages/*/scripts/**/*.{js,mjs}'],
+    rules: {
+      'swc/no-legacy-spectrum-names': 'off',
     },
   },
 
@@ -594,27 +950,92 @@ export default defineConfig([
   // Storybook plugin: recommended rules for story files (CSF format, naming, etc.)
   // ────────────────────────────────────────────────────────────────────────────
   ...storybook.configs['flat/recommended'],
-  // gen2 test files are CSF story files using play functions (e.g., asset.test.ts)
   {
-    files: ['gen2/**/test/*.test.ts'],
+    files: ['**/*.stories.ts', '**/*.stories.js'],
+    rules: {
+      // Errors, not warnings: existing hits are frozen in
+      // eslint-suppressions.json and new ones fail.
+      'storybook/hierarchy-separator': 'error',
+      'storybook/no-redundant-story-name': 'error',
+      'storybook/prefer-pascal-case': 'error',
+    },
+  },
+  // gen2 test files are CSF story files using play functions (e.g.,
+  // asset.test.ts, or core controller tests in `stories/`). The tools
+  // packages hold plain Node tests.
+  {
+    files: ['gen2/packages/**/*.test.ts'],
+    ignores: ['gen2/packages/tools/**'],
     plugins: { storybook: storybook },
     rules: {
       'storybook/await-interactions': 'error',
       'storybook/context-in-play-function': 'error',
       'storybook/default-exports': 'error',
-      'storybook/hierarchy-separator': 'warn',
-      'storybook/no-redundant-story-name': 'warn',
-      'storybook/prefer-pascal-case': 'warn',
+      'storybook/hierarchy-separator': 'error',
+      'storybook/no-redundant-story-name': 'error',
+      'storybook/prefer-pascal-case': 'error',
       'storybook/story-exports': 'error',
       'storybook/use-storybook-expect': 'error',
       'storybook/use-storybook-testing-library': 'error',
+      // Tests that pass without testing anything.
+      'swc/play-requires-assertion': 'error',
+      'swc/no-early-return-in-play': 'error',
+      'swc/no-conditional-expect-in-play': 'error',
     },
   },
   {
-    files: ['**/*.stories.ts', '**/*.stories.js', 'gen2/**/test/*.test.ts'],
+    files: ['**/*.stories.ts', '**/*.stories.js', 'gen2/packages/**/*.test.ts'],
+    ignores: ['gen2/packages/tools/**'],
     rules: {
       // Project imports from @storybook/web-components intentionally
       'storybook/no-renderer-packages': 'off',
+    },
+  },
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // gen2 stories and tests
+  // ────────────────────────────────────────────────────────────────────────────
+  {
+    files: ['gen2/packages/**/*.stories.ts'],
+    rules: {
+      'swc/no-story-jsdoc': 'error',
+    },
+  },
+  {
+    files: [
+      'gen2/packages/**/*.stories.ts',
+      'gen2/packages/**/*.test.ts',
+      'gen2/packages/**/*.vrt.ts',
+    ],
+    ignores: ['gen2/packages/tools/**'],
+    rules: {
+      'swc/test-tag-requires-reason': 'error',
+    },
+  },
+  {
+    files: [
+      'gen2/packages/**/*.stories.ts',
+      'gen2/packages/**/*.test.ts',
+      'gen2/packages/**/stories/**/*.ts',
+    ],
+    ignores: ['gen2/packages/tools/**', '**/test/vrt/**'],
+    rules: {
+      'swc/chromatic-only-in-vrt': 'error',
+    },
+  },
+  {
+    files: [
+      'gen2/**/*.stories.ts',
+      'gen2/**/*.test.ts',
+      'gen2/**/*.spec.ts',
+      'gen2/**/*.vrt.ts',
+      'gen2/**/stories/**/*.ts',
+      'gen2/**/test/**/*.ts',
+    ],
+    ignores: ['gen2/packages/tools/**'],
+    rules: {
+      'swc/no-external-resources': 'error',
+      'swc/no-test-sleep': 'error',
     },
   },
 
@@ -677,7 +1098,7 @@ export default defineConfig([
     },
     rules: {
       ...jsonc.configs['recommended-with-jsonc'].rules,
-      'jsonc/sort-keys': 'warn',
+      'jsonc/sort-keys': 'error',
       'notice/notice': 'off',
     },
   },
@@ -695,24 +1116,54 @@ export default defineConfig([
     },
     rules: {
       ...jsonc.configs['recommended-with-jsonc'].rules,
-      'jsonc/sort-keys': [
-        'warn',
-        {
-          hasProperties: ['type'],
-          order: packageJsonKeyOrder,
-          pathPattern: '^$',
-        },
-        {
-          hasProperties: ['development', 'default'],
-          order: ['development', 'default'],
-          pathPattern: '^exports\\[[^\\]]+\\]$',
-        },
-        {
-          order: { type: 'asc' },
-          pathPattern: '^(?!exports\\[).*',
-        },
-      ],
+      'jsonc/sort-keys': ['error', ...packageJsonSortKeys],
       'notice/notice': 'off',
+    },
+  },
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // gen1 keeps the severities it had before the gen2 rules became errors.
+  // ────────────────────────────────────────────────────────────────────────────
+  {
+    files: ['1st-gen/**'],
+    linterOptions: {
+      reportUnusedDisableDirectives: 'warn',
+      reportUnusedInlineConfigs: 'off',
+    },
+  },
+  {
+    files: ['1st-gen/**/*.{ts,tsx,js,mjs,cjs}'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'warn',
+      'jsdoc/check-types': 'warn',
+      'jsdoc/require-param-description': 'warn',
+      'jsdoc/require-returns-description': 'warn',
+      'lit/lifecycle-super': 'off',
+      'lit/no-template-arrow': 'warn',
+      'lit/no-template-bind': 'warn',
+      'lit/prefer-nothing': 'warn',
+      'swc/no-duplicate-cssprop': 'warn',
+      'swc/require-disable-description': 'off',
+    },
+  },
+  {
+    files: ['1st-gen/**/*.stories.ts', '1st-gen/**/*.stories.js'],
+    rules: {
+      'storybook/hierarchy-separator': 'warn',
+      'storybook/no-redundant-story-name': 'warn',
+      'storybook/prefer-pascal-case': 'warn',
+    },
+  },
+  {
+    files: ['1st-gen/**/*.json'],
+    rules: {
+      'jsonc/sort-keys': 'warn',
+    },
+  },
+  {
+    files: ['1st-gen/**/package.json'],
+    rules: {
+      'jsonc/sort-keys': ['warn', ...packageJsonSortKeys],
     },
   },
 

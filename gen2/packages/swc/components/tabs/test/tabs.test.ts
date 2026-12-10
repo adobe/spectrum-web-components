@@ -152,7 +152,7 @@ export const DirectionPropertyTest: Story = {
         ).toBe(false);
 
         const indicator = tabs.shadowRoot!.querySelector(
-          '.selection-indicator'
+          '.swc-Tabs-selectionIndicator'
         ) as HTMLElement;
         // The indicator is placed asynchronously after fonts and child tabs
         // settle, so wait for it to have a size. The empty state
@@ -252,7 +252,7 @@ export const DensityAndKeyboardActivationTest: Story = {
 };
 
 /**
- * Vertical `.tablist` gap must follow `density` (same tokens as horizontal),
+ * Vertical `.swc-Tabs-tablist` gap must follow `density` (same tokens as horizontal),
  * not override it with a fixed zero gap.
  */
 export const VerticalDensityTablistGapTest: Story = {
@@ -290,7 +290,9 @@ export const VerticalDensityTablistGapTest: Story = {
       'vertical compact tablist gap is less than regular',
       async () => {
         const tablistGap = (t: Tabs) => {
-          const list = t.shadowRoot?.querySelector('.tablist') as HTMLElement;
+          const list = t.shadowRoot?.querySelector(
+            '.swc-Tabs-tablist'
+          ) as HTMLElement;
           expect(list, 'tablist element').toBeTruthy();
           const raw = getComputedStyle(list).gap;
           const n = parseFloat(raw);
@@ -1382,7 +1384,9 @@ export const SelectionIndicatorTest: Story = {
     const tabs = await getComponent<Tabs>(canvasElement, 'swc-tabs');
 
     await step('selection indicator exists in shadow DOM', async () => {
-      const indicator = tabs.shadowRoot?.querySelector('.selection-indicator');
+      const indicator = tabs.shadowRoot?.querySelector(
+        '.swc-Tabs-selectionIndicator'
+      );
       expect(indicator, 'indicator element exists').toBeTruthy();
     });
 
@@ -1393,7 +1397,7 @@ export const SelectionIndicatorTest: Story = {
         await tabs.updateComplete;
 
         const indicator = tabs.shadowRoot?.querySelector(
-          '.selection-indicator'
+          '.swc-Tabs-selectionIndicator'
         ) as HTMLElement;
         const style = indicator.getAttribute('style') || '';
         expect(
@@ -1407,7 +1411,7 @@ export const SelectionIndicatorTest: Story = {
       'indicator updates position when selection changes',
       async () => {
         const indicator = tabs.shadowRoot?.querySelector(
-          '.selection-indicator'
+          '.swc-Tabs-selectionIndicator'
         ) as HTMLElement;
         const styleBefore = indicator.getAttribute('style') || '';
 
@@ -1425,18 +1429,20 @@ export const SelectionIndicatorTest: Story = {
     );
 
     await step(
-      'indicator has first-position class initially then removes it',
+      'indicator has swc-Tabs-selectionIndicator--firstPosition class initially then removes it',
       async () => {
         const indicator = tabs.shadowRoot?.querySelector(
-          '.selection-indicator'
+          '.swc-Tabs-selectionIndicator'
         ) as HTMLElement;
         await tabs.updateComplete;
         await new Promise((r) => setTimeout(r, 200));
         await tabs.updateComplete;
 
         expect(
-          !indicator.classList.contains('first-position'),
-          'first-position class removed after initial render'
+          !indicator.classList.contains(
+            'swc-Tabs-selectionIndicator--firstPosition'
+          ),
+          'swc-Tabs-selectionIndicator--firstPosition class removed after initial render'
         ).toBe(true);
       }
     );
@@ -1468,7 +1474,7 @@ export const SelectionIndicatorDirectionChangeTest: Story = {
         await tabs.updateComplete;
 
         const indicator = tabs.shadowRoot?.querySelector(
-          '.selection-indicator'
+          '.swc-Tabs-selectionIndicator'
         ) as HTMLElement;
         const styleBefore = indicator.getAttribute('style') || '';
 
@@ -1615,7 +1621,7 @@ export const InvalidDensityAndActivationTest: Story = {
       'warns on an invalid density, keeps the value, and renders regular spacing',
       () =>
         withWarningSpy(async (warnCalls) => {
-          const tablist = tabs.shadowRoot!.querySelector('.tablist')!;
+          const tablist = tabs.shadowRoot!.querySelector('.swc-Tabs-tablist')!;
           const firstTab = tabElements[0];
           const spacing = () => ({
             gap: getComputedStyle(tablist).gap,
@@ -1893,7 +1899,9 @@ export const ReplacedTabsSelectionTest: Story = {
     });
 
     await step('selection indicator follows the replacement tab', async () => {
-      const tablist = tabs.shadowRoot?.querySelector('.tablist') as HTMLElement;
+      const tablist = tabs.shadowRoot?.querySelector(
+        '.swc-Tabs-tablist'
+      ) as HTMLElement;
       const tabRect = tab2.getBoundingClientRect();
       const listRect = tablist.getBoundingClientRect();
 

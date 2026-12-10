@@ -67,7 +67,7 @@ import styles from './infield-button.css';
  *
  * @example
  * <swc-infield-button accessible-label="Increment value" size="m">
- *   <sp-icon-chevron100 slot="icon"></sp-icon-chevron100>
+ *   <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
  * </swc-infield-button>
  */
 export class InfieldButton extends InfieldButtonBase {

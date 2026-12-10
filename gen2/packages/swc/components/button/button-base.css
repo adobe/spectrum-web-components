@@ -22,6 +22,10 @@
   block-size: fit-content;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 /* @global-exclude-end */
 
 * {

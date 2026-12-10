@@ -15,6 +15,10 @@
   outline: none;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 *,
 *::before,
 *::after {
@@ -99,17 +103,14 @@
 
 @media (forced-colors: active) {
   :host {
-    /* stylelint-disable-next-line scale-unlimited/declaration-strict-value */
     --swc-tab-text-color: ButtonText;
   }
 
   :host([selected]) {
-    /* stylelint-disable-next-line scale-unlimited/declaration-strict-value */
     --swc-tab-text-color: Highlight;
   }
 
   :host([disabled]) {
-    /* stylelint-disable-next-line scale-unlimited/declaration-strict-value */
     --swc-tab-text-color: GrayText;
   }
 

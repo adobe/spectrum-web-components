@@ -20,7 +20,7 @@ import {
 import { componentDocsHref, isDebug, warnIf } from '../utils/index.js';
 
 type Constructor<T = Record<string, unknown>> = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TypeScript requires `any[]` constructor arguments for a mixin base class (TS2545)
   new (...args: any[]): T;
   prototype: T;
 };

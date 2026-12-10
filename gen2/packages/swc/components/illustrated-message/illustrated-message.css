@@ -15,6 +15,10 @@
   block-size: fit-content;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -145,7 +149,6 @@ slot[name="heading"] {
 ::slotted([slot="heading"]:not([class])) {
   margin: 0 !important;
   font: inherit !important;
-  /* stylelint-disable-next-line scale-unlimited/declaration-strict-value */
   color: inherit !important;
 }
 

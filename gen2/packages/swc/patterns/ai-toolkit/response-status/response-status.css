@@ -22,6 +22,10 @@
   max-inline-size: clamp(65%, calc(168px + 47.5%), 90%);
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 *,
 *::before,
 *::after {

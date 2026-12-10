@@ -62,6 +62,12 @@ export type ResponseStatusStepStatus =
  *
  * @cssprop --swc-response-status-step-detail-max-block-size - Maximum block size of the expanded description before it scrolls. Defaults to 120px.
  * @since 2.0.0-beta.3
+ *
+ * @example
+ * <swc-response-status-step status="complete">
+ *   <span slot="label">Looked through documentation</span>
+ *   <span slot="description">Prioritized data from your documents.</span>
+ * </swc-response-status-step>
  */
 export class ResponseStatusStep extends SpectrumElement {
   public static override readonly tagName = 'swc-response-status-step';

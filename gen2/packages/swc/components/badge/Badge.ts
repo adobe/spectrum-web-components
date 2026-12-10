@@ -37,7 +37,7 @@ import styles from './badge.css';
  *
  * @example
  * <swc-badge variant="neutral" fixed="block-end">
- *   <sp-icon-checkmark slot="icon"></sp-icon-checkmark>
+ *   <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
  *   Verified
  * </swc-badge>
  *

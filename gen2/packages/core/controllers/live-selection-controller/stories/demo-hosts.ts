@@ -45,9 +45,9 @@ export class DemoLiveSelectionItem extends LitElement {
       justify-content: space-between;
       width: 100%;
       padding: 10px 14px;
-      border: 1px solid var(--spectrum-gray-400, #bbb);
+      border: 1px solid var(--swc-gray-400, #bbb);
       border-radius: 4px;
-      background: var(--spectrum-gray-50, #fff);
+      background: var(--swc-gray-50, #fff);
       cursor: pointer;
       font-size: 0.875rem;
       text-align: left;
@@ -58,14 +58,14 @@ export class DemoLiveSelectionItem extends LitElement {
     }
     .indicator {
       font-size: 0.75rem;
-      color: var(--spectrum-gray-600, #666);
+      color: var(--swc-gray-600, #666);
     }
     .panel {
       padding: 10px 14px;
-      border: 1px solid var(--spectrum-gray-400, #bbb);
+      border: 1px solid var(--swc-gray-400, #bbb);
       border-top: none;
       border-radius: 0 0 4px 4px;
-      background: var(--spectrum-gray-75, #f8f8f8);
+      background: var(--swc-gray-75, #f8f8f8);
       font-size: 0.875rem;
     }
   `;

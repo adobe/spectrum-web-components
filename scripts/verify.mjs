@@ -547,7 +547,7 @@ function run(command, { cwd = ROOT, env } = {}) {
 }
 
 function stripAnsi(text) {
-  // eslint-disable-next-line no-control-regex
+  // eslint-disable-next-line no-control-regex -- ANSI color codes start with ESC.
   return text.replace(/\u001b\[[0-9;]*m/g, '');
 }
 
