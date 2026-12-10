@@ -197,9 +197,14 @@ async function collect() {
     globSync(pattern, {
       cwd: ROOT,
       exclude: (name) =>
-        ['node_modules', 'dist', 'storybook-static'].includes(
-          path.basename(typeof name === 'string' ? name : name.name)
-        ),
+        // `__screenshots__` holds Vitest's failure screenshots, in folders
+        // named after the test file.
+        [
+          'node_modules',
+          'dist',
+          'storybook-static',
+          '__screenshots__',
+        ].includes(path.basename(typeof name === 'string' ? name : name.name)),
     })
   )
     .filter((file) => TEST_FILE.test(file))

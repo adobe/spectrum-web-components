@@ -33,7 +33,9 @@
     ".storybook/storybook-env.d.ts",
     ".storybook/helpers/**/*.ts",
     ".storybook/decorators/**/*.ts",
+    ".storybook/utils/axe-test-runner.ts",
     ".storybook/utils/color-scheme.ts",
+    ".storybook/test-runner.ts",
     ".storybook/intl/**/*.json",
     "dist/custom-elements.json",
     "api/swc.api.json"

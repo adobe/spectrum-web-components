@@ -317,6 +317,7 @@ export default defineConfig([
       '**/tokens.css',
       '**/tokens.json',
       'gen2/packages/swc/stylesheets/global/**',
+      'gen2/formal/traces/**',
       // Config and tooling files (Node env; skip lint to avoid needing node globals for many files)
       '**/*.config.js',
       '**/*.config.cjs',
@@ -885,11 +886,15 @@ export default defineConfig([
       'swc/require-element-example': 'error',
     },
   },
-  // The package tool scripts compare gen2 with gen1 (docs claims, default
-  // parity, custom property prefixes), so they name `sp-*` elements and
-  // `--mod-*`/`--spectrum-*` properties on purpose. They don't ship.
+  // The package tool scripts and the gen1 parity specs compare gen2 with gen1
+  // (docs claims, default parity, custom property prefixes, rendered
+  // behavior), so they name `sp-*` elements and `--mod-*`/`--spectrum-*`
+  // properties on purpose. They don't ship.
   {
-    files: ['gen2/packages/*/scripts/**/*.{js,mjs}'],
+    files: [
+      'gen2/packages/*/scripts/**/*.{js,mjs}',
+      'gen2/packages/swc/test/parity/**/*.ts',
+    ],
     rules: {
       'swc/no-legacy-spectrum-names': 'off',
     },
@@ -915,6 +920,7 @@ export default defineConfig([
       'CONTRIBUTOR-DOCS/**/*.js',
       'gen2/packages/tools/**/*.ts',
       'gen2/packages/tools/**/*.js',
+      'gen2/formal/tools/**/*.mjs',
       '1st-gen/packages/icons-workflow/bin/**/*.js',
       '1st-gen/packages/icons-ui/bin/**/*.js',
     ],
@@ -1163,6 +1169,7 @@ export default defineConfig([
       '**/scripts/**/*.ts',
       '**/scripts/**/*.mjs',
       'scripts/**/*',
+      'gen2/formal/tools/**/*.mjs',
     ],
     rules: {
       'no-console': 'off',

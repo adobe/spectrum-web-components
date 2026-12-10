@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "allowImportingTsExtensions": false,
+    "allowJs": true,
+    "checkJs": false,
+    "composite": true,
+    // Type check only: tsc writes declarations to a cache, never next to the tests.
+    "emitDeclarationOnly": true,
+    "noEmit": false,
+    "outDir": "../../../node_modules/.cache/tsc/formal-replay",
+    "rootDir": "../..",
+    "types": ["vite/client", "@vitest/browser-playwright"]
+  },
+  "extends": "../../tsconfig.json",
+  "include": ["**/*.ts", "../../packages/swc/vite-env.d.ts"],
+  "references": [
+    { "path": "../../packages/core" },
+    { "path": "../../packages/swc" }
+  ]
+}

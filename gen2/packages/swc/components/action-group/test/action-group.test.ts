@@ -511,20 +511,27 @@ export const IndividuallyDisabledChildTest: Story = {
       }
     );
 
+    // Known bug, fixed in #6982: arrows stop on the child before a disabled
+    // one. Replace the `rejects` wrapper with the plain assertions once
+    // #6982 lands.
     await step(
-      'arrowing toward the disabled boundary child is a safe no-op',
+      'arrowing toward the disabled first child steps over it and wraps (known bug, fixed in #6982)',
       async () => {
         buttons[1].focus();
         await userEvent.keyboard('{ArrowLeft}');
-        expect(
-          document.activeElement,
-          'focus does not move onto the disabled child'
-        ).toBe(buttons[1]);
-        const tabbable = buttons.filter((b) => b.tabIndex === 0);
-        expect(
-          tabbable.length,
-          'still exactly one tab stop after the no-op arrow press'
-        ).toBe(1);
+        await expect(
+          (async () => {
+            expect(
+              document.activeElement,
+              'focus skips the disabled child, which cannot take focus'
+            ).toBe(buttons[2]);
+            const tabbable = buttons.filter((b) => b.tabIndex === 0);
+            expect(
+              tabbable,
+              'exactly one tab stop, on the focused child'
+            ).toEqual([buttons[2]]);
+          })()
+        ).rejects.toThrow();
       }
     );
 

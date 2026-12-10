@@ -11,6 +11,21 @@
  */
 
 export { physicalSide } from './actual-placement.js';
+export { assertFinite, assertNever } from './assert.js';
+export {
+  assertHueDegrees,
+  assertPercent,
+  type Branded,
+  clampNumber,
+  type ClampedNumber,
+  clampPercent,
+  type HueDegrees,
+  isHueDegrees,
+  isPercent,
+  type Percent,
+  toHueDegrees,
+  toPercent,
+} from './branded-numbers.js';
 export { capitalize } from './capitalize.js';
 export {
   type Clock,
@@ -46,6 +61,13 @@ export {
   stringAttribute,
 } from './attribute-converters.js';
 export {
+  assertNormalizationRange,
+  fromNormalized,
+  type NormalizationRange,
+  percentOfRange,
+  toNormalized,
+} from './range-normalization.js';
+export {
   clampProgressValue,
   progressFraction,
   progressPercent,
@@ -53,6 +75,7 @@ export {
   sanitizeProgressRange,
 } from './progress-range.js';
 export { resolveEnum } from './resolve-enum.js';
+export { assertStepRange, snapToStep, type StepRange } from './snap-to-step.js';
 export { uniqueId } from './unique-id.js';
 export {
   resolveTrigger,

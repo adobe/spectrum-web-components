@@ -23,6 +23,7 @@
     "changeset:gen2": "cd gen2 && yarn changeset",
     "check": "run-s --continue-on-error lint type-check",
     "check:gen2": "run-s --continue-on-error lint:gen2 type-check:gen2",
+    "formal:traces": "node gen2/formal/tools/quint.mjs",
     "format": "run-s --continue-on-error format:eslint format:styles format:prettier",
     "format:eslint": "eslint ${LINT_PATH:-.} --cache --fix",
     "format:prettier": "prettier ${LINT_PATH:-.} --cache --write",
@@ -56,8 +57,11 @@
     "test:a11y": "playwright test --config=playwright.a11y.config.ts",
     "test:a11y:1st": "playwright test --config=playwright.a11y.config.ts --project=1st-gen",
     "test:a11y:gen2": "playwright test --config=playwright.a11y.gen2.config.ts",
+    "test:a11y:parity": "playwright test --config=playwright.a11y.parity.config.ts",
     "test:a11y:report": "playwright show-report gen2/test/playwright-a11y/report",
     "test:a11y:ui": "playwright test --config=playwright.a11y.config.ts --ui",
+    "test:formal": "node --conditions=source --import=./gen2/formal/tools/register-hooks.mjs --test gen2/formal/test/*.test.ts",
+    "test:formal:replay": "yarn workspace @adobe/spectrum-wc vitest --run --project formal-replay",
     "test:gen2": "yarn test:helper && yarn workspace @spectrum-web-components/gen2 test",
     "test:helper": "node --test gen2/test/helpers/test/*.test.js",
     "test:linters": "yarn workspaces foreach --all --include '@spectrum-web-components/{eslint-plugin,stylelint-header-plugin,stylelint-plugin}' run test",
@@ -69,7 +73,7 @@
     "tokens:test": "yarn workspace @adobe/swc-tokens test && yarn workspace @adobe/postcss-token test && yarn workspace swc-vscode-token test",
     "tokens:update": "yarn tokens:test && yarn workspace swc-vscode-token tokens && yarn workspace @adobe/spectrum-wc stylesheet:tokens && yarn workspace @adobe/spectrum-wc stylesheet:typography",
     "type-check": "yarn type-check:gen2",
-    "type-check:gen2": "tsc -b gen2/packages/core gen2/packages/icons gen2/packages/swc gen2/packages/swc/tsconfig.src.json gen2/packages/core/tsconfig.test.json gen2/packages/icons/tsconfig.test.json gen2/packages/swc/.storybook gen2/packages/tools gen2/packages/core/tsconfig.unit.json --pretty false",
+    "type-check:gen2": "tsc -b gen2/packages/core gen2/packages/icons gen2/packages/swc gen2/packages/swc/tsconfig.src.json gen2/packages/core/tsconfig.test.json gen2/packages/icons/tsconfig.test.json gen2/packages/swc/.storybook gen2/packages/tools gen2/packages/core/tsconfig.unit.json gen2/formal --pretty false",
     "validate": "run-s --continue-on-error \"validate:*\"",
     "validate:api-report": "node gen2/packages/swc/scripts/api-report.js",
     "validate:changesets": "node scripts/lint-prose.js --changesets",
@@ -103,6 +107,7 @@
     "linters/*"
   ],
   "resolutions": {
+    "@informalsystems/quint/antlr4ts": "0.5.0-alpha.4",
     "@web/test-runner-coverage-v8": "patch:@web/test-runner-coverage-v8@npm%3A0.8.0#~/.yarn/patches/@web-test-runner-coverage-v8-npm-0.8.0-b19cf60e5f.patch",
     "@web/test-runner-playwright/playwright": "1.53.1",
     "axe-core": "4.13.0",
@@ -120,6 +125,7 @@
     "@commitlint/cli": "19.8.1",
     "@commitlint/config-conventional": "19.8.1",
     "@eslint/js": "9.39.2",
+    "@informalsystems/quint": "0.35.0",
     "@playwright/test": "1.64.1",
     "@spectrum-web-components/eslint-plugin": "workspace:*",
     "@spectrum-web-components/stylelint-header-plugin": "workspace:*",
@@ -161,7 +167,8 @@
     "typescript": "5.9.2",
     "typescript-eslint": "8.54.0",
     "yaml": "2.8.1",
-    "yargs": "17.7.2"
+    "yargs": "17.7.2",
+    "z3-solver": "5.5.0"
   },
   "keywords": [
     "design-system",

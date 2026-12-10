@@ -226,9 +226,8 @@ export const StaticColors: Story = {
       })
     )}
   `,
-  parameters: { staticColorsDemo: true },
-  // test-exempt: docs-only static color showcase; static colors have no test or VRT coverage yet
-  tags: ['options', '!test'],
+  parameters: { flexLayout: false, staticColorsDemo: true },
+  tags: ['options'],
   args: { value: 50 },
 };
 

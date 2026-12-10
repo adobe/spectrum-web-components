@@ -335,9 +335,8 @@ export const StaticColors: Story = {
       `
     )}
   `,
-  // test-exempt: docs-only static color showcase; static colors are covered by test/vrt/action-group.vrt.ts
-  tags: ['options', '!test'],
-  parameters: { staticColorsDemo: true },
+  tags: ['options'],
+  parameters: { flexLayout: false, staticColorsDemo: true },
 };
 StaticColors.storyName = 'Static colors';
 

@@ -210,8 +210,7 @@ export const StaticColors: Story = {
   parameters: {
     staticColorsDemo: true,
   },
-  // test-exempt: docs-only static color showcase; static colors are covered by test/vrt/button.vrt.ts
-  tags: ['options', '!test'],
+  tags: ['options'],
 };
 StaticColors.storyName = 'Static colors';
 

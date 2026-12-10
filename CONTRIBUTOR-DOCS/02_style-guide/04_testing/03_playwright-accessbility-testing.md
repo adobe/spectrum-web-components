@@ -179,6 +179,8 @@ test('should set aria-disabled when disabled', async ({ page }) => {
 
 Keyboard tests verify two things: that focus moves correctly, and that ARIA states update in response to keyboard actions. These tests should follow real user flows — press a key, then check what changed.
 
+For a composite widget (a roving tab stop over several items), write the keymap as a table with `describeKeyboardContract` in `test/<component>.keyboard.a11y.spec.ts`. It runs each case in left-to-right and right-to-left text and in Chromium, Firefox, and WebKit, and covers disabled, hidden, added, and removed items. See [Keyboard contracts](../../01_contributor-guides/09_accessibility-testing.md#3-keyboard-contracts).
+
 **Always take an ARIA snapshot after a state change.** Whenever a keyboard action changes the component's state (selection, expansion, checked, etc.), call `toMatchAriaSnapshot()` to capture the full accessibility tree in that new state. This catches regressions that individual attribute checks might miss — like a role disappearing, a label changing, or a child element dropping out of the tree.
 
 **Focus movement** — Verify that keyboard navigation moves focus to the right element:

@@ -1,0 +1,38 @@
+[
+  {
+    "aspect": "properties",
+    "case": "Action button: disabled",
+    "gen1": "button \"Edit\" disabled=true focusable=true",
+    "gen2": "button \"Edit\" disabled=true",
+    "reason": "gen1 puts role=\"button\" on the host, which stays focusable with tabindex=\"-1\" when disabled. gen2 renders an internal native <button>, which is not focusable when disabled.",
+    "ref": "B5",
+    "source": "CONTRIBUTOR-DOCS/03_project-planning/03_components/action-button/migration-plan.md"
+  },
+  {
+    "aspect": "properties",
+    "case": "Meter: determinate with a visible label",
+    "gen1": "meter \"Storage\" value=72 valuemax=100 valuemin=0 valuetext=\nLabelText \"\"\nLabelText \"\"",
+    "gen2": "meter \"Storage\" value=72 valuemax=100 valuemin=0 valuetext=",
+    "reason": "gen1 renders the visible label and value in internal <sp-field-label> elements, which expose label nodes. gen2 renders plain spans, because a meter role does not pair with a native label.",
+    "ref": "B8",
+    "source": "CONTRIBUTOR-DOCS/03_project-planning/03_components/meter/migration-plan.md"
+  },
+  {
+    "aspect": "properties",
+    "case": "Progress bar: determinate with a visible label",
+    "gen1": "progressbar \"Uploading\" value=40 valuemax=100 valuemin=0 valuetext=\nLabelText \"\"\nLabelText \"\"",
+    "gen2": "progressbar \"Uploading\" value=40 valuemax=100 valuemin=0 valuetext=",
+    "reason": "gen1 renders the visible label and value in internal <sp-field-label> elements, which expose label nodes. gen2 renders plain spans, because a progressbar role does not pair with a native label.",
+    "ref": "B8",
+    "source": "CONTRIBUTOR-DOCS/03_project-planning/03_components/progress-bar/migration-plan.md"
+  },
+  {
+    "aspect": "properties",
+    "case": "Progress bar: indeterminate",
+    "gen1": "progressbar \"Loading\" valuemax=100 valuemin=0 valuetext=\nLabelText \"\"",
+    "gen2": "progressbar \"Loading\" valuemax=100 valuemin=0 valuetext=",
+    "reason": "gen1 renders the visible label in an internal <sp-field-label>, which exposes a label node. gen2 renders a plain span.",
+    "ref": "B8",
+    "source": "CONTRIBUTOR-DOCS/03_project-planning/03_components/progress-bar/migration-plan.md"
+  }
+]
