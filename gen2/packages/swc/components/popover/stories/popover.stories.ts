@@ -166,23 +166,12 @@ export const Playground: Story = {
     'accessible-label': 'Two-factor authentication',
     'default-slot': securityPanel,
   },
-  render: (args) => html`
-    <swc-button id="playground-trigger">Open popover</swc-button>
-    <swc-popover
-      @swc-open=${args['swc-open-event']}
-      @swc-after-open=${args['swc-after-open-event']}
-      @swc-close=${args['swc-close-event']}
-      @swc-after-close=${args['swc-after-close-event']}
-      ?open=${args.open}
-      placement=${args.placement}
-      size=${args.size ?? nothing}
-      ?hide-arrow=${args['hide-arrow']}
-      for=${args.for}
-      accessible-label=${args['accessible-label']}
-    >
-      ${unsafeHTML(args['default-slot'])}
-    </swc-popover>
-  `,
+  decorators: [
+    (story) => html`
+      <swc-button id="playground-trigger">Open popover</swc-button>
+      ${story()}
+    `,
+  ],
 };
 
 // ──────────────────────────
@@ -199,23 +188,12 @@ export const Overview: Story = {
     'accessible-label': 'Account',
     'default-slot': `<div style="padding: 12px;">${accountCard}</div>`,
   },
-  render: (args) => html`
-    <swc-button id="overview-trigger">Open popover</swc-button>
-    <swc-popover
-      @swc-open=${args['swc-open-event']}
-      @swc-after-open=${args['swc-after-open-event']}
-      @swc-close=${args['swc-close-event']}
-      @swc-after-close=${args['swc-after-close-event']}
-      ?open=${args.open}
-      placement=${args.placement}
-      size=${args.size ?? nothing}
-      ?hide-arrow=${args['hide-arrow']}
-      for=${args.for}
-      accessible-label=${args['accessible-label']}
-    >
-      ${unsafeHTML(args['default-slot'])}
-    </swc-popover>
-  `,
+  decorators: [
+    (story) => html`
+      <swc-button id="overview-trigger">Open popover</swc-button>
+      ${story()}
+    `,
+  ],
   tags: ['overview'],
 };
 

@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
@@ -86,17 +85,6 @@ export const Playground: Story = {
 // ────────────────────
 
 export const Overview: Story = {
-  render: (args) => html`
-    <swc-asset
-      fit=${args.fit}
-      background=${args.background}
-      width=${args.width}
-      @swc-asset-load=${args[`${SWC_ASSET_LOAD_EVENT}-event`]}
-      @swc-asset-error=${args[`${SWC_ASSET_ERROR_EVENT}-event`]}
-    >
-      ${unsafeHTML(args['default-slot'])}
-    </swc-asset>
-  `,
   args: {
     width: '160px',
     'default-slot': `<img src="./images/card-preview.jpg" alt="preview of background" />`,

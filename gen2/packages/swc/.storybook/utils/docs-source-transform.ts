@@ -25,12 +25,13 @@ const BOOLEAN_ATTRIBUTE_NAMES = computeBooleanAttributeNames(customElements);
 /**
  * Format source snippets for the Storybook Code panel and docs source blocks.
  *
- * Storybook 11 builds snippets on the server from the story file, which for
- * our stories is JavaScript (`template({ … })`) rather than markup, and does
- * not update when args change. This renders the story with its current args
- * and shows the resulting HTML instead, as the Storybook 10 dynamic source
- * did. When the story can't be rendered here, it falls back to the server
- * snippet, with the `html` template extracted for AI Toolkit patterns.
+ * Storybook 11's server snippet is built from the story source, so it doesn't
+ * follow args changes and can show JavaScript. Instead, a story with its own
+ * `render` is rendered with its current args and shown as the resulting HTML,
+ * as the Storybook 10 dynamic source did, and a story on Storybook's built-in
+ * render shows markup written from its current args. A story that can't be
+ * rendered here keeps the server snippet, with the `html` template extracted
+ * for AI Toolkit patterns.
  */
 export async function transformDocsSource(
   source: string,
@@ -38,18 +39,30 @@ export async function transformDocsSource(
 ): Promise<string> {
   const rendered = renderStoryHtml(storyContext);
   const normalizedSource =
-    rendered ??
-    (shouldNormalizePatternSource(storyContext)
-      ? extractHtmlTemplate(source)
-      : source);
+    rendered === BUILT_IN_RENDER
+      ? builtInRenderSnippet(
+          storyContext?.component as string,
+          storyContext?.args ?? {}
+        )
+      : (rendered ??
+        (shouldNormalizePatternSource(storyContext)
+          ? extractHtmlTemplate(source)
+          : source));
 
   const formatted = await formatHtml(normalizedSource);
   return collapseBooleanAttributes(formatted);
 }
 
+// Marks a story on Storybook's built-in render, whose snippet is written from
+// its args.
+const BUILT_IN_RENDER = Symbol('built-in render');
+
 // Renders the undecorated story into a detached container and returns its
-// markup, or `undefined` when the story can't be rendered outside the canvas.
-function renderStoryHtml(storyContext?: StoryContext): string | undefined {
+// markup, `BUILT_IN_RENDER` for a story on Storybook's built-in render, or
+// `undefined` when the story can't be rendered outside the canvas.
+function renderStoryHtml(
+  storyContext?: StoryContext
+): string | typeof BUILT_IN_RENDER | undefined {
   const storyFn = (
     storyContext as
       | { originalStoryFn?: (args: unknown, context: unknown) => unknown }
@@ -64,10 +77,9 @@ function renderStoryHtml(storyContext?: StoryContext): string | undefined {
       return result.replace(LIT_MARKER_COMMENTS, '').trim();
     }
     // Storybook's built-in render returns a fragment whose element still has
-    // property args to reflect, so its own snippet, which follows the
-    // controls, is the accurate source.
+    // property args to reflect, so its snippet is written from the args.
     if (result instanceof DocumentFragment) {
-      return undefined;
+      return BUILT_IN_RENDER;
     }
     const container = document.createElement('div');
     if (result instanceof Node) {
@@ -81,6 +93,81 @@ function renderStoryHtml(storyContext?: StoryContext): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+// Markup for a story on Storybook's built-in render, written from its current
+// args by the render's own rules (`renderFromArgs`, `bindArgs`), so the
+// snippet matches the canvas and follows the controls. Storybook's server
+// snippet can't: it reads the story source, so args built from variables or
+// template literals come out as JavaScript, and it adds a `<script>` per event
+// arg and a `<span>` around slotted elements.
+function builtInRenderSnippet(
+  tagName: string,
+  args: Record<string, unknown>
+): string {
+  const element = globalThis.customElements.get(tagName);
+  const observed = new Set<string>(
+    (element as { observedAttributes?: string[] } | undefined)
+      ?.observedAttributes ?? []
+  );
+  const declares = (key: string): boolean =>
+    observed.has(key) || (element !== undefined && key in element.prototype);
+  const attributes: string[] = [];
+  const styles: string[] = [];
+  const children: string[] = [];
+  for (const [key, value] of Object.entries(args)) {
+    if (
+      value == null ||
+      value === '' ||
+      value === false ||
+      typeof value === 'object' ||
+      typeof value === 'function'
+    ) {
+      continue;
+    }
+    const text = String(value);
+    if (key.startsWith('--')) {
+      styles.push(`${key}: ${text}`);
+    } else if (key === 'default-slot') {
+      children.push(text);
+    } else if (key.endsWith('-slot') && !declares(key)) {
+      children.push(namedSlotMarkup(key.slice(0, -'-slot'.length), text));
+    } else if (/-(event|method|part|state)$/.test(key) && !declares(key)) {
+      continue;
+    } else {
+      attributes.push(
+        value === true ? key : `${key}="${escapeAttribute(text)}"`
+      );
+    }
+  }
+  if (styles.length > 0) {
+    attributes.push(`style="${escapeAttribute(styles.join('; '))}"`);
+  }
+  const opening = [tagName, ...attributes].join(' ');
+  // One child per line, so the formatter doesn't keep them inline.
+  const content = children.map((child) => `\n${child}`).join('');
+  return `<${opening}>${content}${content ? '\n' : ''}</${tagName}>`;
+}
+
+// Gives each top-level element of `markup` the slot, and wraps bare text in a
+// `<span>` with it, as Storybook's built-in render does for `<name>-slot` args.
+function namedSlotMarkup(name: string, markup: string): string {
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  return Array.from(template.content.childNodes)
+    .map((node) => {
+      if (node instanceof Element) {
+        node.setAttribute('slot', name);
+        return node.outerHTML;
+      }
+      const text = node.textContent?.trim();
+      return text ? `<span slot="${name}">${text}</span>` : '';
+    })
+    .join('');
+}
+
+function escapeAttribute(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 }
 
 function computeBooleanAttributeNames(

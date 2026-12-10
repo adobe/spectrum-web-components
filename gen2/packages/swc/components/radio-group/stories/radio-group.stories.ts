@@ -10,8 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html, nothing } from 'lit';
-import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
@@ -19,6 +18,8 @@ import { RADIO_GROUP_STATUSES } from '@adobe/spectrum-wc-core/components/radio-g
 
 import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio.js';
+
+import { renderFromArgs } from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
@@ -40,6 +41,8 @@ const meta: Meta = {
       options: [undefined, ...RADIO_GROUP_STATUSES],
     },
   },
+  // A fixed group for stories without their own render, including those in
+  // test/radio.test.ts. Playground and Overview render from their args.
   render: (args) => html`
     <swc-radio-group selected="standard" @change=${args['change-event']}>
       <span slot="label">Shipping options</span>
@@ -114,18 +117,6 @@ const ITEMS_HTML = html`
   )}
 `;
 
-// The meta render shows a fixed group, so the playground renders the element
-// from its args here.
-const optional = (value: unknown) =>
-  value == null || value === '' ? nothing : value;
-
-const slotText = (name: string, text: unknown) =>
-  optional(text) === nothing
-    ? nothing
-    : html`
-        <span slot=${name}>${text}</span>
-      `;
-
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
@@ -138,25 +129,7 @@ export const Playground: Story = {
     'error-text-slot': 'Overnight shipping is not available for this address.',
     'default-slot': ITEMS,
   },
-  render: (args) => html`
-    <swc-radio-group
-      size=${optional(args.size)}
-      selected=${optional(args.selected)}
-      name=${optional(args.name)}
-      field-status=${optional(args['field-status'])}
-      ?required=${Boolean(args.required)}
-      ?emphasized=${Boolean(args.emphasized)}
-      label-position=${optional(args['label-position'])}
-      orientation=${optional(args.orientation)}
-      necessity-indicator=${optional(args['necessity-indicator'])}
-      @change=${args['change-event']}
-    >
-      ${slotText('label', args['label-slot'])}
-      ${slotText('description', args['description-slot'])}
-      ${slotText('error-text', args['error-text-slot'])}
-      ${unsafeHTML(args['default-slot'])}
-    </swc-radio-group>
-  `,
+  render: renderFromArgs,
   parameters: {
     styles: { maxInlineSize: '240px' },
   },
@@ -168,6 +141,13 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
+  args: {
+    selected: 'standard',
+    'label-slot': 'Shipping options',
+    'description-slot': 'Choose how fast your order arrives.',
+    'default-slot': ITEMS,
+  },
+  render: renderFromArgs,
   tags: ['overview'],
 };
 

@@ -14,6 +14,7 @@ export { createPermutations } from './create-permutations.js';
 export type { ComponentPermutations } from './create-permutations.js';
 export { formatTitle } from './format-title.js';
 export { forcePseudoState } from './pseudo-state.js';
+export { renderFromArgs } from './render-from-args.js';
 export type { ForcedPseudoState } from './pseudo-state.js';
 export {
   LAYOUT_CONTEXTS,

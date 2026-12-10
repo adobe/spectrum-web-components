@@ -11,13 +11,13 @@
  */
 
 import { html, nothing, render } from 'lit';
-import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../swc-thread-alert.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
 
+import { renderFromArgs } from '../../../../.storybook/helpers/index.js';
 import { threadAlertTemplate } from '../thread-alert.usage.js';
 
 // ────────────────
@@ -128,7 +128,7 @@ const insertMessage = async (event: Event): Promise<void> => {
 // ────────────────────
 
 export const Playground: Story = {
-  args: { variant: 'notice', showButton: false },
+  args: { variant: 'notice', showButton: false, 'actions-slot': '' },
   argTypes: {
     showButton: {
       name: 'Show button',
@@ -137,12 +137,18 @@ export const Playground: Story = {
       table: { category: 'Demo' },
     },
   },
-  render: ({ showButton, ...args }) => html`
-    <swc-thread-alert variant=${args.variant}>
-      ${unsafeHTML(args['default-slot'] as string)}
-      ${showButton ? actionButton : nothing} ${dismissButton}
-    </swc-thread-alert>
-  `,
+  // `showButton` is a demo arg, not an element API, so it is not passed to
+  // the element. It adds the default action when `actions-slot` is empty.
+  render: ({ showButton, ...args }, context) =>
+    renderFromArgs(
+      {
+        ...args,
+        'actions-slot':
+          args['actions-slot'] ||
+          (showButton ? meta.args?.['actions-slot'] : ''),
+      },
+      context
+    ),
   tags: ['dev'],
 };
 

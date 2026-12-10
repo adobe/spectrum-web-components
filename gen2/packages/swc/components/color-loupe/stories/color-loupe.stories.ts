@@ -10,8 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
-import { ifDefined } from 'lit/directives/if-defined.js';
+import { html, nothing } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/color-loupe/swc-color-loupe.js';
@@ -54,7 +53,7 @@ const meta: Meta = {
   render: (args) => html`
     <swc-color-loupe
       ?open=${args.open}
-      color=${ifDefined(args.color)}
+      color=${args.color || nothing}
     ></swc-color-loupe>
   `,
   tags: ['migrated'],

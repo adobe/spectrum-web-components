@@ -24,7 +24,10 @@ import {
 import '@adobe/spectrum-wc/components/status-light/swc-status-light.js';
 
 import { getTranslationKey } from '../../../.storybook/helpers/get-translation-key.js';
-import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import {
+  renderFromArgs,
+  SIZE_LABELS,
+} from '../../../.storybook/helpers/index.js';
 import translations from '../../../.storybook/intl/translations.json';
 type TranslationKey = keyof typeof translations;
 
@@ -59,6 +62,7 @@ const meta: Meta = {
   },
   // Rendered explicitly, rather than by Storybook's built-in render, because
   // status-light.test.ts composes `meta.render` into a larger template.
+  // Playground and Overview use the built-in render so every control applies.
   render: (args) => html`
     <swc-status-light
       variant=${args.variant ?? nothing}
@@ -110,6 +114,7 @@ export const Playground: Story = {
   args: {
     'default-slot': semanticLabels.neutral,
   },
+  render: renderFromArgs,
 };
 
 // ────────────────────
@@ -121,6 +126,7 @@ export const Overview: Story = {
   args: {
     'default-slot': semanticLabels.neutral,
   },
+  render: renderFromArgs,
 };
 
 // ──────────────────────────

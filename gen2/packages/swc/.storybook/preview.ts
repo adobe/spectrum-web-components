@@ -19,6 +19,7 @@ import { withFlexLayout, withStaticColorsDemo } from './decorators/index.js';
 import { withLanguageWrapper } from './decorators/language.js';
 import { withStaticColorPlayground } from './decorators/static-color-playground.js';
 import DocumentTemplate from './DocumentTemplate.mdx';
+import { renderFromArgs } from './helpers/render-from-args.js';
 import { FontLoader } from './loaders/font-loader.js';
 import { transformDocsSource } from './utils/docs-source-transform.js';
 import { settleAnimations } from './utils/settle-animations.js';
@@ -110,6 +111,9 @@ const preview = {
     lang: 'en-US',
     textDirection: 'auto',
   },
+  // Stories without their own render use Storybook's built-in render through
+  // `renderFromArgs`, which fixes `''` and default-true boolean args.
+  render: renderFromArgs,
   decorators: [
     withContext,
     withLanguageWrapper,
@@ -185,9 +189,9 @@ const preview = {
       },
       source: {
         excludeDecorators: true,
-        // `transformDocsSource` renders each story with its current args and
-        // shows the HTML, replacing Storybook 11's server snippets (story
-        // JavaScript that doesn't follow args changes).
+        // `transformDocsSource` shows each story's markup for its current
+        // args, replacing Storybook 11's server snippet (built from the story
+        // source, so it doesn't follow args changes).
         type: 'dynamic',
         language: 'html',
         transform: transformDocsSource,

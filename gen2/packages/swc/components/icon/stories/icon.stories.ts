@@ -53,14 +53,18 @@ export default meta;
 // `fill="currentColor"`, and no ARIA (the host owns accessibility). Using plain
 // literal markup here keeps the frame's demos and VRT goldens independent of the
 // icon packages, exactly as the docs tell consumers to author their own art.
+const heartPath =
+  'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
+
 const renderIcon = () => html`
   <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-    <path
-      d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-      fill="currentColor"
-    />
+    <path d=${heartPath} fill="currentColor" />
   </svg>
 `;
+
+// The same drawing as markup, for the `default-slot` arg of stories that use
+// the built-in render.
+const iconMarkup = `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="${heartPath}" fill="currentColor" /></svg>`;
 
 const sizeLabels = {
   xs: 'Extra small',
@@ -76,14 +80,10 @@ const sizeLabels = {
 
 export const Playground: Story = {
   tags: ['dev'],
-  render: (args) => html`
-    <swc-icon accessible-label=${args['accessible-label']} size=${args.size}>
-      ${renderIcon()}
-    </swc-icon>
-  `,
   args: {
     'accessible-label': 'Favorite',
     size: 'm',
+    'default-slot': iconMarkup,
   },
 };
 
@@ -93,14 +93,10 @@ export const Playground: Story = {
 
 export const Overview: Story = {
   tags: ['overview'],
-  render: (args) => html`
-    <swc-icon accessible-label=${args['accessible-label']} size=${args.size}>
-      ${renderIcon()}
-    </swc-icon>
-  `,
   args: {
     'accessible-label': 'Favorite',
     size: 'm',
+    'default-slot': iconMarkup,
   },
 };
 
@@ -167,14 +163,10 @@ export const Color: Story = {
 // ────────────────────────────────
 
 export const Accessibility: Story = {
-  render: (args) => html`
-    <swc-icon accessible-label=${args['accessible-label']} size=${args.size}>
-      ${renderIcon()}
-    </swc-icon>
-  `,
   tags: ['a11y'],
   args: {
     'accessible-label': 'Favorite',
     size: 'm',
+    'default-slot': iconMarkup,
   },
 };

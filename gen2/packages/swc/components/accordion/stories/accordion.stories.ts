@@ -27,7 +27,10 @@ import {
   SWC_ACCORDION_ITEM_OPEN_EVENT,
   SWC_ACCORDION_ITEM_TOGGLE_EVENT,
 } from '../../../../core/components/accordion/Accordion.types.js';
-import { cssPropertyArgTypes } from '../../../.storybook/helpers/index.js';
+import {
+  cssPropertyArgTypes,
+  renderFromArgs,
+} from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
@@ -36,8 +39,8 @@ import { cssPropertyArgTypes } from '../../../.storybook/helpers/index.js';
 // swc-accordion-item exposes its styling hooks as CSS custom properties. They
 // inherit, so setting them on an ancestor of the items cascades to every item.
 // The item's CSS custom properties, read from the manifest, get controls under
-// their own category. They are attached to the Playground story and applied
-// via an inheriting wrapper in its render, so they affect all items uniformly.
+// their own category. They are attached to the Playground story, which sets
+// them on `<swc-accordion>`, so they inherit into every item uniformly.
 const itemCssArgTypes = cssPropertyArgTypes(
   'swc-accordion-item',
   'css properties (item)'
@@ -45,8 +48,7 @@ const itemCssArgTypes = cssPropertyArgTypes(
 
 // Seed each item CSS custom property with an empty string so Storybook renders
 // an editable field immediately instead of a "Set string" placeholder button.
-// Empty values are filtered out before they reach the DOM (see the Playground
-// render).
+// Empty values are left out of the DOM by the built-in render.
 const itemCssArgs = Object.fromEntries(
   Object.keys(itemCssArgTypes).map((name) => [name, ''])
 );
@@ -72,8 +74,8 @@ const content = {
 const renderAccordion = (args: Args, items: TemplateResult) => html`
   <swc-accordion
     size=${args.size ?? nothing}
-    level=${args.level}
-    density=${args.density}
+    level=${args.level ?? nothing}
+    density=${args.density || nothing}
     ?quiet=${args.quiet}
     ?disabled=${args.disabled}
     ?allow-multiple=${args['allow-multiple']}
@@ -88,6 +90,14 @@ const renderAccordion = (args: Args, items: TemplateResult) => html`
     ${items}
   </swc-accordion>
 `;
+
+// The same items as markup, for the `default-slot` arg of stories that use the
+// built-in render.
+const defaultItemsMarkup = [
+  '<swc-accordion-item><span slot="label">Personal information</span><p>Manage your name, email address, and contact details.</p></swc-accordion-item>',
+  '<swc-accordion-item open><span slot="label">Billing address</span><p>Your billing address is used to verify your payment method and calculate taxes.</p></swc-accordion-item>',
+  '<swc-accordion-item><span slot="label">Shipping address</span><p>Physical products and documents are sent to this address.</p></swc-accordion-item>',
+].join('');
 
 const defaultItems = html`
   <swc-accordion-item>
@@ -165,26 +175,13 @@ export default meta;
 export const Playground: Story = {
   args: {
     density: 'regular',
+    'default-slot': defaultItemsMarkup,
     ...itemCssArgs,
   },
   argTypes: itemCssArgTypes,
-  render: (args) => {
-    // Item-level CSS custom properties (the `--*` args) are applied on a
-    // wrapper so they inherit into every slotted item; the remaining args drive
-    // the accordion element itself.
-    const itemStyle = Object.entries(args)
-      .filter(([key, value]) => key.startsWith('--') && value)
-      .map(([key, value]) => `${key}: ${value}`)
-      .join('; ');
-    const elementArgs = Object.fromEntries(
-      Object.entries(args).filter(([key]) => !key.startsWith('--'))
-    );
-    return html`
-      <div style=${itemStyle}>
-        ${renderAccordion(elementArgs, defaultItems)}
-      </div>
-    `;
-  },
+  // Item-level CSS custom properties (the `--*` args) are set on the
+  // accordion's inline style, so they inherit into every slotted item.
+  render: renderFromArgs,
   tags: ['dev'],
 };
 
@@ -195,7 +192,9 @@ export const Playground: Story = {
 export const Overview: Story = {
   args: {
     density: 'regular',
+    'default-slot': defaultItemsMarkup,
   },
+  render: renderFromArgs,
   tags: ['overview'],
 };
 

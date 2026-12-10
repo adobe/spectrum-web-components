@@ -125,9 +125,12 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: (args) => html`
-    <swc-card @swc-card-click=${args[clickEventArg]}>${basicSlots}</swc-card>
-  `,
+  args: {
+    'preview-slot':
+      '<swc-asset slot="preview" decorative><img src="./images/card-preview.jpg" /></swc-asset>',
+    'title-slot': 'Card title',
+    'description-slot': 'Supporting description text.',
+  },
   tags: ['overview'],
 };
 

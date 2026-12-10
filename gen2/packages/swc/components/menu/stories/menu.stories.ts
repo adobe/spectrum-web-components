@@ -77,6 +77,13 @@ export default meta;
 //    HELPERS
 // ────────────────────
 
+// The same items as a string, for stories on the built-in render.
+const defaultItemsMarkup = `
+  <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
+  <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
+  <swc-menu-item><span slot="label">Paste</span></swc-menu-item>
+`;
+
 const defaultItems = html`
   <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
   <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
@@ -94,22 +101,14 @@ export const Playground: Story = {
     'actual-placement': null,
     placement: 'bottom-start',
     'should-flip': true,
+    'default-slot': defaultItemsMarkup,
   },
-  render: (args) => html`
-    <swc-button id="playground-trigger">Edit</swc-button>
-    <swc-menu
-      @swc-open=${args['swc-open-event']}
-      @swc-after-open=${args['swc-after-open-event']}
-      @swc-close=${args['swc-close-event']}
-      @swc-after-close=${args['swc-after-close-event']}
-      ?open=${args.open}
-      for=${args.for}
-      placement=${args.placement}
-      .shouldFlip=${args['should-flip']}
-    >
-      ${defaultItems}
-    </swc-menu>
-  `,
+  decorators: [
+    (story) => html`
+      <swc-button id="playground-trigger">Edit</swc-button>
+      ${story()}
+    `,
+  ],
   tags: ['dev'],
 };
 
@@ -122,20 +121,14 @@ export const Overview: Story = {
     open: true,
     for: 'overview-trigger',
     'actual-placement': null,
+    'default-slot': defaultItemsMarkup,
   },
-  render: (args) => html`
-    <swc-button id="overview-trigger">Edit</swc-button>
-    <swc-menu
-      @swc-open=${args['swc-open-event']}
-      @swc-after-open=${args['swc-after-open-event']}
-      @swc-close=${args['swc-close-event']}
-      @swc-after-close=${args['swc-after-close-event']}
-      ?open=${args.open}
-      for=${args.for}
-    >
-      ${defaultItems}
-    </swc-menu>
-  `,
+  decorators: [
+    (story) => html`
+      <swc-button id="overview-trigger">Edit</swc-button>
+      ${story()}
+    `,
+  ],
   tags: ['overview'],
 };
 

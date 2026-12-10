@@ -107,7 +107,6 @@ export const Playground: Story = {
     type: 'copy',
     'default-slot': 'Can you summarize these campaign references?',
   },
-  render: (args) => renderWithAttachments(args, attachments(args.type, 2)),
   tags: ['dev'],
 };
 
@@ -117,7 +116,6 @@ export const Playground: Story = {
 
 export const Overview: Story = {
   args: Playground.args,
-  render: Playground.render,
   tags: ['overview'],
 };
 
@@ -142,7 +140,7 @@ export const Anatomy: Story = {
 
 export const Card: Story = {
   args: { type: 'card' },
-  render: Playground.render,
+  render: (args) => renderWithAttachments(args, attachments(args.type, 2)),
   tags: ['options'],
 };
 

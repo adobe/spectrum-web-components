@@ -117,7 +117,6 @@ const renderTextField = (args: Args) => html`
 // ────────────────────
 
 export const Playground: Story = {
-  render: renderTextField,
   tags: ['dev'],
   args: {
     'label-slot': 'Name',

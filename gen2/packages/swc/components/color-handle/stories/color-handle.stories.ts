@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
@@ -51,7 +51,7 @@ const meta: Meta = {
   // the built-in render would set the property and drop it from the markup.
   render: (args) => html`
     <swc-color-handle
-      color=${ifDefined(args.color)}
+      color=${args.color || nothing}
       ?open=${args.open}
       ?disabled=${args.disabled}
       ?focused=${args.focused}

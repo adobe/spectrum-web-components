@@ -25,9 +25,9 @@ test.describe('Avatar - ARIA Snapshots', () => {
   test('should expose img role with alt text for a labeled avatar', async ({
     page,
   }) => {
-    // Use the Anatomy story (explicit html template) rather than Overview
-    // (template(args)) to avoid a timing issue where wc-toolkit sets `alt`
-    // as a JS property after first render, leaving the img briefly decorative.
+    // Use the Anatomy story rather than Overview, so `alt` is in the initial
+    // markup instead of set as a property after the first render, which
+    // would leave the img briefly decorative.
     const root = await gotoStory(
       page,
       'components-avatar--anatomy',

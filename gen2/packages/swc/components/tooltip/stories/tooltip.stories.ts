@@ -26,6 +26,8 @@ import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';
 import '@adobe/spectrum-wc-icons/swc-icon-add.js';
 
+import { renderFromArgs } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
@@ -181,10 +183,15 @@ export default meta;
 // ────────────────────
 
 export const Playground: Story = {
-  render: (args) => html`
-    ${triggered({ ...args }, 'tooltip-playground', 'Open')}
-  `,
+  render: renderFromArgs,
+  decorators: [
+    (story) => html`
+      <swc-button id="tooltip-playground">Open</swc-button>
+      ${story()}
+    `,
+  ],
   args: {
+    for: 'tooltip-playground',
     variant: 'neutral',
     placement: 'top',
     'default-slot': variantLabels.neutral,
@@ -206,10 +213,15 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: (args) => html`
-    ${triggered({ ...args }, 'tooltip-overview', 'Open')}
-  `,
+  render: renderFromArgs,
+  decorators: [
+    (story) => html`
+      <swc-button id="tooltip-overview">Open</swc-button>
+      ${story()}
+    `,
+  ],
   args: {
+    for: 'tooltip-overview',
     variant: 'neutral',
     placement: 'top',
     'default-slot': 'Save your changes',

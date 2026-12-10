@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
@@ -61,28 +60,20 @@ export const Playground: Story = {
     size: 'm',
     vertical: false,
   },
-  render: (args) =>
-    args.vertical
-      ? html`
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span>Cut</span>
-            <swc-divider
-              size=${args.size}
-              ?vertical=${args.vertical}
-              static-color=${ifDefined(args['static-color'])}
-            ></swc-divider>
-            <span>Copy</span>
-          </div>
-        `
-      : html`
-          <div style="inline-size: 200px;">
-            <swc-divider
-              size=${args.size}
-              ?vertical=${args.vertical}
-              static-color=${ifDefined(args['static-color'])}
-            ></swc-divider>
-          </div>
-        `,
+  decorators: [
+    (story, { args }) =>
+      args.vertical
+        ? html`
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span>Cut</span>
+              ${story()}
+              <span>Copy</span>
+            </div>
+          `
+        : html`
+            <div style="inline-size: 200px;">${story()}</div>
+          `,
+  ],
 };
 
 // ──────────────────────────
@@ -90,13 +81,18 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: () => html`
-    <h3>Account settings</h3>
-    <p>Update your personal details, password, and preferences.</p>
-    <swc-divider size="m"></swc-divider>
-    <h3>Team members</h3>
-    <p>Manage your team roles and access permissions.</p>
-  `,
+  args: {
+    size: 'm',
+  },
+  decorators: [
+    (story) => html`
+      <h3>Account settings</h3>
+      <p>Update your personal details, password, and preferences.</p>
+      ${story()}
+      <h3>Team members</h3>
+      <p>Manage your team roles and access permissions.</p>
+    `,
+  ],
   parameters: {
     flexLayout: 'column-stretch',
   },

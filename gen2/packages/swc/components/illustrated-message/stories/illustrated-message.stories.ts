@@ -67,12 +67,6 @@ const cloudPath = `<path d="M89.3301 28.5C108.54 28.5001 124.013 43.9629 125.408
 const cloudSvg = (a11yAttrs: string) =>
   `<svg slot="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" ${a11yAttrs}>\n${cloudPath}\n</svg>`;
 
-const defaultSlots = html`
-  ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-  <h2 slot="heading">Illustrated message title</h2>
-  <span slot="description">Supporting description text.</span>
-`;
-
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
@@ -80,12 +74,10 @@ const defaultSlots = html`
 export const Playground: Story = {
   args: {
     orientation: 'vertical',
+    'default-slot': cloudSvg('aria-hidden="true"'),
+    'heading-slot': '<h2>Illustrated message title</h2>',
+    'description-slot': 'Supporting description text.',
   },
-  render: (args) => html`
-    <swc-illustrated-message orientation=${args.orientation}>
-      ${defaultSlots}
-    </swc-illustrated-message>
-  `,
   tags: ['dev'],
 };
 
@@ -94,9 +86,11 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: () => html`
-    <swc-illustrated-message>${defaultSlots}</swc-illustrated-message>
-  `,
+  args: {
+    'default-slot': cloudSvg('aria-hidden="true"'),
+    'heading-slot': '<h2>Illustrated message title</h2>',
+    'description-slot': 'Supporting description text.',
+  },
   tags: ['overview'],
 };
 

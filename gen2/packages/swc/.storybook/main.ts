@@ -134,6 +134,11 @@ const TEST_FIXTURES = [
   { ...CORE_STORIES, files: '**/*.test.ts' },
   { ...ICONS_STORIES, files: '**/*.test.ts' },
   { ...STYLESHEET_STORIES, files: '**/*.test.ts' },
+  {
+    directory: 'helpers',
+    files: '*.test.ts',
+    titlePrefix: 'Storybook helpers',
+  },
 ];
 
 const VRT_STORIES = [

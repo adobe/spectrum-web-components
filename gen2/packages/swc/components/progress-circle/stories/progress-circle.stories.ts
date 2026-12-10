@@ -22,6 +22,8 @@ import {
 
 import '@adobe/spectrum-wc/components/progress-circle/swc-progress-circle.js';
 
+import { renderFromArgs } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
@@ -49,7 +51,8 @@ const meta: Meta = {
   },
   // Storybook's built-in render sets `label` as a property, which progress
   // circle doesn't reflect, so the element is rendered here to keep it as an
-  // attribute.
+  // attribute. Playground and Overview use the built-in render so every
+  // control applies.
   render: (args) => html`
     <swc-progress-circle
       size=${args.size ?? nothing}
@@ -83,6 +86,7 @@ export const Playground: Story = {
     size: 'm',
     label: 'Processing request',
   },
+  render: renderFromArgs,
 };
 
 // ──────────────────────────
@@ -94,6 +98,7 @@ export const Overview: Story = {
   args: {
     label: 'Processing request',
   },
+  render: renderFromArgs,
 };
 
 // ──────────────────────────
