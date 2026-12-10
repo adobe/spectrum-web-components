@@ -1,0 +1,305 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: component
+    id: menu
+    name: Menu
+    description: A command menu whose externally referenced trigger opens an anchored, shadow-internal menu surface. Menu owns trigger wiring, open and close behavior, and in-list focus navigation; it is not a detached list-only widget.
+    metadata:
+      status: { status: experimental }
+      group: menu
+    sourceFiles:
+      - platform: web-component
+        file: gen2/packages/swc/components/menu/Menu.ts
+    uses:
+      - to: menu-item
+      - to: menu-group
+      - to: menu-separator
+      - to: menu-item-checkbox
+      - to: menu-item-radio
+      - to: menu-item-link
+    refs:
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md
+        rel: relates-to
+        role: Menu decisions, phasing, dependencies, and delivery evidence
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md
+        rel: relates-to
+        role: Menu accessibility context and legacy issue inventory
+      - href: https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/
+        rel: cites
+        role: Menu-button pattern
+      - href: https://www.w3.org/WAI/ARIA/apg/patterns/menubar/
+        rel: cites
+        role: Cascading-submenu keyboard reference, not a menubar implementation claim
+      - href: https://www.w3.org/TR/WCAG22/
+        rel: cites
+        role: WCAG 2.2 Level AA target, not established compliance
+      - href: https://react-spectrum.adobe.com/Menu
+        rel: cites
+        role: Source-reported design and API comparison
+      - href: ../../packages/core/controllers/focusgroup-navigation-controller/focusgroup-navigation-controller.mdx
+        rel: cites
+        role: Roving-focus controller reference
+      - href: ../../packages/swc/.storybook/guides/accessibility-guides/keyboard_testing.mdx
+        rel: cites
+      - href: ../../packages/swc/.storybook/guides/accessibility-guides/screen_reader_testing.mdx
+        rel: cites
+    traits:
+      - traitType: variant
+        kind: enum
+        id: size
+        name: Size
+        description: Menu size, propagated to rows. Default m.
+        values:
+          - { id: m, description: Default medium size. }
+          - { id: s, description: Small size. }
+          - { id: l, description: Large size. }
+          - { id: xl, description: Extra-large size. }
+      - traitType: variant
+        kind: enum
+        id: placement
+        name: Placement
+        description: Side and cross-axis alignment relative to the trigger. Default bottom-start; Menu has its own narrowed placement union.
+        values:
+          - {
+              id: bottom-start,
+              description: 'Default. Below the trigger, aligned to inline start.',
+            }
+          - {
+              id: bottom-end,
+              description: 'Below the trigger, aligned to inline end.',
+            }
+          - {
+              id: top-start,
+              description: 'Above the trigger, aligned to inline start.',
+            }
+          - {
+              id: top-end,
+              description: 'Above the trigger, aligned to inline end.',
+            }
+          - {
+              id: left-top,
+              description: 'Physical left of the trigger, aligned to its top.',
+            }
+          - {
+              id: left-bottom,
+              description: 'Physical left of the trigger, aligned to its bottom.',
+            }
+          - {
+              id: right-top,
+              description: 'Physical right of the trigger, aligned to its top.',
+            }
+          - {
+              id: right-bottom,
+              description: 'Physical right of the trigger, aligned to its bottom.',
+            }
+          - {
+              id: start-top,
+              description: 'Logical inline start of the trigger, aligned to its top.',
+            }
+          - {
+              id: start-bottom,
+              description: 'Logical inline start of the trigger, aligned to its bottom.',
+            }
+          - {
+              id: end-top,
+              description: 'Logical inline end of the trigger, aligned to its top.',
+            }
+          - {
+              id: end-bottom,
+              description: 'Logical inline end of the trigger, aligned to its bottom.',
+            }
+      - traitType: state
+        kind: boolean
+        id: open
+        name: Open
+        description: Whether the menu surface is open. Default false.
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - id: component-purpose
+            level: should
+            statement: Use Menu as a complete menu-button interaction whose externally referenced trigger opens an anchored, shadow-internal menu surface. Menu owns trigger wiring, opening and closing, and in-menu navigation rather than acting as a detached list. Current content is limited to direct command Menu Items; grouping, separators, other row types, and submenus remain future integration.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#what-swc-menu-is-gen2
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#q16-trigger-shadow-rendered-vs-externally-referenced
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#implementation-phasing
+          - id: command-menu
+            level: should
+            statement: Use a menu-button pattern to present commands from a trigger. Use picker or combobox patterns for field-value selection, disclosure navigation for site links, and a dialog for modal content.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#when-to-use-something-else
+          - id: more-actions-alternative
+            level: should
+            statement: Use action menu for the ellipses or more-actions product presentation. This comparison does not specify or migrate action menu.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#when-to-use-something-else
+          - id: distinct-menu-pattern
+            level: should-not
+            statement: Treat Menu as interchangeable with Popover or an ordinary list of navigation links. Placement alone does not provide a menu's semantics and keyboard model. Destinations within a complete menu pattern belong to the separate proposed Menu Item Link; this does not add link rows to Menu's current allow-list.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#what-it-is-not
+          - id: unsupported-list-compositions
+            level: must-not
+            statement: Do not use Menu as a detached list, a combobox-style text-input widget, or an arbitrary content container. Do not slot a top-level menu or action-menu host into a menu or menu-item to create a submenu.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#what-it-is-not
+      - kind: guidelines
+        for: all
+        title: Accessibility
+        items:
+          - id: authored-trigger-name
+            level: must
+            statement: Supply a real, independently named trigger, referenced by for in the same tree root or by triggerElement. The resolved interactive element supplies the menu name; Menu has no separate label property, trigger-content slot, or shadow-rendered trigger.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#q16-trigger-shadow-rendered-vs-externally-referenced
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements
+        $extensions:
+          com.adobe.swc:
+            visibility: internal
+            audience: contributors
+        items:
+          - id: external-trigger-and-menu-semantics
+            level: must
+            statement: Resolve an externally authored trigger through for or triggerElement and wire its interactive element with menu-button semantics. Render role=menu on the shadow-internal surface, not on the custom-element host. Anchor with PlacementController directly, not swc-popover; the latter is a dialog component. These migration decisions supersede the earlier shadow-rendered-trigger and swc-popover recommendations.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#q16-trigger-shadow-rendered-vs-externally-referenced
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#architecture-core-vs-swc-split
+            checks:
+              - to: menu#trigger-and-surface-verification
+                role: Required verification expectation, not executed coverage
+          - id: roving-focus-and-dismissal
+            level: must
+            statement: Use real DOM focus with vertical, wrapping roving tabindex, ArrowUp/ArrowDown and Home/End. On open focus the first enabled row after deferred focus settles. Escape closes and returns focus to the resolved trigger when focus was inside; Tab exits and closes rather than trapping focus. Use native popover=auto on the menu-owned surface for top-layer rendering and light-dismiss, not a swc-popover wrapper. Closed content must leave the accessibility tree.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#behavioral-semantics
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#architecture-core-vs-swc-split
+            checks: [{ to: menu#keyboard-verification }]
+          - id: tree-boundary-safe-navigation
+            level: must
+            statement: Do not drive row focus with aria-activedescendant or IDREF strings spanning unrelated roots. Slotted rows need not share the trigger's tree; element-reference relationships and real row focus must preserve names and menu/item exposure.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#shadow-dom-and-cross-root-aria-issues
+            checks: [{ to: menu#tree-and-story-verification }]
+          - id: current-child-scope
+            level: must
+            statement: Restrict the current default slot to direct swc-menu-item rows. Family uses relationships do not expand that allow-list. Group and separator collection, submenu lists, link rows, and checked-row integration are future work; validate the relevant phase before treating them as supported.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#slots-gen2
+            checks: [{ to: menu#tree-and-story-verification }]
+          - id: command-activation
+            level: must
+            statement: Enabled command rows activate through one click path from keyboard or pointer and close the menu. Disabled commands do not run or close the menu. Initial focus skips disabled rows; arrow navigation retains them under the current controller configuration. Q4's APG versus React Spectrum policy review remains unresolved, so this documents the current contract, not a newly settled policy.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#blocking-for-swc-menu
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#testing
+            checks: [{ to: menu-item#activation-verification }]
+          - id: printable-navigation
+            level: must
+            statement: Preserve the top-level label-based printable-character navigation recorded as implemented, with a 500 ms accumulation window and disabled rows skipped. Match the label rather than concatenated description or secondary text. Do not present it as a text-field/combobox selection interface. Submenu consistency remains conditional on submenus shipping.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/migration-plan.md#deferred-to-later-phases
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#deferred-to-later-phases
+            checks: [{ to: menu#printable-navigation-verification }]
+          - id: visible-focus-and-state-contrast
+            level: must
+            statement: Preserve visible keyboard focus and non-text contrast for state-bearing focus indicators and icons. Review forced colors and pointer/keyboard focus modality; a visual fixture or schema check does not establish contrast compliance.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#guidelines-that-apply
+            checks: [{ to: menu#visual-verification }]
+      - kind: definitions
+        for: all
+        title: API and phase boundaries
+        items:
+          - id: trigger-and-placement-api
+            term: Trigger and placement
+            definition: for is an optional string ID in the same root. triggerElement is an HTMLElement reference, default null, overriding for. shouldFlip defaults true and maps to should-flip; placement defaults bottom-start. The trigger-to-surface gap is internal, with no offset/cross-offset or trigger-mode property. Top-level disabled suppression and VirtualTrigger support remain open questions, not public properties.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#properties--attributes-gen2
+                rel: cites
+          - id: lifecycle-events
+            term: Open and close events
+            definition: The plan proposes bubbling/composed swc-open and swc-close at lifecycle start, with swc-after-open and swc-after-close after the corresponding transition. The source implements these event names; extraction does not reverify their execution. focus() participates in menu focus management. No selection/change event is specified for the current plain-command phase.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#events-gen2
+                rel: cites
+          - id: future-composition
+            term: Later family composition
+            definition: The structural target accepts item/group/separator list children, with group rows collected by the parent and separators excluded from roving stops. Submenus belong to menu-item's own shadow-internal child menu and PlacementController, not nested top-level hosts. This is Phase B intent, not currently supported markup. Phase C adds selection; mobile tray/drilldown is excluded without a committed replacement. Link, checkbox, and radio entries specify separate components without expanding the current Menu allow-list.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#implementation-phasing
+                rel: cites
+          - id: styling-contract
+            term: Styling and visual matrix
+            definition: Sizes s/m/l/xl and default/hover/disabled row presentations are the source-reported visual axes. Selection, unavailable, badge and external-link presentations remain deferred. No mod properties carry forward. Public swc custom properties are introduced only when needed and require cssprop JSDoc on the concrete class; the current Menu surface exposes none. Row chrome belongs to MenuItem. Source-reported design confirmations are not a new Figma audit.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#visual-matrix-gen2
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#css-custom-properties-gen2
+                rel: cites
+          - id: non-field-shell
+            term: Form, announcements, and motion boundaries
+            definition: Menu is not a form field and has no default live-region behavior. Async status belongs to content or application chrome. Reduced-motion expectations apply if layered open/close motion is present; there is no separately specified Menu motion mode.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#live-regions-loading-and-announcements
+                rel: cites
+      - kind: steps
+        for: all
+        title: Contributor verification plan
+        ordered: false
+        $extensions:
+          com.adobe.swc:
+            visibility: internal
+            audience: contributors
+        items:
+          - id: trigger-and-surface-verification
+            title: Trigger and surface semantics
+            description: Verify the resolved trigger's name, menu-button ARIA, and open-state synchronization; opening exposes a shadow-internal menu rather than a dialog wrapper or a second menu role on the host. Closing hides the surface. This is a planned verification expectation, not an executed test result.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#automated-tests
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#decision-log
+                rel: cites
+          - id: keyboard-verification
+            title: Open, move, dismiss, and return focus
+            description: In a full trigger-plus-menu composition, exercise trigger activation, first-enabled initial focus, ArrowUp/ArrowDown with wrapping, Home/End, Tab exit, Escape and other close paths with appropriate trigger focus return. Assert deferred row focus has settled before sending navigation keys. Include disabled rows and groups/submenus only when their integration exists. Use the keyboard-testing guide and matching Playwright expectations.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#behavioral-semantics
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#keyboard-testing
+                rel: cites
+          - id: printable-navigation-verification
+            title: Label-based printable navigation
+            description: Verify label matching, the recorded 500 ms accumulation window, and disabled-row exclusion in the top-level menu. Description/secondary content must not prefix the search label. Compare submenu behavior only once submenus ship; do not claim a combobox typeahead interface.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#deferred-to-later-phases
+                rel: cites
+          - id: tree-and-story-verification
+            title: Unit, axe, Storybook, and ARIA-tree coverage
+            description: Check role placement, names, open/closed exposure, row discovery, allowed children, and disabled row state. Use axe/Storybook and Playwright ARIA snapshots with real rows and a full menu-button host, not a naked list. Future group, submenu, link and selection scenarios must be phase-gated; action-menu examples are comparison inputs, not proof of that sibling's implementation.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: visual-verification
+            title: Visual, focus, and contrast review
+            description: Cover size by actually shipped content combinations, including icon/thumbnail, description and secondary text; review trigger and row keyboard focus, pointer modality, surface chrome, state-bearing icons, non-text contrast, and high-contrast/forced-colors presentation. Selected states remain conditional on selection shipping. Chromatic approval and measured contrast are separate evidence.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#visual-regression
+                rel: cites
+          - id: screen-reader-verification
+            title: Full-host screen-reader verification
+            description: Follow the screen-reader guide on a complete Menu trigger/open/close/focus-return path. Confirm a named trigger, menu exposure only while open, named command rows and disabled announcements. Exercise labeled groups, submenu expansion and native link rows when supported. This mandatory manual expectation is not replaced by axe or ARIA snapshots.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md#manual-and-screen-reader-testing-mandatory-host-alone
+                rel: cites
+          - id: legacy-coverage-disposition
+            title: Applicable legacy tests and unresolved defects
+            description: Port only applicable core child-discovery, focus and command-close coverage. Selection and deep-submenu tests wait for their phases. Do not port mobile/touch drilldown or mobile-memory tests unchanged; assess the remaining memory surface. Preserve unresolved Jira inventory for later applicability review, not title-derived regression assertions or presumed fixed defects.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md#testing
+                rel: cites

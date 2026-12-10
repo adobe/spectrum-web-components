@@ -30,9 +30,6 @@
     - [Must ship — breaking or a11y-required](#must-ship--breaking-or-a11y-required)
     - [Additive — ships when ready, zero breakage for consumers already on gen2](#additive--ships-when-ready-zero-breakage-for-consumers-already-on-gen2)
 - [gen2 API decisions](#gen2-api-decisions)
-    - [Public API](#public-api)
-    - [Behavioral semantics](#behavioral-semantics)
-    - [Accessibility semantics notes (gen2)](#accessibility-semantics-notes-gen2)
 - [Architecture: core vs SWC split](#architecture-core-vs-swc-split)
 - [Migration checklist](#migration-checklist)
     - [Preparation (this ticket)](#preparation-this-ticket)
@@ -211,43 +208,11 @@ Migrate `swc-menu-separator` independently of the other menu parts. It has no be
 
 ## gen2 API decisions
 
-Derived from the [component accessibility specification](./component-accessibility-specification.md) (preferred source), the 1st-gen implementation, the gen2 `swc-divider` source, the Spectrum CSS `spectrum-two` menu source, and the Figma `S2 / Web` Menu frame. The React S2 `Divider` was not reviewed. Items are **Inferred** unless noted.
+The draft [Menu Separator DSDS](../../../../gen2/specs/components/menu-separator.dsds.yaml) owns the extracted Separator API boundaries, visual/semantic requirements, placement restrictions, and contributor verification plan. These are proposed requirements, not an implemented element or accepted Menu child. Source declarations will own implemented API metadata when the component exists.
 
-### Public API
+Inputs were the original accessibility analysis, 1st-gen implementation, gen2 Divider, Spectrum CSS `spectrum-two`, and the reviewed design frames. React S2 `Divider` was not reviewed. Q6 records the confirmed 2px medium thickness; Q3 retains the unresolved container-spacing/token discrepancy. The possible zero-or-one reviewed styling override is not an approved thickness API. The core base (Q2), role timing (Q8), optional warning (Q7), and folder proposal remain review work.
 
-#### Properties / attributes (gen2)
-
-| Property | Type | Default | Attribute | Notes                                                                 |
-| -------- | ---- | ------- | --------- | --------------------------------------------------------------------- |
-| N/A      | n/a  | n/a     | n/a       | **Inferred.** No public properties. `role` is fixed, not configurable. |
-
-#### Visual matrix (gen2)
-
-N/A: a single horizontal line. Figma shows a 2px line in a container of 10px (small item rows) or 16px (larger rows), inset 10 to 12px from each side. No static-color or vertical variants.
-
-#### Slots (gen2)
-
-None. The host must not expose a default slot (confirmed by the component accessibility specification).
-
-#### CSS custom properties (gen2)
-
-No `--mod-*` properties will be exposed. New `--swc-*` component-level properties may be introduced where needed — these are additive and not breaking. See [Component Custom Property Exposure](../../../02_style-guide/01_css/02_custom-properties.md#component-custom-property-exposure) for what to expose and how.
-
-Initial expectation for menu separator is zero or one reviewed property (for example thickness), documented with `@cssprop`.
-
-### Behavioral semantics
-
-- Static, non-interactive, no events, not focusable, not a `menuitem`.
-- Spacing is derived from the parent menu's size via tokens, not from a `size` attribute (Q3).
-
-### Accessibility semantics notes (gen2)
-
-From the [component accessibility specification](./component-accessibility-specification.md):
-
-- `role="separator"` on the host, no `aria-valuenow` or splitter semantics, no accessible name by default.
-- Direct child of `swc-menu`, `swc-action-menu`, or `swc-menu-item`; not inside `swc-menu-group`. Light-DOM slotting is fine.
-- Line must meet non-text contrast ([WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)) against the menu background.
-- Docs favor separators between labelled `swc-menu-group` blocks, and discourage them between loose items.
+Legacy comparisons, dependencies, decisions, open questions, and every delivery checkbox below remain in this plan. Reconciliation does not execute its test plan, verify Jira status, or complete a migration phase.
 
 ---
 
@@ -324,7 +289,7 @@ Planned rendering shape:
 #### State verification
 
 - [ ] Not focusable; roving focus skips it
-- [ ] Keyboard and screen reader testing per the [component accessibility specification](./component-accessibility-specification.md#testing)
+- [ ] Keyboard and screen reader testing per the [component accessibility specification](../../../../gen2/specs/components/menu-separator.dsds.yaml)
 
 ### Testing
 

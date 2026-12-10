@@ -1,0 +1,107 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: component
+    id: menu-item-checkbox
+    name: Menu item checkbox
+    description: A proposed independently checked setting within a menu, such as Show rulers. Multiple settings may remain checked; focus movement never toggles them. Not implemented in the inspected checkout, with no standalone migration plan found.
+    metadata:
+      status: { status: experimental }
+      group: menu
+    refs:
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md
+        rel: relates-to
+        role: Historical analysis, evidence limitations, and Jira inventory
+      - href: https://www.w3.org/TR/wai-aria-1.2/#menuitemcheckbox
+        rel: cites
+      - href: https://www.w3.org/WAI/ARIA/apg/patterns/menubar/examples/menubar-editor/
+        rel: cites
+        role: Illustrative independent toggling and key-specific dismissal, not production AT evidence
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - id: component-purpose
+            level: should
+            statement: Use Menu Item Checkbox for an independently checked menu setting, such as Show rulers. Activation toggles that setting and multiple settings may remain checked, while focus movement alone changes none. A checked menu setting is not thereby a form control. This component remains proposed pending implementation and parent integration.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#what-a-menu-item-checkbox-is
+          - id: independent-menu-setting
+            level: should
+            statement: Use for independent on/off menu settings. Use ordinary checkbox controls for form questions or standalone settings, picker/combobox for dropdown fields, command items for actions, radio menu items for exclusive choices, and link menu items for destinations. A checkbox menu item is neither a link nor a submenu trigger.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#when-to-use-something-else
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements (proposed)
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: checkbox-role-and-state
+            level: must
+            statement: Expose one fixed menuitemcheckbox on the focusable row under the menu or supported named group. Synchronize visual, item and parent state with aria-checked=true/false, never aria-selected or aria-pressed. Activation toggles only that independent setting; checked items can be unchecked without clearing peers. Do not infer mixed from differing sibling values. Aggregate mixed state needs an explicit new state, visual, activation and announcement definition before support is claimed.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks: [{ to: menu-item-checkbox#checkbox-semantics-verification }]
+          - id: checkbox-name-and-single-target
+            level: must
+            statement: The row's name contains its visible label; supporting text is a description, not part of an accidental concatenated name. Resolve relationships on the semantic row without cross-root string IDREF dependence. Hide redundant graphics and checked glyphs from the name; give essential images text equivalents. Visual checkbox/switch indicators do not create another control or focus target. No nested interactive content, role-switching, submenu states, duplicate row, or extra menu is supported.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#shadow-dom-and-cross-root-aria-issues
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#aria-roles-states-and-properties
+            checks: [{ to: menu-item-checkbox#checkbox-semantics-verification }]
+          - id: checkbox-keyboard-and-disabled
+            level: must
+            statement: Integrate with the parent's real-focus roving sequence before claiming support; current Menu collects only command rows. Arrows, Home/End, printable navigation, hover, opening and focus repair must not toggle settings. Enter toggles then closes with parent focus return; Space toggles once without scrolling or closing and retains row focus. Pointer/touch toggles once per gesture, not movement or scrolling. Escape dismisses without clearing state; Tab/Shift+Tab provide a working exit without extra indicator/group stops. Disabled rows retain name/checked state and aria-disabled=true and remain arrow-discoverable, but no keyboard, pointer, touch or AT activation may toggle, act or cause activation dismissal. Family disabled-focus review Q4 remains open.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#keyboard-and-focus
+            checks: [{ to: menu-item-checkbox#checkbox-input-verification }]
+          - id: checkbox-visual-accessibility
+            level: must
+            statement: Checked state is not conveyed by color alone and remains distinct from focus and hover. Enabled text meets 4.5:1 or 3:1 for qualifying large text; necessary checked/focus indicators meet 3:1 against adjacent colors. Preserve visible, not entirely obscured focus and at least 24 by 24 CSS pixel targets or a permitted exception for every supported size. Inactive controls have the WCAG contrast exception; forced colors, zoom and localized labels still require review.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#guidelines-that-apply
+            checks: [{ to: menu-item-checkbox#checkbox-visual-verification }]
+      - kind: definitions
+        for: all
+        title: State and documentation boundaries
+        items:
+          - id: checkbox-non-form-state
+            term: Persistent menu settings
+            definition: Closing/reopening preserves checked settings unless application state changes. A group names related settings without imposing mutual exclusion or another navigation scope. No form submission/validation/reset contract, default live region repeating state, or row animation is specified; ElementInternals naming does not imply form association. Demonstrate a complete trigger/menu/independent-settings example and distinguish menu settings from form checkboxes. No checked-property name, selection event or mixed-state API is established here.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#accessibility-tree-expectations
+                rel: cites
+      - kind: steps
+        for: all
+        title: Contributor verification plan (future implementation)
+        ordered: false
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: checkbox-semantics-verification
+            title: Roles, independent state, names, and tree
+            description: Unit/Storybook interactions, axe and Playwright ARIA snapshots must show fixed menuitemcheckbox, clear label/description and boolean checked/disabled states without duplicate indicators or controls. Toggle on and off without clearing peers, including across supported groups; preserve state after reopen and names/access in supported shadow-root compositions. Do not infer aggregate mixed state. Confirm relationships manually where snapshots cannot expose them.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: checkbox-input-verification
+            title: Trusted-input settings workflow
+            description: Use the keyboard guide with a real trigger/menu, checked/unchecked and disabled rows, a scrollable surface, pointer opening and supported group/submenu contexts. Arrows/Home/End/printable keys move focus only; Space toggles several settings and toggles one off while staying open; Enter toggles/closes. Verify focus return, Tab/Shift+Tab exit, no incidental hover activation, once-per-gesture pointer/touch/AT action, disabled suppression and persistence after reopening. Focus repair after removal must not toggle state.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#keyboard-testing
+                rel: cites
+          - id: checkbox-visual-verification
+            title: Indicators, focus, contrast, and sizing
+            description: Review checked/unchecked/disabled checkbox and switch indicator presentations, separate focus/hover treatments, enabled text/indicator contrast, forced colors, zoom, long/localized labels, visible unobscured focus and 24px targets or documented exceptions across supported sizes. No existing fixture or executed result is asserted.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: checkbox-screen-reader-verification
+            title: Checkbox setting announcements and activation
+            description: Follow the screen-reader guide with VoiceOver/Safari, NVDA/Firefox or Chrome and JAWS/Chrome or Edge; record OS/browser/AT versions. Add mobile VoiceOver/TalkBack for supported touch presentations, not the deferred tray. Confirm name, checkbox-menu-item role, checked/disabled and supported group context, without duplicate glyph/control speech. Focus-only movement must not announce false state changes. Verify keep-open and close-on-activation, single activation, focus return and persistence; axe/snapshots are not substitutes.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/5d43f0c514a5744bcadae3089888e43a7c351a30/CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md#manual-and-screen-reader-testing
+                rel: cites

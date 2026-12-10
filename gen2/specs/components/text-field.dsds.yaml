@@ -1,0 +1,438 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: component
+    id: text-field
+    name: Text field
+    description: A single-line native input for entering and editing a short, open-ended string, with a label and supporting description or error text.
+    metadata:
+      group: text-field
+      $extensions:
+        com.adobe.swc:
+          scope: Text field only. Shared-resource references and alternative-component names do not specify requirements or verification for text area, combobox, or other field components.
+    sourceFiles:
+      - platform: web-component
+        file: gen2/packages/swc/components/text-field/TextField.ts
+    refs:
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md
+        rel: cites
+        role: Accessibility extraction source
+        note: Review draft. DSDS is the editing home for extracted requirements, usage, and verification expectations; accessibility Markdown retains unique context. Historical extraction references are pinned before source cleanup. Neither ownership nor schema validity establishes compliance.
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md
+        rel: cites
+        role: Migration requirements and decision history
+        note: Delivery tasks, unresolved questions, historical check marks, and deferred features remain in the plan. The optional authored field-status contract and decisions B9, B12, and A6 supersede the earlier error-relationship, focus-ring, and prefix recommendations.
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#legacy-jira-inventories
+        rel: cites
+        role: Legacy issue inventory, not verified regression coverage
+        note: Issue descriptions and acceptance criteria have not been independently inspected. Titles, status, and resolution are not enough to derive detailed regression expectations.
+      - href: ../../packages/core/components/text-field/TextField.base.ts
+        rel: relates-to
+        role: Controlling API and form behavior
+      - href: ../../packages/swc/components/text-field/stories/text-field.stories.ts
+        rel: demo
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/05_strategies/forms-strategy-rfc.md
+        rel: cites
+        role: Shared form-field architecture guidance
+      - href: https://rfc-hub.adobe.io/rfcs/07afc8e3-960a-4fa6-a25a-361c28d2203d?from=%2F%3Fstatus%3DApproved
+        rel: cites
+        role: Source-reported approved forms architecture applied to Text Field
+        note: Internal SSO-gated reference retained from the accessibility analysis; not independently verified during extraction.
+      - href: https://s2.spectrum.corp.adobe.com/page/text-field/
+        rel: cites
+        role: Source-reported Spectrum 2 Text Field design reference
+        note: Internal SSO-gated reference; exact tokens and unresolved design questions remain in the migration plan.
+      - href: https://s2.spectrum.corp.adobe.com/page/field-label/
+        rel: cites
+        role: Source-reported label design reference for Text Field
+        note: Internal SSO-gated reference, not a separate field-label specification or independently verified design evidence.
+      - href: https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
+        rel: cites
+        role: Native semantics rather than a custom textbox pattern
+      - href: https://www.w3.org/TR/wai-aria-1.2/
+        rel: cites
+        role: ARIA states and relationships
+      - href: https://www.w3.org/TR/accname-1.2/
+        rel: cites
+        role: Accessible name computation
+      - href: https://www.w3.org/TR/WCAG22/
+        rel: cites
+        role: WCAG 2.2 Level AA target
+        note: A requirements target, not a compliance result.
+      - href: https://react-spectrum.adobe.com/TextField
+        rel: cites
+        role: Referenced field-family design comparison
+        note: SWC has its own closed input-type set and API; this reference does not import the React API.
+      - href: https://github.com/adobe/react-spectrum/wiki/Frequently-Asked-Questions-(FAQs)
+        rel: cites
+        role: Supporting guidance against text-field tooltips
+
+    traits:
+      - traitType: variant
+        kind: enum
+        id: size
+        name: Size
+        description: Sets the control, label, and supporting-text size; medium is the default.
+        values:
+          - { id: m, description: Default. }
+          - { id: s, description: Small. }
+          - { id: l, description: Large. }
+          - { id: xl, description: Extra large. }
+      - traitType: variant
+        kind: enum
+        id: label-position
+        name: Label position
+        description: Places the visible label above or beside the control.
+        values:
+          - { id: top, description: Default. Label above the input. }
+          - { id: side, description: Label beside the input. }
+      - traitType: variant
+        kind: enum
+        id: necessity-indicator
+        name: Necessity indicator
+        description: Selects the decorative or textual necessity marker in a visible label.
+        values:
+          - {
+              id: icon,
+              description: Default. Decorative asterisk when required.,
+            }
+          - {
+              id: label,
+              description: Required or optional text in the visible label.,
+            }
+      - traitType: variant
+        kind: enum
+        id: type
+        name: Input type
+        description: Selects the native single-line input behavior from the supported closed type set.
+        values:
+          - { id: text, description: Default. Plain text. }
+          - { id: url, description: URL input and native URL validation. }
+          - { id: tel, description: Telephone input. }
+          - { id: email, description: Email input and native email validation. }
+          - {
+              id: password,
+              description: Concealed password input with native semantics.,
+            }
+      - traitType: state
+        kind: boolean
+        id: required
+        name: Required
+        description: Requires a nonempty value when eligible for validation; independent of authored field status.
+      - traitType: state
+        kind: boolean
+        id: disabled
+        name: Disabled
+        description: Effective disabled state from authored field status or a disabled fieldset; not a separate writable disabled alias.
+      - traitType: state
+        kind: boolean
+        id: readonly
+        name: Read-only
+        description: Derived from field-status readonly. Focusable and selectable, but not editable.
+      - traitType: state
+        kind: boolean
+        id: invalid
+        name: Invalid
+        description: Derived from application-authored field-status invalid; typing or native validation failure does not automatically author this status.
+      - traitType: state
+        kind: boolean
+        id: valid
+        name: Valid
+        description: Derived from field-status valid. Does not override native constraints or display a valid checkmark.
+      - traitType: state
+        kind: boolean
+        id: hover
+        name: Hover
+        description: A pointer is over the field; a visual state, not an authored status.
+      - traitType: state
+        kind: boolean
+        id: keyboard-focused
+        name: Keyboard focus
+        description: Shows the keyboard-only focus ring; pointer and touch focus retain the active border treatment.
+
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - id: component-purpose
+            level: should
+            statement: Use Text Field to enter and edit a short, open-ended, single-line string. Its real input supplies the input semantics, with its label and supporting help or error content rendered in the same shadow root; the host is not a separate textbox, combobox, or autocomplete widget.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#what-it-is
+          - id: short-open-ended-input
+            level: should
+            statement: Use for a short custom string such as a name, email address, or job title.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#what-it-is
+          - id: multiline-alternative
+            level: should
+            statement: Use text area for longer-form input such as comments or descriptions, not a wider text field.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#when-to-use-something-else
+          - id: closed-choice-alternative
+            level: should
+            statement: Use a picker, combobox, or radio group for a closed set of choices.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#when-to-use-something-else
+          - id: numeric-stepper-alternative
+            level: should
+            statement: Use number field for a number-only value with stepping; number is not a supported text-field type.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#when-to-use-something-else
+          - id: autocomplete-widget-exclusion
+            level: should-not
+            statement: Treat text field as a combobox or autocomplete widget; browser autofill hints do not provide those widget interactions.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#what-it-is-not
+
+      - kind: guidelines
+        for: all
+        title: Consumer accessibility
+        items:
+          - id: persistent-accessible-name
+            level: must
+            statement: Supply a persistent accessible name through a visible label, accessible-label, or accessible-labelledby; do not rely on placeholder text.
+            checkedBy: manual
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html
+            checks:
+              - to: text-field#name-and-description-verification
+                role: Required component naming coverage, not proof of consumer markup compliance
+          - id: consistent-label-text
+            level: must
+            statement: Do not combine naming sources with conflicting text. The accessible name must include the visible label text where a visible label is supplied.
+            checkedBy: manual
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html
+          - id: input-purpose
+            level: must
+            statement: For inputs collecting information about the user whose purpose is covered by WCAG 2.2 SC 1.3.5, set the matching autocomplete token so the input purpose can be programmatically determined.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#guidelines-that-apply
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html
+          - id: virtual-keyboard-hint
+            level: should
+            statement: Use inputmode where a virtual-keyboard hint is appropriate; it does not replace the required autocomplete token for applicable personal-data inputs.
+            evidence:
+              - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#decision-log
+          - id: actionable-error
+            level: should
+            statement: Supply actionable, localized error-text when authoring invalid status; an icon or color alone does not identify the error.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html
+          - id: prefix-content
+            level: must-not
+            statement: Put interactive controls in the prefix slot; it accepts non-interactive leading content such as an icon, symbol, or avatar.
+            checkedBy: manual
+            evidence:
+              - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#decision-log
+
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements
+        tags: [accessibility]
+        $extensions:
+          com.adobe.swc:
+            visibility: internal
+            audience: contributors
+        items:
+          - id: native-semantics
+            level: must
+            statement: Keep a real single-line input as the interactive control and preserve the native semantics of its resolved type. Set no host role or ElementInternals role; do not force password or other input types into a synthetic textbox role.
+            checkedBy: assisted
+            evidence:
+              - href: https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#aria-roles-states-and-properties
+          - id: name-owner-and-precedence
+            level: must
+            statement: Use LabellingMixin as the single accessible-name writer, with accessible-labelledby taking precedence over accessible-label and then the visible label. Render the default label in the input's shadow root and resolve external names through element references rather than cross-root IDREF strings or imperative reach-in.
+            checkedBy: assisted
+            checks:
+              - to: text-field#name-and-description-verification
+          - id: unlabeled-warning
+            level: must
+            statement: Dev-warn when all naming sources are absent; do not synthesize an aria-label from placeholder or duplicate native placeholder with aria-placeholder.
+            checks:
+              - to: text-field#axe-and-story-verification
+          - id: description-owner
+            level: must
+            statement: Use FieldDescriptionMixin to associate populated description or error content with the input and accessible-describedby to resolve external descriptions. Do not associate an empty container.
+            checkedBy: assisted
+            checks:
+              - to: text-field#name-and-description-verification
+          - id: error-description
+            level: must
+            statement: While field-status is invalid, replace the visible description with supplied error-text and associate that visible message through aria-describedby. Without supplied error-text, retain the description in the error color. Preserve independent external description references and restore normal presentation when invalid clears.
+            checkedBy: assisted
+            evidence:
+              - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#decision-log
+                role: B9 supersedes the older accessibility recommendation
+            checks:
+              - to: text-field#status-and-error-verification
+          - id: invalid-semantics
+            level: must
+            statement: Set aria-invalid to true only for invalid status; omit it otherwise. Keep the invalid icon decorative and aria-hidden, and preserve native required semantics without redundant aria-required. Omit native required while read-only and hide the decorative necessity asterisk; textual necessity indicators contribute to the accessible name.
+            checkedBy: assisted
+            checks:
+              - to: text-field#status-and-error-verification
+          - id: native-editing-and-focus
+            level: must
+            statement: Provide one Tab stop with delegatesFocus and native label click-to-focus. Preserve caret navigation, Home and End, selection, copy, select-all, and undo/redo without reimplementing native editing. Keep read-only focusable and selectable while disabled is excluded from the tab order.
+            checkedBy: manual
+            checks:
+              - to: text-field#keyboard-verification
+          - id: full-value-access
+            level: must
+            statement: Keep the full value accessible through native caret movement, selection, and scrolling regardless of visual clipping. Do not depend on a custom truncation tooltip or a pointer-only native title for accessibility.
+            checkedBy: manual
+            checks:
+              - to: text-field#keyboard-verification
+          - id: keyboard-focus-appearance
+            level: must
+            statement: Show a discernible keyboard-only focus ring using modality tracking and keyboard-focused state; retain the active border treatment for pointer or touch focus. Verify border and focus-ring contrast of at least 3:1 against adjacent colors with Spectrum 2 tokens.
+            checkedBy: assisted
+            evidence:
+              - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#decision-log
+                role: B12 supersedes the earlier CSS-only focus recipe
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html
+            checks:
+              - to: text-field#visual-and-contrast-verification
+          - id: form-participation
+            level: must
+            statement: Participate in native forms through FieldAssociationController and ElementInternals, synchronizing the named value, reset, browser string-state restoration, constraint validation, and disabled-fieldset cascade without contradicting the native input.
+            checks:
+              - to: text-field#form-lifecycle-verification
+          - id: routine-messaging
+            level: should
+            statement: Do not default help or error content to an assertive live region. Use polite live announcements sparingly only for a demonstrated live-update need, rather than making every description a live region.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+          - id: no-error-message-relationship
+            level: must-not
+            statement: Set aria-errormessage alongside aria-describedby; the migration decision uses only the currently visible description or error message to avoid duplicate announcements.
+            checks:
+              - to: text-field#status-and-error-verification
+                role: Required absence assertions, not inspected executable coverage
+            evidence:
+              - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#decision-log
+                role: Explicit B9 reversal, not an unresolved implementation recipe
+
+      - kind: definitions
+        for: all
+        title: SWC contract
+        items:
+          - id: authored-status
+            term: Authored status
+            definition: fieldStatus, reflected as field-status, accepts disabled, invalid, valid, or readonly; its default is undefined. These are mutually exclusive authored statuses without writable boolean aliases. Required remains independent. Do not mirror disabled or readonly as host attributes; expose effective disabling through the disabled custom state for shared field styling. A disabled fieldset can disable a field with an authored invalid status without clearing its associated error; the icon is hidden and validation is suspended until re-enabled.
+          - id: native-input-options
+            term: Native input options
+            definition: Value is a string normalized using the resolved native input type. Supported types are text, url, tel, email, and password, defaulting to text; unsupported authored types render and sanitize as text while retaining the authored value for debug warnings. Name identifies the FormData entry. Placeholder, pattern, inputmode, autocomplete, maxlength, and minlength configure the native input; minlength and maxlength are unset when undefined, not through the legacy minus-one sentinel. Autocomplete excludes combobox-only list and none tokens.
+          - id: content-slots
+            term: Content slots
+            definition: label supplies the visible label; prefix supplies non-interactive leading content and focuses the input when clicked; description supplies guidance; error-text supplies the message shown and associated while invalid. Label and supporting messages render inside the field's own shadow root, without separate field-label or help-text components.
+          - id: custom-invalidity
+            term: Application-controlled validation
+            definition: Eligible fields with invalid status set customError from the plain text of error-text, using Enter a valid value. when that text is missing or empty, without showing fallback inline content. Message edits and slot changes update validity. Clearing invalid status clears its derived custom error but retains native constraint failures. Typing and native failures do not author status; valid does not bypass constraints. Disabled and read-only fields have willValidate false. There is no host setCustomValidity method.
+          - id: validity-api
+            term: Validity API
+            definition: checkValidity checks constraints and fires invalid on failure; reportValidity additionally requests native reporting. form, validity, validationMessage, and willValidate expose native form state. Component-level bubble suppression and the broader validation-behavior model remain deferred; application-managed checks and inline errors can use novalidate on the form.
+          - id: reset-and-restoration
+            term: Reset and state restoration
+            definition: Native reset restores the initial value attribute or an empty string and clears valid or invalid status while preserving disabled and read-only status and inherited disabling. Browser state restoration accepts saved string state, including an empty string, without changing reset defaults or clearing authored status; non-string state leaves the value unchanged. Neither lifecycle operation emits input or change.
+          - id: events-and-selection
+            term: Events and selection
+            definition: Preserve bubbling, composed input events for user edits and change events for committed changes. Preserve select and setSelectionRange delegation to the native input, including unsupported-type behavior. Enter follows native-style implicit-submission rules through the host handler, not form association alone; respect consumer cancellation and IME composition. Without a submit button, use the closed supported text-field type set for native-input submission blockers; other native input types do not block submission initiated by this component.
+          - id: supported-scope
+            term: Supported scope
+            definition: Single-line only. quiet, multiline, grows, rows, focused, and tooltip-placement leave this surface. Character count, in-field pending, required-without-asterisk styling, inline variant, ContextualHelp, and the valid checkmark remain deferred, not shipped options. Prefix is in scope. allowedKeys, exact token values, label overflow/minimum-width policy, and broader form validation remain open in the migration plan.
+          - id: styling-contract
+            term: Styling contract
+            definition: Use only documented, reviewed swc-prefixed custom properties, not the legacy mod-prefixed surface or internal shadow structure. Document every exposed custom property with a cssprop JSDoc annotation on the primary SWC class. Shared form-field layout supports top and side labels at all four sizes; read-only has no distinct visual treatment. Reserve invalid-icon space so invalid status does not change field width.
+          - id: visual-matrix
+            term: Visual matrix
+            definition: The source-reported S2 matrix received on 2026-08-18 covers all four sizes and both label positions; default, hover, focus with hover, focus without hover, and disabled states; empty, value, and placeholder content; and invalid presentation with border, AlertTriangle, and error message. It does not show explicit valid/checkmark or pending states. Exact token values remain Q20 in the migration plan, not independently verified design facts.
+
+      - kind: steps
+        for: all
+        title: Contributor verification plan
+        description: Required coverage extracted from the two source documents, not inspected executable assertions, completed checks, or test results. Guideline checkedBy values describe planned verification methods, not execution outcomes; assisted methods combine assertions with source or rendered-state review. Source disagreements are resolved only where the plan explicitly records a superseding decision.
+        ordered: false
+        tags: [accessibility]
+        $extensions:
+          com.adobe.swc:
+            visibility: internal
+            audience: contributors
+        items:
+          - id: name-and-description-verification
+            title: Unit naming and description tests
+            description: Verify label, input, and populated description/error references with IDs unique within each shadow root; naming precedence and a single writer; external grid row/column naming and external description composition through element references; placeholder never replacing a supplied name; and necessity text versus decorative asterisk semantics. Apply B9's described-by-only error contract rather than the older aria-errormessage test expectation.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#automated-tests
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#state-verification
+                rel: cites
+          - id: status-and-error-verification
+            title: Unit status and validation tests
+            description: Verify exclusive authored statuses and the unset default without boolean aliases; aria-invalid only while invalid and no aria-errormessage; visible error replacing description or description fallback when error-text is absent; retained external descriptions; localized validation text, empty-text fallback, mutation and reassignment; clearing customError without bypassing native constraints; and disabled/read-only validation exclusion. Cover inherited disabled plus authored invalid, hidden decorative icons, and restored error presentation when re-enabled.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#behavioral-semantics
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#state-verification
+                rel: cites
+          - id: form-lifecycle-verification
+            title: Native form and lifecycle tests
+            description: Verify named values in FormData, reset defaults and status clearing, disabled-fieldset cascade, and saved string, empty, and non-string state restoration. In Chromium, Firefox, and WebKit verify sanitized host/input/form values, required validity, preserved reset defaults, and absence of synthetic input/change events on reset or restoration. Test native constraints, application-controlled invalid submission blocking, and unsupported input-type fallback on initialization and type changes.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#testing
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: event-and-selection-verification
+            title: Unit event and selection tests
+            description: Verify user input and committed change events, host/input/form value synchronization before observing input, bubbling and composition, checkValidity failures, and native select/setSelectionRange delegation including unsupported-type behavior. Keep programmatic value updates and native reset/restoration distinct from user-event dispatch.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#behavior
+                rel: cites
+              - href: ../../packages/swc/components/text-field/TextField.ts
+                rel: cites
+                role: Event semantics recorded in source JSDoc
+              - href: ../../packages/core/components/text-field/TextField.base.ts
+                rel: cites
+                role: Native selection delegation and IME-safe implicit-submission handler
+          - id: axe-and-story-verification
+            title: Axe and Storybook scenarios
+            description: Cover a wholly unlabeled placeholder-only field that dev-warns, conflicting naming text that exposes Label in Name risk, cross-root grid naming and external descriptions, invalid/error presentation, and disabled/read-only scenarios. Investigate axe violations rather than treating a dev-warning scenario as a passing accessible example.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: aria-snapshot-verification
+            title: Playwright ARIA snapshots
+            description: Verify native textbox name, value, and description for the default text type across top and side labels and default, error, disabled, read-only, and placeholder scenarios. Separately verify composed grid names and external descriptions, and inspect rendered containers for absent default assertive live-region behavior. Snapshots alone do not establish relationship validity across every composition or the native semantics of every input type.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: keyboard-verification
+            title: Manual keyboard checks
+            description: Verify one delegated Tab stop, native label and prefix click-to-focus, Enter form submission outside IME composition, native caret/selection and editing shortcuts, read-only reachability and copy/selection versus disabled exclusion, and full visually truncated values through caret movement, selection, and scrolling.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#keyboard-and-focus
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md#automated-tests
+                rel: cites
+          - id: visual-and-contrast-verification
+            title: Visual regression and contrast review
+            description: Cover all sizes for invalid status, text/avatar prefixes, keyboard focus, side labels with help text, long placeholders, and long invalid values. Cover exclusive authored statuses, hover, other non-size-sensitive states, and standard/forced-colors captures including disabled labels and descriptions, invalid/valid states, and focus. Verify keyboard-only ring versus pointer active-border treatment, at least 3:1 border/focus-ring contrast against Spectrum 2 tokens, and reserved icon space without invalid-state width changes. Visual captures alone do not prove contrast compliance.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#visual-regression
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#state-verification
+                rel: cites
+          - id: necessity-screen-reader-verification
+            title: Manual necessity-indicator announcements
+            description: Verify with assistive technology that required/optional text contributes to the accessible name, the decorative asterisk is hidden, and native required semantics remain accurate. The plan explicitly leaves this manual verification pending; this step is not evidence it has been performed.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/bc325273b7/CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/migration-plan.md#state-verification
+                rel: cites
