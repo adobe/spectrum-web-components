@@ -14,7 +14,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 
-import { buildApiReport, diffReports } from '../api-report.js';
+import {
+  buildApiReport,
+  changesetProblem,
+  diffReports,
+} from '../api-report.js';
 
 const fixture = JSON.parse(
   readFileSync(new URL('./fixtures/manifest.json', import.meta.url), 'utf8')
@@ -91,5 +95,45 @@ describe('api-report', () => {
 
   test('equal reports have no differences', () => {
     assert.deepEqual(diffReports(report, buildApiReport(fixture)), []);
+  });
+});
+
+describe('changeset check', () => {
+  const changeset = (frontmatter) => ({
+    file: 'gen2/.changeset/x.md',
+    text: `---\n${frontmatter}\n---\n\nChanged the API.\n`,
+  });
+
+  test('accepts a changeset that releases @adobe/spectrum-wc', () => {
+    assert.equal(
+      changesetProblem([changeset("'@adobe/spectrum-wc': minor")]),
+      undefined
+    );
+    assert.equal(
+      changesetProblem([
+        changeset(
+          '\'@adobe/spectrum-wc-core\': patch\n"@adobe/spectrum-wc": patch'
+        ),
+      ]),
+      undefined
+    );
+  });
+
+  test('rejects a changeset for another package only', () => {
+    assert.match(
+      changesetProblem([changeset("'@adobe/spectrum-wc-core': patch")]),
+      /no added changeset releases @adobe\/spectrum-wc$/
+    );
+    assert.ok(changesetProblem([]));
+  });
+
+  test('rejects a changeset with malformed frontmatter', () => {
+    assert.match(
+      changesetProblem([
+        { file: 'gen2/.changeset/bad.md', text: 'No frontmatter.\n' },
+        changeset("'@adobe/spectrum-wc' minor"),
+      ]),
+      /bad\.md, gen2\/\.changeset\/x\.md has malformed frontmatter/
+    );
   });
 });

@@ -104,6 +104,8 @@ export abstract class RadioGroupBase extends SizedMixin(
 
   /**
    * Size applied to all items. Defaults to `m`.
+   *
+   * @default m
    */
   declare public size: RadioSize;
 

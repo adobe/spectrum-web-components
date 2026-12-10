@@ -36,7 +36,12 @@
         "reflects": true,
         "type": "boolean"
       },
-      { "name": "size", "property": "size", "type": "'s' | 'm' | 'l' | 'xl'" }
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
     ],
     "class": "Accordion",
     "properties": [
@@ -70,7 +75,12 @@
         "name": "quiet",
         "type": "boolean"
       },
-      { "attribute": "size", "name": "size", "type": "'s' | 'm' | 'l' | 'xl'" }
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
     ],
     "slots": [""]
   },
@@ -2684,7 +2694,12 @@
         "reflects": true,
         "type": "string"
       },
-      { "name": "size", "property": "size", "type": "'s' | 'm' | 'l' | 'xl'" }
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
     ],
     "class": "RadioGroup",
     "cssProperties": [
@@ -2775,7 +2790,12 @@
         "name": "selected",
         "type": "string"
       },
-      { "attribute": "size", "name": "size", "type": "'s' | 'm' | 'l' | 'xl'" },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
       { "name": "validationMessage", "readonly": true, "type": "string" },
       { "name": "validity", "readonly": true, "type": "ValidityState" },
       { "name": "willValidate", "readonly": true, "type": "boolean" }

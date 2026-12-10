@@ -255,9 +255,13 @@ const AFTER = new RegExp(`^\\s+${KIND_WORDS}\\b`, 'i');
 const NEGATION = /\b(?:no|not|without|never)\s+(?:an?\s+|the\s+)?$/i;
 const BEFORE = new RegExp(`\\b${KIND_WORDS}\\s+$`, 'i');
 
+// Stands in for a `${...}` binding, whose value is unknown.
+const DYNAMIC = '\u0001';
+
 /**
  * Replaces each Lit `${…}` expression, including nested template literals,
- * with `""`, so attribute parsing sees one value per binding.
+ * with the `DYNAMIC` marker, so attribute parsing sees one value per binding
+ * and the slot check can skip values it can't know.
  */
 const stripExpressions = (text) => {
   let result = '';
@@ -265,7 +269,8 @@ const stripExpressions = (text) => {
   for (let index = 0; index < text.length; index += 1) {
     if (text.startsWith('${', index)) {
       if (depth === 0) {
-        result += '""';
+        // An unquoted binding (`slot=${x}`) becomes a quoted value.
+        result += /=\s*$/.test(result) ? `"${DYNAMIC}"` : DYNAMIC;
       }
       depth += 1;
       index += 1;
@@ -393,7 +398,7 @@ export function checkDocsPage({
             if (
               parentApi &&
               !parentApi.slots.has(slot) &&
-              !slot.includes('${')
+              !slot.includes(DYNAMIC)
             ) {
               report(
                 'unknown-slot',

@@ -57,6 +57,8 @@ const normalize = (value) =>
         .trim()
         .replace(/^(['"`])(.*)\1$/, '$2');
 
+const LITERAL = /^(?:(['"`]).*\1|-?\d+(?:\.\d+)?|true|false|null)$/;
+
 const attributeDefault = (declaration, name) => {
   const attribute = (declaration.attributes ?? []).find(
     (entry) => entry.name === name
@@ -64,12 +66,22 @@ const attributeDefault = (declaration, name) => {
   if (!attribute) {
     return { declared: false };
   }
-  const field = (declaration.members ?? []).find(
-    (member) => member.kind === 'field' && member.name === attribute.fieldName
-  );
+  const fieldName = attribute.fieldName ?? name;
+  const fieldDefault = (fieldNameToFind) =>
+    (declaration.members ?? []).find(
+      (member) => member.kind === 'field' && member.name === fieldNameToFind
+    )?.default;
+  // A getter/setter pair such as gen1 `progress` keeps its default in a
+  // backing field (`_progress`), which the analyzer records on its own. Only
+  // a literal counts: an expression such as `defaultSize` can't be compared.
+  const backing = fieldDefault(`_${fieldName}`);
   return {
     declared: true,
-    value: normalize(attribute.default ?? field?.default),
+    value: normalize(
+      attribute.default ??
+        fieldDefault(fieldName) ??
+        (LITERAL.test(String(backing).trim()) ? backing : undefined)
+    ),
   };
 };
 

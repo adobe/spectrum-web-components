@@ -39,6 +39,38 @@ describe('check-gen1-parity', () => {
     );
   });
 
+  test('a literal gen1 default in a backing field counts; an expression does not', () => {
+    const gen2 = new Map([
+      ['swc-avatar', avatar('swc', '500')],
+      ['swc-badge', avatar('swc', 's')],
+    ]);
+    const gen1 = new Map([
+      [
+        'sp-avatar',
+        {
+          tagName: 'sp-avatar',
+          attributes: [{ name: 'size', fieldName: 'size' }],
+          members: [
+            { kind: 'field', name: 'size' },
+            { kind: 'field', name: '_size', default: '100' },
+          ],
+        },
+      ],
+      [
+        'sp-badge',
+        {
+          tagName: 'sp-badge',
+          attributes: [{ name: 'size', fieldName: 'size' }],
+          members: [{ kind: 'field', name: '_size', default: 'defaultSize' }],
+        },
+      ],
+    ]);
+    assert.deepEqual(
+      compareDefaults(gen2, gen1).map(({ rule }) => rule),
+      ['default-changed']
+    );
+  });
+
   test('quoting differences and new attributes are not changes', () => {
     const gen2 = new Map([['swc-avatar', avatar('swc', "'100'")]]);
     const gen1 = new Map([['sp-avatar', avatar('sp', '100')]]);

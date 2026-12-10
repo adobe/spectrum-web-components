@@ -141,6 +141,24 @@ describe('check-docs-claims', () => {
     );
   });
 
+  test('skips slot names bound with a Lit expression', () => {
+    assert.deepEqual(
+      claims(
+        [
+          '```ts',
+          'html`<swc-menu-item>',
+          "  <swc-menu-item slot=${'visual'}></swc-menu-item>",
+          '  <swc-menu-item slot="${name}"></swc-menu-item>',
+          '  <swc-menu-item slot="prefix-${name}"></swc-menu-item>',
+          '  <swc-menu-item slot="nope"></swc-menu-item>',
+          '</swc-menu-item>`;',
+          '```',
+        ].join('\n')
+      ),
+      ['<swc-menu-item> slot="nope"']
+    );
+  });
+
   test('checks backticked names next to attribute, slot, and event', () => {
     assert.deepEqual(
       claims(

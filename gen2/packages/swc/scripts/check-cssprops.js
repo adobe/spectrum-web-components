@@ -28,6 +28,7 @@
  * - `private-cssprop`: an `@cssprop` on a private `--_swc-*` property.
  * - `cssprop-prefix`: an `@cssprop` that doesn't start with `--swc-`.
  * - `set-never-read`: a property set in CSS that no CSS or TypeScript reads.
+ *   TypeScript counts only in string and template literals, not comments.
  * - `read-never-defined`: a property read with `var()` that nothing sets, and
  *   that isn't a token or a documented hook.
  * - `foreign-prefix`: a custom property that is neither `--swc-*` nor `--_swc-*`.
@@ -42,6 +43,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
+import ts from 'typescript';
 
 import { customElementsByTag, loadGen2Manifest, SWC_DIR } from './manifest.js';
 
@@ -108,6 +110,79 @@ export function customPropertyUsage(css) {
   return { reads, sets };
 }
 
+const WRITE_CALLS = new Set(['setProperty', 'removeProperty']);
+const READ_CALLS = new Set(['getPropertyValue']);
+
+/**
+ * The custom properties that a TypeScript source reads and sets, from its
+ * string and template literals only, so a JSDoc `@cssprop` or another
+ * comment doesn't count. `var(--x` reads, `--x:` sets, and a literal passed
+ * to `setProperty()`/`removeProperty()` or `getPropertyValue()` sets or
+ * reads. Any other literal that names a property counts as both.
+ *
+ * @param {string} source The TypeScript source.
+ * @returns {{ reads: Set<string>, sets: Set<string> }} The property names.
+ */
+export function scriptPropertyUsage(source) {
+  const reads = new Set();
+  const sets = new Set();
+  const scanner = ts.createScanner(
+    ts.ScriptTarget.Latest,
+    true,
+    ts.LanguageVariant.Standard,
+    source
+  );
+  const recent = [];
+  const LITERALS = new Set([
+    ts.SyntaxKind.StringLiteral,
+    ts.SyntaxKind.NoSubstitutionTemplateLiteral,
+    ts.SyntaxKind.TemplateHead,
+    ts.SyntaxKind.TemplateMiddle,
+    ts.SyntaxKind.TemplateTail,
+  ]);
+  for (
+    let kind = scanner.scan();
+    kind !== ts.SyntaxKind.EndOfFileToken;
+    kind = scanner.scan()
+  ) {
+    if (kind === ts.SyntaxKind.CloseBraceToken) {
+      // Continues a template literal after `${...}`.
+      const rescanned = scanner.reScanTemplateToken(false);
+      if (rescanned !== ts.SyntaxKind.CloseBraceToken) {
+        kind = rescanned;
+      }
+    }
+    if (!LITERALS.has(kind)) {
+      recent.push(scanner.getTokenText());
+      recent.splice(0, recent.length - 3);
+      continue;
+    }
+    const text = scanner.getTokenValue();
+    // `el.style.setProperty('--x', ...)`: the call name is two tokens back.
+    const call = recent.at(-1) === '(' ? recent.at(-2) : undefined;
+    for (const match of text.matchAll(CUSTOM_PROPERTY)) {
+      const [name] = match;
+      const before = text.slice(0, match.index);
+      const after = text.slice(match.index + name.length);
+      if (/var\(\s*$/.test(before)) {
+        reads.add(name);
+      } else if (/^\s*:/.test(after)) {
+        sets.add(name);
+      } else if (WRITE_CALLS.has(call)) {
+        sets.add(name);
+      } else if (READ_CALLS.has(call)) {
+        reads.add(name);
+      } else {
+        reads.add(name);
+        sets.add(name);
+      }
+    }
+    recent.push(text);
+    recent.splice(0, recent.length - 3);
+  }
+  return { reads, sets };
+}
+
 /**
  * Runs every rule.
  *
@@ -118,8 +193,12 @@ export function customPropertyUsage(css) {
  *   component stylesheet, including those that no element adopts.
  * @param {Set<string>} input.tokens Properties that the token and global
  *   stylesheets define or read: design tokens and global hooks.
- * @param {Set<string>} input.scriptMentions Properties that TypeScript
- *   sources mention, which count as both read and set.
+ * @param {Set<string>} [input.scriptMentions] Properties that TypeScript
+ *   sources mention without saying how, which count as both read and set.
+ * @param {Set<string>} [input.scriptReads] Properties that TypeScript
+ *   sources read.
+ * @param {Set<string>} [input.scriptSets] Properties that TypeScript
+ *   sources set.
  * @param {Set<string>} [input.coreScriptMentions] Properties that core
  *   TypeScript sources mention, for `RUNTIME_PROPERTIES`.
  * @param {Record<string, string>} [input.runtimeProperties] Defaults to
@@ -131,7 +210,9 @@ export function checkCssProperties({
   elements,
   stylesheets,
   tokens,
-  scriptMentions,
+  scriptMentions = new Set(),
+  scriptReads = new Set(),
+  scriptSets = new Set(),
   coreScriptMentions = scriptMentions,
   runtimeProperties = RUNTIME_PROPERTIES,
 }) {
@@ -151,8 +232,8 @@ export function checkCssProperties({
   const documented = new Set(
     elements.flatMap((element) => element.cssProperties)
   );
-  const readAnywhere = new Set(scriptMentions);
-  const setAnywhere = new Set(scriptMentions);
+  const readAnywhere = new Set([...scriptMentions, ...scriptReads]);
+  const setAnywhere = new Set([...scriptMentions, ...scriptSets]);
   for (const { reads, sets } of usage.values()) {
     reads.forEach((_, name) => readAnywhere.add(name));
     sets.forEach((_, name) => setAnywhere.add(name));
@@ -260,23 +341,24 @@ function gatherInputs(manifest) {
     reads.forEach((_, name) => tokens.add(name));
   }
 
-  const mentions = (patterns) => {
-    const names = new Set();
+  const usageOf = (patterns) => {
+    const reads = new Set();
+    const sets = new Set();
     for (const file of globSync(patterns, {
       cwd: SWC_DIR,
       ignore: ['**/*.d.ts', '**/stories/**', '**/test/**', '**/*.stories.ts'],
     })) {
-      for (const [name] of read(file).matchAll(CUSTOM_PROPERTY)) {
-        names.add(name);
-      }
+      const usage = scriptPropertyUsage(read(file));
+      usage.reads.forEach((name) => reads.add(name));
+      usage.sets.forEach((name) => sets.add(name));
     }
-    return names;
+    return { reads, sets };
   };
-  const coreScriptMentions = mentions(['../core/**/*.ts']);
-  const scriptMentions = new Set([
-    ...mentions(['components/**/*.ts', 'patterns/**/*.ts']),
-    ...coreScriptMentions,
-  ]);
+  const core = usageOf(['../core/**/*.ts']);
+  const swc = usageOf(['components/**/*.ts', 'patterns/**/*.ts']);
+  const coreScriptMentions = new Set([...core.reads, ...core.sets]);
+  const scriptReads = new Set([...swc.reads, ...core.reads]);
+  const scriptSets = new Set([...swc.sets, ...core.sets]);
 
   const elements = [...customElementsByTag(manifest).values()]
     .filter((declaration) => !declaration.modulePath.startsWith('../'))
@@ -305,7 +387,8 @@ function gatherInputs(manifest) {
     elements,
     stylesheets,
     tokens,
-    scriptMentions,
+    scriptReads,
+    scriptSets,
     coreScriptMentions,
   };
 }

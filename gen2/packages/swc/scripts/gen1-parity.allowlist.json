@@ -25,6 +25,30 @@
   },
   {
     "element": "swc-button",
+    "name": "variant",
+    "reason": "Spectrum 2 default; the button migration guide documents accent to primary.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-meter",
+    "name": "variant",
+    "reason": "gen1 rendered an empty variant as informative; the meter migration guide documents the named default.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-progress-circle",
+    "name": "progress",
+    "reason": "A missing progress (null) is the indeterminate state that replaces the indeterminate attribute; the progress circle migration guide documents it.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-tooltip",
+    "name": "variant",
+    "reason": "Spectrum 2 names the neutral default; the tooltip migration guide documents the empty string to neutral.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-button",
     "name": "pending-label",
     "reason": "gen2 derives the pending name as \"[label], busy\"; the button migration guide documents it.",
     "rule": "default-removed"

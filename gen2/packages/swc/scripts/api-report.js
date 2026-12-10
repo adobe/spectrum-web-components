@@ -237,9 +237,64 @@ const git = (args) => {
   return result.status === 0 ? result.stdout.trim() : undefined;
 };
 
+const SWC_PACKAGE = '@adobe/spectrum-wc';
+
 /**
- * When the report differs from the base branch, a gen2 changeset must be
- * added too. The base is `API_REPORT_BASE` or `origin/main`; the check is
+ * Reads the releases from a changeset's frontmatter, such as
+ * `'@adobe/spectrum-wc': minor`.
+ *
+ * @param {string} text The changeset file.
+ * @returns {Map<string, string> | undefined} Package -> bump, or `undefined`
+ *   when the frontmatter is missing or malformed.
+ */
+export function changesetReleases(text) {
+  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!match) {
+    return undefined;
+  }
+  const releases = new Map();
+  for (const line of match[1].split(/\r?\n/)) {
+    if (!line.trim()) {
+      continue;
+    }
+    const entry = line.match(
+      /^\s*(['"]?)(@?[\w./-]+)\1\s*:\s*(patch|minor|major|none)\s*$/
+    );
+    if (!entry) {
+      return undefined;
+    }
+    releases.set(entry[2], entry[3]);
+  }
+  return releases;
+}
+
+/**
+ * Returns the problem with a set of added changesets, or `undefined` when
+ * one of them releases `@adobe/spectrum-wc`.
+ *
+ * @param {{ file: string, text: string }[]} changesets The added changesets.
+ * @returns {string | undefined} The problem.
+ */
+export function changesetProblem(changesets) {
+  const malformed = [];
+  for (const { file, text } of changesets) {
+    const releases = changesetReleases(text);
+    if (!releases) {
+      malformed.push(file);
+    } else if (
+      ['patch', 'minor', 'major'].includes(releases.get(SWC_PACKAGE))
+    ) {
+      return undefined;
+    }
+  }
+  return malformed.length
+    ? `no added changeset releases ${SWC_PACKAGE}, and ${malformed.join(', ')} has malformed frontmatter`
+    : `no added changeset releases ${SWC_PACKAGE}`;
+}
+
+/**
+ * When the report differs from the base branch, a gen2 changeset that
+ * releases `@adobe/spectrum-wc` must be added too. The base is `API_REPORT_BASE` or `origin/main`; the check is
  * skipped when that ref isn't available, for example in a shallow clone.
  *
  * @returns {string | undefined} The failure message, if any.
@@ -273,10 +328,16 @@ function missingChangeset() {
     .join('\n')
     .split('\n')
     .filter((file) => file.endsWith('.md') && !file.endsWith('README.md'));
-  if (changesets.length > 0) {
+  const problem = changesetProblem(
+    changesets.map((file) => ({
+      file,
+      text: readFileSync(path.join(REPO_ROOT, file), 'utf8'),
+    }))
+  );
+  if (!problem) {
     return undefined;
   }
-  return `${report} changed since ${base}, but no changeset was added. Add one with \`yarn changeset:gen2\` that describes the API change for consumers.`;
+  return `${report} changed since ${base}, but ${problem}. Add one with \`yarn changeset:gen2\` that releases ${SWC_PACKAGE} and describes the API change for consumers.`;
 }
 
 async function main() {

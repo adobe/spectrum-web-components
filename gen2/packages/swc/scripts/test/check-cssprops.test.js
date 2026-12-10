@@ -13,7 +13,11 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { checkCssProperties, customPropertyUsage } from '../check-cssprops.js';
+import {
+  checkCssProperties,
+  customPropertyUsage,
+  scriptPropertyUsage,
+} from '../check-cssprops.js';
 
 const WIDGET_CSS = `
 :host {
@@ -165,6 +169,43 @@ describe('check-cssprops', () => {
     assert.deepEqual(rules(input), ['stale-runtime-property']);
     input.coreScriptMentions = new Set(['--swc-runtime-size']);
     assert.deepEqual(rules(input), []);
+  });
+
+  test('scriptPropertyUsage reads literals only and tells reads from sets', () => {
+    const { reads, sets } = scriptPropertyUsage(`
+/**
+ * @cssprop --swc-doc-only - Documented, but no code uses it.
+ */
+// --swc-line-comment
+this.style.setProperty('--swc-set', '1px');
+getComputedStyle(this).getPropertyValue('--swc-get');
+const t = html\`<div style="--swc-inline: 1px; width: var(--swc-read)">\${x}\`;
+const both = '--swc-other';
+`);
+    assert.deepEqual([...reads].sort(), [
+      '--swc-get',
+      '--swc-other',
+      '--swc-read',
+    ]);
+    assert.deepEqual([...sets].sort(), [
+      '--swc-inline',
+      '--swc-other',
+      '--swc-set',
+    ]);
+  });
+
+  test('a property that only a JSDoc comment mentions is not read', () => {
+    const input = cleanInput();
+    input.stylesheets.set(
+      'components/child/child.css',
+      '.swc-Child { --_swc-child-width: 1px; color: var(--swc-child-color); }'
+    );
+    const usage = scriptPropertyUsage(
+      '/** @cssprop --_swc-child-width - Doc. */\nexport class Child {}'
+    );
+    input.scriptReads = usage.reads;
+    input.scriptSets = usage.sets;
+    assert.deepEqual(rules(input), ['set-never-read']);
   });
 
   test('customPropertyUsage ignores comments', () => {

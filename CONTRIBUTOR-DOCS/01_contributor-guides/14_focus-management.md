@@ -243,10 +243,10 @@ import { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element';
 
-class SpMenuItem extends SpectrumElement {
+class SwcMenuItem extends SpectrumElement {
   @property({ type: Boolean, reflect: true })
   public disabled = false;
-    `;
+
   protected override update(changedProperties: PropertyValues): void {
     // Before render, so there is no frame where the state and ARIA disagree.
     if (changedProperties.has('disabled')) {

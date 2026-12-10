@@ -13,12 +13,14 @@
 /**
  * Loads the gen2 and gen1 Custom Elements Manifests for the CEM-driven
  * checks (`validate:api-report`, `validate:cssprops`, `validate:docs-claims`).
- * Each manifest is rebuilt only when a source file is newer than it.
+ * Each manifest is rebuilt when a source or config file was added, deleted,
+ * or changed since the last build through this module.
  */
 
 import { globSync } from 'glob';
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,25 +38,45 @@ export const GEN1_MANIFEST = path.join(
   'node_modules/.cache/swc-cem-gen1/custom-elements.json'
 );
 
-/** The newest modification time of the files that match `patterns`. */
-function newestMtime(patterns, cwd, ignore = []) {
-  let newest = 0;
-  for (const file of globSync(patterns, {
+/**
+ * A fingerprint of every file that `patterns` match: their paths and
+ * contents. Adding, deleting, or editing any of them changes it.
+ */
+function fingerprint(patterns, cwd, ignore = []) {
+  const hash = createHash('sha256');
+  const files = globSync(patterns, {
     cwd,
     absolute: true,
+    nodir: true,
     ignore: ['**/node_modules/**', ...ignore],
-  })) {
-    newest = Math.max(newest, statSync(file).mtimeMs);
+  }).sort();
+  for (const file of files) {
+    hash.update(`${path.relative(cwd, file)}\0`);
+    hash.update(readFileSync(file));
+    hash.update('\0');
   }
-  return newest;
+  return hash.digest('hex');
 }
 
-/** Whether `output` is missing or older than any file that `patterns` match. */
-function isStale(output, patterns, cwd, ignore) {
-  if (!existsSync(output)) {
-    return true;
+/**
+ * Rebuilds `output` with `build` when it is missing or when the files that
+ * `patterns` match changed since the last build, then returns it parsed.
+ * The fingerprint is stored next to the gen1 cache, not in `dist/`.
+ */
+function loadCached(output, { name, patterns, cwd, ignore, force, build }) {
+  const stamp = path.join(path.dirname(GEN1_MANIFEST), `${name}.sha256`);
+  const current = fingerprint(patterns, cwd, ignore);
+  if (
+    force ||
+    !existsSync(output) ||
+    !existsSync(stamp) ||
+    readFileSync(stamp, 'utf8') !== current
+  ) {
+    build();
+    mkdirSync(path.dirname(stamp), { recursive: true });
+    writeFileSync(stamp, current);
   }
-  return newestMtime(patterns, cwd, ignore) > statSync(output).mtimeMs;
+  return JSON.parse(readFileSync(output, 'utf8'));
 }
 
 function run(command, args, cwd) {
@@ -72,14 +94,24 @@ function run(command, args, cwd) {
  * @returns {object} The parsed manifest.
  */
 export function loadGen2Manifest({ force = false } = {}) {
-  const { include } = JSON.parse(
-    readFileSync(path.join(SWC_DIR, 'tsconfig.cem.json'), 'utf8')
-  );
-  const sources = [...include, 'cem.config.js', 'tsconfig.cem.json'];
-  if (force || isStale(GEN2_MANIFEST, sources, SWC_DIR)) {
-    run('yarn', ['analyze'], SWC_DIR);
-  }
-  return JSON.parse(readFileSync(GEN2_MANIFEST, 'utf8'));
+  // All of core, not only the analyzed folders: an analyzed module can import
+  // types from any of it (for example `core/types/`).
+  return loadCached(GEN2_MANIFEST, {
+    name: 'gen2',
+    patterns: [
+      'components/**/*.ts',
+      'patterns/**/*.ts',
+      '../core/**/*.ts',
+      'cem.config.js',
+      'tsconfig.cem.json',
+      'tsconfig.json',
+      'package.json',
+    ],
+    cwd: SWC_DIR,
+    ignore: ['**/dist/**', '../core/dist/**'],
+    force,
+    build: () => run('yarn', ['analyze'], SWC_DIR),
+  });
 }
 
 /**
@@ -90,31 +122,34 @@ export function loadGen2Manifest({ force = false } = {}) {
  * @returns {object} The parsed manifest.
  */
 export function loadGen1Manifest({ force = false } = {}) {
-  const sources = [
-    'packages/*/src/**/*.ts',
-    'tools/*/src/**/*.ts',
-    'custom-elements-manifest.config.js',
-    '../gen2/packages/core/components/**/*.ts',
-    path.join(SWC_DIR, 'scripts/gen1-cem.config.js'),
-  ];
-  if (force || isStale(GEN1_MANIFEST, sources, GEN1_DIR, ['**/*.d.ts'])) {
-    run(
-      'yarn',
-      [
-        'cem',
-        'analyze',
-        '--config',
-        path.relative(
-          GEN1_DIR,
-          path.join(SWC_DIR, 'scripts/gen1-cem.config.js')
-        ),
-        '--outdir',
-        path.relative(GEN1_DIR, path.dirname(GEN1_MANIFEST)),
-      ],
-      GEN1_DIR
-    );
-  }
-  return JSON.parse(readFileSync(GEN1_MANIFEST, 'utf8'));
+  return loadCached(GEN1_MANIFEST, {
+    name: 'gen1',
+    patterns: [
+      'packages/*/src/**/*.ts',
+      'tools/*/src/**/*.ts',
+      'custom-elements-manifest.config.js',
+      path.join(SWC_DIR, 'scripts/gen1-cem.config.js'),
+    ],
+    cwd: GEN1_DIR,
+    ignore: ['**/*.d.ts'],
+    force,
+    build: () =>
+      run(
+        'yarn',
+        [
+          'cem',
+          'analyze',
+          '--config',
+          path.relative(
+            GEN1_DIR,
+            path.join(SWC_DIR, 'scripts/gen1-cem.config.js')
+          ),
+          '--outdir',
+          path.relative(GEN1_DIR, path.dirname(GEN1_MANIFEST)),
+        ],
+        GEN1_DIR
+      ),
+  });
 }
 
 /**
@@ -147,9 +182,8 @@ export function customElementsByTag(manifest) {
 
 /**
  * Finds the declaration that a `superclass` or `mixins` reference points
- * to. The gen1 manifest records many references by package name only, and
- * it analyzes gen2 core too, so a bare name can match a declaration in the
- * wrong generation. Resolve by module path first, then by package path, then
+ * to. The gen1 manifest records many references by package name only, so a
+ * bare name can match a declaration in the wrong generation. Resolve by module path first, then by package path, then
  * by name within the same generation.
  */
 function resolveReference(reference, index, fromPath) {
