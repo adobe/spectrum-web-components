@@ -826,11 +826,10 @@
   "scripts": {
     "build": "vite build && vite build --mode development",
     "clean": "rimraf dist",
-    "dev": "vite build --watch",
+    "dev": "vite build --watch --mode development",
     "postpack": "node ../../../scripts/package-exports.js postpack",
     "postpublish": "node ../../../scripts/package-exports.js postpublish",
-    "prepack": "node ../../../scripts/package-exports.js prepack",
-    "prepublishOnly": "yarn build"
+    "prepack": "node ../../../scripts/package-exports.js prepack"
   },
   "dependencies": {
     "@floating-ui/dom": "1.7.6",

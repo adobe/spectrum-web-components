@@ -44,7 +44,6 @@
     "postpack": "node ../../../scripts/package-exports.js postpack",
     "postpublish": "node ../../../scripts/package-exports.js postpublish",
     "prepack": "node ../../../scripts/package-exports.js prepack",
-    "prepublishOnly": "yarn build",
     "test": "node --test scripts/test/generate-workflow-icons.test.mjs && node scripts/test/verify-tree-shaking.test.mjs",
     "verify:tree-shaking": "node scripts/test/verify-tree-shaking.test.mjs"
   },

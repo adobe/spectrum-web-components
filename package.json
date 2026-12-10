@@ -57,7 +57,7 @@
     "test:gen2": "yarn test:helper && yarn workspace @spectrum-web-components/gen2 test",
     "test:helper": "node --test gen2/test/helpers/test/*.test.js",
     "test:linters": "yarn workspaces foreach --all --include '@spectrum-web-components/{eslint-plugin,stylelint-header-plugin,stylelint-plugin}' run test",
-    "test:packages": "node scripts/check-packed-packages.js",
+    "test:packages": "node --test scripts/test/check-packed-packages.test.js && node scripts/check-packed-packages.js",
     "test:tools": "node scripts/verify.mjs --only tools",
     "test:verify": "node --test scripts/verify.test.mjs",
     "tokens:diff": "yarn workspace @adobe/swc-tokens diff:versions",

@@ -12,7 +12,13 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join } from 'node:path';
 import { after, before, describe, it } from 'node:test';
 
@@ -162,10 +168,11 @@ describe('prepack and postpack', () => {
     2
   )}\n`;
 
-  const runScript = (command, env = {}) =>
+  const runScript = (command, env = {}, stdio = undefined) =>
     execFileSync(process.execPath, [script, command], {
       cwd: packageDir,
       env: { ...process.env, npm_command: '', ...env },
+      stdio,
     });
   const read = () => readFileSync(join(packageDir, 'package.json'), 'utf-8');
 
@@ -186,5 +193,37 @@ describe('prepack and postpack', () => {
     assert.doesNotMatch(read(), /"source"/);
     runScript('postpublish', { npm_command: 'publish' });
     assert.equal(read(), original);
+  });
+
+  it('keeps edits made after a failed publish when packing again', () => {
+    write('pack/package.json', original);
+    // The publish fails after prepack, so postpack and postpublish never run.
+    runScript('prepack', { npm_command: 'publish' });
+    const edited = { ...JSON.parse(read()), version: '2.0.0' };
+    write('pack/package.json', `${JSON.stringify(edited, null, 2)}\n`);
+    runScript('prepack', { npm_command: 'publish' });
+    assert.equal(JSON.parse(read()).version, '2.0.0');
+    assert.doesNotMatch(read(), /"source"/);
+    runScript('postpublish', { npm_command: 'publish' });
+    assert.deepEqual(JSON.parse(read()), {
+      ...JSON.parse(original),
+      version: '2.0.0',
+    });
+    assert.ok(!existsSync(join(packageDir, 'package.json.backup')));
+  });
+
+  it('rejects a stale backup when exports changed since', () => {
+    write('pack/package.json', original);
+    runScript('prepack', { npm_command: 'publish' });
+    const edited = {
+      ...JSON.parse(read()),
+      exports: { '.': { import: './dist/other.js' } },
+    };
+    write('pack/package.json', `${JSON.stringify(edited, null, 2)}\n`);
+    assert.throws(() =>
+      runScript('prepack', { npm_command: 'publish' }, 'pipe')
+    );
+    assert.deepEqual(JSON.parse(read()), edited);
+    assert.ok(existsSync(join(packageDir, 'package.json.backup')));
   });
 });

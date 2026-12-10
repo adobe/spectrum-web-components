@@ -24,8 +24,8 @@
     "tests": 5
   },
   "node:test (root)": {
-    "files": 11,
-    "tests": 124
+    "files": 12,
+    "tests": 130
   },
   "swc-vscode-token": {
     "files": 3,
