@@ -80,6 +80,9 @@ describe('lint:prose rules', () => {
     const entry =
       "---\n'@adobe/spectrum-wc': patch\n---\n\n`Badge` — Fixed it.\n";
     assert.deepEqual(runProseLint([rel], {}, () => entry).errors, []);
+    const code =
+      "---\n'@adobe/spectrum-wc': patch\n---\n\nUse `a — b` now.\n\n```ts\nconst label = 'x — y';\n```\n";
+    assert.deepEqual(runProseLint([rel], {}, () => code).errors, []);
   });
   test('changesets ignore the baseline', () => {
     const rel = 'gen2/.changeset/fix-badge.md';
@@ -97,6 +100,16 @@ describe('lint:prose rules', () => {
     assert.deepEqual(
       lintProse(rel, source).map((f) => [f.rule, f.line]),
       [['prose/em-dash', 2]]
+    );
+  });
+  test('prose/em-dash skips fenced JSDoc examples, not one-line prose', () => {
+    const rel = 'gen2/packages/core/components/badge/Badge.base.ts';
+    const example =
+      '/**\n * Example:\n *\n * ```ts\n * const label = "x — y";\n * ```\n */\n';
+    assert.deepEqual(rules(rel, example), []);
+    assert.deepEqual(
+      rules(rel, '/** Called when a drag enters — not on every tick. */\n'),
+      ['prose/em-dash']
     );
   });
   test('prose/kbd-chord', () => {
@@ -185,5 +198,22 @@ describe('lint:prose baseline', () => {
       () => source
     );
     assert.match(errors.at(-1), /baseline allows 1/);
+  });
+  test('fails when findings drop below the baseline, unless shrinking', () => {
+    const baseline = { [rel]: { 'prose/em-dash': 3 } };
+    const { errors } = runProseLint([rel], baseline, () => source);
+    assert.match(errors.join(), /2 finding\(s\), baseline allows 3/);
+    assert.deepEqual(
+      runProseLint([rel], baseline, () => source, { allowShrink: true }).errors,
+      []
+    );
+  });
+  test('fails on a baseline entry for a file that is gone, in a full run', () => {
+    const baseline = { 'gone.md': { 'prose/em-dash': 1 } };
+    assert.deepEqual(runProseLint([], baseline).errors, []);
+    assert.match(
+      runProseLint([], baseline, undefined, { full: true }).errors.join(),
+      /gone\.md: prose\/em-dash: not linted/
+    );
   });
 });

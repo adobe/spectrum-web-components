@@ -20,11 +20,13 @@
  * every `AGENTS.md` outside gen1 (`1st-gen/`), changesets in `gen2/.changeset/`, and JSDoc
  * (`/** ... *\/`) comments in gen2 TypeScript.
  *
- * Rules (IDs in brackets). Markdown rules skip fenced code and inline code.
+ * Rules (IDs in brackets). Every rule skips fenced code and inline code, also in JSDoc
+ * and changesets.
  * - [prose/em-dash] no em dash (`—`) in running prose; use a semicolon, colon, comma, or
  *   parentheses. Table rows, list items, headings, frontmatter, definition-style lines
  *   (`**Term** — description`, `` `term` — description ``), and JSDoc tag lines
- *   (`@param name — description`) may use one.
+ *   (`@param name — description`) may use one, and so may a one-line JSDoc that
+ *   starts with a short name (`/** Plus icon — used for the add button. *\/`).
  * - [prose/kbd-chord] one `<kbd>` per key: `<kbd>Shift</kbd> + <kbd>Tab</kbd>`
  * - [prose/hard-wrap] don't hard-wrap prose; write each paragraph on one line
  * - [prose/callout] callouts use `> ⚠️ **Important:**`
@@ -37,8 +39,9 @@
  * Jira IDs (for example `SWC-1234`) are allowed.
  *
  * Existing findings in files that another change rewrites are counted per file and rule in
- * `scripts/lint-prose.baseline.json`. A count may only shrink; `--write-baseline` lowers
- * counts to the current findings and never raises them.
+ * `scripts/lint-prose.baseline.json`. A count may only shrink, and a count above the
+ * current findings is an error so the slack can't hide a new finding; `--write-baseline`
+ * lowers counts to the current findings and never raises them.
  *
  * Usage:
  *   node scripts/lint-prose.js                  All files (`yarn lint:prose`)
@@ -91,32 +94,48 @@ export function kindOf(rel) {
  * Blank out fenced code, inline code, HTML comments, and MDX `import`/`export` lines while
  * keeping line numbers, so rules see only prose.
  */
+const blank = (text) => text.replace(/[^\n]/g, ' ');
+const blankFences = (text) =>
+  text.replace(/^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\2[^\n]*$/gm, blank);
+const blankInlineCode = (text) => text.replace(/(`+)[^`\n]+?\1/g, blank);
+
 export function proseOnly(source, { keepInlineCode = false } = {}) {
-  const blank = (text) => text.replace(/[^\n]/g, ' ');
-  const fenceless = source
-    .replace(/^([ \t]*)(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1\2[^\n]*$/gm, blank)
+  const fenceless = blankFences(source)
     .replace(/<!--[\s\S]*?-->/g, blank)
     .replace(/^export\s[^\n]*[{([=]\s*\n[\s\S]*?^[}\])][^\n]*$/gm, blank)
     .replace(/^(?:import|export)\s[^\n]*$/gm, blank);
-  return keepInlineCode
-    ? fenceless
-    : fenceless.replace(/(`+)[^`\n]+?\1/g, blank);
+  return keepInlineCode ? fenceless : blankInlineCode(fenceless);
 }
 
-/** JSDoc comment bodies from TypeScript, as text with the same line numbers. */
+/**
+ * JSDoc comment bodies from TypeScript, as text with the same line numbers. Fenced code
+ * examples inside a comment are blanked.
+ */
 export function jsdocOnly(source, { keepInlineCode = false } = {}) {
   let out = '';
   let last = 0;
   for (const m of source.matchAll(/\/\*\*[\s\S]*?\*\//g)) {
-    out += source.slice(last, m.index).replace(/[^\n]/g, ' ');
-    out += m[0].replace(/^\s*\*(?!\/)/gm, (s) => s.replace('*', ' '));
+    out += blank(source.slice(last, m.index));
+    out += blankFences(
+      m[0].replace(/^\s*\*(?!\/)/gm, (s) => s.replace('*', ' '))
+    );
     last = m.index + m[0].length;
   }
-  out += source.slice(last).replace(/[^\n]/g, ' ');
-  return keepInlineCode
-    ? out
-    : out.replace(/(`+)[^`\n]+?\1/g, (s) => ' '.repeat(s.length));
+  out += blank(source.slice(last));
+  return keepInlineCode ? out : blankInlineCode(out);
 }
+
+/** A changeset without its frontmatter, as text with the same line numbers. */
+function changesetOnly(source, { keepInlineCode = false } = {}) {
+  const body = blankFences(
+    source.replace(/^---\n[\s\S]*?\n---\n/, blank)
+  ).replace(/<!--[\s\S]*?-->/g, blank);
+  return keepInlineCode ? body : blankInlineCode(body);
+}
+
+// A one-line JSDoc that names a symbol before its em dash, such as
+// `/** Plus icon — used for the add button. */`.
+const ONE_LINE_NAME = /\/\*\*\s*[\w`'"-]+(?:\s+[\w`'"-]+){0,2}\s*—/;
 
 // A leading term (`**Term**`, `__Term__`, `` `term` ``, or `[Term](url)`), or a list of
 // them such as `` `Meter`, `Progress Bar` ``.
@@ -148,7 +167,7 @@ export function proseEmDashes(text, structure, jsdoc = false) {
     if (jsdoc && shape.includes('/**')) {
       inTags = false;
       // A one-line `/** Name — what it is. */` describes a symbol.
-      if (shape.includes('*/')) {
+      if (shape.includes('*/') && ONE_LINE_NAME.test(shape)) {
         return;
       }
     }
@@ -314,23 +333,14 @@ export function lintProse(rel, source) {
     return [];
   }
   const findings = [];
-  const text =
+  const strip =
     kind === 'jsdoc'
-      ? jsdocOnly(source)
+      ? jsdocOnly
       : kind === 'changeset'
-        ? source.replace(/^---\n[\s\S]*?\n---\n/, (s) =>
-            s.replace(/[^\n]/g, ' ')
-          )
-        : proseOnly(source);
-
-  const structure =
-    kind === 'jsdoc'
-      ? jsdocOnly(source, { keepInlineCode: true })
-      : kind === 'changeset'
-        ? source.replace(/^---\n[\s\S]*?\n---\n/, (s) =>
-            s.replace(/[^\n]/g, ' ')
-          )
-        : proseOnly(source, { keepInlineCode: true });
+        ? changesetOnly
+        : proseOnly;
+  const text = strip(source);
+  const structure = strip(source, { keepInlineCode: true });
   for (const line of proseEmDashes(text, structure, kind === 'jsdoc')) {
     findings.push({
       rule: 'prose/em-dash',
@@ -409,12 +419,15 @@ function trackedInScope() {
 
 /**
  * Lint files and compare with the baseline. Changesets never use the baseline. Returns
- * `{ errors, counts }`, where `counts` maps `file\0rule` to the number of findings.
+ * `{ errors, counts }`, where `counts` maps `file\0rule` to the number of findings. A
+ * baseline count above the findings is an error unless `allowShrink`; with `full`, so is a
+ * baseline entry for a file that wasn't linted.
  */
 export function runProseLint(
   files,
   baseline = {},
-  read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8')
+  read = (rel) => readFileSync(path.join(ROOT, rel), 'utf8'),
+  { full = false, allowShrink = false } = {}
 ) {
   const errors = [];
   const counts = new Map();
@@ -439,7 +452,36 @@ export function runProseLint(
       }
     }
   }
+  if (!allowShrink) {
+    const kept = Object.fromEntries(
+      Object.entries(baseline).filter(([rel]) => !isChangeset(rel))
+    );
+    errors.push(...belowBaseline(files, kept, counts, full));
+  }
   return { errors, counts };
+}
+
+/**
+ * Baseline entries above the current findings, so the baseline can't keep slack that would
+ * hide a new finding. With `full`, also entries for files that weren't linted (deleted).
+ */
+function belowBaseline(linted, baseline, counts, full) {
+  const seen = new Set(linted);
+  const errors = [];
+  for (const [rel, rules] of Object.entries(baseline)) {
+    if (!seen.has(rel) && !full) {
+      continue;
+    }
+    for (const [rule, allowed] of Object.entries(rules)) {
+      const count = seen.has(rel) ? (counts.get(`${rel}\0${rule}`) ?? 0) : 0;
+      if (count < allowed) {
+        errors.push(
+          `${rel}: ${rule}: ${seen.has(rel) ? `${count} finding(s)` : 'not linted'}, baseline allows ${allowed}; run \`node scripts/lint-prose.js --write-baseline\` to shrink the baseline`
+        );
+      }
+    }
+  }
+  return errors;
 }
 
 const readBaseline = () =>
@@ -463,11 +505,22 @@ if (
   if (args.includes('--changesets')) {
     files = files.filter(isChangeset);
   }
+  const writeBaseline = args.includes('--write-baseline');
+  const full = !explicit.length && !args.includes('--changesets');
   const baseline = readBaseline();
-  const { errors, counts } = runProseLint(files, baseline);
+  const { errors, counts } = runProseLint(files, baseline, undefined, {
+    full,
+    allowShrink: writeBaseline,
+  });
 
-  if (args.includes('--write-baseline')) {
-    const next = {};
+  if (writeBaseline) {
+    const linted = new Set(files);
+    // Keep the entries of files this run didn't lint.
+    const next = full
+      ? {}
+      : Object.fromEntries(
+          Object.entries(baseline).filter(([rel]) => !linted.has(rel))
+        );
     for (const [key, count] of counts) {
       const [rel, rule] = key.split('\0');
       const previous = baseline[rel]?.[rule] ?? 0;

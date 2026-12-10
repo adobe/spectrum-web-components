@@ -35,6 +35,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import ts from 'typescript';
 import { fileURLToPath } from 'url';
 
 import { readFacts, ROOT, trackedFiles } from './ai-files.js';
@@ -65,6 +66,54 @@ export function extractTagDeclarations(source) {
 }
 
 const lineOf = (source, index) => source.slice(0, index).split('\n').length;
+
+/** The value of a named property in an object literal, or `undefined`. */
+function propertyValue(object, name) {
+  if (!object || !ts.isObjectLiteralExpression(object)) {
+    return undefined;
+  }
+  const property = object.properties.find(
+    (p) => ts.isPropertyAssignment(p) && p.name.getText() === name
+  );
+  return property && unwrap(property.initializer);
+}
+
+const unwrap = (node) =>
+  ts.isAsExpression(node) ||
+  ts.isSatisfiesExpression(node) ||
+  ts.isParenthesizedExpression(node)
+    ? unwrap(node.expression)
+    : node;
+
+/**
+ * The `const meta` object literal and its `parameters.docs.subtitle` node, read from the
+ * TypeScript AST so a `subtitle` elsewhere in the file doesn't count.
+ */
+export function findMetaSubtitle(source) {
+  const file = ts.createSourceFile(
+    'x.ts',
+    source,
+    ts.ScriptTarget.Latest,
+    true
+  );
+  for (const statement of file.statements) {
+    if (!ts.isVariableStatement(statement)) {
+      continue;
+    }
+    for (const declaration of statement.declarationList.declarations) {
+      if (declaration.name.getText() !== 'meta' || !declaration.initializer) {
+        continue;
+      }
+      const meta = unwrap(declaration.initializer);
+      const subtitle = propertyValue(
+        propertyValue(propertyValue(meta, 'parameters'), 'docs'),
+        'subtitle'
+      );
+      return { meta: declaration, subtitle, file };
+    }
+  }
+  return null;
+}
 
 /**
  * Check one stories file. `metaTag` is the tag its scope requires; `mdx` is the path of the
@@ -100,18 +149,22 @@ export function checkStoriesSource({ rel, source, metaTag, mdx, allowed }) {
     );
   }
 
-  const meta = source.match(/const\s+meta\b[^=]*=\s*\{/);
-  if (meta) {
-    const subtitle = source
-      .slice(meta.index)
-      .match(/\bsubtitle:\s*(['"`])([\s\S]*?)\1/);
-    if (!subtitle || !subtitle[2].trim()) {
+  const found = findMetaSubtitle(source);
+  if (found) {
+    const { meta, subtitle, file } = found;
+    const text =
+      subtitle &&
+      (ts.isStringLiteral(subtitle) ||
+        ts.isNoSubstitutionTemplateLiteral(subtitle))
+        ? subtitle.text
+        : '';
+    if (!text.trim()) {
       errors.push(
-        `${rel}:${lineOf(source, meta.index)}: story-tags/subtitle: meta needs a plain-text \`parameters.docs.subtitle\``
+        `${rel}:${lineOf(source, meta.getStart(file))}: story-tags/subtitle: meta needs a plain-text \`parameters.docs.subtitle\``
       );
-    } else if (/\]\(|<a\s/.test(subtitle[2])) {
+    } else if (/\]\(|<a\s/.test(text)) {
       errors.push(
-        `${rel}:${lineOf(source, meta.index + subtitle.index)}: story-tags/subtitle: \`parameters.docs.subtitle\` can't contain links; put links in the meta JSDoc`
+        `${rel}:${lineOf(source, subtitle.getStart(file))}: story-tags/subtitle: \`parameters.docs.subtitle\` can't contain links; put links in the meta JSDoc`
       );
     }
   }

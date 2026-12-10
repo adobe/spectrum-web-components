@@ -20,7 +20,12 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { phaseCells, replaceBlock, usedBy } from './generate-status-tables.js';
+import {
+  phaseCells,
+  renderStatus,
+  replaceBlock,
+  usedBy,
+} from './generate-status-tables.js';
 
 describe('status table', () => {
   const unit = {
@@ -55,6 +60,25 @@ describe('status table', () => {
     assert.equal(cells[3], '');
     assert.equal(cells[7], '');
   });
+  test('gives a gen1 child element the row of the unit that holds it', () => {
+    const manifest = {
+      units: {
+        'radio-group': {
+          ...unit,
+          kind: 'multi-element',
+          elements: ['swc-radio', 'swc-radio-group'],
+        },
+      },
+    };
+    const row = renderStatus(
+      manifest,
+      new Set(['1st-gen/packages/radio/package.json'])
+    )
+      .split('\n')
+      .find((line) => line.startsWith('| Radio '));
+    assert.match(row, /\| in Radio group \|/);
+    assert.ok(row.includes('✓'));
+  });
   test('shows not started without a unit', () => {
     assert.deepEqual(phaseCells(undefined, all, false), Array(8).fill(''));
   });
@@ -79,6 +103,10 @@ describe('used-by table', () => {
       "import { LinearProgressMixin } from '@adobe/spectrum-wc-core/mixins/index.js';",
     'gen2/packages/core/components/badge/Badge.base.ts':
       "import {\n  SlotPresenceController,\n} from '@adobe/spectrum-wc-core/controllers/index.js';",
+    'gen2/packages/swc/components/chip/Chip.ts':
+      "import { BadgeBase } from '@adobe/spectrum-wc-core/components/badge';\nexport class Chip extends BadgeBase {}",
+    'gen2/packages/swc/components/tag/Tag.ts':
+      "import { BadgeBase } from '@adobe/spectrum-wc-core/components/badge';\nconst isBadge = (el) => el instanceof BadgeBase;",
     'gen2/packages/swc/components/badge/stories/badge.stories.ts':
       "import { LinearProgressMixin } from '@adobe/spectrum-wc-core/mixins/index.js';",
   };
@@ -88,6 +116,7 @@ describe('used-by table', () => {
       Object.fromEntries(rows.find((r) => r.resource.id === id).users);
     assert.deepEqual(users('slot-presence-controller'), {
       badge: null,
+      chip: 'BadgeBase',
       meter: 'linear-progress-mixin',
     });
     assert.deepEqual(users('linear-progress-mixin'), { meter: null });

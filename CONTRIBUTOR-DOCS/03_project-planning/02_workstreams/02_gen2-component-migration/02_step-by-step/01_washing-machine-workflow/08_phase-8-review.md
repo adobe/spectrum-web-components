@@ -19,7 +19,7 @@
 
 <!-- Document content (editable) -->
 
-**Goal:** Final checks and PR readiness. Update the status of gen1 bugs and issues to reflect their resolution in the gen2 implementation, and update the workstream status table so the team can see progress.
+**Goal:** Final checks and PR readiness. Update the status of gen1 bugs and issues to reflect their resolution in the gen2 implementation, and regenerate the workstream status table so the team can see progress.
 
 ## What to do
 
@@ -42,8 +42,8 @@
 - [ ] Phase 5: CSS follows the style guide; tokens and variants work; stylelint passes.
 - [ ] Phase 6: Unit, a11y, and VRT tests pass; coverage is reasonable.
 - [ ] Phase 7: JSDoc, MDX docs page, and stories complete; consumer migration guide if needed.
-- [ ] Phase 8: `yarn type-check:gen2` passes; `yarn lint:gen2` passes; Storybook verified; 1st-gen issues closed if fixed; status table updated; VRT label set; PR created.
+- [ ] Phase 8: `yarn type-check:gen2` passes; `yarn lint:gen2` passes; Storybook verified; 1st-gen issues closed if fixed; status table regenerated; VRT label set; PR created.
 
 ## Quality gate
 
-- [ ] Checklist complete; gen1 issues closed if fixed; status table updated; PR open; at least one reviewer assigned.
+- [ ] Checklist complete; gen1 issues closed if fixed; status table regenerated; PR open; at least one reviewer assigned.

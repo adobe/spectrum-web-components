@@ -175,15 +175,6 @@
     "CONTRIBUTOR-DOCS/03_project-planning/01_objectives-and-strategy.md": {
       "prose/em-dash": 5
     },
-    "CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/01_phase-1-preparation.md": {
-      "prose/em-dash": 1
-    },
-    "CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/03_phase-3-api-migration.md": {
-      "prose/em-dash": 3
-    },
-    "CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/04_phase-4-accessibility.md": {
-      "prose/em-dash": 1
-    },
     "CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/02_factor-rendering-out-of-1st-gen-component.md": {
       "prose/em-dash": 1
     },

@@ -121,5 +121,6 @@ describe('validate:plans', () => {
       ).errors;
     assert.deepEqual(run(1), []);
     assert.equal(run(0).length, 1);
+    assert.match(run(2).join(), /1 finding\(s\), baseline allows 2/);
   });
 });

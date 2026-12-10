@@ -25,6 +25,21 @@
       "ref": "../accordion-item/"
     },
     {
+      "file": "CONTRIBUTOR-DOCS/03_project-planning/03_components/opacity-checkerboard/migration-plan.md",
+      "reason": "Completed plan checklist item that names a planned Vite dev alias, not a package export; the alias was never added.",
+      "ref": "@adobe/spectrum-wc/stylesheets"
+    },
+    {
+      "file": "CONTRIBUTOR-DOCS/03_project-planning/03_components/popover/migration-plan.md",
+      "reason": "Links to a sibling spectrum-css checkout, outside this repository.",
+      "ref": "../../../../../spectrum-css/components/popover/index.css"
+    },
+    {
+      "file": "CONTRIBUTOR-DOCS/03_project-planning/03_components/tooltip/migration-plan.md",
+      "reason": "Links to a sibling spectrum-css checkout, outside this repository.",
+      "ref": "../../../../../spectrum-css/components/tooltip/index.css"
+    },
+    {
       "file": "CONTRIBUTOR-DOCS/03_project-planning/03_components/tooltip/migration-plan.md",
       "reason": "refs/specifier: core's package.json lists its exports by hand and has no hover-controller entry yet; generating the exports from the source tree adds it.",
       "ref": "@adobe/spectrum-wc-core/controllers/hover-controller",

@@ -31,8 +31,9 @@
  *   template header and five cells per row
  *
  * Findings from before the check existed are counted per plan and rule in
- * `scripts/validate-plans.baseline.json`. Counts only shrink; `--write-baseline` lowers
- * them to the current findings and never raises them.
+ * `scripts/validate-plans.baseline.json`. Counts only shrink, and a count above the current
+ * findings is an error; `--write-baseline` lowers them to the current findings and never
+ * raises them.
  *
  * Usage:
  *   node scripts/validate-plans.js
@@ -248,8 +249,18 @@ function trackedPlans() {
     .filter((f) => PLAN.test(f) && existsSync(path.join(ROOT, f)));
 }
 
-/** Lint plans against the baseline. Returns `{ errors, counts }`. */
-export function runPlanLint(plans, baseline, read, templateHeadings) {
+/**
+ * Lint plans against the baseline. Returns `{ errors, counts }`. A baseline count above the
+ * findings is an error unless `allowShrink`; with `full`, so is an entry for a plan that
+ * wasn't linted.
+ */
+export function runPlanLint(
+  plans,
+  baseline,
+  read,
+  templateHeadings,
+  { full = false, allowShrink = false } = {}
+) {
   const errors = [];
   const counts = new Map();
   for (const rel of plans) {
@@ -272,7 +283,33 @@ export function runPlanLint(plans, baseline, read, templateHeadings) {
       }
     }
   }
+  if (!allowShrink) {
+    errors.push(...belowBaseline(plans, baseline, counts, full));
+  }
   return { errors, counts };
+}
+
+/**
+ * Baseline entries above the current findings, so the baseline can't keep slack that would
+ * hide a new finding. With `full`, also entries for files that weren't linted (deleted).
+ */
+function belowBaseline(linted, baseline, counts, full) {
+  const seen = new Set(linted);
+  const errors = [];
+  for (const [rel, rules] of Object.entries(baseline)) {
+    if (!seen.has(rel) && !full) {
+      continue;
+    }
+    for (const [rule, allowed] of Object.entries(rules)) {
+      const count = seen.has(rel) ? (counts.get(`${rel}\0${rule}`) ?? 0) : 0;
+      if (count < allowed) {
+        errors.push(
+          `${rel}: ${rule}: ${seen.has(rel) ? `${count} finding(s)` : 'not linted'}, baseline allows ${allowed}; run \`node scripts/validate-plans.js --write-baseline\` to shrink the baseline`
+        );
+      }
+    }
+  }
+  return errors;
 }
 
 if (
@@ -292,13 +329,15 @@ if (
   const baseline = existsSync(BASELINE_FILE)
     ? JSON.parse(readFileSync(BASELINE_FILE, 'utf8')).plans
     : {};
+  const writeBaseline = process.argv.includes('--write-baseline');
   const { errors, counts } = runPlanLint(
     plans,
     baseline,
     read,
-    templateHeadings
+    templateHeadings,
+    { full: true, allowShrink: writeBaseline }
   );
-  if (process.argv.includes('--write-baseline')) {
+  if (writeBaseline) {
     const next = {};
     for (const [key, count] of counts) {
       const [rel, rule] = key.split('\0');

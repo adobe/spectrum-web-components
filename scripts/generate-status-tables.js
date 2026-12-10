@@ -156,13 +156,30 @@ export function renderStatus(manifest, files) {
       slugs.add(ALIASES[plan[1]] ?? plan[1]);
     }
   }
+  // A gen1 package for a child element (`radio`, `menu-item`) shares the gen2 unit that
+  // holds its element (`radio-group`, `menu`).
+  const parents = new Map();
+  for (const [name, unit] of units) {
+    for (const element of unit.elements ?? []) {
+      const tag = typeof element === 'string' ? element : element.tag;
+      const child = tag.replace(/^swc-/, '');
+      if (child !== name && !manifest.units[child]) {
+        parents.set(child, name);
+      }
+    }
+  }
   const rows = [...slugs].sort().map((slug) => {
-    const unit = manifest.units[slug];
+    const parent = parents.get(slug);
+    const unit = manifest.units[slug] ?? manifest.units[parent];
     const planned = [
       slug,
       ...Object.keys(ALIASES).filter((a) => ALIASES[a] === slug),
     ].some((s) => files.has(`${PLANS}/${s}/migration-plan.md`));
-    const kind = unit && unit.genre === 'component' ? unit.kind : '';
+    const kind = parent
+      ? `in ${title(parent)}`
+      : unit && unit.genre === 'component'
+        ? unit.kind
+        : '';
     return [title(slug), kind, ...phaseCells(unit, files, planned)];
   });
   const header = [
@@ -254,13 +271,28 @@ export function usedBy(files, read) {
   }
   const direct = new Map(resources.map((r) => [r, new Set()]));
   const via = new Map(resources.map((r) => [r, new Set()]));
+  // unit → [{ unit, base }]: the units whose `*Base` class it imports, so it inherits what
+  // they use.
+  const bases = new Map();
   for (const f of files.filter(isSource)) {
     const who = ownerOf(f, resources);
     if (!who) {
       continue;
     }
-    for (const m of read(f).matchAll(IMPORT)) {
+    const source = read(f);
+    for (const m of source.matchAll(IMPORT)) {
       const spec = m[2];
+      const from = spec.match(/(?:components\/|^\.\.\/)([\w-]+)(?:\/|$)/);
+      if (who.type === 'unit' && from && from[1] !== who.name) {
+        for (const base of (m[1].match(/\b\w+Base\b/g) ?? []).filter((b) =>
+          new RegExp(`\\bextends\\s+(?:\\w+\\(\\s*)*${b}\\b`).test(source)
+        )) {
+          bases.set(who.name, [
+            ...(bases.get(who.name) ?? []),
+            { unit: from[1], base },
+          ]);
+        }
+      }
       if (
         !/spectrum-wc-core\/(controllers|mixins|utils|directives)|\/(controllers|mixins|utils|directives)\/|\/utils\/id\.js$|^\.\.?\/[\w-]+\.js$/.test(
           spec
@@ -302,9 +334,24 @@ export function usedBy(files, read) {
     }
     return users;
   };
+  // A unit that extends another unit's base class uses what that base uses.
+  const withSubclasses = (users) => {
+    const queue = [...users.keys()];
+    while (queue.length) {
+      const parent = queue.shift();
+      for (const [child, list] of bases) {
+        const link = list.find((b) => b.unit === parent);
+        if (link && !users.has(child)) {
+          users.set(child, link.base);
+          queue.push(child);
+        }
+      }
+    }
+    return users;
+  };
   return resources.map((resource) => ({
     resource,
-    users: usersOf(resource),
+    users: withSubclasses(usersOf(resource)),
   }));
 }
 

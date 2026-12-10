@@ -11,7 +11,7 @@ paths:
 
 # Text formatting
 
-Run `yarn lint:prose` for the mechanical rules. It reports em dashes in running prose (also in changesets), `<kbd>` chords written as one tag, hard-wrapped prose, too much bold, story-level JSDoc, third-party placeholder images and lorem ipsum, and callouts that don't use the `> ⚠️ **Important:**` form. Fix what it reports; don't restate those rules here. Tables, lists, headings, and description lines such as `**Term** — description` may use em dashes.
+Run `yarn lint:prose` for the mechanical rules. It reports em dashes in running prose (also in changesets), `<kbd>` chords written as one tag, hard-wrapped prose, too much bold, third-party placeholder images and lorem ipsum, and callouts that don't use the `> ⚠️ **Important:**` form. Fix what it reports; don't restate those rules here. Tables, lists, headings, and description lines such as `**Term** — description` may use em dashes.
 
 These rules need judgment, so no linter checks them:
 

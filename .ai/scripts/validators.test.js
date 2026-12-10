@@ -68,6 +68,7 @@ function fixtureRepo(extraFiles = []) {
     ...Object.keys(manifests),
     'AGENTS.md',
     'gen2/packages/core/utils/index.ts',
+    'gen2/packages/core/components/badge.ts',
     'gen2/packages/swc/components/badge/Badge.ts',
     'gen2/packages/swc/components/badge/stories/badge.stories.ts',
     'CONTRIBUTOR-DOCS/guide.md',
@@ -123,6 +124,9 @@ describe('story tags (story-tags/*)', () => {
     assert.match(check(missing).join(), /story-tags\/subtitle/);
     const linked = meta("'migrated'", "'See [Badge](../badge)'");
     assert.match(check(linked).join(), /can't contain links/);
+    const elsewhere =
+      "const meta: Meta = { tags: ['migrated'] };\nexport const A = { parameters: { docs: { subtitle: 'Not the meta' } } };";
+    assert.match(check(elsewhere).join(), /story-tags\/subtitle/);
   });
 });
 
@@ -150,6 +154,46 @@ describe('references (refs/*)', () => {
   });
   test('skips placeholders in yarn commands', () => {
     assert.equal(checkYarnCommands(repo, 'yarn <script>', bins).length, 0);
+    assert.equal(
+      checkYarnCommands(repo, 'yarn lint:styles <file>', bins).length,
+      0
+    );
+    const [problem] = checkYarnCommands(repo, 'yarn bogus <file>', bins);
+    assert.equal(problem.ref, 'yarn bogus');
+  });
+  test('resolves subpaths through exports targets and reports own unknown packages', () => {
+    const repo = buildRepoModel(
+      [
+        'package.json',
+        'gen2/packages/swc/package.json',
+        'gen2/packages/swc/components/badge/index.ts',
+      ],
+      (rel) =>
+        ({
+          'package.json': JSON.stringify({ workspaces: ['gen2/packages/*'] }),
+          'gen2/packages/swc/package.json': JSON.stringify({
+            name: '@adobe/spectrum-wc',
+            exports: {
+              './*': { import: './dist/components/*/index.js' },
+              './internal/*': null,
+            },
+          }),
+        })[rel] ?? null
+    );
+    const refs = (text) => checkSpecifiers(repo, text).map((p) => p.ref);
+    assert.deepEqual(refs("import '@adobe/spectrum-wc/badge';"), []);
+    assert.deepEqual(refs("import '@adobe/spectrum-wc/missing';"), [
+      '@adobe/spectrum-wc/missing',
+    ]);
+    assert.deepEqual(refs("import '@adobe/spectrum-wc/internal/x';"), [
+      '@adobe/spectrum-wc/internal/x',
+    ]);
+    assert.deepEqual(refs("import '@adobe/swc/badge';"), ['@adobe/swc/badge']);
+    assert.deepEqual(refs("import '@adobe/spectrum-tokens/x';"), []);
+    assert.deepEqual(
+      refs("import '@adobe/spectrum-wc/components/[component]/x.js';"),
+      []
+    );
   });
   test('reports a renamed package and an unexported subpath', () => {
     assert.equal(
@@ -235,6 +279,18 @@ describe('references (refs/*)', () => {
     assert.deepEqual(
       findings.map((f) => f.rule),
       ['refs/anchor', 'refs/link']
+    );
+  });
+  test('decodes encoded anchors and reports links that leave the repository', () => {
+    const findings = checkReferences({
+      rel: 'CONTRIBUTOR-DOCS/guide.md',
+      source:
+        '# Guide\n\n## Finding the minimum α\n\n[ok](#finding-the-minimum-%CE%B1) [out](../../sibling/x.md)\n',
+      repo,
+    });
+    assert.deepEqual(
+      findings.map((f) => f.rule),
+      ['refs/link']
     );
   });
   test('checks yarn and specifiers inside fenced blocks, paths only in prose', () => {
@@ -372,6 +428,16 @@ describe('enforcedBy lessons', () => {
       dropEnforcedLessons(body),
       '- **Kept**: a judgment call.\n- **Also kept**: another judgment call.'
     );
+  });
+  test('sync drops a continuation paragraph after a blank line', () => {
+    const loose = [
+      '- **Checked**: a rule. <!-- enforcedBy: yarn lint:styles -->',
+      '',
+      '  A second paragraph of the checked rule.',
+      '',
+      'Kept paragraph.',
+    ].join('\n');
+    assert.equal(dropEnforcedLessons(loose), '\nKept paragraph.');
   });
   test('lint:ai verifies every enforcedBy reference', () => {
     const repo = {

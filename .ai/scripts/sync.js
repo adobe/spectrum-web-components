@@ -69,6 +69,7 @@ import {
   readFacts,
   rel,
   ROOT,
+  splitFrontmatter,
   trackedFiles,
 } from './ai-files.js';
 
@@ -96,11 +97,20 @@ const ENFORCED_BY = /<!--\s*enforcedBy:\s*(.+?)\s*-->/;
 export function dropEnforcedLessons(body) {
   const out = [];
   let skipIndent = null;
+  // Blank lines inside a dropped item: dropped if an indented continuation follows.
+  let blanks = [];
   for (const line of body.split('\n')) {
     const indent = line.match(/^\s*/)[0].length;
-    if (skipIndent !== null && line.trim() && indent > skipIndent) {
+    if (skipIndent !== null && !line.trim()) {
+      blanks.push(line);
       continue;
     }
+    if (skipIndent !== null && indent > skipIndent) {
+      blanks = [];
+      continue;
+    }
+    out.push(...blanks);
+    blanks = [];
     skipIndent = null;
     const item = line.match(/^(\s*)[-*+]\s/);
     if (item && ENFORCED_BY.test(line)) {
@@ -109,6 +119,7 @@ export function dropEnforcedLessons(body) {
     }
     out.push(line);
   }
+  out.push(...blanks);
   return out.join('\n');
 }
 
@@ -295,9 +306,39 @@ export async function syncAi({ write = false, readme = README } = {}) {
     (s) => inScope(s.file) && s.data && !s.error && Array.isArray(s.data.paths)
   );
 
+  // Refresh fact blocks in `.ai/` sources first, so the generated copies render from the
+  // refreshed text and one sync leaves no copy stale.
   const expected = new Map();
+  const facts = readFacts();
+  const factFiles = trackedFiles().filter(
+    (f) => f.startsWith('.ai/') && f.endsWith('.md')
+  );
+  const refreshFacts = async (filepath, current) => {
+    if (!current.includes('<!-- ai:facts:')) {
+      return;
+    }
+    const rendered = renderFactBlocks(current, facts);
+    errors.push(
+      ...rendered.errors.map((error) => `${rel(filepath)}: ${error}`)
+    );
+    if (!rendered.errors.length && rendered.text !== current) {
+      expected.set(filepath, await formatMarkdown(rendered.text, filepath));
+    }
+  };
+  for (const file of factFiles) {
+    const filepath = path.join(ROOT, file);
+    if (filepath !== readme && existsSync(filepath)) {
+      await refreshFacts(filepath, readFileSync(filepath, 'utf8'));
+    }
+  }
+  const renderSources = sources.map((source) =>
+    expected.has(source.file)
+      ? { ...source, body: splitFrontmatter(expected.get(source.file)).body }
+      : source
+  );
+
   for (const target of TARGETS) {
-    for (const source of sources) {
+    for (const source of renderSources) {
       const filepath = path.join(ROOT, target.dir, target.file(source));
       expected.set(filepath, await target.render(source, filepath));
     }
@@ -324,23 +365,11 @@ export async function syncAi({ write = false, readme = README } = {}) {
     }
   }
 
-  const facts = readFacts();
-  for (const file of trackedFiles().filter(
-    (f) => f.startsWith('.ai/') && f.endsWith('.md')
-  )) {
-    const filepath = path.join(ROOT, file);
-    if (!existsSync(filepath)) {
-      continue;
-    }
-    const current = expected.get(filepath) ?? readFileSync(filepath, 'utf8');
-    if (!current.includes('<!-- ai:facts:')) {
-      continue;
-    }
-    const rendered = renderFactBlocks(current, facts);
-    errors.push(...rendered.errors.map((error) => `${file}: ${error}`));
-    if (!rendered.errors.length && rendered.text !== current) {
-      expected.set(filepath, await formatMarkdown(rendered.text, filepath));
-    }
+  const readmeText =
+    expected.get(readme) ??
+    (existsSync(readme) ? readFileSync(readme, 'utf8') : null);
+  if (readmeText !== null && factFiles.includes(rel(readme))) {
+    await refreshFacts(readme, readmeText);
   }
 
   for (const [filepath, content] of expected) {

@@ -24,7 +24,8 @@
  * - [layout/unlisted] a unit directory that the manifest doesn't list
  * - [layout/stale-exception] an exception or todo for a file that now exists, or a check
  *   that doesn't apply to the unit's kind
- * - [layout/manifest] a malformed entry (unknown kind, missing elements, missing directory)
+ * - [layout/manifest] a malformed entry (unknown kind or genre, missing elements, missing
+ *   directory)
  *
  * Kinds:
  * - `full`: one element, with a core base class
@@ -45,6 +46,8 @@ import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const MANIFEST_FILE = path.join(ROOT, 'gen2/components.manifest.json');
+
+export const GENRES = new Set(['component', 'pattern']);
 
 export const KINDS = new Set([
   'full',
@@ -118,7 +121,13 @@ export function expectedFiles(unit) {
     unit.genre === 'component' &&
     (unit.kind === 'full' || unit.kind === 'multi-element');
   if (needsCore && !unit.core) {
-    add('core', `gen2/packages/core/components/${stem}/index.ts`);
+    // Without `core`, the base class is expected in the default folder; one `core`
+    // exception waives the whole base.
+    const core = `gen2/packages/core/components/${stem}`;
+    add('core', `${core}/index.ts`);
+    for (const { tag } of elements) {
+      add('core', `${core}/${pascal(tag)}.base.ts`);
+    }
   }
   if (unit.core) {
     add('core-index', `${unit.core}/index.ts`);
@@ -151,6 +160,12 @@ export function checkLayout(manifest, files) {
     const label = `${where}: ${name}`;
     if (!KINDS.has(unit.kind)) {
       errors.push(`${label}: layout/manifest: unknown kind '${unit.kind}'`);
+      continue;
+    }
+    if (!GENRES.has(unit.genre)) {
+      errors.push(
+        `${label}: layout/manifest: genre must be one of ${[...GENRES].join(', ')}, not '${unit.genre}'`
+      );
       continue;
     }
     for (const key of ['path', 'core']) {

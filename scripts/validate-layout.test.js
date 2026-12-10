@@ -83,6 +83,28 @@ describe('validate:layout', () => {
     const errors = checkLayout(manifest({ kind: 'multi-element' }), badgeFiles);
     assert.match(errors.join(), /layout\/manifest/);
   });
+  test('fails on a missing or unknown genre', () => {
+    for (const genre of [undefined, 'controller']) {
+      assert.match(
+        checkLayout(manifest({ genre }), badgeFiles).join(),
+        /layout\/manifest: genre must be one of/
+      );
+    }
+  });
+  test('expects the base class in the default core folder when core is omitted', () => {
+    const files = badgeFiles.filter((f) => !f.endsWith('Badge.base.ts'));
+    assert.match(
+      checkLayout(manifest({ core: undefined }), files).join(),
+      /Badge\.base\.ts: layout\/missing/
+    );
+    assert.deepEqual(
+      checkLayout(
+        manifest({ core: undefined, exceptions: { core: 'shared base' } }),
+        files.filter((f) => !f.startsWith(CORE))
+      ),
+      []
+    );
+  });
   test('derives files for multi-element, css-only, internal, and core-only kinds', () => {
     const files = (unit) => expectedFiles(unit).map((entry) => entry.file);
     const tabs = files({

@@ -111,10 +111,6 @@ export function checkReferences({
       target = posix
         .normalize(posix.join(posix.dirname(rel), decoded))
         .replace(/\/+$/, '');
-      // Links that leave the repository point at sibling checkouts such as spectrum-css.
-      if (target.startsWith('../')) {
-        continue;
-      }
       // Agent skill references are generated next to SKILL.md when the skills publish.
       if (
         rel.startsWith('gen2/packages/ai/skills/') &&
@@ -129,11 +125,13 @@ export function checkReferences({
     }
     if (anchor && target.endsWith('.md') && repo.files.has(target)) {
       const anchors = anchorsFor(target);
-      if (
-        anchors &&
-        !anchors.has(anchor.toLowerCase()) &&
-        !anchors.has(anchor)
-      ) {
+      let slug = anchor;
+      try {
+        slug = decodeURIComponent(anchor);
+      } catch {
+        // Keep the raw anchor; it reports as missing below.
+      }
+      if (anchors && !anchors.has(slug.toLowerCase()) && !anchors.has(slug)) {
         add(
           'refs/anchor',
           line,

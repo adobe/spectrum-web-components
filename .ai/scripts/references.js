@@ -261,7 +261,7 @@ function throughSymlink(repo, ref) {
 
 /** Package specifiers under the scopes this repository publishes. */
 const SPECIFIER =
-  /(?<![\w/.-])(@(?:adobe|spectrum-web-components)\/[a-z0-9][\w.-]*)((?:\/[\w.*<>{}$-]+)*)/g;
+  /(?<![\w/.-])(@(?:adobe|spectrum-web-components)\/[a-z0-9][\w.-]*)((?:\/[\w.*<>{}$[\]-]+)*)/g;
 
 function exportKeys(exportsField) {
   if (!exportsField) {
@@ -274,34 +274,105 @@ function exportKeys(exportsField) {
   return keys.every((k) => k.startsWith('.')) ? keys : ['.'];
 }
 
-const keyMatches = (key, subpath) => {
+/** The text `*` stands for when `key` matches `subpath`, `''` for an exact match, else `null`. */
+const keyMatch = (key, subpath) => {
   if (!key.includes('*')) {
-    return key === subpath;
+    return key === subpath ? '' : null;
   }
   const [before, after] = key.split('*');
-  return (
-    subpath.startsWith(before) &&
+  return subpath.startsWith(before) &&
     subpath.endsWith(after) &&
-    subpath.length > before.length + after.length - 1
-  );
+    subpath.length > before.length + after.length
+    ? subpath.slice(before.length, subpath.length - after.length)
+    : null;
 };
+
+/** The first file target of an `exports` value (a string or conditions), or `null`. */
+function exportTarget(value) {
+  if (value === null || typeof value === 'string') {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(exportTarget).find((t) => t) ?? null;
+  }
+  for (const condition of ['import', 'default', 'types']) {
+    if (condition in value) {
+      return exportTarget(value[condition]);
+    }
+  }
+  return null;
+}
+
+/**
+ * Resolve `subpath` (such as `./components/badge`) against a package's `exports` the way
+ * Node does: an exact key first, then the wildcard key with the longest prefix. Returns
+ * `{ key, target }`, where `target` has `*` filled in (`null` when the key blocks the
+ * subpath), or `null` when no key matches.
+ */
+export function resolveExport(exportsField, subpath) {
+  if (!exportsField || typeof exportsField !== 'object') {
+    return null;
+  }
+  let best = null;
+  for (const [key, value] of Object.entries(exportsField)) {
+    const star = keyMatch(key, subpath);
+    if (star === null) {
+      continue;
+    }
+    // Node's order: an exact key, then the longest prefix before `*`, then the longest key.
+    const rank = key.includes('*')
+      ? key.indexOf('*') * 1000 + key.length
+      : Infinity;
+    if (!best || rank > best.rank) {
+      const target = exportTarget(value);
+      best = { key, rank, target: target && target.replaceAll('*', star) };
+    }
+  }
+  return best && { key: best.key, target: best.target };
+}
+
+/**
+ * True when an export target (build output such as `./dist/components/badge/index.js`)
+ * has a tracked source file in the package: the same path without `dist/`, at the package
+ * root or in `src/`, as `.ts`, `.js`, or `.d.ts`.
+ */
+function targetHasSource(repo, pkg, target) {
+  const stem = target
+    .replace(/^\.\//, '')
+    .replace(/^dist\//, '')
+    .replace(/\.d\.ts$|\.[cm]?js$/, '');
+  if (/\.\w+$/.test(stem)) {
+    // A non-script asset such as CSS or JSON is built from sources elsewhere.
+    return true;
+  }
+  // Sources sit at the package root or in `src/` (the icons package).
+  return [stem, `src/${stem}`].some((source) => {
+    const base = pkg.dir === '.' ? source : `${pkg.dir}/${source}`;
+    return ['.ts', '.js', '.d.ts'].some((ext) => repo.files.has(base + ext));
+  });
+}
+
+/** Scope prefixes whose packages only this repository publishes. */
+const OWN_PACKAGES =
+  /^@(?:spectrum-web-components\/|adobe\/(?:swc|spectrum-wc)(?:[-/]|$))/;
 
 /**
  * Check every package specifier in `text`. Returns `[{ ref, message }]`. Packages outside
- * the workspace are skipped unless their scope is `@spectrum-web-components`, which only
- * this repository publishes.
+ * the workspace are skipped unless their name is one only this repository publishes
+ * (`@spectrum-web-components/*`, `@adobe/swc*`, `@adobe/spectrum-wc*`). A subpath must
+ * resolve through `exports` to a target that isn't `null` and has a tracked source file.
  */
 export function checkSpecifiers(repo, text) {
   const problems = [];
   for (const m of text.matchAll(SPECIFIER)) {
     const [ref, name, rawSubpath] = m;
     const cleaned = rawSubpath.replace(/[.,;:]+$/, '');
-    if (/[<>{}$*]/.test(name + cleaned)) {
+    if (/[<>{}$*[\]]/.test(name + cleaned)) {
       continue;
     }
     const pkg = repo.packages.get(name);
     if (!pkg) {
-      if (name.startsWith('@spectrum-web-components/')) {
+      if (OWN_PACKAGES.test(name)) {
         problems.push({
           ref: name + cleaned,
           message: `package '${name}' isn't a workspace package`,
@@ -315,11 +386,18 @@ export function checkSpecifiers(repo, text) {
       continue;
     }
     const subpath = `.${cleaned}`;
-    if (!keys.some((key) => keyMatches(key, subpath))) {
-      problems.push({
-        ref: ref.replace(/[.,;:]+$/, ''),
-        message: `'${name}${cleaned}' doesn't match an \`exports\` entry in ${pkg.dir}/package.json`,
-      });
+    const resolved = resolveExport(pkg.exports, subpath);
+    const where = `${pkg.dir}/package.json`;
+    let message = null;
+    if (!resolved) {
+      message = `'${name}${cleaned}' doesn't match an \`exports\` entry in ${where}`;
+    } else if (resolved.target === null) {
+      message = `'${name}${cleaned}' is blocked by the \`${resolved.key}\` export (\`null\`) in ${where}`;
+    } else if (!targetHasSource(repo, pkg, resolved.target)) {
+      message = `'${name}${cleaned}' resolves to ${resolved.target} through \`${resolved.key}\` in ${where}, but no tracked source file backs it`;
+    }
+    if (message) {
+      problems.push({ ref: ref.replace(/[.,;:]+$/, ''), message });
     }
   }
   return problems;
@@ -338,7 +416,8 @@ export function checkYarnCommands(repo, text, bins = new Set()) {
       .filter(Boolean)
       .map((t) => t.replace(/["',.]+$/, ''));
     const args = tokens.filter((t) => !t.startsWith('-'));
-    if (args.length === 0 || args.some((t) => PLACEHOLDER.test(t))) {
+    // Only the names are checked, so a placeholder argument (`yarn lint <file>`) is fine.
+    if (args.length === 0 || PLACEHOLDER.test(args[0])) {
       continue;
     }
     const [command, ...rest] = args;
@@ -346,7 +425,7 @@ export function checkYarnCommands(repo, text, bins = new Set()) {
       YARN_BUILTINS.has(name) || scripts.has(name) || bins.has(name);
     if (command === 'workspace') {
       const [name, script] = rest;
-      if (!name) {
+      if (!name || PLACEHOLDER.test(name)) {
         continue;
       }
       const pkg = repo.packages.get(name);
@@ -355,7 +434,11 @@ export function checkYarnCommands(repo, text, bins = new Set()) {
           ref: `yarn workspace ${name}`,
           message: `workspace '${name}' doesn't exist`,
         });
-      } else if (script && !known(script, pkg.scripts)) {
+      } else if (
+        script &&
+        !PLACEHOLDER.test(script) &&
+        !known(script, pkg.scripts)
+      ) {
         problems.push({
           ref: `yarn workspace ${name} ${script}`,
           message: `script '${script}' doesn't exist in ${pkg.dir}/package.json`,
@@ -364,7 +447,12 @@ export function checkYarnCommands(repo, text, bins = new Set()) {
       continue;
     }
     const script = command === 'run' ? rest[0] : command;
-    if (!script || command === 'workspaces' || !/^[a-z@]/i.test(script)) {
+    if (
+      !script ||
+      command === 'workspaces' ||
+      PLACEHOLDER.test(script) ||
+      !/^[a-z@]/i.test(script)
+    ) {
       continue;
     }
     if (!known(script)) {

@@ -308,7 +308,7 @@ export abstract class IconBase extends SizedMixin(SpectrumElement, {
 **1. `<swc-icon>` frame (swc): renders a slotted, consumer-supplied SVG.**
 
 ```ts
-// @adobe/spectrum-wc/icon/swc-icon.js
+// @adobe/spectrum-wc/components/icon/swc-icon.js
 import { IconBase } from '@adobe/spectrum-wc-core';
 
 export class Icon extends IconBase {
