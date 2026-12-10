@@ -10,8 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect, test } from '@playwright/test';
-import { gotoStory } from '@swc-test-helpers/playwright';
+import { expect, gotoStory, test } from '@swc-test-helpers/playwright';
 
 import type { TextField } from '@adobe/spectrum-wc/text-field';
 
@@ -128,5 +127,8 @@ test.describe('Forms - Trusted keyboard interactions', () => {
         JSON.stringify([null, null])
       );
     });
+    // The story checks wait for a task after the test; a paused clock would
+    // hold that task forever.
+    await page.clock.resume();
   });
 });

@@ -183,17 +183,19 @@ export abstract class AccordionBase extends SizedMixin(SpectrumElement, {
   }
 
   protected override update(changedProperties: PropertyValues): void {
-    validateEnum(this, {
-      property: 'level',
-      value: parseNumericText(this.level),
-      valid: ACCORDION_HEADING_LEVELS,
-      url: docsUrl('components-accordion'),
-    });
-    validateEnum(this, {
-      property: 'density',
-      valid: ACCORDION_DENSITIES,
-      url: docsUrl('components-accordion'),
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      validateEnum(this, {
+        property: 'level',
+        value: parseNumericText(this.level),
+        valid: ACCORDION_HEADING_LEVELS,
+        url: docsUrl('components-accordion'),
+      });
+      validateEnum(this, {
+        property: 'density',
+        valid: ACCORDION_DENSITIES,
+        url: docsUrl('components-accordion'),
+      });
+    }
     if (
       changedProperties.has('level') ||
       changedProperties.has('size') ||

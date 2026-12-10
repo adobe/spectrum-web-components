@@ -105,14 +105,20 @@ export class ThreadAlert extends SpectrumElement {
   protected override update(changedProperties: PropertyValues<this>): void {
     // `variant` has no property, so `validateEnum` can't check it.
     const variant = this.getAttribute('variant');
-    warnIf(
-      this,
-      variant !== null &&
-        !(THREAD_ALERT_VARIANTS as readonly string[]).includes(variant),
-      `<${this.localName}> expects "variant" to be one of: ${THREAD_ALERT_VARIANTS.join(', ')}. Received "${variant}".`,
-      docsUrl('patterns-ai-toolkit-thread-alert'),
-      { issues: [`variant="${variant}"`] }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        variant !== null &&
+          !(THREAD_ALERT_VARIANTS as readonly string[]).includes(variant),
+        `<${this.localName}> expects "variant" to be one of: ${THREAD_ALERT_VARIANTS.join(', ')}. Received "${variant}".`,
+        docsUrl('patterns-ai-toolkit-thread-alert'),
+        {
+          issues: [`variant="${variant}"`],
+          code: 'SWC-ENUM-INVALID',
+          subject: 'variant',
+        }
+      );
+    }
     super.update(changedProperties);
   }
 

@@ -386,16 +386,18 @@ export class PromptField extends SizedMixin(SpectrumElement, {
   }
 
   protected override update(changedProperties: PropertyValues<this>): void {
-    validateEnum(this, {
-      property: 'variant',
-      valid: PROMPT_FIELD_VARIANTS,
-      url: DOCS_URL,
-    });
-    validateEnum(this, {
-      property: 'loader',
-      valid: [...PIXEL_LOADER_ICON_NAMES, ...PIXEL_LOADER_PRESET_NAMES],
-      url: DOCS_URL,
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      validateEnum(this, {
+        property: 'variant',
+        valid: PROMPT_FIELD_VARIANTS,
+        url: DOCS_URL,
+      });
+      validateEnum(this, {
+        property: 'loader',
+        valid: [...PIXEL_LOADER_ICON_NAMES, ...PIXEL_LOADER_PRESET_NAMES],
+        url: DOCS_URL,
+      });
+    }
     super.update(changedProperties);
   }
 
@@ -1318,13 +1320,19 @@ export class PromptField extends SizedMixin(SpectrumElement, {
     }
 
     this._warnedMissingAccessibleLabel = true;
-    warnIf(
-      this,
-      true,
-      'The accessible-label is empty, so the prompt textarea has no accessible name. Set accessible-label to a localized name such as "AI prompt".',
-      DOCS_URL,
-      { type: 'accessibility', level: 'high' }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        true,
+        'The accessible-label is empty, so the prompt textarea has no accessible name. Set accessible-label to a localized name such as "AI prompt".',
+        DOCS_URL,
+        {
+          type: 'accessibility',
+          level: 'high',
+          code: 'SWC-ACCESSIBLE-NAME-MISSING',
+        }
+      );
+    }
   }
 
   private _warnIfMixedAttachmentTypes(): void {
@@ -1352,12 +1360,15 @@ export class PromptField extends SizedMixin(SpectrumElement, {
     }
 
     this._warnedMixedAttachmentTypes = true;
-    warnIf(
-      this,
-      true,
-      'The attachment slot contains both card and media upload attachments. Use one layout type per composer session (all card or all media). When uploads mix images and documents, normalize to media tiles with thumbnails and optional badges.',
-      DOCS_URL
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        true,
+        'The attachment slot contains both card and media upload attachments. Use one layout type per composer session (all card or all media). When uploads mix images and documents, normalize to media tiles with thumbnails and optional badges.',
+        DOCS_URL,
+        { code: 'SWC-SLOT-CONTENT-INVALID', subject: 'attachment' }
+      );
+    }
   }
 
   private _warnIfMissingLegalContent(): void {
@@ -1377,12 +1388,15 @@ export class PromptField extends SizedMixin(SpectrumElement, {
     }
 
     this._warnedMissingLegalContent = true;
-    warnIf(
-      this,
-      true,
-      'The legal slot is empty. Product implementations must provide Legal-approved disclaimer content via the legal slot.',
-      DOCS_URL
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        true,
+        'The legal slot is empty. Product implementations must provide Legal-approved disclaimer content via the legal slot.',
+        DOCS_URL,
+        { code: 'SWC-SLOT-REQUIRED', subject: 'legal' }
+      );
+    }
   }
 
   private get _isPopulated(): boolean {

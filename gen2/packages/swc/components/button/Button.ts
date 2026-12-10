@@ -169,39 +169,49 @@ export class Button extends PendingMixin(ButtonBase) {
   }
 
   protected override update(changedProperties: PropertyValues): void {
-    validateEnum(this, {
-      property: 'variant',
-      valid: BUTTON_VARIANTS,
-      url: docsUrl('components-button'),
-    });
-    validateEnum(this, {
-      property: 'fillStyle',
-      valid: BUTTON_FILL_STYLES,
-      url: docsUrl('components-button'),
-    });
-    if (this.staticColor) {
+    if (process.env.NODE_ENV !== 'production') {
       validateEnum(this, {
-        property: 'staticColor',
-        valid: BUTTON_STATIC_COLORS,
+        property: 'variant',
+        valid: BUTTON_VARIANTS,
         url: docsUrl('components-button'),
       });
+      validateEnum(this, {
+        property: 'fillStyle',
+        valid: BUTTON_FILL_STYLES,
+        url: docsUrl('components-button'),
+      });
+      if (this.staticColor) {
+        validateEnum(this, {
+          property: 'staticColor',
+          valid: BUTTON_STATIC_COLORS,
+          url: docsUrl('components-button'),
+        });
+      }
+      warnIf(
+        this,
+        this.fillStyle === 'outline' &&
+          (this.variant === 'accent' || this.variant === 'negative'),
+        `<${this.localName}> element only supports "fill-style=outline" with the "primary" and "secondary" variants.`,
+        docsUrl('components-button'),
+        {
+          issues: ['primary', 'secondary'],
+          code: 'SWC-ATTRIBUTE-CONFLICT',
+          subject: 'fill-style',
+        }
+      );
+      warnIf(
+        this,
+        Boolean(this.staticColor) &&
+          (this.variant === 'accent' || this.variant === 'negative'),
+        `<${this.localName}> element only supports "static-color" with the "primary" and "secondary" variants.`,
+        docsUrl('components-button'),
+        {
+          issues: ['primary', 'secondary'],
+          code: 'SWC-ATTRIBUTE-CONFLICT',
+          subject: 'static-color',
+        }
+      );
     }
-    warnIf(
-      this,
-      this.fillStyle === 'outline' &&
-        (this.variant === 'accent' || this.variant === 'negative'),
-      `<${this.localName}> element only supports "fill-style=outline" with the "primary" and "secondary" variants.`,
-      docsUrl('components-button'),
-      { issues: ['primary', 'secondary'] }
-    );
-    warnIf(
-      this,
-      Boolean(this.staticColor) &&
-        (this.variant === 'accent' || this.variant === 'negative'),
-      `<${this.localName}> element only supports "static-color" with the "primary" and "secondary" variants.`,
-      docsUrl('components-button'),
-      { issues: ['primary', 'secondary'] }
-    );
     super.update(changedProperties);
   }
 }

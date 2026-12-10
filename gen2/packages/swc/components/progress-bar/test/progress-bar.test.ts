@@ -189,6 +189,7 @@ export const ToggleIndeterminateTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const CustomRangeClampTest: Story = {
+  parameters: { expectedWarnings: ['SWC-VALUE-OUT-OF-RANGE'] },
   render: () => html`
     <swc-progress-bar min-value="0" max-value="10" value="3">
       <span slot="label">Steps completed</span>

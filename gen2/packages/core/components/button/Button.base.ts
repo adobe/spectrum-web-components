@@ -161,12 +161,18 @@ export abstract class ButtonBase<
 
   protected override update(changedProperties: PropertyValues): void {
     super.update(changedProperties);
-    warnIf(
-      this,
-      this.hasIcon && !this.hasLabel && !this.accessibleLabel,
-      `<${this.localName}> with an icon and no label must have an "accessible-label" attribute to be accessible.`,
-      this.docsHref,
-      { type: 'accessibility', issues: ['accessible-label'] }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        this.hasIcon && !this.hasLabel && !this.accessibleLabel,
+        `<${this.localName}> with an icon and no label must have an "accessible-label" attribute to be accessible.`,
+        this.docsHref,
+        {
+          type: 'accessibility',
+          issues: ['accessible-label'],
+          code: 'SWC-ACCESSIBLE-NAME-MISSING',
+        }
+      );
+    }
   }
 }

@@ -210,24 +210,28 @@ export class PixelLoader extends SpectrumElement {
   // `"undefined"` is the Storybook "unset" sentinel `_resolvedPreset` guards
   // against, so it is excluded here too.
   private _validateProps(changed: PropertyValues): void {
-    if (changed.has('icon')) {
-      validateEnum(this, {
-        property: 'icon',
-        valid: PIXEL_LOADER_ICON_NAMES,
-        url: DOCS_URL,
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      if (changed.has('icon')) {
+        validateEnum(this, {
+          property: 'icon',
+          valid: PIXEL_LOADER_ICON_NAMES,
+          url: DOCS_URL,
+        });
+      }
     }
 
     // Cast for the runtime value: an attribute can carry any string, and the
     // `"undefined"` sentinel is not part of the declared type.
     const preset = this.preset as string | undefined;
-    if (changed.has('preset') && preset && preset !== 'undefined') {
-      validateEnum(this, {
-        property: 'preset',
-        value: preset,
-        valid: PIXEL_LOADER_PRESET_NAMES,
-        url: DOCS_URL,
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      if (changed.has('preset') && preset && preset !== 'undefined') {
+        validateEnum(this, {
+          property: 'preset',
+          value: preset,
+          valid: PIXEL_LOADER_PRESET_NAMES,
+          url: DOCS_URL,
+        });
+      }
     }
   }
 

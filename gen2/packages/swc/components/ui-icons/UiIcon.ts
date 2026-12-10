@@ -62,13 +62,15 @@ export class UiIcon extends IconBase {
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     super.willUpdate(changed);
-    // An unknown icon renders nothing.
-    if (changed.has('icon') && this.icon) {
-      validateEnum(this, {
-        property: 'icon',
-        valid: UI_ICON_NAMES,
-        url: docsUrl('components-ui-icons'),
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      // An unknown icon renders nothing.
+      if (changed.has('icon') && this.icon) {
+        validateEnum(this, {
+          property: 'icon',
+          valid: UI_ICON_NAMES,
+          url: docsUrl('components-ui-icons'),
+        });
+      }
     }
   }
 

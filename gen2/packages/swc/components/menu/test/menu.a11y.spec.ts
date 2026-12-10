@@ -10,8 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect, test } from '@playwright/test';
-import { gotoStory } from '@swc-test-helpers/playwright';
+import { expect, gotoStory, test } from '@swc-test-helpers/playwright';
 
 /**
  * Playwright tests for Menu (2nd Generation): ARIA-tree snapshots of the closed
@@ -224,6 +223,9 @@ test.describe('Menu - native dismissal', () => {
 
     await trigger.click();
     await expect(menu).toHaveJSProperty('open', true);
+    // Until placement runs (after web fonts load), the surface sits at the
+    // top-left corner that the outside press targets.
+    await expect(menu).toHaveAttribute('actual-placement');
     // A trusted pointer press in the empty top-left corner is outside the
     // menu and its trigger, so it light-dismisses.
     await page.mouse.click(2, 2);

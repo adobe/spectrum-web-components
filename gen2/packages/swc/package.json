@@ -18,6 +18,7 @@
     "./*": {
       "source": "./components/*/index.ts",
       "types": "./dist/components/*/index.d.ts",
+      "development": "./dist/components/*/index.dev.js",
       "import": "./dist/components/*/index.js"
     },
     "./*.css": {
@@ -27,12 +28,14 @@
     "./components/*": {
       "source": "./components/*/index.ts",
       "types": "./dist/components/*/index.d.ts",
+      "development": "./dist/components/*/index.dev.js",
       "import": "./dist/components/*/index.js"
     },
     "./components/*.css.js": null,
     "./components/*.js": {
       "source": "./components/*.ts",
       "types": "./dist/components/*.d.ts",
+      "development": "./dist/components/*.dev.js",
       "default": "./dist/components/*.js"
     },
     "./customElements": "./dist/custom-elements.json",
@@ -51,22 +54,26 @@
     "./patterns/*": {
       "source": "./patterns/*/index.ts",
       "types": "./dist/patterns/*/index.d.ts",
+      "development": "./dist/patterns/*/index.dev.js",
       "import": "./dist/patterns/*/index.js"
     },
     "./patterns/*.css.js": null,
     "./patterns/*.js": {
       "source": "./patterns/*.ts",
       "types": "./dist/patterns/*.d.ts",
+      "development": "./dist/patterns/*.dev.js",
       "default": "./dist/patterns/*.js"
     },
     "./patterns/*/index.js": {
       "source": "./patterns/*/index.ts",
       "types": "./dist/patterns/*/index.d.ts",
+      "development": "./dist/patterns/*/index.dev.js",
       "import": "./dist/patterns/*/index.js"
     },
     "./registry": {
       "source": "./registry/index.ts",
       "types": "./dist/registry/index.d.ts",
+      "development": "./dist/registry/index.dev.js",
       "import": "./dist/registry/index.js"
     }
   },
@@ -76,9 +83,9 @@
   "scripts": {
     "analyze": "cem analyze --config cem.config.js",
     "analyze:watch": "cem analyze --config cem.config.js --watch",
-    "build": "vite build && yarn analyze",
+    "build": "SWC_LIB_BUILD=production vite build && SWC_LIB_BUILD=development vite build && yarn analyze",
     "clean": "rimraf dist",
-    "dev": "vite build --watch",
+    "dev": "SWC_LIB_BUILD=development vite build --watch",
     "dev:core": "yarn workspace @adobe/spectrum-wc-core dev",
     "generate:contributor-docs": "node .storybook/scripts/generate-contributor-docs.mjs",
     "generate:ui-icons": "node components/ui-icons/scripts/generate-ui-icons.mjs && prettier --write \"components/ui-icons/icon-set/*.ts\"",

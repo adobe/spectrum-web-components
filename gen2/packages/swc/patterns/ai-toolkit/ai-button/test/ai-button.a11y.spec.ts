@@ -10,8 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect, test } from '@playwright/test';
-import { gotoStory } from '@swc-test-helpers/playwright';
+import { expect, gotoStory, test } from '@swc-test-helpers/playwright';
 
 import type { AiButton } from '../AiButton.js';
 
@@ -140,7 +139,10 @@ for (const mode of ['light', 'dark'] as const) {
           fixture.style.background = background;
           fixture.style.padding = '32px';
           fixture.style.colorScheme = mode;
-          fixture.append(document.createElement('swc-ai-button'));
+          const button = document.createElement('swc-ai-button');
+          // Named from the start, so its first render doesn't warn.
+          button.textContent = 'Ask AI';
+          fixture.append(button);
           document.body.prepend(fixture);
         },
         { mode, background }
@@ -153,7 +155,9 @@ for (const mode of ['light', 'dark'] as const) {
             async (element: AiButton, { size, iconOnly }) => {
               element.size = size;
               element.textContent = iconOnly ? '' : 'Ask AI';
-              element.accessibleLabel = iconOnly ? 'Ask AI' : undefined;
+              // Always set: the slotted text only names the button after its
+              // `slotchange`, so removing the label here would warn.
+              element.accessibleLabel = 'Ask AI';
               await element.updateComplete;
             },
             { size, iconOnly }

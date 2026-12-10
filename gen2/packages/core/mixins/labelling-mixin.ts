@@ -224,6 +224,9 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
     }
 
     private _warnMissingAccessibleName(): void {
+      if (process.env.NODE_ENV === 'production') {
+        return;
+      }
       // Early return when a name is present so the message is not built on
       // every named render.
       if (this._hasAccessibleName) {
@@ -245,12 +248,16 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
             'set the "accessible-label" attribute (or "accessibleLabel" property), or',
             'set "accessible-labelledby" (or "accessibleLabelledby") to reference an external label.',
           ],
+          code: 'SWC-ACCESSIBLE-NAME-MISSING',
         }
       );
     }
 
     /** @internal Warns when a field is named only by its `placeholder` (unreliable as an accessible name). */
     private _warnPlaceholderOnlyName(): void {
+      if (process.env.NODE_ENV === 'production') {
+        return;
+      }
       if (this._hasAccessibleName || !this.placeholder) {
         return;
       }
@@ -266,6 +273,7 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
             'set the "accessible-label" attribute (or "accessibleLabel" property), or',
             'set "accessible-labelledby" (or "accessibleLabelledby") to reference an external label.',
           ],
+          code: 'SWC-ACCESSIBLE-NAME-PLACEHOLDER',
         }
       );
     }
@@ -275,6 +283,9 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
      * which does not name the field. Skipped for internals-based hosts.
      */
     private _warnHostAriaLabel(): void {
+      if (process.env.NODE_ENV === 'production') {
+        return;
+      }
       if (this.labelInternals) {
         return;
       }
@@ -296,6 +307,8 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
             'use "accessible-label" (or "accessibleLabel") for a string name, or',
             'use "accessible-labelledby" (or "accessibleLabelledby") to reference elements.',
           ],
+          code: 'SWC-ATTRIBUTE-IGNORED',
+          subject: 'host-aria',
         }
       );
     }
@@ -305,6 +318,9 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
      * resolves to no element (a silent failure otherwise).
      */
     private _warnUnresolvedLabelledby(): void {
+      if (process.env.NODE_ENV === 'production') {
+        return;
+      }
       const root = this.getRootNode() as Document | ShadowRoot;
       const unresolved = this._labelledbyIds.filter(
         (id) => !(root.getElementById?.(id) ?? null)
@@ -326,6 +342,8 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
             "reference elements that share the field's root (document or shadow root), and",
             'ensure they exist before the field renders (ids are resolved once per render).',
           ],
+          code: 'SWC-IDREF-UNRESOLVED',
+          subject: 'accessible-labelledby',
         }
       );
     }
@@ -335,6 +353,9 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
      * are set (two competing programmatic names; `accessibleLabelledby` wins).
      */
     private _warnLabelConflict(): void {
+      if (process.env.NODE_ENV === 'production') {
+        return;
+      }
       // Only two programmatic name sources conflict; a visible label never does.
       if (
         this._resolvedLabelledbyElements.length === 0 ||
@@ -352,6 +373,8 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
           issues: [
             'set only one of "accessible-labelledby" or "accessible-label".',
           ],
+          code: 'SWC-ATTRIBUTE-CONFLICT',
+          subject: 'accessible-label',
         }
       );
     }

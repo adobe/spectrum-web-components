@@ -190,21 +190,25 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
   protected override update(changedProperties: PropertyValues): void {
     const { VARIANTS, DENSITIES } = constructorOf(this, CardBase);
 
-    if (changedProperties.has('variant')) {
-      validateEnum(this, {
-        property: 'variant',
-        valid: VARIANTS,
-        url: docsUrl('components-card'),
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      if (changedProperties.has('variant')) {
+        validateEnum(this, {
+          property: 'variant',
+          valid: VARIANTS,
+          url: docsUrl('components-card'),
+        });
+      }
     }
 
-    if (changedProperties.has('density')) {
-      validateEnum(this, {
-        property: 'density',
-        valid: DENSITIES,
-        url: docsUrl('components-card'),
-        options: { level: 'low' },
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      if (changedProperties.has('density')) {
+        validateEnum(this, {
+          property: 'density',
+          valid: DENSITIES,
+          url: docsUrl('components-card'),
+          options: { level: 'low' },
+        });
+      }
     }
 
     super.update(changedProperties);
@@ -223,15 +227,22 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
       }
     }
 
-    warnIf(
-      this,
-      changedProperties.has('titleAsLink') &&
-        this.titleAsLink &&
-        !this.getTitleLinkElement(),
-      `<${this.localName}> has "title-as-link" set but no link element was found in the "title" slot.`,
-      docsUrl('components-card'),
-      { level: 'high', issues: ['title-as-link'] }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        changedProperties.has('titleAsLink') &&
+          this.titleAsLink &&
+          !this.getTitleLinkElement(),
+        `<${this.localName}> has "title-as-link" set but no link element was found in the "title" slot.`,
+        docsUrl('components-card'),
+        {
+          level: 'high',
+          issues: ['title-as-link'],
+          code: 'SWC-ATTRIBUTE-IGNORED',
+          subject: 'title-as-link',
+        }
+      );
+    }
 
     if (changedProperties.has('size')) {
       this.checkActionsSupport();
@@ -276,15 +287,22 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
     if (!isDebug()) {
       return;
     }
-    warnIf(
-      this,
-      !this.actionsSupported &&
-        (this.getActionsSlotElement()?.assignedElements({ flatten: true })
-          .length ?? 0) > 0,
-      `<${this.localName}> has content in the "actions" slot, but actions are not supported for this card (size="${this.size}").`,
-      docsUrl('components-card'),
-      { level: 'medium', issues: ['actions'] }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        !this.actionsSupported &&
+          (this.getActionsSlotElement()?.assignedElements({ flatten: true })
+            .length ?? 0) > 0,
+        `<${this.localName}> has content in the "actions" slot, but actions are not supported for this card (size="${this.size}").`,
+        docsUrl('components-card'),
+        {
+          level: 'medium',
+          issues: ['actions'],
+          code: 'SWC-SLOT-CONTENT-INVALID',
+          subject: 'actions',
+        }
+      );
+    }
   }
 
   /**

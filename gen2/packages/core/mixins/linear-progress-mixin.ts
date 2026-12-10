@@ -305,24 +305,26 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
       // Range checks compare properties only, so they run before render.
       // Both the range and the value are kept as set; rendering and ARIA use
       // the sanitized range and clamped value instead.
-      if (isDebug()) {
-        this.warnInvalidRange();
-        this.warnValueOutOfRange();
-      }
+      if (process.env.NODE_ENV !== 'production') {
+        if (isDebug()) {
+          this.warnInvalidRange();
+          this.warnValueOutOfRange();
+        }
 
-      validateEnum(this, {
-        property: 'labelPosition',
-        valid: LINEAR_PROGRESS_LABEL_POSITIONS,
-        url: this.docsHref,
-      });
-
-      // `static-color` is optional; unset means the default colors.
-      if (this.staticColor != null) {
         validateEnum(this, {
-          property: 'staticColor',
-          valid: LINEAR_PROGRESS_STATIC_COLORS,
+          property: 'labelPosition',
+          valid: LINEAR_PROGRESS_LABEL_POSITIONS,
           url: this.docsHref,
         });
+
+        // `static-color` is optional; unset means the default colors.
+        if (this.staticColor != null) {
+          validateEnum(this, {
+            property: 'staticColor',
+            valid: LINEAR_PROGRESS_STATIC_COLORS,
+            url: this.docsHref,
+          });
+        }
       }
 
       super.update(changes);
@@ -343,12 +345,15 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
       // label slot (tracked by a slot controller that requests an update without
       // surfacing a changed property), so re-check on every dev render and let
       // the warning dedup handle repeats rather than gating on one property.
-      if (isDebug()) {
+      if (process.env.NODE_ENV !== 'production' && isDebug()) {
         this.warnMissingAccessibleName();
       }
     }
 
     private warnInvalidRange(): void {
+      if (process.env.NODE_ENV === 'production') {
+        return;
+      }
       const minValue = parseNumericText(this.minValue);
       const maxValue = parseNumericText(this.maxValue);
       const isFiniteRange =
@@ -364,11 +369,14 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
         true,
         `<${this.localName}> expects "min-value" and "max-value" to be finite numbers with "min-value" no greater than "max-value". Received ${received}; rendering the range [${this.sanitizedMin}, ${this.sanitizedMax}].`,
         this.docsHref,
-        { issues: [received] }
+        { issues: [received], code: 'SWC-VALUE-INVALID', subject: 'range' }
       );
     }
 
     private warnValueOutOfRange(): void {
+      if (process.env.NODE_ENV === 'production') {
+        return;
+      }
       const value = parseNumericText(this.value);
       const min = this.sanitizedMin;
       const max = this.sanitizedMax;
@@ -391,11 +399,16 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
             'set "value" to a number within the "min-value" and "max-value" range, or',
             'adjust "min-value"/"max-value" so the range includes the value.',
           ],
+          code: 'SWC-VALUE-OUT-OF-RANGE',
+          subject: 'value',
         }
       );
     }
 
     private warnMissingAccessibleName(): void {
+      if (process.env.NODE_ENV === 'production') {
+        return;
+      }
       // Early return when a name is present so the message is not built on
       // every render (this runs unconditionally in dev).
       if (this.hasLabelSlotContent || this.accessibleLabel) {
@@ -412,6 +425,7 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
             'add visible label content via the "label" named slot, or',
             'set the "accessible-label" attribute (or "accessibleLabel" property) when there is no visible label.',
           ],
+          code: 'SWC-ACCESSIBLE-NAME-MISSING',
         }
       );
     }

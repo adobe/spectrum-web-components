@@ -204,6 +204,7 @@ export const PropertyMutationTest: Story = {
 };
 
 export const AccessibleLabelTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-infield-button>
       <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
@@ -523,6 +524,7 @@ export const AccessibilityTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const IconOnlyMissingLabelWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-infield-button>
       <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>

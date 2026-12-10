@@ -136,17 +136,23 @@ export function PendingMixin<
 
     protected override update(changedProperties: PropertyValues): void {
       super.update(changedProperties);
-      // Guard the `disabled` read with an `in` check rather than a cast: not
-      // every host that applies this mixin necessarily has a `disabled`
-      // property.
-      const hasDisabled = 'disabled' in this && this.disabled === true;
-      warnIf(
-        this,
-        this.pending && hasDisabled,
-        `<${this.localName}> should not set both "pending" and "disabled" simultaneously. Use "pending" to keep the element focusable while unavailable, or "disabled" to fully remove it from the tab order.`,
-        componentDocsHref(this),
-        { issues: ['pending + disabled'] }
-      );
+      if (process.env.NODE_ENV !== 'production') {
+        // Guard the `disabled` read with an `in` check rather than a cast: not
+        // every host that applies this mixin necessarily has a `disabled`
+        // property.
+        const hasDisabled = 'disabled' in this && this.disabled === true;
+        warnIf(
+          this,
+          this.pending && hasDisabled,
+          `<${this.localName}> should not set both "pending" and "disabled" simultaneously. Use "pending" to keep the element focusable while unavailable, or "disabled" to fully remove it from the tab order.`,
+          componentDocsHref(this),
+          {
+            issues: ['pending + disabled'],
+            code: 'SWC-ATTRIBUTE-CONFLICT',
+            subject: 'pending',
+          }
+        );
+      }
     }
   }
   return PendingElement as unknown as T & Constructor<PendingInterface>;

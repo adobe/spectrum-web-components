@@ -14,12 +14,15 @@ import { html } from 'lit';
 import { expect, spyOn } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
+import { docsUrl } from '../../utils/docs-href.js';
 import {
   buildGroupedWarningArgs,
   installDevMode,
   recordAffectedElement,
+  registerCoreVersion,
   warningId,
 } from '../spectrum-element.js';
+import { coreVersion } from '../version.js';
 
 export default {
   title: 'Utils/Dev validation/Dedup tests',
@@ -228,6 +231,19 @@ export const InstallDevModeTest: Story = {
         }
       );
 
+      await step(
+        'a second copy of core keeps the issued warnings and logs the notice once',
+        async () => {
+          const issued = window.__swc.issuedWarnings;
+          consoleWarn.mockClear();
+          installDevMode();
+          await flushWarnings();
+
+          expect(window.__swc.issuedWarnings).toBe(issued);
+          expect(loggedNotice()).toBe(false);
+        }
+      );
+
       await step('keeps other settings set before load', async () => {
         window.__swc = {
           verbose: true,
@@ -292,6 +308,155 @@ export const InstallDevModeTest: Story = {
     } finally {
       consoleWarn.mockRestore();
       window.__swc = original;
+    }
+  },
+};
+
+// A warning with a code is identified by the code, not the message, so
+// editing a message never changes which warnings are deduplicated.
+export const WarningCodeTest: Story = {
+  play: async ({ step }) => {
+    await step('the key is the tag name, code, and subject', () => {
+      expect(
+        warningId(
+          'swc-badge',
+          'api',
+          'default',
+          'first wording',
+          'SWC-ENUM-INVALID',
+          'variant=banana'
+        )
+      ).toBe(
+        warningId(
+          'swc-badge',
+          'api',
+          'high',
+          'edited wording',
+          'SWC-ENUM-INVALID',
+          'variant=banana'
+        )
+      );
+      expect(
+        warningId('swc-badge', 'api', 'default', 'm', 'SWC-ENUM-INVALID', 'a')
+      ).not.toBe(
+        warningId('swc-badge', 'api', 'default', 'm', 'SWC-ENUM-INVALID', 'b')
+      );
+    });
+
+    await step('the output starts with the code and links its section', () => {
+      const args = buildGroupedWarningArgs(
+        { ...makeBatch(1, 1), code: 'SWC-ENUM-INVALID' },
+        false
+      );
+      expect(String(args[0])).toMatch(/^\[SWC-ENUM-INVALID\] /);
+      expect(
+        args.some((arg) =>
+          String(arg).includes(
+            `${docsUrl('guides-dev-mode-warnings')}#swc-enum-invalid`
+          )
+        )
+      ).toBe(true);
+    });
+  },
+};
+
+// `onWarning` handlers get each grouped warning once, with its code.
+export const OnWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-VALUE-INVALID'] },
+  play: async ({ step }) => {
+    const consoleWarn = spyOn(console, 'warn').mockImplementation(() => {});
+    const received: SWCWarning[] = [];
+    const stop = window.__swc.onWarning!((warning) => received.push(warning));
+    const element = document.createElement('div');
+    const url = docsUrl('guides-dev-mode-warnings');
+    try {
+      await step('a handler gets one call per grouped warning', async () => {
+        window.__swc.warn(element, 'First wording.', url, {
+          code: 'SWC-VALUE-INVALID',
+          subject: 'on-warning-test',
+        });
+        window.__swc.warn(element, 'Edited wording.', url, {
+          code: 'SWC-VALUE-INVALID',
+          subject: 'on-warning-test',
+        });
+        await Promise.resolve();
+        expect(received).toHaveLength(1);
+        expect(received[0]).toMatchObject({
+          code: 'SWC-VALUE-INVALID',
+          subject: 'on-warning-test',
+          message: 'First wording.',
+          localName: 'div',
+          count: 1,
+        });
+      });
+
+      await step('the returned function removes the handler', async () => {
+        stop();
+        window.__swc.warn(element, 'After stop.', url, {
+          code: 'SWC-VALUE-INVALID',
+          subject: 'on-warning-test-after-stop',
+        });
+        await Promise.resolve();
+        expect(received).toHaveLength(1);
+      });
+    } finally {
+      stop();
+      consoleWarn.mockRestore();
+    }
+  },
+};
+
+// Each copy of core records its version in a realm-wide list; a second
+// version on the page warns once.
+export const MultipleCoreVersionsTest: Story = {
+  parameters: { expectedWarnings: ['SWC-MULTIPLE-CORE-VERSIONS'] },
+  play: async ({ step }) => {
+    const realm = globalThis as unknown as Record<symbol, unknown[]>;
+    const key = Symbol.for('swc.core.versions');
+    const copiesKey = Symbol.for('swc.core.copies');
+    const loaded = [...realm[key]] as string[];
+    const loadedCopies = [...realm[copiesKey]];
+    const consoleWarn = spyOn(console, 'warn').mockImplementation(() => {});
+    const received: SWCWarning[] = [];
+    const stop = window.__swc.onWarning!((warning) => received.push(warning));
+    try {
+      await step('the loaded version is recorded once', async () => {
+        expect(loaded).toContain(coreVersion);
+        expect(registerCoreVersion(coreVersion)).toEqual(loaded);
+        await Promise.resolve();
+        expect(received).toHaveLength(0);
+      });
+
+      await step('a second version warns with both versions', async () => {
+        registerCoreVersion('0.0.0-other', {});
+        await Promise.resolve();
+        expect(received).toHaveLength(1);
+        expect(received[0].code).toBe('SWC-MULTIPLE-CORE-VERSIONS');
+        expect(received[0].issues).toEqual(
+          [...loaded, '0.0.0-other'].map(
+            (version) => `@adobe/spectrum-wc-core@${version}`
+          )
+        );
+      });
+
+      await step('a second copy of the same version warns too', async () => {
+        realm[key].splice(0, realm[key].length, ...loaded);
+        realm[copiesKey].splice(0, realm[copiesKey].length, ...loadedCopies);
+        received.length = 0;
+        registerCoreVersion(coreVersion, {});
+        await Promise.resolve();
+        expect(received).toHaveLength(1);
+        expect(received[0].issues).toEqual(
+          [...loaded, coreVersion].map(
+            (version) => `@adobe/spectrum-wc-core@${version}`
+          )
+        );
+      });
+    } finally {
+      realm[key].splice(0, realm[key].length, ...loaded);
+      realm[copiesKey].splice(0, realm[copiesKey].length, ...loadedCopies);
+      stop();
+      consoleWarn.mockRestore();
     }
   },
 };

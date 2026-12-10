@@ -115,14 +115,16 @@ export abstract class AvatarBase extends SpectrumElement {
   // ──────────────────────
 
   protected override update(changes: PropertyValues): void {
-    // An invalid size is kept as set; it matches no size selector in the
-    // stylesheet, so the avatar renders at the default size.
-    validateEnum(this, {
-      property: 'size',
-      value: parseNumericText(this.size),
-      valid: AVATAR_VALID_SIZES,
-      url: docsUrl('components-avatar'),
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      // An invalid size is kept as set; it matches no size selector in the
+      // stylesheet, so the avatar renders at the default size.
+      validateEnum(this, {
+        property: 'size',
+        value: parseNumericText(this.size),
+        valid: AVATAR_VALID_SIZES,
+        url: docsUrl('components-avatar'),
+      });
+    }
     super.update(changes);
   }
 
@@ -154,18 +156,21 @@ export abstract class AvatarBase extends SpectrumElement {
   }
 
   private _warnMissingAlt(): void {
-    warnIf(
-      this,
-      this.alt === undefined && !this.decorative,
-      `<${this.localName}> is missing an \`alt\` attribute. Provide a text description or pass \`alt=""\` and mark it as \`decorative\`.`,
-      docsUrl('components-avatar'),
-      {
-        type: 'accessibility',
-        issues: [
-          'Provide an `alt` attribute with meaningful alternative text, or',
-          'Set `alt=""` and mark the image as `decorative` (hidden from screen readers).',
-        ],
-      }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        this.alt === undefined && !this.decorative,
+        `<${this.localName}> is missing an \`alt\` attribute. Provide a text description or pass \`alt=""\` and mark it as \`decorative\`.`,
+        docsUrl('components-avatar'),
+        {
+          type: 'accessibility',
+          issues: [
+            'Provide an `alt` attribute with meaningful alternative text, or',
+            'Set `alt=""` and mark the image as `decorative` (hidden from screen readers).',
+          ],
+          code: 'SWC-ACCESSIBLE-NAME-MISSING',
+        }
+      );
+    }
   }
 }

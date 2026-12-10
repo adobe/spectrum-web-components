@@ -427,27 +427,29 @@ export abstract class TextFieldBase extends SizedMixin(
   }
 
   protected override update(changedProperties: PropertyValues): void {
-    validateEnum(this, {
-      property: 'type',
-      valid: TEXT_FIELD_TYPES,
-      url: DOCS_URL,
-    });
-    validateEnum(this, {
-      property: 'labelPosition',
-      valid: TEXT_FIELD_LABEL_POSITIONS,
-      url: DOCS_URL,
-    });
-    validateEnum(this, {
-      property: 'necessityIndicator',
-      valid: TEXT_FIELD_NECESSITY_INDICATORS,
-      url: DOCS_URL,
-    });
-    if (this.fieldStatus !== undefined) {
+    if (process.env.NODE_ENV !== 'production') {
       validateEnum(this, {
-        property: 'fieldStatus',
-        valid: TEXT_FIELD_STATUSES,
+        property: 'type',
+        valid: TEXT_FIELD_TYPES,
         url: DOCS_URL,
       });
+      validateEnum(this, {
+        property: 'labelPosition',
+        valid: TEXT_FIELD_LABEL_POSITIONS,
+        url: DOCS_URL,
+      });
+      validateEnum(this, {
+        property: 'necessityIndicator',
+        valid: TEXT_FIELD_NECESSITY_INDICATORS,
+        url: DOCS_URL,
+      });
+      if (this.fieldStatus !== undefined) {
+        validateEnum(this, {
+          property: 'fieldStatus',
+          valid: TEXT_FIELD_STATUSES,
+          url: DOCS_URL,
+        });
+      }
     }
     this.fieldAssoc.syncDisabledState();
     super.update(changedProperties);
