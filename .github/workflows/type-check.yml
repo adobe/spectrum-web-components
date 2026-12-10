@@ -7,7 +7,9 @@ name: Type Check
 # Diagnostics are annotated inline via a GitHub problem matcher (no
 # third-party actions). The check fails on any type error anywhere in
 # gen2/packages/** (whole-repo gate), so the backlog must be green on main.
-# Triage locally with the same `yarn type-check`.
+# Triage locally with the same `yarn type-check` (or `yarn verify:changed`).
+# It also runs on pushes to main, so a semantic conflict between two pull
+# requests that each passed shows up right after the merge.
 #
 # Lit-template semantics (unknown tag/attribute, binding types) are a dev-time
 # concern handled in the editor; ESLint (eslint-plugin-lit / -lit-a11y / -wc)
@@ -15,6 +17,10 @@ name: Type Check
 #
 
 on:
+  push:
+    branches:
+      - main
+
   pull_request:
     branches:
       - main
@@ -42,10 +48,12 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
+      # tsc needs no history.
       - name: Check out code
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          persist-credentials: false
 
       - name: Use Node version from .nvmrc
         uses: actions/setup-node@v7
@@ -57,13 +65,14 @@ jobs:
         run: corepack enable
 
       ## --- YARN CACHE --- ##
+      # `.yarnrc.yml` sets `cacheFolder: ~/.cache/yarn`.
       - name: Check for cached dependencies
         continue-on-error: true
         id: cache-dependencies
         uses: actions/cache@v6
         with:
           path: |
-            .cache/yarn
+            ~/.cache/yarn
             node_modules
           key: ubuntu-26.04-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock') }}
 

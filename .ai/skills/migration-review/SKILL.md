@@ -1,6 +1,6 @@
 ---
 name: migration-review
-description: Phase 8 of gen1 to gen2 component migration. Use to run final checks (lint, type-check, tests, Storybook), regenerate the workstream status table, and open a PR.
+description: Phase 8 of gen1 to gen2 component migration. Use to run final checks (verify, type-check, Storybook), regenerate the workstream status table, and open a PR.
 ---
 
 # Migration review (Phase 8)

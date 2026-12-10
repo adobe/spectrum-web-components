@@ -1,0 +1,62 @@
+name: Copilot Setup Steps
+#
+# Prepares the environment for the Copilot coding agent (and Copilot code
+# review) so it can run the same checks as contributors: `yarn verify:changed`,
+# `yarn type-check:gen2`, and the gen2 Vitest browser tests. The agent's
+# firewall applies only after these steps, so browser downloads happen here.
+#
+# The job must be named `copilot-setup-steps`. Changes to this file run it on
+# the pull request; you can also run it from the Actions tab.
+#
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+  push:
+    paths:
+      - .github/workflows/copilot-setup-steps.yml
+
+permissions:
+  contents: read
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      # Full history so `yarn verify:changed` can find the merge base with
+      # origin/main.
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Use Node version from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: yarn
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      # Same Playwright version as the gen2 Vitest browser tests
+      # (gen2/packages/swc/package.json). Chromium is the local default.
+      - name: Install Playwright Chromium for gen2 tests
+        run: yarn workspace @adobe/spectrum-wc playwright install --with-deps chromium
+
+      # The gen2 tests and Storybook read dist/custom-elements.json.
+      - name: Generate the Custom Elements Manifest
+        run: yarn workspace @adobe/spectrum-wc analyze
+
+      # Warms the incremental build info so the agent's first type-check is
+      # fast, and fails early if main doesn't type-check.
+      - name: Type-check gen2
+        run: yarn type-check:gen2

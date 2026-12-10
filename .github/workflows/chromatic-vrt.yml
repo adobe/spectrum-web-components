@@ -26,7 +26,61 @@ permissions:
   contents: read
   pull-requests: write
 
+# Several label events on one pull request (for example adding two labels at
+# once) start one build, not several. Other events get their own group.
+concurrency:
+  group: chromatic-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
+  # The required "UI Tests" check comes from Chromatic and appears only after
+  # a build runs, which happens only when the pull request has the `run_vrt`
+  # or `skip_vrt` label. Without a label the check stays missing and the merge
+  # is blocked with no explanation, so this job says why in a PR comment and
+  # removes the comment once a label is added. It doesn't change when
+  # Chromatic runs.
+  vrt-label-hint:
+    name: VRT label hint
+    if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Explain the run_vrt and skip_vrt labels
+        uses: actions/github-script@v9
+        env:
+          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'run_vrt') || contains(github.event.pull_request.labels.*.name, 'skip_vrt') }}
+        with:
+          script: |
+            const marker = '<!-- vrt-label-hint -->';
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100,
+            });
+            const comment = comments.find(
+              (item) => item.user.login === 'github-actions[bot]' && item.body.includes(marker)
+            );
+            if (process.env.HAS_LABEL === 'true') {
+              if (comment) {
+                await github.rest.issues.deleteComment({ owner, repo, comment_id: comment.id });
+              }
+              return;
+            }
+            core.notice('UI Tests (Chromatic) runs only with the run_vrt or skip_vrt label. Add one to unblock the required check.');
+            if (comment) {
+              return;
+            }
+            const body = `${marker}
+            ### Visual regression tests need a label
+
+            The required **UI Tests** check (Chromatic) runs only when this pull request has one of these labels:
+
+            - \`run_vrt\`: build Storybook and compare snapshots. Use it when the change can affect how gen2 components look (CSS, templates, tokens, stories).
+            - \`skip_vrt\`: mark **UI Tests** as passing without a build. Use it for changes that can't affect rendering.
+
+            Until one of them is added, **UI Tests** stays missing and the pull request can't merge.`.replace(/^ +/gm, '');
+            await github.rest.issues.createComment({ owner, repo, issue_number, body });
+
   chromatic:
     name: Chromatic
     runs-on: ubuntu-26.04
@@ -40,10 +94,11 @@ jobs:
       storybook-url: ${{ steps.chromatic.outputs.storybookUrl != 'undefined' && steps.chromatic.outputs.storybookUrl || '' }}
 
     steps:
+      # TurboSnap needs full history. A skipped build only reports status.
       - name: Check out code
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: ${{ env.SKIP_VRT == 'true' && 1 || 0 }}
 
       - name: Setup Job and Install Dependencies
         if: ${{ env.SKIP_VRT != 'true' }}

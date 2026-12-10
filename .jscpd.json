@@ -1,0 +1,26 @@
+{
+  "absolute": false,
+  "format": ["typescript", "javascript", "css"],
+  "gitignore": true,
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/storybook-static*/**",
+    "**/test/**",
+    "**/stories/**",
+    "**/*.stories.ts",
+    "**/*.test.ts",
+    "**/*.vrt.ts",
+    "**/*.d.ts",
+    "**/.storybook/**",
+    "gen2/packages/swc/components/ui-icons/icon-set/**",
+    "gen2/packages/swc/stylesheets/global/**",
+    "gen2/packages/swc/stylesheets/tokens.css",
+    "gen2/packages/swc/stylesheets/typography.css",
+    "gen2/packages/core/element/version.ts"
+  ],
+  "path": ["gen2/packages/core", "gen2/packages/swc"],
+  "reporters": ["console"],
+  "threshold": 3.9
+}

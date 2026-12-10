@@ -69,7 +69,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: |
-            .cache/yarn
+            ~/.cache/yarn
             node_modules
           key: ubuntu-26.04-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock') }}
 

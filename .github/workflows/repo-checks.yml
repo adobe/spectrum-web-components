@@ -1,0 +1,152 @@
+name: Repo checks
+#
+# Checks that no other workflow covers:
+#
+# - Tool tests: the Node and Vitest suites outside the gen2 browser project
+#   (test helpers, swc-tokens, postcss-token, swc-vscode-token,
+#   vite-global-elements-css, the icon generator, the CEM plugins, the ESLint
+#   plugin, and the verify scripts). Locally: `yarn test:tools`.
+# - Generated files: runs every generator whose output is committed and fails
+#   if the output differs from the commit. Locally: `yarn verify:generated`.
+# - Unused code and duplication: Knip (unused files, exports, and
+#   dependencies in the gen2 packages) and jscpd (copy-paste in gen2 core and
+#   swc source). Locally: `yarn lint:knip` and `yarn lint:duplication`.
+#
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - auto_merge_enabled
+
+permissions:
+  contents: read
+
+concurrency:
+  group: '${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  tool-tests:
+    name: Tool tests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Use Node version from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: yarn
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Check for cached dependencies
+        continue-on-error: true
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/yarn
+            node_modules
+          key: ubuntu-26.04-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock') }}
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Run tool tests (yarn test:tools)
+        run: yarn test:tools
+
+  generated-files:
+    name: Generated files
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Use Node version from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: yarn
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Check for cached dependencies
+        continue-on-error: true
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/yarn
+            node_modules
+          key: ubuntu-26.04-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock') }}
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Regenerate and compare (yarn verify:generated)
+        run: yarn verify:generated
+
+  static-analysis:
+    name: Unused code and duplication
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Use Node version from .nvmrc
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: yarn
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Check for cached dependencies
+        continue-on-error: true
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/yarn
+            node_modules
+          key: ubuntu-26.04-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock') }}
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Knip (yarn lint:knip)
+        run: yarn lint:knip
+
+      # The threshold in .jscpd.json is the duplication level when the check
+      # was added. Lower it when you remove duplication; never raise it.
+      - name: jscpd (yarn lint:duplication)
+        if: ${{ !cancelled() }}
+        run: yarn lint:duplication

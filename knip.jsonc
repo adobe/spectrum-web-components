@@ -1,0 +1,91 @@
+// Knip finds unused files, exports, and dependencies in the gen2 packages.
+// Run it with `yarn lint:knip`. CI runs it in the Repo checks workflow.
+//
+// The ignore lists below are a baseline of findings in source that predate
+// Knip. They can only shrink: remove an entry when you fix the finding, and
+// don't add new entries for new code.
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Only the published gen2 packages are in scope. gen1 is in maintenance
+  // mode, and the tools and root workspaces are build tooling.
+  "ignoreWorkspaces": [
+    ".",
+    "gen2",
+    "1st-gen",
+    "1st-gen/**",
+    "linters/**",
+    "gen2/packages/tools/**",
+  ],
+  "workspaces": {
+    "gen2/packages/core": {
+      // Core stories and tests run in the swc Storybook, which provides the
+      // Storybook packages. The trigger-press demo host renders swc buttons.
+      "ignoreDependencies": [
+        "@adobe/spectrum-wc",
+        "@storybook/addon-docs",
+        "@storybook/test",
+        "@storybook/web-components",
+      ],
+    },
+    "gen2/packages/icons": {
+      // `@adobe/swc-tokens` is resolved through a Vite alias at build time.
+      // The icons docs page runs in the swc Storybook.
+      // The a11y specs run from the root Playwright config.
+      "ignoreDependencies": [
+        "@adobe/swc-tokens",
+        "@playwright/test",
+        "@storybook/addon-docs",
+      ],
+    },
+    "gen2/packages/swc": {
+      "ignoreDependencies": [
+        // The a11y specs run from the root Playwright config.
+        "@playwright/test",
+        // Storybook 8 package names that Storybook 10 still resolves. Baseline:
+        // migrate the imports to `storybook/*`, then remove these entries.
+        "@storybook/core",
+        "@storybook/manager-api",
+        "@storybook/preview-api",
+        "@storybook/test",
+        "@storybook/types",
+        "@storybook/web-components",
+        // Type-only import of the CEM schema types.
+        "custom-elements-manifest",
+        // Baseline: imported directly but only installed through `lit`.
+        "lit-html",
+        // Used only by the unregistered screen reader addon (see ignoreFiles).
+        "aria-query",
+        "query-selector-shadow-dom",
+      ],
+    },
+  },
+  // Baseline: Storybook files that nothing imports.
+  "ignoreFiles": [
+    "gen2/packages/swc/.storybook/addons/screen-reader-addon/**",
+    "gen2/packages/swc/.storybook/blocks/GuidanceBlock.tsx",
+    "gen2/packages/swc/playwright.config.js",
+  ],
+  // Baseline: unused exports in Storybook helpers, demo hosts, and tools.
+  "ignoreIssues": {
+    "gen2/packages/core/controllers/slot-presence-controller/stories/demo-hosts.ts": [
+      "exports",
+    ],
+    "gen2/packages/core/controllers/slot-text-controller/stories/demo-hosts.ts": [
+      "exports",
+    ],
+    "gen2/packages/core/tools/icons/svg.mjs": ["exports"],
+    "gen2/packages/swc/.storybook/blocks/DocsElements.tsx": ["exports"],
+    "gen2/packages/swc/.storybook/blocks/SpectrumDocs.tsx": ["exports"],
+    "gen2/packages/swc/.storybook/decorators/flex-layout.ts": [
+      "exports",
+      "types",
+    ],
+    "gen2/packages/swc/.storybook/decorators/index.ts": ["exports"],
+    "gen2/packages/swc/.storybook/helpers/index.ts": ["exports", "types"],
+    "gen2/packages/swc/.storybook/helpers/layout-contexts.ts": [
+      "exports",
+      "types",
+    ],
+    "gen2/packages/swc/.storybook/helpers/size-labels.ts": ["types"],
+  },
+}
