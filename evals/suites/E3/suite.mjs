@@ -112,18 +112,26 @@ function emptyApi() {
 }
 
 /**
- * Removes the API table section from a plan, so the agent has to design the API.
+ * The plan section that holds the gen2 API, under its old or new name, up to
+ * the next heading of the same level.
+ */
+export const API_SECTION =
+  /(^|\n)(#{2,3}) [^\n]*(?:gen2|2nd-gen|2nd-Gen)[^\n]*API[^\n]*\n[\s\S]*?(?=\n\2 |\n# |$)/;
+
+/**
+ * Removes the plan's gen2 API section (properties, slots, events, and custom
+ * properties), so the replay doesn't hand the agent the gold API.
  *
  * @param {string} file - Plan path.
  * @returns {object} A regex operation.
  */
-function stripApiTable(file) {
+function stripApiSection(file) {
   return {
     op: 'regex',
     path: file,
-    pattern: '#### Properties / attributes \\(gen2\\)[\\s\\S]*?(?=\\n#{2,4} )',
+    pattern: API_SECTION.source,
     replace:
-      '#### Properties / attributes (gen2)\n\nTo be designed in phase 3 (removed for this eval).\n',
+      '$1$2 gen2 API decisions\n\nTo be designed in phase 3 (removed for this eval).\n',
   };
 }
 
@@ -328,12 +336,16 @@ export function buildCases() {
   const cases = [];
   for (const id of REPLAYS) {
     const m = migrations.get(id);
+    // Not in this clone's history (for example a shallow clone).
+    if (!m) {
+      continue;
+    }
     const files = [...(m.files.core ?? []), ...(m.files.swc ?? [])];
     const goldApi = extractApi(filesAt(m.commit, files));
     const plan = (m.files.plans ?? []).find((p) => p.includes(`/${id}/`));
     const planText = plan ? filesAt(m.commit, [plan])[0]?.text : '';
-    const strip = /#### Properties \/ attributes \(gen2\)/.test(planText ?? '')
-      ? [stripApiTable(plan)]
+    const strip = API_SECTION.test(planText ?? '')
+      ? [stripApiSection(plan)]
       : [];
     const coreBase =
       (m.files.core ?? []).find(

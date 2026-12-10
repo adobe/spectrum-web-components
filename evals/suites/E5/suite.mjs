@@ -18,7 +18,8 @@
  * - `yarn lint:docs-pages` and `yarn lint:prose` on the page
  * - claims: every backticked `--swc-*` property and every backticked name next
  *   to the word "attribute" exists in the component's sources (attributes,
- *   `@cssprop`, and the attributes of its mixins); 0 hallucinations
+ *   `@cssprop`, and the attributes of the mixins it applies) or is a global
+ *   HTML attribute; 0 hallucinations
  * - coverage: the share of the component's attributes the page names, at least
  *   0.9 (informational in dry runs, where the merged page is the reference)
  * - with `--with build`: `yarn validate:docs-claims` against the built manifest
@@ -36,13 +37,8 @@ const COMPONENTS = [
   'status-light',
 ];
 
-/** Attributes that HTML or shared mixins provide to every gen2 element. */
-const SHARED_ATTRIBUTES = new Set([
-  'size',
-  'label',
-  'accessible-label',
-  'accessible-labelledby',
-  'disabled',
+/** Global HTML attributes, which every element has. */
+const GLOBAL_ATTRIBUTES = new Set([
   'dir',
   'lang',
   'id',
@@ -53,13 +49,18 @@ const SHARED_ATTRIBUTES = new Set([
   'aria-label',
   'aria-labelledby',
   'aria-describedby',
-  'value',
-  'min',
-  'max',
-  'progress',
-  'indeterminate',
-  'static-color',
 ]);
+
+const MIXINS = 'gen2/packages/core/mixins';
+
+/** `SizedMixin` -> `gen2/packages/core/mixins/sized-mixin.ts`. */
+const mixinFile = (name) =>
+  `${MIXINS}/${name.replace(/(?<!^)([A-Z])/g, '-$1').toLowerCase()}.ts`;
+
+/** The mixins a source applies, such as `SizedMixin` in `extends SizedMixin(SpectrumElement)`. */
+const appliedMixins = (text) => [
+  ...new Set([...text.matchAll(/\b([A-Z]\w*Mixin)\(/g)].map((m) => m[1])),
+];
 
 /**
  * The component's public API from its core and swc sources.
@@ -69,19 +70,29 @@ const SHARED_ATTRIBUTES = new Set([
  * @returns {ReturnType<typeof extractApi>} API.
  */
 function sourceApi(ws, component) {
-  // Mixins add attributes, such as `value-label` from the linear progress
-  // mixin, so their sources count too.
   const files = ws
     .git([
       'ls-files',
       '--',
       `gen2/packages/core/components/${component}`,
       `gen2/packages/swc/components/${component}`,
-      'gen2/packages/core/mixins',
     ])
     .split('\n')
     .filter((f) => f.endsWith('.ts') && !/\/(test|stories)\//.test(f))
     .map((f) => ({ path: f, text: ws.read(f) ?? '' }));
+  // Only the mixins the component applies add attributes, such as
+  // `value-label` from the linear progress mixin, and the mixins they apply.
+  const queue = files.flatMap(({ text }) => appliedMixins(text));
+  const seen = new Set();
+  while (queue.length) {
+    const name = queue.shift();
+    const text = seen.has(name) ? null : ws.read(mixinFile(name));
+    seen.add(name);
+    if (text) {
+      files.push({ path: mixinFile(name), text });
+      queue.push(...appliedMixins(text));
+    }
+  }
   return extractApi(files);
 }
 
@@ -95,7 +106,7 @@ function sourceApi(ws, component) {
 export function unbackedClaims(mdx, api) {
   const prose = stripCode(mdx);
   const problems = [];
-  const attributes = new Set([...api.attributes, ...SHARED_ATTRIBUTES]);
+  const attributes = new Set([...api.attributes, ...GLOBAL_ATTRIBUTES]);
   for (const m of prose.matchAll(
     /`([a-z][\w-]*)`\s+attribute|attribute\s+`([a-z][\w-]*)`/g
   )) {

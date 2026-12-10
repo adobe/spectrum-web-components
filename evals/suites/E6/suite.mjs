@@ -147,8 +147,10 @@ export function expectedSources(target, skills = []) {
  */
 export function scoreCanaries(text, expected) {
   const all = canarySources();
+  // Whole tokens only: `...-gen2-packages-core` must not count as `...-gen2`.
+  const tokens = new Set(text.match(/[\w-]+/g) ?? []);
   const seen = new Set(
-    all.filter((s) => text.includes(s.token)).map((s) => s.source)
+    all.filter((s) => tokens.has(s.token)).map((s) => s.source)
   );
   return {
     hits: expected.filter((s) => seen.has(s)),

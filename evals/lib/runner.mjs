@@ -36,6 +36,27 @@ import { createWorkspace, removeWorkspace, resolveSha } from './workspace.mjs';
 const EMPTY_TRANSCRIPT = { events: [], finalText: '', usage: {} };
 
 /**
+ * How an agent run failed, if it did. A run that timed out fails the case. A
+ * run that exited with an error (for example an authentication failure)
+ * never got to the task, so the case is an error, not a result.
+ *
+ * @param {{ exitCode: number | null, timedOut?: boolean }} result - The agent run.
+ * @returns {{ agentFailure?: string, infraError?: boolean }} The failure.
+ */
+export function agentFailureOf(result) {
+  if (result.timedOut) {
+    return { agentFailure: 'timed out' };
+  }
+  if (result.exitCode !== 0) {
+    return {
+      agentFailure: `exited with code ${result.exitCode}`,
+      infraError: true,
+    };
+  }
+  return {};
+}
+
+/**
  * Runs the graders for one variant.
  *
  * @param {Grader[]} graders - Graders.
@@ -195,7 +216,11 @@ export async function runCase(suite, kase, options) {
     out.badFails = bad ? !bad.pass : false;
     out.valid = !out.error && out.goldPasses && out.badFails;
   } else {
-    out.pass = !out.error && Boolean(out.variants.agent?.pass);
+    const agent = out.variants.agent;
+    if (agent?.infraError && !out.error) {
+      out.error = `the agent ${agent.agentFailure}`;
+    }
+    out.pass = !out.error && Boolean(agent?.pass);
   }
   return out;
 }
@@ -233,6 +258,7 @@ async function runVariant(suite, kase, variant, ws, options) {
     if (result.exitCode !== 0) {
       record.stderr = result.stderr;
     }
+    Object.assign(record, agentFailureOf(result));
   } else {
     const solution = kase[variant] ?? {};
     await applyOps(ws, solution.ops);
@@ -254,9 +280,10 @@ async function runVariant(suite, kase, variant, ws, options) {
   };
   record.changedFiles = ctx.changed().map((c) => c.path);
   record.graders = await runGraders(suite.graders(kase), ctx);
-  record.pass = allPassed(record.graders);
+  record.pass = !record.agentFailure && allPassed(record.graders);
   const rubric = suite.rubric?.(kase);
-  if (options.judge && rubric) {
+  // The judge grades agent output only; the dry-run variants are fixtures.
+  if (variant === 'agent' && options.judge && rubric) {
     try {
       assertCrossFamily(options.judge, builderModels, options.allowSameFamily);
       record.judge = await runJudge(
@@ -271,6 +298,10 @@ async function runVariant(suite, kase, variant, ws, options) {
       );
     } catch (error) {
       record.judge = { error: error.message };
+    }
+    // A failing verdict fails the case; a judge that couldn't run doesn't.
+    if (record.judge.pass === false) {
+      record.pass = false;
     }
   }
   if (variant !== 'agent' && options.writeDiffs) {

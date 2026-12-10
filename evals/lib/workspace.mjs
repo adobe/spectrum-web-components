@@ -324,6 +324,28 @@ export class Workspace {
 }
 
 /**
+ * Where a source `node_modules` folder goes in a worktree: the same path, or
+ * the `2nd-gen/` path at a base from before the rename to `gen2/`. Returns
+ * `undefined` when the package folder doesn't exist at the base, so no
+ * folder is created for it.
+ *
+ * @param {string} rel - Source folder, relative to the repository root.
+ * @param {string} dir - Worktree root.
+ * @returns {string | undefined} Target folder, relative to the worktree.
+ */
+export function mirrorTarget(rel, dir) {
+  let target = rel;
+  if (
+    rel.startsWith('gen2/') &&
+    !existsSync(path.join(dir, 'gen2')) &&
+    existsSync(path.join(dir, '2nd-gen'))
+  ) {
+    target = `2nd-gen/${rel.slice('gen2/'.length)}`;
+  }
+  return existsSync(path.dirname(path.join(dir, target))) ? target : undefined;
+}
+
+/**
  * Creates a detached worktree at a commit and makes dependencies available.
  *
  * Setup modes:
@@ -352,7 +374,10 @@ export async function createWorkspace({
   hideEvals(dir);
   if (setup === 'mirror') {
     for (const rel of findNodeModules(REPO_ROOT)) {
-      mirrorNodeModules(path.join(REPO_ROOT, rel), path.join(dir, rel));
+      const target = mirrorTarget(rel, dir);
+      if (target) {
+        mirrorNodeModules(path.join(REPO_ROOT, rel), path.join(dir, target));
+      }
     }
     const state = path.join(REPO_ROOT, '.yarn/install-state.gz');
     if (existsSync(state)) {

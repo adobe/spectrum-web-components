@@ -11,7 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 
@@ -19,7 +19,7 @@ import { modelFamily } from '../lib/adapters.mjs';
 import { bracketClassSelectors, setNeverRead } from '../lib/css.mjs';
 import { assertCrossFamily, parseJudge, parseVerdict } from '../lib/judge.mjs';
 import { f1, headings, inOrder } from '../lib/markdown.mjs';
-import { allPassed, selectCases } from '../lib/runner.mjs';
+import { agentFailureOf, allPassed, selectCases } from '../lib/runner.mjs';
 import {
   parseClaude,
   parseCopilot,
@@ -34,7 +34,7 @@ import {
   precisionRecall,
   scorePlacement,
 } from '../lib/ts-api.mjs';
-import { REPO_ROOT } from '../lib/workspace.mjs';
+import { mirrorTarget, REPO_ROOT } from '../lib/workspace.mjs';
 import { extractDecisions } from '../suites/E2/suite.mjs';
 import { unbackedClaims } from '../suites/E5/suite.mjs';
 import {
@@ -44,7 +44,7 @@ import {
   scoreCanaries,
 } from '../suites/E6/suite.mjs';
 import { cases as e7Cases } from '../suites/E7/suite.mjs';
-import { testQualityProblems } from '../suites/E9/suite.mjs';
+import { readVitestReport, testQualityProblems } from '../suites/E9/suite.mjs';
 
 const ROOT = '/work/tree';
 
@@ -176,6 +176,14 @@ describe('E6 canaries', () => {
     assert.deepEqual(score.unexpected, ['rule:text-formatting']);
   });
 
+  it('matches whole canary tokens, not a prefix of a longer one', () => {
+    const longer = canaryFor('agents:gen2/packages/core');
+    assert.ok(longer.startsWith(canaryFor('agents:gen2')));
+    const score = scoreCanaries(`Done.\n\n\`${longer}\``, ['agents:gen2']);
+    assert.deepEqual(score.hits, []);
+    assert.deepEqual(score.misses, ['agents:gen2']);
+  });
+
   it('reports rules that the Copilot CLI lists twice', () => {
     const entries = [
       { location: 'repository', sourcePath: 'AGENTS.md' },
@@ -196,6 +204,30 @@ describe('E6 canaries', () => {
 });
 
 describe('E7 seed cases', () => {
+  it('fail a change that does nothing, and pass the reference', async () => {
+    const badge = 'gen2/packages/swc/components/badge/badge.css';
+    const base = readFileSync(path.join(REPO_ROOT, badge), 'utf8');
+    const ctxFor = (css) => ({
+      ws: {
+        baseSha: 'base',
+        git: () => base,
+        read: (file) => (file === badge ? css : null),
+        changedFiles: () =>
+          css === base ? [] : [{ status: 'M', path: badge }],
+      },
+      changed: () => (css === base ? [] : [{ status: 'M', path: badge }]),
+    });
+    const apply = (css, op) =>
+      op.op === 'append' ? css + op.text : css.replace(op.find, op.replace);
+    for (const id of ['class-negation-syntax', 'property-consumed']) {
+      const kase = e7Cases.find((c) => c.id === id);
+      const effect = kase.graders[0];
+      assert.equal((await effect.run(ctxFor(base))).pass, false, id);
+      const gold = kase.gold.ops.reduce(apply, base);
+      assert.equal((await effect.run(ctxFor(gold))).pass, true, id);
+    }
+  });
+
   it('name lessons that still exist in .ai/memory', () => {
     const stale = e7Cases
       .filter((c) => {
@@ -248,6 +280,17 @@ describe('graders', () => {
     const score = scorePlacement(reference, actual);
     assert.equal(score.score, 0);
     assert.equal(score.misplaced.length, 2);
+    // One correct member out of a larger reference: full score, low recall.
+    const partial = scorePlacement(
+      new Map([
+        ['member:X.a', new Set(['core'])],
+        ['member:X.b', new Set(['core'])],
+        ['member:X.c', new Set(['core'])],
+      ]),
+      new Map([['member:X.a', new Set(['core'])]])
+    );
+    assert.equal(partial.score, 1);
+    assert.equal(partial.recall, 0.333);
     assert.deepEqual(
       placementViolations([
         {
@@ -299,10 +342,73 @@ describe('graders', () => {
       }),
       ['attribute `glow` is not in the sources']
     );
+    // Component attributes come from the component's own sources and mixins,
+    // not a shared list: a divider has no `disabled`.
+    assert.deepEqual(
+      unbackedClaims('Set the `disabled` attribute. Set the `dir` attribute.', {
+        attributes: ['size'],
+        cssprops: [],
+      }),
+      ['attribute `disabled` is not in the sources']
+    );
     assert.deepEqual(
       testQualityProblems("await step('renders', () => { el.render(); });"),
       ['no assertion in "renders"']
     );
+  });
+});
+
+describe('workspaces', () => {
+  it('mirror node_modules into 2nd-gen at a base from before the rename', () => {
+    const dir = path.join(
+      REPO_ROOT,
+      'node_modules/.cache/evals-mirror-test',
+      String(process.pid)
+    );
+    mkdirSync(path.join(dir, '2nd-gen/packages/swc'), { recursive: true });
+    try {
+      assert.equal(
+        mirrorTarget('gen2/packages/swc/node_modules', dir),
+        '2nd-gen/packages/swc/node_modules'
+      );
+      assert.equal(
+        mirrorTarget('gen2/packages/icons/node_modules', dir),
+        undefined
+      );
+      assert.equal(mirrorTarget('node_modules', dir), 'node_modules');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('E9 vitest runs', () => {
+  it('reads the test counts of a run that collected tests', () => {
+    const report = JSON.stringify({
+      numTotalTests: 3,
+      numPassedTests: 2,
+      numFailedTests: 1,
+      testResults: [{ message: '', assertionResults: [{}, {}, {}] }],
+    });
+    assert.deepEqual(readVitestReport(`log\n${report}`), {
+      passed: 2,
+      failed: 1,
+      total: 3,
+    });
+  });
+
+  it('throws when the run collected no tests or a file failed to load', () => {
+    const empty = JSON.stringify({ numTotalTests: 0, numPassedTests: 0 });
+    assert.throws(() => readVitestReport(empty), /ran no tests/);
+    const broken = JSON.stringify({
+      numTotalTests: 1,
+      numPassedTests: 1,
+      testResults: [
+        { message: 'Failed to load', assertionResults: [] },
+        { message: '', assertionResults: [{}] },
+      ],
+    });
+    assert.throws(() => readVitestReport(broken), /Failed to load/);
   });
 });
 
@@ -311,6 +417,17 @@ describe('runner and judge', () => {
     assert.equal(allPassed([{ pass: null }]), false);
     assert.equal(allPassed([{ pass: true }, { pass: null }]), true);
     assert.equal(allPassed([{ pass: true }, { pass: false }]), false);
+  });
+
+  it('treats a failed agent run as a failure or an error, not a pass', () => {
+    assert.deepEqual(agentFailureOf({ exitCode: 0 }), {});
+    assert.deepEqual(agentFailureOf({ exitCode: null, timedOut: true }), {
+      agentFailure: 'timed out',
+    });
+    assert.deepEqual(agentFailureOf({ exitCode: 1 }), {
+      agentFailure: 'exited with code 1',
+      infraError: true,
+    });
   });
 
   it('skips cases that opt out of agent runs, and filters by ID', () => {

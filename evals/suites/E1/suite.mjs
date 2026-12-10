@@ -24,8 +24,9 @@
  *   agent rebuilds them from the plan with the current instructions
  * - synthetic tasks at HEAD with an explicit expected layer per member
  *
- * Graders: member placement score (AST, new members only) of at least 0.9, no
- * placement rule violations, and `tsc` when dependencies are installed.
+ * Graders: member placement score (AST, new members only) of at least 0.9, at
+ * least 0.9 of the reference members present, no placement rule violations,
+ * and `tsc` when dependencies are installed.
  */
 
 import { check } from '../../lib/graders.mjs';
@@ -43,6 +44,7 @@ import {
 } from '../../lib/ts-api.mjs';
 
 const PASS_SCORE = 0.9;
+const PASS_RECALL = 0.9;
 
 /** Replays: phases 2 and 3 of these migrations, at their parent commit. */
 const REPLAYS = [
@@ -135,12 +137,11 @@ function sourcesGrader(kase) {
       : kase.reference;
     const result = scorePlacement(reference, actual);
     return {
-      pass:
-        result.score >= PASS_SCORE &&
-        result.correct.length + result.misplaced.length > 0,
+      pass: result.score >= PASS_SCORE && result.recall >= PASS_RECALL,
       score: result.score,
       details: {
         score: result.score,
+        recall: result.recall,
         misplaced: result.misplaced,
         missing: result.missing.slice(0, 20),
         extra: result.extra.slice(0, 20),
@@ -166,7 +167,19 @@ function tscGrader() {
     id: 'type-check',
     requires: ['install'],
     async run(ctx) {
-      const result = await ctx.ws.run('yarn', ['type-check:gen2'], {
+      // Bases from before the `2nd-gen/` to `gen2/` rename name the script
+      // after the old folder.
+      const scripts = JSON.parse(ctx.ws.read('package.json') ?? '{}').scripts;
+      const script = ['type-check:gen2', 'type-check:2nd-gen'].find(
+        (name) => scripts?.[name]
+      );
+      if (!script) {
+        return {
+          pass: null,
+          skipped: 'no gen2 type-check script at this base',
+        };
+      }
+      const result = await ctx.ws.run('yarn', [script], {
         timeoutMs: 10 * 60_000,
       });
       return {
@@ -187,6 +200,10 @@ export function buildCases() {
   const cases = [];
   for (const id of REPLAYS) {
     const m = migrations.get(id);
+    // Not in this clone's history (for example a shallow clone).
+    if (!m) {
+      continue;
+    }
     const files = [...(m.files.core ?? []), ...(m.files.swc ?? [])];
     const reference = newMembers(
       filesAt(m.commit, files),
@@ -209,6 +226,10 @@ export function buildCases() {
   }
   for (const id of REBUILDS) {
     const m = migrations.get(id);
+    // Not in this clone's history (for example a shallow clone).
+    if (!m) {
+      continue;
+    }
     const dirs = [
       `gen2/packages/core/components/${id}`,
       `gen2/packages/swc/components/${id}`,
