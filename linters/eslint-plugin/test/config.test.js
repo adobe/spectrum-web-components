@@ -76,6 +76,24 @@ const cases = [
     'swc/no-restricted-relative-imports',
   ],
   [
+    'core directives import swc',
+    "import { Badge } from '@adobe/spectrum-wc/components/badge/Badge.js';\nexport { Badge };",
+    'gen2/packages/core/directives/example/src/example.ts',
+    'no-restricted-imports',
+  ],
+  [
+    'core directives import icons',
+    "import { Icon_Edit } from '@adobe/spectrum-wc-icons/Edit.js';\nexport { Icon_Edit };",
+    'gen2/packages/core/directives/example/src/example.ts',
+    'no-restricted-imports',
+  ],
+  [
+    'core directives import swc through a relative path',
+    "import { x } from '../../../../swc/components/badge/Badge.js';\nexport { x };",
+    'gen2/packages/core/directives/example/src/example.ts',
+    'swc/no-restricted-relative-imports',
+  ],
+  [
     'core base class renders',
     'export abstract class ExampleBase {\n  protected render(): unknown {\n    return null;\n  }\n}',
     CORE,

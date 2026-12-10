@@ -198,6 +198,14 @@ tester.run('no-legacy-spectrum-names', rules['no-legacy-spectrum-names'], {
       code: 'document.createElement("sp-action-button");',
       errors: [{ messageId: 'legacy' }],
     },
+    {
+      code: 'document.createElement("sp-button");',
+      errors: [{ messageId: 'legacy' }],
+    },
+    {
+      code: "el.querySelector('sp-checkbox');",
+      errors: [{ messageId: 'legacy' }],
+    },
   ],
 });
 
@@ -232,10 +240,16 @@ tester.run('play-requires-assertion', rules['play-requires-assertion'], {
     'export const A = { play: async ({ step }) => { await step("x", () => { expect.soft(1).toBe(1); }); } };',
     'export const A = { play: async (context) => { await Other.play?.(context); } };',
     'export const A = { render: () => html`` };',
+    'const open = async (el) => { await waitFor(() => expect(el.open).toBe(true)); };\nexport const A = { play: async ({ canvasElement }) => { await open(canvasElement); } };',
+    'function check(el) { assert.ok(el); }\nconst open = async (el) => { check(el); };\nexport const A = { play: async ({ canvasElement }) => { await open(canvasElement); } };',
   ],
   invalid: [
     {
       code: 'export const A = { play: async ({ canvasElement }) => { await open(canvasElement); } };',
+      errors: [{ messageId: 'missing' }],
+    },
+    {
+      code: 'const open = async (el) => { el.open = true; };\nexport const A = { play: async ({ canvasElement }) => { await open(canvasElement); } };',
       errors: [{ messageId: 'missing' }],
     },
   ],

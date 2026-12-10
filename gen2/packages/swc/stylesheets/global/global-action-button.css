@@ -49,10 +49,6 @@
   transition-property: border-color, color, background-color, transform;
 }
 
-.swc-ActionButton--hidden {
-  display: none;
-}
-
 .swc-ActionButton, .swc-ActionButton * {
   box-sizing: border-box;
 }

@@ -19,11 +19,6 @@
       "count": 3
     }
   },
-  "gen2/packages/core/controllers/slot-attribute-propagation-controller/test/slot-attribute-propagation-controller.test.ts": {
-    "swc/no-early-return-in-play": {
-      "count": 1
-    }
-  },
   "gen2/packages/core/element/test/scoped-registry.test.ts": {
     "swc/no-conditional-expect-in-play": {
       "count": 1

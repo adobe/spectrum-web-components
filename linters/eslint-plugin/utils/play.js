@@ -55,13 +55,84 @@ export function isAssertionCall(node, assertions) {
  * @returns {import('estree').CallExpression[]} The calls.
  */
 export function assertionCalls(play, sourceCode, assertions) {
+  const helpers = assertingHelpers(sourceCode, assertions);
   const calls = [];
   walk(play, sourceCode.visitorKeys, (node) => {
-    if (node.type === 'CallExpression' && isAssertionCall(node, assertions)) {
+    if (
+      node.type === 'CallExpression' &&
+      (isAssertionCall(node, assertions) ||
+        (node.callee.type === 'Identifier' && helpers.has(node.callee.name)))
+    ) {
       calls.push(node);
     }
   });
   return calls.sort((a, b) => a.range[0] - b.range[0]);
+}
+
+const helperCache = new WeakMap();
+
+/**
+ * Returns the names of the module-level functions in the file that assert,
+ * directly or through another such function, such as
+ * `const openTooltip = async (el) => { await waitFor(() => expect(...)); }`.
+ * A play function that calls one of them asserts.
+ *
+ * @param {import('eslint').SourceCode} sourceCode - The source.
+ * @param {Set<string>} assertions - Assertion function names.
+ * @returns {Set<string>} The helper names.
+ */
+function assertingHelpers(sourceCode, assertions) {
+  const cached = helperCache.get(sourceCode.ast);
+  if (cached) {
+    return cached;
+  }
+  /** @type {Map<string, import('estree').Node>} */
+  const functions = new Map();
+  for (let statement of sourceCode.ast.body) {
+    if (statement.type === 'ExportNamedDeclaration' && statement.declaration) {
+      statement = statement.declaration;
+    }
+    if (statement.type === 'FunctionDeclaration' && statement.id) {
+      functions.set(statement.id.name, statement);
+    } else if (statement.type === 'VariableDeclaration') {
+      for (const declarator of statement.declarations) {
+        if (
+          declarator.id.type === 'Identifier' &&
+          declarator.init &&
+          isFunction(declarator.init)
+        ) {
+          functions.set(declarator.id.name, declarator.init);
+        }
+      }
+    }
+  }
+  const helpers = new Set();
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const [name, fn] of functions) {
+      if (helpers.has(name)) {
+        continue;
+      }
+      let asserts = false;
+      walk(fn, sourceCode.visitorKeys, (node) => {
+        if (
+          node.type === 'CallExpression' &&
+          (isAssertionCall(node, assertions) ||
+            (node.callee.type === 'Identifier' &&
+              helpers.has(node.callee.name)))
+        ) {
+          asserts = true;
+        }
+      });
+      if (asserts) {
+        helpers.add(name);
+        changed = true;
+      }
+    }
+  }
+  helperCache.set(sourceCode.ast, helpers);
+  return helpers;
 }
 
 /**

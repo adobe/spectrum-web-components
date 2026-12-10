@@ -46,6 +46,9 @@ const cases = {
       ':host([hidden]) { display: none; }\n:host { display: flex; }',
       '.swc-Badge { display: flex; }',
       ':host(:not([hidden])) { display: block; }',
+      ':host { display: block; }\n:host([hidden]) { display: none !important; }',
+      ':host([open][quiet]) { display: flex; }\n:host([hidden]) { display: none !important; }',
+      ':host([quiet]) { display: flex; }\n:host([hidden]) { display: none; }',
     ],
     invalid: [
       ':host { display: inline-flex; }',
@@ -53,6 +56,9 @@ const cases = {
       '@media (min-width: 1px) { :host { display: grid; } }',
       ':host { display: block; }\n:host([hidden]) { color: red; }',
       ':host([hidden]) { display: none; }\n:host([quiet]) { display: flex; }',
+      ':host([open][quiet]) { display: flex; }\n:host([hidden]) { display: none; }',
+      ':host { display: block !important; }\n:host([hidden]) { display: none; }',
+      ':host { display: block; }\n@media (forced-colors: active) { :host([hidden]) { display: none; } }',
     ],
   },
   'swc/no-focus-outline-none': {
@@ -133,6 +139,19 @@ test('swc/host-hidden fix adds the hidden rule after the last :host display rule
   assert.equal(
     code,
     ':host {\n  display: block;\n}\n\n:host([hidden]) {\n  display: none;\n}\n\n.swc-A {\n  color: red;\n}\n'
+  );
+  assert.deepEqual((await lint('swc/host-hidden', code)).warnings, []);
+});
+
+test('swc/host-hidden fix uses !important when a :host rule outranks the hidden rule', async () => {
+  const { code } = await lint(
+    'swc/host-hidden',
+    ':host([open][quiet]) {\n  display: flex;\n}\n',
+    true
+  );
+  assert.equal(
+    code,
+    ':host([open][quiet]) {\n  display: flex;\n}\n\n:host([hidden]) {\n  display: none !important;\n}\n'
   );
   assert.deepEqual((await lint('swc/host-hidden', code)).warnings, []);
 });

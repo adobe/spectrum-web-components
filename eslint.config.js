@@ -660,7 +660,7 @@ export default defineConfig([
   // `core/directives/` is the one place for shared render helpers.
   {
     files: ['gen2/packages/core/**/*.{ts,js,mjs}'],
-    ignores: [...nonProductionFiles, 'gen2/packages/core/directives/**'],
+    ignores: nonProductionFiles,
     rules: {
       'no-restricted-imports': [
         'error',
@@ -684,6 +684,18 @@ export default defineConfig([
             },
           ],
         },
+      ],
+    },
+  },
+  // `core/directives/` may import lit's template tags, but keeps every core
+  // dependency boundary.
+  {
+    files: ['gen2/packages/core/directives/**/*.{ts,js,mjs}'],
+    ignores: nonProductionFiles,
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { patterns: [noGen1Packages, ...coreUpwardImports] },
       ],
     },
   },

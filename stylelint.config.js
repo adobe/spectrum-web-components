@@ -168,7 +168,11 @@ export default {
       },
     },
     {
+      // gen1 keeps its previous disable-comment behavior.
       files: ['1st-gen/**/*.css'],
+      reportDescriptionlessDisables: false,
+      reportInvalidScopeDisables: false,
+      reportNeedlessDisables: false,
       rules: {
         'property-no-vendor-prefix': null,
         'no-descending-specificity': null,

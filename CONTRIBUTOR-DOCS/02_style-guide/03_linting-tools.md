@@ -89,19 +89,19 @@ The plugin also enforces gen2 architecture, conventions, and test quality. Every
 
 | Rule | What it reports |
 | --- | --- |
-| `swc/no-restricted-relative-imports` | Relative imports across package boundaries (swc into core, gen2 into gen1, gen1 into gen2) |
+| `swc/no-restricted-relative-imports` | Relative imports across package boundaries (swc into core, gen2 into gen1) |
 | `swc/no-legacy-spectrum-names` | `sp-*` elements and `--spectrum-*`/`--mod-*` properties in gen2 source, strings, and JSDoc |
 | `swc/no-direct-dev-warning` | `window.__swc.warn` and `window.__swc.DEBUG` in gen2 source; use `warnIf()`, `validateEnum()`, or `isDebug()` |
 | `swc/require-element-example` | A concrete swc element without an `@example` in its class JSDoc |
 | `swc/no-story-jsdoc` | JSDoc on an individual story (the meta keeps its JSDoc) |
 | `swc/no-external-resources` | Stories and tests that load images, fonts, or scripts from external hosts |
-| `swc/play-requires-assertion`, `swc/no-early-return-in-play`, `swc/no-conditional-expect-in-play` | Play functions that can pass without asserting |
+| `swc/play-requires-assertion`, `swc/no-early-return-in-play`, `swc/no-conditional-expect-in-play` | Play functions that can pass without asserting (a call to a helper in the same file that asserts counts) |
 | `swc/no-test-sleep` | Real-time sleeps (`setTimeout` promises, `wait(n)`) in gen2 tests |
 | `swc/test-tag-requires-reason` | A `'!test'` tag without a `// test-exempt: <reason>` comment |
 | `swc/chromatic-only-in-vrt` | `parameters.chromatic` outside `*.vrt.ts` files |
 | `swc/require-disable-description` | An `eslint-disable` comment without a `-- <reason>` |
 
-`eslint.config.js` also bans imports that break the dependency direction: core and icons never import swc, core source never imports rendering APIs from `lit` or registers elements (except `core/directives/` and the registration code in `core/element/`), no gen2 package imports `@spectrum-web-components/*`, and gen1 never imports `@adobe/spectrum-wc*`.
+`eslint.config.js` also bans imports that break the dependency direction: core and icons never import swc, core source never imports rendering APIs from `lit` or registers elements (except `core/directives/` and the registration code in `core/element/`), and no gen2 package imports `@spectrum-web-components/*`. These rules apply to gen2 files only.
 
 The rule uses the same `comment-parser` version as the Custom Elements Manifest analyzer to handle type annotations and optional names consistently. Like the analyzer, it ignores any JSDoc block containing `@typedef`.
 
@@ -119,7 +119,7 @@ Run the custom rule tests with `yarn test:linters` or `yarn workspace @spectrum-
 | `@spectrum-web-components/stylelint-header-plugin` | Custom header comment rule              |
 | `@spectrum-web-components/stylelint-plugin`        | gen2 CSS conventions (see below)        |
 
-The local stylelint plugin (`linters/stylelint-plugin`) adds `swc/host-hidden` (a `:host` that sets `display` also needs `:host([hidden]) { display: none }`; autofix), `swc/no-private-property-on-host`, `swc/no-host-compound-nesting`, `swc/no-focus-outline-none`, and `swc/no-invalid-attribute-selector`. The gen2 config also requires the `--swc-*`/`--_swc-*` custom property prefix, `swc-` keyframe names, and `.swc-Name`, `.swc-Name-part`, `.swc-Name--modifier`, `is-*`, and `has-*` class names, and bans `cursor: pointer` outside `link.css`.
+The local stylelint plugin (`linters/stylelint-plugin`) adds `swc/host-hidden` (a `:host` that sets `display` also needs `:host([hidden]) { display: none }` outside any at-rule, and no `:host(...)` rule may beat it through specificity, `!important`, or order; autofix), `swc/no-private-property-on-host`, `swc/no-host-compound-nesting`, `swc/no-focus-outline-none`, and `swc/no-invalid-attribute-selector`. The gen2 config also requires the `--swc-*`/`--_swc-*` custom property prefix, `swc-` keyframe names, and `.swc-Name`, `.swc-Name-part`, `.swc-Name--modifier`, `is-*`, and `has-*` class names, and bans `cursor: pointer` outside `link.css`.
 
 ## Running linters
 
