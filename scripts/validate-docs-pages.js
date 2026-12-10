@@ -61,44 +61,23 @@ const repoRoot = path.resolve(__dirname, '..');
 // ────────────────────────────────────────────────────────────────────────────
 
 /**
- * Allowed `##` section headings per genre, in canonical order. A docs page
- * may include any subset of these in this relative order; unknown `##`
- * headings are flagged as errors.
+ * Allowed `##` section headings per genre, in canonical order, and the story tags that
+ * need a `<Canvas>`, both read from `.ai/facts.json` so the validators and the docs share
+ * one list. A docs page may include any subset of the sections in this relative order;
+ * unknown `##` headings are flagged as errors.
  *
- * The component / pattern / internal sets share the same middle and footer.
- * The controller set replaces `Anatomy` with `What it does` and `Basic
- * usage` because controllers have no DOM and document their conceptual
- * model instead.
- *
- * `Upcoming features` is positioned immediately before the API/Appendix/
- * Feedback footer block so it reads as a forward-looking note after the
- * current API/behavior, not as a preamble before Options.
+ * The controller order replaces `Anatomy` with `What it does` and `Basic usage` because
+ * controllers have no DOM and document their conceptual model instead.
  */
-const SHARED_SECTIONS = [
-  'Usage',
-  'Options',
-  'States',
-  'Behaviors',
-  'Accessibility',
-];
+const FACTS = JSON.parse(
+  fs.readFileSync(path.join(repoRoot, '.ai/facts.json'), 'utf8')
+);
 
-const SHARED_FOOTER = ['Upcoming features', 'API', 'Appendix', 'Feedback'];
+const COMPONENT_LIKE_SECTIONS = FACTS.docsSections.component;
 
-const COMPONENT_LIKE_SECTIONS = [
-  'Anatomy',
-  ...SHARED_SECTIONS,
-  'Full pattern',
-  ...SHARED_FOOTER,
-];
+const CONTROLLER_SECTIONS = FACTS.docsSections.controller;
 
-const CONTROLLER_SECTIONS = [
-  'What it does',
-  'Basic usage',
-  ...SHARED_SECTIONS,
-  ...SHARED_FOOTER,
-];
-
-const SECTION_TAGS = ['anatomy', 'options', 'states', 'behaviors', 'a11y'];
+const SECTION_TAGS = FACTS.storyTags.section;
 
 /**
  * Resolve the genre and applicable rules for an MDX file based on its path.

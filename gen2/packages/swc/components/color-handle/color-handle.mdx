@@ -56,7 +56,7 @@ A click on the handle while the parent is not focused does not grow it; instead 
 
 ### Adaptive contrast
 
-The handle keeps its border at 3:1 non-text contrast (WCAG 1.4.11) across the color spectrum using a white-first adaptive border. The chrome is a dark border, a white separator, and a second dark border; the handle stays visible if either the dark borders or the white separator meet 3:1 against the underlying color.
+The handle keeps its border at 3:1 non-text contrast ([WCAG 1.4.11](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)) across the color spectrum using a white-first adaptive border. The chrome is a dark border, a white separator, and a second dark border; the handle stays visible if either the dark borders or the white separator meet 3:1 against the underlying color.
 
 The dark-border opacity is computed from the current `color`: it holds a floor of 42% whenever the white separator already carries 3:1, and climbs only where white cannot. In this release the surrounding color is approximated by the handle's own `color`, which is accurate on smooth gradients and approximate at steep or saturated edges.
 

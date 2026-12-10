@@ -40,7 +40,7 @@ Use one **Epic** per component migration and create **standard tickets** aligned
 
 - **One feature branch per Epic** (e.g. `gen2/migrate-<component>`). All migration work lands there first—not on `main` until the Epic is finished.
 - **Tickets 1–5:** Each ticket is delivered as a **PR merged into that feature branch**. Close the ticket when the PR is merged; the branch should always carry the integrated result of completed phases.
-- **Ticket 6 (Phase 8: Review):** After **all seven** prior phase PRs are merged into the feature branch, run **final Q&A** on the full integration (`yarn lint:gen2`, `yarn type-check:gen2`, Storybook, checklist, updated status table; see [Phase 8](02_step-by-step/01_washing-machine-workflow/08_phase-8-review.md)). Then **merge the feature branch to `main`** (or your repo’s default integration branch). Phase 8 is the last gate before that merge.
+- **Ticket 6 (Phase 8: Review):** After **all seven** prior phase PRs are merged into the feature branch, run **final Q&A** on the full integration (`yarn lint:gen2`, `yarn type-check:gen2`, Storybook, checklist, regenerated status table; see [Phase 8](02_step-by-step/01_washing-machine-workflow/08_phase-8-review.md)). Then **merge the feature branch to `main`** (or your repo’s default integration branch). Phase 8 is the last gate before that merge.
 
 ### Rationale
 
@@ -108,7 +108,7 @@ Copy the corresponding phase’s “What to do,” “What to check,” and “Q
 ### Tracking recommendation
 
 - **Board/view:** Filter by the migration Epic so all phase tickets for one component appear together.
-- **Status:** Use the [status table](01_status.md) to mark steps (Analyze, Factor, Move to Core, etc.); use ticket status for phase-level “To Do / In progress / Done.”
+- **Status:** The [status table](01_status.md) is generated from the filesystem with `yarn validate:status --write`; don't edit it by hand. Use ticket status for phase-level “To Do / In progress / Done.”
 - **Done definition:** For **tickets 1–7**, the ticket is done when its quality gate in the [washing machine workflow](02_step-by-step/01_washing-machine-workflow/README.md) is met and the **PR is merged into the migration feature branch**. For **ticket 8**, done when **final Q&A** on that branch is complete and the **feature branch is merged to `main`** (or in the same PR as the following phase when phases are combined: still land on the feature branch first until the final merge to `main`).
 
 ### Quality gate checklist (for Epic closure)
@@ -117,5 +117,5 @@ Before closing the migration Epic, confirm:
 
 - [ ] Tickets 1–5 are done: each phase’s PR merged into the **migration feature branch**.
 - [ ] Phase 8 (Review) is complete: **final Q&A** on the integrated feature branch; **feature branch merged to `main`**.
-- [ ] Component row in the [status table](01_status.md) is updated with checkmarks for all steps.
+- [ ] The [status table](01_status.md) is regenerated with `yarn validate:status --write`.
 - [ ] No open blocking issues or follow-ups that belong to the same migration.

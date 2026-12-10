@@ -349,7 +349,7 @@ N/A — no public component API (no properties, methods, events, slots). The onl
 ### Review
 
 - [ ] `yarn lint:gen2` passes (ESLint, Stylelint, Prettier)
-- [ ] Status table in workstream doc updated
+- [ ] Status table regenerated with `yarn validate:status --write`
 - [ ] PR created
 - [ ] Peer engineer sign-off
 

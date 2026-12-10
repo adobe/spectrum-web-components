@@ -90,9 +90,9 @@ The controller has no direct accessibility surface. The host owns the drop targe
 | -------------- | --------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `isDragged`    | `() => boolean`                         | (required)    | Returns the host's current dragged state. The controller reads it on every native event and never stores its own copy. |
 | `shouldAccept` | `(event: DragEvent) => boolean`         | always accept | Called on every `dragover`. Return `false` to set `dropEffect` to `none` and reject the payload.                       |
-| `onDragEnter`  | `(event: DragEvent) => void`            | —             | Called once when an accepted drag enters.                                                                              |
-| `onDragLeave`  | `(snapshot: DragLeaveSnapshot) => void` | —             | Called after the 100 ms leave debounce, or immediately when an accepted drag becomes rejected.                         |
-| `onDrop`       | `(event: DragEvent) => void`            | —             | Called when a drop occurs while `isDragged()` is `true`.                                                               |
+| `onDragEnter`  | `(event: DragEvent) => void`            | None          | Called once when an accepted drag enters.                                                                              |
+| `onDragLeave`  | `(snapshot: DragLeaveSnapshot) => void` | None          | Called after the 100 ms leave debounce, or immediately when an accepted drag becomes rejected.                         |
+| `onDrop`       | `(event: DragEvent) => void`            | None          | Called when a drop occurs while `isDragged()` is `true`.                                                               |
 | `dropEffect`   | `() => DataTransfer['dropEffect']`      | `'copy'`      | Returns the OS cursor feedback for an accepted drag.                                                                   |
 
 ### `DragLeaveSnapshot`

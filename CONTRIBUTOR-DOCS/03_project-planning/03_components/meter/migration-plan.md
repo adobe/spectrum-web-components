@@ -200,7 +200,7 @@ None outstanding. All architecture and dependency decisions are settled per dire
 
 | #  | What changes | 1st-gen behavior | gen2 behavior | Consumer migration path |
 | -- | ------------ | ---------------- | ---------------- | ----------------------- |
-| **B1** | Custom element tag rename | `<sp-meter>` | `<swc-meter>` | Update all tag references; install `@spectrum-web-components/swc-meter`. |
+| **B1** | Custom element tag rename | `<sp-meter>` | `<swc-meter>` | Update all tag references; import `@adobe/spectrum-wc/components/meter/swc-meter.js`. |
 | **B2** | `progress` → `value` rename. _(Source: [React Spectrum S2 Meter API](https://react-spectrum.adobe.com/Meter.html); user direction to align with React.)_ | `progress` (number, 0–100) | `value` (number, default 0). Range is bounded by `minValue`/`maxValue`. | Rename attribute and property. `<sp-meter progress="50">` → `<swc-meter value="50">`. |
 | **B3** | Add `minValue` and `maxValue`. _(Source: React Spectrum S2 Meter API.)_ | No range customization; `progress` is implicitly 0–100. | `minValue` (number, default 0) and `maxValue` (number, default 100) define the range. `value` is clamped to this range. | None for consumers using the implicit 0–100 range. New API for consumers needing arbitrary ranges. |
 | **B4** | `side-label` boolean → `label-position` enum. _(Source: React Spectrum S2 Meter API; matches React's `labelPosition`.)_ | `<sp-meter side-label>` boolean attribute. | `<swc-meter label-position="side">`. Values: `'top'` (default) and `'side'`. | Replace `side-label` with `label-position="side"`. Default behavior (top) unchanged. |

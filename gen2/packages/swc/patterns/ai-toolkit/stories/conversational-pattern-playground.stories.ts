@@ -129,6 +129,9 @@ const meta: Meta<PlaygroundArgs> = {
     'show-suggestions': { table: { category: 'Response' } },
   },
   parameters: {
+    docs: {
+      subtitle: `An end-to-end conversation built from the AI Toolkit patterns`,
+    },
     layout: 'fullscreen',
   },
   excludeStories: ['meta'],

@@ -406,7 +406,7 @@ Retain this section for any components with visual rendering, modifying as neede
 
 - [ ] `yarn lint:gen2` passes (ESLint, Stylelint, Prettier)
 - [ ] `yarn type-check:gen2` passes
-- [ ] Status table in workstream doc updated
+- [ ] Status table regenerated with `yarn validate:status --write`
 - [ ] PR has the `run_vrt` label (or `skip_vrt` when nothing visual changed)
 - [ ] PR created with description referencing Epic SWC-####
 - [ ] Peer engineer sign-off

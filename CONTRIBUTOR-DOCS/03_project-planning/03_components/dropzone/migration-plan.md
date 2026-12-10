@@ -24,7 +24,7 @@
 - [Migration sequencing and prerequisites](#migration-sequencing-and-prerequisites)
     - [Dependency-aware recommendation](#dependency-aware-recommendation)
     - [Related components and ordering notes](#related-components-and-ordering-notes)
-    - [`_lit-styles/` fragment check](#lit-styles-fragment-check)
+    - [`_lit-styles/` fragment check](#_lit-styles-fragment-check)
     - [Global element stylesheet check](#global-element-stylesheet-check)
     - [User confirmation needed](#user-confirmation-needed)
 - [Changes overview](#changes-overview)

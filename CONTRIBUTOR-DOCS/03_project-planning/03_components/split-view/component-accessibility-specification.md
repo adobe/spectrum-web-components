@@ -40,7 +40,7 @@ This doc explains how **`swc-split-view`** should work for **accessibility**. It
 
 ### Also read
 
-[Split view migration roadmap](./rendering-and-styling-migration-analysis.md) for layout, CSS, and DOM (once written).
+The split view migration roadmap (`rendering-and-styling-migration-analysis.md` in this folder, not written yet) will cover layout, CSS, and DOM.
 
 ### What it is
 
@@ -192,4 +192,4 @@ No key currently exists to toggle collapse without moving to an extreme (1st-gen
 - [Lenovo glossary — sizing handle](https://www.lenovo.com/us/en/glossary/sizing-handle/)
 - 1st-gen: [`sp-split-view`](../../../../1st-gen/packages/split-view/README.md)
 - [Divider component accessibility specification](../divider/component-accessibility-specification.md)
-- [Split view migration roadmap](./rendering-and-styling-migration-analysis.md) (once written)
+- Split view migration roadmap (not written yet)

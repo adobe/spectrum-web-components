@@ -682,7 +682,7 @@ Planned rendering shape:
 ### Review
 
 - [ ] `yarn lint:gen2` passes (ESLint, Stylelint, Prettier)
-- [ ] Status table in workstream doc updated
+- [ ] Status table regenerated with `yarn validate:status --write`
 - [ ] PR created with description referencing Epic [SWC-1980](https://jira.corp.adobe.com/browse/SWC-1980)
 - [ ] Peer engineer sign-off
 - [ ] File (or confirm someone has filed) a fix for the stale Popover row in the [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md) — discovered during this plan's drafting, not otherwise related to Menu

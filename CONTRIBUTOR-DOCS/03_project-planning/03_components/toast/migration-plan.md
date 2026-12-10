@@ -476,7 +476,7 @@ Checklist items sourced from [component-accessibility-specification.md](./compon
 ### Review
 
 - [ ] `yarn lint:gen2` passes (ESLint, Stylelint, Prettier)
-- [ ] Status table in workstream doc updated
+- [ ] Status table regenerated with `yarn validate:status --write`
 - [ ] PR created with description referencing Epic SWC-2257
 - [ ] Peer engineer sign-off
 

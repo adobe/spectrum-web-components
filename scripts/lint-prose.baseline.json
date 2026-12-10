@@ -1,0 +1,573 @@
+{
+  "$comment": "Findings that `yarn lint:prose` tolerates per file and rule, from before the check existed. Counts only shrink: run `node scripts/lint-prose.js --write-baseline` after fixing findings. Changesets have no baseline.",
+  "files": {
+    ".ai/memory/css-styling-lessons.md": {
+      "prose/em-dash": 2
+    },
+    ".ai/rules/text-formatting.md": {
+      "prose/class-dot": 1
+    },
+    ".ai/skills/accessibility-compliance/SKILL.md": {
+      "prose/em-dash": 1
+    },
+    ".ai/skills/component-accessibility-specification/SKILL.md": {
+      "prose/em-dash": 3,
+      "prose/hard-wrap": 1,
+      "prose/wcag-link": 1
+    },
+    ".ai/skills/component-migration-analysis/SKILL.md": {
+      "prose/em-dash": 1
+    },
+    ".ai/skills/consumer-migration-guide/SKILL.md": {
+      "prose/em-dash": 5
+    },
+    ".ai/skills/consumer-migration-guide/references/consumer-migration-guide-prompt.md": {
+      "prose/em-dash": 6
+    },
+    ".ai/skills/conventional-commits/SKILL.md": {
+      "prose/hard-wrap": 1
+    },
+    ".ai/skills/deep-understanding/SKILL.md": {
+      "prose/em-dash": 2
+    },
+    ".ai/skills/documentation-standards/SKILL.md": {
+      "prose/em-dash": 1
+    },
+    ".ai/skills/github-description/SKILL.md": {
+      "prose/hard-wrap": 3
+    },
+    ".ai/skills/migration-api/SKILL.md": {
+      "prose/em-dash": 6
+    },
+    ".ai/skills/migration-documentation/SKILL.md": {
+      "prose/em-dash": 3
+    },
+    ".ai/skills/migration-phase-awareness/SKILL.md": {
+      "prose/em-dash": 4
+    },
+    ".ai/skills/migration-prep/SKILL.md": {
+      "prose/em-dash": 3
+    },
+    ".ai/skills/migration-prep/assets/migration-prep-template.md": {
+      "prose/em-dash": 2
+    },
+    ".ai/skills/migration-styling/SKILL.md": {
+      "prose/em-dash": 8
+    },
+    ".ai/skills/migration-styling/assets/stories-template.md": {
+      "prose/em-dash": 1
+    },
+    ".ai/skills/migration-styling/references/tldr-component-css-guidelines.md": {
+      "prose/em-dash": 7
+    },
+    ".ai/skills/migration-testing/SKILL.md": {
+      "prose/em-dash": 1
+    },
+    ".ai/skills/session-retrospective/SKILL.md": {
+      "prose/em-dash": 1
+    },
+    ".ai/skills/stories-documentation/SKILL.md": {
+      "prose/em-dash": 3
+    },
+    ".ai/skills/stories-format/SKILL.md": {
+      "prose/em-dash": 6
+    },
+    ".ai/skills/test-driven-development/SKILL.md": {
+      "prose/em-dash": 1
+    },
+    ".ai/skills/token-update/SKILL.md": {
+      "prose/em-dash": 2
+    },
+    ".ai/skills/vrt-authoring/SKILL.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/01_contributor-guides/01_getting-involved.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/01_contributor-guides/03_working-in-the-swc-repo.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/01_contributor-guides/06_releasing-swc.md": {
+      "prose/em-dash": 8
+    },
+    "CONTRIBUTOR-DOCS/01_contributor-guides/09_accessibility-testing.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/01_contributor-guides/11_gen2_testing.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/01_contributor-guides/12_tools-vs-packages.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/01_contributor-guides/13_writing-migration-guides.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/01_contributor-guides/14_focus-management.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/01_contributor-guides/15_changelog-strategy.md": {
+      "prose/em-dash": 6
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md": {
+      "prose/em-dash": 7
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/01_css/05_anti-patterns.md": {
+      "prose/em-dash": 2,
+      "prose/wcag-link": 1
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/01_css/06_property-order-quick-reference.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/01_css/07_stylesheets.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/02_typescript/03_typescript-modifiers.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/02_typescript/05_property-patterns.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/02_typescript/06_method-patterns.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/02_typescript/07_jsdoc-standards.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/02_typescript/08_component-types.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/02_typescript/09_rendering-patterns.md": {
+      "prose/em-dash": 4
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/02_typescript/13_mixin-composition.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/02_typescript/14_controller-composition.md": {
+      "prose/em-dash": 4
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/02_typescript/15_directive-composition.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/02_typescript/16_interface-composition.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/02_typescript/17_debug-validation.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/04_testing/01_testing-overview.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/04_testing/02_storybook-testing.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/04_testing/03_playwright-accessbility-testing.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/04_testing/04_visual-regresssion-testing.md": {
+      "prose/em-dash": 8
+    },
+    "CONTRIBUTOR-DOCS/02_style-guide/04_testing/05_testing-utilities.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/01_objectives-and-strategy.md": {
+      "prose/em-dash": 5
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/02_factor-rendering-out-of-1st-gen-component.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/03_move-base-class-to-gen2-core.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/07_add-stories-for-gen2-component.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/03_migration-project-planning.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/README.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/accordion/component-accessibility-specification.md": {
+      "prose/em-dash": 4
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/accordion/migration-plan.md": {
+      "prose/em-dash": 8
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/action-button/component-accessibility-specification.md": {
+      "prose/em-dash": 22
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/action-button/migration-plan.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/action-group/component-accessibility-specification.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/action-group/migration-plan.md": {
+      "prose/em-dash": 6
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/action-menu/component-accessibility-specification.md": {
+      "prose/em-dash": 4
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/asset/component-plan.md": {
+      "prose/em-dash": 20,
+      "prose/hard-wrap": 119
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/avatar/component-accessibility-specification.md": {
+      "prose/em-dash": 2,
+      "prose/hard-wrap": 2,
+      "prose/wcag-link": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/avatar/migration-plan.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/button-group/component-accessibility-specification.md": {
+      "prose/em-dash": 9
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/button-group/migration-plan.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/button/component-accessibility-specification.md": {
+      "prose/em-dash": 7
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/button/migration-plan.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md": {
+      "prose/em-dash": 29
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/checkbox/migration-plan.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/close-button/component-accessibility-specification.md": {
+      "prose/em-dash": 7
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/color-handle/component-accessibility-specification.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/color-handle/migration-plan.md": {
+      "prose/em-dash": 2,
+      "prose/wcag-link": 4
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/color-loupe/component-accessibility-specification.md": {
+      "prose/em-dash": 4
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/color-loupe/migration-checklist.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/combobox/component-accessibility-specification.md": {
+      "prose/em-dash": 14
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/dropzone/migration-plan.md": {
+      "prose/em-dash": 3,
+      "prose/hard-wrap": 13,
+      "prose/wcag-link": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/grid/component-accessibility-specification.md": {
+      "prose/em-dash": 4
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/grid/rendering-and-styling-migration-analysis.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/icon/component-accessibility-specification.md": {
+      "prose/em-dash": 5
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/illustrated-message/migration-plan.md": {
+      "prose/em-dash": 2,
+      "prose/wcag-link": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/infield-button/component-accessibility-specification.md": {
+      "prose/em-dash": 18
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/infield-button/migration-plan.md": {
+      "prose/em-dash": 7,
+      "prose/wcag-link": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/link/component-accessibility-specification.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/link/migration-plan.md": {
+      "prose/em-dash": 10
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-group/component-accessibility-specification.md": {
+      "prose/em-dash": 7
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-checkbox/component-accessibility-specification.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item-radio/component-accessibility-specification.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-item/component-accessibility-specification.md": {
+      "prose/em-dash": 10
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/component-accessibility-specification.md": {
+      "prose/em-dash": 5
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/menu-separator/migration-plan.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/component-accessibility-specification.md": {
+      "prose/em-dash": 12
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/migration-plan.md": {
+      "prose/em-dash": 26
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/menu/rendering-and-styling-migration-analysis.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/meter/migration-plan.md": {
+      "prose/em-dash": 4
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/opacity-checkerboard/migration-plan.md": {
+      "prose/class-dot": 1,
+      "prose/em-dash": 17
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/option-group/component-accessibility-specification.md": {
+      "prose/em-dash": 6
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/option/component-accessibility-specification.md": {
+      "prose/em-dash": 7
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/popover/component-accessibility-specification.md": {
+      "prose/em-dash": 7
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/popover/migration-plan.md": {
+      "prose/class-dot": 3,
+      "prose/em-dash": 32
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/progress-bar/migration-plan.md": {
+      "prose/em-dash": 5,
+      "prose/wcag-link": 3
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/radio-group/migration-plan.md": {
+      "prose/em-dash": 7
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/radio/migration-plan.md": {
+      "prose/em-dash": 7
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/sidenav/component-accessibility-specification.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/split-view/component-accessibility-specification.md": {
+      "prose/em-dash": 5
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/component-accessibility-specification.md": {
+      "prose/em-dash": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/tabs/migration-plan.md": {
+      "prose/em-dash": 6
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/text-area/component-accessibility-specification.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/text-field/component-accessibility-specification.md": {
+      "prose/em-dash": 2
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/thumbnail/component-accessibility-specification.md": {
+      "prose/em-dash": 3
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/thumbnail/migration-plan.md": {
+      "prose/em-dash": 2,
+      "prose/wcag-link": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/toast/component-accessibility-specification.md": {
+      "prose/em-dash": 5
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/toast/migration-plan.md": {
+      "prose/em-dash": 2,
+      "prose/wcag-link": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/tooltip/component-accessibility-specification.md": {
+      "prose/em-dash": 17
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/03_components/tooltip/migration-plan.md": {
+      "prose/em-dash": 44,
+      "prose/wcag-link": 15
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/05_strategies/focus-management-strategy-rfc.md": {
+      "prose/em-dash": 9
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/05_strategies/forms-strategy-rfc.md": {
+      "prose/wcag-link": 1
+    },
+    "CONTRIBUTOR-DOCS/03_project-planning/05_strategies/icon-rfc.md": {
+      "prose/hard-wrap": 142
+    },
+    "gen2/packages/core/components/asset/Asset.base.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/components/button-group/ButtonGroup.base.ts": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/core/components/color-loupe/ColorLoupe.base.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/components/tabs/Tab.base.ts": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/core/components/tabs/TabPanel.base.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/components/tabs/Tabs.base.ts": {
+      "prose/em-dash": 4
+    },
+    "gen2/packages/core/controllers/color-controller/color-controller.mdx": {
+      "prose/em-dash": 2,
+      "prose/hard-wrap": 30
+    },
+    "gen2/packages/core/controllers/color-controller/stories/color-controller.stories.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/controllers/focusgroup-navigation-controller/src/focusgroup-navigation-controller.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/controllers/hover-controller/hover-controller.mdx": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/controllers/hover-controller/src/hover-controller.ts": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/core/controllers/placement-controller/placement-controller.mdx": {
+      "prose/em-dash": 8,
+      "prose/hard-wrap": 56
+    },
+    "gen2/packages/core/controllers/placement-controller/src/placement-controller.ts": {
+      "prose/em-dash": 4
+    },
+    "gen2/packages/core/controllers/placement-controller/src/placement-conversion.ts": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/core/controllers/placement-controller/src/types.ts": {
+      "prose/em-dash": 5
+    },
+    "gen2/packages/core/controllers/placement-controller/stories/demo-hosts.ts": {
+      "prose/em-dash": 3
+    },
+    "gen2/packages/core/controllers/placement-controller/stories/placement-controller.stories.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/controllers/placement-controller/test/placement-controller.test.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/controllers/slot-presence-controller/slot-presence-controller.mdx": {
+      "prose/em-dash": 4
+    },
+    "gen2/packages/core/controllers/slot-presence-controller/src/slot-presence-controller.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/controllers/slot-presence-controller/stories/slot-presence-controller.stories.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/controllers/slot-text-controller/src/slot-text-controller.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/controllers/slot-text-controller/stories/slot-text-controller.stories.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/controllers/trigger-press-controller/src/trigger-press-controller.ts": {
+      "prose/em-dash": 4
+    },
+    "gen2/packages/core/controllers/trigger-press-controller/trigger-press-controller.mdx": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/mixins/linear-progress-mixin.ts": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/core/mixins/sized-mixin.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/utils/focusable-selectors.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/core/utils/get-active-element.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/swc/.storybook/guides/accessibility-guides/headings_and_landmarks.mdx": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/swc/.storybook/guides/accessibility-guides/keyboard_testing.mdx": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/swc/.storybook/guides/accessibility-guides/screen_reader_testing.mdx": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/swc/.storybook/guides/accessibility-guides/semantic_html_aria.mdx": {
+      "prose/em-dash": 3
+    },
+    "gen2/packages/swc/.storybook/guides/accessibility-guides/wave_toolbar_testing.mdx": {
+      "prose/em-dash": 3
+    },
+    "gen2/packages/swc/.storybook/guides/customization/fonts.mdx": {
+      "prose/em-dash": 4
+    },
+    "gen2/packages/swc/.storybook/helpers/pseudo-state.ts": {
+      "prose/em-dash": 7
+    },
+    "gen2/packages/swc/.storybook/helpers/size-labels.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/swc/.storybook/resources/build-with-ai.mdx": {
+      "prose/hard-wrap": 6
+    },
+    "gen2/packages/swc/components/accordion/accordion.mdx": {
+      "prose/hard-wrap": 21
+    },
+    "gen2/packages/swc/components/action-group/test/action-group.a11y.spec.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/swc/components/asset/asset.mdx": {
+      "prose/hard-wrap": 16
+    },
+    "gen2/packages/swc/components/badge/migration-guide.mdx": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/swc/components/button-group/migration-guide.mdx": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/swc/components/color-handle/stories/color-handle.stories.ts": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/swc/components/color-loupe/migration-guide.mdx": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/swc/components/color-loupe/stories/color-loupe.stories.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/swc/components/infield-button/migration-guide.mdx": {
+      "prose/hard-wrap": 5
+    },
+    "gen2/packages/swc/components/menu/menu.mdx": {
+      "prose/hard-wrap": 4
+    },
+    "gen2/packages/swc/components/progress-circle/migration-guide.mdx": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/swc/components/typography/migration-guide.mdx": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/swc/patterns/ai-toolkit/conversation-turn/ConversationTurn.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/swc/patterns/ai-toolkit/message-feedback/message-feedback.mdx": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/swc/patterns/ai-toolkit/message-sources/MessageSources.ts": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/swc/patterns/ai-toolkit/pattern-overview.mdx": {
+      "prose/em-dash": 1
+    },
+    "gen2/packages/swc/patterns/ai-toolkit/pixel-loader/pixel-loader.internal.mdx": {
+      "prose/hard-wrap": 11
+    },
+    "gen2/packages/swc/patterns/ai-toolkit/response-status/response-status.mdx": {
+      "prose/em-dash": 2
+    },
+    "gen2/packages/swc/vite.config.ts": {
+      "prose/em-dash": 1
+    }
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "$comment": "Single source of truth for conventions that validators enforce. Read by .ai/scripts/validate-story-tags.js, scripts/validate-docs-pages.js, and the ai:facts blocks that `yarn ai:sync` renders. Edit here, then run `yarn ai:sync`.",
+  "docsSections": {
+    "component": [
+      "Anatomy",
+      "Usage",
+      "Options",
+      "States",
+      "Behaviors",
+      "Accessibility",
+      "Full pattern",
+      "Upcoming features",
+      "API",
+      "Appendix",
+      "Feedback"
+    ],
+    "controller": [
+      "What it does",
+      "Basic usage",
+      "Usage",
+      "Options",
+      "States",
+      "Behaviors",
+      "Accessibility",
+      "Upcoming features",
+      "API",
+      "Appendix",
+      "Feedback"
+    ]
+  },
+  "storyScopes": [
+    {
+      "dir": "gen2/packages/swc/components",
+      "metaTag": "migrated"
+    },
+    {
+      "dir": "gen2/packages/swc/patterns",
+      "metaTag": "migrated"
+    },
+    {
+      "dir": "gen2/packages/core/controllers",
+      "metaTag": "controller"
+    },
+    {
+      "dir": "gen2/packages/core/mixins",
+      "metaTag": "controller"
+    },
+    {
+      "dir": "gen2/packages/icons",
+      "metaTag": "migrated"
+    }
+  ],
+  "storyTags": {
+    "exclusion": ["!test", "!dev", "!autodocs"],
+    "meta": ["migrated", "controller", "utility", "autodocs"],
+    "section": ["anatomy", "options", "states", "behaviors", "a11y"],
+    "story": ["overview", "dev", "upcoming"]
+  }
+}

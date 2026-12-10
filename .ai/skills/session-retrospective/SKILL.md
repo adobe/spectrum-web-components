@@ -51,7 +51,7 @@ For each item, ask: **can a linter, validator, or test catch this?**
 - **Yes:** write the check (an ESLint or Stylelint rule, a `.ai/scripts` or `scripts/validate-*` check, or a test), and fix the existing violations or add a baseline. If you can't write it now, open a GitHub issue labeled `ai-check` that describes the rule and an example violation. Don't add a lesson for it; the check is the lesson.
 - **No, it needs judgment:** continue to step 3 and write a lesson.
 
-When a check later covers an existing lesson, delete the lesson.
+When a check later covers an existing lesson, delete the lesson, or end the first line of its bullet with `<!-- enforcedBy: <check> -->` (a `yarn` script, a tracked file, or `eslint:<rule>`); `yarn ai:sync` then drops it from the generated copies, and `yarn lint:ai` verifies the check exists.
 
 ### 3. Check existing lessons first
 

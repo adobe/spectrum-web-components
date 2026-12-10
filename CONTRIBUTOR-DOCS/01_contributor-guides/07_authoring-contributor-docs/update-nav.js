@@ -130,11 +130,13 @@ function extractHeadings(filepath) {
   }
 }
 
+// Same slug rules as GitHub: keep letters (any script), numbers, `_`, and
+// `-`, drop other punctuation, and turn each space into a hyphen.
 function makeAnchor(text) {
   return text
     .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/[^a-z0-9-]/g, '');
+    .replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '')
+    .replace(/ /g, '-');
 }
 
 function stripMarkdownLinks(text) {
