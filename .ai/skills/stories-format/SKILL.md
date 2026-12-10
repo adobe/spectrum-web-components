@@ -86,7 +86,6 @@ const meta: Meta = {
     size: 'm', // Starting values the stories read; see "Defaults" below
     'swc-change-event': fn(), // One fn() per event, so it shows in the Actions panel
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: `Component description`, // Required - displayed in Overview, cannot include links
@@ -100,8 +99,9 @@ const meta: Meta = {
 
 **Important notes:**
 
-- **`template`**: `const template = createTemplate('swc-component-name');`, imported from `.storybook/helpers/index.js`. It renders the element from args, with `default-slot` and `<name>-slot` args as children, and stories call it once per rendered instance.
-- **Events**: for each event the component dispatches, add `'<event-name>-event': fn()` (`fn` from `storybook/test`) to `meta.args`; `createTemplate` adds it as a listener and the Actions panel logs each call. Use the core event-name constant in a computed key when one exists. `parameters.actions.handles` does nothing in this setup.
+- **Rendering**: `meta` has no `render`. Stories without their own `render`, such as Playground and Overview, use Storybook's built-in render, which renders `meta.component` from args: primitive args as attributes or properties, `default-slot` and `<name>-slot` args as children, `--*` keys as custom properties, and `<name>-event` functions as listeners. Every other story writes its elements in a Lit `html` template and binds the args it needs, for example `variant=${args.variant}`.
+- **Events**: for each event the component dispatches, add `'<event-name>-event': fn()` (`fn` from `storybook/test`) to `meta.args`; the built-in render adds it as a listener and the Actions panel logs each call. Use the core event-name constant in a computed key when one exists. `parameters.actions.handles` does nothing in this setup.
+- **"None" options**: a select control's empty option is `undefined`, not `''`. The built-in render sets `''` as an attribute value, which fails the component's value validation.
 - **`argTypes`**: Storybook generates them from the manifest, so `meta.argTypes` holds only your overrides, keyed like Storybook's rows: attributes and properties by name, events, slots, and CSS parts with an `-event`, `-slot`, or `-part` suffix (`default-slot` for the default slot). Omit `argTypes` when there are no overrides.
 - **JSDoc description above meta**: Displayed in the Overview story. Can include markdown links to other components.
 - **`parameters.docs.subtitle`**: Displayed as the subtitle in the Overview story. Cannot include links (plain text only).
@@ -292,14 +292,19 @@ export const Overview: Story = {
 
 Document the component's parts as a flat, unordered list. Call out a slot name inline in the list only where a reader needs to know content is passed as a slot rather than a property to compose it correctly. Don't enumerate every content-rendering property separately; that's the API table's job. Combine variations into one story.
 
-**Important**: When using `render: (args) =>`, **always** spread `...args` into template calls to ensure Storybook controls work correctly.
+**Important**: In a `render: (args) =>` story, bind the args the element reads (`size=${args.size}`) so the story follows `meta.args`.
 
 ```typescript
 export const Anatomy: Story = {
   render: (args) => html`
-    ${template({ ...args /* text only */ })}
-    ${template({ ...args /* icon only */ })}
-    ${template({ ...args /* text + icon */ })}
+    <swc-component-name size=${args.size}>Text only</swc-component-name>
+    <swc-component-name size=${args.size} aria-label="Icon only">
+      <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
+    </swc-component-name>
+    <swc-component-name size=${args.size}>
+      <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
+      Text and icon
+    </swc-component-name>
   `,
   tags: ['anatomy'],
   parameters: { flexLayout: 'row-wrap' },
@@ -336,9 +341,9 @@ Document every attribute/property not covered in Anatomy, States, or Behaviors. 
 ```typescript
 export const Sizes: Story = {
   render: (args) => html`
-    ${template({ ...args, size: 's', label: 'Small' })}
-    ${template({ ...args, size: 'm', label: 'Medium' })}
-    ${template({ ...args, size: 'l', label: 'Large' })}
+    <swc-component-name size="s" label="Small"></swc-component-name>
+    <swc-component-name size="m" label="Medium"></swc-component-name>
+    <swc-component-name size="l" label="Large"></swc-component-name>
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
@@ -346,19 +351,26 @@ export const Sizes: Story = {
 
 export const SemanticVariants: Story = {
   render: (args) => html`
-    ${template({ ...args, variant: 'positive' })}
-    ${template({ ...args, variant: 'informative' })}
-    ${template({ ...args, variant: 'negative' })}
-    ${template({ ...args, variant: 'notice' })}
-    ${template({ ...args, variant: 'neutral' })}
+    ${SEMANTIC_VARIANTS.map(
+      (variant) => html`
+        <swc-component-name variant=${variant} size=${args.size}>
+          ${variantLabels[variant]}
+        </swc-component-name>
+      `
+    )}
   `,
   tags: ['options'],
 };
 
 export const NonSemanticVariants: Story = {
   render: (args) => html`
-    ${template({ ...args, variant: 'seafoam' })}
-    ${template({ ...args, variant: 'indigo' })} ${/* ... other colors */ ''}
+    ${COLOR_VARIANTS.map(
+      (variant) => html`
+        <swc-component-name variant=${variant} size=${args.size}>
+          ${variantLabels[variant]}
+        </swc-component-name>
+      `
+    )}
   `,
   tags: ['options'],
 };
@@ -377,7 +389,10 @@ export const StaticColors: Story = {
   render: (args) => html`
     ${['white', 'black'].map(
       (color) => html`
-        ${template({ ...args, 'static-color': color })}
+        <swc-component-name
+          static-color=${color}
+          size=${args.size}
+        ></swc-component-name>
       `
     )}
   `,
@@ -394,15 +409,25 @@ export const StaticColors: Story = {
     <div
       style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;"
     >
-      ${FILL_STYLES.map((fillStyle) =>
-        template({ ...args, 'static-color': 'white', 'fill-style': fillStyle })
+      ${FILL_STYLES.map(
+        (fillStyle) => html`
+          <swc-component-name
+            static-color="white"
+            fill-style=${fillStyle}
+          ></swc-component-name>
+        `
       )}
     </div>
     <div
       style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;"
     >
-      ${FILL_STYLES.map((fillStyle) =>
-        template({ ...args, 'static-color': 'black', 'fill-style': fillStyle })
+      ${FILL_STYLES.map(
+        (fillStyle) => html`
+          <swc-component-name
+            static-color="black"
+            fill-style=${fillStyle}
+          ></swc-component-name>
+        `
       )}
     </div>
   `,
@@ -429,8 +454,9 @@ Combine all states into one story when possible.
 ```typescript
 export const States: Story = {
   render: (args) => html`
-    ${template({ ...args })} ${template({ ...args, selected: true })}
-    ${template({ ...args, disabled: true })}
+    <swc-component-name size=${args.size}>Default</swc-component-name>
+    <swc-component-name size=${args.size} selected>Selected</swc-component-name>
+    <swc-component-name size=${args.size} disabled>Disabled</swc-component-name>
   `,
   tags: ['states'],
   parameters: { flexLayout: 'row-wrap' },
@@ -454,8 +480,10 @@ Document automatic (built-in) behaviors, like text-wrapping, as well as, all met
 
 ```typescript
 export const TextWrapping: Story = {
-  render: (args) => html`
-    ${template({ 'default-slot': 'Long text that wraps to multiple lines' })}
+  render: () => html`
+    <swc-component-name style="max-inline-size: 120px">
+      Long text that wraps to multiple lines
+    </swc-component-name>
   `,
   tags: ['behaviors'],
 };
@@ -512,15 +540,19 @@ All stories must demonstrate accessible usage:
 // ✅ Good
 export const Sizes: Story = {
   render: (args) => html`
-    ${template({ ...args, size: 's', label: 'Uploading file' })}
-    ${template({ ...args, size: 'm', label: 'Processing request' })}
+    <swc-component-name size="s" label="Uploading file"></swc-component-name>
+    <swc-component-name
+      size="m"
+      label="Processing request"
+    ></swc-component-name>
   `,
 };
 
 // ❌ Bad - missing required label
 export const Sizes: Story = {
   render: (args) => html`
-    ${template({ ...args, size: 's' })} ${template({ ...args, size: 'm' })}
+    <swc-component-name size="s"></swc-component-name>
+    <swc-component-name size="m"></swc-component-name>
   `,
 };
 ```
@@ -559,20 +591,12 @@ Use these IDs for common use cases:
 ### Example usage
 
 ```typescript
-const anatomyArgs = [
-  {
-    variant: 'file',
-    label: 'README.md',
-  },
-  {
-    label: 'User avatar',
-    'default-slot': `<img src="https://picsum.photos/id/64/80/80" alt="User avatar preview" />`,
-  },
-];
-
 export const Anatomy: Story = {
-  render: (args) => html`
-    ${anatomyArgs.map((arg) => template({ ...args, ...arg }))}
+  render: () => html`
+    <swc-asset variant="file" label="README.md"></swc-asset>
+    <swc-asset label="User avatar">
+      <img src="https://picsum.photos/id/64/80/80" alt="User avatar preview" />
+    </swc-asset>
   `,
   tags: ['anatomy'],
 };

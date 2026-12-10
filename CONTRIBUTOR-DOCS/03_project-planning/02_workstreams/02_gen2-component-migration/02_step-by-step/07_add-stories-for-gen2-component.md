@@ -105,9 +105,9 @@ Section order within the file:
 
 ## Key patterns
 
-- Use `createTemplate('swc-[component]')` from `.storybook/helpers/index.js` for the template; Storybook generates argTypes from the manifest.
+- Leave `render` off `meta`: `Playground` and `Overview` use Storybook's built-in render, which draws `meta.component` from args. Storybook generates argTypes from the manifest.
 - Set in `meta.args` the starting values your stories read; add `argTypes` overrides only for what the type can't express (a curated order or a "none" option), sourcing options from the constant array in the types file.
 - Define label maps in HELPERS using `as const satisfies Record<Type, string>` for type safety.
-- Prefer `template({ ...args, propName: value })` over raw `html` tagged template literals — use raw html only when slot content (e.g. inline SVG with `slot="icon"`) cannot flow through `template()`.
+- Write every other story's elements in a Lit `html` template, binding the args they read (for example `size=${args.size}`).
 - Add `storyName` for any PascalCase export that would not render as sentence case (e.g. `StaticColors.storyName = 'Static colors'`).
 - `StaticColors` stories use `parameters: { staticColorsDemo: true }` and `tags: ['options', '!test']`.
