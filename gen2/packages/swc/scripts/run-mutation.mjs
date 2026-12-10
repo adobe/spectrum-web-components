@@ -46,7 +46,7 @@ if (unknown.length) {
 const results = [];
 for (const name of requested.length ? requested : Object.keys(modules)) {
   console.log(`\n=== Mutation testing: ${name} ===`);
-  const { status } = spawnSync(
+  const result = spawnSync(
     process.execPath,
     [stryker, 'run', 'swc/stryker.config.mjs'],
     {
@@ -57,6 +57,12 @@ for (const name of requested.length ? requested : Object.keys(modules)) {
       env: { FC_SEED: '1', ...process.env, STRYKER_MODULE: name },
     }
   );
+  // A child killed by a signal (for example out of memory) has no status;
+  // only an exit code of 0 passes.
+  const failure =
+    result.error?.message ??
+    (result.signal ? `killed by ${result.signal}` : undefined) ??
+    (result.status !== 0 ? `exit code ${result.status}` : undefined);
   let score = null;
   try {
     const json = JSON.parse(readFileSync(report(name), 'utf8'));
@@ -71,13 +77,13 @@ for (const name of requested.length ? requested : Object.keys(modules)) {
   } catch {
     // No report: Stryker failed before scoring; the exit status says why.
   }
-  results.push({ name, status, score, break: modules[name].break });
+  results.push({ name, failure, score, break: modules[name].break });
 }
 
 console.log('\nModule                     Score    Break');
 for (const result of results) {
   console.log(
-    `${result.name.padEnd(26)} ${(result.score?.toFixed(2) ?? 'n/a').padStart(6)}  ${String(result.break).padStart(6)}${result.status ? '  FAILED' : ''}`
+    `${result.name.padEnd(26)} ${(result.score?.toFixed(2) ?? 'n/a').padStart(6)}  ${String(result.break).padStart(6)}${result.failure ? `  FAILED (${result.failure})` : ''}`
   );
 }
-process.exit(results.some((result) => result.status) ? 1 : 0);
+process.exit(results.some((result) => result.failure) ? 1 : 0);

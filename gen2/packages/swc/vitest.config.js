@@ -71,17 +71,25 @@ export default mergeConfig(
         reporter: ['text', 'json', 'html', 'json-summary'],
         allowExternal: true,
         reportOnFailure: true,
+        // Vitest finds the files that no test loads by globbing from this
+        // package, where `**` doesn't cross `..`, so core needs its relative
+        // path too. It then matches each file's absolute path against the
+        // whole list, which the `**/packages/core/...` forms match.
         include: [
           'components/**/*.{ts,js}',
           'patterns/**/*.{ts,js}',
-          '**/packages/core/components/**/*.{ts,js}',
-          '**/packages/core/controllers/**/*.{ts,js}',
-          '**/packages/core/directives/**/*.{ts,js}',
-          '**/packages/core/element/*.{ts,js}',
-          '**/packages/core/mixins/*.{ts,js}',
-          '**/packages/core/utils/*.{ts,js}',
+          ...[
+            'components/**/*.{ts,js}',
+            'controllers/**/*.{ts,js}',
+            'directives/**/*.{ts,js}',
+            'element/*.{ts,js}',
+            'mixins/*.{ts,js}',
+            'utils/*.{ts,js}',
+          ].flatMap((glob) => [`../core/${glob}`, `**/packages/core/${glob}`]),
         ],
         exclude: [
+          '**/packages/icons/**',
+          '**/*.json',
           '**/test/**',
           '**/stories/**',
           '**/*.test.ts',

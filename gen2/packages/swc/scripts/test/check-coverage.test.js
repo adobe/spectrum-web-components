@@ -54,6 +54,29 @@ test('fails a glob that matches no file', () => {
   );
 });
 
+test('fails a source file that is missing from the summary', () => {
+  const { errors } = checkCoverage(
+    { '../core/utils/a.ts': file([9, 10]) },
+    thresholds({ '../core/utils/*.{ts,js}': floor }),
+    ['../core/utils/a.ts', '../core/utils/never-loaded.ts', 'other/b.ts']
+  );
+  assert.deepEqual(errors, [
+    "../core/utils/never-loaded.ts is missing from the coverage summary: no test loads it, or Vitest couldn't parse it. Add tests for it, or check the coverage include list in vitest.config.js.",
+  ]);
+  const listed = checkCoverage(
+    { '../core/utils/a.ts': file([9, 10]) },
+    thresholds(
+      { '../core/utils/*.{ts,js}': floor },
+      { '../core/utils/never-loaded.ts': 'Baseline.' }
+    ),
+    ['../core/utils/a.ts', '../core/utils/never-loaded.ts']
+  );
+  assert.deepEqual(listed.errors, []);
+  assert.deepEqual(listed.stillBelow, {
+    '../core/utils/never-loaded.ts': 'Baseline.',
+  });
+});
+
 test('fails a new file below the per-file minimum', () => {
   const { errors } = checkCoverage(
     {

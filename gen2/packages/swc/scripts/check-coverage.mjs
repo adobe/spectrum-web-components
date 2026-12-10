@@ -17,6 +17,9 @@
  *
  * - Every threshold glob must match at least one covered file. Vitest
  *   passes a glob that matches nothing.
+ * - Every source file on disk that a threshold glob matches must be in the
+ *   coverage summary, so a file that no test loads can't skip the per-file
+ *   minimum, unless `perFile.below` lists it.
  * - Every source file with statements must meet the per-file minimum,
  *   unless `perFile.below` lists it with a reason. That list can only
  *   shrink: an entry whose file now meets the minimum, or no longer
@@ -31,11 +34,21 @@
  * Usage: node scripts/check-coverage.mjs [--update] [--summary <file>]
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const METRICS = ['lines', 'functions', 'statements', 'branches'];
+
+// The coverage `exclude` list of vitest.config.js, for files on disk.
+const SOURCE_EXCLUDE = [
+  '**/test/**',
+  '**/stories/**',
+  '**/*.test.ts',
+  '**/*.stories.ts',
+  '**/*.vrt.ts',
+  '**/*.d.ts',
+];
 
 /**
  * The threshold to commit for a measured percentage: the floor of the
@@ -64,9 +77,11 @@ const RATCHET_STEP = 2;
  *   Per-file summaries keyed by path relative to the Vitest root.
  * @param {{ globs: Record<string, Record<string, number>>, perFile: { minimum: Record<string, number>, below: Record<string, string> } }} thresholds -
  *   Contents of `coverage-thresholds.json`.
+ * @param {string[]} [sources] - Source files on disk, relative to the Vitest
+ *   root, that the coverage run should include.
  * @returns {{ errors: string[], measured: Record<string, Record<string, number>>, stillBelow: Record<string, string> }} Errors, the threshold each glob's coverage supports, and the `below` entries that still apply.
  */
-export function checkCoverage(files, thresholds) {
+export function checkCoverage(files, thresholds, sources = []) {
   const errors = [];
   const measured = {};
   const names = Object.keys(files);
@@ -109,6 +124,18 @@ export function checkCoverage(files, thresholds) {
         summary[metric].total === 0 || summary[metric].pct >= minimum
     );
   const stillBelow = {};
+  for (const file of sources.filter(inScope)) {
+    if (files[file]) {
+      continue;
+    }
+    if (thresholds.perFile.below[file]) {
+      stillBelow[file] = thresholds.perFile.below[file];
+      continue;
+    }
+    errors.push(
+      `${file} is missing from the coverage summary: no test loads it, or Vitest couldn't parse it. Add tests for it, or check the coverage include list in vitest.config.js.`
+    );
+  }
   for (const file of names.filter(inScope).sort()) {
     const summary = files[file];
     if (summary.statements.total === 0 || meetsMinimum(summary)) {
@@ -152,7 +179,20 @@ function main(argv) {
       .map(([file, data]) => [path.relative(root, file), data])
   );
   const thresholds = JSON.parse(readFileSync(thresholdsFile, 'utf8'));
-  const { errors, measured, stillBelow } = checkCoverage(files, thresholds);
+  const sources = globSync(Object.keys(thresholds.globs), { cwd: root })
+    .map((file) => file.split(path.sep).join('/'))
+    .filter(
+      (file) =>
+        // `**` doesn't match the `..` of a core path.
+        !SOURCE_EXCLUDE.some((pattern) =>
+          path.matchesGlob(file.replace(/^(\.\.\/)+/, ''), pattern)
+        )
+    );
+  const { errors, measured, stillBelow } = checkCoverage(
+    files,
+    thresholds,
+    sources
+  );
 
   if (argv.includes('--update')) {
     for (const [glob, metrics] of Object.entries(measured)) {
@@ -160,7 +200,9 @@ function main(argv) {
         thresholds.globs[glob][metric] = supported;
       }
     }
-    thresholds.perFile.below = stillBelow;
+    thresholds.perFile.below = Object.fromEntries(
+      Object.entries(stillBelow).sort(([a], [b]) => a.localeCompare(b))
+    );
     writeFileSync(thresholdsFile, `${JSON.stringify(thresholds, null, 2)}\n`);
     console.log(`Updated ${path.relative(process.cwd(), thresholdsFile)}.`);
     return 0;

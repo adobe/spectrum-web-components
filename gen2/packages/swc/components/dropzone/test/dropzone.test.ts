@@ -375,6 +375,12 @@ export const DragLeaveTest: Story = {
     );
     const clock = useManualClock(dropzone);
 
+    await step('useManualClock rejects an element without a clock', () => {
+      expect(() =>
+        useManualClock(dropzone.querySelector('swc-button')!)
+      ).toThrow(/no clock field/);
+    });
+
     await step(
       'dragleave debounces 100 ms then sets dragged=false',
       async () => {

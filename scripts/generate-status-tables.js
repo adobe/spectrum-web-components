@@ -222,7 +222,8 @@ export function listResources(files) {
       (x) => x.startsWith(`${dir}/`) && isSource(x)
     )) {
       const rest = f.slice(dir.length + 1);
-      if (rest === 'index.ts' || rest === 'test-setup.ts') {
+      // Barrels, and Vitest setup files such as `fast-check-setup.ts`.
+      if (rest === 'index.ts' || rest.endsWith('setup.ts')) {
         continue;
       }
       const id = rest.includes('/')

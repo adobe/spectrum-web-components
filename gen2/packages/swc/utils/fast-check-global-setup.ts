@@ -14,8 +14,9 @@ import type { TestProject } from 'vitest/node';
 
 // One seed per Vitest run, shared by every project, so a failing property
 // replays with the same inputs: `FC_SEED=<seed> yarn workspace @adobe/spectrum-wc test:unit`.
-const seed =
-  Number(process.env['FC_SEED']) || Math.floor(Math.random() * 2 ** 31);
+const seed = process.env['FC_SEED']
+  ? Number(process.env['FC_SEED'])
+  : Math.floor(Math.random() * 2 ** 31);
 const numRuns = Number(process.env['FC_NUM_RUNS']) || undefined;
 
 declare module 'vitest' {
