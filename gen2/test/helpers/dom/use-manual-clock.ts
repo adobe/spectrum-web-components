@@ -16,12 +16,18 @@ import { ManualClock } from './manual-clock.js';
  * Replaces an element's timer source with `clock`. Elements that schedule
  * timers (for example `swc-tooltip` and `swc-menu`) read their clock from a
  * protected `clock` field, so tests set it here instead of casting in every
- * file. Set it before the interaction that starts the timers.
+ * file. Set it before the interaction that starts the timers. Throws for an
+ * element without a `clock` field, which would never read the manual clock.
  */
 export function useManualClock<T extends Element>(
   element: T,
   clock: ManualClock = new ManualClock()
 ): ManualClock {
+  if (!('clock' in element)) {
+    throw new Error(
+      `<${element.localName}> has no clock field, so a manual clock would have no effect. Pass the clock to the controller that owns the timer instead.`
+    );
+  }
   (element as unknown as { clock: ManualClock }).clock = clock;
   return clock;
 }

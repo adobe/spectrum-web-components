@@ -103,7 +103,7 @@
     "test:a11y:ui": "playwright test --ui",
     "test:browser": "yarn analyze && vitest --project storybook --browser.headless=false",
     "test:cem": "node --test cem.config.test.js scripts/test/*.test.js",
-    "test:coverage": "yarn analyze && vitest --run --coverage --project storybook && node scripts/check-coverage.mjs",
+    "test:coverage": "yarn analyze && vitest --run --coverage --project storybook \"$@\" && node scripts/check-coverage.mjs",
     "test:mutation": "node scripts/run-mutation.mjs",
     "test:storybook": "test-storybook",
     "test:ui": "yarn analyze && vitest --ui --project storybook",

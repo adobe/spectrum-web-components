@@ -188,9 +188,10 @@ describe('progress range', () => {
         fc.double({ min: 0, max: 1, noNaN: true }),
         (a, b, t) => {
           const range = sanitizeProgressRange(a, b);
+          // `max - min` can overflow to Infinity, and Infinity * 0 is NaN.
           const inside = Math.min(
             range.max,
-            Math.max(range.min, range.min + (range.max - range.min) * t)
+            Math.max(range.min, range.min * (1 - t) + range.max * t)
           );
           expect(same(clampProgressValue(inside, range), inside)).toBe(true);
         }

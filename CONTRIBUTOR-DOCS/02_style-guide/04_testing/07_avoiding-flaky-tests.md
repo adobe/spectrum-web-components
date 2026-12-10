@@ -67,7 +67,7 @@ clock.advance(1);
 expect(dropzone.dragged).toBe(false);
 ```
 
-To show that a timer was cancelled, assert `clock.pendingCount` instead of waiting past it. A wait would still pass if someone raised the constant. Controllers take the clock as an option (`new PendingController(host, { clock })`); elements read a protected `clock` field that `useManualClock(element)` replaces. Wait for CSS transitions with `finishTransitions(element)` rather than their duration.
+To show that a timer was cancelled, assert `clock.pendingCount` instead of waiting past it. A wait would still pass if someone raised the constant. Controllers take the clock as an option (`new PendingController(host, { clock })`). `swc-tooltip`, `swc-menu`, `swc-dropzone`, `swc-text-field`, and `swc-upload-attachment` read a protected `clock` field that `useManualClock(element)` replaces. Elements whose controllers keep the default clock, such as the pending delay of `swc-button` or the placement of `swc-popover`, have no such field yet, and `useManualClock()` throws for them, so a test can't advance a clock that the element never reads. Wait for CSS transitions with `finishTransitions(element)` rather than their duration.
 
 ## Don't skip silently
 
