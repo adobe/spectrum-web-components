@@ -294,25 +294,6 @@ export const Labelling: Story = {
     </div>
   `,
   tags: ['options'],
-  parameters: {
-    a11y: {
-      // axe-core false positive: it can't read the `ariaLabelledByElements`
-      // reflection LabellingMixin uses for `accessible-labelledby`, so it flags
-      // a missing label that resolves fine in browsers/AT. See the forms-strategy
-      // RFC axe-core policy (CONTRIBUTOR-DOCS, "3.4 axe-core policy"). These
-      // hosts are excluded from every axe rule, not only `label`: axe-core has
-      // no per-rule exclusion, and a rule `selector` override replaces the
-      // rule's built-in selector.
-      context: {
-        exclude: [
-          '#labelling-labelledby-field',
-          '#labelling-billing-city',
-          '#labelling-shipping-street',
-          '#labelling-shipping-city',
-        ],
-      },
-    },
-  },
 };
 
 export const Sizes: Story = {

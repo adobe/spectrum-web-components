@@ -680,7 +680,7 @@ export const NestedHoverTest: Story = {
           }
         }
         @media (prefers-reduced-motion: reduce) {
-          &:hover { opacity: 0.5; }
+          &:hover { outline: 1px dotted; }
         }
       }
       .button:hover {

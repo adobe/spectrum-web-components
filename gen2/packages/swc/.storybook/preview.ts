@@ -119,7 +119,7 @@ const preview = {
   ],
   parameters: {
     layout: 'centered',
-    // The Storybook patch (.yarn/patches/storybook-npm-11.0.0-1f7bd5917f.patch) gates play
+    // The Storybook patch (.yarn/patches/storybook-npm-*.patch) gates play
     // functions on initial render behind `parameters.autoplay` so they do not run
     // automatically while browsing the dev UI. Chromatic renders each story via that
     // same initial path, so without this it would snapshot the pre-play state. Enable
@@ -209,7 +209,7 @@ const preview = {
   },
   // We only want the playground stories to be visible in the docs and sidenav. Since a majority of our stories are tagged with '!autodocs' and '!dev', we set those tags globally. We can opt in to visibility by adding the 'autodocs' or 'dev' tags to individual stories.
   // Since Storybook 10.4.3, MDX docs pages without 'dev' are hidden too. The
-  // Storybook patch (.yarn/patches/storybook-npm-11.0.0-1f7bd5917f.patch) restores the
+  // Storybook patch (.yarn/patches/storybook-npm-*.patch) restores the
   // earlier behavior so every docs page stays in the sidebar; reapply it on
   // each Storybook upgrade.
   tags: ['!autodocs', '!dev'],
