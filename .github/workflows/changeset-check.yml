@@ -119,7 +119,7 @@ jobs:
 
             ${entries}
 
-            This is a warning based on changed file paths, not a requirement to add a changeset for every change.`;
+            This is a warning based on changed file paths, not a requirement to add a changeset for every change.`.replace(/^ +/gm, '');
             if (comment) {
               if (comment.body !== body) {
                 await github.rest.issues.updateComment({ owner, repo, comment_id: comment.id, body });

@@ -78,7 +78,7 @@ jobs:
             - \`run_vrt\`: build Storybook and compare snapshots. Use it when the change can affect how gen2 components look (CSS, templates, tokens, stories).
             - \`skip_vrt\`: mark **UI Tests** as passing without a build. Use it for changes that can't affect rendering.
 
-            Until one of them is added, **UI Tests** stays missing and the pull request can't merge.`;
+            Until one of them is added, **UI Tests** stays missing and the pull request can't merge.`.replace(/^ +/gm, '');
             await github.rest.issues.createComment({ owner, repo, issue_number, body });
 
   chromatic:

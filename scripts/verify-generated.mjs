@@ -32,12 +32,11 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-// Each step: what it regenerates, and the command. Commands run in order.
+// Each step: what it regenerates, and the command. Commands run in order:
+// sources the build reads (tokens, typography, icon base styles, versions)
+// come before the build, and the contributor docs navigation comes before the
+// Storybook pages generated from it, as in `.husky/pre-commit`.
 const GENERATORS = [
-  {
-    name: 'gen2 build (global element stylesheets, icon styles check)',
-    command: ['yarn', 'build:gen2'],
-  },
   {
     name: 'token stylesheet',
     command: ['yarn', 'workspace', '@adobe/spectrum-wc', 'stylesheet:tokens'],
@@ -72,15 +71,15 @@ const GENERATORS = [
       'gen2/packages/swc/stylesheets/typography.css',
     ],
   },
+  // The icons build fails with `check:icon-styles` while these are stale.
   { name: 'icon base styles', command: ['yarn', 'generate:icon-styles'] },
   {
     name: 'version files',
     command: ['node', 'scripts/generate-versions.js'],
   },
   {
-    name: 'Storybook contributor docs and sort order',
-    command: ['node', '.storybook/scripts/generate-contributor-docs.mjs'],
-    cwd: 'gen2/packages/swc',
+    name: 'gen2 build (global element stylesheets)',
+    command: ['yarn', 'build:gen2'],
   },
   {
     name: 'contributor docs navigation',
@@ -89,6 +88,11 @@ const GENERATORS = [
       'CONTRIBUTOR-DOCS/01_contributor-guides/07_authoring-contributor-docs/update-nav.js',
       path.join(ROOT, 'CONTRIBUTOR-DOCS'),
     ],
+  },
+  {
+    name: 'Storybook contributor docs and sort order',
+    command: ['node', '.storybook/scripts/generate-contributor-docs.mjs'],
+    cwd: 'gen2/packages/swc',
   },
 ];
 

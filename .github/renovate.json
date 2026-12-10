@@ -8,7 +8,7 @@
       "description": "CircleCI Playwright image tag for gen2 (the gen1 tag stays pinned).",
       "managerFilePatterns": ["/^\\.circleci/continue_config\\.yml$/"],
       "matchStrings": [
-        "playwright-image:\\n\\s+type: string\\n\\s+default: v(?<currentValue>\\d+\\.\\d+\\.\\d+)-\\w+"
+        "(?:^|\\n)  playwright-image:\\n\\s+type: string\\n\\s+default: v(?<currentValue>\\d+\\.\\d+\\.\\d+)-\\w+"
       ]
     }
   ],

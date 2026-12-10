@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { describe, test } from 'node:test';
 
 import {
@@ -21,6 +22,9 @@ import {
   parseTsc,
   parseVitest,
   planChecks,
+  resolveBase,
+  vitestOutcome,
+  wholeRepoLint,
 } from './verify.mjs';
 import {
   compare,
@@ -100,6 +104,49 @@ describe('verify: file selection', () => {
       classifyFiles(['gen2/packages/swc/components/badge/Badge.ts'])
         .wholeTestSuite,
       false
+    );
+  });
+
+  test('keeps deleted files for decisions but not for commands', () => {
+    const deleted = new Set([
+      'eslint.config.js',
+      'gen2/packages/core/utils/capitalize.ts',
+    ]);
+    const c = classifyFiles(
+      [...deleted, 'gen2/packages/core/utils/resolve-enum.ts'],
+      (file) => !deleted.has(file)
+    );
+    assert.equal(c.wholeLint, true);
+    assert.equal(c.wholeTestSuite, true);
+    assert.equal(c.typecheck, true);
+    assert.deepEqual(c.eslintStrict, [
+      'gen2/packages/core/utils/resolve-enum.ts',
+    ]);
+    assert.deepEqual(c.gen2Runtime, [
+      'gen2/packages/core/utils/resolve-enum.ts',
+    ]);
+  });
+
+  test('fails instead of comparing with HEAD when no base exists', () => {
+    const missing = () => {
+      throw new Error('not a ref');
+    };
+    assert.throws(
+      () => resolveBase(undefined, missing),
+      /git fetch origin main/
+    );
+    assert.throws(
+      () => resolveBase('upstream/main', missing),
+      /upstream\/main/
+    );
+    assert.deepEqual(
+      resolveBase(undefined, (args) => {
+        if (args[1] === 'origin/main') {
+          throw new Error('not fetched');
+        }
+        return 'abc123';
+      }),
+      { ref: 'main', sha: 'abc123' }
     );
   });
 
@@ -184,6 +231,39 @@ describe('verify: output parsers', () => {
     );
   });
 
+  test('fails a whole-repo lint on a bad exit code or a changed-file warning', () => {
+    const warning = { file: 'a.css', severity: 'warning', message: 'w' };
+    assert.equal(
+      wholeRepoLint({ code: 0, all: [warning], strict: [] }).ok,
+      true
+    );
+    assert.equal(
+      wholeRepoLint({ code: 0, all: [warning], strict: ['a.css'] }).ok,
+      false
+    );
+    for (const code of [1, 2, 127, 143]) {
+      const result = wholeRepoLint({ code, all: [], strict: [], stderr: 'x' });
+      assert.equal(result.ok, false, `exit ${code}`);
+      assert.match(result.output, /x/);
+    }
+  });
+
+  test('allows no test files only in related-test mode', () => {
+    const empty = { code: 1, diagnostics: [], stderr: '' };
+    const stdout = 'No test files found, exiting with code 1';
+    assert.equal(vitestOutcome({ ...empty, whole: false, stdout }).ok, true);
+    assert.equal(vitestOutcome({ ...empty, whole: true, stdout }).ok, false);
+    assert.equal(
+      vitestOutcome({
+        ...empty,
+        whole: false,
+        stdout,
+        diagnostics: [{ message: 'failed' }],
+      }).ok,
+      false
+    );
+  });
+
   test('reports failed Vitest tests and files that failed to load', () => {
     const diagnostics = parseVitest(
       JSON.stringify({
@@ -260,5 +340,22 @@ foo.test('not a test');`;
       'b: project no longer collects any tests (baseline 1 files, 1 tests).',
     ]);
     assert.deepEqual(notes, ['c: new project, not in the baseline yet.']);
+  });
+});
+
+describe('repository config', () => {
+  test('Renovate bumps the gen2 Playwright image, not the gen1 one', () => {
+    const renovate = JSON.parse(readFileSync('.github/renovate.json', 'utf8'));
+    const config = readFileSync('.circleci/continue_config.yml', 'utf8');
+    const [manager] = renovate.customManagers;
+    // Renovate compiles each match string with the `g` flag.
+    const matches = manager.matchStrings.flatMap((pattern) => [
+      ...config.matchAll(new RegExp(pattern, 'g')),
+    ]);
+    const gen2 = config.match(
+      /^ {2}playwright-image:\n.*\n\s+default: v([\d.]+)/m
+    );
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0].groups.currentValue, gen2[1]);
   });
 });

@@ -23,9 +23,9 @@ executors:
     docker:
       - image: mcr.microsoft.com/playwright:<< parameters.playwright-version >>
     resource_class: xlarge
-    # Azure credentials are not set here: only the deploy steps get them, from
-    # the install-azcopy command, so test jobs that run PR code don't see them
-    # in their environment.
+    # The AZCOPY_* credentials are not set here: only the install-azcopy
+    # command exports them, in the deploy jobs. The AZURE_* values they come
+    # from are project environment variables, which every job can still read.
     environment:
       NODE_ENV: development
   # large — sharded test jobs. Each container runs a fraction of the suite

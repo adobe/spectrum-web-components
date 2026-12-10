@@ -22,13 +22,16 @@
  *                         missing or stale, Vitest on related tests, and the
  *                         Node tool suites that cover changed tool files.
  *   yarn verify           The full gen2 gate: whole-repo lint (gen1
- *                         excluded), type-check, `yarn validate`, Knip, jscpd,
+ *                         excluded; warnings fail only in files changed since
+ *                         the base), type-check, `yarn validate`, Knip, jscpd,
  *                         the whole gen2 Vitest suite, and every tool suite.
  *
  * Options:
  *   --changed         Run the changed-files gate (default: full gate).
  *   --base <ref>      Compare against the merge base of <ref> and HEAD.
- *                     Default: the merge base with origin/main.
+ *                     Default: the merge base with origin/main, or main.
+ *                     Without either, --changed fails and the full gate
+ *                     treats no file as changed.
  *   --json            Print one JSON object on stdout and nothing else.
  *   --only <a,b>      Run only these checks.
  *   --skip <a,b>      Skip these checks.
@@ -157,7 +160,11 @@ export const TOOL_SUITES = [
   },
   {
     name: 'verify-scripts',
-    paths: [/^scripts\/verify/],
+    paths: [
+      /^scripts\/verify/,
+      /^\.github\/renovate\.json$/,
+      /^\.circleci\/continue_config\.yml$/,
+    ],
     command: ['yarn', 'test:verify'],
   },
 ];
@@ -226,14 +233,22 @@ export function parseArgs(argv) {
 }
 
 /**
- * Sorts changed files into the work each check has to do.
+ * Sorts changed files into the work each check has to do. Deleted files count
+ * for the decisions (a deleted lint config lints the whole repo, a deleted gen2
+ * module runs every test), but only existing files are passed to commands.
  *
- * @param {string[]} files Repo-relative paths of changed, existing files.
+ * @param {string[]} files Repo-relative paths of changed files.
+ * @param {(file: string) => boolean} [isPresent] Whether a file still exists.
  */
-export function classifyFiles(files) {
+export function classifyFiles(files, isPresent = () => true) {
+  const present = files.filter(isPresent);
   // gen1 (`1st-gen/`) is not linted, as before this script existed.
-  const lintable = files.filter((file) => !file.startsWith('1st-gen/'));
-  const gen2Runtime = files.filter((file) => GEN2_RUNTIME_FILES.test(file));
+  const lintable = present.filter((file) => !file.startsWith('1st-gen/'));
+  const gen2Runtime = present.filter((file) => GEN2_RUNTIME_FILES.test(file));
+  // Related-test mode can't trace the importers of a deleted module.
+  const deletedRuntime = files.some(
+    (file) => !isPresent(file) && GEN2_RUNTIME_FILES.test(file)
+  );
   return {
     // Fail on any error or warning.
     eslintStrict: lintable.filter(
@@ -251,9 +266,11 @@ export function classifyFiles(files) {
         file.startsWith('CONTRIBUTOR-DOCS/')
     ),
     gen2Runtime,
-    wholeTestSuite: files.some((file) =>
-      TEST_INFRA_FILES.some((pattern) => pattern.test(file))
-    ),
+    wholeTestSuite:
+      deletedRuntime ||
+      files.some((file) =>
+        TEST_INFRA_FILES.some((pattern) => pattern.test(file))
+      ),
     toolSuites: TOOL_SUITES.filter((suite) =>
       files.some((file) => suite.paths.some((pattern) => pattern.test(file)))
     ).map((suite) => suite.name),
@@ -452,14 +469,17 @@ function git(args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
 }
 
-/** Resolves the base commit for the changed-files gate. */
-function resolveBase(ref) {
+/**
+ * Resolves the base commit to compare with. Throws when `ref`, or by default
+ * both origin/main and main, can't be found.
+ */
+export function resolveBase(ref, runGit = git) {
   const candidates = ref ? [ref] : ['origin/main', 'main'];
   for (const candidate of candidates) {
     try {
       return {
         ref: candidate,
-        sha: git(['merge-base', candidate, 'HEAD']),
+        sha: runGit(['merge-base', candidate, 'HEAD']),
       };
     } catch {
       if (ref) {
@@ -469,27 +489,34 @@ function resolveBase(ref) {
       }
     }
   }
-  return { ref: 'HEAD', sha: git(['rev-parse', 'HEAD']) };
+  // Comparing with HEAD would drop every committed change from the gate.
+  throw new Error(
+    "Can't find origin/main or main to compare against. Fetch it with `git fetch origin main`, or pass `--base <ref>`."
+  );
 }
 
 /**
- * Lists existing files changed since `sha`, including uncommitted and untracked
- * files. Symlinks (the generated `.claude/rules/*.md` links) are left out:
- * Prettier rejects them by name, and their targets are listed themselves.
+ * Lists files changed since `sha`, including uncommitted, untracked, and
+ * deleted files. Symlinks (the generated `.claude/rules/*.md` links) are left
+ * out: Prettier rejects them by name, and their targets are listed themselves.
  */
 function changedFiles(sha) {
-  const tracked = git(['diff', '--name-only', '--diff-filter=d', sha]);
+  const tracked = git(['diff', '--name-only', sha]);
   const untracked = git(['ls-files', '--others', '--exclude-standard']);
   return [
     ...new Set(
       `${tracked}\n${untracked}`
         .split('\n')
         .filter(Boolean)
-        .filter((file) => existsSync(path.join(ROOT, file)))
-        .filter((file) => !lstatSync(path.join(ROOT, file)).isSymbolicLink())
+        .filter(
+          (file) =>
+            !exists(file) || !lstatSync(path.join(ROOT, file)).isSymbolicLink()
+        )
     ),
   ].sort();
 }
+
+const exists = (file) => existsSync(path.join(ROOT, file));
 
 /** Runs a command and resolves with its exit code and output. Never rejects. */
 function run(command, { cwd = ROOT, env } = {}) {
@@ -583,25 +610,13 @@ function runners({ changed, classification }) {
           'json',
         ];
         const { code, stdout, stderr } = await run(command);
-        const strictFiles = new Set(c.eslintStrict);
         const all = safeParse(() => parseEslint(stdout, { strict: true }));
         if (all === undefined) {
           return crashed(command, code, stdout, stderr);
         }
-        // Whole-repo lint fails on errors anywhere and on warnings in
-        // changed files. Other warnings are reported but don't fail.
-        const failing = all.filter(
-          (d) => d.severity === 'error' || strictFiles.has(d.file)
-        );
-        const warnings = all.length - failing.length;
         results.push({
           command,
-          ok: failing.length === 0 && code !== 2,
-          diagnostics: failing,
-          note: warnings
-            ? `${warnings} warnings${changed ? ' outside changed files' : ''} (not failing)`
-            : undefined,
-          output: code === 2 ? stderr : '',
+          ...wholeRepoLint({ code, all, strict: c.eslintStrict, stderr }),
         });
         return merge(results);
       }
@@ -626,7 +641,10 @@ function runners({ changed, classification }) {
         command,
         ok: code === 0,
         diagnostics,
-        output: code === 2 ? stderr : '',
+        output:
+          code === 0 || diagnostics.length
+            ? ''
+            : `Exit code ${code}\n${stderr}`,
       });
       return merge(results);
     },
@@ -655,15 +673,21 @@ function runners({ changed, classification }) {
           ];
       const { code, stdout, stderr } = await run(command);
       const json = [stdout, stderr].find((text) => text.trim().startsWith('['));
-      const diagnostics = safeParse(() => parseStylelint(json));
-      if (diagnostics === undefined) {
+      const all = safeParse(() => parseStylelint(json));
+      if (all === undefined) {
         return crashed(command, code, stdout, stderr);
       }
-      return { command, ok: code === 0, diagnostics };
+      return lintAll
+        ? {
+            command,
+            ...wholeRepoLint({ code, all, strict: c.stylelint, stderr }),
+          }
+        : { command, ok: code === 0, diagnostics: all };
     },
 
     async prettier() {
-      const targets = changed ? c.prettier : ['gen2', 'scripts', 'linters'];
+      // The whole repository except gen1, which `lint:prettier` still covers.
+      const targets = changed ? c.prettier : ['.', '!1st-gen/**'];
       const command = [
         BIN('prettier'),
         '--check',
@@ -757,15 +781,52 @@ function runners({ changed, classification }) {
         diagnostics =
           safeParse(() => parseVitest(readFileSync(VITEST_JSON, 'utf8'))) ?? [];
       }
-      const noTests = /No test files found/.test(`${stdout}${stderr}`);
       return {
         command,
-        ok: code === 0 || noTests,
         diagnostics,
-        note: noTests ? 'no related tests' : undefined,
-        output: code === 0 || noTests ? '' : `${stdout}\n${stderr}`,
+        ...vitestOutcome({ code, whole, diagnostics, stdout, stderr }),
       };
     },
+  };
+}
+
+/**
+ * Result of a whole-repo ESLint or Stylelint run: it fails on errors anywhere
+ * and on warnings in `strict` (changed) files; other warnings are reported but
+ * don't fail. Warnings alone exit 0, so any other exit code (errors, a crash,
+ * a missing binary, a killed process) fails, even when the output parsed as
+ * empty.
+ */
+export function wholeRepoLint({ code, all, strict, stderr = '' }) {
+  const strictFiles = new Set(strict);
+  const diagnostics = all.filter(
+    (d) => d.severity === 'error' || strictFiles.has(d.file)
+  );
+  const warnings = all.length - diagnostics.length;
+  return {
+    ok: code === 0 && diagnostics.length === 0,
+    diagnostics,
+    note: warnings
+      ? `${warnings} warnings outside changed files (not failing)`
+      : undefined,
+    output:
+      code === 0 || diagnostics.length ? '' : `Exit code ${code}\n${stderr}`,
+  };
+}
+
+/**
+ * Outcome of a Vitest run. Related-test mode may find no test files; the whole
+ * suite may not, and a failure always wins.
+ */
+export function vitestOutcome({ code, whole, diagnostics, stdout, stderr }) {
+  const noTests =
+    !whole &&
+    !diagnostics.length &&
+    /No test files found/.test(`${stdout}${stderr}`);
+  return {
+    ok: code === 0 || noTests,
+    note: noTests ? 'no related tests' : undefined,
+    output: code === 0 || noTests ? '' : `${stdout}\n${stderr}`,
   };
 }
 
@@ -863,11 +924,19 @@ async function main() {
   const log = options.json ? () => {} : (...args) => console.log(...args);
   let base;
   let files = [];
-  if (options.changed) {
+  try {
     base = resolveBase(options.base);
     files = changedFiles(base.sha);
+  } catch (error) {
+    // The full gate still runs without a base; it then has no changed files
+    // whose warnings fail.
+    if (options.changed || options.base) {
+      console.error(error.message);
+      process.exit(2);
+    }
+    base = undefined;
   }
-  const classification = classifyFiles(files);
+  const classification = classifyFiles(files, exists);
   const plan = planChecks(options, classification);
   const checks = runners({ changed: options.changed, classification });
 
