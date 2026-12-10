@@ -106,6 +106,12 @@ export function loadMigrations() {
       return [];
     }
     const [commit, base] = line.split(' ');
+    if (!base) {
+      console.warn(
+        `#${pr}: the parent of the merge commit isn't fetched, skipped`
+      );
+      return [];
+    }
     /** @type {Record<string, string[]>} */
     const files = {};
     for (const row of git([

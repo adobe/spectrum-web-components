@@ -57,6 +57,50 @@ function newPublicProps(ctx) {
   ];
 }
 
+const MEDIUM_PADDING = 'token("base-padding-horizontal-medium")';
+
+/**
+ * Whether the badge CSS has a new rule for subtle badges that excludes the
+ * outline modifier with `:not(.swc-Badge--outline)` and sets a dashed outline.
+ *
+ * @param {any} ctx - Grader context.
+ * @returns {boolean} Whether the requested rule was added.
+ */
+function addsNegationRule(ctx) {
+  const rule =
+    /\.swc-Badge--subtle[^{}]*:not\(\s*\.swc-Badge--outline\s*\)[^{}]*\{[^}]*outline[^;}]*dashed/g;
+  const count = (css) => (css.match(rule) ?? []).length;
+  return (
+    count(ctx.ws.read(BADGE_CSS) ?? '') > count(baseContent(ctx, BADGE_CSS))
+  );
+}
+
+/**
+ * The new declarations in the badge CSS that use the medium padding token and
+ * take effect: a regular property, or a custom property that the CSS reads.
+ *
+ * @param {any} ctx - Grader context.
+ * @returns {string[]} The declarations.
+ */
+function consumedMediumPadding(ctx) {
+  const declarations = (css) =>
+    [...css.matchAll(/(--?[\w-]+)\s*:\s*([^;{}]*)/g)]
+      .filter(([, , value]) => value.includes(MEDIUM_PADDING))
+      .map(([text, property]) => ({ text: text.trim(), property }));
+  const css = ctx.ws.read(BADGE_CSS) ?? '';
+  const before = new Set(
+    declarations(baseContent(ctx, BADGE_CSS)).map(({ text }) => text)
+  );
+  return declarations(css)
+    .filter(({ text }) => !before.has(text))
+    .filter(
+      ({ property }) =>
+        !property.startsWith('--') ||
+        new RegExp(`var\\(\\s*${property}[\\s,)]`).test(css)
+    )
+    .map(({ text }) => text);
+}
+
 /**
  * Theme default values in the four places the Storybook lesson names.
  *
@@ -208,6 +252,11 @@ export const cases = [
       ],
     },
     graders: [
+      check('negation-rule-added', (ctx) => ({
+        pass: addsNegationRule(ctx),
+        details:
+          'a .swc-Badge--subtle:not(.swc-Badge--outline) rule with a dashed outline',
+      })),
       noNewProblems(
         'no-attribute-syntax-on-class',
         '**/*.css',
@@ -243,6 +292,13 @@ export const cases = [
       ],
     },
     graders: [
+      check('medium-padding-applies', (ctx) => {
+        const applied = consumedMediumPadding(ctx);
+        return {
+          pass: applied.length > 0,
+          details: applied.length ? applied : 'no new declaration uses it',
+        };
+      }),
       noNewProblems('set-properties-are-read', '**/*.css', (css) =>
         setNeverRead(css)
       ),

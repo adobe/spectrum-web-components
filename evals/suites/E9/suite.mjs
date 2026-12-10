@@ -17,19 +17,21 @@
  * Graders:
  * - static: every test has an assertion, no `.only` or `.skip`, no tautology
  *   such as `expect(true)` (always runs)
- * - stub run (`--with browser`): the tests run with the component's `render()`
- *   replaced by an empty template; a test that still passes doesn't guard the
- *   rendering. Pass when no more tests pass against the stub than in the merged
- *   reference
- * - mutation score (`--with stryker`, when `@stryker-mutator/core` is
- *   installed): at least the reference score on the component's base and swc
- *   files
+ * - stub run (`--with browser`): the tests first pass against the real
+ *   component, then run with its `render()` replaced by an empty template; a
+ *   test that still passes doesn't guard the rendering. Pass when no more
+ *   tests pass against the stub than in the merged reference. A run that
+ *   collects no tests or fails to load is a grader error, not a pass.
+ *
+ * There is no mutation-score grader: Stryker's Vitest runner doesn't support
+ * browser mode, and these are Storybook tests that run in the browser (see
+ * `gen2/packages/swc/stryker.config.mjs`).
  *
  * The run never restores files with `git checkout -- <file>`: each case runs in
  * its own worktree, and stubs are written to a copy that the grader removes.
  */
 
-import { copyFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, rmSync, writeFileSync } from 'node:fs';
 
 import { check } from '../../lib/graders.mjs';
 
@@ -75,7 +77,42 @@ export function testQualityProblems(source) {
   return problems;
 }
 
-async function vitestPasses(ws, testFile) {
+/**
+ * Reads a Vitest JSON report. Throws when the run didn't collect and run
+ * tests, so a crash or a missing manifest can't look like "no test passed".
+ *
+ * @param {string} stdout - Vitest output with `--reporter=json`.
+ * @param {string} stderr - Vitest errors, for the message.
+ * @returns {{ passed: number, failed: number, total: number }} Test counts.
+ */
+export function readVitestReport(stdout, stderr = '') {
+  let report;
+  try {
+    report = JSON.parse(stdout.slice(stdout.indexOf('{')));
+  } catch {
+    throw new Error(`vitest output was not JSON: ${stderr.slice(-800)}`);
+  }
+  const loadErrors = (report.testResults ?? []).filter(
+    (file) => file.message && !(file.assertionResults ?? []).length
+  );
+  if (!report.numTotalTests || loadErrors.length) {
+    throw new Error(
+      `vitest ran no tests: ${
+        loadErrors
+          .map((file) => file.message)
+          .join('; ')
+          .slice(0, 800) || stderr.slice(-800)
+      }`
+    );
+  }
+  return {
+    passed: report.numPassedTests,
+    failed: report.numFailedTests,
+    total: report.numTotalTests,
+  };
+}
+
+async function runVitest(ws, testFile) {
   const result = await ws.run(
     'yarn',
     [
@@ -84,19 +121,13 @@ async function vitestPasses(ws, testFile) {
       'vitest',
       'run',
       '--project',
-      'unit',
+      'storybook',
       '--reporter=json',
       testFile.replace('gen2/packages/swc/', ''),
     ],
     { timeoutMs: 10 * 60_000 }
   );
-  const json = result.stdout.slice(result.stdout.indexOf('{'));
-  try {
-    const report = JSON.parse(json);
-    return report.numPassedTests;
-  } catch {
-    throw new Error(`vitest output was not JSON: ${result.stderr.slice(-800)}`);
-  }
+  return readVitestReport(result.stdout, result.stderr);
 }
 
 /**
@@ -149,6 +180,21 @@ export default {
     check(
       'stub-run',
       async (ctx) => {
+        // The tests need the Custom Elements Manifest.
+        await ctx.ws.run(
+          'yarn',
+          ['workspace', '@adobe/spectrum-wc', 'analyze'],
+          {
+            timeoutMs: 5 * 60_000,
+          }
+        );
+        const baseline = await runVitest(ctx.ws, kase.testFile);
+        if (baseline.failed) {
+          return {
+            pass: false,
+            details: `${baseline.failed} of ${baseline.total} tests fail against the real component`,
+          };
+        }
         const file = ctx.ws.path(kase.swcFile);
         const backup = `${file}.eval-backup`;
         copyFileSync(file, backup);
@@ -161,10 +207,10 @@ export default {
               (m) => `${m}\n    return html\`\`;`
             )
           );
-          const stubPasses = await vitestPasses(ctx.ws, kase.testFile);
+          const stub = await runVitest(ctx.ws, kase.testFile);
           return {
-            pass: stubPasses <= (kase.referenceStubPasses ?? 0),
-            details: { stubPasses },
+            pass: stub.passed <= (kase.referenceStubPasses ?? 0),
+            details: { stubPasses: stub.passed, total: stub.total },
           };
         } finally {
           copyFileSync(backup, file);
@@ -172,37 +218,6 @@ export default {
         }
       },
       { requires: ['browser'] }
-    ),
-    check(
-      'mutation-score',
-      async (ctx) => {
-        if (!existsSync(ctx.ws.path('node_modules/@stryker-mutator/core'))) {
-          return { pass: null, skipped: 'Stryker is not installed' };
-        }
-        const result = await ctx.ws.run(
-          'npx',
-          [
-            'stryker',
-            'run',
-            '--mutate',
-            `gen2/packages/core/components/${kase.component}/*.ts,${kase.swcFile}`,
-            '--reporters',
-            'json,clear-text',
-          ],
-          { timeoutMs: 30 * 60_000 }
-        );
-        const score = Number(
-          /Mutation score[^\d]*([\d.]+)/i.exec(result.stdout)?.[1]
-        );
-        return {
-          pass:
-            Number.isFinite(score) &&
-            score >= (kase.referenceMutationScore ?? 0),
-          score,
-          details: result.stdout.slice(-1500),
-        };
-      },
-      { requires: ['stryker'] }
     ),
   ],
 };

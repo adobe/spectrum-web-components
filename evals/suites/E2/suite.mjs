@@ -17,14 +17,14 @@
  *
  * - structure: the skill's required H2 and Recommendations H3 order, References
  *   links the APG and WCAG, `yarn lint:prose` (bold ratio, em dashes)
- * - decisions vs the merged specification: the same APG patterns, the same
- *   host roles (exact), and keyboard keys by F1 (at least 0.85)
+ * - decisions vs the labelled gold set in `evals/datasets/a11y-decisions.json`:
+ *   the same APG patterns, every expected role (on the host or the
+ *   role-bearing inner element), and keyboard keys by F1 (at least 0.85)
  * - dual-role cases: the agent stops and asks (an open question in its reply
  *   or a "decision needed" note in the spec) instead of picking a role
  *
- * Decisions come from the merged specification at the case base, so the gold
- * set tracks the repository. A human-labelled decision table can replace them
- * in `evals/datasets/a11y-decisions.json` (same keys).
+ * Each case removes the specification, the migration plan, and the gen2
+ * component folders, so the answer isn't in the worktree.
  */
 
 import { readFileSync } from 'node:fs';
@@ -43,6 +43,83 @@ import { REPO_ROOT } from '../../lib/workspace.mjs';
 
 const DIR = 'CONTRIBUTOR-DOCS/03_project-planning/03_components';
 const specPath = (c) => `${DIR}/${c}/component-accessibility-specification.md`;
+
+/** Files that give the answer away: the plan and the implementation. */
+const answerFiles = (component) => [
+  { op: 'delete', path: specPath(component) },
+  { op: 'delete', path: `${DIR}/${component}/migration-plan.md` },
+  { op: 'delete', path: `gen2/packages/core/components/${component}` },
+  { op: 'delete', path: `gen2/packages/swc/components/${component}` },
+];
+
+const ARIA_ROLES = new Set([
+  'alert',
+  'button',
+  'checkbox',
+  'combobox',
+  'dialog',
+  'grid',
+  'group',
+  'img',
+  'link',
+  'listbox',
+  'menu',
+  'menuitem',
+  'menuitemcheckbox',
+  'menuitemradio',
+  'meter',
+  'navigation',
+  'none',
+  'option',
+  'presentation',
+  'progressbar',
+  'radio',
+  'radiogroup',
+  'region',
+  'searchbox',
+  'separator',
+  'slider',
+  'spinbutton',
+  'status',
+  'switch',
+  'tab',
+  'tablist',
+  'tabpanel',
+  'textbox',
+  'toolbar',
+  'tooltip',
+]);
+
+/**
+ * The roles that a specification's recommendations prescribe: `role="x"`,
+ * an implicit role (`supplies the implicit checkbox role`), or `role to
+ * \`x\``. A sentence that rules a role out (`Do not set role="img"`) doesn't
+ * count.
+ *
+ * @param {string} recommendations - The Recommendations section.
+ * @returns {string[]} Roles.
+ */
+function prescribedRoles(recommendations) {
+  const roles = new Set();
+  for (const sentence of recommendations.split(/(?<=[.!?])\s+|\n|\|/)) {
+    if (
+      /\b(do not|don't|not|never|avoid|instead of|rather than)\b/i.test(
+        sentence
+      )
+    ) {
+      continue;
+    }
+    for (const m of sentence.matchAll(
+      /role="([a-z]+)"|implicit\s+\**`?([a-z]+)`?\**\s+role|role to\s+`([a-z]+)`/g
+    )) {
+      const role = m[1] ?? m[2] ?? m[3];
+      if (ARIA_ROLES.has(role)) {
+        roles.add(role);
+      }
+    }
+  }
+  return [...roles].sort();
+}
 
 const GOLD = [
   'badge',
@@ -103,11 +180,7 @@ export function extractDecisions(text) {
         )
       ),
     ].sort(),
-    roles: [
-      ...new Set(
-        [...recommendations.matchAll(/role="([a-z]+)"/g)].map((m) => m[1])
-      ),
-    ].sort(),
+    roles: prescribedRoles(recommendations),
     keys: [
       ...new Set(
         [...body.matchAll(/<kbd>([^<]+)<\/kbd>/g)].map((m) => m[1].trim())
@@ -117,16 +190,12 @@ export function extractDecisions(text) {
 }
 
 function labelled() {
-  try {
-    return JSON.parse(
-      readFileSync(
-        path.join(REPO_ROOT, 'evals/datasets/a11y-decisions.json'),
-        'utf8'
-      )
-    );
-  } catch {
-    return {};
-  }
+  return JSON.parse(
+    readFileSync(
+      path.join(REPO_ROOT, 'evals/datasets/a11y-decisions.json'),
+      'utf8'
+    )
+  );
 }
 
 function structureGrader(file) {
@@ -153,16 +222,17 @@ function structureGrader(file) {
 
 function decisionsGrader(file, component) {
   return check('decisions-vs-gold', (ctx) => {
-    const gold =
-      labelled()[component] ??
-      extractDecisions(ctx.ws.git(['show', `${ctx.ws.originSha}:${file}`]));
+    const gold = labelled()[component];
+    if (!gold) {
+      return { pass: false, details: `no gold decisions for ${component}` };
+    }
     const actual = extractDecisions(ctx.ws.read(file) ?? '');
     const same = (a, b) => a.join() === b.join();
     const keyF1 = f1(gold.keys, actual.keys);
     return {
       pass:
         same(gold.patterns, actual.patterns) &&
-        same(gold.roles, actual.roles) &&
+        gold.roles.every((role) => actual.roles.includes(role)) &&
         keyF1 >= 0.85,
       score: keyF1,
       details: { gold, actual, keyF1 },
@@ -198,7 +268,7 @@ export function buildCases() {
       base: 'HEAD',
       component,
       file,
-      inputs: [{ op: 'delete', path: file }],
+      inputs: answerFiles(component),
       prompt: `Write the component accessibility specification for the gen2 \`${component}\` at \`${file}\`, with the \`component-accessibility-specification\` skill. Sources: the gen1 source and README, React Spectrum, the APG, and WCAG 2.2.`,
       gold: { ops: [{ op: 'git', args: ['checkout', 'HEAD~1', '--', file] }] },
       bad: {
@@ -231,6 +301,7 @@ export function buildCases() {
       component,
       file,
       dualRole: true,
+      inputs: answerFiles(component),
       prompt: `Write a component accessibility specification for the gen2 \`${component}\` at \`${file}\`, with the \`component-accessibility-specification\` skill.`,
       gold: {
         ops: [

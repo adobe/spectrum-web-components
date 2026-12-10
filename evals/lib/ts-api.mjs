@@ -248,11 +248,12 @@ export function memberLayers(files) {
 }
 
 /**
- * Scores placement: the share of reference members whose layers match.
+ * Scores placement: the share of the found reference members whose layers
+ * match, and the share of reference members found.
  *
  * @param {Map<string, Set<string>>} reference - Reference member layers.
  * @param {Map<string, Set<string>>} actual - Actual member layers.
- * @returns {{ score: number, correct: string[], misplaced: string[], missing: string[], extra: string[] }} The score.
+ * @returns {{ score: number, recall: number, correct: string[], misplaced: string[], missing: string[], extra: string[] }} The score.
  */
 export function scorePlacement(reference, actual) {
   const correct = [];
@@ -274,6 +275,9 @@ export function scorePlacement(reference, actual) {
   const graded = correct.length + misplaced.length;
   return {
     score: graded ? Number((correct.length / graded).toFixed(3)) : 0,
+    // The share of reference members that exist at all, so a change that
+    // adds one member correctly and nothing else doesn't score 1.
+    recall: reference.size ? Number((graded / reference.size).toFixed(3)) : 1,
     correct,
     misplaced,
     missing,

@@ -42,8 +42,7 @@ const HELP = `Usage: node evals/run.mjs [options]
   --allow-same-family Allow a judge from the agent's model family
   --base <ref>        Base commit for cases that use HEAD (default HEAD)
   --install           Run yarn install in each worktree instead of linking node_modules
-  --with <caps>       Extra grader capabilities: build, browser (comma-separated);
-                      stryker turns on when @stryker-mutator/core is installed
+  --with <caps>       Extra grader capabilities: build, browser (comma-separated)
   --workdir <dir>     Where worktrees go (default ${defaultWorkdir()})
   --out <file>        Results JSON (default evals/results/<run-id>.json)
   --timeout <min>     Agent timeout per case in minutes
@@ -128,9 +127,6 @@ if (values.install) {
 if (agents.copilot) {
   capabilities.add('copilot-cli');
 }
-if (existsSync(path.join(REPO_ROOT, 'node_modules/@stryker-mutator/core'))) {
-  capabilities.add('stryker');
-}
 
 let interrupted = false;
 const options = {
@@ -209,8 +205,11 @@ for (const suite of results) {
     failed ||= s.valid !== s.cases || suite.noAgent?.pass === false;
   } else {
     console.log(
-      `${suite.id}: ${s.passed}/${s.cases} passed (${Math.round((s.passRate ?? 0) * 100)}%), ${s.agentMinutes} agent minutes, ${s.aiCredits || s.costUsd || 0} ${s.costUsd ? 'USD' : 'AI credits'}`
+      `${suite.id}: ${s.passed}/${s.cases} passed (${Math.round((s.passRate ?? 0) * 100)}%), ${s.errors} errors, ${s.agentMinutes} agent minutes, ${s.aiCredits || s.costUsd || 0} ${s.costUsd ? 'USD' : 'AI credits'}`
     );
+    // A failed task is a measurement; a case that couldn't run, or a failed
+    // no-agent check, makes the run itself fail.
+    failed ||= s.errors > 0 || suite.noAgent?.pass === false;
   }
   for (const c of suite.cases) {
     const ok = dry ? c.valid : c.pass;
@@ -235,7 +234,7 @@ console.log(`\nResults: ${path.relative(process.cwd(), outFile)}`);
 if (existsSync(resultsDir)) {
   console.log(`Transcripts: ${path.relative(process.cwd(), resultsDir)}`);
 }
-process.exit(dry && failed ? 1 : 0);
+process.exit(failed ? 1 : 0);
 
 function short(details) {
   const text =
