@@ -16,14 +16,17 @@
   "type": "module",
   "exports": {
     ".": {
+      "source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
     "./*.js": {
+      "source": "./src/*.ts",
       "types": "./dist/*.d.ts",
       "import": "./dist/*.js"
     },
-    "./customElements": "./dist/custom-elements.json"
+    "./customElements": "./dist/custom-elements.json",
+    "./stylesheets/*": null
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -38,7 +41,9 @@
     "dev": "vite build --watch",
     "generate:icon-styles": "node scripts/copy-icon-base-styles.mjs",
     "generate:workflow-icons": "node scripts/generate-workflow-icons.mjs && prettier --write \"src/*.ts\" && yarn generate:icon-styles",
-    "prepublishOnly": "yarn build",
+    "postpack": "node ../../../scripts/package-exports.js postpack",
+    "postpublish": "node ../../../scripts/package-exports.js postpublish",
+    "prepack": "node ../../../scripts/package-exports.js prepack",
     "test": "node --test scripts/test/generate-workflow-icons.test.mjs && node scripts/test/verify-tree-shaking.test.mjs",
     "verify:tree-shaking": "node scripts/test/verify-tree-shaking.test.mjs"
   },

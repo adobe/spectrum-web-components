@@ -20,19 +20,21 @@ These warnings exist to catch configuration mistakes early, in your own developm
 
 ## Only in development
 
-These checks run behind a `window.__swc.DEBUG` flag, enabled whenever `process.env.NODE_ENV` is not `'production'` (so `'development'`, `'staging'`, `'test'`, or unset all enable it, and `DEBUG` can be toggled in any of them), plus an internal guard in each validation helper that skips its own logic when `process.env.NODE_ENV === 'production'`. Both are literal checks this package ships as-is (it does not pre-strip them), so whether your production build actually removes them depends on **your own build configuration** replacing `process.env.NODE_ENV` with `'production'` and minifying.
+`@adobe/spectrum-wc-core` ships two builds, and the `development` [export condition](https://nodejs.org/api/packages.html#conditional-exports) picks between them:
 
-Even in a well-configured production build, this removes the internal validation logic (the actual checks, message building, and console output), not the call sites themselves: every component still invokes a cheap property check that immediately no-ops, on every update.
+- **Development build** (`*.dev.js` files): runs the checks. `window.__swc.DEBUG` defaults to `true`, and you can turn it off (see below).
+- **Production build** (the default): the checks, the message building, and the console output are removed when the package is built, and the code never references `process`. You don't need to configure anything.
 
-**Recommended: confirm your production build actually strips what it can.** Most setups handle it automatically, but "automatically" depends on your bundler processing `node_modules`, which not every default config does:
+Your build tool chooses the build when it resolves the package:
 
-- **Webpack / Next.js**: `mode: 'production'` sets `process.env.NODE_ENV` via `DefinePlugin` and minifies with Terser, both of which apply to `node_modules` by default. No extra configuration needed in most setups.
-- **Vite (app builds)**: `vite build` (default mode `production`) replaces `process.env.NODE_ENV` and removes the resulting dead branch during minification, including inside dependencies. No extra configuration needed in most setups.
-- **esbuild directly**: pass `--define:process.env.NODE_ENV='"production"'`. esbuild removes statically-false branches as part of normal bundling, so this alone is enough even without `--minify`.
-- **Rollup**: use [`@rollup/plugin-replace`](https://github.com/rollup/plugins/tree/master/packages/replace) to replace `process.env.NODE_ENV`, paired with a minifier plugin (e.g. `@rollup/plugin-terser`) so the resulting dead branch is actually removed, not just replaced.
-- **No bundler at all** (a bare `<script type="module">` import): there is no build step to strip anything, and `process` is not defined in the browser, so the check throws a `ReferenceError` rather than silently running. Load a `process` shim (e.g. a global `window.process = { env: { NODE_ENV: 'production' } }` set before the import) if you need to support this.
+- **Vite**: the dev server (`vite`) uses the development build, and `vite build` uses the production build.
+- **Webpack / Next.js**: `mode: 'development'` uses the development build, and `mode: 'production'` uses the production build.
+- **esbuild and Rollup**: they use the production build unless you add the `development` condition, with `--conditions=development` for esbuild or `exportConditions: ['development']` for [`@rollup/plugin-node-resolve`](https://github.com/rollup/plugins/tree/master/packages/node-resolve).
+- **No bundler** (an import map or a CDN): you get the production build, and nothing throws, because no file references `process`. To see warnings, map the `@adobe/spectrum-wc-core` imports to the `*.dev.js` files.
 
-If your production bundle still contains the dev-mode strings (search your built output for `"Spectrum Web Components is in dev mode"` to check), nothing is broken, but you're shipping validation code, message strings, and the warning engine to users for no benefit. Fixing that is a build configuration change on your end, not something this package can guarantee on its own. See [Known limitations](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/02_style-guide/02_typescript/17_debug-validation.md#known-limitations) for why.
+To check which build your app loads, search the output for `"Spectrum Web Components is in dev mode"`. Only the development build contains it.
+
+The production build removes the validation logic, not the call sites: every component still calls a validation helper that returns at once, on every update. Message text that a component passes to a helper can stay in your bundle unless your minifier removes the unused arguments. See [Known limitations](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/02_style-guide/02_typescript/17_debug-validation.md#known-limitations).
 
 ## Configuring which warnings you see
 

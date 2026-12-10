@@ -1,0 +1,68 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it } from 'node:test';
+
+import { buildEntries, checkBuildEntries } from '../check-packed-packages.js';
+import { repoRoot, stripCondition } from '../gen2-packages.js';
+
+const name = '@adobe/spectrum-wc';
+const pkg = {
+  exports: stripCondition(
+    JSON.parse(
+      readFileSync(join(repoRoot, 'gen2/packages/swc/package.json'), 'utf-8')
+    ).exports,
+    'source'
+  ),
+};
+const badge = [
+  'dist/components/badge/index.js',
+  'dist/components/badge/index.d.ts',
+  'dist/components/badge/swc-badge.js',
+  'dist/components/badge/swc-badge.d.ts',
+];
+
+describe('build entries', () => {
+  it('reads the library entries from vite.config.ts', () => {
+    const entries = buildEntries('gen2/packages/swc');
+    assert.ok(entries.includes('components/badge/swc-badge.ts'));
+    assert.ok(entries.includes('registry/index.ts'));
+    assert.ok(buildEntries('gen2/packages/icons').includes('src/Edit.ts'));
+  });
+
+  it('reports a build entry whose registration file is missing from the tarball', () => {
+    const problems = checkBuildEntries({
+      name,
+      pkg,
+      files: badge.filter(
+        (file) => file !== 'dist/components/badge/swc-badge.js'
+      ),
+    }).filter((problem) => problem.includes('/badge/'));
+    assert.ok(
+      problems.some((problem) =>
+        problem.startsWith(
+          `${name}/components/badge/swc-badge.js: the production target`
+        )
+      ),
+      problems.join('\n')
+    );
+    assert.deepEqual(
+      checkBuildEntries({ name, pkg, files: badge }).filter((problem) =>
+        problem.includes('/badge/')
+      ),
+      []
+    );
+  });
+});
