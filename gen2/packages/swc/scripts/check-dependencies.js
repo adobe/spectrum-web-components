@@ -19,10 +19,15 @@
  * registry don't notice, because another component usually defined the tag.
  *
  * The check parses the `html` and `svg` tagged templates in each component
- * and pattern source file (not JSDoc examples or comments) and resolves
- * `dependencies` transitively, through the classes they name and through
- * `extends`. A class that doesn't declare `dependencies` inherits its
- * parent's. Tags built at runtime (`unsafeStatic`, `literal`) aren't seen.
+ * and pattern source file, and in the core components, directives, and
+ * mixins they build on (not JSDoc examples or comments), and resolves
+ * `dependencies` transitively, through the classes they name, through
+ * `...Parent.dependencies` spreads, and through `extends`, including a
+ * mixin-wrapped parent such as `extends PendingMixin(ButtonBase)`. A class
+ * that doesn't declare `dependencies` inherits its parent's. A tag that a
+ * module-level function or a mixin renders counts for every class that calls
+ * or applies it. Tags built at runtime (`unsafeStatic`, `literal`) aren't
+ * seen.
  *
  * Usage:
  *   node scripts/check-dependencies.js
@@ -47,6 +52,33 @@ const staticMember = (node, name) =>
       member.modifiers?.some((m) => m.kind === ts.SyntaxKind.StaticKeyword) &&
       member.name.getText() === name
   );
+
+/** The names of the functions called under `node`, by identifier. */
+function collectCalls(node, calls) {
+  if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+    calls.add(node.expression.text);
+  }
+  ts.forEachChild(node, (child) => collectCalls(child, calls));
+}
+
+/**
+ * Splits an `extends` expression such as `PendingMixin(SizedMixin(Base))`
+ * into the parent class and the mixins applied to it.
+ */
+function readHeritage(expression) {
+  const mixins = [];
+  let current = expression;
+  while (current && ts.isCallExpression(current)) {
+    if (ts.isIdentifier(current.expression)) {
+      mixins.push(current.expression.text);
+    }
+    current = current.arguments[0];
+  }
+  return {
+    parent: current && ts.isIdentifier(current) ? current.text : undefined,
+    mixins,
+  };
+}
 
 /**
  * The `swc-*` tags in the `html` and `svg` templates under `node`.
@@ -84,11 +116,26 @@ function collectRenderedTags(node, tags) {
  * @param {string} file - The file path, for messages.
  * @param {string} source - The file contents.
  * @returns {Array<{ name: string, file: string, tagName?: string,
- *   dependencies?: string[], parent?: string, rendered: Set<string> }>}
+ *   dependencies?: string[], parent?: string, rendered: Set<string>,
+ *   calls: Set<string> }>}
  *   One entry per class. Identifiers are the imported names, so an
- *   `import { A as B }` alias resolves to `A`.
+ *   `import { A as B }` alias resolves to `A`. A `...X.dependencies` spread
+ *   is listed as `...X`.
  */
 export function readComponents(file, source) {
+  return readModule(file, source).classes;
+}
+
+/**
+ * Reads the classes and the module-level functions of one source file.
+ *
+ * @param {string} file - The file path, for messages.
+ * @param {string} source - The file contents.
+ * @returns {{ classes: ReturnType<typeof readComponents>,
+ *   functions: Map<string, { rendered: Set<string>, calls: Set<string> }> }}
+ *   Each function is listed by its name and by `<file>#<name>`.
+ */
+function readModule(file, source) {
   const sourceFile = ts.createSourceFile(
     file,
     source,
@@ -98,6 +145,7 @@ export function readComponents(file, source) {
   const importedNames = new Map();
   const classes = [];
   const moduleTags = new Set();
+  const functions = new Map();
   for (const statement of sourceFile.statements) {
     if (ts.isImportDeclaration(statement)) {
       const bindings = statement.importClause?.namedBindings;
@@ -116,9 +164,34 @@ export function readComponents(file, source) {
       continue;
     }
     collectRenderedTags(statement, moduleTags);
+    // Render helpers and mixins: `function f() {}` and `const f = () => {}`.
+    const declared = ts.isFunctionDeclaration(statement)
+      ? [statement]
+      : ts.isVariableStatement(statement)
+        ? statement.declarationList.declarations
+        : [];
+    for (const declaration of declared) {
+      if (declaration.name && ts.isIdentifier(declaration.name)) {
+        const rendered = new Set();
+        const calls = new Set();
+        collectRenderedTags(declaration, rendered);
+        collectCalls(declaration, calls);
+        functions.set(declaration.name.text, { rendered, calls });
+      }
+    }
   }
   const resolve = (name) => importedNames.get(name) ?? name;
-  return classes.map((node) => {
+  // A called function: an import by its exported name, or a function of this
+  // file by `<file>#<name>`. Other calls (methods, globals) are dropped.
+  const callee = (name) =>
+    importedNames.has(name)
+      ? importedNames.get(name)
+      : functions.has(name)
+        ? `${file}#${name}`
+        : undefined;
+  const callees = (names) =>
+    new Set([...names].map(callee).filter((name) => name !== undefined));
+  const classEntries = classes.map((node) => {
     const rendered = new Set();
     collectRenderedTags(node, rendered);
     // Module-level render helpers belong to the file's only class.
@@ -127,9 +200,14 @@ export function readComponents(file, source) {
     }
     const tagInitializer = staticMember(node, 'tagName')?.initializer;
     const depsInitializer = staticMember(node, 'dependencies')?.initializer;
-    const heritage = node.heritageClauses?.find(
-      (clause) => clause.token === ts.SyntaxKind.ExtendsKeyword
-    )?.types[0]?.expression;
+    const heritage = readHeritage(
+      node.heritageClauses?.find(
+        (clause) => clause.token === ts.SyntaxKind.ExtendsKeyword
+      )?.types[0]?.expression
+    );
+    const called = new Set(heritage.mixins);
+    collectCalls(node, called);
+    const calls = callees(called);
     return {
       name: node.name.text,
       file,
@@ -139,17 +217,35 @@ export function readComponents(file, source) {
           : undefined,
       dependencies:
         depsInitializer && ts.isArrayLiteralExpression(depsInitializer)
-          ? depsInitializer.elements
-              .filter(ts.isIdentifier)
-              .map((element) => resolve(element.text))
+          ? depsInitializer.elements.flatMap((element) => {
+              if (ts.isIdentifier(element)) {
+                return [resolve(element.text)];
+              }
+              // `...Parent.dependencies`
+              if (
+                ts.isSpreadElement(element) &&
+                ts.isPropertyAccessExpression(element.expression) &&
+                ts.isIdentifier(element.expression.expression) &&
+                element.expression.name.text === 'dependencies'
+              ) {
+                return [`...${resolve(element.expression.expression.text)}`];
+              }
+              return [];
+            })
           : undefined,
-      parent:
-        heritage && ts.isIdentifier(heritage)
-          ? resolve(heritage.text)
-          : undefined,
+      parent: heritage.parent ? resolve(heritage.parent) : undefined,
       rendered,
+      calls,
     };
   });
+  const qualified = new Map();
+  for (const [name, entry] of functions) {
+    const resolved = { ...entry, calls: callees(entry.calls) };
+    // Importers use the plain name; the file itself uses `<file>#<name>`.
+    qualified.set(name, resolved);
+    qualified.set(`${file}#${name}`, resolved);
+  }
+  return { classes: classEntries, functions: qualified };
 }
 
 /**
@@ -161,11 +257,24 @@ export function readComponents(file, source) {
  */
 export function checkDependencies(sources) {
   const byName = new Map();
+  const functions = new Map();
   for (const [file, source] of sources) {
-    for (const component of readComponents(file, source)) {
+    const module = readModule(file, source);
+    for (const component of module.classes) {
       byName.set(component.name, component);
     }
+    module.functions.forEach((entry, name) => functions.set(name, entry));
   }
+  // The tags a function renders, through the functions it calls.
+  const functionTags = (name, tags, seen = new Set()) => {
+    const entry = functions.get(name);
+    if (!entry || seen.has(name)) {
+      return;
+    }
+    seen.add(name);
+    entry.rendered.forEach((tag) => tags.add(tag));
+    entry.calls.forEach((callee) => functionTags(callee, tags, seen));
+  };
   const dependenciesOf = (component) => {
     for (let current = component; current; ) {
       if (current.dependencies) {
@@ -179,6 +288,7 @@ export function checkDependencies(sources) {
     const tags = new Set();
     for (let current = component; current; ) {
       current.rendered.forEach((tag) => tags.add(tag));
+      current.calls.forEach((name) => functionTags(name, tags));
       current = byName.get(current.parent);
     }
     return tags;
@@ -197,6 +307,11 @@ export function checkDependencies(sources) {
         continue;
       }
       seen.add(name);
+      if (name.startsWith('...')) {
+        const spread = byName.get(name.slice(3));
+        queue.push(...(spread ? dependenciesOf(spread) : []));
+        continue;
+      }
       const dependency = byName.get(name);
       if (!dependency) {
         problems.push(
@@ -221,23 +336,30 @@ export function checkDependencies(sources) {
 }
 
 /**
- * Reads the component and pattern source files of the swc package.
+ * Reads the component and pattern source files of the swc package, and the
+ * core components, directives, and mixins they build on.
  *
  * @returns {Map<string, string>} Relative path -> contents.
  */
 export function readSwcSources() {
-  const files = globSync('{components,patterns}/**/*.ts', {
-    cwd: SWC_DIR,
-    ignore: [
-      '**/*.d.ts',
-      '**/*.test.ts',
-      '**/*.spec.ts',
-      '**/*.stories.ts',
-      '**/*.vrt.ts',
-      '**/stories/**',
-      '**/test/**',
+  const files = globSync(
+    [
+      '{components,patterns}/**/*.ts',
+      '../core/{components,directives,mixins}/**/*.ts',
     ],
-  }).sort();
+    {
+      cwd: SWC_DIR,
+      ignore: [
+        '**/*.d.ts',
+        '**/*.test.ts',
+        '**/*.spec.ts',
+        '**/*.stories.ts',
+        '**/*.vrt.ts',
+        '**/stories/**',
+        '**/test/**',
+      ],
+    }
+  ).sort();
   return new Map(
     files.map((file) => [file, readFileSync(path.join(SWC_DIR, file), 'utf-8')])
   );

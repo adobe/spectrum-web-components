@@ -329,7 +329,9 @@ export function installDevMode(): void {
       ...ignoreWarningLevels,
       ...(window.__swc?.ignoreWarningLevels || {}),
     },
-    issuedWarnings: new Set(),
+    // A second copy of core keeps the first copy's dedup, so warnings and the
+    // dev-mode notice that already showed don't show again.
+    issuedWarnings: window.__swc?.issuedWarnings ?? new Set(),
     warningHandlers,
     onWarning: (handler) => {
       warningHandlers.add(handler);
@@ -402,25 +404,39 @@ export function installDevMode(): void {
 }
 
 const CORE_VERSIONS = Symbol.for('swc.core.versions');
+const CORE_COPIES = Symbol.for('swc.core.copies');
+
+/** Identifies this copy of the module, so two copies of one version count. */
+const THIS_COPY = {};
 
 /**
- * Records `version` in a realm-wide list of the `@adobe/spectrum-wc-core`
- * versions that loaded on the page, and warns in development when it holds
- * more than one. Each copy of core has its own module state (see the dev mode
- * warnings guide), so two versions on one page can disagree about shared page
- * state such as the scroll lock. The list is only for detection; it changes
- * no behavior. Runs once when this module loads; exported for tests.
+ * Records `version` in a realm-wide list with one entry per copy of
+ * `@adobe/spectrum-wc-core` that loaded on the page, and warns in development
+ * when it holds more than one, even when the copies have the same version.
+ * Each copy of core has its own module state (see the dev mode warnings
+ * guide), so two copies on one page can disagree about shared page state
+ * such as the scroll lock. The list is only for detection; it changes no
+ * behavior. Runs once when this module loads; exported for tests.
  *
  * @param version - The core version that is loading.
- * @returns The versions recorded so far, in load order.
+ * @param copy - The copy that is loading. This module by default.
+ * @returns The versions recorded so far, one per copy, in load order.
  * @internal
  */
-export function registerCoreVersion(version: string): readonly string[] {
-  const realm = globalThis as { [CORE_VERSIONS]?: string[] };
+export function registerCoreVersion(
+  version: string,
+  copy: object = THIS_COPY
+): readonly string[] {
+  const realm = globalThis as {
+    [CORE_VERSIONS]?: string[];
+    [CORE_COPIES]?: object[];
+  };
   const versions = (realm[CORE_VERSIONS] ??= []);
-  if (versions.includes(version)) {
+  const copies = (realm[CORE_COPIES] ??= []);
+  if (copies.includes(copy)) {
     return versions;
   }
+  copies.push(copy);
   versions.push(version);
   if (
     process.env.NODE_ENV !== 'production' &&
@@ -430,7 +446,7 @@ export function registerCoreVersion(version: string): readonly string[] {
   ) {
     window.__swc.warn(
       undefined,
-      `More than one version of @adobe/spectrum-wc-core loaded on this page: ${versions.join(', ')}. Each copy keeps its own page state, such as the scroll lock and the Escape key order, so overlays from different copies can conflict. Load one version per page, or isolate each version in an iframe.`,
+      `More than one copy of @adobe/spectrum-wc-core loaded on this page: ${versions.join(', ')}. Each copy keeps its own page state, such as the scroll lock and the Escape key order, so overlays from different copies can conflict. Load one version per page, or isolate each version in an iframe.`,
       docsUrl('guides-dev-mode-warnings'),
       {
         type: 'default',

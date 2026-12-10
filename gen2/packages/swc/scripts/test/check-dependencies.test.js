@@ -78,6 +78,39 @@ describe('checkDependencies', () => {
     ]);
   });
 
+  test('a mixin-wrapped parent, a spread, and a directive count', () => {
+    // A core directive renders <swc-icon>; a core base calls it, and the swc
+    // class extends the base through a mixin.
+    const directive = `export function renderGlyph() {
+      return html\`<swc-icon></swc-icon>\`;
+    }`;
+    const base = `import { renderGlyph } from '../directives/glyph.js';
+    export class GlyphBase extends SpectrumElement {
+      static dependencies = [Icon];
+      protected renderGlyph() {
+        return renderGlyph();
+      }
+    }`;
+    const glyph = (
+      dependencies
+    ) => `import { GlyphBase } from '../core/GlyphBase.js';
+    export class Glyph extends PendingMixin(GlyphBase) {
+      static tagName = 'swc-glyph';
+      static dependencies = [${dependencies}];
+    }`;
+    const all = (dependencies) =>
+      new Map([
+        ['icon/Icon.ts', ICON],
+        ['directives/glyph.ts', directive],
+        ['core/GlyphBase.ts', base],
+        ['glyph/Glyph.ts', glyph(dependencies)],
+      ]);
+    assert.deepEqual(checkDependencies(all('...GlyphBase.dependencies')), []);
+    assert.deepEqual(checkDependencies(all('')), [
+      'glyph/Glyph.ts: <swc-glyph> renders <swc-icon>, but no class in its static dependencies defines it. Add the class to `static dependencies` so scoped registries define it.',
+    ]);
+  });
+
   test('the swc package passes', () => {
     assert.deepEqual(checkDependencies(readSwcSources()), []);
   });
