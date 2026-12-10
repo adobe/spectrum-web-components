@@ -44,7 +44,7 @@ type Original = {
 type Binding = { value: unknown; original: Original } & (
   | { kind: 'cssProperty' }
   | { kind: 'event'; eventName: string; listener: EventListener }
-  | { kind: 'property' }
+  | { kind: 'property'; property: string }
   | { kind: 'attribute' }
 );
 
@@ -64,6 +64,38 @@ const isPrimitive = (value: unknown): boolean =>
   value === null || (typeof value !== 'object' && typeof value !== 'function');
 
 const isUnset = (value: unknown): boolean => value == null || value === '';
+
+type PropertyOptions = { attribute?: boolean | string };
+
+// The reactive property a Lit element reads from `attribute`, if any. Setting
+// it, rather than toggling the attribute, lets `false` override a property that
+// defaults to `true` when the attribute was never in the markup.
+const propertyForAttribute = (
+  element: HTMLElement,
+  attribute: string
+): string | undefined => {
+  const properties = (
+    element.constructor as {
+      elementProperties?: Map<PropertyKey, PropertyOptions>;
+    }
+  ).elementProperties;
+  for (const [name, options] of properties ?? []) {
+    if (typeof name !== 'string') {
+      continue;
+    }
+    const declared = options.attribute ?? true;
+    const reads =
+      typeof declared === 'string'
+        ? declared
+        : declared
+          ? name.toLowerCase()
+          : undefined;
+    if (reads === attribute) {
+      return name;
+    }
+  }
+  return undefined;
+};
 
 const observedAttributesOf = (tagName: string): Set<string> => {
   const observed = (
@@ -90,9 +122,11 @@ const isElementKey = (tagName: string, key: string): boolean => {
  *
  * Primitive values for observed attributes, and for keys the element has no
  * property for (such as `role` or `aria-label`), are set as attributes, so
- * the docs code panel shows them. Everything else is set as a property. A
+ * the docs code panel shows them. Booleans for an attribute a Lit property
+ * reads set that property instead. Everything else is set as a property. A
  * key whose value is unchanged since the last render is left alone, and an
- * arg that is removed restores what the element had before it was bound.
+ * arg that is removed or set to `''` restores what the element had before it
+ * was bound.
  */
 class BindArgsDirective extends Directive {
   private bound = new Map<string, Binding>();
@@ -112,14 +146,14 @@ class BindArgsDirective extends Directive {
     const element = part.element as HTMLElement & Record<string, unknown>;
 
     for (const [key, binding] of this.bound) {
-      if (args[key] == null) {
+      if (isUnset(args[key])) {
         this.unbind(element, key, binding);
       }
     }
 
     const observed = observedAttributesOf(element.localName);
     for (const [key, value] of Object.entries(args)) {
-      if (value == null || isRenderedByTemplate(element.localName, key)) {
+      if (isUnset(value) || isRenderedByTemplate(element.localName, key)) {
         continue;
       }
       const previous = this.bound.get(key);
@@ -129,8 +163,12 @@ class BindArgsDirective extends Directive {
       if (previous?.kind === 'event') {
         element.removeEventListener(previous.eventName, previous.listener);
       }
+      const property =
+        typeof value === 'boolean'
+          ? (propertyForAttribute(element, key) ?? key)
+          : key;
       const original = previous?.original ?? {
-        property: element[key],
+        property: element[property],
         attribute: element.getAttribute(key),
         style: element.style.getPropertyValue(key),
       };
@@ -163,7 +201,14 @@ class BindArgsDirective extends Directive {
     }
     if (key in element && !(observed.has(key) && isPrimitive(value))) {
       element[key] = value;
-      return { kind: 'property', value, original };
+      return { kind: 'property', property: key, value, original };
+    }
+    if (typeof value === 'boolean') {
+      const property = propertyForAttribute(element, key);
+      if (property) {
+        element[property] = value;
+        return { kind: 'property', property, value, original };
+      }
     }
     if (isPrimitive(value)) {
       if (value === false) {
@@ -174,7 +219,7 @@ class BindArgsDirective extends Directive {
       return { kind: 'attribute', value, original };
     }
     element[key] = value;
-    return { kind: 'property', value, original };
+    return { kind: 'property', property: key, value, original };
   }
 
   private unbind(
@@ -202,7 +247,7 @@ class BindArgsDirective extends Directive {
         }
         break;
       case 'property':
-        element[key] = original.property;
+        element[binding.property] = original.property;
         break;
     }
     this.bound.delete(key);
@@ -257,12 +302,20 @@ const slotContent = (tagName: string, args: TemplateArgs): unknown[] =>
     });
 
 // `<name>-part` and `<name>-state` args hold CSS declarations for
-// `::part(<name>)` and `:state(<name>)`. Each style element gets its own
-// number, and its rules select only the element right after it, so sibling
-// instances keep their own styles. Storybook's render scopes the rules with
-// `@scope { :scope > style + … }`, which works for its single element but
-// matches every sibling instance here.
-let styleCount = 0;
+// `::part(<name>)` and `:state(<name>)`. Each style element is keyed by a hash
+// of its rules, and its rules select only the element right after it, so
+// sibling instances keep their own styles and the Code panel snippet stays the
+// same across renders. Instances with identical rules share a key, which is
+// harmless: they style their elements identically. Storybook's render scopes
+// the rules with `@scope { :scope > style + … }`, which works for its single
+// element but matches every sibling instance here.
+const hashOf = (text: string): string => {
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < text.length; index++) {
+    hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193);
+  }
+  return (hash >>> 0).toString(36);
+};
 
 const scopedStyles = (tagName: string, args: TemplateArgs): unknown => {
   const rules = Object.entries(args).flatMap(([key, value]) => {
@@ -285,12 +338,10 @@ const scopedStyles = (tagName: string, args: TemplateArgs): unknown => {
   if (rules.length === 0) {
     return nothing;
   }
-  styleCount += 1;
-  const style = `style[data-template-style="${styleCount}"]`;
+  const key = hashOf(rules.join(' '));
+  const style = `style[data-template-style="${key}"]`;
   const scoped = rules.map((rule) => `${style} + ${rule}`).join(' ');
-  return unsafeHTML(
-    `<style data-template-style="${styleCount}">${scoped}</style>`
-  );
+  return unsafeHTML(`<style data-template-style="${key}">${scoped}</style>`);
 };
 
 /**

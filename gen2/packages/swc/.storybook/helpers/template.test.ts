@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, LitElement } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
@@ -35,7 +35,33 @@ if (!customElements.get(TAG)) {
   );
 }
 
+// A Lit element with a boolean property that defaults to `true` and reads a
+// differently named attribute, like Tooltip's `shouldFlip`, and a reflected
+// string property, like a component's `size`.
+const LIT_TAG = 'template-test-lit-element';
+
+class TemplateTestLitElement extends LitElement {
+  static override properties = {
+    shouldFlip: { type: Boolean, attribute: 'should-flip' },
+    size: { type: String, reflect: true },
+  };
+
+  declare shouldFlip: boolean;
+
+  declare size?: string;
+
+  constructor() {
+    super();
+    this.shouldFlip = true;
+  }
+}
+
+if (!customElements.get(LIT_TAG)) {
+  customElements.define(LIT_TAG, TemplateTestLitElement);
+}
+
 const template = createTemplate(TAG);
+const litTemplate = createTemplate(LIT_TAG);
 
 const RED = 'rgb(255, 0, 0)';
 const BLUE = 'rgb(0, 0, 255)';
@@ -100,6 +126,62 @@ export const UnstyledSiblingTest: Story = {
         label && getComputedStyle(label).borderTopStyle,
         'second label has no border'
       ).toBe('none');
+    });
+  },
+};
+
+export const StableStyleKeysTest: Story = {
+  render: () => html`
+    <div>
+      ${template({ 'label-part': `border: 2px solid ${RED};` })}
+      ${template({ 'label-part': `border: 2px solid ${RED};` })}
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const keys = [...canvasElement.querySelectorAll('style')].map(
+      (style) => style.dataset.templateStyle
+    );
+
+    await step('identical rules render the same style key', async () => {
+      expect(keys, 'two style elements').toHaveLength(2);
+      expect(keys[0], 'keys match, so the Code panel snippet is stable').toBe(
+        keys[1]
+      );
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Attribute and property binding
+// ──────────────────────────────────────────────────────────────
+
+export const BooleanFalseTest: Story = {
+  render: () => html`
+    <div>${litTemplate({ 'should-flip': false })}</div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const element = canvasElement.querySelector(
+      LIT_TAG
+    ) as TemplateTestLitElement;
+
+    await step('false overrides a property that defaults to true', async () => {
+      expect(element.shouldFlip, 'shouldFlip is false').toBe(false);
+    });
+  },
+};
+
+export const EmptyValueTest: Story = {
+  render: () => html`
+    <div>${litTemplate({ size: '' })}</div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const element = canvasElement.querySelector(
+      LIT_TAG
+    ) as TemplateTestLitElement;
+    await element.updateComplete;
+
+    await step('an empty string leaves the attribute unset', async () => {
+      expect(element.hasAttribute('size'), 'no size attribute').toBe(false);
     });
   },
 };
