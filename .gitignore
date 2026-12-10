@@ -182,3 +182,7 @@ debug-storybook.log
 # only the raw .svg assets are ignored. See each folder's README.md.
 gen2/packages/swc/components/ui-icons/icon-source/*.svg
 gen2/packages/icons/icon-source/*.svg
+
+# StrykerJS mutation testing (gen2/packages/swc)
+.stryker-tmp/
+gen2/packages/swc/reports/mutation/

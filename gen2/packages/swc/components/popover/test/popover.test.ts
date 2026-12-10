@@ -578,29 +578,37 @@ export const CloseDuringEntranceKeepsPositionTest: Story = {
     await step(
       'a surface closed mid-entrance keeps its position until it fades out',
       async () => {
+        // Slow the fade so a loaded machine still renders several frames
+        // of it; the behavior under test doesn't depend on the duration.
+        surface.style.transitionDuration = '600ms';
         popover.open = true;
         // Close mid-entrance, once the fade-in is visibly under way.
-        for (
-          let frame = 0;
-          frame < 60 && parseFloat(getComputedStyle(surface).opacity) < 0.3;
-          frame++
-        ) {
-          await nextFrame();
-        }
+        await waitFor(() =>
+          expect(parseFloat(getComputedStyle(surface).opacity)).toBeGreaterThan(
+            0.3
+          )
+        );
         popover.open = false;
-        for (let frame = 0; frame < 60; frame++) {
+        const frames: { opacity: number; translate: string }[] = [];
+        for (let frame = 0; frame < 240; frame++) {
           await nextFrame();
           const opacity = parseFloat(getComputedStyle(surface).opacity);
-          if (opacity > 0) {
-            expect(
-              surface.style.translate,
-              `a visible surface (opacity ${opacity}) keeps its position`
-            ).not.toBe('');
-          } else if (surface.style.translate === '') {
+          frames.push({ opacity, translate: surface.style.translate });
+          if (opacity === 0 && surface.style.translate === '') {
             break;
           }
         }
+        const visibleFrames = frames.filter(({ opacity }) => opacity > 0);
+        expect(
+          visibleFrames.length,
+          'the surface was still fading out after the close'
+        ).toBeGreaterThan(0);
+        expect(
+          visibleFrames.filter(({ translate }) => translate === ''),
+          'every visible frame keeps its position'
+        ).toEqual([]);
         expect(surface.style.translate, 'cleared once faded out').toBe('');
+        surface.style.removeProperty('transition-duration');
       }
     );
   },
@@ -752,19 +760,24 @@ export const TipOrientationGateTest: Story = {
         // Hammer open/close at sub-transition spacing and assert the invariant
         // every frame: a tip without `actual-placement` would render as a
         // detached diamond at the surface bottom, the regression being fixed.
+        let visibleTipFrames = 0;
+        let unorientedTipFrames = 0;
         for (let cycle = 0; cycle < 6; cycle++) {
           popover.open = !popover.open;
           await popover.updateComplete;
           for (let f = 0; f < 5; f++) {
-            if (tipVisible()) {
-              expect(
-                popover.hasAttribute('actual-placement'),
-                'visible tip is oriented'
-              ).toBe(true);
-            }
+            const visible = tipVisible();
+            visibleTipFrames += visible ? 1 : 0;
+            unorientedTipFrames +=
+              visible && !popover.hasAttribute('actual-placement') ? 1 : 0;
             await new Promise((r) => requestAnimationFrame(() => r(null)));
           }
         }
+        expect(
+          visibleTipFrames,
+          'the tip was visible in some frames'
+        ).toBeGreaterThan(0);
+        expect(unorientedTipFrames, 'visible tip is oriented').toBe(0);
       }
     );
   },

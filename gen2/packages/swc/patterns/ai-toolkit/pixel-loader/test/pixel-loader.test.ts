@@ -12,7 +12,11 @@
 
 import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import {
+  getComponent,
+  skipTestIf,
+  withWarningSpy,
+} from '@swc-test-helpers/dom';
 
 import '../swc-pixel-loader.js';
 
@@ -172,9 +176,10 @@ export const FinishThenSwapTest: Story = {
     );
 
     // Finishing only applies while a build is actually animating.
-    if (prefersReducedMotion()) {
-      return;
-    }
+    skipTestIf(
+      prefersReducedMotion(),
+      'the build animation does not run with reduced motion'
+    );
 
     await step('a mid-build icon change defers the swap', async () => {
       // aiLogo is mid-build; request a larger icon.

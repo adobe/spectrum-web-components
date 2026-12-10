@@ -44,6 +44,8 @@ declare global {
     getKitIdForLang?: (lang: string | false) => string;
     currentKitId?: string;
     FontsLoading?: boolean;
+    /** Set when `previewHead` drops the web fonts, in Vitest runs. */
+    __SWC_WEB_FONTS_DISABLED__?: boolean;
     Typekit?: { load: (config: Record<string, unknown>) => void };
   }
 }

@@ -1414,18 +1414,27 @@ export const SelectionIndicatorTest: Story = {
         const indicator = tabs.shadowRoot?.querySelector(
           '.swc-Tabs-selectionIndicator'
         ) as HTMLElement;
-        const styleBefore = indicator.getAttribute('style') || '';
+        const secondTab = canvasElement.querySelector(
+          'swc-tab[tab-id="2"]'
+        ) as HTMLElement;
 
         tabs.selected = '2';
         await tabs.updateComplete;
-        await new Promise((r) => requestAnimationFrame(r));
-        await tabs.updateComplete;
 
-        const styleAfter = indicator.getAttribute('style') || '';
-        expect(
-          styleBefore !== styleAfter,
-          'indicator style changed after selection change'
-        ).toBe(true);
+        // The indicator moves with a transition, so wait until it spans the
+        // newly selected tab.
+        await waitFor(() => {
+          const tabRect = secondTab.getBoundingClientRect();
+          const indicatorRect = indicator.getBoundingClientRect();
+          expect(
+            Math.abs(indicatorRect.left - tabRect.left),
+            'indicator starts at the selected tab'
+          ).toBeLessThan(1);
+          expect(
+            Math.abs(indicatorRect.width - tabRect.width),
+            'indicator is as wide as the selected tab'
+          ).toBeLessThan(1);
+        });
       }
     );
 
@@ -1435,16 +1444,14 @@ export const SelectionIndicatorTest: Story = {
         const indicator = tabs.shadowRoot?.querySelector(
           '.swc-Tabs-selectionIndicator'
         ) as HTMLElement;
-        await tabs.updateComplete;
-        await new Promise((r) => setTimeout(r, 200));
-        await tabs.updateComplete;
-
-        expect(
-          !indicator.classList.contains(
-            'swc-Tabs-selectionIndicator--firstPosition'
-          ),
-          'swc-Tabs-selectionIndicator--firstPosition class removed after initial render'
-        ).toBe(true);
+        await waitFor(() =>
+          expect(
+            indicator.classList.contains(
+              'swc-Tabs-selectionIndicator--firstPosition'
+            ),
+            'swc-Tabs-selectionIndicator--firstPosition class removed after initial render'
+          ).toBe(false)
+        );
       }
     );
   },

@@ -106,40 +106,36 @@ export const EventTest: Story = {
         const innerButton = button?.shadowRoot?.querySelector('button');
         expect(innerButton, 'chip renders a native button').toBeTruthy();
 
-        // Headless Firefox can drop programmatic focus while a sibling test
-        // frame holds it, so retry until `delegatesFocus` actually lands.
-        const focusInnerButton = (): Promise<void> =>
-          waitFor(() => {
-            button?.focus();
-            expect(button?.shadowRoot?.activeElement).toBe(innerButton);
-          });
+        // Test files run in parallel pages. In headless Firefox another page
+        // can take focus between focusing the chip and the key press, and the
+        // press then goes nowhere. Retry focus and press together until the
+        // event arrives; the listener ignores everything after the first.
+        const pressAndCapture = async (
+          key: string
+        ): Promise<{ label: string } | undefined> => {
+          let detail: { label: string } | undefined;
+          const listener = (event: Event): void => {
+            detail ??= (event as CustomEvent<{ label: string }>).detail;
+          };
+          el.addEventListener('swc-suggestion', listener);
+          try {
+            await waitFor(async () => {
+              button?.focus();
+              expect(button?.shadowRoot?.activeElement).toBe(innerButton);
+              await userEvent.keyboard(key);
+              expect(detail, `${key} emits swc-suggestion`).toBeDefined();
+            });
+          } finally {
+            el.removeEventListener('swc-suggestion', listener);
+          }
+          return detail;
+        };
 
-        let detail: { label: string } | undefined;
-        el.addEventListener(
-          'swc-suggestion',
-          (event) => {
-            detail = (event as CustomEvent<{ label: string }>).detail;
-          },
-          { once: true }
+        expect((await pressAndCapture('{Enter}'))?.label).toBe(
+          'Create a slide deck from this'
         );
-        await focusInnerButton();
-        await userEvent.keyboard('{Enter}');
-        await waitFor(() =>
-          expect(detail?.label).toBe('Create a slide deck from this')
-        );
-
-        let spaceDetail: { label: string } | undefined;
-        el.addEventListener(
-          'swc-suggestion',
-          (event) => {
-            spaceDetail = (event as CustomEvent<{ label: string }>).detail;
-          },
-          { once: true }
-        );
-        await focusInnerButton();
-        await userEvent.keyboard(' ');
-        await waitFor(() =>
-          expect(spaceDetail?.label).toBe('Create a slide deck from this')
+        expect((await pressAndCapture(' '))?.label).toBe(
+          'Create a slide deck from this'
         );
       }
     );

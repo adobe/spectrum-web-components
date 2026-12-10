@@ -31,6 +31,7 @@
     "postcss": "8.5.9"
   },
   "devDependencies": {
+    "fast-check": "4.11.0",
     "postcss": "8.5.9",
     "vitest": "4.1.7"
   },

@@ -15,6 +15,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
+import { type Clock, defaultClock, lazyClock } from '../../../utils/clock.js';
 import { PendingController, type PendingControllerHost } from '../index.js';
 
 declare global {
@@ -27,7 +28,7 @@ declare global {
  * Short demo delay so the stories show the delayed activation without
  * multi-second waits. Production hosts use the controller default (1000 ms).
  */
-const DEMO_DELAY = 250;
+export const DEMO_PENDING_DELAY = 250;
 
 /**
  * @internal
@@ -148,8 +149,12 @@ export class DemoPendingHost
   @property({ type: Boolean, attribute: 'click-pending' })
   public clickPending = false;
 
+  /** Timer source. Tests replace it with a manual clock. */
+  public clock: Clock = defaultClock;
+
   private readonly _pendingController = new PendingController(this, {
-    delay: DEMO_DELAY,
+    delay: DEMO_PENDING_DELAY,
+    clock: lazyClock(() => this.clock),
     resolveAccessibleName: () => this.label || null,
   });
 

@@ -9,6 +9,8 @@
 **/.tmp/
 **/playwright-report/
 **/test-results/
+**/.stryker-tmp/
+gen2/packages/swc/reports/
 **/tokens.css
 **/tokens.json
 gen2/packages/swc/stylesheets/global/

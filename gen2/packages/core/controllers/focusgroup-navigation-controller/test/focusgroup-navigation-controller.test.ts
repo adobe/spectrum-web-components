@@ -1095,11 +1095,12 @@ export const DisconnectReconnect: Story = {
     await step(
       'after disconnect and reconnect, arrow navigation resumes',
       async () => {
+        // Controllers disconnect and reconnect synchronously with the host;
+        // the reconnect schedules no update, so nothing else needs to settle.
         container.removeChild(host);
-        await new Promise((r) => setTimeout(r, 50));
-
         container.appendChild(host);
-        await new Promise((r) => setTimeout(r, 50));
+        await (host as HTMLElement & { updateComplete: Promise<boolean> })
+          .updateComplete;
 
         const root = host.shadowRoot!;
         const buttons = Array.from(

@@ -11,6 +11,7 @@
  */
 
 export {
+  DEFAULT_CLOSE_DELAY,
   HoverController,
   type HoverControllerHost,
   type HoverControllerOptions,

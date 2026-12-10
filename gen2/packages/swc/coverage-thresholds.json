@@ -1,0 +1,68 @@
+{
+  "globs": {
+    "../core/components/**/*.{ts,js}": {
+      "branches": 85,
+      "functions": 95,
+      "lines": 95,
+      "statements": 95
+    },
+    "../core/controllers/**/*.{ts,js}": {
+      "branches": 81,
+      "functions": 95,
+      "lines": 90,
+      "statements": 90
+    },
+    "../core/directives/**/*.{ts,js}": {
+      "branches": 97,
+      "functions": 97,
+      "lines": 97,
+      "statements": 97
+    },
+    "../core/element/*.{ts,js}": {
+      "branches": 92,
+      "functions": 97,
+      "lines": 95,
+      "statements": 95
+    },
+    "../core/mixins/*.{ts,js}": {
+      "branches": 83,
+      "functions": 94,
+      "lines": 91,
+      "statements": 91
+    },
+    "../core/utils/*.{ts,js}": {
+      "branches": 84,
+      "functions": 94,
+      "lines": 91,
+      "statements": 91
+    },
+    "components/**/*.{ts,js}": {
+      "branches": 90,
+      "functions": 97,
+      "lines": 98,
+      "statements": 98
+    },
+    "patterns/**/*.{ts,js}": {
+      "branches": 83,
+      "functions": 97,
+      "lines": 94,
+      "statements": 94
+    }
+  },
+  "perFile": {
+    "below": {
+      "../core/components/alert-banner/AlertBanner.base.ts": "Baseline: no swc component extends it yet, so no test loads it.",
+      "../core/components/alert-banner/AlertBanner.types.ts": "Baseline: no swc component extends AlertBannerBase yet, so no test loads it.",
+      "../core/components/dropzone/Dropzone.base.ts": "Its only branch is the `process.env.NODE_ENV` dev-mode guard, whose production side never runs in tests.",
+      "../core/components/meter/Meter.base.ts": "Its only branch is the `process.env.NODE_ENV` dev-mode guard, whose production side never runs in tests.",
+      "../core/controllers/placement-controller/src/fallback-placements.ts": "Unknown placements fall back to themselves; only the Node tests reach that branch.",
+      "../core/directives/index.ts": "Baseline: nothing imports the directives barrel; components import each directive's own entry.",
+      "components/menu/Menu.ts": "Baseline: half of the render branches are untested.",
+      "patterns/ai-toolkit/suggestion-item/SuggestionItem.ts": "Baseline: half of the render branches are untested."
+    },
+    "minimum": {
+      "branches": 60,
+      "statements": 80
+    }
+  }
+}

@@ -11,6 +11,7 @@
  */
 
 export {
+  DRAG_LEAVE_DEBOUNCE_MS,
   DragAndDropController,
   type DragAndDropControllerOptions,
   type DragLeaveSnapshot,

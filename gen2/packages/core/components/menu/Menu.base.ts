@@ -23,7 +23,9 @@ import {
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
+  type Clock,
   deepContains,
+  defaultClock,
   docsUrl,
   getActiveElement,
   physicalSide,
@@ -76,7 +78,7 @@ const rowLabelText = (row: HTMLElement): string => {
  * How long typed characters keep accumulating into one typeahead search. Long
  * enough to type a word at speed, short enough that a pause starts over.
  */
-const TYPEAHEAD_TIMEOUT_MS = 500;
+export const MENU_TYPEAHEAD_TIMEOUT_MS = 500;
 
 /**
  * Whether a press is a printable character, which APG routes to typeahead
@@ -167,6 +169,14 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   // ──────────────────────
   //     IMPLEMENTATION
   // ──────────────────────
+
+  /**
+   * @internal
+   *
+   * Timer source for the typeahead, activation-key, and transition fallback
+   * timers. Tests replace it with a manual clock.
+   */
+  protected clock: Clock = defaultClock;
 
   private readonly placementController = new PlacementController(this);
 
@@ -307,14 +317,14 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   // next search starts clean.
   private _typeaheadPrefix = '';
 
-  private _typeaheadTimer?: ReturnType<typeof setTimeout>;
+  private _typeaheadTimer?: ReturnType<Clock['setTimeout']>;
 
   private typeahead(character: string): void {
     this._typeaheadPrefix += character;
-    clearTimeout(this._typeaheadTimer);
-    this._typeaheadTimer = setTimeout(() => {
+    this.clock.clearTimeout(this._typeaheadTimer);
+    this._typeaheadTimer = this.clock.setTimeout(() => {
       this._typeaheadPrefix = '';
-    }, TYPEAHEAD_TIMEOUT_MS);
+    }, MENU_TYPEAHEAD_TIMEOUT_MS);
     // Disabled rows are skipped during the search, not after it, so one never
     // blocks a later row answering to the same prefix. React Spectrum resolves
     // typeahead the same way. Arrow keys still reach disabled rows; they do not
@@ -332,7 +342,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   }
 
   private clearTypeahead(): void {
-    clearTimeout(this._typeaheadTimer);
+    this.clock.clearTimeout(this._typeaheadTimer);
     this._typeaheadPrefix = '';
   }
 
@@ -340,7 +350,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   // `handleKeyDown` for why the trigger has to ignore the rest of that press.
   private _activationKeyHeld = false;
 
-  private _releaseTimer?: ReturnType<typeof setTimeout>;
+  private _releaseTimer?: ReturnType<Clock['setTimeout']>;
 
   // The key that armed the guard, so releasing an unrelated one cannot disarm
   // it while the activating key is still down.
@@ -364,7 +374,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     // let the click the keyup produces reopen the menu, which is the very
     // thing being guarded against. The timer clears it once the key's own
     // default action has run. Enter needs no such wait, but shares the path.
-    this._releaseTimer = setTimeout(() => {
+    this._releaseTimer = this.clock.setTimeout(() => {
       this._activationKeyHeld = false;
     });
   };
@@ -374,7 +384,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   // the guard stays armed and the trigger ignores every later press and click.
   private readonly releaseActivationKeyNow = (): void => {
     this.stopWatchingActivationKey();
-    clearTimeout(this._releaseTimer);
+    this.clock.clearTimeout(this._releaseTimer);
     this._activationKeyHeld = false;
   };
 
@@ -598,7 +608,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
         this._cancelAfterTransition = undefined;
         callback();
       },
-      { fallback }
+      { fallback, clock: this.clock }
     );
   }
 

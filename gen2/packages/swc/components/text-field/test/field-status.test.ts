@@ -96,11 +96,10 @@ export const StatusTransitions: Story = {
           );
           expect(field.validity.customError).toBe(status === 'invalid');
           expect(field.checkValidity()).toBe(status !== 'invalid');
-          if (field.willValidate) {
-            expect(field.validationMessage).toBe(
-              status === 'invalid' ? 'This username is unavailable.' : ''
-            );
-          }
+          // A field that isn't validated has no validation message.
+          expect(field.validationMessage).toBe(
+            status === 'invalid' ? 'This username is unavailable.' : ''
+          );
           expect(
             field.shadowRoot?.querySelector('.swc-FormFieldErrorText') !== null
           ).toBe(status === 'invalid');

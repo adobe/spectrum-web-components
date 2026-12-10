@@ -1274,14 +1274,28 @@ export const SharedTemplateDefaultsTest: Story = {
     await step(
       'renders the shared card scaffold when the optional slot callbacks are omitted',
       async () => {
+        const base = canvasElement.querySelector('.swc-CardBase')!;
         expect(
-          canvasElement.querySelector('.swc-CardBase'),
-          'card base scaffold rendered'
-        ).toBeTruthy();
+          [...base.classList].sort(),
+          'no hasDefault modifier without default content'
+        ).toEqual(['swc-Card', 'swc-CardBase']);
         expect(
-          canvasElement.querySelector('.swc-CardBase-media'),
-          'media region rendered with default empty collection and overlay'
-        ).toBeTruthy();
+          [...base.querySelectorAll('slot')].map(
+            (slot) => slot.getAttribute('name') ?? 'default'
+          ),
+          'only the shared slots render when the callbacks are omitted'
+        ).toEqual([
+          'preview',
+          'title',
+          'actions',
+          'description',
+          'default',
+          'footer',
+        ]);
+        expect(
+          base.querySelector('.swc-CardBase-media')?.children.length,
+          'the media region holds only the preview slot'
+        ).toBe(1);
       }
     );
   },
