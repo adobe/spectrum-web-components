@@ -29,8 +29,8 @@
  */
 
 import { execFileSync } from 'child_process';
-import { existsSync, readFileSync } from 'fs';
-import { join } from 'path';
+import { existsSync, globSync, readFileSync } from 'fs';
+import { basename, join, sep } from 'path';
 import { pathToFileURL } from 'url';
 
 import {
@@ -121,11 +121,25 @@ export function checkSpecifier(specifier, manifests, root = repoRoot) {
   if (!target) {
     return `"${subpath}" is blocked (\`null\`) in the \`exports\` of ${name}.`;
   }
-  // CSS and JSON exports point at build output only; the key match is the check.
+  const packageDir = join(root, GEN2_PACKAGES[name]);
+  // The build flattens `stylesheets/**/*.css` (not `_lit-styles/`) into `dist/`.
+  if (target.endsWith('.css')) {
+    const file = basename(target);
+    const sources = globSync(`stylesheets/**/${file}`, {
+      cwd: packageDir,
+    }).filter((path) => !path.split(sep).includes('_lit-styles'));
+    return sources.length
+      ? null
+      : `"${subpath}" matches \`exports["${matched.key}"]\`, but no stylesheets/**/${file} builds ${target}.`;
+  }
+  // JSON exports point at build output only; the key match is the check.
   if (!target.endsWith('.ts')) {
     return null;
   }
-  if (!existsSync(join(root, GEN2_PACKAGES[name], target))) {
+  if (/\.(?:stories|test|spec|vrt)\.ts$/.test(target)) {
+    return `"${subpath}" matches \`exports["${matched.key}"]\`, but resolves to ${target}, a story or test module that isn't published.`;
+  }
+  if (!existsSync(join(packageDir, target))) {
     return `"${subpath}" matches \`exports["${matched.key}"]\`, but its source ${target} doesn't exist.`;
   }
   return null;

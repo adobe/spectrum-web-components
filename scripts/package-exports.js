@@ -23,6 +23,9 @@
  *   prepack      Remove the `source` condition from package.json, keeping a backup.
  *   postpack     Restore package.json (skipped during `npm publish`, see below).
  *   postpublish  Restore package.json after `npm publish`.
+ *   restore      Restore package.json by hand after a failed publish (prepack
+ *                also does this first). Fields edited since prepack keep
+ *                their new values.
  *
  * Checks:
  * - core's `exports` equals the map generated from the build entries
@@ -216,24 +219,47 @@ async function check({ write }) {
   }
 }
 
-function prepack(cwd) {
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf-8'));
+const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const stripped = (pkg) => ({
+  ...pkg,
+  exports: stripCondition(pkg.exports, SOURCE_CONDITION),
+});
+const serialize = (pkg) => `${JSON.stringify(pkg, null, 2)}\n`;
+
+/**
+ * Puts the `exports` from the backup back into package.json and deletes the
+ * backup. Other fields keep their current values, so a version bump or other
+ * edit made after a failed publish isn't lost. Throws, and keeps both files,
+ * when `exports` changed since the backup was taken.
+ */
+function restore(cwd) {
   const file = join(cwd, 'package.json');
   const backup = join(cwd, BACKUP);
-  // Keep the first backup if an earlier pack didn't get to restore it.
   if (!existsSync(backup)) {
-    copyFileSync(file, backup);
+    return;
   }
-  const pkg = JSON.parse(readFileSync(file, 'utf-8'));
-  pkg.exports = stripCondition(pkg.exports, SOURCE_CONDITION);
-  writeFileSync(file, `${JSON.stringify(pkg, null, 2)}\n`);
+  const original = readJson(backup);
+  const current = readJson(file);
+  if (readFileSync(file, 'utf-8') === serialize(stripped(original))) {
+    // Unchanged since prepack: restore the original bytes.
+    copyFileSync(backup, file);
+  } else if (sameJson(current.exports, stripped(original).exports)) {
+    writeFileSync(file, serialize({ ...current, exports: original.exports }));
+  } else if (!sameJson(current.exports, original.exports)) {
+    throw new Error(
+      `${BACKUP} is left from an earlier pack, but the \`exports\` in package.json changed since. Compare the two files, keep the \`exports\` you want (with the \`${SOURCE_CONDITION}\` condition), and delete ${BACKUP}.`
+    );
+  }
+  rmSync(backup);
 }
 
-function restore(cwd) {
-  const backup = join(cwd, BACKUP);
-  if (existsSync(backup)) {
-    copyFileSync(backup, join(cwd, 'package.json'));
-    rmSync(backup);
-  }
+function prepack(cwd) {
+  const file = join(cwd, 'package.json');
+  // A backup left by a pack or publish that failed before restoring.
+  restore(cwd);
+  copyFileSync(file, join(cwd, BACKUP));
+  writeFileSync(file, serialize(stripped(readJson(file))));
 }
 
 const isMain = import.meta.url === pathToFileURL(process.argv[1]).href;
@@ -251,6 +277,7 @@ if (isMain) {
       }
       break;
     case 'postpublish':
+    case 'restore':
       restore(process.cwd());
       break;
     default:

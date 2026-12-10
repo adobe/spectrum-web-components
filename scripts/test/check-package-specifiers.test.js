@@ -60,9 +60,13 @@ before(() => {
     exports: {
       './*': typed('./components/*/index.ts', './dist/components/*/index'),
       './*.css': { default: './dist/*.css' },
+      './components/*.js': typed('./components/*.ts', './dist/components/*'),
     },
   });
   write('gen2/packages/swc/components/badge/index.ts', 'export {};\n');
+  write('gen2/packages/swc/components/badge/badge.stories.ts', 'export {};\n');
+  write('gen2/packages/swc/stylesheets/swc.css', ':root {}\n');
+  write('gen2/packages/swc/stylesheets/_lit-styles/lit.css', ':host {}\n');
   write('gen2/packages/icons/package.json', {
     name: '@adobe/spectrum-wc-icons',
     exports: { './*.js': typed('./src/*.ts', './dist/*') },
@@ -103,6 +107,22 @@ Load \`@adobe/spectrum-wc/swc.css\`.
     const { problems } = check("import '@adobe/spectrum-wc/badge/Badge.js';\n");
     assert.equal(problems.length, 1);
     assert.match(problems[0], /doesn't exist/);
+  });
+
+  it('reports a CSS subpath with no stylesheet source', () => {
+    for (const css of ['missing.css', 'lit.css']) {
+      const { problems } = check(`Load \`@adobe/spectrum-wc/${css}\`.\n`);
+      assert.equal(problems.length, 1, css);
+      assert.match(problems[0], /no stylesheets\/\*\*\//);
+    }
+  });
+
+  it('reports a pattern match that resolves to a story or test module', () => {
+    const { problems } = check(
+      "import '@adobe/spectrum-wc/components/badge/badge.stories.js';\n"
+    );
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /story or test module/);
   });
 
   it('reports a subpath that exports blocks with null', () => {

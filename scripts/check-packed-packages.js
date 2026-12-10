@@ -20,6 +20,8 @@
  * as `npm publish`, and the tarball is checked:
  *
  * - manifest: the `source` export condition doesn't ship;
+ * - build entries: every library build entry (from vite.config.ts) ships the
+ *   runtime and declaration files its export resolves to;
  * - publint: `exports` and the other entry fields point at files that ship;
  * - attw (`--profile esm-only`): TypeScript resolves types for each entry;
  * - CSS: every shipped `.css` file parses with Lightning CSS, and every
@@ -60,6 +62,7 @@ import { transform } from 'lightningcss';
 import { dirname, join, posix, relative, resolve, sep } from 'path';
 import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
+import { pathToFileURL } from 'url';
 
 import {
   GEN2_PACKAGES,
@@ -419,11 +422,108 @@ function checkDevCode(entries) {
 }
 
 /**
+ * Returns the library build entries of a package as source paths relative to
+ * the package folder, read from the `build.lib.entry` globs in its
+ * vite.config.ts. Core lists its entries in `exports` directly (generated from
+ * `tools/entries.js`), so it has none here.
+ *
+ * @param {string} dir - Package folder, relative to the repository root.
+ * @returns {string[]} The entry source files.
+ */
+export function buildEntries(dir) {
+  const configFile = join(repoRoot, dir, 'vite.config.ts');
+  if (!existsSync(configFile)) {
+    return [];
+  }
+  const config = readFileSync(configFile, 'utf-8');
+  const start = config.indexOf('entry:');
+  const block = config.slice(start, config.indexOf('formats:', start));
+  const patterns = [
+    ...block.matchAll(/resolve\((__dirname|srcRoot), '([^']+)'\)/g),
+  ].map(([, base, pattern]) =>
+    base === 'srcRoot' ? `src/${pattern}` : pattern
+  );
+  return patterns
+    .flatMap((pattern) => globSync(pattern, { cwd: join(repoRoot, dir) }))
+    .map(toPosix)
+    .filter((file) => !file.endsWith('.d.ts'));
+}
+
+/**
+ * Maps a package's build entries to the bare specifiers consumers import
+ * them by, through the wildcard keys of its repository `exports` (whose
+ * `source` condition points at the entry). The list comes from the source
+ * tree, so an entry that the build or the tarball dropped is still checked.
+ *
+ * @param {string} name - Package name.
+ * @returns {string[]} The bare specifiers.
+ */
+function expectedEntrySpecifiers(name) {
+  const dir = GEN2_PACKAGES[name];
+  const exportsMap = JSON.parse(
+    readFileSync(join(repoRoot, dir, 'package.json'), 'utf-8')
+  ).exports;
+  const specifiers = new Set();
+  for (const file of buildEntries(dir)) {
+    for (const [key, target] of Object.entries(exportsMap ?? {})) {
+      const source = target?.[SOURCE_CONDITION];
+      if (!key.includes('*') || typeof source !== 'string') {
+        continue;
+      }
+      const [prefix, suffix] = source.slice(2).split('*');
+      if (
+        !file.startsWith(prefix) ||
+        !file.endsWith(suffix) ||
+        file.length <= prefix.length + suffix.length
+      ) {
+        continue;
+      }
+      const match = file.slice(prefix.length, file.length - suffix.length);
+      const [keyPrefix, keySuffix] = key.split('*');
+      const subpath = `${keyPrefix}${match}${keySuffix}`;
+      if (matchExportKey(exportsMap, subpath)?.key === key) {
+        specifiers.add(`${name}/${subpath.slice(2)}`);
+      }
+    }
+  }
+  return [...specifiers].sort();
+}
+
+/**
+ * Checks that every build entry ships its runtime file, for production and
+ * development conditions, and its declaration file.
+ */
+export function checkBuildEntries({ name, pkg, files }) {
+  const shipped = new Set(files);
+  const problems = [];
+  for (const specifier of expectedEntrySpecifiers(name)) {
+    const subpath = `.${specifier.slice(name.length)}`;
+    for (const [label, conditions] of [
+      ['production', PROD_CONDITIONS],
+      ['development', DEV_CONDITIONS],
+      ['types', ['types']],
+    ]) {
+      const target = resolveExport(pkg.exports, subpath, conditions);
+      if (!target || !shipped.has(target.slice(2))) {
+        problems.push(
+          `${specifier}: the ${label} target ${target ?? '(none)'} doesn't ship, but the build entry exists.`
+        );
+      }
+    }
+  }
+  return problems;
+}
+
+/**
  * Lists every JavaScript entry a consumer can import, as bare specifiers.
  * Pattern exports are expanded against the installed files.
  */
 function listEntrySpecifiers(name, packageRoot, pkg, conditions) {
-  const specifiers = new Set();
+  const specifiers = new Set(
+    expectedEntrySpecifiers(name).filter((specifier) =>
+      resolveExport(pkg.exports, `.${specifier.slice(name.length)}`, conditions)
+    )
+  );
   const files = listFiles(packageRoot);
   for (const key of Object.keys(pkg.exports ?? {})) {
     if (!key.includes('*')) {
@@ -444,7 +544,8 @@ function listEntrySpecifiers(name, packageRoot, pkg, conditions) {
         !file.startsWith(prefix) ||
         !file.endsWith(suffix) ||
         file.length <= prefix.length + suffix.length ||
-        file.endsWith('.dev.js')
+        // A production pattern such as `*.js` also matches `*.dev.js`.
+        (file.endsWith('.dev.js') && !suffix.endsWith('.dev.js'))
       ) {
         continue;
       }
@@ -757,6 +858,7 @@ async function main() {
         ...(await settle('publint', () => runPublint(entry))),
         ...(await settle('attw', () => runAttw(entry))),
         ...(await settle('Lightning CSS', () => checkCss(entry, packed))),
+        ...checkBuildEntries(entry),
       ];
       sections.push({
         title: `${entry.name} (${entry.files.length} files)`,
@@ -807,4 +909,6 @@ async function main() {
   }
 }
 
-await main();
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}
