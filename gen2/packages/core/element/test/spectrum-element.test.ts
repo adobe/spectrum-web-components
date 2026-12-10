@@ -231,6 +231,19 @@ export const InstallDevModeTest: Story = {
         }
       );
 
+      await step(
+        'a second copy of core keeps the issued warnings and logs the notice once',
+        async () => {
+          const issued = window.__swc.issuedWarnings;
+          consoleWarn.mockClear();
+          installDevMode();
+          await flushWarnings();
+
+          expect(window.__swc.issuedWarnings).toBe(issued);
+          expect(loggedNotice()).toBe(false);
+        }
+      );
+
       await step('keeps other settings set before load', async () => {
         window.__swc = {
           verbose: true,
@@ -398,9 +411,11 @@ export const OnWarningTest: Story = {
 export const MultipleCoreVersionsTest: Story = {
   parameters: { expectedWarnings: ['SWC-MULTIPLE-CORE-VERSIONS'] },
   play: async ({ step }) => {
-    const realm = globalThis as unknown as Record<symbol, string[]>;
+    const realm = globalThis as unknown as Record<symbol, unknown[]>;
     const key = Symbol.for('swc.core.versions');
-    const loaded = [...realm[key]];
+    const copiesKey = Symbol.for('swc.core.copies');
+    const loaded = [...realm[key]] as string[];
+    const loadedCopies = [...realm[copiesKey]];
     const consoleWarn = spyOn(console, 'warn').mockImplementation(() => {});
     const received: SWCWarning[] = [];
     const stop = window.__swc.onWarning!((warning) => received.push(warning));
@@ -413,7 +428,7 @@ export const MultipleCoreVersionsTest: Story = {
       });
 
       await step('a second version warns with both versions', async () => {
-        registerCoreVersion('0.0.0-other');
+        registerCoreVersion('0.0.0-other', {});
         await Promise.resolve();
         expect(received).toHaveLength(1);
         expect(received[0].code).toBe('SWC-MULTIPLE-CORE-VERSIONS');
@@ -423,8 +438,23 @@ export const MultipleCoreVersionsTest: Story = {
           )
         );
       });
+
+      await step('a second copy of the same version warns too', async () => {
+        realm[key].splice(0, realm[key].length, ...loaded);
+        realm[copiesKey].splice(0, realm[copiesKey].length, ...loadedCopies);
+        received.length = 0;
+        registerCoreVersion(coreVersion, {});
+        await Promise.resolve();
+        expect(received).toHaveLength(1);
+        expect(received[0].issues).toEqual(
+          [...loaded, coreVersion].map(
+            (version) => `@adobe/spectrum-wc-core@${version}`
+          )
+        );
+      });
     } finally {
       realm[key].splice(0, realm[key].length, ...loaded);
+      realm[copiesKey].splice(0, realm[copiesKey].length, ...loadedCopies);
       stop();
       consoleWarn.mockRestore();
     }

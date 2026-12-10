@@ -35,7 +35,8 @@ import { warningCodeHref } from './warning-codes.js';
  *   `ariaDescribedByElements`, and `ariaControlsElements` is connected.
  * - `INV-ROVING`: a visible composite widget (`tablist`, `radiogroup`, `menu`,
  *   `menubar`, `toolbar`, `listbox`, `grid`) that uses a roving tab stop has
- *   exactly one enabled item with `tabIndex` 0.
+ *   exactly one focusable item with `tabIndex` 0 (`aria-disabled` items can
+ *   hold it; `disabled` items can't).
  * - `INV-UNDEFINED`: no `swc-*` element is undefined once its host rendered,
  *   which usually means a missing `dependencies` entry.
  * - `INV-STACK`: every dismissible-stack entry is connected and open.
@@ -117,7 +118,7 @@ function checkIdReferences(root: Root, out: InvariantViolation[]): void {
       if (!value) {
         continue;
       }
-      for (const id of value.trim().split(/\s+/)) {
+      for (const id of value.trim().split(/\s+/).filter(Boolean)) {
         const matches = root.querySelectorAll(`#${CSS.escape(id)}`).length;
         if (matches !== 1) {
           out.push({
@@ -153,6 +154,12 @@ function checkElementReferences(root: Root, out: InvariantViolation[]): void {
 const isDisabled = (element: Element): boolean =>
   element.hasAttribute('disabled') ||
   element.getAttribute('aria-disabled') === 'true';
+
+// `disabled` takes an item out of the focus order; `aria-disabled` only
+// blocks activation, so such an item can still hold the tab stop (for
+// example with `skipDisabled: false`).
+const isUnfocusable = (element: Element): boolean =>
+  element.hasAttribute('disabled');
 
 const isCompositeRole = (element: Element): boolean =>
   (element.getAttribute('role') ?? '') in COMPOSITE_ITEM_ROLES;
@@ -210,7 +217,10 @@ function checkRovingTabStops(root: Root, out: InvariantViolation[]): void {
     // A hidden widget, such as a closed menu, has no reachable tab stop.
     if (
       typeof (container as HTMLElement).checkVisibility === 'function' &&
-      !(container as HTMLElement).checkVisibility()
+      !(container as HTMLElement).checkVisibility({
+        visibilityProperty: true,
+        checkVisibilityCSS: true,
+      })
     ) {
       continue;
     }
@@ -219,14 +229,15 @@ function checkRovingTabStops(root: Root, out: InvariantViolation[]): void {
     if (!enabled.length) {
       continue;
     }
-    const stops = items.filter((item) => item.tabIndex === 0);
-    const enabledStops = stops.filter((item) => !isDisabled(item));
-    if (stops.length > 1 || enabledStops.length !== 1) {
+    const stops = items.filter(
+      (item) => item.tabIndex === 0 && !isUnfocusable(item)
+    );
+    if (stops.length !== 1) {
       const role = container.getAttribute('role');
       out.push({
         code: 'INV-ROVING',
         element: container,
-        detail: `${describe(container)} role="${role}" has ${stops.length} items with tabIndex 0 (${enabledStops.length} enabled) among ${enabled.length} enabled items, expected exactly 1 enabled tab stop.`,
+        detail: `${describe(container)} role="${role}" has ${stops.length} focusable items with tabIndex 0 among ${enabled.length} enabled items, expected exactly 1 tab stop.`,
       });
     }
   }
@@ -300,7 +311,8 @@ function checkScrollLock(roots: Root[], out: InvariantViolation[]): void {
 /**
  * Checks the state invariants (`INV-IDREF`, `INV-ELREF`, `INV-ROVING`,
  * `INV-UNDEFINED`, `INV-STACK`, `INV-LOCK`) in `root` and every open shadow
- * root below it. The event invariants (`INV-FOCUS`, `INV-OPEN-NATIVE`) need
+ * root below it. `INV-STACK` and `INV-LOCK` are page-wide, so they are
+ * checked only when `root` is the document. The event invariants (`INV-FOCUS`, `INV-OPEN-NATIVE`) need
  * `installInvariantMonitor()`.
  *
  * @param root - Where to start. The whole document by default.
@@ -320,8 +332,12 @@ export function collectInvariantViolations(
     checkRovingTabStops(current, out);
     checkUndefinedElements(current, out);
   }
-  checkDismissibleStack(out);
-  checkScrollLock(roots, out);
+  // The stack and the scroll lock belong to the page, so only a check of the
+  // whole document reads them.
+  if (root === document) {
+    checkDismissibleStack(out);
+    checkScrollLock(roots, out);
+  }
   return out;
 }
 
@@ -371,9 +387,11 @@ export type InvariantMonitor = {
  * invariants: `INV-FOCUS` and `INV-OPEN-NATIVE`.
  *
  * @param target - Where to listen. The document by default.
+ * @param onViolation - Called after each violation is recorded.
  */
 export function installInvariantMonitor(
-  target: Document = document
+  target: Document = document,
+  onViolation?: () => void
 ): InvariantMonitor {
   const violations: InvariantViolation[] = [];
   if (process.env.NODE_ENV === 'production') {
@@ -421,6 +439,7 @@ export function installInvariantMonitor(
             element: host,
             detail: `${describe(host)} has open=${open}, but its ${describe(surface)} surface is ${isSurfaceOpen(surface) ? 'open' : 'closed'}.`,
           });
+          onViolation?.();
         }
       }
     );
@@ -453,6 +472,7 @@ export function installInvariantMonitor(
           element: host,
           detail: `${describe(host)} closed with focus inside it, and focus was lost to <body>.`,
         });
+        onViolation?.();
       }
     }
   };
@@ -509,7 +529,9 @@ export function scheduleInvariantCheck(): void {
   if (process.env.NODE_ENV === 'production') {
     return;
   }
-  appMonitor ??= installInvariantMonitor();
+  // A violation that the monitor records after an open or close event, once
+  // no update is pending, schedules its own check.
+  appMonitor ??= installInvariantMonitor(document, scheduleInvariantCheck);
   if (checkScheduled) {
     return;
   }
@@ -517,23 +539,31 @@ export function scheduleInvariantCheck(): void {
   // A task, not a microtask, so nested components finish their updates first.
   setTimeout(() => {
     checkScheduled = false;
-    const violations = [
-      ...collectInvariantViolations(),
-      ...(appMonitor?.takeViolations() ?? []),
-    ];
-    for (const { code, element, detail } of violations) {
-      warnIf(
-        element instanceof HTMLElement ? element : document.documentElement,
-        true,
-        `${code}: ${detail}`,
-        warningCodeHref(code),
-        {
-          code: 'SWC-INVARIANT-VIOLATION',
-          subject: `${code}:${detail}`,
-          type: 'accessibility',
-          level: 'high',
-        }
-      );
-    }
+    // The open and close checks wait for a task of their own.
+    void (appMonitor?.settled() ?? Promise.resolve()).then(reportViolations);
   });
+}
+
+function reportViolations(): void {
+  if (process.env.NODE_ENV === 'production') {
+    return;
+  }
+  const violations = [
+    ...collectInvariantViolations(),
+    ...(appMonitor?.takeViolations() ?? []),
+  ];
+  for (const { code, element, detail } of violations) {
+    warnIf(
+      element instanceof HTMLElement ? element : document.documentElement,
+      true,
+      `${code}: ${detail}`,
+      warningCodeHref(code),
+      {
+        code: 'SWC-INVARIANT-VIOLATION',
+        subject: `${code}:${detail}`,
+        type: 'accessibility',
+        level: 'high',
+      }
+    );
+  }
 }

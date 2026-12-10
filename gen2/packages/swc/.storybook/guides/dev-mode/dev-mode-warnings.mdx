@@ -151,7 +151,9 @@ The resolved language (from `lang`) isn't a valid BCP 47 language tag, so the co
 
 ### SWC-MULTIPLE-CORE-VERSIONS
 
-More than one version of `@adobe/spectrum-wc-core` loaded on the page. Each copy keeps its own page state, such as the page scroll lock and the order in which the Escape key closes overlays, so overlays from different copies can conflict. Load one version per page, or isolate each version in an iframe.
+More than one copy of `@adobe/spectrum-wc-core` loaded on the page, of the same version or of different versions. Each copy keeps its own page state, such as the page scroll lock and the order in which the Escape key closes overlays, so overlays from different copies can conflict. Load one copy per page, or isolate each copy in an iframe.
+
+A copy reports the warning when it loads after another copy and uses the development build. A production copy has no warning text, so when it loads last, nothing reports the conflict.
 
 ### SWC-PARENT-REQUIRED
 
@@ -207,7 +209,7 @@ Every element in `ariaLabelledByElements`, `ariaDescribedByElements`, and `ariaC
 
 ### INV-ROVING
 
-A visible composite widget (`tablist`, `radiogroup`, `menu`, `menubar`, `toolbar`, `listbox`, or `grid`) that moves a roving tab stop between its items has exactly one enabled item with `tabIndex` 0, so the Tab key reaches it once.
+A visible composite widget (`tablist`, `radiogroup`, `menu`, `menubar`, `toolbar`, `listbox`, or `grid`) that moves a roving tab stop between its items has exactly one focusable item with `tabIndex` 0, so the Tab key reaches it once. An item with `aria-disabled="true"` can hold the tab stop; an item with `disabled` can't. A widget hidden with `display` or `visibility` is skipped.
 
 ### INV-UNDEFINED
 
@@ -219,7 +221,7 @@ Every surface in the stack that the Escape key closes in order is connected and 
 
 ### INV-LOCK
 
-The page scroll lock is held only while a component has an open modal surface, and `<html>` has `overflow: hidden` while it is held.
+The page scroll lock is held only while a component has an open modal surface, and `<html>` has `overflow: hidden` while it is held. This check and `INV-STACK` read page state, so they run only on a check of the whole document.
 
 ### INV-FOCUS
 

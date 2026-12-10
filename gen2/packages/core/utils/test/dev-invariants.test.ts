@@ -11,7 +11,7 @@
  */
 
 import { html, type ReactiveElement } from 'lit';
-import { expect } from '@storybook/test';
+import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { takeStoryProblems } from '@swc-test-helpers/dom';
 
@@ -20,6 +20,7 @@ import { SpectrumElement } from '../../element/spectrum-element.js';
 import {
   collectInvariantViolations,
   installInvariantMonitor,
+  scheduleInvariantCheck,
 } from '../dev-invariants.js';
 import {
   registerDismissible,
@@ -66,6 +67,10 @@ export const StateInvariantsTest: Story = {
           )
         )
       ).toEqual(['INV-IDREF']);
+      expect(
+        codesIn(seed(canvasElement, '<div aria-labelledby=" "></div>')),
+        'a whitespace-only reference names nothing'
+      ).toEqual([]);
     });
 
     await step('INV-ELREF: element references are connected', () => {
@@ -101,6 +106,24 @@ export const StateInvariantsTest: Story = {
         ),
         'a disabled group has no tab stop'
       ).toEqual([]);
+      expect(
+        codesIn(
+          seed(
+            canvasElement,
+            '<div role="menu" style="visibility: hidden"><div role="menuitem" tabindex="-1"></div></div>'
+          )
+        ),
+        'a menu hidden with visibility has no tab stop'
+      ).toEqual([]);
+      expect(
+        codesIn(
+          seed(
+            canvasElement,
+            '<div role="tablist"><div role="tab" aria-disabled="true" tabindex="0"></div><div role="tab" tabindex="-1"></div></div>'
+          )
+        ),
+        'an aria-disabled item can hold the tab stop'
+      ).toEqual([]);
     });
 
     await step('INV-UNDEFINED: rendered swc-* elements are defined', () => {
@@ -132,6 +155,10 @@ export const StateInvariantsTest: Story = {
         expect(
           collectInvariantViolations(document).map((v) => v.code)
         ).toContain('INV-LOCK');
+        expect(
+          codesIn(seed(canvasElement, '<div></div>')),
+          'a check of a shadow root leaves out the page-wide invariants'
+        ).toEqual([]);
       } finally {
         lock.unlock();
       }
@@ -199,6 +226,50 @@ export const EventInvariantsTest: Story = {
       // The story checks saw the same events; clear what they recorded.
       await takeStoryProblems();
       host.remove();
+    }
+  },
+};
+
+// The opt-in app monitor (`window.__swc.monitor = true`) reports a violation
+// that an open or close event records after its scheduled check ran.
+export const AppMonitorTest: Story = {
+  parameters: {
+    expectedWarnings: ['SWC-INVARIANT-VIOLATION'],
+    invariants: {
+      disable: {
+        'INV-OPEN-NATIVE':
+          'Seeds an open state that the surface does not match.',
+      },
+    },
+  },
+  play: async ({ canvasElement, step }) => {
+    const warnings: SWCWarning[] = [];
+    const stop = window.__swc.onWarning?.((warning) => warnings.push(warning));
+    const host = document.createElement(
+      'swc-invariant-test-surface'
+    ) as InvariantSurface;
+    host.id = 'app-monitor-surface';
+    canvasElement.append(host);
+    try {
+      await step('reports INV-OPEN-NATIVE as a dev warning', async () => {
+        // The scheduled check runs before the open check below settles.
+        scheduleInvariantCheck();
+        host.open = true;
+        fire(host, 'swc-after-open');
+        await waitFor(() =>
+          expect(
+            warnings.some(
+              ({ code, subject }) =>
+                code === 'SWC-INVARIANT-VIOLATION' &&
+                subject?.startsWith('INV-OPEN-NATIVE:') === true
+            )
+          ).toBe(true)
+        );
+      });
+    } finally {
+      stop?.();
+      host.remove();
+      await takeStoryProblems();
     }
   },
 };

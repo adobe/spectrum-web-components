@@ -41,7 +41,7 @@ import {
 } from '@adobe/spectrum-wc-core/utils/dev-invariants.js';
 import type { SWCWarningCode } from '@adobe/spectrum-wc-core/utils/dev-validation.js';
 
-export type StoryChecksParameters = {
+type StoryChecksParameters = {
   expectedWarnings?: readonly SWCWarningCode[];
   invariants?: {
     disable?: Partial<Record<InvariantCode, string>>;
@@ -54,7 +54,7 @@ type CollectingState = {
   parameters: StoryChecksParameters;
 };
 
-export type StoryChecks = {
+type StoryChecks = {
   /**
    * Waits for pending updates, then returns the problems found since the
    * story rendered (or since the last call) and clears them. Warnings whose

@@ -85,7 +85,7 @@
     "analyze:watch": "cem analyze --config cem.config.js --watch",
     "build": "SWC_LIB_BUILD=production vite build && SWC_LIB_BUILD=development vite build && yarn analyze",
     "clean": "rimraf dist",
-    "dev": "SWC_LIB_BUILD=production vite build --watch",
+    "dev": "SWC_LIB_BUILD=development vite build --watch",
     "dev:core": "yarn workspace @adobe/spectrum-wc-core dev",
     "generate:contributor-docs": "node .storybook/scripts/generate-contributor-docs.mjs",
     "generate:ui-icons": "node components/ui-icons/scripts/generate-ui-icons.mjs && prettier --write \"components/ui-icons/icon-set/*.ts\"",
