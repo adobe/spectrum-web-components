@@ -289,8 +289,9 @@ export function classifyFiles(files, isPresent = () => true) {
     // template-relevant change runs lit-analyzer over all of gen2.
     lit: files.some(
       (file) =>
-        /^gen2\/packages\/(core|swc)\/.*\.ts$/.test(file) ||
-        file === 'gen2/tsconfig.json' ||
+        /^gen2\/packages\/(core|swc|icons)\/.*\.ts$/.test(file) ||
+        /^gen2\/tsconfig[^/]*\.json$/.test(file) ||
+        file === 'tsconfig.base.json' ||
         file.startsWith('scripts/lint-lit.') ||
         file === 'package.json' ||
         file === 'yarn.lock'

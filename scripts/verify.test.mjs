@@ -48,6 +48,11 @@ describe('verify: lit-analyzer', () => {
       true
     );
     assert.equal(planFor(['gen2/tsconfig.json']).lit, true);
+    assert.equal(planFor(['tsconfig.base.json']).lit, true);
+    assert.equal(
+      planFor(['gen2/packages/icons/src/swc-icon-edit.ts']).lit,
+      true
+    );
     assert.equal(planFor(['gen2/packages/swc/badge.css']).lit, false);
   });
   test('parses findings', () => {

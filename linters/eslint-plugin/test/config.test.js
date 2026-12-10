@@ -38,6 +38,8 @@ const eslint = new ESLint({
             'gen2/packages/core/*/example*.ts',
             'gen2/packages/icons/src/Example.ts',
           ],
+          // One per seeded path below.
+          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 16,
         },
         tsconfigRootDir: repoRoot,
       },
@@ -67,6 +69,31 @@ const SWC_STORIES =
   'gen2/packages/swc/components/example/stories/example.stories.ts';
 
 const cases = [
+  // Type-aware rules
+  [
+    'swc source leaves a promise floating',
+    'export function f(): void {\n  Promise.resolve(1);\n}',
+    SWC,
+    '@typescript-eslint/no-floating-promises',
+  ],
+  [
+    'core source asserts a type it already has',
+    'export const n = (1 as number) as number;',
+    CORE,
+    '@typescript-eslint/no-unnecessary-type-assertion',
+  ],
+  [
+    'core source awaits a non-promise',
+    'export async function f(): Promise<void> {\n  await 1;\n}',
+    CORE,
+    '@typescript-eslint/await-thenable',
+  ],
+  [
+    'a swc test uses @ts-ignore',
+    '// @ts-ignore\nexport const x: number = 1;',
+    SWC_TEST,
+    '@typescript-eslint/ban-ts-comment',
+  ],
   // S2: dependency boundaries
   [
     'core imports html from lit',

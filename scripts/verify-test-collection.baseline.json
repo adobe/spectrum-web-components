@@ -5,7 +5,7 @@
   },
   "@adobe/spectrum-wc:storybook": {
     "files": 164,
-    "tests": 1501
+    "tests": 1504
   },
   "@adobe/swc-tokens": {
     "files": 4,
@@ -17,15 +17,15 @@
   },
   "node:test (@adobe/spectrum-wc)": {
     "files": 6,
-    "tests": 43
+    "tests": 50
   },
   "node:test (@adobe/spectrum-wc-icons)": {
     "files": 2,
     "tests": 5
   },
   "node:test (root)": {
-    "files": 14,
-    "tests": 139
+    "files": 15,
+    "tests": 145
   },
   "swc-vscode-token": {
     "files": 3,

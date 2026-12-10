@@ -58,7 +58,7 @@ export interface LinearProgressInterface {
   maxValue: number;
   accessibleLabel: string;
   valueLabel?: string | undefined;
-  formatOptions?: Intl.NumberFormatOptions;
+  formatOptions?: Intl.NumberFormatOptions | undefined;
   labelPosition: LinearProgressLabelPosition;
   staticColor?: LinearProgressStaticColor | undefined;
   readonly sanitizedMin: number;
@@ -152,7 +152,7 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
      * no attribute (full `Intl.NumberFormat` pass-through).
      */
     @property({ attribute: false })
-    public formatOptions?: Intl.NumberFormatOptions;
+    public formatOptions?: Intl.NumberFormatOptions | undefined;
 
     /**
      * Position of the label relative to the bar.

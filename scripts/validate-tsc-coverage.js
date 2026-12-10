@@ -15,8 +15,8 @@
 /**
  * Checks that `yarn type-check:gen2` type-checks every tracked gen2 TypeScript file.
  * It reads the projects from the `type-check:gen2` script (plus the projects they
- * reference, which `tsc -b` builds too), asks each one for its
- * program files (`tsc -p <project> --listFilesOnly`), and compares the union with
+ * reference, which `tsc -b` builds too), reads the files each one's `include`
+ * and `files` select (`fileNames` of the parsed tsconfig), and compares the union with
  * `git ls-files 'gen2/*.ts' 'gen2/*.tsx'` (a pathspec `*` also matches `/`).
  *
  * Rules (IDs in brackets):
@@ -80,10 +80,13 @@ export function checkCoverage(tracked, listed, excluded = EXCLUDED) {
   return errors;
 }
 
-/** Adds the projects that `tsc -b` also builds through `references`. */
+/**
+ * Adds the projects that `tsc -b` also builds through `references`, and
+ * returns each with the files its `include`/`files` select.
+ */
 function withReferences(projects) {
   const ts = require('typescript');
-  const seen = new Set();
+  const seen = new Map();
   const visit = (project) => {
     const abs = path.resolve(ROOT, project);
     const configPath = ts.sys.directoryExists(abs)
@@ -92,18 +95,21 @@ function withReferences(projects) {
     if (seen.has(configPath)) {
       return;
     }
-    seen.add(configPath);
     const parsed = ts.getParsedCommandLineOfConfigFile(
       configPath,
       {},
       { ...ts.sys, onUnRecoverableConfigFileDiagnostic: () => {} }
     );
+    seen.set(configPath, parsed?.fileNames ?? []);
     for (const reference of parsed?.projectReferences ?? []) {
       visit(reference.path);
     }
   };
   projects.forEach(visit);
-  return [...seen].map((configPath) => path.relative(ROOT, configPath));
+  return [...seen].map(([configPath, fileNames]) => ({
+    project: path.relative(ROOT, configPath),
+    fileNames,
+  }));
 }
 
 export function validateTscCoverage() {
@@ -111,16 +117,10 @@ export function validateTscCoverage() {
   const projects = withReferences(
     projectsFromScript(pkg.scripts['type-check:gen2'])
   );
-  const tsc = require.resolve('typescript/bin/tsc');
-  const listed = projects.flatMap((project) =>
-    execFileSync(process.execPath, [tsc, '-p', project, '--listFilesOnly'], {
-      cwd: ROOT,
-      encoding: 'utf8',
-      maxBuffer: 64 * 1024 * 1024,
-    })
-      .split('\n')
-      .filter(Boolean)
-      .map((file) => path.relative(ROOT, file).split(path.sep).join('/'))
+  // Include membership, not the program: a file that a project only reaches
+  // through an import is checked with that project's options by accident.
+  const listed = projects.flatMap(({ fileNames }) =>
+    fileNames.map((file) => path.relative(ROOT, file).split(path.sep).join('/'))
   );
   const tracked = execFileSync(
     'git',

@@ -108,7 +108,7 @@ export abstract class TextFieldBase extends SizedMixin(
    * Regular expression the entire nonempty value must match to pass validation.
    */
   @property({ type: String })
-  public pattern?: string;
+  public pattern?: string | undefined;
 
   /**
    * Suggests a virtual keyboard layout without changing validation.
@@ -133,7 +133,7 @@ export abstract class TextFieldBase extends SizedMixin(
    * Applies to user edits, not programmatically assigned values.
    */
   @property({ type: Number })
-  public minlength?: number;
+  public minlength?: number | undefined;
 
   /**
    * Requires a nonempty value when the field participates in validation.

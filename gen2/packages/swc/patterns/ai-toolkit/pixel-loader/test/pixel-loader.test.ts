@@ -115,6 +115,15 @@ export const IconTest: Story = {
       expect(el.getAttribute('icon')).toBe('hourglass');
     });
 
+    await step('an empty icon renders the aiLogo fallback', async () => {
+      const empty = document.createElement('swc-pixel-loader');
+      empty.setAttribute('icon', '');
+      canvasElement.append(empty);
+      await empty.updateComplete;
+      expect(cells(empty)).toHaveLength(ICONS.aiLogo.length);
+      empty.remove();
+    });
+
     await step(
       'preset overrides icon and drives the rendered glyph',
       async () => {

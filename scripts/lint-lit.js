@@ -204,6 +204,12 @@ if (
   // `gen2/tsconfig.json` resolves the packages through their source.
   process.chdir(GEN2);
   const { findings, files: analyzed } = await analyze(globs);
+  if (analyzed.size === 0) {
+    console.error(
+      `lit-analyzer analyzed no files for ${globs.join(', ')}. Check the paths.`
+    );
+    process.exit(1);
+  }
   for (const { file, line, column, rule, message } of findings) {
     console.error(`${file}:${line}:${column}: ${rule}: ${message}`);
   }
