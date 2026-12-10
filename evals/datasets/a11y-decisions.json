@@ -1,0 +1,62 @@
+{
+  "badge": {
+    "keys": [],
+    "patterns": [],
+    "roles": []
+  },
+  "checkbox": {
+    "keys": ["Enter", "Shift", "Space", "Tab"],
+    "patterns": ["checkbox", "radio"],
+    "roles": ["checkbox"]
+  },
+  "divider": {
+    "keys": [],
+    "patterns": ["windowsplitter"],
+    "roles": ["separator"]
+  },
+  "menu-item-radio": {
+    "keys": [
+      "ArrowDown",
+      "ArrowUp",
+      "End",
+      "Enter",
+      "Escape",
+      "Home",
+      "Shift",
+      "Space",
+      "Tab"
+    ],
+    "patterns": ["menu-button", "menubar", "radio"],
+    "roles": ["menuitemradio"]
+  },
+  "meter": {
+    "keys": [],
+    "patterns": ["meter", "progressbar"],
+    "roles": ["meter"]
+  },
+  "popover": {
+    "keys": [],
+    "patterns": ["combobox", "dialog-modal", "menubutton"],
+    "roles": []
+  },
+  "progress-circle": {
+    "keys": [],
+    "patterns": ["progressbar"],
+    "roles": ["progressbar"]
+  },
+  "status-light": {
+    "keys": [],
+    "patterns": [],
+    "roles": []
+  },
+  "switch": {
+    "keys": ["Enter", "Shift", "Space", "Tab"],
+    "patterns": ["switch"],
+    "roles": ["switch"]
+  },
+  "text-field": {
+    "keys": ["End", "Enter", "Esc", "Home"],
+    "patterns": [],
+    "roles": ["textbox"]
+  }
+}
