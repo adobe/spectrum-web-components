@@ -27,7 +27,7 @@
  * whose source doesn't mention its ID, fails, so the list can't go stale.
  *
  * To cover another migrated component, add it to `PARITY` in
- * `parity-cases.ts`. Run `yarn test:parity` (see the accessibility testing
+ * `parity-cases.ts`. Run `yarn test:a11y:parity` (see the accessibility testing
  * guide); the failure message prints the allowlist entry to add when a
  * difference is intentional.
  */

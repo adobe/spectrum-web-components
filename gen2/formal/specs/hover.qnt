@@ -8,7 +8,7 @@
  *
  * The spec is the contract: when the code changes, change this model in the
  * same diff and keep `yarn test:formal` green. The ITF replay test
- * (`gen2/packages/swc/components/tooltip/test/tooltip-hover-model.test.ts`)
+ * (`gen2/formal/replay/hover.test.ts`)
  * checks that the real components follow the same transitions.
  *
  * Abstractions:

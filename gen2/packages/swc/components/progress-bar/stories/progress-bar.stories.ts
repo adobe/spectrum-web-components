@@ -226,7 +226,7 @@ export const StaticColors: Story = {
       })
     )}
   `,
-  parameters: { staticColorsDemo: true },
+  parameters: { flexLayout: false, staticColorsDemo: true },
   tags: ['options'],
   args: { value: 50 },
 };

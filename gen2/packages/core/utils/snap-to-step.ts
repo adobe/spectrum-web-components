@@ -84,6 +84,8 @@ export function assertStepRange(range: StepRange): void {
  *    implies `snap(x) <= snap(y)`.
  *
  * `NaN` returns `NaN`, and `Infinity`/`-Infinity` snap like `max`/`min`.
+ * When `(max - min) / step` is above `Number.MAX_SAFE_INTEGER`, the grid is
+ * finer than a double can count, and the result is the clamped value.
  * Callers decide what an empty or invalid input means.
  *
  * @param value - The value to snap.
@@ -105,14 +107,22 @@ export function snapToStep(value: number, range: StepRange): number {
   }
   const { min, max, step } = range;
   const clamped = Math.min(max, Math.max(min, value));
+  if (!((max - min) / step <= Number.MAX_SAFE_INTEGER)) {
+    return clamped;
+  }
   const ratio = (clamped - min) / step;
   // Nearest grid index, with a tie going up.
   const nearestIndex = Math.floor(ratio + 0.5 + RATIO_EPSILON);
   let snapped = roundToGridPrecision(min + nearestIndex * step, range);
   if (snapped > max) {
-    const lastIndex = Math.floor((max - min) / step + RATIO_EPSILON);
+    let lastIndex = Math.floor((max - min) / step + RATIO_EPSILON);
     snapped = roundToGridPrecision(min + lastIndex * step, range);
+    // The epsilon picks the grid point above `max` when `max` is less than
+    // RATIO_EPSILON steps below it; take the one below.
+    while (snapped > max && lastIndex > 0) {
+      lastIndex -= 1;
+      snapped = roundToGridPrecision(min + lastIndex * step, range);
+    }
   }
-  // The epsilon can put the last grid point a rounding error above `max`.
-  return Math.min(max, Math.max(min, snapped));
+  return snapped;
 }

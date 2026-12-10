@@ -336,7 +336,7 @@ export const StaticColors: Story = {
     )}
   `,
   tags: ['options'],
-  parameters: { staticColorsDemo: true },
+  parameters: { flexLayout: false, staticColorsDemo: true },
 };
 StaticColors.storyName = 'Static colors';
 
