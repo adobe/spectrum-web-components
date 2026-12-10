@@ -130,7 +130,7 @@ export abstract class PopoverBase extends SpectrumElement {
    * (`s` → 336px, `m` → 416px, `l` → 576px); when unset, it fits its contents.
    */
   @property({ type: String, reflect: true })
-  public size?: PopoverSize;
+  public size?: PopoverSize | undefined;
 
   // The flipped placement is kept off the public property surface (a readonly
   // property is still writable at runtime and could desync from the controller).
@@ -199,7 +199,7 @@ export abstract class PopoverBase extends SpectrumElement {
    * ID of the trigger element in the same document tree root.
    */
   @property({ type: String })
-  public for?: string;
+  public for?: string | undefined;
 
   /**
    * Direct trigger reference. Overrides `for` when both are set. Use for

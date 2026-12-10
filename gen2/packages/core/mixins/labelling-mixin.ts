@@ -37,7 +37,7 @@ type LabelledByTarget = Element & {
 /** The API {@link LabellingMixin} adds to its host. */
 export interface LabellingInterface {
   accessibleLabel?: string | undefined;
-  accessibleLabelledby?: string;
+  accessibleLabelledby?: string | undefined;
   readonly hasLabelSlotContent: boolean;
 
   /**
@@ -111,7 +111,7 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
      * Takes precedence over `accessible-label` and the visible label.
      */
     @property({ attribute: 'accessible-labelledby' })
-    public accessibleLabelledby?: string;
+    public accessibleLabelledby?: string | undefined;
 
     /** @internal */
     public get hasLabelSlotContent(): boolean {

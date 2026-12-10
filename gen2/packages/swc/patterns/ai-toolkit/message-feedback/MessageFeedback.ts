@@ -61,7 +61,7 @@ export class MessageFeedback extends SpectrumElement {
    * on click and expects the parent to update `status`.
    */
   @property({ type: String, reflect: true })
-  public status?: MessageFeedbackStatus;
+  public status?: MessageFeedbackStatus | undefined;
 
   /** Accessible label for the feedback button group. */
   @property({ type: String, attribute: 'group-label' })

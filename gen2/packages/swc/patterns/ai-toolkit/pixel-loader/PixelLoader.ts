@@ -408,7 +408,7 @@ export class PixelLoader extends SpectrumElement {
 
   /** Cells for a named icon, guarding against an unknown name. */
   private _cellsForIcon(name: PixelLoaderIconName | undefined): Cell[] {
-    return (name && ICONS[name]) ?? ICONS.aiLogo;
+    return (name ? ICONS[name] : undefined) ?? ICONS.aiLogo;
   }
 
   /**
