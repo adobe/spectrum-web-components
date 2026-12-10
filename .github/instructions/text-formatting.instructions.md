@@ -11,7 +11,7 @@ applyTo: '**/*.md,**/*.txt,**/*.mdx'
 
 - Writing or editing any `.md`, `.txt`, or `.mdx` content; loads automatically when you work on a matching file
 - Drafting prose for PR descriptions, Jira tickets, component docs, or per-unit MDX pages
-- Reviewing existing prose for heading case, em dashes, `<kbd>` formatting, or Jira ticket references
+- Reviewing existing prose for heading case, em dashes, or `<kbd>` formatting
 
 ## Capitalization rules
 
@@ -169,18 +169,6 @@ fill-only; fill-style="outline" is not supported
 
 ## Internal references
 
-### No Jira ticket references in documentation
+### Jira IDs
 
-Do not include Jira ticket numbers (e.g. `SWC-1139`, `SWC-2034`) in documentation files, JSDoc comments, or MDX guides. They are internal tracking IDs that add no value to readers outside the team and become stale or inaccessible over time. Describe the factual constraint or behavior instead.
-
-```markdown
-<!-- ❌ Bad -->
-
-verify contrast on hover (SWC-1139)
-tracked for a future release (SWC-2035)
-
-<!-- ✅ Good -->
-
-verify that the background color maintains sufficient contrast on hover
-not part of the initial gen2 Button scope
-```
+Jira IDs are allowed, for example `SWC-1234` or `@todo SWC-1234`. In consumer-facing docs, also say what the ticket is about, because readers outside the team can't open it.

@@ -7,7 +7,7 @@ applyTo: gen2/packages/swc/components/*/*.mdx,gen2/packages/swc/patterns/*/*/*.m
 
 # Per-unit MDX docs pages
 
-These constraints apply when you edit a per-unit MDX docs page (`<unit>.mdx` or `<unit>.internal.mdx`), not a `migration-guide.mdx`. The full procedure (section patterns, the Helpers section, verification against source, and writing guidelines) is in the [`stories-documentation` skill](../skills/stories-documentation/SKILL.md). Load it when you write or review a docs page.
+These constraints apply when you edit a per-unit MDX docs page (`<unit>.mdx` or `<unit>.internal.mdx`), not a `migration-guide.mdx`. The full procedure (section patterns, the Helpers section, verification against source, and writing guidelines) is in the [`stories-documentation` skill](../../.ai/skills/stories-documentation/SKILL.md). Load it when you write or review a docs page.
 
 ## Checked by `yarn lint:docs-pages`
 

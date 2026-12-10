@@ -78,9 +78,9 @@ Full worked examples for each category are in [Reusable validation helpers](../.
 
 **Deprecating gen1 APIs during migration**
 
-When the gen2 API diverges from gen1 — a renamed attribute, a removed prop, a replaced export — mark the gen1 surface as deprecated so consumers have a clear migration path before gen1 is retired.
+When the gen2 API diverges from gen1 (a renamed attribute, a removed prop, a replaced export), mark the gen1 surface as deprecated so consumers have a clear migration path before gen1 is retired.
 
-Convention: **all gen1 deprecations introduced as part of a gen2 migration must surface a runtime notice through the swc warn system** (`window.__swc.warn()` with `level: 'deprecation'`). A `@deprecated` JSDoc tag alone is not enough — types and IDE tooling pick it up, but consumers building against compiled output won't see it. The warn system fires once per element/type/level in dev mode, is silent in production, and routes through the existing `ignoreWarning*` filters so consumers can opt out.
+Convention: **all gen1 deprecations introduced as part of a gen2 migration must surface a runtime notice through the swc warn system** (`window.__swc.warn()` with `level: 'deprecation'`). A `@deprecated` JSDoc tag alone is not enough: types and IDE tooling pick it up, but consumers building against compiled output won't see it. The warn system fires once per element/type/level in dev mode, is silent in production, and routes through the existing `ignoreWarning*` filters so consumers can opt out.
 
 Apply this to:
 

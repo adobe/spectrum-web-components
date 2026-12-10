@@ -20,7 +20,7 @@
 
 <!-- Document content (editable) -->
 
-**Goal:** Understand the component and plan the migration—including **API and naming** choices that should be agreed before heavy refactors.
+**Goal:** Understand the component and plan the migration, including **API and naming** choices that should be agreed before heavy refactors.
 
 ## What to do
 

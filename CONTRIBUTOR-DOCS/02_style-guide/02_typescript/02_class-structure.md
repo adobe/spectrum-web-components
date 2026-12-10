@@ -51,7 +51,7 @@ The base class is `abstract`. You cannot create an instance of it directly. The 
 The base class holds the component's whole public API, including properties that are new in Spectrum 2. Core is gen2-only, so there is no 1st-gen or Spectrum 1 value set to keep out of it. The base class is organized into up to four sections:
 
 ```text
-API TO OVERRIDE    → Statics and properties that a subclass may narrow
+API TO OVERRIDE    → Statics and properties that a subclass sets or narrows
 SHARED API         → Public properties and constants
 CONTROLLERS        → Reactive controllers the base attaches
 IMPLEMENTATION     → Lifecycle methods, validation, and internal logic
@@ -59,7 +59,7 @@ IMPLEMENTATION     → Lifecycle methods, validation, and internal logic
 
 ### Section: API TO OVERRIDE
 
-This section holds static members and properties that a concrete class may narrow. The base class initializes each one with the full Spectrum 2 value set and a precise type, so validation works even when no subclass overrides it. Never leave a static uninitialized or typed as `readonly string[]`.
+This section holds static members and properties that each concrete class sets or narrows. The base class declares them; the concrete class provides the values.
 
 **What goes here:**
 
@@ -76,13 +76,12 @@ This section holds static members and properties that a concrete class may narro
 /**
  * @internal
  */
-static readonly VARIANTS_COLOR: readonly BadgeColorVariant[] =
-  BADGE_VARIANTS_COLOR;
+static readonly VARIANTS_COLOR: readonly string[];
 
 /**
  * @internal
  */
-static readonly VARIANTS: readonly BadgeVariant[] = BADGE_VARIANTS;
+static readonly VARIANTS: readonly string[];
 
 /**
  * The variant of the badge.
@@ -124,12 +123,12 @@ This section holds the public properties, constants, and getters that no subclas
 /**
  * @internal
  */
-static readonly FIXED_VALUES: readonly FixedValues[] = FIXED_VALUES;
+static readonly FIXED_VALUES: readonly string[] = FIXED_VALUES;
 
 /**
  * @internal
  */
-static readonly VARIANTS_SEMANTIC: readonly BadgeSemanticVariant[] =
+static readonly VARIANTS_SEMANTIC: readonly string[] =
   BADGE_VARIANTS_SEMANTIC;
 
 /**
@@ -239,7 +238,7 @@ protected override update(changedProperties: PropertyValues): void {
 The concrete class is organized into up to three sections:
 
 ```text
-API OVERRIDES         → Narrowed values for statics or properties declared in the base
+API OVERRIDES         → Values for statics or properties declared in the base
 API ADDITIONS         → Visual properties only this class has, when its base is shared
 RENDERING & STYLING   → Styles and the render method
 ```
@@ -248,15 +247,17 @@ The static `tagName` comes first, above the first section separator, followed by
 
 ### Section: API OVERRIDES
 
-This section narrows values that the base class declared in `API TO OVERRIDE`. It uses the `override` keyword. Most concrete classes don't need it, because the base already initializes the full value set.
+This section sets or narrows the values that the base class declared in `API TO OVERRIDE`. It uses the `override` keyword.
 
 **What goes here:**
 
-- Static overrides that narrow a variant array or the valid sizes
+- Static overrides for variant arrays and valid sizes
 - Property overrides with narrowed types
 
+**Example from Badge.ts:**
+
 ```ts
-public static override readonly tagName = 'swc-example';
+public static override readonly tagName = 'swc-badge';
 
 // ────────────────────
 //     API OVERRIDES
@@ -265,7 +266,20 @@ public static override readonly tagName = 'swc-example';
 /**
  * @internal
  */
-static override readonly VARIANTS = EXAMPLE_VARIANTS_SUBSET;
+static override readonly VARIANTS_COLOR = BADGE_VARIANTS_COLOR;
+
+/**
+ * @internal
+ */
+static override readonly VARIANTS = BADGE_VARIANTS;
+
+/**
+ * @internal
+ */
+static override readonly VALID_SIZES = BADGE_VALID_SIZES;
+
+@property({ type: String, reflect: true })
+public override variant: BadgeVariant = 'neutral';
 ```
 
 ### Section: API ADDITIONS
@@ -415,11 +429,11 @@ Not every component needs all sections. Omit a section if it would be empty.
 
 | Section | When to include |
 |---------|----------------|
-| `API TO OVERRIDE` | The base has statics or properties that a subclass may narrow |
+| `API TO OVERRIDE` | The base has statics or properties that a subclass sets or narrows |
 | `SHARED API` | The base has public properties beyond what mixins provide |
 | `CONTROLLERS` | The base attaches reactive controllers |
 | `IMPLEMENTATION` | The base has lifecycle methods, validation, or helpers |
-| `API OVERRIDES` | The concrete class narrows something from the base |
+| `API OVERRIDES` | The concrete class sets or narrows something from the base |
 | `API ADDITIONS` | The concrete class adds visual properties on top of a shared base |
 | `RENDERING & STYLING` | Always (every concrete class renders) |
 

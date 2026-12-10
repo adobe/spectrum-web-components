@@ -481,7 +481,7 @@ No `DropzoneEventDetail` alias is exported. gen2 is a clean break from 1st-gen (
 - [x] Add visually-hidden utility class for `.swc-Dropzone-status` (position absolute, `clip-path: inset(50%)` pattern)
 - [x] Verify `@media (forced-colors: active)` high-contrast overrides are present and correct
 - [x] Add `@cssprop` JSDoc tags on any exposed `--swc-*` properties
-- [x] Pass `yarn lint:css`
+- [x] Pass `yarn lint:styles`
 
 #### Visual model and regressions
 

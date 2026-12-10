@@ -462,7 +462,7 @@ What `swc-action-button` adds on top of `ButtonBase`:
 - [x] Register `{ component: 'action-button' }` in the `vite-global-elements-css` plugin config (see `gen2/packages/tools/vite-global-elements-css/README.md`) to auto-generate `stylesheets/global/global-action-button.css` from the component CSS
 - [x] Add `swc-action-button` examples to the global elements docs page (alongside `swc-button`), showing native `<a>` and `<button>` usage with the generated stylesheet
 - [x] Verify RTL support (icon / label ordering)
-- [x] Pass `yarn lint:css` (property order, `no-descending-specificity`, token validation)
+- [x] Pass `yarn lint:styles` (property order, `no-descending-specificity`, token validation)
 
 ### Accessibility
 

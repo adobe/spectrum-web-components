@@ -20,7 +20,7 @@
 
 <!-- Document content (editable) -->
 
-**Goal:** Implement the accessibility requirements defined in the **component accessibility specification** (`CONTRIBUTOR-DOCS/03_project-planning/03_components/<component>/component-accessibility-specification.md`). That document is the source of truth for this phase — implement exactly what it specifies, cross-referencing the repo’s [Accessibility testing](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/01_contributor-guides/09_accessibility-testing.md) guide and the PR template’s accessibility checklist.
+**Goal:** Implement the accessibility requirements defined in the **component accessibility specification** (`CONTRIBUTOR-DOCS/03_project-planning/03_components/<component>/component-accessibility-specification.md`). That document is the source of truth for this phase: implement exactly what it specifies, cross-referencing the repo’s [Accessibility testing](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/01_contributor-guides/09_accessibility-testing.md) guide and the PR template’s accessibility checklist.
 
 ## What to do
 

@@ -86,7 +86,7 @@ const divider = (): TemplateResult => html`<hr />`;
 
 ## Shared render templates
 
-When the same anatomy is rendered by **multiple concrete components** (not just multiple call sites within one file), promote the shared markup out of `render()` entirely into its own file: a standalone function that takes an options object and returns a `TemplateResult`. This is the render-logic counterpart to a `_lit-styles/` CSS fragment (see [Shared Lit CSS fragments](../01_css/07_stylesheets.md#shared-lit-css-fragments-lit-styles)): same motivation, one structural definition with several consumers, applied to markup instead of CSS.
+When the same anatomy is rendered by **multiple concrete components** (not just multiple call sites within one file), promote the shared markup out of `render()` entirely into its own file: a standalone function that takes an options object and returns a `TemplateResult`. This is the render-logic counterpart to a `_lit-styles/` CSS fragment (see [Shared Lit CSS fragments](../01_css/07_stylesheets.md#shared-lit-css-fragments-_lit-styles)): same motivation, one structural definition with several consumers, applied to markup instead of CSS.
 
 **Example from `card/card-template.ts`:**
 
@@ -172,7 +172,7 @@ The template function itself has no state, no lifecycle, and is not a class: it 
 ### When not to use a shared render template
 
 - Only one component will ever render the markup: inline it in `render()`, or use a same-file [helper function](#helper-functions) if it is reused within that one file.
-- The shared part is CSS only, not markup structure: use a [`_lit-styles/` fragment](../01_css/07_stylesheets.md#shared-lit-css-fragments-lit-styles) instead.
+- The shared part is CSS only, not markup structure: use a [`_lit-styles/` fragment](../01_css/07_stylesheets.md#shared-lit-css-fragments-_lit-styles) instead.
 - The variation between consumers cannot be cleanly expressed as a small options object (for example, fundamentally different slot sets). Forcing it into one shared template produces an options object full of flags that fight each other. Leave the markup duplicated until a clearer shared shape emerges, or split into two smaller shared templates.
 
 ```ts

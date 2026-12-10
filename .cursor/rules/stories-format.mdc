@@ -8,11 +8,11 @@ alwaysApply: false
 
 # Storybook stories files
 
-These constraints apply when you edit a gen2 `.stories.ts` file. The full reference (file structure, meta configuration, layout and decorators, naming, tags, story types, and accessibility) is in the [`stories-format` skill](../skills/stories-format/SKILL.md). Load it when you write or review a stories file.
+These constraints apply when you edit a gen2 `.stories.ts` file. The full reference (file structure, meta configuration, layout and decorators, naming, tags, story types, and accessibility) is in the [`stories-format` skill](../../.ai/skills/stories-format/SKILL.md). Load it when you write or review a stories file.
 
 ## Checked by validators
 
-`yarn lint:ai` checks story tags against the allowed list in `.ai/scripts/validate-story-tags.js` and requires the `migrated` tag on the meta (except `*.internal.stories.ts`). `yarn lint:docs-pages` checks that every section-tagged story has a `<Canvas>` in the per-unit MDX. ESLint reports story-level JSDoc.
+`yarn lint:ai` checks story tags against the allowed list in `.ai/scripts/validate-story-tags.js` and requires the `migrated` tag on the meta (except `*.internal.stories.ts`). `yarn lint:docs-pages` checks that every section-tagged story has a `<Canvas>` in the per-unit MDX.
 
 ## Not checked: follow these by hand
 
