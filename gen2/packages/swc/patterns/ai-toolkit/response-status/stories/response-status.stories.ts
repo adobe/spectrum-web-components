@@ -10,14 +10,14 @@
  * governing permissions and limitations under the License.
  */
 
-import { html, LitElement, type TemplateResult } from 'lit';
+import { html, LitElement, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import '../swc-response-status.js';
 
-import { createTemplate } from '../../../../.storybook/helpers/index.js';
 import {
   PIXEL_LOADER_ICON_NAMES,
   PIXEL_LOADER_PRESET_NAMES,
@@ -28,8 +28,6 @@ import {
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-response-status');
 
 /**
  * Displays AI response progress with a compact status row and optional execution step timeline.
@@ -51,7 +49,6 @@ const meta: Meta = {
       options: [...PIXEL_LOADER_PRESET_NAMES, ...PIXEL_LOADER_ICON_NAMES],
     },
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: 'AI response lifecycle status with optional execution steps.',
@@ -206,15 +203,28 @@ export const Playground: Story = {
     const status =
       RESPONSE_STATUSES.find((status) => status === args.status) ?? 'active';
     const { label, steps } = playgroundContentByStatus[status];
+    const labelText = (args['label-slot'] as string | undefined) || label;
+    const customSteps = args['default-slot'] as string | undefined;
 
-    return template(
-      {
-        ...args,
-        status,
-        'label-slot': args['label-slot'] || label,
-      },
-      args['default-slot'] ? undefined : steps
-    );
+    return html`
+      <swc-response-status
+        status=${status}
+        accessible-label=${args['accessible-label'] ?? nothing}
+        loader=${args.loader ?? nothing}
+        ?open=${args.open}
+        @swc-response-status-toggle=${args['swc-response-status-toggle-event']}
+        @swc-response-status-step-toggle=${args[
+          'swc-response-status-step-toggle-event'
+        ]}
+      >
+        ${labelText
+          ? html`
+              <span slot="label">${labelText}</span>
+            `
+          : nothing}
+        ${customSteps ? unsafeHTML(customSteps) : steps}
+      </swc-response-status>
+    `;
   },
   tags: ['dev'],
   argTypes: {

@@ -16,13 +16,9 @@ import { fn } from 'storybook/test';
 
 import '../swc-suggestion-item.js';
 
-import { createTemplate } from '../../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-suggestion-item');
 
 /**
  * Interactive follow-up chip action used inside `<swc-suggestion-group>`.
@@ -35,7 +31,6 @@ const meta: Meta = {
     'default-slot': 'Create a slide deck from this',
     'swc-suggestion-event': fn(),
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: 'Interactive chip action used in suggestion groups.',

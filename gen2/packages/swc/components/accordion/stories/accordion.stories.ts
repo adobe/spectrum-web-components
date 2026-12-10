@@ -10,8 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { html, nothing, type TemplateResult } from 'lit';
+import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import '@adobe/spectrum-wc/components/accordion/swc-accordion.js';
@@ -27,16 +27,11 @@ import {
   SWC_ACCORDION_ITEM_OPEN_EVENT,
   SWC_ACCORDION_ITEM_TOGGLE_EVENT,
 } from '../../../../core/components/accordion/Accordion.types.js';
-import {
-  createTemplate,
-  cssPropertyArgTypes,
-} from '../../../.storybook/helpers/index.js';
+import { cssPropertyArgTypes } from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-accordion');
 
 // swc-accordion-item exposes its styling hooks as CSS custom properties. They
 // inherit, so setting them on an ancestor of the items cascades to every item.
@@ -73,6 +68,26 @@ const content = {
     <p>Contact your administrator to update payment information.</p>
   `,
 };
+
+const renderAccordion = (args: Args, items: TemplateResult) => html`
+  <swc-accordion
+    size=${args.size ?? nothing}
+    level=${args.level}
+    density=${args.density}
+    ?quiet=${args.quiet}
+    ?disabled=${args.disabled}
+    ?allow-multiple=${args['allow-multiple']}
+    @swc-accordion-item-toggle=${args[
+      `${SWC_ACCORDION_ITEM_TOGGLE_EVENT}-event`
+    ]}
+    @swc-open=${args[`${SWC_ACCORDION_ITEM_OPEN_EVENT}-event`]}
+    @swc-close=${args[`${SWC_ACCORDION_ITEM_CLOSE_EVENT}-event`]}
+    @swc-after-open=${args[`${SWC_ACCORDION_ITEM_AFTER_OPEN_EVENT}-event`]}
+    @swc-after-close=${args[`${SWC_ACCORDION_ITEM_AFTER_CLOSE_EVENT}-event`]}
+  >
+    ${items}
+  </swc-accordion>
+`;
 
 const defaultItems = html`
   <swc-accordion-item>
@@ -113,7 +128,7 @@ const meta: Meta = {
   argTypes: {
     size: {
       control: { type: 'select' },
-      options: ['', ...ACCORDION_VALID_SIZES],
+      options: [undefined, ...ACCORDION_VALID_SIZES],
       table: {
         category: 'attributes',
       },
@@ -125,7 +140,7 @@ const meta: Meta = {
       },
     },
   },
-  render: (args) => template(args, defaultItems),
+  render: (args) => renderAccordion(args, defaultItems),
   parameters: {
     layout: 'padded',
     docs: {
@@ -165,7 +180,9 @@ export const Playground: Story = {
       Object.entries(args).filter(([key]) => !key.startsWith('--'))
     );
     return html`
-      <div style=${itemStyle}>${template(elementArgs, defaultItems)}</div>
+      <div style=${itemStyle}>
+        ${renderAccordion(elementArgs, defaultItems)}
+      </div>
     `;
   },
   tags: ['dev'],
@@ -206,7 +223,7 @@ const anatomyItems = html`
 `;
 
 export const Anatomy: Story = {
-  render: (args) => template(args, anatomyItems),
+  render: (args) => renderAccordion(args, anatomyItems),
   tags: ['anatomy'],
 };
 
@@ -219,7 +236,7 @@ export const Sizes: Story = {
     <div style="display: flex; flex-direction: column; gap: 16px;">
       ${ACCORDION_VALID_SIZES.map(
         (size) => html`
-          ${template(
+          ${renderAccordion(
             { ...args, size },
             html`
               <swc-accordion-item>
@@ -241,7 +258,7 @@ export const Density: Story = {
     <div style="display: flex; flex-direction: column; gap: 16px;">
       ${ACCORDION_DENSITIES.map(
         (density) => html`
-          ${template(
+          ${renderAccordion(
             { ...args, density },
             html`
               <swc-accordion-item>
@@ -261,13 +278,13 @@ export const Density: Story = {
 };
 
 export const Quiet: Story = {
-  render: (args) => template({ ...args, quiet: true }, defaultItems),
+  render: (args) => renderAccordion({ ...args, quiet: true }, defaultItems),
   args: { density: 'regular' },
   tags: ['options'],
 };
 
 export const HeadingLevel: Story = {
-  render: (args) => template({ ...args, level: 2 }, defaultItems),
+  render: (args) => renderAccordion({ ...args, level: 2 }, defaultItems),
   args: { density: 'regular' },
   tags: ['options'],
 };
@@ -293,14 +310,15 @@ const stateItems = html`
 `;
 
 export const ItemStates: Story = {
-  render: (args) => template({ ...args, 'allow-multiple': true }, stateItems),
+  render: (args) =>
+    renderAccordion({ ...args, 'allow-multiple': true }, stateItems),
   args: { density: 'regular' },
   tags: ['states'],
 };
 ItemStates.storyName = 'Item states';
 
 export const DisabledAccordion: Story = {
-  render: (args) => template({ ...args, disabled: true }, defaultItems),
+  render: (args) => renderAccordion({ ...args, disabled: true }, defaultItems),
   args: { density: 'regular' },
   tags: ['states'],
 };
@@ -308,7 +326,7 @@ DisabledAccordion.storyName = 'Disabled accordion';
 
 export const MixedDisabledStates: Story = {
   render: (args) =>
-    template(
+    renderAccordion(
       { ...args, disabled: true, 'allow-multiple': true },
       html`
         <swc-accordion-item open>
@@ -377,7 +395,7 @@ const directActionsItems = html`
 `;
 
 export const DirectActions: Story = {
-  render: (args) => template(args, directActionsItems),
+  render: (args) => renderAccordion(args, directActionsItems),
   args: { density: 'regular' },
   tags: ['behaviors'],
 };
@@ -400,14 +418,14 @@ const allowMultipleItems = html`
 
 export const AllowMultiple: Story = {
   render: (args) =>
-    template({ ...args, 'allow-multiple': true }, allowMultipleItems),
+    renderAccordion({ ...args, 'allow-multiple': true }, allowMultipleItems),
   args: { density: 'regular' },
   tags: ['behaviors'],
 };
 AllowMultiple.storyName = 'Allow multiple';
 
 export const ToggleEvent: Story = {
-  render: (args) => template(args, defaultItems),
+  render: (args) => renderAccordion(args, defaultItems),
   args: { density: 'regular' },
   tags: ['behaviors'],
 };
@@ -442,7 +460,7 @@ const a11yItems = html`
 `;
 
 export const Accessibility: Story = {
-  render: (args) => template(args, a11yItems),
+  render: (args) => renderAccordion(args, a11yItems),
   args: { density: 'regular', level: 3 },
   tags: ['a11y'],
 };

@@ -10,8 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
-import { html, type TemplateResult } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { html, nothing, type TemplateResult } from 'lit';
+import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import { TEXT_FIELD_STATUSES } from '@adobe/spectrum-wc-core/components/text-field';
@@ -20,13 +20,9 @@ import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 import '@adobe/spectrum-wc-icons/swc-icon-mention.js';
 
-import { createTemplate } from '../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-text-field');
 
 /**
  * A single-line text field for entering and editing text.
@@ -49,7 +45,6 @@ const meta: Meta = {
     disabled: { table: { disable: true }, control: false },
     readonly: { table: { disable: true }, control: false },
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: `Single-line text field for entering and editing text`,
@@ -78,19 +73,56 @@ function captioned(
   `;
 }
 
+// Storybook's built-in render sets `value` and `placeholder` as properties,
+// which text field doesn't reflect, so stories that set them render the
+// element here to keep them as attributes.
+const optional = (value: unknown) =>
+  value == null || value === '' ? nothing : value;
+
+const slotText = (name: string, text: unknown) =>
+  optional(text) === nothing
+    ? nothing
+    : html`
+        <span slot=${name}>${text}</span>
+      `;
+
+const renderTextField = (args: Args) => html`
+  <swc-text-field
+    size=${optional(args.size)}
+    value=${optional(args.value)}
+    name=${optional(args.name)}
+    type=${optional(args.type)}
+    placeholder=${optional(args.placeholder)}
+    pattern=${optional(args.pattern)}
+    inputmode=${optional(args.inputmode)}
+    autocomplete=${optional(args.autocomplete)}
+    maxlength=${optional(args.maxlength)}
+    minlength=${optional(args.minlength)}
+    ?required=${Boolean(args.required)}
+    field-status=${optional(args['field-status'])}
+    label-position=${optional(args['label-position'])}
+    necessity-indicator=${optional(args['necessity-indicator'])}
+    @change=${args['change-event']}
+    @input=${args['input-event']}
+    @invalid=${args['invalid-event']}
+  >
+    ${slotText('label', args['label-slot'])}
+    ${slotText('description', args['description-slot'])}
+    ${slotText('error-text', args['error-text-slot'])}
+  </swc-text-field>
+`;
+
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
 export const Playground: Story = {
+  render: renderTextField,
   tags: ['dev'],
   args: {
     'label-slot': 'Name',
     placeholder: 'Enter your full name',
   },
-  render: (args) => html`
-    ${template({ ...args })}
-  `,
 };
 
 // ──────────────────────────
@@ -423,6 +455,7 @@ export const Required: Story = {
 };
 
 export const Disabled: Story = {
+  render: renderTextField,
   args: {
     'field-status': 'disabled',
     value: 'person@example.com',
@@ -435,6 +468,7 @@ export const Disabled: Story = {
 };
 
 export const ReadOnly: Story = {
+  render: renderTextField,
   args: {
     'field-status': 'readonly',
     value: 'sam.rivera',
@@ -454,7 +488,19 @@ export const Invalid: Story = {
         With
         <code>error-text</code>
       `,
-      template({ ...args })
+      html`
+        <swc-text-field
+          field-status=${args['field-status']}
+          autocomplete=${args.autocomplete}
+          @change=${args['change-event']}
+          @input=${args['input-event']}
+          @invalid=${args['invalid-event']}
+        >
+          <span slot="label">${args['label-slot']}</span>
+          <span slot="description">${args['description-slot']}</span>
+          <span slot="error-text">${args['error-text-slot']}</span>
+        </swc-text-field>
+      `
     )}
     ${captioned(
       html`
@@ -484,6 +530,7 @@ export const Invalid: Story = {
 };
 
 export const Valid: Story = {
+  render: renderTextField,
   args: {
     'field-status': 'valid',
     value: 'person@example.com',

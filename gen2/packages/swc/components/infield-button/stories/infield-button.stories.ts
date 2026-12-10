@@ -23,13 +23,9 @@ import {
 import '@adobe/spectrum-wc/components/infield-button/swc-infield-button.js';
 import '@adobe/spectrum-wc/components/ui-icons/swc-ui-icon.js';
 
-import { createTemplate } from '../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-infield-button');
 
 // ────────────────────
 //    HELPERS
@@ -189,7 +185,6 @@ const meta: Meta = {
   args: {
     'click-event': fn(),
   },
-  render: (args) => template(args),
   decorators: [
     (story) => html`
       <style>
@@ -261,13 +256,16 @@ export const Anatomy: Story = {
 
 export const Sizes: Story = {
   render: (args) => html`
-    ${INFIELD_BUTTON_VALID_SIZES.map((size) =>
-      template({
-        ...args,
-        size,
-        'accessible-label': `${sizeLabels[size]} open picker`,
-        'icon-slot': chevronIconSvg,
-      })
+    ${INFIELD_BUTTON_VALID_SIZES.map(
+      (size) => html`
+        <swc-infield-button
+          @click=${args['click-event']}
+          size=${size}
+          accessible-label="${sizeLabels[size]} open picker"
+        >
+          ${unsafeHTML(chevronIconSvg)}
+        </swc-infield-button>
+      `
     )}
   `,
   tags: ['options'],
@@ -276,18 +274,19 @@ export const Sizes: Story = {
 
 export const Quiet: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      quiet: false,
-      'accessible-label': 'Open picker (default)',
-      'icon-slot': chevronIconSvg,
-    })}
-    ${template({
-      ...args,
-      quiet: true,
-      'accessible-label': 'Open picker (quiet)',
-      'icon-slot': chevronIconSvg,
-    })}
+    <swc-infield-button
+      @click=${args['click-event']}
+      accessible-label="Open picker (default)"
+    >
+      ${unsafeHTML(chevronIconSvg)}
+    </swc-infield-button>
+    <swc-infield-button
+      @click=${args['click-event']}
+      quiet
+      accessible-label="Open picker (quiet)"
+    >
+      ${unsafeHTML(chevronIconSvg)}
+    </swc-infield-button>
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
@@ -299,30 +298,34 @@ export const Quiet: Story = {
 
 export const States: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      'accessible-label': 'Open picker',
-      'icon-slot': chevronIconSvg,
-    })}
-    ${template({
-      ...args,
-      disabled: true,
-      'accessible-label': 'Open picker (disabled)',
-      'icon-slot': chevronIconSvg,
-    })}
-    ${template({
-      ...args,
-      quiet: true,
-      'accessible-label': 'Open picker (quiet)',
-      'icon-slot': chevronIconSvg,
-    })}
-    ${template({
-      ...args,
-      quiet: true,
-      disabled: true,
-      'accessible-label': 'Open picker (quiet disabled)',
-      'icon-slot': chevronIconSvg,
-    })}
+    <swc-infield-button
+      @click=${args['click-event']}
+      accessible-label="Open picker"
+    >
+      ${unsafeHTML(chevronIconSvg)}
+    </swc-infield-button>
+    <swc-infield-button
+      @click=${args['click-event']}
+      disabled
+      accessible-label="Open picker (disabled)"
+    >
+      ${unsafeHTML(chevronIconSvg)}
+    </swc-infield-button>
+    <swc-infield-button
+      @click=${args['click-event']}
+      quiet
+      accessible-label="Open picker (quiet)"
+    >
+      ${unsafeHTML(chevronIconSvg)}
+    </swc-infield-button>
+    <swc-infield-button
+      @click=${args['click-event']}
+      quiet
+      disabled
+      accessible-label="Open picker (quiet disabled)"
+    >
+      ${unsafeHTML(chevronIconSvg)}
+    </swc-infield-button>
   `,
   tags: ['states'],
   parameters: { flexLayout: 'row-wrap' },

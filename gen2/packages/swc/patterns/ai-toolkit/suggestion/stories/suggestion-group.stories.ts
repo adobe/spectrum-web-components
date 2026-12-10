@@ -16,8 +16,6 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import '../../suggestion-item/swc-suggestion-item.js';
 import '../swc-suggestion-group.js';
 
-import { createTemplate } from '../../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
@@ -27,8 +25,6 @@ const threeSuggestionItems =
   `<swc-suggestion-item>Create a slide deck from this</swc-suggestion-item>` +
   `<swc-suggestion-item>Summarize in 3 bullet points</swc-suggestion-item>` +
   `<swc-suggestion-item>Translate to Spanish</swc-suggestion-item>`;
-
-const template = createTemplate('swc-suggestion-group');
 
 /**
  * Follow-up suggestion group for an AI response.
@@ -41,7 +37,6 @@ const meta: Meta = {
     'default-slot': threeSuggestionItems,
     'heading-slot': '<h3 slot="heading">What would you like to do next?</h3>',
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: 'Follow-up suggestion group for an AI response.',

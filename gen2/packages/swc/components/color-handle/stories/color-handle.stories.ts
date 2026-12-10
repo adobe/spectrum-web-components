@@ -16,13 +16,9 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/color-handle/swc-color-handle.js';
 
-import { createTemplate } from '../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-color-handle');
 
 /**
  * An `<swc-color-handle>` is a non-interactive primitive: a draggable dot
@@ -51,7 +47,17 @@ const meta: Meta = {
       'min-block-size': '120px',
     },
   },
-  render: (args) => template(args),
+  // `color` is a non-reflecting property, so it's bound as an attribute here:
+  // the built-in render would set the property and drop it from the markup.
+  render: (args) => html`
+    <swc-color-handle
+      color=${ifDefined(args.color)}
+      ?open=${args.open}
+      ?disabled=${args.disabled}
+      ?focused=${args.focused}
+      .fill=${args.fill ?? true}
+    ></swc-color-handle>
+  `,
   // `anchoredHandle` is a shared render helper, not a story.
   excludeStories: ['anchoredHandle'],
   tags: ['migrated'],

@@ -16,13 +16,9 @@ import { fn } from 'storybook/test';
 
 import '../swc-message-sources.js';
 
-import { createTemplate } from '../../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-message-sources');
 
 const defaultListItems =
   '<a href="#">Adobe Experience Manager documentation</a><a href="#">Creative Cloud release notes 2026</a><a href="#">Firefly API getting started guide</a>';
@@ -39,7 +35,6 @@ const meta: Meta = {
     'default-slot': defaultListItems,
     'swc-message-sources-toggle-event': fn(),
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: 'Collapsible list of sources for an AI response.',

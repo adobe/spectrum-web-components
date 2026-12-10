@@ -154,7 +154,17 @@ export const Rendering: Story = {
 
 export const VariantControl: Story = {
   args: { ...threadAlertMeta.args, variant: 'negative' },
-  render: threadAlertMeta.render,
+  render: (args) => html`
+    <swc-thread-alert variant=${args.variant}>
+      <span>Message text</span>
+      <swc-button size="s" slot="actions">Try again</swc-button>
+      <swc-close-button
+        size="s"
+        accessible-label="Dismiss message"
+        slot="dismiss"
+      ></swc-close-button>
+    </swc-thread-alert>
+  `,
   play: async ({ canvasElement }) => {
     const el = await getComponent(canvasElement, 'swc-thread-alert');
     expect(el.getAttribute('variant')).toBe('negative');

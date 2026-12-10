@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
@@ -26,7 +26,6 @@ import {
   forcedColorsVrtParameters,
   forcePseudoStates,
   groupPermutationsBy,
-  renderStorybookPermutation,
   row,
   staticColorBackground,
   theme,
@@ -45,10 +44,20 @@ export default meta;
 
 // Helpers
 
-const renderCloseButtonPermutation = renderStorybookPermutation(
-  'swc-close-button',
-  { 'accessible-label': 'Close' }
-);
+const renderCloseButtonPermutation = (
+  permutation: Record<string, unknown>
+) => html`
+  <swc-close-button
+    size=${(permutation.size as string | undefined) ?? nothing}
+    static-color=${(permutation['static-color'] as string | undefined) ??
+    nothing}
+    ?disabled=${Boolean(permutation.disabled)}
+    data-force-state=${(permutation['data-force-state'] as
+      | string
+      | undefined) ?? nothing}
+    accessible-label="Close"
+  ></swc-close-button>
+`;
 
 // One snapshot per size: the cross icon renders via the internal
 // <swc-ui-icon>, which selects a discrete art asset per size step rather than

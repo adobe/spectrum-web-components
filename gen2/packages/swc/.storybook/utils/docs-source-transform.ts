@@ -63,6 +63,12 @@ function renderStoryHtml(storyContext?: StoryContext): string | undefined {
     if (typeof result === 'string') {
       return result.replace(LIT_MARKER_COMMENTS, '').trim();
     }
+    // Storybook's built-in render returns a fragment whose element still has
+    // property args to reflect, so its own snippet, which follows the
+    // controls, is the accurate source.
+    if (result instanceof DocumentFragment) {
+      return undefined;
+    }
     const container = document.createElement('div');
     if (result instanceof Node) {
       container.append(result.cloneNode(true));

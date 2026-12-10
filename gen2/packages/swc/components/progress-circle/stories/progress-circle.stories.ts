@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { ProgressCircle } from '@adobe/spectrum-wc/progress-circle';
@@ -22,13 +22,9 @@ import {
 
 import '@adobe/spectrum-wc/components/progress-circle/swc-progress-circle.js';
 
-import { createTemplate } from '../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-progress-circle');
 
 /**
  * They can represent determinate or indeterminate progress.
@@ -51,7 +47,17 @@ const meta: Meta = {
       options: [undefined, ...ProgressCircle.STATIC_COLORS],
     },
   },
-  render: (args) => template(args),
+  // Storybook's built-in render sets `label` as a property, which progress
+  // circle doesn't reflect, so the element is rendered here to keep it as an
+  // attribute.
+  render: (args) => html`
+    <swc-progress-circle
+      size=${args.size ?? nothing}
+      label=${args.label ?? nothing}
+      progress=${args.progress ?? nothing}
+      static-color=${args['static-color'] ?? nothing}
+    ></swc-progress-circle>
+  `,
   tags: ['migrated'],
 };
 
@@ -120,14 +126,13 @@ export const Anatomy: Story = {
 // ──────────────────────────
 
 export const Sizes: Story = {
-  render: (args) => html`
+  render: () => html`
     ${PROGRESS_CIRCLE_VALID_SIZES.map(
       (size) => html`
-        ${template({
-          ...args,
-          size,
-          label: sizeLabels[size],
-        })}
+        <swc-progress-circle
+          size=${size}
+          label=${sizeLabels[size]}
+        ></swc-progress-circle>
       `
     )}
   `,
@@ -139,12 +144,14 @@ export const StaticColors: Story = {
     ${PROGRESS_CIRCLE_STATIC_COLORS.map(
       (color) => html`
         <div>
-          ${PROGRESS_CIRCLE_VALID_SIZES.map((size) =>
-            template({
-              ...args,
-              size,
-              'static-color': color,
-            })
+          ${PROGRESS_CIRCLE_VALID_SIZES.map(
+            (size) => html`
+              <swc-progress-circle
+                label=${args.label}
+                size=${size}
+                static-color=${color}
+              ></swc-progress-circle>
+            `
           )}
         </div>
       `
@@ -169,11 +176,31 @@ StaticColors.storyName = 'Static colors';
 
 export const ProgressValues: Story = {
   render: (args) => html`
-    ${template({ ...args, progress: 0, label: 'Starting download' })}
-    ${template({ ...args, progress: 25, label: 'Downloading (25%)' })}
-    ${template({ ...args, progress: 50, label: 'Downloading (50%)' })}
-    ${template({ ...args, progress: 75, label: 'Downloading (75%)' })}
-    ${template({ ...args, progress: 100, label: 'Download complete' })}
+    <swc-progress-circle
+      size=${args.size}
+      progress="0"
+      label="Starting download"
+    ></swc-progress-circle>
+    <swc-progress-circle
+      size=${args.size}
+      progress="25"
+      label="Downloading (25%)"
+    ></swc-progress-circle>
+    <swc-progress-circle
+      size=${args.size}
+      progress="50"
+      label="Downloading (50%)"
+    ></swc-progress-circle>
+    <swc-progress-circle
+      size=${args.size}
+      progress="75"
+      label="Downloading (75%)"
+    ></swc-progress-circle>
+    <swc-progress-circle
+      size=${args.size}
+      progress="100"
+      label="Download complete"
+    ></swc-progress-circle>
   `,
   tags: ['states'],
   args: {

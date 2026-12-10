@@ -21,13 +21,9 @@ import '../../suggestion/swc-suggestion-group.js';
 import '../../suggestion-item/swc-suggestion-item.js';
 import '../../response-status/swc-response-status.js';
 
-import { createTemplate } from '../../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-system-message');
 
 const slotStatusRich = `<swc-response-status slot="status" status="complete"><span slot="label">I used the prompt and source context to draft a concise, presentation-ready response structure.</span></swc-response-status>`;
 
@@ -63,7 +59,6 @@ const meta: Meta = {
   args: {
     ...richSlots,
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: 'Layout container for a single system reply.',

@@ -29,7 +29,6 @@ import {
   forcedColorsVrtParameters,
   forcePseudoStates,
   groupPermutationsBy,
-  renderStorybookPermutation,
   row,
   staticColorBackground,
   theme,
@@ -62,11 +61,7 @@ const QUIET_LABELS: Record<string, string> = {
 // below.
 const ACTION_BUTTON_PERMUTATIONS = createPermutations([
   { quiet: [false, true], size: ACTION_BUTTON_VALID_SIZES },
-  {
-    quiet: [false, true],
-    size: ACTION_BUTTON_VALID_SIZES,
-    'icon-slot': ['<swc-icon-edit slot="icon"></swc-icon-edit>'],
-  },
+  { quiet: [false, true], size: ACTION_BUTTON_VALID_SIZES, icon: [true] },
   { quiet: [false, true], disabled: [true] },
   { quiet: [false, true], pending: [true] },
   { quiet: [false, true], 'data-force-state': FORCED_STATES },
@@ -79,11 +74,7 @@ const STATIC_COLOR_PERMUTATION_GROUPS = ACTION_BUTTON_STATIC_COLORS.map(
   (color) => ({
     color,
     permutations: createPermutations([
-      {
-        'static-color': [color],
-        quiet: [false, true],
-        'icon-slot': ['<swc-icon-edit slot="icon"></swc-icon-edit>'],
-      },
+      { 'static-color': [color], quiet: [false, true], icon: [true] },
       {
         'static-color': [color],
         quiet: [false, true],
@@ -95,23 +86,31 @@ const STATIC_COLOR_PERMUTATION_GROUPS = ACTION_BUTTON_STATIC_COLORS.map(
   })
 );
 
-// Spreads onto the default `args` (not just `permutation`) because
-// template()'s named-slot rendering (unlike default-slot) doesn't guard
-// against a missing key: an omitted `icon-slot` reads as `undefined` and gets
-// serialized into a literal "undefined" text node. `args` already carries every
-// declared slot/attr at its real default (empty string for slots), so only the
-// axes each permutation actually sets override it.
-const renderActionButtonPermutation = renderStorybookPermutation(
-  'swc-action-button',
-  { 'default-slot': 'Edit' }
-);
+const renderActionButtonPermutation = (
+  permutation: Record<string, unknown>
+) => html`
+  <swc-action-button
+    size=${(permutation.size as string | undefined) ?? nothing}
+    static-color=${(permutation['static-color'] as string | undefined) ??
+    nothing}
+    ?quiet=${Boolean(permutation.quiet)}
+    ?disabled=${Boolean(permutation.disabled)}
+    ?pending=${Boolean(permutation.pending)}
+    data-force-state=${(permutation['data-force-state'] as
+      | string
+      | undefined) ?? nothing}
+  >
+    ${permutation.icon
+      ? html`
+          <swc-icon-edit slot="icon"></swc-icon-edit>
+        `
+      : nothing}
+    Edit
+  </swc-action-button>
+`;
 
-// Icon-only is the one anatomy variant `template()` can't render correctly: its
-// icon-slot content goes through an extra DOM-parsing step that leaves a Lit
-// child-position marker comment inside <swc-action-button>. The slotted-text
-// observer misreads that marker as label text and `iconOnly` never activates.
-// The stories file's own Icon only story sidesteps it the same way: writing the
-// markup directly instead of going through template()'s icon-slot.
+// Icon-only anatomy renders without a label and with an accessible name, so it
+// has its own renderer.
 const ICON_ONLY_PERMUTATIONS = createPermutations([
   { size: ACTION_BUTTON_VALID_SIZES },
   { quiet: [true], size: ACTION_BUTTON_VALID_SIZES },
@@ -146,9 +145,8 @@ const renderIconOnlyPermutation = ({
 // A slotted <swc-avatar> as the icon. action-button.css sets
 // `--swc-avatar-size: var(--_swc-action-button-icon-size)` on the icon slot, so
 // the avatar tracks each button size without the consumer restating a size on
-// the avatar. Written as direct markup (not template()) for the same icon-slot
-// parsing reason as icon-only above, and rendered across every size because
-// size is the axis this scaling actually drives. A local asset keeps the
+// the avatar. Rendered across every size because size is the axis this
+// scaling actually drives. A local asset keeps the
 // image deterministic for Chromatic (matching the docs stories).
 const AVATAR_ICON_SRC = './images/avatar-preview.png';
 

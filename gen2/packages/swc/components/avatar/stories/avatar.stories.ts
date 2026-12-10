@@ -18,13 +18,9 @@ import { AVATAR_VALID_SIZES } from '@adobe/spectrum-wc-core/components/avatar/in
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 
-import { createTemplate } from '../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-avatar');
 
 /**
  * An avatar displays a circular profile image representing a person or entity.
@@ -35,7 +31,6 @@ const meta: Meta = {
   args: {
     size: 100,
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: 'A circular profile image for identifying a person or entity.',
@@ -93,7 +88,9 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: (args) => template({ ...args }),
+  render: (args) => html`
+    <swc-avatar src=${args.src} alt=${args.alt} size=${args.size}></swc-avatar>
+  `,
   tags: ['overview'],
   args: {
     src: PLACEHOLDER_SRC,

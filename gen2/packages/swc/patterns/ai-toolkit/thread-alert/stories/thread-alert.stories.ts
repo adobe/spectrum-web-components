@@ -11,20 +11,18 @@
  */
 
 import { html, nothing, render } from 'lit';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../swc-thread-alert.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
 
-import { createTemplate } from '../../../../.storybook/helpers/index.js';
 import { threadAlertTemplate } from '../thread-alert.usage.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-thread-alert');
 
 /**
  * A thread alert places a status message, required close button, and optional action in a conversation.
@@ -41,7 +39,6 @@ const meta: Meta = {
     'dismiss-slot':
       '<swc-close-button size="s" accessible-label="Dismiss message"></swc-close-button>',
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       packagePath: 'patterns/ai-toolkit/thread-alert',
@@ -72,6 +69,18 @@ const statusMessages = {
   negative: 'Your response could not be completed.',
   neutral: 'This conversation is archived.',
 };
+
+const actionButton = html`
+  <swc-button size="s" slot="actions">Try again</swc-button>
+`;
+
+const dismissButton = html`
+  <swc-close-button
+    size="s"
+    accessible-label="Dismiss message"
+    slot="dismiss"
+  ></swc-close-button>
+`;
 
 const insertMessage = async (event: Event): Promise<void> => {
   const trigger = event.currentTarget;
@@ -128,11 +137,12 @@ export const Playground: Story = {
       table: { category: 'Demo' },
     },
   },
-  render: ({ showButton, ...args }) =>
-    template({
-      ...args,
-      'actions-slot': showButton ? args['actions-slot'] : '',
-    }),
+  render: ({ showButton, ...args }) => html`
+    <swc-thread-alert variant=${args.variant}>
+      ${unsafeHTML(args['default-slot'] as string)}
+      ${showButton ? actionButton : nothing} ${dismissButton}
+    </swc-thread-alert>
+  `,
   tags: ['dev'],
 };
 
@@ -162,9 +172,14 @@ export const Anatomy: Story = {
 // ──────────────────────────
 
 export const SemanticVariants: Story = {
-  render: (args) => html`
-    ${Object.entries(statusMessages).map(([variant, message]) =>
-      template({ ...args, variant, 'default-slot': `<span>${message}</span>` })
+  render: () => html`
+    ${Object.entries(statusMessages).map(
+      ([variant, message]) => html`
+        <swc-thread-alert variant=${variant}>
+          <span>${message}</span>
+          ${actionButton} ${dismissButton}
+        </swc-thread-alert>
+      `
     )}
   `,
   parameters: {
@@ -176,18 +191,15 @@ export const SemanticVariants: Story = {
 SemanticVariants.storyName = 'Semantic variants';
 
 export const OptionalControls: Story = {
-  render: (args) => html`
-    ${template({
-      ...args,
-      'default-slot': '<span>Your response was saved.</span>',
-      variant: 'positive',
-      'actions-slot': '',
-    })}
-    ${template({
-      ...args,
-      'default-slot': '<span>Your response could not be completed.</span>',
-      variant: 'negative',
-    })}
+  render: () => html`
+    <swc-thread-alert variant="positive">
+      <span>Your response was saved.</span>
+      ${dismissButton}
+    </swc-thread-alert>
+    <swc-thread-alert variant="negative">
+      <span>Your response could not be completed.</span>
+      ${actionButton} ${dismissButton}
+    </swc-thread-alert>
   `,
   parameters: {
     flexLayout: 'row-wrap',

@@ -17,7 +17,6 @@ import '../swc-ai-button.js';
 
 import {
   captioned,
-  createTemplate,
   forcePseudoState,
   row,
   SIZE_LABELS,
@@ -27,13 +26,12 @@ import {
   AI_BUTTON_VALID_SIZES,
   type AiButton,
   type AiButtonIcon,
+  type AiButtonSize,
 } from '../AiButton.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-ai-button');
 
 /**
  * AI buttons start an AI action, such as asking an assistant about the current
@@ -56,7 +54,6 @@ const meta: Meta = {
       control: false,
     },
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: 'Starts an AI action from a glass button with an AI icon.',
@@ -74,11 +71,6 @@ export default meta;
 // ────────────────────
 //    HELPERS
 // ────────────────────
-
-const ICON_ONLY_ARGS = {
-  'default-slot': '',
-  'accessible-label': 'Ask AI',
-};
 
 /** An example label for each icon. */
 const ICON_EXAMPLES = [
@@ -102,11 +94,18 @@ type AiButtonState = keyof typeof STATE_LABELS;
 
 /** Renders an AI button in a state. Hover is forced by `forceHover`. */
 const renderState = (
-  storyArgs: Record<string, unknown>,
+  size: AiButtonSize,
+  iconOnly: boolean,
   state: AiButtonState
 ) => html`
   <div ?data-force-hover=${state === 'hover'}>
-    ${template({ ...storyArgs, disabled: state === 'disabled' })}
+    <swc-ai-button
+      size=${size}
+      accessible-label=${iconOnly ? 'Ask AI' : nothing}
+      ?disabled=${state === 'disabled'}
+    >
+      ${iconOnly ? nothing : 'Ask AI'}
+    </swc-ai-button>
   </div>
 `;
 
@@ -155,8 +154,9 @@ const backgroundTile = (
   <div
     style="position: relative; display: flex; gap: var(--swc-spacing-200); align-items: center; justify-content: center; box-sizing: border-box; min-inline-size: 240px; min-block-size: 120px; padding: var(--swc-spacing-300); overflow: hidden; border: 1px solid var(--swc-gray-300); border-radius: var(--swc-corner-radius-500); background: ${background};"
   >
-    ${behind} ${template(storyArgs)}
-    ${template({ ...storyArgs, disabled: true })}
+    ${behind}
+    <swc-ai-button>${storyArgs['default-slot']}</swc-ai-button>
+    <swc-ai-button disabled>${storyArgs['default-slot']}</swc-ai-button>
   </div>
 `;
 
@@ -189,9 +189,9 @@ export const Overview: Story = {
 // ──────────────────────────
 
 export const Anatomy: Story = {
-  render: (args) => html`
-    ${template({ ...args, 'default-slot': 'Ask AI' })}
-    ${template({ ...args, ...ICON_ONLY_ARGS })}
+  render: () => html`
+    <swc-ai-button>Ask AI</swc-ai-button>
+    <swc-ai-button accessible-label="Ask AI"></swc-ai-button>
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['anatomy'],
@@ -204,7 +204,12 @@ export const Anatomy: Story = {
 export const Sizes: Story = {
   render: (args) => html`
     ${AI_BUTTON_VALID_SIZES.map((size) =>
-      captioned(template({ ...args, size }), SIZE_LABELS[size])
+      captioned(
+        html`
+          <swc-ai-button size=${size}>${args['default-slot']}</swc-ai-button>
+        `,
+        SIZE_LABELS[size]
+      )
     )}
   `,
   parameters: { flexLayout: 'row-wrap' },
@@ -212,10 +217,12 @@ export const Sizes: Story = {
 };
 
 export const IconOnly: Story = {
-  render: (args) => html`
+  render: () => html`
     ${AI_BUTTON_VALID_SIZES.map((size) =>
       captioned(
-        template({ ...args, ...ICON_ONLY_ARGS, size }),
+        html`
+          <swc-ai-button size=${size} accessible-label="Ask AI"></swc-ai-button>
+        `,
         SIZE_LABELS[size]
       )
     )}
@@ -226,9 +233,14 @@ export const IconOnly: Story = {
 IconOnly.storyName = 'Icon only';
 
 export const Icons: Story = {
-  render: (args) => html`
+  render: () => html`
     ${ICON_EXAMPLES.map(([icon, label]) =>
-      captioned(template({ ...args, icon, 'default-slot': label }), icon)
+      captioned(
+        html`
+          <swc-ai-button icon=${icon}>${label}</swc-ai-button>
+        `,
+        icon
+      )
     )}
   `,
   parameters: { flexLayout: 'row-wrap' },
@@ -286,13 +298,11 @@ export const Backgrounds: Story = {
 // ────────────────────────────────
 
 export const Accessibility: Story = {
-  render: (args) => html`
-    ${template({ ...args, 'default-slot': 'Ask AI' })}
-    ${template({
-      ...args,
-      ...ICON_ONLY_ARGS,
-      'accessible-label': 'Ask AI about this document',
-    })}
+  render: () => html`
+    <swc-ai-button>Ask AI</swc-ai-button>
+    <swc-ai-button
+      accessible-label="Ask AI about this document"
+    ></swc-ai-button>
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['a11y'],
@@ -303,7 +313,7 @@ export const Accessibility: Story = {
 // ────────────────────────────────
 
 export const DesignReference: Story = {
-  render: (args) => html`
+  render: () => html`
     <div
       style="display: grid; grid-template-columns: repeat(4, auto); gap: var(--swc-spacing-500) var(--swc-spacing-700); align-items: center; justify-items: start;"
     >
@@ -320,14 +330,7 @@ export const DesignReference: Story = {
               ${SIZE_LABELS[size]}, ${iconOnly ? 'icon only' : 'icon and label'}
             </span>
             ${(Object.keys(STATE_LABELS) as AiButtonState[]).map((state) =>
-              renderState(
-                {
-                  ...args,
-                  size,
-                  ...(iconOnly ? ICON_ONLY_ARGS : { 'default-slot': 'Ask AI' }),
-                },
-                state
-              )
+              renderState(size, iconOnly, state)
             )}
           `
         )

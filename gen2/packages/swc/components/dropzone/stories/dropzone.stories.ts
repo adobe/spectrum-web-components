@@ -27,13 +27,9 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/dropzone/swc-dropzone.js';
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
 
-import { createTemplate } from '../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-dropzone');
 
 /**
  * A drop zone is a target area that accepts dragged-and-dropped content, typically files,
@@ -59,7 +55,6 @@ const meta: Meta = {
       control: false,
     },
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: `Target area for drag-and-drop file uploads with a required browse control.`,

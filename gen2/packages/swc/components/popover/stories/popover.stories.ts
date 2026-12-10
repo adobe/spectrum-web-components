@@ -10,8 +10,9 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
@@ -23,13 +24,9 @@ import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
 import '@adobe/spectrum-wc/components/divider/swc-divider.js';
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 
-import { createTemplate } from '../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-popover');
 
 /**
  * A `<swc-popover>` is an overlay element positioned relative to a trigger. It
@@ -70,7 +67,6 @@ const meta: Meta = {
       control: false,
     },
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: `An overlay element positioned relative to a trigger`,
@@ -172,7 +168,20 @@ export const Playground: Story = {
   },
   render: (args) => html`
     <swc-button id="playground-trigger">Open popover</swc-button>
-    ${template(args)}
+    <swc-popover
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      ?open=${args.open}
+      placement=${args.placement}
+      size=${args.size ?? nothing}
+      ?hide-arrow=${args['hide-arrow']}
+      for=${args.for}
+      accessible-label=${args['accessible-label']}
+    >
+      ${unsafeHTML(args['default-slot'])}
+    </swc-popover>
   `,
 };
 
@@ -192,7 +201,20 @@ export const Overview: Story = {
   },
   render: (args) => html`
     <swc-button id="overview-trigger">Open popover</swc-button>
-    ${template(args)}
+    <swc-popover
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      ?open=${args.open}
+      placement=${args.placement}
+      size=${args.size ?? nothing}
+      ?hide-arrow=${args['hide-arrow']}
+      for=${args.for}
+      accessible-label=${args['accessible-label']}
+    >
+      ${unsafeHTML(args['default-slot'])}
+    </swc-popover>
   `,
   tags: ['overview'],
 };
@@ -214,11 +236,9 @@ export const TriggerElement: Story = {
     // `triggerElement` property. `manual` is set so the link's own click is not
     // wired to toggle; the button owns visibility instead.
     //
-    // The ref captures only the wrapper element: lit commits bindings in
-    // document order, so the wrapper's ref callback runs before the
-    // `${template()}` child binding has rendered `<swc-popover>`. The popover
-    // and anchor are therefore resolved lazily inside `toggle`, which runs on
-    // user click once the full subtree is in the DOM.
+    // The ref captures only the wrapper element. The popover and anchor are
+    // resolved lazily inside `toggle`, which runs on user click once the full
+    // subtree is in the DOM.
     let wrapper: Element | null = null;
     // Track the desired open state in the story rather than reading
     // `popover.open`. The button sits outside the popover, so clicking it while
@@ -248,7 +268,17 @@ export const TriggerElement: Story = {
           <swc-button @click=${toggle}>Open popover</swc-button>
           <a href="#anchor" id="custom-anchor">Spectrum Web Components</a>
         </div>
-        ${template({ ...args, manual: true })}
+        <swc-popover
+          @swc-open=${args['swc-open-event']}
+          @swc-after-open=${args['swc-after-open-event']}
+          @swc-close=${args['swc-close-event']}
+          @swc-after-close=${args['swc-after-close-event']}
+          placement=${args.placement}
+          accessible-label=${args['accessible-label']}
+          manual
+        >
+          ${unsafeHTML(args['default-slot'])}
+        </swc-popover>
       </div>
     `;
   },
@@ -278,8 +308,7 @@ export const VirtualAnchor: Story = {
   render: (args) => {
     // The anchor is a `VirtualTrigger` (an object with `getBoundingClientRect`),
     // not a DOM element, so the popover opens at an arbitrary point. The wrapper
-    // is captured lazily for the same reason as `Custom anchor`: the popover is
-    // rendered by the `${template()}` child binding after this ref runs.
+    // is captured and the popover resolved lazily, as in `Custom anchor`.
     let wrapper: Element | null = null;
     const capture = (element?: Element): void => {
       wrapper = element ?? null;
@@ -321,7 +350,16 @@ export const VirtualAnchor: Story = {
         >
           Click anywhere to add a comment
         </button>
-        ${template({ ...args })}
+        <swc-popover
+          @swc-open=${args['swc-open-event']}
+          @swc-after-open=${args['swc-after-open-event']}
+          @swc-close=${args['swc-close-event']}
+          @swc-after-close=${args['swc-after-close-event']}
+          ?manual=${args.manual}
+          accessible-label=${args['accessible-label']}
+        >
+          ${unsafeHTML(args['default-slot'])}
+        </swc-popover>
       </div>
     `;
   },
@@ -343,7 +381,20 @@ const triggered = (
   buttonLabel: string
 ) => html`
   <swc-button id=${id}>${buttonLabel}</swc-button>
-  ${template({ ...popoverArgs, for: id })}
+  <swc-popover
+    @swc-open=${popoverArgs['swc-open-event']}
+    @swc-after-open=${popoverArgs['swc-after-open-event']}
+    @swc-close=${popoverArgs['swc-close-event']}
+    @swc-after-close=${popoverArgs['swc-after-close-event']}
+    accessible-label=${popoverArgs['accessible-label'] as string}
+    placement=${(popoverArgs.placement as string | undefined) ?? nothing}
+    size=${(popoverArgs.size as string | undefined) ?? nothing}
+    ?hide-arrow=${Boolean(popoverArgs['hide-arrow'])}
+    ?modal=${Boolean(popoverArgs.modal)}
+    for=${id}
+  >
+    ${unsafeHTML(popoverArgs['default-slot'] as string)}
+  </swc-popover>
 `;
 
 // ──────────────────────────

@@ -10,21 +10,19 @@
  * governing permissions and limitations under the License.
  */
 
-import { html, type TemplateResult } from 'lit';
+import { html, nothing, type TemplateResult } from 'lit';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../conversation-turn/swc-conversation-turn.js';
 import '../../upload-attachment/swc-upload-attachment.js';
 import '../swc-user-message.js';
 
-import { createTemplate } from '../../../../.storybook/helpers/index.js';
 import { renderAttachmentPreview } from '../../stories/attachment-preview.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-user-message');
 
 /**
  * User-authored message bubble. Use inside `<swc-conversation-turn type="user">` for thread alignment.
@@ -37,7 +35,6 @@ const meta: Meta = {
   args: {
     type: 'copy',
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: 'User-submitted message rendered in the thread.',
@@ -87,13 +84,19 @@ const attachments = (type: unknown, count: number) => html`
 const renderWithAttachments = (
   storyArgs: Record<string, unknown>,
   content: TemplateResult
-) =>
-  template(
-    storyArgs,
-    storyArgs['thumbnail-slot'] || !storyArgs.type || storyArgs.type === 'copy'
-      ? undefined
-      : content
-  );
+) => {
+  const message = storyArgs['default-slot'] as string | undefined;
+  const thumbnails = storyArgs['thumbnail-slot'] as string | undefined;
+  return html`
+    <swc-user-message type=${storyArgs.type ?? nothing}>
+      ${message ? unsafeHTML(message) : nothing}
+      ${thumbnails ? unsafeHTML(thumbnails) : nothing}
+      ${thumbnails || !storyArgs.type || storyArgs.type === 'copy'
+        ? nothing
+        : content}
+    </swc-user-message>
+  `;
+};
 
 // ────────────────────
 //    PLAYGROUND STORY
@@ -126,7 +129,9 @@ export const Anatomy: Story = {
   args: Playground.args,
   render: (args) => html`
     ${renderWithAttachments({ ...args, type: 'card' }, attachments('card', 2))}
-    ${template({ ...args, type: 'copy', 'thumbnail-slot': '' })}
+    <swc-user-message type="copy">
+      ${unsafeHTML(args['default-slot'] as string)}
+    </swc-user-message>
   `,
   tags: ['anatomy'],
 };

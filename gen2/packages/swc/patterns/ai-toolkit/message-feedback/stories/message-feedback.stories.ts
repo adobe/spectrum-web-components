@@ -17,13 +17,9 @@ import { fn } from 'storybook/test';
 
 import '../swc-message-feedback.js';
 
-import { createTemplate } from '../../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-message-feedback');
 
 /**
  * Binary positive / negative feedback control placed below an AI response.
@@ -50,7 +46,6 @@ const meta: Meta = {
       },
     },
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: 'Binary positive / negative feedback control.',

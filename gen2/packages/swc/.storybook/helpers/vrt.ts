@@ -15,7 +15,6 @@ import { expect } from 'storybook/test';
 
 import { staticColorSettings } from '../decorators/static-colors-demo.js';
 import { type ForcedPseudoState, forcePseudoState } from './pseudo-state.js';
-import { createTemplate } from './template.js';
 
 type CssPropertyManifest = {
   modules: Array<{
@@ -38,16 +37,6 @@ export const FORCED_STATES = [
   'focus-visible',
   'active',
 ] as const satisfies readonly ForcedPseudoState[];
-
-export const renderStorybookPermutation = (
-  tagName: string,
-  fixedArgs: Record<string, unknown> = {}
-) => {
-  const template = createTemplate(tagName);
-
-  return (permutation: Record<string, unknown>) =>
-    template({ ...permutation, ...fixedArgs });
-};
 
 export const forcePseudoStates =
   (selector: string, internalSelector?: string) =>

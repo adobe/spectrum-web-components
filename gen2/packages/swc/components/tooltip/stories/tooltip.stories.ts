@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
@@ -26,13 +26,9 @@ import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';
 import '@adobe/spectrum-wc-icons/swc-icon-add.js';
 
-import { createTemplate } from '../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-tooltip');
 
 // ────────────────────
 //    HELPERS
@@ -68,6 +64,23 @@ const TABULAR_PLACEMENTS: TooltipPlacement[] = [
   'start',
 ];
 
+const tooltipFor = (tooltipArgs: Record<string, unknown>, id: string) => html`
+  <swc-tooltip
+    for=${id}
+    variant=${(tooltipArgs.variant as string | undefined) ?? nothing}
+    placement=${(tooltipArgs.placement as string | undefined) ?? nothing}
+    ?disabled=${Boolean(tooltipArgs.disabled)}
+    ?manual=${Boolean(tooltipArgs.manual)}
+    ?labeling=${Boolean(tooltipArgs.labeling)}
+    @swc-open=${tooltipArgs['swc-open-event']}
+    @swc-close=${tooltipArgs['swc-close-event']}
+    @swc-after-open=${tooltipArgs['swc-after-open-event']}
+    @swc-after-close=${tooltipArgs['swc-after-close-event']}
+  >
+    ${tooltipArgs['default-slot']}
+  </swc-tooltip>
+`;
+
 // Renders a button+tooltip pair linked via the `for` attribute.
 // Each pair needs a unique `id` so multiple instances can coexist in the same story.
 const triggered = (
@@ -79,7 +92,7 @@ const triggered = (
   if (!iconOnly) {
     return html`
       <swc-button id=${id}>${buttonLabel}</swc-button>
-      ${template({ ...tooltipArgs, for: id })}
+      ${tooltipFor(tooltipArgs, id)}
     `;
   } else {
     return html`
@@ -89,7 +102,7 @@ const triggered = (
       >
         <swc-icon-add slot="icon"></swc-icon-add>
       </swc-button>
-      ${template({ ...tooltipArgs, for: id })}
+      ${tooltipFor(tooltipArgs, id)}
     `;
   }
 };

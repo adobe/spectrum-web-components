@@ -18,10 +18,6 @@ import '../swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 import '@adobe/spectrum-wc/components/badge/swc-badge.js';
 
-import { createTemplate } from '../../../../.storybook/helpers/index.js';
-
-const template = createTemplate('swc-upload-attachment');
-
 /**
  * Shared upload attachment primitive used across AI surfaces such as prompt field and user message.
  * Supports **`card`** and **`media`** types with a unified slot model.
@@ -40,7 +36,6 @@ const meta: Meta = {
     type: { control: { type: 'radio' } },
     size: { control: { type: 'radio' } },
   },
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle:
@@ -71,7 +66,6 @@ export const Playground: Story = {
     'badge-slot': '<swc-badge slot="badge" size="s" subtle>PDF</swc-badge>',
     size: 'l',
   },
-  render: (args) => template(args),
   tags: ['dev'],
 };
 

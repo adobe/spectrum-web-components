@@ -19,13 +19,9 @@ import {
 
 import '@adobe/spectrum-wc/components/icon/swc-icon.js';
 
-import { createTemplate } from '../../../.storybook/helpers/index.js';
-
 // ────────────────
 //    METADATA
 // ────────────────
-
-const template = createTemplate('swc-icon');
 
 /**
  * The `<swc-icon>` frame renders a custom, non-Spectrum SVG that you slot in,
@@ -37,7 +33,6 @@ const template = createTemplate('swc-icon');
 const meta: Meta = {
   title: 'Icon',
   component: 'swc-icon',
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: `Frame for a custom SVG: size box, color, and accessibility.`,
@@ -81,7 +76,11 @@ const sizeLabels = {
 
 export const Playground: Story = {
   tags: ['dev'],
-  render: (args) => template(args, renderIcon()),
+  render: (args) => html`
+    <swc-icon accessible-label=${args['accessible-label']} size=${args.size}>
+      ${renderIcon()}
+    </swc-icon>
+  `,
   args: {
     'accessible-label': 'Favorite',
     size: 'm',
@@ -94,7 +93,11 @@ export const Playground: Story = {
 
 export const Overview: Story = {
   tags: ['overview'],
-  render: (args) => template(args, renderIcon()),
+  render: (args) => html`
+    <swc-icon accessible-label=${args['accessible-label']} size=${args.size}>
+      ${renderIcon()}
+    </swc-icon>
+  `,
   args: {
     'accessible-label': 'Favorite',
     size: 'm',
@@ -106,14 +109,11 @@ export const Overview: Story = {
 // ──────────────────────────
 
 export const Anatomy: Story = {
-  render: (args) =>
-    template(
-      {
-        ...args,
-        'accessible-label': args['accessible-label'] || 'Favorite icon',
-      },
-      renderIcon()
-    ),
+  render: (args) => html`
+    <swc-icon accessible-label=${args['accessible-label'] || 'Favorite icon'}>
+      ${renderIcon()}
+    </swc-icon>
+  `,
   tags: ['anatomy'],
 };
 
@@ -123,15 +123,15 @@ export const Anatomy: Story = {
 
 export const Sizes: Story = {
   render: (args) => html`
-    ${ICON_VALID_SIZES.map((size) =>
-      template(
-        {
-          ...args,
-          'accessible-label': args['accessible-label'] || sizeLabels[size],
-          size,
-        },
-        renderIcon()
-      )
+    ${ICON_VALID_SIZES.map(
+      (size) => html`
+        <swc-icon
+          accessible-label=${args['accessible-label'] || sizeLabels[size]}
+          size=${size}
+        >
+          ${renderIcon()}
+        </swc-icon>
+      `
     )}
   `,
   tags: ['options'],
@@ -141,26 +141,19 @@ export const Sizes: Story = {
 };
 
 export const Color: Story = {
-  render: (args) => html`
-    ${template(
-      { ...args, size: 'l', 'accessible-label': 'Inherits text color' },
-      renderIcon()
-    )}
+  render: () => html`
+    <swc-icon size="l" accessible-label="Inherits text color">
+      ${renderIcon()}
+    </swc-icon>
     <div style="color: #d7373f">
-      ${template(
-        { ...args, size: 'l', 'accessible-label': 'Colored via CSS color' },
-        renderIcon()
-      )}
+      <swc-icon size="l" accessible-label="Colored via CSS color">
+        ${renderIcon()}
+      </swc-icon>
     </div>
     <div style="--swc-icon-color: #0d66d0">
-      ${template(
-        {
-          ...args,
-          size: 'l',
-          'accessible-label': 'Colored via --swc-icon-color',
-        },
-        renderIcon()
-      )}
+      <swc-icon size="l" accessible-label="Colored via --swc-icon-color">
+        ${renderIcon()}
+      </swc-icon>
     </div>
   `,
   tags: ['options'],
@@ -174,7 +167,11 @@ export const Color: Story = {
 // ────────────────────────────────
 
 export const Accessibility: Story = {
-  render: (args) => template(args, renderIcon()),
+  render: (args) => html`
+    <swc-icon accessible-label=${args['accessible-label']} size=${args.size}>
+      ${renderIcon()}
+    </swc-icon>
+  `,
   tags: ['a11y'],
   args: {
     'accessible-label': 'Favorite',
