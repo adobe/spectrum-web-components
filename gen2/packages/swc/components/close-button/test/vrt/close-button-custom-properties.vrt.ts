@@ -59,6 +59,11 @@ type ModPropertyCase = CustomPropertyCase<`--swc-close-button-${string}`> & {
 
 const MOD_PROPERTY_CASES: readonly ModPropertyCase[] = [
   { property: '--swc-close-button-size', value: '64px' },
+  {
+    property: '--swc-close-button-border-radius',
+    value: '0',
+    forceState: 'hover',
+  },
   { property: '--swc-close-button-icon-color-default', value: 'magenta' },
   {
     property: '--swc-close-button-icon-color-hover',
@@ -99,6 +104,16 @@ const MOD_PROPERTY_CASES: readonly ModPropertyCase[] = [
   {
     property: '--swc-close-button-focus-indicator-color',
     value: 'magenta',
+    forceState: 'focus-visible',
+  },
+  {
+    property: '--swc-close-button-focus-indicator-thickness',
+    value: '6px',
+    forceState: 'focus-visible',
+  },
+  {
+    property: '--swc-close-button-focus-indicator-gap',
+    value: '8px',
     forceState: 'focus-visible',
   },
 ];

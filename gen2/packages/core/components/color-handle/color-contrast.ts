@@ -40,6 +40,10 @@ type Rgb = [number, number, number];
 
 const WHITE: Rgb = [255, 255, 255];
 
+// Hand-written on purpose. colorjs.io's `contrast(…, 'WCAG21')` uses its own
+// sRGB matrix and differs from these WCAG 2.2 coefficients for almost every
+// sRGB color (up to about 0.001 in ratio), which changes the chosen border
+// opacity for 2,066 of the 2^24 sRGB colors.
 function srgbToLinear(channel: number): number {
   const c = channel / 255;
   return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);

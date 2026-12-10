@@ -11,7 +11,13 @@
  */
 
 import type { ElementSize } from '@adobe/spectrum-wc-core/mixins/index.js';
-import type { FieldStatus } from '@adobe/spectrum-wc-core/types/index.js';
+import {
+  FIELD_LABEL_POSITIONS,
+  FIELD_NECESSITY_INDICATORS,
+  type FieldLabelPosition,
+  type FieldNecessityIndicator,
+  type FieldStatus,
+} from '@adobe/spectrum-wc-core/types/index.js';
 
 // ──────────────────
 //     SHARED
@@ -24,11 +30,11 @@ export const RADIO_VALID_SIZES = [
   'xl',
 ] as const satisfies readonly ElementSize[];
 
-export const RADIO_GROUP_LABEL_POSITIONS = ['top', 'side'] as const;
+export const RADIO_GROUP_LABEL_POSITIONS = FIELD_LABEL_POSITIONS;
 
 export const RADIO_GROUP_ORIENTATIONS = ['horizontal', 'vertical'] as const;
 
-export const RADIO_GROUP_NECESSITY_INDICATORS = ['icon', 'label'] as const;
+export const RADIO_GROUP_NECESSITY_INDICATORS = FIELD_NECESSITY_INDICATORS;
 
 /** The shared field statuses that apply to a radio group; it has no `valid`. */
 export const RADIO_GROUP_STATUSES = [
@@ -42,9 +48,7 @@ export const RADIO_GROUP_STATUSES = [
 // ──────────────────
 
 export type RadioSize = (typeof RADIO_VALID_SIZES)[number];
-export type RadioGroupLabelPosition =
-  (typeof RADIO_GROUP_LABEL_POSITIONS)[number];
+export type RadioGroupLabelPosition = FieldLabelPosition;
 export type RadioGroupOrientation = (typeof RADIO_GROUP_ORIENTATIONS)[number];
-export type RadioGroupNecessityIndicator =
-  (typeof RADIO_GROUP_NECESSITY_INDICATORS)[number];
+export type RadioGroupNecessityIndicator = FieldNecessityIndicator;
 export type RadioGroupStatus = (typeof RADIO_GROUP_STATUSES)[number];

@@ -14,6 +14,7 @@ import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
+  docsUrl,
   resolveEnum,
   validateEnum,
 } from '@adobe/spectrum-wc-core/utils/index.js';
@@ -107,10 +108,11 @@ export abstract class AlertBannerBase extends SpectrumElement {
     // An empty variant is the unset default, not an invalid value.
     if (this.variant) {
       validateEnum(this, {
-        prop: 'variant',
-        value: this.variant,
+        property: 'variant',
         valid: ALERT_BANNER_VALID_VARIANTS,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-alert-banner--docs',
+        // No gen2 alert banner docs page exists yet; link the dev-mode
+        // warnings guide until `swc-alert-banner` ships with one.
+        url: docsUrl('guides-dev-mode-warnings'),
       });
     }
     super.update(changes);

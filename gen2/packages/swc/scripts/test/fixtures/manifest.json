@@ -1,0 +1,98 @@
+{
+  "modules": [
+    {
+      "declarations": [
+        {
+          "customElement": true,
+          "kind": "class",
+          "members": [],
+          "name": "WidgetBase",
+          "tagName": "swc-widget"
+        }
+      ],
+      "kind": "javascript-module",
+      "path": "../core/components/widget/Widget.base.ts"
+    },
+    {
+      "declarations": [
+        {
+          "attributes": [
+            {
+              "default": "'neutral'",
+              "fieldName": "variant",
+              "name": "variant",
+              "parsedType": { "text": "'accent' | 'neutral'" },
+              "type": { "text": "WidgetVariant" }
+            },
+            {
+              "fieldName": "fillStyle",
+              "name": "fill-style",
+              "type": { "text": "string" }
+            }
+          ],
+          "cssProperties": [
+            { "description": "Gap.", "name": "--swc-widget-gap" }
+          ],
+          "customElement": true,
+          "description": "Not part of the report.",
+          "events": [
+            { "name": "swc-change", "type": { "text": "CustomEvent" } },
+            { "type": { "text": "Event" } }
+          ],
+          "kind": "class",
+          "members": [
+            {
+              "default": "'swc-widget'",
+              "kind": "field",
+              "name": "tagName",
+              "readonly": true,
+              "static": true
+            },
+            {
+              "attribute": "variant",
+              "default": "'neutral'",
+              "description": "Not part of the report.",
+              "kind": "field",
+              "name": "variant",
+              "parsedType": { "text": "'accent' | 'neutral'" },
+              "privacy": "public",
+              "reflects": true,
+              "type": { "text": "WidgetVariant" }
+            },
+            {
+              "attribute": "fill-style",
+              "kind": "field",
+              "name": "fillStyle",
+              "privacy": "public",
+              "type": { "text": "string" }
+            },
+            {
+              "kind": "field",
+              "name": "_internal",
+              "privacy": "private",
+              "type": { "text": "number" }
+            },
+            {
+              "kind": "method",
+              "name": "toggle",
+              "parameters": [
+                {
+                  "name": "force",
+                  "optional": true,
+                  "type": { "text": "boolean" }
+                }
+              ],
+              "return": { "type": { "text": "void" } }
+            }
+          ],
+          "name": "Widget",
+          "slots": [{ "name": "" }, { "name": "icon" }],
+          "tagName": "swc-widget"
+        }
+      ],
+      "kind": "javascript-module",
+      "path": "components/widget/Widget.ts"
+    }
+  ],
+  "schemaVersion": "1.0.0"
+}

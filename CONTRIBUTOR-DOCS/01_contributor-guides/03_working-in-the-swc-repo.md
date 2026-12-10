@@ -21,6 +21,8 @@
     - [Developing](#developing)
     - [Testing](#testing)
     - [Linting](#linting)
+    - [Checking your change](#checking-your-change)
+    - [Git hooks](#git-hooks)
     - [Building](#building)
 - [Command reference](#command-reference)
 
@@ -126,6 +128,49 @@ The linter runs before each commit, but you can also run it manually.
 yarn lint
 ```
 
+### Checking your change
+
+Run the same gate that CI and the pre-push hook run before you open or update a pull request:
+
+```bash
+yarn verify:changed
+```
+
+It checks the files changed since the merge base with `origin/main`, including uncommitted and untracked files: ESLint, Stylelint, and Prettier on whole changed files, `yarn type-check:gen2`, `yarn validate`, `yarn lint:ai` when `.ai/`, an `AGENTS.md`, or contributor docs changed, the tool tests that cover changed tool files, and `vitest related` for changed gen2 files. Useful flags:
+
+- `--base <ref>`: compare with another ref instead of `origin/main`.
+- `--only <checks>` and `--skip <checks>`: run a subset, for example `--only eslint,prettier`.
+- `--json`: print one JSON report (each check with its status, duration, and diagnostics) for tools and agents.
+
+`yarn verify` runs the full gen2 gate on the whole repository: lint, type-check, `yarn validate`, `yarn lint:ai`, Knip, jscpd, every tool test suite, the CEM, and the whole gen2 Vitest suite.
+
+Other checks you may need:
+
+| Command | Use it when |
+| --- | --- |
+| `yarn validate` | Runs every `validate:*` script (repository contracts such as exports, docs links, the API report, and generated tables). Add a new contract check as a `validate:<name>` script and it runs here, in `verify`, and in CI. |
+| `yarn verify:generated` | You changed a source of a generated file (component CSS, tokens, icons, contributor docs). It regenerates everything and fails if a committed file is stale. |
+| `yarn validate:test-collection --update` | You added or deliberately removed tests. Commit the updated `scripts/verify-test-collection.baseline.json`. |
+| `yarn api:update` | You changed a gen2 element's public API (attributes, properties, types, defaults, events, slots, CSS parts or custom properties). Commit `gen2/packages/swc/api/swc.api.json` and add a changeset; `yarn validate:api-report` fails otherwise. |
+| `yarn lint:knip` | You added or removed a gen2 dependency or export. |
+| `yarn lint:duplication` | Runs jscpd on gen2 source. When duplication drops, lower the threshold in `.jscpd.json`; never raise it. |
+| `yarn test:tools` | You changed repository tooling (scripts, linters, CEM plugins, token tools). |
+
+### Git hooks
+
+Husky installs three hooks when you run `yarn install`:
+
+- **pre-commit** runs lint-staged on staged files (ESLint, Prettier, and Stylelint, including JSON, Markdown, and MDX), regenerates the AI instruction files, contributor docs navigation, and global element CSS when their sources are staged, and validates gen2 docs pages.
+- **commit-msg** checks the message with commitlint (conventional commits, lowercase subject, body lines of 100 characters or fewer). CI checks the pull request title the same way.
+- **pre-push** blocks the push when `yarn ai:sync` output is stale or when `node scripts/verify.mjs --changed --skip cem,tests` fails (ESLint, Stylelint, Prettier, type-check, and `yarn validate` on changed files).
+
+Hooks run in a non-interactive shell, so a Node version manager that only loads in your interactive shell profile isn't available to them. Husky sources `~/.config/husky/init.sh` before each hook; with nvm, put this in that file:
+
+```bash
+export NVM_DIR="$HOME/.nvm"
+. "$NVM_DIR/nvm.sh"
+```
+
 ### Building
 
 You should rarely need to trigger build explicitly, but you can do so as necessary.
@@ -152,7 +197,10 @@ Here are the most frequently used commands available from the repository root:
 | `yarn test:a11y:1st`   | Run accessibility tests for 1st-gen only     |
 | `yarn test:a11y:gen2`   | Run accessibility tests for gen2 only     |
 | `yarn test:a11y:ui`    | Interactive accessibility test UI            |
-| `yarn lint`            | Check for linting issues (staged files)      |
+| `yarn lint`            | Check for linting issues in the whole repository |
+| `yarn verify:changed`  | Fast gate for your changed files (lint, types, `validate`, related tests) |
+| `yarn verify`          | Full gen2 gate                               |
+| `yarn validate`        | Repository contract checks (`validate:*`)    |
 | `yarn lint:1st-gen`    | Check for linting issues in 1st-gen only     |
 | `yarn lint:gen2`    | Check for linting issues in gen2 only     |
 | `yarn build`           | Build all packages (gen2 then 1st-gen)    |

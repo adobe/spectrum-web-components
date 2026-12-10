@@ -11,17 +11,10 @@
  */
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
-import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { when } from 'lit/directives/when.js';
 
-import {
-  BADGE_VALID_SIZES,
-  BADGE_VARIANTS,
-  BADGE_VARIANTS_COLOR,
-  BadgeBase,
-  type BadgeVariant,
-} from '@adobe/spectrum-wc-core/components/badge';
+import { BadgeBase } from '@adobe/spectrum-wc-core/components/badge';
 
 import styles from './badge.css';
 
@@ -61,33 +54,6 @@ import styles from './badge.css';
  */
 export class Badge extends BadgeBase {
   public static override readonly tagName = 'swc-badge';
-
-  // ────────────────────
-  //     API OVERRIDES
-  // ────────────────────
-
-  /**
-   * @internal
-   */
-  static override readonly VARIANTS_COLOR = BADGE_VARIANTS_COLOR;
-
-  /**
-   * @internal
-   */
-  static override readonly VARIANTS = BADGE_VARIANTS;
-
-  /**
-   * @internal
-   */
-  static override readonly VALID_SIZES = BADGE_VALID_SIZES;
-
-  /**
-   * The semantic or non-semantic color variant of the badge.
-   *
-   * @default neutral
-   */
-  @property({ type: String, reflect: true })
-  public override variant: BadgeVariant = 'neutral';
 
   // @todo - Implement new badge variants (notification, indicator) introduced in S2. Jira ticket: SWC-1831
   // Implement as separate component based on React https://github.com/adobe/react-spectrum/blob/main/packages/%40react-spectrum/s2/src/NotificationBadge.tsx

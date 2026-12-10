@@ -42,7 +42,7 @@ The base class lives in `core/components/<name>/Component.base.ts`. It handles:
 | Responsibility | Example |
 |----------------|---------|
 | **Public properties** | `variant`, `fixed`, `subtle`, `outline`, `indeterminate`, `label`, `progress` |
-| **Overridable statics** | `VARIANTS`, `VALID_SIZES`, `STATIC_COLORS` |
+| **Statics of valid values** | `VARIANTS`, `VALID_SIZES`, `STATIC_COLORS`, initialized with the Spectrum 2 value set |
 | **Validation logic** | Checking `variant` against valid values in `update()` |
 | **Accessibility setup** | Setting `role="separator"` in `firstUpdated()` |
 | **ARIA management** | Adding/removing `aria-orientation` in `updated()` |
@@ -65,8 +65,8 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
   validSizes: BADGE_VALID_SIZES,
   defaultSize: 's',
 }) {
-  // API TO OVERRIDE: VARIANTS_COLOR, VARIANTS, variant
-  // SHARED API: FIXED_VALUES, VARIANTS_SEMANTIC, fixed, subtle, outline
+  // SHARED API: VARIANTS, VARIANTS_COLOR, VARIANTS_SEMANTIC, FIXED_VALUES,
+  //   variant, fixed, subtle, outline
   // CONTROLLERS: slotPresence, slotText
   // IMPLEMENTATION: hasIcon getter, update() validation
 }
@@ -79,12 +79,11 @@ The concrete class lives in `swc/components/<name>/Component.ts`. It handles:
 | Responsibility | Example |
 |----------------|---------|
 | **Element registration** | Declaring `tagName`, and `dependencies` such as `UiIcon` in Close Button |
-| **Overriding statics** | Setting `VARIANTS_COLOR` to the Spectrum 2 value set |
-| **Overriding property types** | Narrowing `variant` to `BadgeVariant` |
 | **Styles** | Returning `[styles]` from `get styles()` |
 | **Rendering** | The `render()` method with the HTML template |
 | **Lit directives** | `classMap`, `when`, `ifDefined` in templates |
 | **Styling API docs** | `@cssprop` tags for every exposed `--swc-*` property |
+| **Narrowed statics** (rare) | Overriding `VARIANTS` with a subset |
 | **Visual properties on a shared base** (rare) | `variant` and `fill-style` on Button, because `ButtonBase` is shared |
 
 **Example — Badge.ts responsibilities:**
@@ -92,7 +91,6 @@ The concrete class lives in `swc/components/<name>/Component.ts`. It handles:
 ```ts
 export class Badge extends BadgeBase {
   public static override readonly tagName = 'swc-badge';
-  // API OVERRIDES: VARIANTS_COLOR, VARIANTS, VALID_SIZES, variant
   // RENDERING & STYLING: get styles(), render()
 }
 ```
@@ -112,7 +110,7 @@ When you are not sure where to put code, use this table:
 | Does it import a directive (`classMap`, `when`)? | **SWC** (concrete) |
 | Does it attach a controller? | **Core** (base) |
 | Does it use a mixin? | **Core** (base), in the `extends` clause |
-| Is it a static array of valid values? | **Core** (base), in `API TO OVERRIDE` |
+| Is it a static array of valid values? | **Core** (base), initialized in `SHARED API` |
 | Is it the element's tag name, or an element it renders or requires? | **SWC** (concrete), as `tagName` or in `dependencies` |
 
 **Rule of thumb:** If it has nothing to do with how the component looks, it belongs in core. If it touches styles or templates, it belongs in SWC.
@@ -144,8 +142,7 @@ export class Badge extends BadgeBase {
 export class Badge extends BadgeBase {
   protected override update(changedProperties: PropertyValues): void {
     validateEnum(this, {
-      prop: 'variant',
-      value: this.variant,
+      property: 'variant',
       valid: BadgeBase.VARIANTS,
       url: '…',
     });
@@ -157,9 +154,8 @@ export class Badge extends BadgeBase {
 export abstract class BadgeBase extends SizedMixin(...) {
   protected override update(changedProperties: PropertyValues): void {
     validateEnum(this, {
-      prop: 'variant',
-      value: this.variant,
-      valid: (this.constructor as typeof BadgeBase).VARIANTS,
+      property: 'variant',
+      valid: constructorOf(this, BadgeBase).VARIANTS,
       url: '…',
     });
     super.update(changedProperties);
@@ -184,4 +180,14 @@ export abstract class BadgeBase extends SizedMixin(...) {
   @property({ type: Boolean, reflect: true })
   public subtle: boolean = false;
 }
+```
+
+**Leaving a static uninitialized:**
+
+```ts
+// ❌ Bad: untyped and uninitialized; validation breaks without a subclass
+static readonly VARIANTS: readonly string[];
+
+// ✅ Good: typed and initialized with the Spectrum 2 value set
+static readonly VARIANTS: readonly BadgeVariant[] = BADGE_VARIANTS;
 ```

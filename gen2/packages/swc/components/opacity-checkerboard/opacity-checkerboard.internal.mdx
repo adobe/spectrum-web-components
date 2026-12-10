@@ -17,14 +17,14 @@ Apply `.swc-OpacityCheckerboard` to a decorative element rendered behind transpa
 
 ## Usage
 
-1. Import the CSS file from `@spectrum-web-components//stylesheets/_lit-styles/opacity-checkerboard.css`.
+1. Import `stylesheets/_lit-styles/opacity-checkerboard.css` with a path relative to your component file. The package does not export `_lit-styles`.
 2. Add the styles to your styles array.
 3. Add the `swc-OpacityCheckerboard` class to the `span` or `div` element where you want the checkerboard to appear, and make sure the element is `aria-hidden="true"`.
 
 ```typescript
 import { css, html, LitElement, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import opacityCheckerboardStyles from '@spectrum-web-components//stylesheets/_lit-styles/opacity-checkerboard.css';
+import opacityCheckerboardStyles from '../../stylesheets/_lit-styles/opacity-checkerboard.css';
 export class DemoOpacityCheckerboardSwatch extends LitElement {
   /**
    * Adopt the shared fragment into this element's shadow root, then layer the

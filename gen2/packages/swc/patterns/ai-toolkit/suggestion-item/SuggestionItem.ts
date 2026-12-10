@@ -38,6 +38,11 @@ import styles from './suggestion-item.css';
  */
 export class SuggestionItem extends SpectrumElement {
   public static override readonly tagName = 'swc-suggestion-item';
+
+  /** @internal */
+  static override readonly docsSlug =
+    'patterns-ai-toolkit-suggestion-group-suggestion-item';
+
   public static override readonly dependencies = [Button, Icon];
 
   public static override get styles(): CSSResultArray {

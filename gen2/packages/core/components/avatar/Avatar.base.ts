@@ -14,6 +14,7 @@ import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
+  docsUrl,
   numberAttribute,
   parseNumericText,
   validateEnum,
@@ -117,10 +118,10 @@ export abstract class AvatarBase extends SpectrumElement {
     // An invalid size is kept as set; it matches no size selector in the
     // stylesheet, so the avatar renders at the default size.
     validateEnum(this, {
-      prop: 'size',
+      property: 'size',
       value: parseNumericText(this.size),
       valid: AVATAR_VALID_SIZES,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-avatar--docs',
+      url: docsUrl('components-avatar'),
     });
     super.update(changes);
   }
@@ -157,7 +158,7 @@ export abstract class AvatarBase extends SpectrumElement {
       this,
       this.alt === undefined && !this.decorative,
       `<${this.localName}> is missing an \`alt\` attribute. Provide a text description or pass \`alt=""\` and mark it as \`decorative\`.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-avatar--docs',
+      docsUrl('components-avatar'),
       {
         type: 'accessibility',
         issues: [

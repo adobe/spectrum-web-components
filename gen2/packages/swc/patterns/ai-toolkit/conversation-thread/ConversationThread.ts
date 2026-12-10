@@ -46,6 +46,9 @@ import styles from './conversation-thread.css';
 export class ConversationThread extends SpectrumElement {
   public static override readonly tagName = 'swc-conversation-thread';
 
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-conversation-thread';
+
   @queryAssignedElements({ flatten: true, selector: 'swc-conversation-turn' })
   private _assignedTurns!: HTMLElement[];
 

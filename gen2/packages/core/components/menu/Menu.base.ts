@@ -24,6 +24,7 @@ import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
   deepContains,
+  docsUrl,
   getActiveElement,
   physicalSide,
   registerDismissible,
@@ -56,8 +57,7 @@ interface ARIALabelledByElements {
   ariaLabelledByElements?: readonly Element[] | null;
 }
 
-const DOCS_URL =
-  'https://spectrum-web-components.adobe.com/?path=/docs/components-menu--docs';
+const DOCS_URL = docsUrl('components-menu');
 
 // Read off the attribute, not a `disabled` property: rows stay in the roving
 // set via `aria-disabled`, and the menu never requires the `swc-menu-item`
@@ -742,8 +742,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
 
     if (changedProperties.has('placement')) {
       validateEnum(this, {
-        prop: 'placement',
-        value: this.placement,
+        property: 'placement',
         valid: MENU_PLACEMENTS,
         url: DOCS_URL,
       });

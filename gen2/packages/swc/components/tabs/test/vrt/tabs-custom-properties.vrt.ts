@@ -45,8 +45,7 @@ export default meta;
 // into two groups (Tabs, Tab) since the three-element architecture documents
 // custom properties on separate classes (Tabs.ts, Tab.ts), each verified
 // against its own manifest entry below. TabPanel.ts has no documented
-// `@cssprop` (its CSS only uses the private `--_swc-tab-panel-padding-top`),
-// so there's nothing to verify coverage for there.
+// `@cssprop`, so there's nothing to verify coverage for there.
 
 const TABS_CUSTOM_PROPERTY_CASES: readonly CustomPropertyCase<`--swc-tabs-${string}`>[] =
   [{ property: '--swc-tabs-indicator-color', value: 'magenta' }];

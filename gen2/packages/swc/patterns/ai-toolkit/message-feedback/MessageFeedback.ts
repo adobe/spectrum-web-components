@@ -16,10 +16,15 @@ import { property, queryAll } from 'lit/decorators.js';
 import { Icon } from '@adobe/spectrum-wc/components/icon/Icon.js';
 import { FocusgroupNavigationController } from '@adobe/spectrum-wc-core/controllers/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils/index.js';
 
 import { ThumbDownIcon, ThumbUpIcon } from '../utils/icons/index.js';
 
 import styles from './message-feedback.css';
+
+export const MESSAGE_FEEDBACK_STATUSES = ['positive', 'negative'] as const;
+
+export type MessageFeedbackStatus = (typeof MESSAGE_FEEDBACK_STATUSES)[number];
 
 /**
  * Binary positive / negative feedback control for AI responses.
@@ -40,6 +45,10 @@ import styles from './message-feedback.css';
  */
 export class MessageFeedback extends SpectrumElement {
   public static override readonly tagName = 'swc-message-feedback';
+
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-message-feedback';
+
   public static override readonly dependencies = [Icon];
 
   /**
@@ -52,7 +61,7 @@ export class MessageFeedback extends SpectrumElement {
    * on click and expects the parent to update `status`.
    */
   @property({ type: String, reflect: true })
-  public status?: 'positive' | 'negative';
+  public status?: MessageFeedbackStatus;
 
   /** Accessible label for the feedback button group. */
   @property({ type: String, attribute: 'group-label' })
@@ -84,6 +93,18 @@ export class MessageFeedback extends SpectrumElement {
 
   private _feedbackButtons(): HTMLButtonElement[] {
     return Array.from(this._feedbackButtonNodes ?? []);
+  }
+
+  protected override update(changedProperties: PropertyValues<this>): void {
+    // `status` is optional; unset means no feedback is selected.
+    if (this.status) {
+      validateEnum(this, {
+        property: 'status',
+        valid: MESSAGE_FEEDBACK_STATUSES,
+        url: docsUrl('patterns-ai-toolkit-message-feedback'),
+      });
+    }
+    super.update(changedProperties);
   }
 
   protected override updated(changedProperties: PropertyValues<this>): void {

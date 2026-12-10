@@ -1,0 +1,104 @@
+[
+  {
+    "element": "swc-badge",
+    "name": "variant",
+    "reason": "Spectrum 2 default; the badge migration guide documents informative to neutral.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-card",
+    "name": "variant",
+    "reason": "Spectrum 2 renames standard to primary; the card migration guide documents it.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-status-light",
+    "name": "variant",
+    "reason": "Spectrum 2 default; the status light migration guide documents info to neutral.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-tooltip",
+    "name": "offset",
+    "reason": "The offset now always applies; the tooltip migration guide documents 0 to 4.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-button",
+    "name": "variant",
+    "reason": "Spectrum 2 default; the button migration guide documents accent to primary.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-meter",
+    "name": "variant",
+    "reason": "gen1 rendered an empty variant as informative; the meter migration guide documents the named default.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-progress-circle",
+    "name": "progress",
+    "reason": "A missing progress (null) is the indeterminate state that replaces the indeterminate attribute; the progress circle migration guide documents it.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-tooltip",
+    "name": "variant",
+    "reason": "Spectrum 2 names the neutral default; the tooltip migration guide documents the empty string to neutral.",
+    "rule": "default-changed"
+  },
+  {
+    "element": "swc-button",
+    "name": "pending-label",
+    "reason": "gen2 derives the pending name as \"[label], busy\"; the button migration guide documents it.",
+    "rule": "default-removed"
+  },
+  {
+    "element": "ActionMenu",
+    "name": "selfManageFocusElement",
+    "reason": "Focusable reads this getter on every focus, so a warning there would fire for every consumer. Baseline: remove when the getter is removed.",
+    "rule": "deprecation-without-warning"
+  },
+  {
+    "element": "PickerBase",
+    "name": "selfManageFocusElement",
+    "reason": "Focusable reads this getter on every focus, so a warning there would fire for every consumer. Baseline: remove when the getter is removed.",
+    "rule": "deprecation-without-warning"
+  },
+  {
+    "element": "Picker",
+    "name": "selfManageFocusElement",
+    "reason": "Focusable reads this getter on every focus, so a warning there would fire for every consumer. Baseline: remove when the getter is removed.",
+    "rule": "deprecation-without-warning"
+  },
+  {
+    "element": "Dropzone",
+    "name": "isFilled",
+    "reason": "Dropzone.ts explains it: the filled attribute stays, and the component writes the property itself, so a warning would fire for every consumer.",
+    "rule": "deprecation-without-warning"
+  },
+  {
+    "element": "ActionMenu",
+    "name": "handleHelperFocus",
+    "reason": "Baseline: gen1 predates the rule. Add a deprecation warning in the method body, then remove this entry.",
+    "rule": "deprecation-without-warning"
+  },
+  {
+    "element": "PickerBase",
+    "name": "handleHelperFocus",
+    "reason": "Baseline: gen1 predates the rule. Add a deprecation warning in the method body, then remove this entry.",
+    "rule": "deprecation-without-warning"
+  },
+  {
+    "element": "Picker",
+    "name": "handleHelperFocus",
+    "reason": "Baseline: gen1 predates the rule. Add a deprecation warning in the method body, then remove this entry.",
+    "rule": "deprecation-without-warning"
+  },
+  {
+    "element": "StatusLight",
+    "name": "disabled",
+    "reason": "Baseline: gen1 predates the rule. Add a deprecation warning when disabled is set, then remove this entry.",
+    "rule": "deprecation-without-warning"
+  }
+]

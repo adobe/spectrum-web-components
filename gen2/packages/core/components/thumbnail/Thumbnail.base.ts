@@ -14,6 +14,7 @@ import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
+  docsUrl,
   numberAttribute,
   parseNumericText,
   stringAttribute,
@@ -30,8 +31,7 @@ import {
   type ThumbnailSize,
 } from './Thumbnail.types.js';
 
-const DOCS_URL =
-  'https://spectrum-web-components.adobe.com/?path=/docs/components-thumbnail--docs';
+const DOCS_URL = docsUrl('components-thumbnail');
 
 /**
  * Base class for the thumbnail component.
@@ -130,14 +130,13 @@ export abstract class ThumbnailBase extends SpectrumElement {
     // Invalid values are kept as set; they match no size or fit selector in
     // the stylesheet, so the thumbnail renders the defaults.
     validateEnum(this, {
-      prop: 'size',
+      property: 'size',
       value: parseNumericText(this.size),
       valid: THUMBNAIL_VALID_SIZES,
       url: DOCS_URL,
     });
     validateEnum(this, {
-      prop: 'fit',
-      value: this.fit,
+      property: 'fit',
       valid: THUMBNAIL_VALID_FITS,
       url: DOCS_URL,
     });

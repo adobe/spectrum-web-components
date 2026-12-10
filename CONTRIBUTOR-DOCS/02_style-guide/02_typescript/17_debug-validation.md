@@ -102,8 +102,7 @@ Never call any of these from the constructor: no property values have been set a
 ```ts
 protected override update(changedProperties: PropertyValues): void {
   validateEnum(this, {
-    prop: 'variant',
-    value: this.variant,
+    property: 'variant',
     valid: BadgeBase.VARIANTS,
     url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs',
   });
@@ -112,6 +111,8 @@ protected override update(changedProperties: PropertyValues): void {
 ```
 
 `validateEnum` also accepts numeric enums, such as a numeric `size` or a heading `level`.
+
+`property` must be a public property of the element, and `valid` must be an array of that property's type, so TypeScript rejects a misspelled property or a list for another property. The warning names the attribute that Lit derives from the property's declaration. The check reads `this[property]` unless you pass `value`, for example `value: parseNumericText(this.level)` or a private backing field.
 
 Give a reflected numeric property the `numberAttribute(whenRemoved)` converter from the same utils module. Lit's default `Number` converter parses `size="banana"` to `NaN`, and because a property with a default value has already queued a write to its attribute, the first update then writes `size="NaN"` over the consumer's markup. `numberAttribute` keeps non-numeric text as a string, so that write puts back what the consumer wrote, and it sets `whenRemoved` when the attribute is removed. Give a reflected string property with a default the `stringAttribute(whenRemoved)` converter, so removing its attribute resets it instead of leaving `null` for validation to warn about.
 
@@ -227,27 +228,21 @@ The [reactive update cycle](https://lit.dev/docs/components/lifecycle/#reactive-
 
 ```ts
 protected override update(changedProperties: PropertyValues): void {
-  if (window.__swc?.DEBUG) {
-    const constructor = this.constructor as typeof BadgeBase;
-    // Validate variant value
-    if (!constructor.VARIANTS.includes(this.variant)) {
-      window.__swc.warn(
+  const constructor = constructorOf(this, BadgeBase);
+  // Validate the variant value
+  validateEnum(this, {
+    property: 'variant',
+    valid: constructor.VARIANTS,
+    url: docsUrl('components-badge'),
+  });
+  // Validate a property combination
+  warnIf(
         this,
-        `Invalid variant "${this.variant}". Valid variants: ${constructor.VARIANTS.join(', ')}.`,
-        'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs',
-        { issues: [`variant="${this.variant}"`] }
+    this.outline && !constructor.VARIANTS_SEMANTIC.includes(this.variant),
+    `<${this.localName}> element only supports the outline styling if the variant is a semantic color variant.`,
+    docsUrl('components-badge'),
+    { issues: [...constructor.VARIANTS_SEMANTIC] }
       );
-    }
-    // Validate property combinations
-    if (this.outline && !constructor.VARIANTS_SEMANTIC.includes(this.variant)) {
-      window.__swc.warn(
-        this,
-        `Outline styling requires a semantic variant.`,
-        'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs',
-        { issues: [`outline + variant="${this.variant}"`] }
-      );
-    }
-  }
   super.update(changedProperties);
 }
 ```
@@ -343,7 +338,7 @@ public override connectedCallback(): void {
       window.__swc.warn(
         this,
         `This component should be used inside a <form> element.`,
-        componentDocsHref(this.localName),
+        componentDocsHref(this),
         { issues: ['missing form ancestor'] }
       );
     }
@@ -532,13 +527,16 @@ window.__swc.warn(
 
 **URL format:**
 
-Use the full URL of the element's Storybook docs page:
+Never write a docs URL by hand. Use the helpers from `@adobe/spectrum-wc-core/utils`:
 
 ```ts
-'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs';
+// A named page, by its Storybook docs id (without `--docs`)
+docsUrl('components-badge');
+// The element's own page, in code that more than one element uses
+componentDocsHref(this);
 ```
 
-In code that more than one element uses (a mixin, or a base class with several subclasses), use `componentDocsHref(this.localName)` from `@adobe/spectrum-wc-core/utils`, so each element links to its own page. The page ID comes from the story title, not from the tag name, so make sure the page exists. For example, `<swc-dropzone>` is documented at `components-drop-zone--docs`.
+`componentDocsHref(this)` uses the class's static `docsSlug` when it declares one, and otherwise `components-<tag name without swc->`. The page ID comes from the story title, not from the tag name, so declare `static readonly docsSlug` on every element whose page doesn't follow that rule. For example, `<swc-dropzone>` declares `docsSlug = 'components-drop-zone'`. `yarn validate:docs-urls` fails on a literal docs URL, a slug that names no docs page, and an element whose derived page doesn't exist.
 
 ## Known limitations
 

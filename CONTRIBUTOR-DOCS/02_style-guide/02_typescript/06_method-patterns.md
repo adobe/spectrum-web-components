@@ -83,8 +83,7 @@ protected override update(changedProperties: PropertyValues): void {
   // Validate variant, size, etc. via the shared helpers, before super.update
   // so warnings appear before the render.
   validateEnum(this, {
-    prop: 'variant',
-    value: this.variant,
+    property: 'variant',
     valid: BadgeBase.VARIANTS,
     url: '…',
   });
@@ -123,8 +122,7 @@ protected override firstUpdated(changed: PropertyValues<this>): void {
 ```ts
 protected override update(changedProperties: PropertyValues): void {
   validateEnum(this, {
-    prop: 'variant',
-    value: this.variant,
+    property: 'variant',
     valid: BadgeBase.VARIANTS,
     url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs',
   });

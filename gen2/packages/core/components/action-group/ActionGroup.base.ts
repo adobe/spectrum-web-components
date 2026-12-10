@@ -16,6 +16,8 @@ import { property, queryAssignedElements } from 'lit/decorators.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
+  constructorOf,
+  docsUrl,
   resolveEnum,
   stringAttribute,
   validateEnum,
@@ -27,6 +29,7 @@ import {
   ACTION_GROUP_VALID_SIZES,
   type ActionGroupOrientation,
   type ActionGroupSize,
+  type ActionGroupStaticColor,
 } from './ActionGroup.types.js';
 
 /**
@@ -65,14 +68,16 @@ export abstract class ActionGroupBase extends SizedMixin(SpectrumElement, {
    *
    * Valid orientation values for validation.
    */
-  static readonly ORIENTATIONS: readonly string[] = ACTION_GROUP_ORIENTATIONS;
+  static readonly ORIENTATIONS: readonly ActionGroupOrientation[] =
+    ACTION_GROUP_ORIENTATIONS;
 
   /**
    * @internal
    *
    * Valid static-color values for validation.
    */
-  static readonly STATIC_COLORS: readonly string[] = ACTION_GROUP_STATIC_COLORS;
+  static readonly STATIC_COLORS: readonly ActionGroupStaticColor[] =
+    ACTION_GROUP_STATIC_COLORS;
 
   /**
    * The layout direction of the action group.
@@ -107,8 +112,7 @@ export abstract class ActionGroupBase extends SizedMixin(SpectrumElement, {
   protected get resolvedOrientation(): ActionGroupOrientation {
     return resolveEnum(
       this.orientation,
-      (this.constructor as typeof ActionGroupBase)
-        .ORIENTATIONS as readonly ActionGroupOrientation[],
+      constructorOf(this, ActionGroupBase).ORIENTATIONS,
       'horizontal'
     );
   }
@@ -184,10 +188,9 @@ export abstract class ActionGroupBase extends SizedMixin(SpectrumElement, {
 
   protected override update(changed: PropertyValues<this>): void {
     validateEnum(this, {
-      prop: 'orientation',
-      value: this.orientation,
-      valid: (this.constructor as typeof ActionGroupBase).ORIENTATIONS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-action-group--docs',
+      property: 'orientation',
+      valid: constructorOf(this, ActionGroupBase).ORIENTATIONS,
+      url: docsUrl('components-action-group'),
     });
     super.update(changed);
   }
