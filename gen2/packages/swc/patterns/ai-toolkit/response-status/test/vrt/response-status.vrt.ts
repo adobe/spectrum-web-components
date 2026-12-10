@@ -157,7 +157,7 @@ const renderStep = ({
 
 type StatusCase = {
   status: ResponseStatusStatus;
-  label?: string;
+  label?: string | undefined;
   lang?: string;
   open?: boolean;
   steps?: unknown;

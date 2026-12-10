@@ -715,7 +715,7 @@ export const DisabledStateLifecycleTest: Story = {
     await step(
       'items added or removed while disabled follow the group',
       async () => {
-        const added = document.createElement('swc-radio') as Radio;
+        const added = document.createElement('swc-radio');
         added.value = 'pickup';
         const label = document.createElement('span');
         label.slot = 'label';
@@ -1439,6 +1439,7 @@ export const StatusWarningsTest: Story = {
     await step('valid is not accepted and produces a warning', () =>
       withWarningSpy(async (calls) => {
         const group = await fixture<RadioGroup>(html`
+          <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
           <swc-radio-group field-status="valid">
             <span slot="label">Shipping</span>
             <swc-radio value="express">
@@ -1547,7 +1548,7 @@ export const LateDefinedRadiosTest: Story = {
   `,
   play: async ({ canvasElement, step }) => {
     const tagName = `late-radio-${Math.random().toString(36).slice(2, 8)}`;
-    const group = document.createElement('swc-radio-group') as RadioGroup;
+    const group = document.createElement('swc-radio-group');
     group.fieldStatus = 'disabled';
     group.selected = 'b';
     group.setAttribute('size', 'l');
@@ -1610,7 +1611,7 @@ export const LateAddedSelectionTest: Story = {
       canvasElement,
       'swc-radio-group'
     );
-    const item = document.createElement('swc-radio') as Radio;
+    const item = document.createElement('swc-radio');
     item.value = '2';
     const label = document.createElement('span');
     label.slot = 'label';
@@ -1634,6 +1635,7 @@ export const LateAddedSelectionTest: Story = {
 export const InitialCheckedRadioTest: Story = {
   render: () => html`
     <swc-radio-group selected="1">
+      <!-- @ts-ignore: A non-radio child with radio attributes tests that the group ignores it. -->
       <span slot="label" checked value="not-a-radio">Favorite color</span>
       <swc-radio value="1"><span slot="label">Red</span></swc-radio>
       <swc-radio value="2" checked><span slot="label">Green</span></swc-radio>
@@ -1706,7 +1708,7 @@ export const FormStateRestoreBeforeFirstUpdateTest: Story = {
   `,
   play: async ({ canvasElement }) => {
     const form = canvasElement.querySelector('form') as HTMLFormElement;
-    const group = document.createElement('swc-radio-group') as RadioGroup;
+    const group = document.createElement('swc-radio-group');
     group.name = 'color';
     group.innerHTML = `
       <span slot="label">Favorite color</span>
@@ -2092,7 +2094,7 @@ export const SubmittableSelectionTest: Story = {
     });
 
     await step('a radio added later with that value is submitted', async () => {
-      const item = document.createElement('swc-radio') as Radio;
+      const item = document.createElement('swc-radio');
       item.value = 'missing';
       item.textContent = 'Overnight';
       group.append(item);
@@ -2359,7 +2361,7 @@ export const ExternalCheckedWarningTest: Story = {
           'appending a checked radio with another value warns',
           async () => {
             warnCalls.length = 0;
-            const late = document.createElement('swc-radio') as Radio;
+            const late = document.createElement('swc-radio');
             late.value = '4';
             late.setAttribute('checked', '');
             group.append(late);
@@ -2374,7 +2376,7 @@ export const ExternalCheckedWarningTest: Story = {
             warnCalls.length = 0;
             group.selected = '5';
             await group.updateComplete;
-            const matching = document.createElement('swc-radio') as Radio;
+            const matching = document.createElement('swc-radio');
             matching.value = '5';
             matching.setAttribute('checked', '');
             group.append(matching);

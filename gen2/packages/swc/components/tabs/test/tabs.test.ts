@@ -1832,14 +1832,14 @@ export const IconOnlyTabAriaLabelTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 const createTab = (tabId: string): Tab => {
-  const tab = document.createElement('swc-tab') as Tab;
+  const tab = document.createElement('swc-tab');
   tab.tabId = tabId;
   tab.textContent = `Tab ${tabId}`;
   return tab;
 };
 
 const createPanel = (tabId: string): TabPanel => {
-  const panel = document.createElement('swc-tab-panel') as TabPanel;
+  const panel = document.createElement('swc-tab-panel');
   panel.tabId = tabId;
   panel.textContent = `Panel ${tabId}`;
   return panel;
@@ -1851,7 +1851,7 @@ const settle = async (tabs: Tabs, elements: HTMLElement[]): Promise<void> => {
     elements.map(
       (el) =>
         (el as HTMLElement & { updateComplete?: Promise<boolean> })
-          .updateComplete
+          .updateComplete ?? Promise.resolve(true)
     )
   );
   await new Promise((r) => requestAnimationFrame(r));
@@ -2214,6 +2214,7 @@ export const ReplacedCustomTagTabsTest: Story = {
 export const PlainRoleTabPanelLinkTest: Story = {
   render: () => html`
     <swc-tabs accessible-label="Plain role tab test">
+      <!-- @ts-ignore: A plain role="tab" element tests linking a panel by tab-id. -->
       <div role="tab" id="plain-tab" tab-id="plain">Plain tab</div>
       <swc-tab-panel tab-id="plain"><p>Plain panel</p></swc-tab-panel>
     </swc-tabs>

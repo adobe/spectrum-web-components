@@ -66,6 +66,7 @@ Pre-commit hooks via `lint-staged` run linting and formatting on staged files au
 | ESLint    | `eslint.config.js`    | Flat config at root                |
 | Stylelint | `stylelint.config.js` | With custom `swc/header` plugin    |
 | Prettier  | `.prettierrc.yaml`    | Separate formatter (not in ESLint) |
+| lit-analyzer | `ts-lit-plugin` entry in `gen2/tsconfig.json`, run by `scripts/lint-lit.js` | Lit template bindings in gen2 core and swc |
 
 ### ESLint plugins
 
@@ -133,6 +134,7 @@ The local stylelint plugin (`linters/stylelint-plugin`) adds `swc/host-hidden` (
 | `yarn lint:eslint`     | Check JavaScript/TypeScript only          |
 | `yarn lint:styles`     | Check CSS only                            |
 | `yarn lint:prettier`   | Check formatting only                     |
+| `yarn lint:lit`        | Check gen2 Lit templates with lit-analyzer |
 | `yarn format`          | Fix all (ESLint, Stylelint, Prettier)     |
 | `yarn format:eslint`   | Fix JavaScript/TypeScript only            |
 | `yarn format:styles`   | Fix CSS only                              |
@@ -189,6 +191,7 @@ Linting runs automatically on staged files when you commit via `lint-staged`. Th
 
 - **CSS files**: Stylelint with autofix, then Prettier
 - **TypeScript and JavaScript files** (including `.tsx`): ESLint with autofix, then Prettier
+- **gen2 core and swc TypeScript**: `yarn lint:lit` over all of gen2, because a template can break when another element's API changes
 - **Other files**: Prettier only
 
 If the pre-commit hook fails, fix the reported issues and commit again.
@@ -225,6 +228,9 @@ If linting isn't working in your IDE:
 - Import sorting via `simple-import-sort` with custom groups
 - Accessibility linting via `eslint-plugin-lit-a11y` with targeted allow-lists
 - Stylelint enforces design tokens via `stylelint-declaration-strict-value`
+- `yarn type-check:gen2` covers every tracked gen2 TypeScript file: the core, icons, and swc packages, plus `core/tsconfig.test.json` (core tests, stories, and demo hosts), `icons/tsconfig.test.json`, `swc/tsconfig.src.json`, `swc/.storybook/tsconfig.json`, and `tools/tsconfig.json`. `yarn validate:tsc-coverage` fails when a tracked file is in none of them. Core and swc compile with `exactOptionalPropertyTypes` (an optional property that may be set to `undefined` declares `| undefined`). Core source and swc source (`tsconfig.src.json`) also use `noUncheckedIndexedAccess` and `noPropertyAccessFromIndexSignature`; tests and stories don't yet
+- Type-aware typescript-eslint rules run on `gen2/packages/{core,swc}`: each file is linted with the program from `yarn type-check:gen2` that checks it. `await-thenable`, `no-misused-promises`, `no-unnecessary-type-assertion`, `switch-exhaustiveness-check`, and `ban-ts-comment` (a `@ts-expect-error` needs a description; `@ts-ignore` is banned) apply to source, tests, and stories, but not to `swc/.storybook/**`; `no-floating-promises` applies to source only, because Storybook's `expect` matchers are typed as promises. Mark an intentional fire-and-forget call with `void`. `no-unnecessary-condition` is off: most of its findings are guards for DOM and global types that are wrong before an element connects
+- `yarn lint:lit` (`scripts/lint-lit.js`) runs lit-analyzer in strict mode on gen2 core and swc, with the rules in the `ts-lit-plugin` entry of `gen2/tsconfig.json`. Unknown tags, attributes, properties, and slots, and binding values of the wrong type, are errors. The wrapper teaches lit-analyzer 2.0.3 Lit 3's `nothing` and newer HTML data. It knows elements from `HTMLElementTagNameMap` and `@property` decorators, so a demo host declares its properties with `@property`, not `static properties`. To skip one template node on purpose, such as a test that passes an invalid value, put `<!-- @ts-ignore: <reason> -->` before it, without a backtick in the reason
 
 ### 1st-gen
 

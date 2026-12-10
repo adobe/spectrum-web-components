@@ -25,7 +25,7 @@ const args = {
   size: 'm',
 };
 
-const argTypes = {
+const argTypes: Meta['argTypes'] = {
   size: {
     control: 'text',
     description:

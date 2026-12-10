@@ -196,6 +196,7 @@ export const LightDomTextIgnoredTest: Story = {
 
 export const InvalidSizeTest: Story = {
   render: () => html`
+    <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-close-button size="XL" accessible-label="Close"></swc-close-button>
   `,
   play: async ({ canvasElement, step }) => {

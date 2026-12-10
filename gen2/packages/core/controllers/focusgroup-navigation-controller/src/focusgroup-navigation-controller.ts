@@ -93,7 +93,7 @@ export type FocusgroupNavigationOptions = {
    * description or a keyboard shortcut. Return an empty string to fall back to the default
    * chain for that item.
    */
-  getTypeaheadLabel?: (item: HTMLElement) => string;
+  getTypeaheadLabel?: ((item: HTMLElement) => string) | undefined;
 
   /**
    * When set to a **non-zero** integer, **Page Up** / **Page Down** move focus by that many
@@ -103,7 +103,7 @@ export type FocusgroupNavigationOptions = {
    * length). Omitted, `0`, `NaN`, and non-finite values disable page keys. The sign of the
    * number is ignored; only the magnitude is used.
    */
-  pageStep?: number;
+  pageStep?: number | undefined;
 };
 
 // ─────────────────────────
@@ -368,7 +368,8 @@ export class FocusgroupNavigationController implements ReactiveController {
     this.cachedEligibleItems = null;
     this.cachedRows = null;
     const items = this.getEligibleItems();
-    if (items.length === 0) {
+    const [firstItem] = items;
+    if (!firstItem) {
       for (const el of this.getRawItems()) {
         el.tabIndex = -1;
       }
@@ -388,7 +389,7 @@ export class FocusgroupNavigationController implements ReactiveController {
         ? this.lastFocused
         : null) ??
       this.getActiveItem() ??
-      items[0];
+      firstItem;
 
     this.applyRovingTabindex(preferred, 'refresh');
   }
@@ -704,11 +705,12 @@ export class FocusgroupNavigationController implements ReactiveController {
         el.tabIndex = -1;
       }
     }
-    if (items.length === 0) {
+    const [firstItem] = items;
+    if (!firstItem) {
       return;
     }
 
-    let safeActive = eligibleSet.has(active) ? active : items[0];
+    let safeActive = eligibleSet.has(active) ? active : firstItem;
 
     // Natively disabled elements cannot receive focus even with tabindex="0".
     // Fall through to the first non-disabled eligible item so the group
@@ -847,9 +849,9 @@ export class FocusgroupNavigationController implements ReactiveController {
     if (!this.options.memory) {
       this.cachedEligibleItems = null;
       this.cachedRows = null;
-      const items = this.getEligibleItems();
-      if (items.length > 0) {
-        this.applyRovingTabindex(items[0], 'focus');
+      const [firstItem] = this.getEligibleItems();
+      if (firstItem) {
+        this.applyRovingTabindex(firstItem, 'focus');
       }
     }
   }
@@ -1344,8 +1346,8 @@ export class FocusgroupNavigationController implements ReactiveController {
     grid: HTMLElement[][],
     el: HTMLElement
   ): { row: number; col: number } | null {
-    for (let r = 0; r < grid.length; r++) {
-      const c = grid[r].indexOf(el);
+    for (const [r, row] of grid.entries()) {
+      const c = row.indexOf(el);
       if (c !== -1) {
         return { row: r, col: c };
       }

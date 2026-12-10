@@ -17,7 +17,7 @@ import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot
 import { SlotTextController } from '@adobe/spectrum-wc-core/controllers/slot-text-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
-  type ElementSize,
+  ElementSize,
   SizedMixin,
 } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
@@ -76,7 +76,7 @@ export abstract class ButtonBase<
    * `aria-label`. Required for icon-only buttons, which have no visible text.
    */
   @property({ type: String, attribute: 'accessible-label' })
-  public accessibleLabel?: string;
+  public accessibleLabel?: string | undefined;
 
   // ──────────────────────
   //     CONTROLLERS

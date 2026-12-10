@@ -793,9 +793,9 @@ export const VariantsTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders all valid tooltip variants', async () => {
       for (const variant of TOOLTIP_VARIANTS) {
-        const tooltip = canvasElement.querySelector(
+        const tooltip = canvasElement.querySelector<Tooltip>(
           `swc-tooltip[variant="${variant}"]`
-        ) as Tooltip | null;
+        );
         expect(
           tooltip,
           `tooltip with variant="${variant}" is rendered`
@@ -1152,9 +1152,8 @@ export const PlacementControllerTest: Story = {
     await step('positions the tip element via arrow middleware', async () => {
       // The arrow middleware writes translate on the tip span so the tip
       // tracks the trigger center independently of any cross-axis shift.
-      const tip = tooltip.shadowRoot?.querySelector(
-        '.swc-Tooltip-tip'
-      ) as HTMLElement | null;
+      const tip =
+        tooltip.shadowRoot?.querySelector<HTMLElement>('.swc-Tooltip-tip');
       await waitFor(
         () =>
           expect(
@@ -1166,9 +1165,8 @@ export const PlacementControllerTest: Story = {
     });
 
     await step('clears the inline position styles when closed', async () => {
-      const tip = tooltip.shadowRoot?.querySelector(
-        '.swc-Tooltip-tip'
-      ) as HTMLElement | null;
+      const tip =
+        tooltip.shadowRoot?.querySelector<HTMLElement>('.swc-Tooltip-tip');
 
       tooltip.open = false;
 
@@ -1255,7 +1253,7 @@ export const ShadowRootScopeTest: Story = {
     trigger.id = 'sr-trigger';
     trigger.textContent = 'Trigger';
 
-    const tooltip = document.createElement('swc-tooltip') as Tooltip;
+    const tooltip = document.createElement('swc-tooltip');
     tooltip.setAttribute('placement', 'top');
     tooltip.textContent = 'Shadow-scoped tooltip';
 

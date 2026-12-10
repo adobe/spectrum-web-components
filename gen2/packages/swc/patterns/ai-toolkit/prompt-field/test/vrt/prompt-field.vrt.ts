@@ -27,7 +27,6 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
-import type { PixelLoader } from '../../../pixel-loader/index.js';
 import type { PromptField } from '../../PromptField.js';
 
 // Metadata
@@ -194,7 +193,7 @@ const renderField = ({
   return html`
     <div style=${width}>
       <swc-prompt-field
-        label="Prompt"
+        accessible-label="Prompt"
         placeholder="Ask a question, share an idea, or add a task."
         variant=${variant}
         size=${size}
@@ -378,7 +377,7 @@ const pauseLoaders = async ({
   canvasElement.querySelectorAll('swc-prompt-field').forEach((field) => {
     const loader = field.shadowRoot?.querySelector('swc-pixel-loader');
     if (loader) {
-      (loader as PixelLoader).paused = true;
+      loader.paused = true;
     }
   });
 };

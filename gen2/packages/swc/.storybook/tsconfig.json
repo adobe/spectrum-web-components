@@ -1,0 +1,23 @@
+{
+  // Type-checks the Storybook config, docs blocks, addons, and loaders. The
+  // swc project covers the helpers and decorators that stories import, so
+  // they come from its declarations here. Nothing is written. `jsx` is the
+  // classic runtime because Storybook's manager builder compiles with
+  // `React.createElement`, so every TSX file imports React.
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    // React's DOM prop types aren't written for it.
+    "exactOptionalPropertyTypes": false,
+    "jsx": "react",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noEmit": true,
+    "rootDir": "../../..",
+    "types": ["mdx", "node"]
+  },
+  "exclude": ["helpers/**", "decorators/**", "utils/color-scheme.ts"],
+  "extends": "../tsconfig.json",
+  "include": ["**/*.ts", "**/*.tsx", "../custom-elements-json-env.d.ts"],
+  "references": [{ "path": "../" }]
+}

@@ -32,7 +32,7 @@ addons.register(ADDON_ID, () => {
     type: types.PANEL,
     title: 'Screen Reader',
     render: ({ active }) => (
-      <AddonPanel active={active}>
+      <AddonPanel active={active ?? false}>
         <ScreenReaderPanelReact />
       </AddonPanel>
     ),

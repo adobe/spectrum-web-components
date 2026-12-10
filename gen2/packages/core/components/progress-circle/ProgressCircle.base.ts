@@ -32,7 +32,7 @@ import {
 import {
   PROGRESS_CIRCLE_STATIC_COLORS,
   PROGRESS_CIRCLE_VALID_SIZES,
-  type ProgressCircleStaticColor,
+  ProgressCircleStaticColor,
 } from './ProgressCircle.types.js';
 
 /**
@@ -72,7 +72,7 @@ export abstract class ProgressCircleBase extends SizedMixin(SpectrumElement, {
    * When set to 'black', the component uses black styling for images with a light tinted background.
    */
   @property({ type: String, reflect: true, attribute: 'static-color' })
-  public staticColor?: ProgressCircleStaticColor;
+  public staticColor?: ProgressCircleStaticColor | undefined;
 
   /**
    * Accessible label for the progress circle.

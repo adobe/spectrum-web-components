@@ -30,7 +30,7 @@ export const IsFocusVisibleInTreeTest: Story = {
     const button = canvasElement.querySelector('#probe') as HTMLButtonElement;
 
     await step('returns false when nothing is focused', () => {
-      (getActiveElement() as HTMLElement | null)?.blur();
+      getActiveElement()?.blur();
       expect(isFocusVisibleInTree(document)).toBe(false);
     });
 
@@ -63,6 +63,6 @@ export const IsFocusVisibleInTreeTest: Story = {
       }
     });
 
-    (getActiveElement() as HTMLElement | null)?.blur();
+    getActiveElement()?.blur();
   },
 };

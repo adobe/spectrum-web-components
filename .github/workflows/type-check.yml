@@ -11,9 +11,10 @@ name: Type Check
 # It also runs on pushes to main, so a semantic conflict between two pull
 # requests that each passed shows up right after the merge.
 #
-# Lit-template semantics (unknown tag/attribute, binding types) are a dev-time
-# concern handled in the editor; ESLint (eslint-plugin-lit / -lit-a11y / -wc)
-# covers template syntax and a11y in lint.yml.
+# `yarn lint:lit` then runs lit-analyzer over the gen2 templates (unknown
+# tags, attributes, properties, and slots, and binding types). ESLint
+# (eslint-plugin-lit / -lit-a11y / -wc) covers template syntax and a11y in
+# lint.yml.
 #
 
 on:
@@ -89,3 +90,8 @@ jobs:
           yarn type-check
           echo "::remove-matcher owner=tsc::"
           echo "::remove-matcher owner=tsc-build::"
+
+      # Runs even when the type check fails, so one run reports both.
+      - name: Check Lit templates
+        if: ${{ !cancelled() }}
+        run: yarn lint:lit

@@ -43,6 +43,9 @@ export default {
       `prettier --cache --no-error-on-unmatched-pattern --ignore-unknown --log-level silent --write ${quote(files)}`,
     ];
   },
+  // A template can break when another element's API changes, so this checks
+  // all of gen2, not only the staged files.
+  'gen2/packages/{core,swc}/**/*.ts': () => 'node scripts/lint-lit.js',
   '1st-gen/{packages,tools}/*/src/**/!(*.css).ts': [
     'yarn workspace @spectrum-web-components/1st-gen lit-analyzer',
   ],

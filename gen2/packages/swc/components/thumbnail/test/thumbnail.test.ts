@@ -126,7 +126,7 @@ export const DefaultAttributesReflectTest: Story = {
     await step(
       'reflects default size and fit on an element created without attributes',
       async () => {
-        const thumbnail = document.createElement('swc-thumbnail') as Thumbnail;
+        const thumbnail = document.createElement('swc-thumbnail');
         canvasElement.appendChild(thumbnail);
         await thumbnail.updateComplete;
 
@@ -225,6 +225,7 @@ export const InvalidSizeInMarkupTest: Story = {
       () =>
         withWarningSpy(async (warnCalls) => {
           const thumbnail = await fixture<Thumbnail>(html`
+            <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
             <swc-thumbnail size="banana">
               <img src="a.png" alt="" />
             </swc-thumbnail>
@@ -433,9 +434,9 @@ export const SizesTest: Story = {
       ).toBe(Thumbnail.VALID_SIZES.length);
 
       for (const size of Thumbnail.VALID_SIZES) {
-        const thumbnail = canvasElement.querySelector(
+        const thumbnail = canvasElement.querySelector<Thumbnail>(
           `swc-thumbnail[size="${size}"]`
-        ) as Thumbnail | null;
+        );
         expect(thumbnail, `thumbnail with size=${size} exists`).toBeTruthy();
         await thumbnail?.updateComplete;
         expect(thumbnail?.size, `size property for size=${size}`).toBe(size);
@@ -476,9 +477,9 @@ export const FitOptionsTest: Story = {
       'applies the matching computed object-fit for each fit value',
       async () => {
         for (const fit of THUMBNAIL_VALID_FITS) {
-          const thumbnail = canvasElement.querySelector(
+          const thumbnail = canvasElement.querySelector<Thumbnail>(
             `swc-thumbnail[fit="${fit}"]`
-          ) as Thumbnail | null;
+          );
           expect(thumbnail, `thumbnail with fit=${fit} exists`).toBeTruthy();
           await thumbnail?.updateComplete;
 
@@ -717,7 +718,7 @@ export const MissingAltWarningTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('warns exactly once for a missing accessible name', () =>
       withWarningSpy(async (warnCalls) => {
-        const thumbnail = document.createElement('swc-thumbnail') as Thumbnail;
+        const thumbnail = document.createElement('swc-thumbnail');
         thumbnail.innerHTML = '<img src="a.png" />';
         canvasElement.appendChild(thumbnail);
         const slotChanged = new Promise((resolve) =>
@@ -741,9 +742,7 @@ export const DecorativeNoWarningTest: Story = {
       'does not warn for a decorative thumbnail whose image has no alt',
       () =>
         withWarningSpy(async (warnCalls) => {
-          const thumbnail = document.createElement(
-            'swc-thumbnail'
-          ) as Thumbnail;
+          const thumbnail = document.createElement('swc-thumbnail');
           thumbnail.decorative = true;
           thumbnail.innerHTML = '<img src="a.png" />';
           canvasElement.appendChild(thumbnail);
@@ -844,9 +843,7 @@ export const EmptyAltNoWarningTest: Story = {
       'does not warn when a non-decorative image has an explicit empty alt',
       () =>
         withWarningSpy(async (warnCalls) => {
-          const thumbnail = document.createElement(
-            'swc-thumbnail'
-          ) as Thumbnail;
+          const thumbnail = document.createElement('swc-thumbnail');
           thumbnail.innerHTML = '<img src="a.png" alt="" />';
           canvasElement.appendChild(thumbnail);
           await thumbnail.updateComplete;
@@ -885,9 +882,7 @@ export const AccessibleNameNoWarningTest: Story = {
         `does not warn when the slotted image has an accessible name via ${label}`,
         () =>
           withWarningSpy(async (warnCalls) => {
-            const thumbnail = document.createElement(
-              'swc-thumbnail'
-            ) as Thumbnail;
+            const thumbnail = document.createElement('swc-thumbnail');
             thumbnail.innerHTML = markup;
             canvasElement.appendChild(thumbnail);
             if (externalLabel) {

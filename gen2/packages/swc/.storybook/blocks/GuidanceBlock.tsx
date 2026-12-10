@@ -15,6 +15,7 @@ import {
   Markdown,
   type Of,
   Source,
+  type SourceProps,
   useOf,
 } from '@storybook/addon-docs/blocks';
 import React, { Fragment } from 'react';
@@ -174,7 +175,7 @@ function renderGuidanceContent(content: string) {
           return (
             <Source
               key={index}
-              language={part.language}
+              language={part.language as SourceProps['language']}
               code={part.content}
               dark={true}
             />

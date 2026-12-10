@@ -96,7 +96,7 @@ export class ActionGroup extends ActionGroupBase {
    * - `"black"`: use on light backgrounds.
    */
   @property({ type: String, reflect: true, attribute: 'static-color' })
-  public staticColor?: ActionGroupStaticColor;
+  public staticColor?: ActionGroupStaticColor | undefined;
 
   // ────────────────────
   //     API OVERRIDES
@@ -151,7 +151,7 @@ export class ActionGroup extends ActionGroupBase {
    * `slotchange` does not fire for attribute-only updates or reconnect with
    * unchanged slotted content.
    */
-  private childObserver?: MutationObserver;
+  private childObserver?: MutationObserver | undefined;
 
   public static override get styles(): CSSResultArray {
     return [styles];

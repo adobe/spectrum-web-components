@@ -103,7 +103,7 @@ const renderModPropertyCase = (
   return html`
     <div style="inline-size: 240px;">
       <swc-text-field
-        style=${overrideStyle}
+        style=${ifDefined(overrideStyle)}
         value="Sample value"
         field-status=${ifDefined(showsError ? 'invalid' : undefined)}
         label-position="side"

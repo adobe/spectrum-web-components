@@ -229,6 +229,7 @@ export const InvalidSizeInMarkupTest: Story = {
       () =>
         withWarningSpy(async (warnCalls) => {
           const avatar = await fixture<Avatar>(html`
+            <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
             <swc-avatar
               src=${PLACEHOLDER_SRC}
               alt=""
@@ -394,9 +395,9 @@ export const SizesTest: Story = {
       ).toBe(AVATAR_VALID_SIZES.length);
 
       for (const size of AVATAR_VALID_SIZES) {
-        const avatar = canvasElement.querySelector(
+        const avatar = canvasElement.querySelector<Avatar>(
           `swc-avatar[size="${size}"]`
-        ) as Avatar | null;
+        );
         expect(avatar, `avatar with size=${size} exists`).toBeTruthy();
         await avatar?.updateComplete;
         expect(avatar?.size, `size property for size=${size}`).toBe(size);
@@ -466,7 +467,7 @@ export const MissingAltWarningOnFirstRenderTest: Story = {
           const container = canvasElement.querySelector(
             '#avatar-warning-container'
           )!;
-          const avatar = document.createElement('swc-avatar') as Avatar;
+          const avatar = document.createElement('swc-avatar');
           avatar.src = PLACEHOLDER_SRC;
           container.appendChild(avatar);
           await avatar.updateComplete;

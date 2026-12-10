@@ -312,7 +312,9 @@ export const PendingAriaAttributesTest: Story = {
 
 export const InvalidSizeTest: Story = {
   render: () => html`
+    <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-button size="M">Uppercase</swc-button>
+    <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-button size="banana">Invalid</swc-button>
     <swc-button>Default</swc-button>
     <swc-button size="l">Large</swc-button>

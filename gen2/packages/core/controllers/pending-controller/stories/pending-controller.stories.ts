@@ -25,7 +25,7 @@ const args = {
   label: 'Save',
 };
 
-const argTypes = {
+const argTypes: Meta['argTypes'] = {
   pending: {
     control: 'boolean',
     description:

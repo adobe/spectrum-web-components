@@ -18,6 +18,7 @@ import {
   classifyFiles,
   parseArgs,
   parseEslint,
+  parseLitAnalyzer,
   parsePrettier,
   parseTsc,
   parseVitest,
@@ -39,6 +40,39 @@ const planFor = (files, options = {}) =>
       classifyFiles(files)
     ).map((check) => [check.name, check.run])
   );
+
+describe('verify: lit-analyzer', () => {
+  test('runs over all of gen2 when core or swc TypeScript changes', () => {
+    assert.equal(
+      planFor(['gen2/packages/swc/components/badge/Badge.ts']).lit,
+      true
+    );
+    assert.equal(planFor(['gen2/tsconfig.json']).lit, true);
+    assert.equal(planFor(['tsconfig.base.json']).lit, true);
+    assert.equal(
+      planFor(['gen2/packages/icons/src/swc-icon-edit.ts']).lit,
+      true
+    );
+    assert.equal(planFor(['gen2/packages/swc/badge.css']).lit, false);
+  });
+  test('parses findings', () => {
+    assert.deepEqual(
+      parseLitAnalyzer(
+        'gen2/packages/swc/x.ts:3:6: no-unknown-tag-name: Unknown tag <swc-badgee>.\n1 file(s), 1 finding(s)'
+      ),
+      [
+        {
+          file: 'gen2/packages/swc/x.ts',
+          line: 3,
+          column: 6,
+          severity: 'error',
+          rule: 'no-unknown-tag-name',
+          message: 'Unknown tag <swc-badgee>.',
+        },
+      ]
+    );
+  });
+});
 
 describe('verify: file selection', () => {
   test('lints gen2 and root files strictly and skips gen1', () => {
@@ -81,6 +115,7 @@ describe('verify: file selection', () => {
       stylelint: false,
       prettier: true,
       typecheck: false,
+      lit: false,
       validate: true,
       ai: true,
       knip: false,

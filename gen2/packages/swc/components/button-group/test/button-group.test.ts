@@ -342,9 +342,9 @@ export const SizesTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders groups in all valid sizes', async () => {
       for (const size of BUTTON_GROUP_SIZES) {
-        const group = canvasElement.querySelector(
+        const group = canvasElement.querySelector<ButtonGroup>(
           `swc-button-group[size="${size}"]`
-        ) as ButtonGroup | null;
+        );
         expect(group, `group with size="${size}" is rendered`).toBeTruthy();
         await group?.updateComplete;
         expect(group?.size, `group size property is "${size}"`).toBe(size);
@@ -358,9 +358,9 @@ export const OrientationsTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders groups in all valid orientations', async () => {
       for (const orientation of BUTTON_GROUP_ORIENTATIONS) {
-        const group = canvasElement.querySelector(
+        const group = canvasElement.querySelector<ButtonGroup>(
           `swc-button-group[orientation="${orientation}"]`
-        ) as ButtonGroup | null;
+        );
         expect(
           group,
           `group with orientation="${orientation}" is rendered`
@@ -403,9 +403,9 @@ export const AlignmentTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders groups in all valid alignments', async () => {
       for (const align of BUTTON_GROUP_ALIGNMENTS) {
-        const group = canvasElement.querySelector(
+        const group = canvasElement.querySelector<ButtonGroup>(
           `swc-button-group[align="${align}"]`
-        ) as ButtonGroup | null;
+        );
         expect(group, `group with align="${align}" is rendered`).toBeTruthy();
         await group?.updateComplete;
         expect(group?.align, `group align property is "${align}"`).toBe(align);

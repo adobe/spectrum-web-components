@@ -17,7 +17,7 @@ import {
   PropertyValues,
   type TemplateResult,
 } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import { computePosition, offset } from '@floating-ui/dom';
 
 import { HoverController } from '../index.js';
@@ -63,29 +63,21 @@ class DemoHoverHostBase extends LitElement {
     }
   `;
 
-  static override properties = {
-    delay: { type: Number },
-    closeDelay: { type: Number, attribute: 'close-delay' },
-    manual: { type: Boolean },
-    disabled: { type: Boolean },
-    triggerId: { type: String, attribute: 'trigger-id' },
-  };
-
-  declare delay: number;
-  declare closeDelay: number;
-  declare manual: boolean;
-  declare disabled: boolean;
-  declare triggerId: string;
+  @property({ type: Number })
+  delay: number = 100;
+  @property({ type: Number, attribute: 'close-delay' })
+  closeDelay: number = 300;
+  @property({ type: Boolean })
+  manual: boolean = false;
+  @property({ type: Boolean })
+  disabled: boolean = false;
+  @property({ type: String, attribute: 'trigger-id' })
+  triggerId: string = '';
 
   private hoverController: HoverController;
 
   constructor(warmStateKey: string) {
     super();
-    this.delay = 100;
-    this.closeDelay = 300;
-    this.manual = false;
-    this.disabled = false;
-    this.triggerId = '';
     this.hoverController = new HoverController(this, { warmStateKey });
   }
 
@@ -95,7 +87,7 @@ class DemoHoverHostBase extends LitElement {
       this.setAttribute('popover', 'auto');
     }
     this.addEventListener('toggle', (event) => {
-      if ((event as ToggleEvent).newState !== 'open') {
+      if (event.newState !== 'open') {
         return;
       }
       const trigger = this.triggerId

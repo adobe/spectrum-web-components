@@ -208,7 +208,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
 
   // Cancels the pending `_afterTransition` run armed by the last open/close
   // cycle, matching `Popover.base.ts`'s own field of the same name.
-  private _cancelAfterTransition?: () => void;
+  private _cancelAfterTransition?: (() => void) | undefined;
 
   // The menu owns its rows' size, the way `swc-accordion` owns its items'.
   // Authoring it per row would let one menu render mismatched rows, and

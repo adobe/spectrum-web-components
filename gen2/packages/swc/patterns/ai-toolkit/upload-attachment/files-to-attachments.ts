@@ -31,14 +31,14 @@ export interface UploadAttachmentData {
    * with `revokeAttachment()` when the attachment is dismissed, submitted,
    * or no longer rendered.
    */
-  readonly thumbnailUrl?: string;
+  readonly thumbnailUrl?: string | undefined;
 
   /**
    * Upper-case file-type label for non-image files, for example "PDF".
    * Undefined for images and when the type can't be determined; supply your
    * own localized fallback (for example, "File") in that case.
    */
-  readonly badgeLabel?: string;
+  readonly badgeLabel?: string | undefined;
 }
 
 /** Options for `filesToAttachments()`. */
@@ -88,7 +88,7 @@ function getBadgeLabel(file: File): string | undefined {
     return extension.toUpperCase();
   }
 
-  const mimeType = file.type.split(';', 1)[0].trim().toLowerCase();
+  const mimeType = file.type.replace(/;.*/, '').trim().toLowerCase();
   if (MIME_BADGE_LABELS[mimeType]) {
     return MIME_BADGE_LABELS[mimeType];
   }

@@ -274,7 +274,7 @@ export const StartsOpenNoPhantomEventTest: Story = {
       'does not dispatch swc-open when the menu starts already open',
       async () => {
         let openFired = false;
-        const menu = document.createElement('swc-menu') as Menu;
+        const menu = document.createElement('swc-menu');
         menu.addEventListener('swc-open', () => (openFired = true));
         menu.setAttribute('for', 'starts-open-trigger');
         menu.open = true;
@@ -594,7 +594,7 @@ export const ShadowRootScopeTest: Story = {
     trigger.id = 'sr-menu-trigger';
     trigger.textContent = 'Trigger';
 
-    const menu = document.createElement('swc-menu') as Menu;
+    const menu = document.createElement('swc-menu');
     menu.innerHTML =
       '<swc-menu-item><span slot="label">Cut</span></swc-menu-item>';
 
@@ -1382,7 +1382,7 @@ export const DisconnectCleanupTest: Story = {
     const mount = canvasElement.querySelector(
       '#disconnect-mount'
     ) as HTMLElement;
-    const menu = document.createElement('swc-menu') as Menu;
+    const menu = document.createElement('swc-menu');
     menu.setAttribute('for', 'disconnect-trigger');
     menu.innerHTML =
       '<swc-menu-item><span slot="label">Cut</span></swc-menu-item>';
@@ -1422,7 +1422,7 @@ export const DisconnectCleanupTest: Story = {
         trigger2.textContent = 'Edit 2';
         canvasElement.appendChild(trigger2);
 
-        const menu2 = document.createElement('swc-menu') as Menu;
+        const menu2 = document.createElement('swc-menu');
         menu2.setAttribute('for', 'disconnect-trigger-2');
         menu2.innerHTML =
           '<swc-menu-item><span slot="label">Cut</span></swc-menu-item>';
@@ -1457,7 +1457,7 @@ export const DisconnectCleanupTest: Story = {
         trigger3.textContent = 'Edit 3';
         canvasElement.appendChild(trigger3);
 
-        const menu3 = document.createElement('swc-menu') as Menu;
+        const menu3 = document.createElement('swc-menu');
         menu3.setAttribute('for', 'disconnect-trigger-3');
         menu3.innerHTML =
           '<swc-menu-item><span slot="label">Cut</span></swc-menu-item>';
@@ -1802,7 +1802,7 @@ export const ItemMissingLabelWarningTest: Story = {
       withWarningSpy(async (warnCalls) => {
         const row = document.createElement('swc-menu-item');
         host.append(row);
-        await (row as MenuItem).updateComplete;
+        await row.updateComplete;
 
         expect(warnCalls.length, 'warns on an empty row').toBeGreaterThan(0);
         expect(String(warnCalls[0][1]), 'names the label slot').toContain(
@@ -1822,7 +1822,7 @@ export const ItemMissingLabelWarningTest: Story = {
           })
         );
         host.append(row);
-        await (row as MenuItem).updateComplete;
+        await row.updateComplete;
 
         // Count is not pinned: the handler runs on first render and again on
         // the description slot's `slotchange`, and the spy bypasses the
@@ -1837,7 +1837,7 @@ export const ItemMissingLabelWarningTest: Story = {
         const row = document.createElement('swc-menu-item');
         row.append(labelSpan('Cut'));
         host.append(row);
-        await (row as MenuItem).updateComplete;
+        await row.updateComplete;
 
         expect(warnCalls.length, 'no warning for a labelled row').toBe(0);
         row.remove();
@@ -2692,7 +2692,7 @@ export const ItemSizeCascadeTest: Story = {
       menu.size = 'l';
       await menu.updateComplete;
 
-      const row = document.createElement('swc-menu-item') as MenuItem;
+      const row = document.createElement('swc-menu-item');
       row.setAttribute('size', 's');
       row.append(labelSpan('Late arrival'));
       menu.append(row);

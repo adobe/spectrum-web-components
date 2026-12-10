@@ -492,6 +492,38 @@ function dropUnnamedEvents() {
 }
 
 /**
+ * CEM plugin that collapses a repeated `| undefined`. The analyzer appends
+ * `| undefined` to every optional field, and with `exactOptionalPropertyTypes`
+ * a field that accepts `undefined` already declares it, so its type would read
+ * `string | undefined | undefined`.
+ *
+ * @returns {object} The CEM plugin.
+ */
+function collapseRepeatedUndefined() {
+  const collapse = (type) => {
+    if (typeof type?.text === 'string') {
+      type.text = type.text.replace(/( \| undefined)+$/, ' | undefined');
+    }
+  };
+  return {
+    name: 'cem-plugin-collapse-repeated-undefined',
+    packageLinkPhase({ customElementsManifest }) {
+      for (const module of customElementsManifest.modules ?? []) {
+        for (const declaration of module.declarations ?? []) {
+          for (const entry of [
+            ...(declaration.members ?? []),
+            ...(declaration.attributes ?? []),
+          ]) {
+            collapse(entry.type);
+            collapse(entry.parsedType);
+          }
+        }
+      }
+    },
+  };
+}
+
+/**
  * CEM plugin that copies each field's `parsedType` and default to the
  * attribute it reflects, when both declare the same type. type-parser resolves
  * attributes by alias name only, so without this a `SizedMixin` `size`
@@ -573,6 +605,7 @@ export default {
     expandRemainingTypeAliases(),
     accessorDefaults(),
     dropUnnamedEvents(),
+    collapseRepeatedUndefined(),
     syncAttributesWithFields(),
   ],
 };

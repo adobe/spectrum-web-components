@@ -72,7 +72,7 @@ test.describe('Popover - ARIA snapshots', () => {
  * Storybook mode, unlike the dev-only `*.test.ts` fixtures).
  */
 test.describe('Popover - native dismissal', () => {
-  type CloseSourceWindow = Window & { __closeSource?: string };
+  type CloseSourceWindow = Window & { __closeSource?: string | undefined };
 
   const trackCloseSource = (
     page: Page,

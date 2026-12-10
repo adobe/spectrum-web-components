@@ -577,6 +577,56 @@ export default defineConfig([
     },
   },
 
+  // gen2 core and swc: type-aware rules. Each file is linted with the program
+  // that type-checks it in `yarn type-check:gen2` (the first listed project
+  // that includes it), so the index-access flags of the source projects apply.
+  {
+    files: ['gen2/packages/{core,swc}/**/*.{ts,tsx}'],
+    ignores: ['gen2/packages/swc/.storybook/**'],
+    languageOptions: {
+      parserOptions: {
+        project: [
+          './gen2/packages/core/tsconfig.json',
+          './gen2/packages/swc/tsconfig.src.json',
+          './gen2/packages/core/tsconfig.test.json',
+          './gen2/packages/swc/tsconfig.json',
+        ],
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    // `no-unnecessary-condition` stays off: most of its findings are guards
+    // against DOM and global types that are wrong before the element connects
+    // (`renderRoot`, `window.__swc`, `document.fonts`).
+    rules: {
+      '@typescript-eslint/await-thenable': 'error',
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        {
+          minimumDescriptionLength: 10,
+          'ts-check': false,
+          'ts-expect-error': 'allow-with-description',
+          'ts-ignore': true,
+          'ts-nocheck': true,
+        },
+      ],
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/no-unnecessary-type-assertion': 'error',
+      '@typescript-eslint/switch-exhaustiveness-check': [
+        'error',
+        { considerDefaultExhaustiveForUnions: true },
+      ],
+    },
+  },
+  // Source only: Storybook's `expect` matchers are typed as promises, so the
+  // rule would flag every assertion in tests and stories.
+  {
+    files: ['gen2/packages/{core,swc}/**/*.{ts,tsx}'],
+    ignores: ['gen2/packages/swc/.storybook/**', ...nonProductionFiles],
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+    },
+  },
+
   // ────────────────────────────────────────────────────────────────────────────
   // Dependency boundaries. Later blocks narrow the file set and repeat the
   // patterns of earlier ones (see the constants above).

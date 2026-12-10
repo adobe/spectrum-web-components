@@ -130,7 +130,7 @@ export abstract class PopoverBase extends SpectrumElement {
    * (`s` → 336px, `m` → 416px, `l` → 576px); when unset, it fits its contents.
    */
   @property({ type: String, reflect: true })
-  public size?: PopoverSize;
+  public size?: PopoverSize | undefined;
 
   // The flipped placement is kept off the public property surface (a readonly
   // property is still writable at runtime and could desync from the controller).
@@ -199,7 +199,7 @@ export abstract class PopoverBase extends SpectrumElement {
    * ID of the trigger element in the same document tree root.
    */
   @property({ type: String })
-  public for?: string;
+  public for?: string | undefined;
 
   /**
    * Direct trigger reference. Overrides `for` when both are set. Use for
@@ -288,10 +288,10 @@ export abstract class PopoverBase extends SpectrumElement {
   private _suppressOpenEvent = false;
 
   /** Document Escape listener (default mode) used to label the close source. */
-  private _escapeListener?: (event: KeyboardEvent) => void;
+  private _escapeListener?: ((event: KeyboardEvent) => void) | undefined;
 
   /** Tears down the in-flight `_afterTransition` wiring (listener + fallback timer). */
-  private _cancelAfterTransition?: () => void;
+  private _cancelAfterTransition?: (() => void) | undefined;
 
   /**
    * Set after the first render. Auto-focus on open is suppressed until then so an

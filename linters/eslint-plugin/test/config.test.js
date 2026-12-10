@@ -20,7 +20,32 @@ import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
-const eslint = new ESLint({ cwd: repoRoot });
+// The type-aware rules read `parserOptions.project`, whose programs only hold
+// files on disk. The seeded files below don't exist, so they go to a default
+// project instead; every rule still runs as configured.
+const eslint = new ESLint({
+  cwd: repoRoot,
+  overrideConfig: {
+    files: ['gen2/**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        project: false,
+        projectService: {
+          allowDefaultProject: [
+            'gen2/packages/*/*/example/*.ts',
+            'gen2/packages/*/*/example/*/*.ts',
+            'gen2/packages/*/*/example/*/*/*.ts',
+            'gen2/packages/core/*/example*.ts',
+            'gen2/packages/icons/src/Example.ts',
+          ],
+          // One per seeded path below.
+          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 16,
+        },
+        tsconfigRootDir: repoRoot,
+      },
+    },
+  },
+});
 
 /**
  * Lints `code` as the file at `path` and returns the IDs of the rules that
@@ -44,6 +69,31 @@ const SWC_STORIES =
   'gen2/packages/swc/components/example/stories/example.stories.ts';
 
 const cases = [
+  // Type-aware rules
+  [
+    'swc source leaves a promise floating',
+    'export function f(): void {\n  Promise.resolve(1);\n}',
+    SWC,
+    '@typescript-eslint/no-floating-promises',
+  ],
+  [
+    'core source asserts a type it already has',
+    'export const n = (1 as number) as number;',
+    CORE,
+    '@typescript-eslint/no-unnecessary-type-assertion',
+  ],
+  [
+    'core source awaits a non-promise',
+    'export async function f(): Promise<void> {\n  await 1;\n}',
+    CORE,
+    '@typescript-eslint/await-thenable',
+  ],
+  [
+    'a swc test uses @ts-ignore',
+    '// @ts-ignore\nexport const x: number = 1;',
+    SWC_TEST,
+    '@typescript-eslint/ban-ts-comment',
+  ],
   // S2: dependency boundaries
   [
     'core imports html from lit',

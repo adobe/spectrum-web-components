@@ -415,6 +415,7 @@ export const ValueOutOfRangeWarningTest: Story = {
       () =>
         withWarningSpy(async (warnCalls) => {
           const meter = await fixture<Meter>(html`
+            <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
             <swc-meter
               value="banana"
               accessible-label="Storage used"
@@ -505,6 +506,7 @@ export const ValueOutOfRangeWarningTest: Story = {
     await step('warns on an unreadable range bound', () =>
       withWarningSpy(async (warnCalls) => {
         const meter = await fixture<Meter>(html`
+          <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
           <swc-meter
             value="50"
             max-value="banana"
