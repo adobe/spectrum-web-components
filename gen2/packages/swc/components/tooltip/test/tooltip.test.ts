@@ -995,8 +995,16 @@ export const ClosesAfterCrossingAnotherTrigger: Story = {
     const status = await getComponent<HTMLElement>(canvasElement, 'output');
 
     await step('Start with cold shared hover state', async () => {
+      // Other stories may have warmed this document. Wait for the controller
+      // to reset its shared state before exercising the cold-start path.
+      const warmStateKey = Symbol.for('swc-hover-state:swc-tooltip');
+      const storyDocument = canvasElement.ownerDocument as Document & {
+        [warmStateKey]?: { readonly isWarm: boolean };
+      };
       triggerA.dispatchEvent(new PointerEvent('pointerleave'));
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      await waitFor(() =>
+        expect(storyDocument[warmStateKey]?.isWarm).toBe(false)
+      );
     });
 
     await step('Hover A until its immediate tooltip is visible', async () => {
