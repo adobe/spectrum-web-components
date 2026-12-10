@@ -14,6 +14,7 @@ import stylelintOrder from 'stylelint-order';
 import stylelintDeclarationStrictValue from 'stylelint-declaration-strict-value';
 import swcHeader from '@spectrum-web-components/stylelint-header-plugin';
 import propertyGroups from './linters/stylelint-property-order.js';
+import swcComponentRules from './linters/stylelint-swc-component-plugin.js';
 
 const HEADER = `/**
  * Copyright ${new Date().getFullYear()} Adobe. All rights reserved.
@@ -30,7 +31,12 @@ const HEADER = `/**
 /** @type {import('stylelint').Config} */
 export default {
   extends: ['stylelint-config-standard'],
-  plugins: [swcHeader, stylelintOrder, stylelintDeclarationStrictValue],
+  plugins: [
+    swcHeader,
+    stylelintOrder,
+    stylelintDeclarationStrictValue,
+    ...swcComponentRules,
+  ],
   rules: {
     'custom-property-pattern': [
       '^_?([a-z][a-z0-9]*)(-[a-z0-9]+)*(?:--(sizeM|sizeL|compact))?$',
@@ -108,6 +114,20 @@ export default {
             severity: 'warning',
           },
         ],
+      },
+    },
+    {
+      files: [
+        'gen2/packages/swc/components/**/*.css',
+        'gen2/packages/swc/patterns/**/*.css',
+      ],
+      rules: {
+        'swc/valid-token': true,
+        'swc/no-spectrum-css-artifacts': true,
+        // Warnings until existing violations are cleaned up; then promote to
+        // errors.
+        'swc/no-private-property-on-host': [true, { severity: 'warning' }],
+        'swc/component-rule-order': [true, { severity: 'warning' }],
       },
     },
     {

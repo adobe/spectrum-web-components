@@ -22,6 +22,8 @@
     - [Variant Selectors and Inheritance](#variant-selectors-and-inheritance)
 - [Using `token()`](#using-token)
     - [Troubleshooting `token()`](#troubleshooting-token)
+    - [Fixing renamed and deleted tokens](#fixing-renamed-and-deleted-tokens)
+- [Documenting Exposed Properties](#documenting-exposed-properties)
 - [Adding Global Tokens](#adding-global-tokens)
 
 </details>
@@ -58,13 +60,27 @@ CSS custom properties *normally* can't actually be "private". However, due to sh
 
 > **Declaring `--_swc-*` properties on `:host` or `:host()` does not protect them.** Properties set on the host element are part of the component's external style surface — consumers can set them from outside the shadow root. The `--_swc-*` prefix signals internal intent only. For genuine encapsulation, declare private properties on the internal wrapper (`.swc-ComponentName`), not on `:host`.
 
+A value that changes by size, variant, or state does not need a private default on `:host` to be overridable. Custom properties set by `:host()` rules inherit into the shadow tree, so the wrapper reads the exposed property with a token fallback, and the fallback applies only when nothing has set it:
+
+```css
+.swc-StatusLight {
+  padding-block: var(--swc-status-light-padding-block, token("base-padding-vertical-medium"));
+}
+
+:host([size="s"]) {
+  --swc-status-light-padding-block: token("base-padding-vertical-small");
+}
+```
+
+A wrapper only blocks the inherited value if it *declares* that same property. Reading it with `var()` does not.
+
 **Example from [Badge](../../../gen2/packages/swc/components/badge/badge.css)** — private properties for internal calculations, with exposed properties consumed inline via `var()`:
 
 ```css
 .swc-Badge {
   --_swc-badge-border-width: token("border-width-200");
   --_swc-badge-padding-inline-start: var(--swc-badge-padding-inline-start, var(--swc-badge-padding-inline, token("component-edge-to-text-100")));
-  --_swc-badge-padding-block: var(--swc-badge-padding-block, token("component-padding-vertical-100"));
+  --_swc-badge-padding-block: var(--swc-badge-padding-block, token("base-padding-vertical-medium"));
 
   padding-inline-start: calc(var(--_swc-badge-padding-inline-start) - var(--_swc-badge-border-width));
   padding-block: calc(var(--_swc-badge-padding-block) - var(--_swc-badge-border-width));
@@ -76,7 +92,7 @@ CSS custom properties *normally* can't actually be "private". However, due to sh
 
 ```css
 .swc-StatusLight {
-  --_swc-status-light-padding-block: var(--swc-status-light-padding-block, token("component-padding-vertical-100"));
+  --_swc-status-light-padding-block: var(--swc-status-light-padding-block, token("base-padding-vertical-medium"));
 
   padding-block: var(--_swc-status-light-padding-block);
 }
@@ -136,12 +152,9 @@ Static properties are not part of the customization surface and are not expected
     /* Changes per size variant = exposed */
     font-size: var(--swc-button-font-size, token("font-size-200"));
     
-    /* Changes per size variant = exposed,
-       Multi-value definition = private */
-    --_button-padding-block:  
-        token("component-top-to-text-100") token("component-bottom-to-text-100");
+    /* Changes per size variant = exposed */
     padding-block: var(--swc-button-padding-block, 
-                        var(--_button-padding-block));
+                        token("base-padding-vertical-medium"));
     
     /* Does not change = internal
        Future parts will offer ability to modify */
@@ -154,8 +167,7 @@ Static properties are not part of the customization surface and are not expected
 /* Library style for component "large" variant via :host() selector to maintain consumer override capability */
 :host([size="l"]) {
     --swc-button-font-size: token("font-size-400");
-    --swc-button-padding-block: 
-        token("component-top-to-text-200") token("component-bottom-to-text-200");
+    --swc-button-padding-block: token("base-padding-vertical-large");
 }
 
 /* Consumer override */
@@ -259,6 +271,30 @@ More examples and further information on how `token()` retrieves and processes t
 
 - Debug log: `yarn debug:tokens` (from `@adobe/swc-tokens`)
 - Deprecated tokens are logged with `[DEPRECATED]`
+- Stylelint's `swc/valid-token` rule reports unknown token names in component CSS, and names the replacement when a token was renamed.
+
+### Fixing renamed and deleted tokens
+
+Run `yarn tokens:fix` (add `--dry-run` to preview) before correcting token names by hand. It reads the `renamed` and `deleted` maps from the installed token data:
+
+- **Renamed**: `token("old")` → `token("new")` (authoritative, no review needed)
+- **Deleted with a `"0"` replacement**: `token("zero-val")` → `0` (zero-pixel spacing; don't write `token("0")`)
+- **Deleted with a named replacement**: `token("old")` → `token("suggestion")` (curated; verify the meaning)
+- **Deleted with no replacement**: adds a `/* TODO */` comment
+
+Only the `/* TODO */` cases need a manual decision: drop the property, restructure, or use a specific value.
+
+## Documenting Exposed Properties
+
+Document every exposed `--swc-*` property with a `@cssprop` JSDoc tag on the primary SWC component class (not the core base class). Name the property and give a one-line description of what it controls, including its default token where relevant. Storybook surfaces these in the API docs panel. Don't document private `--_swc-*` properties.
+
+```ts
+/**
+ * @cssprop --swc-badge-height - Block size of the badge. Defaults to the medium component height token.
+ * @cssprop --swc-badge-background-color - Background fill. Defaults to the neutral subdued background token.
+ */
+export class Badge extends BadgeBase { … }
+```
 
 ## Adding Global Tokens
 

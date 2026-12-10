@@ -61,7 +61,7 @@ From [badge.css](../../../gen2/packages/swc/components/badge/badge.css):
 .swc-Badge {
   /* Custom properties first (definitions) */
   --_swc-badge-border-width: token("border-width-200");
-  --_swc-badge-padding-block: var(--swc-badge-padding-block, token("component-padding-vertical-100"));
+  --_swc-badge-padding-block: var(--swc-badge-padding-block, token("base-padding-vertical-medium"));
   --_swc-badge-padding-inline-start: var(--swc-badge-padding-inline-start, var(--swc-badge-padding-inline, token("component-edge-to-text-100")));
   --_swc-badge-padding-inline: var(--swc-badge-padding-inline, token("component-edge-to-text-100"));
   --_swc-badge-line-height: var(--swc-badge-line-height, token("line-height-font-size-100"));

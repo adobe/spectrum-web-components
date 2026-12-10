@@ -32,7 +32,7 @@
     - [Shadow DOM Specificity and Custom Property Inheritance](#shadow-dom-specificity-and-custom-property-inheritance)
     - [Using Cascade Layers (`@layer`)](#using-cascade-layers-layer)
 - [Component Specs vs. Component Styles](#component-specs-vs-component-styles)
-    - [Vertical spacing tokens: `component-padding-vertical-*` vs `component-top-to-text-*`](#vertical-spacing-tokens-component-padding-vertical--vs-component-top-to-text-)
+    - [Vertical spacing tokens: `base-padding-vertical-*` vs `component-top-to-text-*`](#vertical-spacing-tokens-base-padding-vertical--vs-component-top-to-text-)
 - [Color Themes](#color-themes)
     - [Modifying Non-Color Properties](#modifying-non-color-properties)
 - [Closing Note for Contributors](#closing-note-for-contributors)
@@ -366,7 +366,40 @@ States reflect user interaction or component condition. Attach them to `:host` w
 
 **Prefer native pseudo-classes**: when the browser exposes a pseudo-class that maps to the same state, use it instead of the attribute selector. `:host(:popover-open)` is correct for a component using `popover="auto"`; `:host(:disabled)` is correct where the host element carries the disabled state natively. The pseudo-class reflects actual browser state rather than a synced property.
 
-**Note**: Badge and Status Light are non-interactive, so they do not define focus or disabled states. See interactive components (e.g. Button) for examples.
+**Interactive example from [Radio](../../../gen2/packages/swc/components/radio-group/radio.css)** — when a property changes across native states on an internal element, expose one property per state, read each on its state selector, and override the set from variants. Properties that never vary by variant, such as the focus outline, are set directly on the state selector:
+
+```css
+.swc-Radio-button {
+  border: token("border-width-200") solid var(--swc-radio-border-color-default, token("neutral-content-color-default"));
+}
+
+:host([emphasized][checked]) {
+  --swc-radio-border-color-default: token("accent-content-color-default");
+  --swc-radio-border-color-hover: token("accent-content-color-hover");
+  --swc-radio-border-color-down: token("accent-content-color-down");
+  --swc-radio-border-color-focus: token("accent-content-color-key-focus");
+}
+
+:host(:hover) .swc-Radio-button {
+  border-color: var(--swc-radio-border-color-hover, token("neutral-content-color-hover"));
+}
+
+:host(:active) .swc-Radio-button {
+  border-color: var(--swc-radio-border-color-down, token("neutral-content-color-down"));
+}
+
+:host(:focus-visible) .swc-Radio-button {
+  border-color: var(--swc-radio-border-color-focus, token("neutral-content-color-key-focus"));
+  outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
+  outline-offset: token("focus-ring-gap");
+}
+
+:host([aria-disabled="true"]) .swc-Radio-button {
+  border-color: var(--swc-radio-border-color-disabled, token("disabled-content-color"));
+}
+```
+
+See [state-specific custom properties](02_custom-properties.md#selector-conventions) for the rule.
 
 **Derived states are not on `:host`**: If a state is computed from slot content (e.g. icon-only), it is not a consumer-settable attribute and must not appear in the state table above. Express it as a class modifier on the internal element via `classMap`. See [When to use classes vs attributes](#when-to-use-classes-vs-attributes).
 
@@ -394,7 +427,7 @@ Size variants (s, m, l, xl) use `:host([size="..."])` and update custom properti
 
 ```css
 :host([size="s"]) {
-  --swc-status-light-padding-block: token("component-padding-vertical-75");
+  --swc-status-light-padding-block: token("base-padding-vertical-small");
   --swc-status-light-top-to-dot: token("status-light-top-to-dot-small");
   --swc-status-light-text-to-visual: token("status-light-text-to-visual-75");
   --swc-status-light-height: token("component-height-75");
@@ -679,18 +712,18 @@ For example:
 
 The ultimate intent here is to prioritize working with the grain of CSS layout models.
 
-### Vertical spacing tokens: `component-padding-vertical-*` vs `component-top-to-text-*`
+### Vertical spacing tokens: `base-padding-vertical-*` vs `component-top-to-text-*`
 
 When setting block padding on a component, choose the token family based on the design intent and which generation of Spectrum the component targets.
 
 | Token family | Generation | Intent |
 | --- | --- | --- |
-| `component-padding-vertical-{scale}` | S2 (gen2) | True block padding; produces visually centered text with Adobe Clean VF |
+| `base-padding-vertical-{size}` | S2 (gen2) | True block padding; produces visually centered text with Adobe Clean VF. Formerly `component-padding-vertical-{scale}` |
 | `component-top-to-text-{scale}` / `component-bottom-to-text-{scale}` | S1 / legacy S2 | Offset values that compensated for glyph positioning in the old typeface |
 
-The distinction exists because Adobe Clean VF improved glyph positioning within the text box. In S1 and early S2 Spectrum CSS, `component-top-to-text-*` and `component-bottom-to-text-*` were offset values applied to balance out the extra space above/below glyphs and achieve visual centering. With the improved typeface, that offset is no longer needed — `component-padding-vertical-*` represents the actual design intent.
+The distinction exists because Adobe Clean VF improved glyph positioning within the text box. In S1 and early S2 Spectrum CSS, `component-top-to-text-*` and `component-bottom-to-text-*` were offset values applied to balance out the extra space above/below glyphs and achieve visual centering. With the improved typeface, that offset is no longer needed — `base-padding-vertical-*` represents the actual design intent.
 
-**Rule**: Use `component-padding-vertical-*` in gen2 components. If you encounter `component-top-to-text-*` or `component-bottom-to-text-*` in a source file being migrated, replace them with `component-padding-vertical-*` at the same scale index — do not carry the offset tokens forward.
+**Rule**: Use `base-padding-vertical-*` in gen2 components. If you encounter `component-top-to-text-*`, `component-bottom-to-text-*`, or `component-padding-vertical-*` in a source file being migrated, replace them with the `base-padding-vertical-*` token at the same size (`75` → `small`, `100` → `medium`, `200` → `large`, `300` → `extra-large`) — do not carry the offset tokens forward. `yarn tokens:fix` applies this mapping automatically.
 
 ## Color Themes
 

@@ -53,7 +53,7 @@
     "test:a11y:ui": "playwright test --config=playwright.a11y.config.ts --ui",
     "test:gen2": "yarn test:helper && yarn workspace @spectrum-web-components/gen2 test",
     "test:helper": "node --test gen2/test/helpers/test/*.test.js",
-    "test:linters": "yarn workspace @spectrum-web-components/eslint-plugin test",
+    "test:linters": "yarn workspace @spectrum-web-components/eslint-plugin test && node --test linters/test/*.test.js",
     "tokens:diff": "yarn workspace @adobe/swc-tokens diff:versions",
     "tokens:fix": "yarn workspace @adobe/swc-tokens fix:tokens",
     "tokens:test": "yarn workspace @adobe/swc-tokens test && yarn workspace @adobe/postcss-token test && yarn workspace swc-vscode-token test",

@@ -9,7 +9,7 @@ description: Phase 5 of 1st-gen to gen2 component migration. Use to migrate CSS 
 
 ## Mindset
 
-You are translating, not redesigning. Your job is not to invent new visual decisions.
+Translate Spectrum CSS **values**, not its **structure**. Token choices, sizes, colors, and per-state values come from the source. Selectors, `--mod-*` chains, property placement, and rule order do not: rebuild them to the gen2 guidelines. A stylesheet that looks like the Spectrum CSS file with renamed tokens is not done. Don't invent new visual decisions either; when the source doesn't answer a question, ask.
 
 **Before writing any CSS**, read the migration plan at `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-plan.md`. It is the scope authority for this phase. For Phase 5, extract:
 
@@ -20,7 +20,7 @@ You are translating, not redesigning. Your job is not to invent new visual decis
 
 If the plan is missing, stale, or intentionally incomplete, derive the needed context from source material, call out the missing plan as a risk, and proceed only for the fields you can resolve confidently. See [`migration-plan-contract`](../migration-prep/references/migration-plan-contract.md) for the full drift rule and when to pause.
 
-With that context established, read [`references/tldr-component-css-guidelines.md`](references/tldr-component-css-guidelines.md) — a TL;DR of the most critical rules from `CONTRIBUTOR-DOCS/02_style-guide/` with correct/incorrect code examples and links to the full docs for each rule. This is the CSS rules authority for this phase; follow it in preference to any conflicting guidance in the rendering analysis doc.
+With that context established, read [`references/tldr-component-css-guidelines.md`](references/tldr-component-css-guidelines.md) — a TL;DR of the most critical rules from `CONTRIBUTOR-DOCS/02_style-guide/` with correct/incorrect code examples and links to the full docs for each rule. This is the CSS rules authority for this phase; follow it in preference to any conflicting guidance in the rendering analysis doc. The guidelines also decide custom property exposure: if the plan says "no public custom properties" or "a small set", but a size, variant, or state needs an exposed property under the guidelines, follow the guidelines and record the difference in the plan's decision log.
 
 Then use the `rendering-and-styling-migration-analysis.md` file for the component-specific technical detail of what to migrate. When a token you need does not exist, use the `ask-questions-if-underspecified` skill to flag it with the user.
 
@@ -47,6 +47,8 @@ Then use the `rendering-and-styling-migration-analysis.md` file for the componen
 ## Workflow
 
 **Step 0 — Read the migration plan first.** Before touching any CSS, open `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-plan.md` and extract the four Phase 5 fields listed in the Mindset section above. Note any open questions or intentional divergences so you can surface them proactively rather than discovering drift mid-work.
+
+**Step 0.5 — Confirm the design references.** Follow [Gather the design references](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#phase-5-styling) in the Phase 5 workflow. If the spectrum-css checkout is missing or not on `spectrum-two`, stop and ask the user to set it up. If there's no Figma or React Spectrum link, ask for one, and continue without it only if the user says to. If the plan narrows scope below what the references show, ask before following it.
 
 **Step 1 — Check for drift before committing to an approach.** If your planned CSS changes would exceed the migration plan's approved visual scope or contradict its custom-property decisions, call out the drift explicitly and follow [`migration-plan-contract`](../migration-prep/references/migration-plan-contract.md) before writing any code. Do not silently resolve open questions in CSS.
 
@@ -81,35 +83,16 @@ If no fragment exists yet but the shared pattern is real, create a new file in `
 
 **Step 4 — Execute the phase.** Follow **[Phase 5: Styling](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#phase-5-styling)** in the washing machine workflow doc — it covers what to do, what to check, common problems, and the quality gate for this phase.
 
-Before finalizing the CSS, check for a Spectrum 2 design guideline that is not visible from token diffs: **text-based components must have no block padding.** If the component has no visible bounding box (no background color, no border on its outer container — status light, checkbox, radio, and field label are the canonical cases), remove any `min-block-size` and `padding-block` rules. The block height must derive from `font-size` and `line-height` alone. Keeping those rules is a migration artifact, not a valid override. See [anti-pattern 12](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/05_anti-patterns.md#12-block-padding-on-text-based-components) for the full rationale and correct approach.
+The [migration steps](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/04_spectrum-swc-migration.md) start from a copied Spectrum CSS baseline; keep its values and rework its structure. Classify each value with [Internal vs. Exposed vs. Static](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md#internal-vs-exposed-vs-static) and the decision tree that follows it. Most fall clearly into one group. For any where you are unsure whether exposure is right, list just those, each with a one-line reason, and ask the user before writing them. Don't ask about the clear cases.
 
-When converting `--spectrum-*` properties to `token()` calls (by stripping the `--spectrum-` prefix), verify each resulting token name against the known-valid set. If a `token()` call produces an error in the VS Code extension, run the `fix:tokens` script first before doing any manual correction:
+Check [anti-pattern 12](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/05_anti-patterns.md#12-block-padding-on-text-based-components) (no block padding on text-based components); it isn't visible from token diffs. For token names that don't resolve, follow [Fixing renamed and deleted tokens](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md#fixing-renamed-and-deleted-tokens).
 
-```bash
-# From gen2/packages/tools/swc-tokens/:
-node scripts/fix-token-refs.js --dry-run   # preview changes
-node scripts/fix-token-refs.js             # apply
-```
-
-The script reads `renamed` and `deleted` maps from the installed token data and handles all mechanical cases automatically:
-
-- **Renamed token**: `token("old")` → `token("new")` (authoritative, no review needed)
-- **Deleted, `"0"` replacement**: `token("zero-val")` → `0` (zero-pixel spacing; do not use `token("0")`)
-- **Deleted, named replacement**: `token("old")` → `token("suggestion")` (curated; verify semantics)
-- **Deleted, `null` replacement**: adds a `/* TODO */` inline comment for manual review
-
-Only address `/* TODO */` comments manually — those are tokens with no known replacement where you must decide whether to drop the property, restructure, or hardcode a specific value.
-
-**Step 5 — Document exposed custom properties.** After writing the CSS, add a `@cssprop` JSDoc tag to the SWC component class (`gen2/packages/swc/components/[component]/[Component].ts`) for every exposed `--swc-*` property. Place all `@cssprop` tags on the primary SWC class export (not the core base class). Each tag should name the property and give a one-line description of what it controls, including its default token where relevant.
-
-```ts
-/**
- * @cssprop --swc-badge-height - Block size of the badge. Defaults to the medium component height token.
- * @cssprop --swc-badge-background-color - Background fill. Defaults to the neutral subdued background token.
- */
-export class Badge extends BadgeBase { … }
-```
-
-Storybook picks these up automatically and surfaces them in the API docs panel. Do not add `@cssprop` tags for private `--_swc-*` properties — those are internal only.
+**Step 5 — Document exposed custom properties.** Add `@cssprop` tags as described in [Documenting exposed properties](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md#documenting-exposed-properties).
 
 **Step 6 — Check the host layout.** Apply the [host layout rules](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md#host-layout-rules) to `:host` (display, `fit-content`, no `place-self`), then add a `LayoutContexts` VRT as described in the [`vrt-authoring`](../vrt-authoring/SKILL.md) skill.
+
+**Step 7 — Lint.** Run Stylelint as in the Phase 5 workflow and fix every error and warning. If a warning is a deliberate guideline exception (for example, a host that is itself the transition target), keep the code and note the reason in a comment.
+
+**Step 8 — Self-review against the checklist.** Without the Spectrum CSS source open, reread the component CSS against the [Component CSS PR checklist](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/03_component-css-pr-checklist.md) and the [anti-patterns](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/05_anti-patterns.md), item by item. Reading it fresh catches structure carried over from the source. Do this silently: fix what you find, and don't report each item to the user. Also compare the Storybook render with the design references from Step 0.5, not only for console errors.
+
+**Step 9 — Report.** Summarize briefly: what was styled, anything deferred, and what the self-review fixed. Raise only items that need the user: decisions, uncertain exposure, scope questions, or blockers.

@@ -34,7 +34,7 @@ For concrete before/after examples of each of these steps, review the [reference
 
 1. Add wrapper element with a class of `.swc-[ComponentName]` around existing html `render()`
    - move the `classMap` onto the new wrapper element and off of the host element
-2. Repurpose existing `[component-name].css` to combine copy of `spectrum-two` branch styles with existing SWC overrides. _The goal of this step is to establish a functionally equivalent baseline before applying new styling conventions._
+2. Repurpose existing `[component-name].css` to combine copy of `spectrum-two` branch styles with existing SWC overrides. _The goal of this step is to establish a functionally equivalent baseline before applying new styling conventions. Keep the baseline's values; the remaining steps rework its structure to match the gen2 conventions._
    - copy from the original source CSS in `index.css` , not `/dist`
      - Spectrum CSS may need divided if SWC is currently separate component files (ex. Accordion and AccordionItem)
        - Example: currently `accordion.css` includes styles for the parent accordion & accordion-item so need divided into `accordion.css` and `accordion-item.css` files
@@ -47,6 +47,7 @@ For concrete before/after examples of each of these steps, review the [reference
     - Visual styling should generally move off of `:host` and onto the component wrapper class. Styles left on `:host` should be limited to layout participation or defensive defaults (see `:host` guidance in the [Component CSS Style Guide](01_component-css.md)).
 4. Remove `--mod` properties, and migrate behavior using exposed or internal custom properties, plus upgrade to `token()`, as described in the [Custom Properties style guide](02_custom-properties.md)
     - during migration, collapse `--mod-*` fallback chains into a single, intentional component custom property
+    - classify each value as exposed, internal, or static using [Internal vs. Exposed vs. Static](02_custom-properties.md#internal-vs-exposed-vs-static) and the [decision tree](02_custom-properties.md#decision-tree-for-exposure), rather than keeping the Spectrum CSS placement
 5. Remove any extra override CSS files after combination is complete
 6. After applying custom properties guidance and the additional [Component CSS Style Guide](01_component-css.md) rules, revisit the `render()` and remove any unused classes
    - this often indicates successful consolidation of variant and state logic into CSS
@@ -178,7 +179,7 @@ Private properties store values that are reused in math or repeated declarations
   --_swc-badge-border-width: token("border-width-200");
   --_swc-badge-padding-block: var(
     --swc-badge-padding-block,
-    token("component-padding-vertical-100")
+    token("base-padding-vertical-medium")
   );
   padding-block: calc(
     var(--_swc-badge-padding-block) - var(--_swc-badge-border-width)

@@ -107,6 +107,8 @@ Key rules:
 - **Prefer variant overrides over per-variant redefinition.** For component API attributes (size, variant, fill-style), set a CSS property once on the base using a custom property and override it per `:host([variant])`. Never create variant-specific custom property names.
 - **Native browser states on internal elements need state-specific custom properties.** For properties that change across `:hover`, `:focus-visible`, `:active` on an internal wrapper (e.g. `.swc-Button`), expose one property per state (`--swc-button-background-color-default`, `-hover`, `-focus`, `-down`). Override the full set from `:host([variant])` and `:host([static-color])`. This is the mechanism that makes static-color compound overrides possible. Exception: properties that never vary by variant (e.g. `outline` on `:focus-visible`) — define those directly on the state selector.
 - **Use full property names** in custom property names: `padding` not `pad`, `background` not `bg`, `color` not `clr`.
+- **`:host()` values reach the wrapper by inheritance.** Read an exposed property on the wrapper with `var(--swc-*, token(...))`; don't declare `--_swc-*` defaults on `:host` so size rules can override them. → [Private properties](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md#private-properties)
+- **Interactive states:** see the worked example in [State implementation patterns](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md#state-implementation-patterns).
 
 Every exposed `--swc-*` property must be documented with a `@cssprop` JSDoc tag on the primary component class export (the SWC layer class, not the core base). Storybook picks these up automatically and surfaces them in the API docs panel.
 
@@ -136,9 +138,9 @@ class=${classMap({ 'swc-Button': true, 'swc-Button--iconOnly': this.hasIcon && !
 
 ### 5. Vertical spacing tokens
 
-When migrating block padding, use `component-padding-vertical-{scale}` (S2). **Do not carry forward** `component-top-to-text-{scale}` or `component-bottom-to-text-{scale}` from S1/Spectrum CSS — those were offset hacks to compensate for glyph positioning in the old typeface. Adobe Clean VF corrected the glyph position, so the offsets no longer produce visually centered text in S2 components.
+When migrating block padding, use `base-padding-vertical-{size}` (S2; formerly `component-padding-vertical-{scale}`). **Do not carry forward** `component-top-to-text-{scale}` or `component-bottom-to-text-{scale}` from S1/Spectrum CSS — those were offset hacks to compensate for glyph positioning in the old typeface. Adobe Clean VF corrected the glyph position, so the offsets no longer produce visually centered text in S2 components.
 
-→ See [01_component-css#vertical-spacing-tokens](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md#vertical-spacing-tokens-component-padding-vertical--vs-component-top-to-text-)
+→ See [01_component-css#vertical-spacing-tokens](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md#vertical-spacing-tokens-base-padding-vertical--vs-component-top-to-text-)
 
 ### 6. Selector specificity
 
