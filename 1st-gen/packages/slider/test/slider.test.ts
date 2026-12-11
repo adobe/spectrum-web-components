@@ -36,6 +36,56 @@ import { testForLitDevWarnings } from '../../../test/testing-helpers.js';
 import { createLanguageContext } from '../../../tools/reactive-controllers/test/helpers.js';
 import { tick } from '../stories/slider.stories.js';
 
+async function startDrag(
+  slider: Slider,
+  value: number,
+  handleIndex = 0
+): Promise<HTMLDivElement> {
+  const handle = slider.shadowRoot.querySelectorAll<HTMLDivElement>('.handle')[
+    handleIndex
+  ] as HTMLDivElement;
+  const rect = slider.track.getBoundingClientRect();
+  slider.track.setPointerCapture = () => {};
+  slider.track.releasePointerCapture = () => {};
+  handle.dispatchEvent(
+    new PointerEvent('pointerdown', {
+      button: 0,
+      pointerId: 1,
+      pointerType: 'mouse',
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    })
+  );
+  handle.dispatchEvent(
+    new PointerEvent('pointermove', {
+      clientX:
+        rect.left +
+        ((value - slider.min) / (slider.max - slider.min)) * rect.width,
+      clientY: rect.top + rect.height / 2,
+      pointerId: 1,
+      pointerType: 'mouse',
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    })
+  );
+  await elementUpdated(slider);
+  return handle;
+}
+
+function endDrag(handle: HTMLDivElement): void {
+  handle.dispatchEvent(
+    new PointerEvent('pointerup', {
+      pointerId: 1,
+      pointerType: 'mouse',
+      bubbles: true,
+      cancelable: true,
+      composed: true,
+    })
+  );
+}
+
 describe('Slider', () => {
   testForLitDevWarnings(
     async () =>
@@ -415,6 +465,94 @@ describe('Slider', () => {
     await elementUpdated(el);
 
     expect(el.value).to.equal(0);
+  });
+
+  it('commits the clamped value when max changes during a drag', async () => {
+    const el = await fixture<Slider>(html`
+      <sp-slider min="0" max="100" value="50" style="width: 500px"></sp-slider>
+    `);
+    await elementUpdated(el);
+
+    const changedValues: number[] = [];
+    el.addEventListener('change', (event: Event) => {
+      changedValues.push((event.target as Slider).value);
+    });
+
+    const handle = await startDrag(el, 85);
+    el.max = 60;
+    await elementUpdated(el);
+    endDrag(handle);
+    await elementUpdated(el);
+
+    expect(el.value).to.equal(60);
+    expect(changedValues).to.deep.equal([60]);
+  });
+
+  it('commits the clamped value when min changes during a drag', async () => {
+    const el = await fixture<Slider>(html`
+      <sp-slider min="0" max="100" value="50" style="width: 500px"></sp-slider>
+    `);
+    await elementUpdated(el);
+
+    const changedValues: number[] = [];
+    el.addEventListener('change', (event: Event) => {
+      changedValues.push((event.target as Slider).value);
+    });
+
+    const handle = await startDrag(el, 15);
+    el.min = 40;
+    await elementUpdated(el);
+    endDrag(handle);
+    await elementUpdated(el);
+
+    expect(el.value).to.equal(40);
+    expect(changedValues).to.deep.equal([40]);
+  });
+
+  it('clamps linked handles when bounds contract during a drag', async () => {
+    const el = await fixture<Slider>(html`
+      <sp-slider min="0" max="100" style="width: 500px">
+        <sp-slider-handle
+          label="Minimum"
+          max="next"
+          name="min"
+          slot="handle"
+          value="70"
+        ></sp-slider-handle>
+        <sp-slider-handle
+          label="Maximum"
+          min="previous"
+          name="max"
+          slot="handle"
+          value="90"
+        ></sp-slider-handle>
+      </sp-slider>
+    `);
+    await elementUpdated(el);
+
+    const handle = await startDrag(el, 80);
+    el.max = 60;
+    await elementUpdated(el);
+    endDrag(handle);
+    await elementUpdated(el);
+
+    const minimum = el.querySelector(
+      'sp-slider-handle[name="min"]'
+    ) as SliderHandle;
+    const maximum = el.querySelector(
+      'sp-slider-handle[name="max"]'
+    ) as SliderHandle;
+    const minimumInput = el.shadowRoot.querySelector(
+      '#input-0'
+    ) as HTMLInputElement;
+    const maximumInput = el.shadowRoot.querySelector(
+      '#input-1'
+    ) as HTMLInputElement;
+
+    expect(minimum.value).to.equal(60);
+    expect(maximum.value).to.equal(60);
+    expect(Number(minimumInput.max)).to.equal(60);
+    expect(Number(maximumInput.min)).to.be.at.most(Number(maximumInput.max));
   });
 
   it('changes value when clicking on the track', async () => {
