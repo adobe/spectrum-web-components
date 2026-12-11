@@ -283,7 +283,7 @@ export const DescriptionWithLink: Story = {
         ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
         <h2 slot="heading">Upload your files</h2>
         <span slot="description">
-          <a href="#">Select a file</a>
+          <a class="swc-Link swc-Link--standalone" href="#">Select a file</a>
           from your computer to get started.
         </span>
       `
