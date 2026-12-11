@@ -67,7 +67,7 @@ const DEFAULT_CLOSE_DELAY = 300;
 /** @internal */
 type WarmState = {
   isWarm: boolean;
-  cooldownTimer: ReturnType<typeof setTimeout> | null;
+  resetTimer: ReturnType<typeof setTimeout> | null;
 };
 
 // ─────────────────────────────────────────────────
@@ -79,7 +79,7 @@ type WarmState = {
 function getWarmState(doc: Document, key: symbol): WarmState {
   const d = doc as Document & { [key: symbol]: WarmState | undefined };
   if (!d[key]) {
-    d[key] = { isWarm: false, cooldownTimer: null };
+    d[key] = { isWarm: false, resetTimer: null };
   }
   return d[key]!;
 }
@@ -117,6 +117,7 @@ export class HoverController implements ReactiveController {
   private readonly warmStateKey: symbol;
   private target: HTMLElement | null = null;
   private warmupTimer: ReturnType<typeof setTimeout> | null = null;
+  private closeTimer: ReturnType<typeof setTimeout> | null = null;
   private isBridgeWired = false;
 
   /**
@@ -179,6 +180,7 @@ export class HoverController implements ReactiveController {
     this.unwireTarget();
     this.unwireBridge();
     this.clearWarmupTimer();
+    this.clearCloseTimer();
     this.hasFocusOpen = false;
     this.hadPointerdown = false;
     this.isGuardActive = false;
@@ -195,7 +197,7 @@ export class HoverController implements ReactiveController {
     if (guardNowActive) {
       this.unwireTarget();
       this.clearWarmupTimer();
-      this.clearCooldownTimer();
+      this.clearCloseTimer();
       this.hasFocusOpen = false;
       this.hadPointerdown = false;
       this.unwireBridge();
@@ -286,28 +288,41 @@ export class HoverController implements ReactiveController {
     }
   }
 
-  private clearCooldownTimer(): void {
+  private clearCloseTimer(): void {
+    if (this.closeTimer !== null) {
+      clearTimeout(this.closeTimer);
+      this.closeTimer = null;
+    }
+  }
+
+  private clearWarmStateResetTimer(): void {
     const warmState = getWarmState(this.host.ownerDocument, this.warmStateKey);
-    if (warmState.cooldownTimer !== null) {
-      clearTimeout(warmState.cooldownTimer);
-      warmState.cooldownTimer = null;
+    if (warmState.resetTimer !== null) {
+      clearTimeout(warmState.resetTimer);
+      warmState.resetTimer = null;
     }
   }
 
   private startCooldown(): void {
     const warmState = getWarmState(this.host.ownerDocument, this.warmStateKey);
     // closeDelay is independent of the open delay so the WCAG 1.4.13 bridge
-    // always has enough time to cancel, even when delay=0. The bridge calls
-    // clearCooldownTimer() when the pointer enters the popover bubble;
-    // pointerleave (trigger) and pointerenter (host) for a single mouse
-    // gesture fire synchronously in the same task, so the bridge always runs
-    // before this queued callback.
+    // always has enough time to cancel, even when delay=0.
     const closeDelay = this.host.closeDelay ?? DEFAULT_CLOSE_DELAY;
-    warmState.cooldownTimer = setTimeout(() => {
-      warmState.cooldownTimer = null;
-      warmState.isWarm = false;
+    this.clearCloseTimer();
+    this.closeTimer = setTimeout(() => {
+      this.closeTimer = null;
       this.callHidePopover();
     }, closeDelay);
+
+    // Share the warm-up grace period, not the close timer: entering another
+    // trigger can keep the group warm without keeping this popover open.
+    this.clearWarmStateResetTimer();
+    if (warmState.isWarm) {
+      warmState.resetTimer = setTimeout(() => {
+        warmState.resetTimer = null;
+        warmState.isWarm = false;
+      }, closeDelay);
+    }
   }
 
   // ─────────────────────────────────────────────────
@@ -330,7 +345,8 @@ export class HoverController implements ReactiveController {
     const warmState = getWarmState(this.host.ownerDocument, this.warmStateKey);
 
     // Cancel any in-flight cooldown; the pointer is back in the hover zone.
-    this.clearCooldownTimer();
+    this.clearCloseTimer();
+    this.clearWarmStateResetTimer();
 
     if (this.host.delay === 0 || warmState.isWarm) {
       this.showWithBridge();
@@ -367,7 +383,8 @@ export class HoverController implements ReactiveController {
     }
     this.hasFocusOpen = true;
     this.clearWarmupTimer();
-    this.clearCooldownTimer();
+    this.clearCloseTimer();
+    this.clearWarmStateResetTimer();
     this.showWithBridge();
   }
 
@@ -386,7 +403,8 @@ export class HoverController implements ReactiveController {
     if (this.hasFocusOpen) {
       return;
     }
-    this.clearCooldownTimer();
+    this.clearCloseTimer();
+    this.clearWarmStateResetTimer();
   }
 
   private handlePointerLeaveHost(): void {

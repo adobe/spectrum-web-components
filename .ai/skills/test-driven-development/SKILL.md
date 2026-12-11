@@ -216,6 +216,12 @@ Next failing test for next feature.
 | **Clear**        | Name describes behavior             | `test('test1')`                                     |
 | **Shows intent** | Demonstrates desired API            | Obscures what code should do                        |
 
+## Deterministic async tests
+
+- Synchronize with the behavior: await a completion event or promise, or use a bounded retrying assertion against the expected state. Register event listeners before triggering the action.
+- When elapsed time is part of the behavior, use the runner's fake timers or browser clock. Advance to the relevant boundaries and assert before and after; restore real timers after the test.
+- Do not use fixed sleeps (`setTimeout`-wrapped promises, `waitForTimeout`, or equivalent) for setup or assertions. A retry timeout is a failure bound, not a delay. To prove an action did not occur, assert after advancing a controlled clock or after the observable operation completes, not before it could occur.
+
 ## Why Order Matters
 
 **"I'll write tests after to verify it works"**
