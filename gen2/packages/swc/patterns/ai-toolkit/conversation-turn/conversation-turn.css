@@ -15,23 +15,17 @@
   inline-size: 100%;
 }
 
-:host(:focus-visible) {
-  outline: none;
-}
-
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-.swc-ConversationTurn {
-  display: flex;
-  inline-size: 100%;
-  min-inline-size: 0;
+:host(:focus-visible) {
+  outline: none;
 }
 
-.swc-ConversationTurn > slot {
+.swc-ConversationTurn {
   display: flex;
   flex-direction: column;
   gap: token("spacing-100");
@@ -40,22 +34,15 @@
 }
 
 :host([type="user"]) .swc-ConversationTurn {
-  justify-content: flex-end;
-}
-
-:host([type="user"]) .swc-ConversationTurn > slot {
   gap: token("spacing-300");
   align-items: flex-end;
 
   /* Keep bubbles readable in narrow and wide columns alike. */
   max-inline-size: min(100%, 536px, max(75%, 25ch));
+  margin-inline-start: auto;
 }
 
 :host([type="system"]) .swc-ConversationTurn {
-  justify-content: flex-start;
-}
-
-:host([type="system"]) .swc-ConversationTurn > slot {
   align-items: stretch;
 }
 

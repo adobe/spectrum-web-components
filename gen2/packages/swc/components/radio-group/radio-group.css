@@ -38,6 +38,7 @@
   flex-flow: column wrap;
   grid-area: input;
   gap: var(--swc-radio-group-item-gap, token("group-gap-medium-spacious"));
+  container-name: swc-radio-group;
 }
 
 /* ── Size ─────────────────────────────────────────── */
@@ -79,6 +80,6 @@
 
 /* ── States ───────────────────────────────────────── */
 
-:host([field-status="readonly"]) {
+:host([field-status="readonly"]) .swc-RadioGroup-items {
   --_swc-radio-group-is-readonly: true;
 }

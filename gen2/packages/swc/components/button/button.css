@@ -62,7 +62,7 @@
 }
 
 /* TODO: if swc-icon becomes public, pass size overrides to appropriate custom properties */
-slot[name="icon"]::slotted(*),
+::slotted([slot="icon"]),
 .swc-PendingSpinner {
   --_swc-button-icon-size: var(--swc-button-icon-size, token("workflow-icon-medium"));
   --_swc-button-icon-block-size: var(--swc-button-icon-block-size, var(--_swc-button-icon-size));
@@ -77,7 +77,7 @@ slot[name="icon"]::slotted(*),
   margin-inline-start: calc(var(--swc-button-edge-to-visual, token("base-padding-horizontal-medium")) - var(--swc-button-edge-to-text, token("base-padding-horizontal-medium")));
 }
 
-slot[name="icon"]::slotted(*) {
+::slotted([slot="icon"]) {
   color: inherit;
   fill: currentcolor;
 }
@@ -308,7 +308,7 @@ slot[name="icon"]::slotted(*) {
   padding-inline: calc(var(--swc-button-edge-to-visual-only, token("accessory-item-padding-medium")) - var(--_swc-button-border-width));
 }
 
-.swc-Button--iconOnly slot[name="icon"]::slotted(*) {
+.swc-Button--iconOnly ::slotted([slot="icon"]) {
   --swc-button-edge-to-visual: 0;
 
   align-self: center;
@@ -350,7 +350,7 @@ slot[name="icon"]::slotted(*) {
 }
 
 .swc-Button--pendingActive .swc-Button-label,
-.swc-Button--pendingActive slot[name="icon"]::slotted(*) {
+.swc-Button--pendingActive ::slotted([slot="icon"]) {
   display: none;
 }
 

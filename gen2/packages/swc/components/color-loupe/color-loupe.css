@@ -17,14 +17,11 @@
    inner dark border or the white outer border meets 3:1 against the
    underlying color. */
 :host {
-  --_swc-color-loupe-width: token("color-loupe-width");
-  --_swc-color-loupe-border-alpha: 0.12;
-
   display: block;
   position: absolute;
   inset-block-end: calc((token("color-handle-size") - token("color-handle-outer-border-width")) + token("color-loupe-bottom-to-color-handle"));
-  inset-inline-end: calc(50% - (var(--_swc-color-loupe-width) / 2));
-  inline-size: var(--_swc-color-loupe-width);
+  inset-inline-end: calc(50% - (token("color-loupe-width") / 2));
+  inline-size: token("color-loupe-width");
   block-size: token("color-loupe-height");
 }
 
@@ -79,7 +76,7 @@
    is adaptive (see the `:host` comment above); the color itself stays black. */
 .swc-ColorLoupe-innerBorder {
   fill: none;
-  stroke: rgb(0 0 0 / var(--_swc-color-loupe-border-alpha));
+  stroke: rgb(0 0 0 / var(--_swc-color-loupe-border-alpha, 0.12));
   stroke-width: token("color-loupe-inner-border-width");
 }
 
@@ -101,7 +98,7 @@
 
 /* Compensates for sub-pixel rounding in RTL that shifts the loupe */
 :host(:dir(rtl)) {
-  inset-inline-end: calc(50% - (var(--_swc-color-loupe-width) / 2) - 1px);
+  inset-inline-end: calc(50% - (token("color-loupe-width") / 2) - 1px);
 }
 
 :host([open]) .swc-ColorLoupe {

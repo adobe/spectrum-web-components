@@ -124,11 +124,11 @@
 /* ── Slotted content ─────────────────────────────────────────────────────── */
 
 /*
- * Heading styles live on the slot element itself. Slotted elements inherit
- * from their assigned slot per the spec, so these properties flow into the
- * heading without needing ::slotted() for each individual property.
+ * Heading styles live on a wrapper around the heading slot. Slotted elements
+ * inherit through the slot, so these properties flow into the heading without
+ * needing ::slotted() for each individual property.
  */
-slot[name="heading"] {
+.swc-IllustratedMessage-heading {
   font-size: var(--swc-illustrated-message-heading-font-size, token("illustrated-message-medium-title-font-size"));
   font-style: token("title-sans-serif-font-style");
   font-weight: token("title-sans-serif-font-weight");
@@ -137,7 +137,7 @@ slot[name="heading"] {
 }
 
 /*
- * Direct slotted headings to inherit from the slot element.
+ * Direct slotted headings to inherit from the heading wrapper.
  * The :not([class]) guard leaves intentionally-classed headings untouched.
  * !important is required to win over any light DOM styles targeting
  * the slotted heading (e.g. global h2 resets from the host document).
@@ -149,8 +149,9 @@ slot[name="heading"] {
   color: inherit !important;
 }
 
-:host(:has([slot="actions"])) slot[name="actions"] {
-  margin-block-start: token("spacing-300");
+/* The content gap applies too, so the margin makes up the rest of the gap. */
+::slotted([slot="actions"]) {
+  margin-block-start: calc(token("container-gap-extra-large") - token("spacing-75"));
 }
 
 /*

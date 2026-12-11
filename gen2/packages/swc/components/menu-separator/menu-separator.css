@@ -14,12 +14,12 @@
   display: block;
 }
 
-:host([hidden]) {
-  display: none;
-}
-
 * {
   box-sizing: border-box;
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 /* The line uses `gray-200`, following the Spectrum 2 design and React Spectrum.

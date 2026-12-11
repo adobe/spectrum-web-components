@@ -39,7 +39,6 @@
   border-width: var(--_swc-close-button-border-width);
   border-radius: var(--swc-close-button-border-radius, token("corner-radius-full"));
   overflow: visible;
-  cursor: pointer;
   user-select: none;
   outline: 0 solid transparent;
   transition-timing-function: token("animation-ease-in-out");

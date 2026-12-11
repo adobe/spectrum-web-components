@@ -15,12 +15,12 @@
   min-inline-size: 0;
 }
 
-:host([hidden]) {
-  display: none;
-}
-
 * {
   box-sizing: border-box;
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 .swc-ThreadAlert {
@@ -73,10 +73,6 @@
   flex: 1 1 0;
   min-inline-size: 0;
   overflow-wrap: anywhere;
-}
-
-slot {
-  display: contents;
 }
 
 .swc-ThreadAlert-content ::slotted(*) {

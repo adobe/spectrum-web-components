@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect } from '@storybook/test';
+import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
@@ -237,6 +237,56 @@ export const IllustrationWrapperCollapsesWhenEmptyTest: Story = {
         );
       }
     );
+  },
+};
+
+export const DescriptionWrapperCollapsesWhenEmptyTest: Story = {
+  render: () => html`
+    <swc-illustrated-message>
+      <h2 slot="heading">Heading</h2>
+      <swc-button slot="actions">Action</swc-button>
+    </swc-illustrated-message>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const illustratedMessage = await getComponent<IllustratedMessage>(
+      canvasElement,
+      'swc-illustrated-message'
+    );
+    const wrapper = illustratedMessage.shadowRoot?.querySelector<HTMLElement>(
+      '.swc-IllustratedMessage-description'
+    );
+
+    await step(
+      'hides the description wrapper when no description is slotted',
+      async () => {
+        expect(wrapper?.hasAttribute('hidden'), 'wrapper has [hidden]').toBe(
+          true
+        );
+      }
+    );
+
+    await step('adds no extra gap above the actions', async () => {
+      const heading = illustratedMessage
+        .querySelector('[slot="heading"]')!
+        .getBoundingClientRect();
+      const actions = illustratedMessage
+        .querySelector('[slot="actions"]')!
+        .getBoundingClientRect();
+      expect(Math.round(actions.top - heading.bottom)).toBe(24);
+    });
+
+    await step('shows the wrapper once a description is added', async () => {
+      const description = document.createElement('span');
+      description.slot = 'description';
+      description.textContent = 'Added later.';
+      illustratedMessage.append(description);
+      // The presence controller updates from a MutationObserver callback.
+      await waitFor(() =>
+        expect(wrapper?.hasAttribute('hidden'), 'wrapper has [hidden]').toBe(
+          false
+        )
+      );
+    });
   },
 };
 

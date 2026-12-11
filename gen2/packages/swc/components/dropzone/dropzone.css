@@ -22,9 +22,7 @@
   box-sizing: border-box;
 }
 
-/* ─────────────────────────────────────
-   Base wrapper, default (medium) size
-   ───────────────────────────────────── */
+/* ── Base wrapper, default (medium) size ─────────── */
 
 .swc-Dropzone {
   display: flex;
@@ -38,9 +36,7 @@
   border-radius: token("corner-radius-700");
 }
 
-/* ─────────────────────────────────────
-   SVG stroke border
-   ───────────────────────────────────── */
+/* ── SVG stroke border ───────────────────────────── */
 
 /* Rounded-corner dashes require an SVG stroke; a CSS `border-style: dashed`
    cannot reproduce the exact dash length/gap the design system specifies,
@@ -67,9 +63,7 @@
   stroke-dasharray: var(--_swc-dropzone-stroke-dash-length) var(--_swc-dropzone-stroke-dash-gap);
 }
 
-/* ─────────────────────────────────────
-   Sizes
-   ───────────────────────────────────── */
+/* ── Sizes ───────────────────────────────────────── */
 
 :host([size="s"]) {
   --swc-dropzone-padding: token("spacing-300");
@@ -79,9 +73,7 @@
   --swc-dropzone-padding: token("spacing-600");
 }
 
-/* ─────────────────────────────────────
-   Dragged state and focus-within
-   ───────────────────────────────────── */
+/* ── Dragged state and focus-within ──────────────── */
 
 :host([dragged]),
 :host(:focus-within) {
@@ -103,9 +95,7 @@
   text-align: center;
 }
 
-/* ─────────────────────────────────────
-   Forced colors
-   ───────────────────────────────────── */
+/* ── Forced colors ───────────────────────────────── */
 
 @media (forced-colors: active) {
   .swc-Dropzone-strokePath {

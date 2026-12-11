@@ -38,9 +38,7 @@
   box-sizing: border-box;
 }
 
-/* ─────────────────────────────────────
-   Outer wrapper
-   ───────────────────────────────────── */
+/* ── Outer wrapper ───────────────────────────────── */
 
 .swc-PromptField {
   --_swc-prompt-field-transition: 700ms cubic-bezier(0.32, 0.72, 0, 1);
@@ -51,9 +49,7 @@
   inline-size: 100%;
 }
 
-/* ─────────────────────────────────────
-   White card box with shadow
-   ───────────────────────────────────── */
+/* ── White card box with shadow ──────────────────── */
 
 .swc-PromptField-box {
   --_swc-prompt-field-recede-surface: token("background-layer-2-color");
@@ -114,15 +110,11 @@
   pointer-events: none;
 }
 
-/* ─────────────────────────────────────
-   AI brand treatment: variables
-   ───────────────────────────────────── */
+/* ── AI brand treatment: variables ───────────────── */
 
 /* con-hue-opacity, bg-stop-1..4, and outer-stop-1..3 are @property-registered in swc.css, not here: a shadow-root @property registration doesn't make its property animatable for that root's own elements, which would flash every transition. */
 
-/* ─────────────────────────────────────
-   AI brand treatment: ring, card, and state rules
-   ───────────────────────────────────── */
+/* ── AI brand treatment: ring, card, and state rules ─── */
 
 /* stylelint-disable no-descending-specificity -- flagged pairs are mutually exclusive variant/state combinations, never simultaneously active. */
 
@@ -385,7 +377,7 @@
 }
 
 /* Only a color on purpose: every consuming site hardcodes the shadow's own shape and varies just this. A trailing comma baked into a custom property's OWN value (unlike inside a var() fallback) reproducibly breaks Chromium's box-shadow to `none` -- don't reintroduce that pattern here. */
-:host([variant="prominent"]) {
+:host([variant="prominent"]) .swc-PromptField-box {
   --_swc-prompt-field-prominent-outer-glow-color: light-dark(oklch(from var(--swc-prompt-field-brand-color) 85.78% 0.1222 calc(h + 0.4)), oklch(from var(--swc-prompt-field-brand-color) 37.57% 0.1726 calc(h - 2.6)));
   --_swc-prompt-field-prominent-inset-glow-color: light-dark(oklch(from var(--swc-prompt-field-brand-color) 85.78% 0.1222 calc(h + 0.4)), oklch(from var(--swc-prompt-field-brand-color) 37.57% 0.1726 calc(h - 2.6)));
 }
@@ -522,9 +514,7 @@
 
 /* stylelint-enable no-descending-specificity */
 
-/* ─────────────────────────────────────
-   Input area (attachment + text area)
-   ───────────────────────────────────── */
+/* ── Input area (attachment + text area) ─────────── */
 
 .swc-PromptField-input-area {
   display: flex;
@@ -535,9 +525,7 @@
   padding-inline: 0;
 }
 
-/* ─────────────────────────────────────
-   Controls (status icon, textarea, upload button, send/stop button)
-   ───────────────────────────────────── */
+/* ── Controls (status icon, textarea, upload button, send/stop button) ─── */
 
 /* Spike: text-group stays plain flex flow (not a grid track) so it can grow past one line; only leading-actions' own reveal animates, in its own grid below. */
 .swc-PromptField-controls {
@@ -602,9 +590,7 @@
   --swc-pixel-loader-size: 21px;
 }
 
-/* ─────────────────────────────────────
-   Uploaded attachments
-   ───────────────────────────────────── */
+/* ── Uploaded attachments ────────────────────────── */
 
 /* A click on the strip does not focus the textarea, so show no text cursor. */
 .swc-PromptField-attachments {
@@ -624,10 +610,6 @@
   /* Same start inset as the multiple layout, so the tile does not move when
    * a second tile is added. */
   padding-inline: token("spacing-75");
-}
-
-.swc-PromptField-attachments--single > slot {
-  display: contents;
 }
 
 .swc-PromptField-attachments--single > slot::slotted(*) {
@@ -802,6 +784,7 @@
 .swc-PromptField-attachments-tiles {
   display: flex;
   flex-wrap: nowrap;
+  gap: token("spacing-100");
   align-items: start;
   inline-size: max-content;
   min-inline-size: 100%;
@@ -809,14 +792,6 @@
   /* min, not a fixed size: media rows stay 68px while taller card tiles grow
    * the row instead of being clipped by the scroll container's overflow-y. */
   min-block-size: var(--swc-prompt-field-attachment-media-block-size, 68px);
-}
-
-.swc-PromptField-attachments-tiles > slot {
-  display: flex;
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
-  gap: token("spacing-100");
-  align-items: start;
 
   /* Room for the last tile's dismiss badge and focus ring. It is here, not
    * in the scroller's end padding, because WebKit does not scroll into a
@@ -950,9 +925,7 @@
   --_swc-prompt-field-attachment-scroll-icon-transform: scaleX(-1);
 }
 
-/* ─────────────────────────────────────
-   Textarea
-   ───────────────────────────────────── */
+/* ── Textarea ────────────────────────────────────── */
 
 /* Auto-grows to fit content, clamped between the min/max rows; overflow-y
  * takes over once the max is reached. field-sizing: content handles this
@@ -1083,23 +1056,18 @@
   --swc-action-button-background-color-down: token("gray-900");
 }
 
-/* ─────────────────────────────────────
-   Footer
-   ───────────────────────────────────── */
+/* ── Footer ──────────────────────────────────────── */
 
+/* Typography lives on the footer so it inherits into slotted legal content without ::slotted() per property. The footer only renders when legal content is assigned. The neutral link-color vars inherit down to inline links in a .swc-Typography--links paragraph, giving them the subdued secondary color instead of accent blue. */
 .swc-PromptField-footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Typography lives on the slot so it inherits into slotted legal content without ::slotted() per property (see illustrated-message). The neutral link-color vars inherit down to inline links in a .swc-Typography--links paragraph, giving them the subdued secondary color instead of accent blue. */
-slot[name="legal"] {
   --swc-link-text-color-default: token("gray-600");
   --swc-link-text-color-hover: token("neutral-content-color-hover");
   --swc-link-text-color-down: token("neutral-content-color-down");
   --swc-link-text-color-focus: token("neutral-content-color-key-focus");
 
+  display: flex;
+  align-items: center;
+  justify-content: center;
   font-size: token("font-size-75");
   line-height: token("line-height-font-size-75");
   color: token("gray-600");

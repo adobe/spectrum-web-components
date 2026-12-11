@@ -33,9 +33,7 @@
   flex-direction: column;
 }
 
-/* ─────────────────────────────────────
-   Status row (icon + label [+ checkmark])
-   ───────────────────────────────────── */
+/* ── Status row (icon + label [+ checkmark]) ─────── */
 
 /* The row stays mounted when steps turn it into a disclosure. */
 .swc-ResponseStatus-row {
@@ -207,9 +205,7 @@
   transition: all token("animation-duration-100") token("animation-ease-in-out");
 }
 
-/* ─────────────────────────────────────
-   Chevron direction
-   ───────────────────────────────────── */
+/* ── Chevron direction ───────────────────────────── */
 
 .swc-ResponseStatus-chevron {
   flex-shrink: 0;
@@ -239,9 +235,7 @@
   --swc-pixel-loader-color: token("gray-800");
 }
 
-/* ─────────────────────────────────────
-   Agentic mode
-   ───────────────────────────────────── */
+/* ── Agentic mode ────────────────────────────────── */
 
 /* The width clamp lives on `:host` (not here) so the custom element's own
    box matches what's painted — anything hanging host-level styling off

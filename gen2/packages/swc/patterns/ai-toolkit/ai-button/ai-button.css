@@ -43,9 +43,7 @@
   box-sizing: border-box;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   BASE BUTTON
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── Base button ─────────────────────────────────── */
 
 .swc-AiButton {
   /* Medium size. The size rules below override these. */
@@ -291,7 +289,7 @@
 
 /* The built-in icon, or an element slotted in its place, fills the icon box. */
 .swc-AiButton-icon svg,
-slot[name="icon"]::slotted(*) {
+::slotted([slot="icon"]) {
   display: block;
   flex-shrink: 0;
   inline-size: 100%;
@@ -299,7 +297,7 @@ slot[name="icon"]::slotted(*) {
   fill: currentcolor;
 }
 
-:host([disabled]) slot[name="icon"]::slotted(*) {
+:host([disabled]) ::slotted([slot="icon"]) {
   pointer-events: none;
 }
 

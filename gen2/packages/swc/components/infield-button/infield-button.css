@@ -22,6 +22,10 @@
   block-size: fit-content;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 :host([size="s"]) {
   --swc-infield-button-padding: token("accessory-item-padding-small");
 }
@@ -42,10 +46,6 @@
   --swc-infield-button-background-color-active: transparent;
   --swc-infield-button-background-color-focus: transparent;
   --swc-infield-button-background-color-disabled: transparent;
-}
-
-* {
-  box-sizing: border-box;
 }
 
 /* ── Fill (button) ────────────────────────────────── */

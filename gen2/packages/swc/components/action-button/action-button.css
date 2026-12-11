@@ -132,7 +132,7 @@
   text-align: start;
 }
 
-slot[name="icon"]::slotted(*),
+::slotted([slot="icon"]),
 .swc-PendingSpinner {
   --_swc-action-button-icon-size: var(--swc-action-button-icon-size, token("workflow-icon-medium"));
   --_swc-action-button-icon-block-size: var(--swc-action-button-icon-block-size, var(--_swc-action-button-icon-size));
@@ -146,14 +146,14 @@ slot[name="icon"]::slotted(*),
   margin-inline-start: calc(var(--swc-action-button-edge-to-visual, token("base-padding-horizontal-medium")) - var(--swc-action-button-edge-to-text, token("base-padding-horizontal-medium")));
 }
 
-slot[name="icon"]::slotted(*) {
+::slotted([slot="icon"]) {
   color: inherit;
   fill: currentcolor;
 }
 
 /* Lets a slotted <swc-avatar> track the icon slot's own size instead of
    requiring consumers to pair its size attribute with the button's size. */
-slot[name="icon"]::slotted(swc-avatar) {
+::slotted(swc-avatar[slot="icon"]) {
   --swc-avatar-size: var(--_swc-action-button-icon-size);
 }
 
@@ -260,7 +260,7 @@ slot[name="icon"]::slotted(swc-avatar) {
   padding-inline: calc(var(--swc-action-button-edge-to-visual-only, token("base-padding-vertical-medium")) - var(--_swc-action-button-border-width));
 }
 
-.swc-ActionButton--iconOnly slot[name="icon"]::slotted(*) {
+.swc-ActionButton--iconOnly ::slotted([slot="icon"]) {
   --swc-action-button-edge-to-visual: 0;
 }
 
@@ -297,7 +297,7 @@ slot[name="icon"]::slotted(swc-avatar) {
 }
 
 .swc-ActionButton--pendingActive .swc-ActionButton-label,
-.swc-ActionButton--pendingActive slot[name="icon"]::slotted(*) {
+.swc-ActionButton--pendingActive ::slotted([slot="icon"]) {
   display: none;
 }
 

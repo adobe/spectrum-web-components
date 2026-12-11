@@ -10,14 +10,14 @@
  * governing permissions and limitations under the License.
  */
 
-* {
-  box-sizing: border-box;
-}
-
 /* The host stays in the light DOM and owns no layout; the internal element
  * (a `<div popover="auto">` or a `<dialog>`) enters the top layer when opened. */
 :host {
   display: contents;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 /* The internal surface: a `<div popover>` in default mode, a `<dialog>` in modal
@@ -170,9 +170,7 @@
   background-color: transparent;
 }
 
-/* ──────────────────────────
- *    TIP
- * ────────────────────────── */
+/* ── Tip ─────────────────────────────────────────── */
 
 /* The tip is a square rotated 45° to read as a triangle (a rotated square's
  * visible width is its side × √2, so the side is the tip width ÷ √2). The `arrow`
@@ -233,9 +231,7 @@
   border-right: none;
 }
 
-/* ──────────────────────────
- *    MEDIA QUERIES
- * ────────────────────────── */
+/* ── Media queries ───────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
   .swc-Popover {

@@ -25,9 +25,7 @@
   flex-direction: column;
 }
 
-/* ─────────────────────────────────────
-   Toggle button
-   ───────────────────────────────────── */
+/* ── Toggle button ───────────────────────────────── */
 
 .swc-MessageSources-toggle {
   display: inline-flex;
@@ -59,9 +57,7 @@
   transform: rotate(90deg);
 }
 
-/* ─────────────────────────────────────
-   Sources list
-   ───────────────────────────────────── */
+/* ── Sources list ────────────────────────────────── */
 
 .swc-MessageSources-list {
   interpolate-size: allow-keywords;
@@ -119,9 +115,4 @@
 .swc-MessageSources-link {
   color: token("neutral-content-color-default");
   text-underline-offset: 2px;
-}
-
-/* Slotted source anchors provide data only; hide from layout and assistive tech. */
-slot[hidden] {
-  display: none;
 }

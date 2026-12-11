@@ -740,6 +740,8 @@ Never style a `slot` directly. Use one of these instead:
   }
   ```
 
+  Select by the assigned element's own `slot` attribute, `::slotted([slot="visual"])`, rather than going through the slot, `slot[name="visual"]::slotted(*)`. Only elements with that `slot` value can be assigned to the slot, so both match the same elements, and the shorter form doesn't involve the `slot` element at all.
+
 - **A wrapper element** around the slot when you need a box (a flex or grid container for several slotted items) or text styles that must reach bare text nodes. Render the wrapper only when the slot has content, or make sure an empty wrapper takes no space:
 
   ```html

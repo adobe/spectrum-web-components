@@ -83,9 +83,7 @@
   }
 }
 
-/* ──────────────
- *    SIZES
- * ────────────── */
+/* ── Sizes ───────────────────────────────────────── */
 
 :host([size="s"]) {
   --swc-menu-item-min-block-size: token("component-height-75");
@@ -129,9 +127,7 @@
   --swc-menu-item-thumbnail-size: token("thumbnail-size-900");
 }
 
-/* ──────────────
- *    STATES
- * ────────────── */
+/* ── States ──────────────────────────────────────── */
 
 /* The pointer gets the colour fade back; the keyboard does not, so a row it
  * moves to is painted on the frame the key lands. */
@@ -207,9 +203,7 @@
   outline: none;
 }
 
-/* ──────────────
- *    SLOTS
- * ────────────── */
+/* ── Slots ───────────────────────────────────────── */
 
 /* stylelint-disable-next-line no-descending-specificity */
 ::slotted([slot="label"]) {
