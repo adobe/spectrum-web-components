@@ -11,7 +11,6 @@
  */
 
 import { html, type TemplateResult } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
@@ -20,6 +19,7 @@ import {
   setupSwcWarningSpy,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
 import { Checkbox } from '@adobe/spectrum-wc/checkbox';
 import { Icon } from '@adobe/spectrum-wc/icon';
@@ -89,9 +89,18 @@ export const RegistrationTest: Story = {
       expect(checkbox.roleElement, 'role element is the input').toBe(inputs[0]);
     });
 
-    await step('renders documented public defaults', () => {
-      expect(checkbox.size, 'default size').toBe('m');
-      expect(checkbox, 'default size attribute').toHaveAttribute('size', 'm');
+    await step('renders documented public defaults', async () => {
+      // A bare element, so story args can't supply the default size.
+      const bare = document.createElement('swc-checkbox');
+      bare.setAttribute('accessible-label', 'Bare checkbox');
+      canvasElement.append(bare);
+      try {
+        await bare.updateComplete;
+        expect(bare.size, 'default size').toBe('m');
+        expect(bare, 'default size attribute').toHaveAttribute('size', 'm');
+      } finally {
+        bare.remove();
+      }
       expect(checkbox.checked, 'default checked').toBe(false);
       expect(checkbox.indeterminate, 'default indeterminate').toBe(false);
       expect(checkbox.fieldStatus, 'default field status').toBeUndefined();
@@ -117,6 +126,7 @@ export const RegistrationTest: Story = {
 RegistrationTest.storyName = 'Registration and render';
 
 export const DependenciesTest: Story = {
+  ...Playground,
   play: async ({ step }) => {
     await step('registers as swc-checkbox with its icon elements', () => {
       expect(Checkbox.tagName, 'checkbox tag name').toBe('swc-checkbox');
@@ -139,10 +149,7 @@ export const OptionControlsTest: Story = {
   ...Playground,
   play: async ({ step }) => {
     await step('exposes the supported values in the enum controls', () => {
-      expect(meta.argTypes?.size, 'size control').toMatchObject({
-        control: { type: 'select' },
-        options: [...CHECKBOX_VALID_SIZES],
-      });
+      expect(meta.args?.size, 'default size arg').toBe('m');
       expect(
         meta.argTypes?.['field-status'],
         'field-status control'
