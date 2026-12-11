@@ -55,14 +55,6 @@ export default meta;
 // ────────────────────
 
 export const Playground: Story = {
-  render: () => html`
-    <swc-suggestion-group>
-      <h3 slot="heading">What would you like to do next?</h3>
-      <swc-suggestion-item>Create a slide deck from this</swc-suggestion-item>
-      <swc-suggestion-item>Summarize in 3 bullet points</swc-suggestion-item>
-      <swc-suggestion-item>Translate to Spanish</swc-suggestion-item>
-    </swc-suggestion-group>
-  `,
   tags: ['dev'],
 };
 
@@ -71,14 +63,6 @@ export const Playground: Story = {
 // ──────────────────────────────
 
 export const Overview: Story = {
-  render: () => html`
-    <swc-suggestion-group>
-      <h3 slot="heading">What would you like to do next?</h3>
-      <swc-suggestion-item>Create a slide deck from this</swc-suggestion-item>
-      <swc-suggestion-item>Summarize in 3 bullet points</swc-suggestion-item>
-      <swc-suggestion-item>Translate to Spanish</swc-suggestion-item>
-    </swc-suggestion-group>
-  `,
   tags: ['overview'],
 };
 

@@ -50,29 +50,35 @@ export default meta;
 // ────────────────────
 
 export const Playground: Story = {
-  render: () => html`
-    <div
-      style="display:flex;flex-direction:column;gap:16px;max-inline-size:600px;"
-    >
-      <swc-conversation-turn type="user">
-        <swc-user-message>Short user question for the demo.</swc-user-message>
-      </swc-conversation-turn>
-      <swc-conversation-turn type="system">
-        <swc-system-message>
-          <swc-response-status slot="status" status="complete">
-            <span slot="label">
-              I mapped your request to a concise executive narrative and grouped
-              the response by audience and channel themes.
-            </span>
-          </swc-response-status>
-          <div class="swc-Typography--prose">
-            <p>System reply body goes here.</p>
-          </div>
-          <swc-message-feedback slot="feedback"></swc-message-feedback>
-        </swc-system-message>
-      </swc-conversation-turn>
-    </div>
-  `,
+  args: {
+    type: 'user',
+    'default-slot':
+      '<swc-user-message>Short user question for the demo.</swc-user-message>',
+  },
+  // The controls apply to the user turn; the system turn is a fixed sibling.
+  decorators: [
+    (story) => html`
+      <div
+        style="display:flex;flex-direction:column;gap:16px;max-inline-size:600px;"
+      >
+        ${story()}
+        <swc-conversation-turn type="system">
+          <swc-system-message>
+            <swc-response-status slot="status" status="complete">
+              <span slot="label">
+                I mapped your request to a concise executive narrative and
+                grouped the response by audience and channel themes.
+              </span>
+            </swc-response-status>
+            <div class="swc-Typography--prose">
+              <p>System reply body goes here.</p>
+            </div>
+            <swc-message-feedback slot="feedback"></swc-message-feedback>
+          </swc-system-message>
+        </swc-conversation-turn>
+      </div>
+    `,
+  ],
   tags: ['dev'],
 };
 
@@ -81,34 +87,38 @@ export const Playground: Story = {
 // ──────────────────────────────
 
 export const Overview: Story = {
-  render: () => html`
-    <div
-      style="display:flex;flex-direction:column;gap:16px;max-inline-size:600px;"
-    >
-      <swc-conversation-turn type="user">
-        <swc-user-message>
-          Can you summarize the attached campaign assets?
-        </swc-user-message>
-      </swc-conversation-turn>
-      <swc-conversation-turn type="system">
-        <swc-system-message>
-          <swc-response-status slot="status" status="complete">
-            <span slot="label">
-              I prioritized campaign outcomes, segmented messaging pillars, and
-              next-step actions to keep the summary presentation-ready.
-            </span>
-          </swc-response-status>
-          <div class="swc-Typography--prose">
-            <p>
-              Here is a concise summary based on the files you shared. I grouped
-              themes by audience and channel.
-            </p>
-          </div>
-          <swc-message-feedback slot="feedback"></swc-message-feedback>
-        </swc-system-message>
-      </swc-conversation-turn>
-    </div>
-  `,
+  args: {
+    type: 'user',
+    'default-slot':
+      '<swc-user-message>Can you summarize the attached campaign assets?</swc-user-message>',
+  },
+  // The controls apply to the user turn; the system turn is a fixed sibling.
+  decorators: [
+    (story) => html`
+      <div
+        style="display:flex;flex-direction:column;gap:16px;max-inline-size:600px;"
+      >
+        ${story()}
+        <swc-conversation-turn type="system">
+          <swc-system-message>
+            <swc-response-status slot="status" status="complete">
+              <span slot="label">
+                I prioritized campaign outcomes, segmented messaging pillars,
+                and next-step actions to keep the summary presentation-ready.
+              </span>
+            </swc-response-status>
+            <div class="swc-Typography--prose">
+              <p>
+                Here is a concise summary based on the files you shared. I
+                grouped themes by audience and channel.
+              </p>
+            </div>
+            <swc-message-feedback slot="feedback"></swc-message-feedback>
+          </swc-system-message>
+        </swc-conversation-turn>
+      </div>
+    `,
+  ],
   tags: ['overview'],
 };
 

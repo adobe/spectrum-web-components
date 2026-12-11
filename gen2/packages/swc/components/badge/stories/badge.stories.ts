@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html, nothing, TemplateResult } from 'lit';
+import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { Badge } from '@adobe/spectrum-wc/badge';
@@ -60,6 +60,14 @@ const meta: Meta = {
     'icon-slot': {
       control: { type: 'select' },
       options: [undefined, 'Checkmark', 'Cross', 'Alert'],
+      // Badge content icons are workflow icons, consumed as per-icon custom
+      // elements from `@adobe/spectrum-wc-icons`; each manages its own
+      // decorative semantics. Badge CSS sizes slotted icons to the badge size.
+      mapping: {
+        Checkmark: '<swc-icon-checkmark></swc-icon-checkmark>',
+        Cross: '<swc-icon-close></swc-icon-close>',
+        Alert: '<swc-icon-alert-triangle></swc-icon-alert-triangle>',
+      },
       description:
         'Select a named workflow icon to display in the icon slot. Each name maps to a ' +
         'per-icon custom element from the `@adobe/spectrum-wc-icons` package.',
@@ -82,34 +90,6 @@ export default meta;
 // ────────────────────
 //    HELPERS
 // ────────────────────
-
-// Demo workflow icons for the badge icon slot, keyed by the `icon-slot` control.
-// Badge content icons are workflow icons, consumed as per-icon custom elements
-// from `@adobe/spectrum-wc-icons`; each manages its own decorative semantics.
-const badgeSlotIcon = (
-  key: string,
-  size: BadgeSize
-): TemplateResult | typeof nothing => {
-  switch (key) {
-    case 'Checkmark':
-      return html`
-        <swc-icon-checkmark size=${size} slot="icon"></swc-icon-checkmark>
-      `;
-    case 'Cross':
-      return html`
-        <swc-icon-close size=${size} slot="icon"></swc-icon-close>
-      `;
-    case 'Alert':
-      return html`
-        <swc-icon-alert-triangle
-          size=${size}
-          slot="icon"
-        ></swc-icon-alert-triangle>
-      `;
-    default:
-      return nothing;
-  }
-};
 
 const semanticLabels = {
   accent: 'New',
@@ -156,24 +136,6 @@ const fixedLabels = {
 // ────────────────────
 
 export const Playground: Story = {
-  render: (args) => {
-    const iconKey = (args['icon-slot'] as string) || '';
-    const size = (
-      BADGE_VALID_SIZES.includes(args.size as BadgeSize) ? args.size : 'm'
-    ) as BadgeSize;
-
-    return html`
-      <swc-badge
-        variant=${args.variant ?? 'neutral'}
-        size=${size}
-        ?subtle=${args.subtle}
-        ?outline=${args.outline}
-        fixed=${args.fixed ?? nothing}
-      >
-        ${badgeSlotIcon(iconKey, size)} ${args['default-slot'] ?? ''}
-      </swc-badge>
-    `;
-  },
   args: {
     'default-slot': 'Active',
     'icon-slot': undefined,

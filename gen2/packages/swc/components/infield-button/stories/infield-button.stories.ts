@@ -63,6 +63,8 @@ interface FieldConfig {
   type: FieldType;
   size?: InfieldButtonSize;
   disabled?: boolean;
+  // Replaces the picker's built-in trailing button, e.g. with a story's own render.
+  trailing?: unknown;
 }
 
 const renderField = ({
@@ -72,12 +74,14 @@ const renderField = ({
   type,
   size = 'm',
   disabled = false,
+  trailing,
 }: FieldConfig) => {
   const inputStyle =
     'flex:1;border:none;outline:none;background:transparent;min-inline-size:0;color:inherit;';
 
   const trailingButton =
-    type === 'picker'
+    trailing ??
+    (type === 'picker'
       ? html`
           <swc-infield-button
             accessible-label="Open ${label.toLowerCase()} picker"
@@ -95,7 +99,7 @@ const renderField = ({
               ${unsafeHTML(crossIconSvg)}
             </swc-infield-button>
           `
-        : null;
+        : null);
 
   return html`
     <div
@@ -231,8 +235,24 @@ export const Playground: Story = {
 //    OVERVIEW STORY
 // ──────────────────────────
 
+// The story renders the infield button from args; the decorator adds the
+// picker field around it.
 export const Overview: Story = {
-  render: () => pickerField('overview-country', 'Country', 'United States'),
+  args: {
+    'accessible-label': 'Open country picker',
+    size: 'm',
+    'icon-slot': chevronIconSvg,
+  },
+  decorators: [
+    (story) =>
+      renderField({
+        id: 'overview-country',
+        label: 'Country',
+        value: 'United States',
+        type: 'picker',
+        trailing: story(),
+      }),
+  ],
   tags: ['overview'],
 };
 

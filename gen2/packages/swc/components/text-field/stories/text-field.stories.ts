@@ -130,14 +130,15 @@ export const Playground: Story = {
 
 export const Overview: Story = {
   tags: ['overview'],
-  render: () => html`
-    <swc-text-field
-      placeholder="Enter your full name"
-      style="inline-size: 220px;"
-    >
-      <span slot="label">Name</span>
-    </swc-text-field>
-  `,
+  args: {
+    'label-slot': 'Name',
+    placeholder: 'Enter your full name',
+    style: 'inline-size: 220px;',
+  },
+  argTypes: {
+    // Demo layout only, not part of the component API.
+    style: { table: { disable: true }, control: false },
+  },
 };
 
 // ──────────────────────────
