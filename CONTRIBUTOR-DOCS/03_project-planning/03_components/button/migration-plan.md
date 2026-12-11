@@ -328,7 +328,7 @@ Using an internal semantic `<button>` also means:
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
 
 | Layer | Path | Contains |
 |---|---|---|
@@ -615,7 +615,7 @@ These items require manual assistive-technology (AT) verification and cannot be 
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [Component accessibility specification](./component-accessibility-specification.md)
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)
 - [PR #6177 — Button component accessibility specification](https://github.com/adobe/spectrum-web-components/pull/6177)
@@ -630,7 +630,7 @@ These items require manual assistive-technology (AT) verification and cannot be 
 - [gen2 global elements stylesheet](../../../../gen2/packages/swc/stylesheets/global/global-elements.css)
 - [React Spectrum S2 Button](https://react-spectrum.adobe.com/Button)
 - [Global element styling guide](../../../../gen2/packages/swc/.storybook/guides/customization/global-elements.mdx)
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - SWC-48: ElementInternals RFC
 - SWC-1139: ensure contrast ratio for static white, outline on :hover
 - SWC-459: pending state a11y criteria

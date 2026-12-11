@@ -321,7 +321,7 @@ Sourced from [`component-accessibility-specification.md`](./component-accessibil
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern, and `<swc-meter>` as the direct sibling reference.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern, and `<swc-meter>` as the direct sibling reference.
 
 | Layer    | Path                                              | Contains                                                                                                                                                                                                                                                  |
 | -------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -554,7 +554,7 @@ Exact keyframe geometry, duration token, and fallback width are **Q2** — to be
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md)
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)
@@ -572,5 +572,5 @@ Exact keyframe geometry, duration token, and fallback width are **Q2** — to be
 - [Figma — S2 / Web (Desktop scale), progress bar frame](https://www.figma.com/design/Mngz9H7WZLbrCvGQf3GnsY/S2---Web--Desktop-scale-?node-id=13059-181) — visual reference, including the indeterminate animation (Q2)
 - [React Spectrum S2 ProgressBar](https://react-spectrum.adobe.com/ProgressBar)
 - [Spectrum CSS — `spectrum-two` branch, `components/progressbar/index.css`](https://github.com/adobe/spectrum-css/blob/spectrum-two/components/progressbar/index.css) — S2 styling source of truth; lift the indeterminate animation from here
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - Epic: SWC-1769 — Progress bar component migration

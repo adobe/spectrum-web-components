@@ -376,7 +376,7 @@ None.
 ## References
 
 - [Tools vs packages: where code lives](../../../../CONTRIBUTOR-DOCS/01_contributor-guides/12_tools-vs-packages.md) — **authoritative** for the reclassification target (CSS utility, no custom element)
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - Component accessibility specification — **TODO / not present** for this unit (see Scope and prerequisites)
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)

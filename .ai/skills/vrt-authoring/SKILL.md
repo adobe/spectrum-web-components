@@ -65,6 +65,10 @@ Build the story as the guide's [Layout contexts](../../../CONTRIBUTOR-DOCS/02_st
 
 - Use `customPropertyRows()` to render reference vs override rows.
 - Use `coveredCustomProperties()` plus `verifyCustomPropertyCoverage()` in the story `play` function.
-- Compare against `.storybook/custom-elements.json` so documented API-table custom properties cannot drift from VRT coverage.
+- Compare against the Custom Elements Manifest (`gen2/packages/swc/dist/custom-elements.json`, built by `yarn workspace @adobe/spectrum-wc analyze`) so documented API-table custom properties cannot drift from VRT coverage.
 - Choose an override value that renders **obviously different** from the default (e.g. `magenta`, `0px`, an exaggerated size) so the reference and override cells are visibly distinct. If a property silently stops applying, its override cell collapses to match the reference — a distinct value is what makes that regression catchable by visual review.
 - Render each override in a context where its effect actually shows (e.g. a padding token that is only live at a given density, or a property that needs its slot populated).
+
+## Running Chromatic on a PR
+
+Chromatic runs on a pull request only when it has the `run_vrt` label; `skip_vrt` marks the checks as passed without a build. Add `run_vrt` to any PR that changes CSS, templates, tokens, stories, or `*.vrt.ts` files. See [Chromatic labels](../../../CONTRIBUTOR-DOCS/02_style-guide/04_testing/04_visual-regresssion-testing.md#chromatic-labels).

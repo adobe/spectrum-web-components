@@ -482,7 +482,7 @@ Two resolution paths, in order of preference:
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
 
 | Layer | Path | Contains |
 | ----- | ---- | -------- |
@@ -983,7 +983,7 @@ Decisions made after the initial plan was approved and implementation had begun.
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md)
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)
@@ -996,7 +996,7 @@ Decisions made after the initial plan was approved and implementation had begun.
 - [React Spectrum S2 Tooltip](https://react-spectrum.adobe.com/Tooltip)
 - [`ariaDescribedByElements` cross-root POC (CodePen)](https://codepen.io/spectrum-css/pen/pvNEVda?editors=0010) — validates inner shadow `<button>` wiring across Chrome/Edge 135+, Firefox 136+, Safari 16.4+; AT-validated with NVDA and VoiceOver
 - [Spectrum CSS — `tooltip/index.css` on `spectrum-two` branch](../../../../../spectrum-css/components/tooltip/index.css)
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - Epic: SWC-2017 — Tooltip migration
 - SWC-1558: Tooltip missing `role="tooltip"` (must-ship a11y fix)
 - SWC-1465: Tooltip `aria-describedby` authoring guidance

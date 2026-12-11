@@ -78,22 +78,16 @@ export function SizedMixin<T extends Constructor<ReactiveElement>>(
 ): T & Constructor<SizedElementInterface> & SizedElementConstructor {
 ```
 
-**Example — ObserveSlotText interface (observe-slot-text.ts):**
+**Example: PendingMixin interface (pending-mixin.ts):**
 
 ```ts
-export interface SlotTextObservingInterface {
-  slotHasContent: boolean;
-  manageTextObservedSlot(): void;
-}
-```
-
-**Example — ObserveSlotPresence interface (observe-slot-presence.ts):**
-
-```ts
-export interface SlotPresenceObservingInterface {
-  slotContentIsPresent: boolean;
-  getSlotContentPresence(selector: string): boolean;
-  managePresenceObservedSlot(): void;
+/** The API {@link PendingMixin} adds to its host. */
+export interface PendingInterface {
+  pending: boolean;
+  pendingLabel?: string;
+  readonly pendingActive: boolean;
+  getPendingAccessibleName(): string;
+  renderPendingState(): PendingSpinnerResult;
 }
 ```
 

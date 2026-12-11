@@ -17,6 +17,7 @@
     - [Forced pseudo-states](#forced-pseudo-states)
     - [Positioned overlay components](#positioned-overlay-components)
     - [Layout contexts](#layout-contexts)
+- [Chromatic labels](#chromatic-labels)
 - [Tips for reliable VRT](#tips-for-reliable-vrt)
 
 </details>
@@ -147,12 +148,23 @@ Some cases are left to the consumer by design, and the component behaves like th
 
 Right-to-left layout is covered by the directional stories, not by a layout context.
 
+## Chromatic labels
+
+Chromatic runs VRT for pull requests only when the PR has a label (`.github/workflows/chromatic-vrt.yml`):
+
+| Label | Effect | When to use |
+| --- | --- | --- |
+| `run_vrt` | Builds Storybook and runs Chromatic. | Any gen2 PR that can change visuals: component CSS, `render()` templates, tokens, stories, or `*.vrt.ts` files. |
+| `skip_vrt` | Skips the build and marks the Chromatic checks as passed. | PRs with no visual change, such as docs-only or tooling-only PRs. |
+
+If a PR has both labels, `run_vrt` wins. With neither label, the job doesn't run. Pushes to `main` always run Chromatic and accept the new baselines automatically, so review visual changes on the PR before merge. Agents that open a PR add `run_vrt` when the diff touches CSS, templates, tokens, or stories, and `skip_vrt` otherwise.
+
 ## Tips for reliable VRT
 
 - Use deterministic content (no random data, no timestamps)
 - Use checked-in local image assets from the component package rather than third-party image services
 - Disable animations in test mode (Playwright config sets `reducedMotion: 'reduce'`)
 - Keep stories focused by concern; split large files into permutations, global styles, and custom properties
-- For custom properties, compare covered cases against `.storybook/custom-elements.json` so API-table docs and VRT coverage do not drift
+- For custom properties, compare covered cases against the Custom Elements Manifest (`gen2/packages/swc/dist/custom-elements.json`) so API-table docs and VRT coverage do not drift
 - For custom properties, choose an override value that renders obviously different from the default (e.g. `magenta`, `0px`, an exaggerated size). The reference and override cells must look clearly different, so that a property silently ceasing to apply — which would make the override cell match the reference — is caught in visual review
 - Render each override in the context that makes its effect visible — some custom properties only apply in a specific state (e.g. a padding token that is live only at a given density, or a property that needs its slot populated to show)

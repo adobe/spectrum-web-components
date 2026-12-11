@@ -103,6 +103,13 @@ Use the following labels to categorize pull requests. Only use labels that exist
 - `2.0.0`: Issues for 2.0 release
 - `Breaking`: Breaking changes
 
+### Visual regression labels
+
+- `run_vrt`: runs Chromatic. Add it when the PR changes component CSS, `render()` templates, tokens, stories, or `*.vrt.ts` files.
+- `skip_vrt`: marks the Chromatic checks as passed without a build. Use it only when nothing visual changed.
+
+Without either label, Chromatic doesn't run on the PR. See [Chromatic labels](../../../CONTRIBUTOR-DOCS/02_style-guide/04_testing/04_visual-regresssion-testing.md#chromatic-labels).
+
 ### Platform and browser labels
 
 - `Android`: Android-specific issues

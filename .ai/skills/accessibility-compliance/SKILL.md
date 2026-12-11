@@ -1,6 +1,6 @@
 ---
 name: accessibility-compliance
-description: Implement WCAG 2.2 compliant interfaces with mobile accessibility, inclusive design patterns, and assistive technology support. Use when auditing accessibility, implementing ARIA patterns, building for screen readers, or ensuring inclusive user experiences.
+description: General WCAG 2.2, ARIA pattern, and assistive technology reference (including mobile). Use when you need background on a WCAG criterion or an ARIA pattern that the component accessibility specification doesn't cover. For a component's own accessibility decisions, use the component-accessibility-specification skill and migration-a11y instead.
 ---
 
 # Accessibility Compliance

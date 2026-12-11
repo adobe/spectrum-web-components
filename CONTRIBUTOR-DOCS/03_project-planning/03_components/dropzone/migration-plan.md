@@ -177,7 +177,7 @@ The SVG stroke's `rx`/`ry`/`stroke-width`/`stroke-dasharray` and the outer wrapp
 
 | Package | Version | Role |
 | ------- | ------- | ---- |
-| `@spectrum-web-components/base` (gen2: `@spectrum-web-components/core`) | workspace | `SpectrumElement` base class, `@property`, `@state` decorators, `html` template tag |
+| `@spectrum-web-components/base` (gen2: `@adobe/spectrum-wc-core`) | workspace | `SpectrumElement` base class, `@property`, `@state` decorators, `html` template tag |
 | `@spectrum-web-components/illustrated-message` | peer / slot content | `sp-illustrated-message` is the recommended default slot content in 1st-gen. The gen2 `swc-illustrated-message` is already migrated and will fill this role, but `swc-dropzone` does not import it; it is consumer-provided via the slot. |
 
 ---
@@ -242,7 +242,7 @@ No sequencing, shared-base, or inheritance decisions require explicit user confi
 | **B8** | SVG stroke border — **Figma confirmed; shipped** | CSS `border-style: dashed` (pure CSS border; no SVG) | Inline SVG `<rect>` stroke for rounded corner dashes as shown in Figma, matching `spectrum-two`'s token-driven dash pattern (8px dash / 6px gap). Final visual sign-off against Figma still pending (Q4). | No consumer migration; SVG border adds a shadow DOM element (`aria-hidden`, no impact on the accessibility tree). |
 | **B9** | CJK font size tokens | Applied via `--mod-illustrated-message-*` passthrough | Applied via direct token usage inside `swc-dropzone` (passthrough redesign per Q8) | No consumer migration needed; visual behavior preserved. |
 | **B10** | Focus styling scoped to browse control | 1st-gen applied focus styles to host only when consumer added `tabindex`. | gen2 has no `tabindex` on host. `:host(:focus-within)` applies the same accent border/background to the container as the dragged state when the browse control has focus; the browse control (`swc-button`) also has its own independent `:focus-visible` ring. | See a11y changes below. |
-| **B16** | `size` attribute — **new, not in 1st-gen** | No size variants; fixed visual scale. | `size: 's' \| 'm' \| 'l'`; default `'m'`. Controls illustrated icon scale and container dimensions per Figma. Use `SizedMixin` from `@spectrum-web-components/core/mixins` with `validSizes: ['s', 'm', 'l']` applied in `DropzoneBase`; the mixin provides the `size` `@property`, validation, and attribute reflection. | No breaking change for existing consumers (defaults to `'m'`). |
+| **B16** | `size` attribute: **new, not in gen1** | No size variants; fixed visual scale. | `size: 's' \| 'm' \| 'l'`; default `'m'`. Controls illustrated icon scale and container dimensions per Figma. Use `SizedMixin` from `@adobe/spectrum-wc-core/mixins` with `validSizes: ['s', 'm', 'l']` applied in `DropzoneBase`; the mixin provides the `size` `@property`, validation, and attribute reflection. | No breaking change for existing consumers (defaults to `'m'`). |
 
 #### Accessibility and behavior
 
@@ -377,7 +377,7 @@ Sourced from [component-accessibility-specification.md](./component-accessibilit
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
 
 | Layer | Path | Contains |
 | ----- | ---- | -------- |
@@ -481,7 +481,7 @@ No `DropzoneEventDetail` alias is exported. gen2 is a clean break from 1st-gen (
 - [x] Add visually-hidden utility class for `.swc-Dropzone-status` (position absolute, `clip-path: inset(50%)` pattern)
 - [x] Verify `@media (forced-colors: active)` high-contrast overrides are present and correct
 - [x] Add `@cssprop` JSDoc tags on any exposed `--swc-*` properties
-- [x] Pass `yarn lint:css`
+- [x] Pass `yarn lint:styles`
 
 #### Visual model and regressions
 
@@ -624,7 +624,7 @@ No `DropzoneEventDetail` alias is exported. gen2 is a clean break from 1st-gen (
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md)
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)
@@ -637,6 +637,6 @@ No `DropzoneEventDetail` alias is exported. gen2 is a clean break from 1st-gen (
 - [React Spectrum S2 DropZone](https://react-spectrum.adobe.com/DropZone)
 - [Spectrum CSS — `spectrum-two` branch — dropzone `index.css`](https://github.com/adobe/spectrum-css/blob/spectrum-two/components/dropzone/index.css) (reviewed via sibling checkout at `../spectrum-css/components/dropzone/index.css`)
 - [Spectrum CSS — dropzone stories template](https://github.com/adobe/spectrum-css/blob/spectrum-two/components/dropzone/stories/template.js) (reviewed via sibling checkout)
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - [SWC-2069](https://jira.corp.adobe.com/browse/SWC-2069): `sp-dropzone-drop` event does not fire on Windows Chrome
 - Epic: SWC-2145 — Dropzone S2 migration epic

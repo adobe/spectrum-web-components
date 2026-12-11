@@ -255,7 +255,7 @@ From the [component accessibility specification](./component-accessibility-speci
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
 
 | Layer    | Path                                                  | Contains                                                                                                                    |
 | -------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -396,7 +396,7 @@ Planned rendering shape:
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Menu separator component accessibility specification](./component-accessibility-specification.md)
 - [Menu migration plan](../menu/migration-plan.md) (Q14, Q15, Q21)

@@ -9,15 +9,12 @@
 <!-- Document content (editable) -->
 
 - Create a `[Component].types.ts` file in the `core/components/[component]` directory
-- Define shared constants (e.g., semantic variants, size values)
-- Define S1-specific constants and type unions
-- Define S2-specific constants and type unions
-- Define the union type that combines S1 and S2 values
+- Define the Spectrum 2 constants (for example semantic variants, color variants, size values) as `as const` arrays, and compose canonical arrays from them
+- Derive the types from the constants with `(typeof CONSTANT)[number]`
+- Don't define Spectrum 1-only values or `_S1`/`_S2` suffixes; core is gen2-only (see [Component types](../../../../02_style-guide/02_typescript/08_component-types.md))
 - Export all types and constants from the types file
 - Update the base class to:
-    - Import the union types
-    - Create section headers for API TO OVERRIDE, SHARED API, and IMPLEMENTATION
-    - Declare abstract static properties for generation-specific arrays (e.g., `VARIANTS_COLOR`, `STATIC_COLORS`)
-    - Declare properties with union types that need narrowing in concrete implementations
-    - Move shared static properties and standard API properties to SHARED API section
-    - Move helper methods and lifecycle methods to IMPLEMENTATION section
+    - Import the types and constants
+    - Initialize typed static arrays from the constants (for example `static readonly VARIANTS: readonly BadgeVariant[] = BADGE_VARIANTS`)
+    - Declare the public properties with their Spectrum 2 types, including properties that are new in Spectrum 2
+    - Group members under the section headers from [Class structure](../../../../02_style-guide/02_typescript/02_class-structure.md)

@@ -10,11 +10,8 @@
 
 - Create directory structure: `gen2/packages/swc/components/[component]/`
 - Create `[Component].ts` file extending from `[Component]Base`
-- Import S2-specific types and constants from `[Component].types.ts`
-- Add section headers: API OVERRIDES, API ADDITIONS (if needed), RENDERING & STYLING
-- In API OVERRIDES section:
-    - Override abstract static properties with S2-specific values
-    - Override properties that need type narrowing with S2-specific types
-- In API ADDITIONS section (if applicable):
-    - Add any S2-only properties (e.g., `subtle`, `outline` for Badge)
-- Re-export any S1-specific types and constants as needed for backward compatibility, marking them as deprecated
+- Declare `static tagName` (and `static dependencies` if needed), and add the `swc-[component].ts` registration file
+- Add the `RENDERING & STYLING` section with `static get styles()` and `render()`
+- Add `API OVERRIDES` only if this class narrows a static or property from the base class
+- Add `API ADDITIONS` only for visual properties that this class has and other classes extending the same base don't (see [Base vs concrete](../../../../02_style-guide/02_typescript/11_base-vs-concrete.md)); being new in Spectrum 2 is not a reason
+- Put public properties, including properties that are new in Spectrum 2, in the base class, not here

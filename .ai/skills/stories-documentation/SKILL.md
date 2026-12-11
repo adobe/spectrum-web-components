@@ -1,7 +1,7 @@
 ---
 name: stories-documentation
 description: >-
-  Full authoring procedure for the per-unit MDX docs page of gen2 components, internal components, patterns, and controllers: documentation structure, the Helpers section, section patterns (overview, anatomy, options, states, behaviors, accessibility), 1st-gen to gen2 comparison, verification against source so docs don't claim attributes, slots, or ARIA that don't exist, and general writing guidelines. Use when writing, migrating, or reviewing a gen2 `<unit>.mdx` docs page.
+  Full authoring procedure for the per-unit MDX docs page of gen2 components, internal components, patterns, and controllers: documentation structure, the Helpers section, section patterns (overview, anatomy, options, states, behaviors, accessibility), a gen1 content check, verification against source so docs don't claim attributes, slots, or ARIA that don't exist, and general writing guidelines. Use when writing, migrating, or reviewing a gen2 `<unit>.mdx` docs page.
 ---
 
 # Per-unit MDX authoring procedure
@@ -532,95 +532,22 @@ All stories must demonstrate accessible usage:
 - Show proper ARIA usage when applicable
 - Never demonstrate inaccessible patterns
 
-## 1st-gen to gen2 comparison
+## 1st-gen content check
 
-When creating gen2 documentation, check 1st-gen (`1st-gen/packages/*/README.md`) for content to preserve or differences to highlight.
+Use the gen1 README (`1st-gen/packages/<name>/README.md`) and source as a checklist of content the gen2 page might be missing, not as content to compare against. The per-unit MDX documents gen2 only. Put every gen1 difference (new, renamed, or removed API) in the consumer migration guide (`migration-guide.mdx`, written with the `consumer-migration-guide` skill), and don't add "new in gen2" or "migration note" callouts to the MDX.
 
-### Where to document differences
+Check the gen1 README and source for:
 
-Document 1st-gen vs gen2 differences as inline notes in the relevant per-unit MDX section, immediately under the section heading and above the `<Canvas>` reference. Keep notes concise — link to the consumer migration guide for full upgrade instructions.
+1. **Size options**: verify all gen2 sizes are documented
+2. **Variant lists**: ensure all gen2 variants are listed
+3. **States**: disabled, loading, or other states
+4. **Behavioral details**: text wrapping, truncation, tooltip integration
+5. **Keyboard interactions**: if documented in gen1
+6. **Methods and events**
+7. **Advanced examples**: tooltips, containers, complex layouts
+8. **Specific guidance**: color contrast guidance for static-color variants
 
-**Pattern for new options or variants**:
-
-```mdx
-### Sizes
-
-Component-names come in [X] sizes...
-
-> **Note**: the `xl` size is new in gen2 and not available in 1st-gen.
-
-<Canvas of={Stories.Sizes} />
-```
-
-**Pattern for removed features**:
-
-```mdx
-### Methods
-
-The component exposes the following public methods...
-
-> **Migration note**: the `validate()` method from 1st-gen has been removed in gen2. Set `field-status="invalid"` instead (for a form field), or use the component's own property. See the [consumer migration guide](?path=/docs/components-<name>-migration-guide--docs) for full upgrade steps.
-
-<Canvas of={Stories.Methods} />
-```
-
-### Content to check from 1st-gen
-
-Compare gen2 against 1st-gen for:
-
-1. **Size options**: Verify all sizes (especially `xl`) are documented
-2. **Variant lists**: Ensure all variants are listed (check for `accent`, etc.)
-3. **States**: Check for disabled, loading, or other states
-4. **Behavioral details**: Text wrapping, truncation, tooltip integration
-5. **Keyboard interactions**: If documented in 1st-gen
-6. **Methods and events**: Check for API changes
-7. **Advanced examples**: Tooltips, containers, complex layouts
-8. **Specific guidance**: Color contrast guidance for static-color variants
-
-### Common differences to highlight
-
-**New in gen2:**
-
-- Additional sizes (e.g., `xl`)
-- Additional variants (e.g., `accent`)
-- New properties (e.g., `subtle`, `outline`)
-- Improved ARIA implementation
-- Better high contrast support
-
-**Changed in gen2:**
-
-- Property names (e.g., `emphasized` → `outline`)
-- Slot names or structure
-- Event names or payloads
-- Default values
-
-**Removed from gen2:**
-
-- Deprecated properties
-- Removed methods
-- Unsupported variants
-
-### Using CEM for comparison
-
-Use the Custom Elements Manifest (CEM) to verify differences:
-
-1. **Check 1st-gen CEM**: `1st-gen/packages/component-name/custom-elements.json`
-2. **Check gen2 types**: `gen2/packages/core/components/component-name/*.types.ts`
-3. **Compare**:
-   - Properties and their types
-   - Slots and their descriptions
-   - Methods and their signatures
-   - Events and their details
-
-**Example verification**:
-
-```bash
-# Check 1st-gen properties
-grep -A 5 '"name": "size"' 1st-gen/packages/badge/custom-elements.json
-
-# Check gen2 types
-grep "VALID_SIZES" gen2/packages/core/components/badge/Badge.types.ts
-```
+To check the gen2 API itself, read the source or the gen2 Custom Elements Manifest (`gen2/packages/swc/dist/custom-elements.json`, built by `yarn workspace @adobe/spectrum-wc analyze`). The gen1 manifest is a build artifact that a fresh checkout doesn't have; read the gen1 source instead.
 
 ### Common gaps to check
 
@@ -805,7 +732,7 @@ For interactive labels, see [Action Button](../?path=/docs/components-action-but
 - **Use flexLayout** for multi-item comparisons
 - **Tag appropriately** — use correct tags for each section
 - **Order sections in MDX** — section ordering is hand-authored in the per-unit MDX, not via a story parameter
-- **Author prose in MDX** — for each tagged story, add a `### Title` heading and prose to the per-unit MDX above the corresponding `<Canvas of={Stories.MyStory} />`. Do not add JSDoc above story exports.
+- **Author prose in MDX**: for each tagged story, add a `### Title` heading and prose to the per-unit MDX above the corresponding `<Canvas of={Stories.MyStory} />`.
 
 ### No filler closing sentences
 

@@ -34,7 +34,7 @@ Within each [class section](02_class-structure.md), order properties by access l
 
 Static properties appear with their section, not grouped separately. For example, `static readonly VARIANTS` goes in `API TO OVERRIDE`, not in a separate "statics" block.
 
-**Example from Badge.base.ts — API TO OVERRIDE section:**
+**Example from Badge.base.ts: API TO OVERRIDE section:**
 
 ```ts
 // Static declarations (public by default)
@@ -46,7 +46,7 @@ static readonly VARIANTS: readonly string[];
 public variant: BadgeVariant = 'informative';
 ```
 
-**Example from Badge.base.ts — SHARED API section:**
+**Example from Badge.base.ts: SHARED API section:**
 
 ```ts
 // Public static constants
@@ -72,13 +72,13 @@ Static properties hold values that are the same for every instance of a componen
 Static properties always use `static readonly` and are typed as `readonly string[]` or a more specific readonly array type.
 
 ```ts
-// ✅ Good — static readonly with readonly array type
+// ✅ Good: static readonly with readonly array type
 static readonly VARIANTS_COLOR: readonly string[];
 
-// ❌ Bad — missing readonly on the property
+// ❌ Bad: missing readonly on the property
 static VARIANTS_COLOR: readonly string[];
 
-// ❌ Bad — mutable array type
+// ❌ Bad: mutable array type
 static readonly VARIANTS_COLOR: string[];
 ```
 
