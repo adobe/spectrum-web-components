@@ -12,10 +12,10 @@
 /// <reference types="./storybook-env.d.ts" />
 
 import { GithubIcon, OutlineIcon } from '@storybook/icons';
-import { addons, types, useGlobals } from '@storybook/manager-api';
 import React from 'react';
 import { Button, ToggleButton } from 'storybook/internal/components';
 import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
+import { addons, types, useGlobals } from 'storybook/manager-api';
 import type { ThemeVars } from 'storybook/theming';
 
 import { Icon_FileText } from '../../icons/src/FileText.js';

@@ -10,9 +10,9 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import '../swc-conversation-thread.js';
 
@@ -31,6 +31,9 @@ export default {
 
 export const OverviewTest: Story = {
   ...Overview,
+  parameters: {
+    ...Overview.parameters,
+  },
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<ConversationThread>(
       canvasElement,
@@ -142,6 +145,7 @@ export const OverviewTest: Story = {
       async () => {
         const promptField = document.createElement('input');
         promptField.type = 'text';
+        promptField.setAttribute('aria-label', 'Prompt');
         canvasElement.append(promptField);
 
         let currentTurns = Array.from(

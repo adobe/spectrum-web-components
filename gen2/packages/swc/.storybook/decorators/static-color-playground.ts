@@ -11,8 +11,8 @@
  */
 
 import { html } from 'lit';
-import { makeDecorator } from '@storybook/preview-api';
-import type { DecoratorFunction } from '@storybook/types';
+import type { DecoratorFunction } from 'storybook/internal/types';
+import { makeDecorator } from 'storybook/preview-api';
 
 /**
  * Static color background settings - matching spectrum-css gradients

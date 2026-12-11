@@ -10,20 +10,9 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
-
-import './swc-thread-alert.js';
-import '@adobe/spectrum-wc/components/button/swc-button.js';
-import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
-
-export const threadAlertTemplate = html`
-  <swc-thread-alert variant="notice">
-    <span>Message text</span>
-    <swc-button slot="actions" size="s">Try again</swc-button>
-    <swc-close-button
-      slot="dismiss"
-      size="s"
-      accessible-label="Dismiss message"
-    ></swc-close-button>
-  </swc-thread-alert>
-`;
+// `@storybook/web-components` ships this entry without type declarations.
+declare module '@storybook/web-components/entry-preview' {
+  export const render: NonNullable<
+    import('@storybook/web-components').Meta['render']
+  >;
+}

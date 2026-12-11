@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   LINEAR_PROGRESS_LABEL_POSITIONS,
@@ -28,33 +27,6 @@ import '@adobe/spectrum-wc/components/progress-bar/swc-progress-bar.js';
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes, template } = getStorybookHelpers('swc-progress-bar');
-
-argTypes['label-position'] = {
-  ...argTypes['label-position'],
-  control: { type: 'inline-radio' },
-  options: LINEAR_PROGRESS_LABEL_POSITIONS,
-  table: {
-    ...argTypes['label-position']?.table,
-    defaultValue: { summary: 'top' },
-  },
-};
-
-argTypes['static-color'] = {
-  ...argTypes['static-color'],
-  control: { type: 'select' },
-  options: [undefined, ...LINEAR_PROGRESS_STATIC_COLORS],
-};
-
-argTypes.value = {
-  ...argTypes.value,
-  control: { type: 'number', min: 0, max: 100, step: 1 },
-  table: {
-    ...argTypes.value?.table,
-    defaultValue: { summary: '0' },
-  },
-};
 
 /**
  * A `<swc-progress-bar>` shows the progression of a system operation such as
@@ -75,9 +47,19 @@ const meta: Meta = {
     },
     styles: { 'min-inline-size': '250px' },
   },
-  args,
-  argTypes,
-  render: (args) => template(args),
+  argTypes: {
+    'label-position': {
+      control: { type: 'inline-radio' },
+      options: LINEAR_PROGRESS_LABEL_POSITIONS,
+    },
+    'static-color': {
+      control: { type: 'select' },
+      options: [undefined, ...LINEAR_PROGRESS_STATIC_COLORS],
+    },
+    value: {
+      control: { type: 'number', min: 0, max: 100, step: 1 },
+    },
+  },
   tags: ['migrated'],
 };
 
@@ -137,21 +119,25 @@ export const Overview: Story = {
 
 export const Anatomy: Story = {
   render: (args) => html`
-    ${template({ ...args, 'label-slot': 'Label only' })}
-    ${template({
-      ...args,
-      'label-slot': 'Label and description',
-      'description-slot': 'Additional context below the bar',
-    })}
-    ${template({
-      ...args,
-      'accessible-label': 'Screen-reader-only label',
-    })}
-    ${template({
-      ...args,
-      'label-slot': 'Custom value text',
-      'value-label': '3 of 4 steps',
-    })}
+    <swc-progress-bar size=${args.size} value=${args.value}>
+      <span slot="label">Label only</span>
+    </swc-progress-bar>
+    <swc-progress-bar size=${args.size} value=${args.value}>
+      <span slot="label">Label and description</span>
+      <span slot="description">Additional context below the bar</span>
+    </swc-progress-bar>
+    <swc-progress-bar
+      size=${args.size}
+      value=${args.value}
+      accessible-label="Screen-reader-only label"
+    ></swc-progress-bar>
+    <swc-progress-bar
+      size=${args.size}
+      value=${args.value}
+      value-label="3 of 4 steps"
+    >
+      <span slot="label">Custom value text</span>
+    </swc-progress-bar>
   `,
   tags: ['anatomy'],
   parameters: {
@@ -174,12 +160,12 @@ export const Anatomy: Story = {
 
 export const Sizes: Story = {
   render: (args) => html`
-    ${LINEAR_PROGRESS_VALID_SIZES.map((size) =>
-      template({
-        ...args,
-        size,
-        'label-slot': sizeLabels[size],
-      })
+    ${LINEAR_PROGRESS_VALID_SIZES.map(
+      (size) => html`
+        <swc-progress-bar value=${args.value} size=${size}>
+          <span slot="label">${sizeLabels[size]}</span>
+        </swc-progress-bar>
+      `
     )}
   `,
   tags: ['options'],
@@ -196,12 +182,12 @@ export const Sizes: Story = {
 
 export const LabelPosition: Story = {
   render: (args) => html`
-    ${LINEAR_PROGRESS_LABEL_POSITIONS.map((labelPosition) =>
-      template({
-        ...args,
-        'label-position': labelPosition,
-        'label-slot': labelPositionLabels[labelPosition],
-      })
+    ${LINEAR_PROGRESS_LABEL_POSITIONS.map(
+      (labelPosition) => html`
+        <swc-progress-bar value=${args.value} label-position=${labelPosition}>
+          <span slot="label">${labelPositionLabels[labelPosition]}</span>
+        </swc-progress-bar>
+      `
     )}
   `,
   parameters: {
@@ -218,12 +204,12 @@ export const LabelPosition: Story = {
 
 export const StaticColors: Story = {
   render: (args) => html`
-    ${LINEAR_PROGRESS_STATIC_COLORS.map((staticColor) =>
-      template({
-        ...args,
-        'static-color': staticColor,
-        'label-slot': staticColorLabels[staticColor],
-      })
+    ${LINEAR_PROGRESS_STATIC_COLORS.map(
+      (staticColor) => html`
+        <swc-progress-bar value=${args.value} static-color=${staticColor}>
+          <span slot="label">${staticColorLabels[staticColor]}</span>
+        </swc-progress-bar>
+      `
     )}
   `,
   parameters: { staticColorsDemo: true },
@@ -239,11 +225,21 @@ export const StaticColors: Story = {
 // so the fill / track contrast can be verified at the boundaries (WCAG 1.4.11).
 export const Values: Story = {
   render: (args) => html`
-    ${template({ ...args, value: 0, 'label-slot': '0 %' })}
-    ${template({ ...args, value: 25, 'label-slot': '25 %' })}
-    ${template({ ...args, value: 50, 'label-slot': '50 %' })}
-    ${template({ ...args, value: 75, 'label-slot': '75 %' })}
-    ${template({ ...args, value: 100, 'label-slot': '100 %' })}
+    <swc-progress-bar size=${args.size} value="0">
+      <span slot="label">0 %</span>
+    </swc-progress-bar>
+    <swc-progress-bar size=${args.size} value="25">
+      <span slot="label">25 %</span>
+    </swc-progress-bar>
+    <swc-progress-bar size=${args.size} value="50">
+      <span slot="label">50 %</span>
+    </swc-progress-bar>
+    <swc-progress-bar size=${args.size} value="75">
+      <span slot="label">75 %</span>
+    </swc-progress-bar>
+    <swc-progress-bar size=${args.size} value="100">
+      <span slot="label">100 %</span>
+    </swc-progress-bar>
   `,
   tags: ['states'],
   parameters: {
@@ -275,14 +271,15 @@ export const Indeterminate: Story = {
 // rendered fill and aria-valuetext use the sanitized range.
 export const CustomRange: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      'min-value': 0,
-      'max-value': 10,
-      value: 3,
-      'label-slot': 'Steps completed',
-      'value-label': '3 of 10',
-    })}
+    <swc-progress-bar
+      size=${args.size}
+      min-value="0"
+      max-value="10"
+      value="3"
+      value-label="3 of 10"
+    >
+      <span slot="label">Steps completed</span>
+    </swc-progress-bar>
   `,
   tags: ['behaviors'],
   args: { size: 'm' },
@@ -293,13 +290,14 @@ CustomRange.storyName = 'Custom range';
 // rendered value cell and aria-valuetext.
 export const ValueLabel: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      value: 2,
-      'max-value': 5,
-      'label-slot': 'Files uploaded',
-      'value-label': '2 of 5',
-    })}
+    <swc-progress-bar
+      size=${args.size}
+      value="2"
+      max-value="5"
+      value-label="2 of 5"
+    >
+      <span slot="label">Files uploaded</span>
+    </swc-progress-bar>
   `,
   tags: ['behaviors'],
   args: { size: 'm' },
@@ -310,13 +308,14 @@ ValueLabel.storyName = 'Value label';
 // `Intl.NumberFormatOptions`; the default style is percent.
 export const FormatOptions: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      value: 42,
-      'max-value': 100,
-      'label-slot': 'Amount processed',
-      formatOptions: { style: 'decimal', maximumFractionDigits: 0 },
-    })}
+    <swc-progress-bar
+      size=${args.size}
+      value="42"
+      max-value="100"
+      .formatOptions=${{ style: 'decimal', maximumFractionDigits: 0 }}
+    >
+      <span slot="label">Amount processed</span>
+    </swc-progress-bar>
   `,
   tags: ['behaviors'],
   args: { size: 'm' },

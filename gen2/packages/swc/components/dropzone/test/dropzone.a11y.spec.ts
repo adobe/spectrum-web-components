@@ -17,8 +17,8 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  * Accessibility tests for the Drop Zone component .
  *
  * ARIA snapshot tests validate accessibility tree structure for each significant
- * state. aXe WCAG compliance and color contrast checks are run separately via
- * test-storybook (see .storybook/test-runner.ts). Both are included in `test:a11y`.
+ * state. aXe WCAG compliance and color contrast checks run separately on every
+ * story in Vitest through addon-a11y (`yarn test`).
  */
 
 test.describe('Drop Zone - ARIA snapshots', () => {

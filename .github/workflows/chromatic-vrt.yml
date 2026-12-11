@@ -26,12 +26,18 @@ permissions:
   contents: read
   pull-requests: write
 
+concurrency:
+  # Only cancel superseded PR runs triggered by code updates or VRT label
+  # changes. Never cancel unrelated label edits, pushes to main, or dispatches.
+  group: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name == 'run_vrt' || github.event.label.name == 'skip_vrt') && format('{0} @ {1}', github.workflow, github.event.pull_request.head.label || github.head_ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name == 'run_vrt' || github.event.label.name == 'skip_vrt') }}
+
 jobs:
   chromatic:
     name: Chromatic
     runs-on: ubuntu-26.04
     timeout-minutes: 20
-    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' || contains(github.event.pull_request.labels.*.name, 'run_vrt') || contains(github.event.pull_request.labels.*.name, 'skip_vrt') }}
+    if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' || ((github.event.action != 'labeled' || github.event.label.name == 'run_vrt' || github.event.label.name == 'skip_vrt') && (contains(github.event.pull_request.labels.*.name, 'run_vrt') || contains(github.event.pull_request.labels.*.name, 'skip_vrt'))) }}
     env:
       # Skip the build but let Chromatic mark "UI Tests"/"UI Review" as passing.
       # True for workflow_call opt-out, or a PR labeled skip_vrt (unless run_vrt wins).
@@ -50,11 +56,7 @@ jobs:
         uses: ./.github/actions/setup-job
         with:
           build-command: yarn build:gen2
-
-      - name: Generate Custom Elements Manifest
-        if: ${{ env.SKIP_VRT != 'true' }}
-        working-directory: gen2/packages/swc
-        run: yarn analyze
+          cache-node-modules: 'true'
 
       - name: Publish to Chromatic
         id: chromatic

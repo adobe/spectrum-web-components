@@ -12,7 +12,7 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import { ACTION_BUTTON_VALID_SIZES } from '@adobe/spectrum-wc-core/components/action-button';
 
@@ -27,14 +27,6 @@ import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-action-button');
-
-// These are programmatic attributes set by parent components (action-group,
-// action-menu) — not user-facing controls.
-argTypes['aria-disabled'] = { table: { disable: true } };
-argTypes['aria-haspopup'] = { table: { disable: true } };
-argTypes['aria-expanded'] = { table: { disable: true } };
-
 /**
  * A compact action button for toolbars, action groups, and icon-first chrome.
  * Supports sizes `xs`–`xl`; `xs` is an action-button-specific addition not
@@ -44,9 +36,17 @@ argTypes['aria-expanded'] = { table: { disable: true } };
 const meta: Meta = {
   title: 'Action button',
   component: 'swc-action-button',
-  args,
-  argTypes,
-  render: (args) => template(args),
+  args: {
+    size: 'm',
+    'click-event': fn(),
+  },
+  argTypes: {
+    // These are programmatic attributes set by parent components (action-group,
+    // action-menu) — not user-facing controls.
+    'aria-disabled': { table: { disable: true } },
+    'aria-haspopup': { table: { disable: true } },
+    'aria-expanded': { table: { disable: true } },
+  },
   parameters: {
     docs: {
       subtitle: 'Compact button for toolbars and action groups',
@@ -64,9 +64,7 @@ export default meta;
 //    HELPERS
 // ────────────────────
 
-const editIcon = `<swc-icon-edit></swc-icon-edit>`;
 const settingsIcon = `<swc-icon-settings></swc-icon-settings>`;
-const uploadIcon = `<swc-icon-upload></swc-icon-upload>`;
 
 // ──────────────────────────
 //    PLAYGROUND STORY
@@ -98,12 +96,13 @@ export const Overview: Story = {
 
 export const Anatomy: Story = {
   render: (args) => html`
-    ${template({ ...args, 'default-slot': 'Label only' })}
-    ${template({
-      ...args,
-      'default-slot': 'Icon and label',
-      'icon-slot': editIcon,
-    })}
+    <swc-action-button size=${args.size} @click=${args['click-event']}>
+      Label only
+    </swc-action-button>
+    <swc-action-button size=${args.size} @click=${args['click-event']}>
+      Icon and label
+      <swc-icon-edit slot="icon"></swc-icon-edit>
+    </swc-action-button>
     <swc-action-button size=${args.size} accessible-label="Edit">
       <swc-icon-edit slot="icon"></swc-icon-edit>
     </swc-action-button>
@@ -118,13 +117,13 @@ export const Anatomy: Story = {
 
 export const Sizes: Story = {
   render: (args) => html`
-    ${ACTION_BUTTON_VALID_SIZES.map((size) =>
-      template({
-        ...args,
-        size,
-        'default-slot': SIZE_LABELS[size],
-        'icon-slot': editIcon,
-      })
+    ${ACTION_BUTTON_VALID_SIZES.map(
+      (size) => html`
+        <swc-action-button size=${size} @click=${args['click-event']}>
+          ${SIZE_LABELS[size]}
+          <swc-icon-edit slot="icon"></swc-icon-edit>
+        </swc-action-button>
+      `
     )}
   `,
   tags: ['options'],
@@ -133,18 +132,14 @@ export const Sizes: Story = {
 
 export const Quiet: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      quiet: false,
-      'default-slot': 'Default',
-      'icon-slot': editIcon,
-    })}
-    ${template({
-      ...args,
-      quiet: true,
-      'default-slot': 'Quiet',
-      'icon-slot': editIcon,
-    })}
+    <swc-action-button size=${args.size} @click=${args['click-event']}>
+      Default
+      <swc-icon-edit slot="icon"></swc-icon-edit>
+    </swc-action-button>
+    <swc-action-button size=${args.size} quiet @click=${args['click-event']}>
+      Quiet
+      <swc-icon-edit slot="icon"></swc-icon-edit>
+    </swc-action-button>
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
@@ -153,34 +148,42 @@ export const Quiet: Story = {
 export const StaticColors: Story = {
   render: (args) => html`
     <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-      ${template({
-        ...args,
-        'static-color': 'white',
-        'default-slot': 'Default',
-        'icon-slot': editIcon,
-      })}
-      ${template({
-        ...args,
-        'static-color': 'white',
-        quiet: true,
-        'default-slot': 'Quiet',
-        'icon-slot': editIcon,
-      })}
+      <swc-action-button
+        size=${args.size}
+        static-color="white"
+        @click=${args['click-event']}
+      >
+        Default
+        <swc-icon-edit slot="icon"></swc-icon-edit>
+      </swc-action-button>
+      <swc-action-button
+        size=${args.size}
+        static-color="white"
+        quiet
+        @click=${args['click-event']}
+      >
+        Quiet
+        <swc-icon-edit slot="icon"></swc-icon-edit>
+      </swc-action-button>
     </div>
     <div style="display: flex; gap: 16px; flex-wrap: wrap;">
-      ${template({
-        ...args,
-        'static-color': 'black',
-        'default-slot': 'Default',
-        'icon-slot': editIcon,
-      })}
-      ${template({
-        ...args,
-        'static-color': 'black',
-        quiet: true,
-        'default-slot': 'Quiet',
-        'icon-slot': editIcon,
-      })}
+      <swc-action-button
+        size=${args.size}
+        static-color="black"
+        @click=${args['click-event']}
+      >
+        Default
+        <swc-icon-edit slot="icon"></swc-icon-edit>
+      </swc-action-button>
+      <swc-action-button
+        size=${args.size}
+        static-color="black"
+        quiet
+        @click=${args['click-event']}
+      >
+        Quiet
+        <swc-icon-edit slot="icon"></swc-icon-edit>
+      </swc-action-button>
     </div>
   `,
   tags: ['options', '!test'],
@@ -196,23 +199,18 @@ StaticColors.storyName = 'Static colors';
 
 export const States: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      'default-slot': 'Default',
-      'icon-slot': editIcon,
-    })}
-    ${template({
-      ...args,
-      disabled: true,
-      'default-slot': 'Disabled',
-      'icon-slot': editIcon,
-    })}
-    ${template({
-      ...args,
-      pending: true,
-      'default-slot': 'Pending',
-      'icon-slot': editIcon,
-    })}
+    <swc-action-button size=${args.size} @click=${args['click-event']}>
+      Default
+      <swc-icon-edit slot="icon"></swc-icon-edit>
+    </swc-action-button>
+    <swc-action-button size=${args.size} disabled @click=${args['click-event']}>
+      Disabled
+      <swc-icon-edit slot="icon"></swc-icon-edit>
+    </swc-action-button>
+    <swc-action-button size=${args.size} pending @click=${args['click-event']}>
+      Pending
+      <swc-icon-edit slot="icon"></swc-icon-edit>
+    </swc-action-button>
   `,
   tags: ['states'],
   parameters: { flexLayout: 'row-wrap' },
@@ -243,18 +241,19 @@ export const Pending: Story = {
         <div
           style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;"
         >
-          ${template({
-            ...args,
-            'default-slot': 'Upload',
-            'icon-slot': uploadIcon,
-          })}
-          ${template({
-            ...args,
-            quiet: true,
-            'default-slot': 'Edit',
-            'pending-label': 'Edit in-progress',
-            'icon-slot': editIcon,
-          })}
+          <swc-action-button size=${args.size} @click=${args['click-event']}>
+            Upload
+            <swc-icon-upload slot="icon"></swc-icon-upload>
+          </swc-action-button>
+          <swc-action-button
+            size=${args.size}
+            quiet
+            pending-label="Edit in-progress"
+            @click=${args['click-event']}
+          >
+            Edit
+            <swc-icon-edit slot="icon"></swc-icon-edit>
+          </swc-action-button>
         </div>
       </div>
     `;
@@ -282,16 +281,20 @@ IconOnly.storyName = 'Icon only';
 
 export const Accessibility: Story = {
   render: (args) => html`
-    ${template({ ...args, 'default-slot': 'Format' })}
+    <swc-action-button size=${args.size} @click=${args['click-event']}>
+      Format
+    </swc-action-button>
     <swc-action-button size=${args.size} accessible-label="Edit">
       <swc-icon-edit slot="icon"></swc-icon-edit>
     </swc-action-button>
-    ${template({
-      ...args,
-      'default-slot': 'Upload',
-      pending: true,
-      'pending-label': 'Upload in-progress',
-    })}
+    <swc-action-button
+      size=${args.size}
+      pending
+      pending-label="Upload in-progress"
+      @click=${args['click-event']}
+    >
+      Upload
+    </swc-action-button>
   `,
   tags: ['a11y'],
   parameters: { flexLayout: 'row-wrap' },

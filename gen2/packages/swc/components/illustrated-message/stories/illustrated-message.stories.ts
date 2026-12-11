@@ -13,7 +13,6 @@
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
@@ -22,10 +21,6 @@ import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-messag
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes, template } = getStorybookHelpers(
-  'swc-illustrated-message'
-);
 
 /**
  * An illustrated message displays an illustration alongside a heading and
@@ -46,9 +41,6 @@ const { args, argTypes, template } = getStorybookHelpers(
 export const meta: Meta = {
   title: 'Illustrated message',
   component: 'swc-illustrated-message',
-  args,
-  argTypes,
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: 'Display an illustration with a heading and description.',
@@ -75,12 +67,6 @@ const cloudPath = `<path d="M89.3301 28.5C108.54 28.5001 124.013 43.9629 125.408
 const cloudSvg = (a11yAttrs: string) =>
   `<svg slot="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" ${a11yAttrs}>\n${cloudPath}\n</svg>`;
 
-const defaultSlots = html`
-  ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-  <h2 slot="heading">Illustrated message title</h2>
-  <span slot="description">Supporting description text.</span>
-`;
-
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
@@ -88,8 +74,10 @@ const defaultSlots = html`
 export const Playground: Story = {
   args: {
     orientation: 'vertical',
+    'default-slot': cloudSvg('aria-hidden="true"'),
+    'heading-slot': '<h2>Illustrated message title</h2>',
+    'description-slot': 'Supporting description text.',
   },
-  render: (args) => template(args, defaultSlots),
   tags: ['dev'],
 };
 
@@ -98,7 +86,11 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: (args) => template(args, defaultSlots),
+  args: {
+    'default-slot': cloudSvg('aria-hidden="true"'),
+    'heading-slot': '<h2>Illustrated message title</h2>',
+    'description-slot': 'Supporting description text.',
+  },
   tags: ['overview'],
 };
 
@@ -107,31 +99,22 @@ export const Overview: Story = {
 // ──────────────────────────
 
 export const Anatomy: Story = {
-  render: (args) => html`
-    ${template(
-      args,
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">Heading only</h2>
-      `
-    )}
-    ${template(
-      args,
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">Heading and description</h2>
-        <span slot="description">Optional supporting description.</span>
-      `
-    )}
-    ${template(
-      args,
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">Heading, description, and actions</h2>
-        <span slot="description">Optional supporting description.</span>
-        <swc-button slot="actions" variant="accent">Browse files</swc-button>
-      `
-    )}
+  render: () => html`
+    <swc-illustrated-message>
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">Heading only</h2>
+    </swc-illustrated-message>
+    <swc-illustrated-message>
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">Heading and description</h2>
+      <span slot="description">Optional supporting description.</span>
+    </swc-illustrated-message>
+    <swc-illustrated-message>
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">Heading, description, and actions</h2>
+      <span slot="description">Optional supporting description.</span>
+      <swc-button slot="actions" variant="accent">Browse files</swc-button>
+    </swc-illustrated-message>
   `,
   tags: ['anatomy'],
   parameters: {
@@ -144,31 +127,22 @@ export const Anatomy: Story = {
 // ──────────────────────────
 
 export const Sizes: Story = {
-  render: (args) => html`
-    ${template(
-      { ...args, size: 's' },
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">Small</h2>
-        <span slot="description">Size s, 96px illustration</span>
-      `
-    )}
-    ${template(
-      { ...args, size: 'm' },
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">Medium</h2>
-        <span slot="description">Size m, 96px illustration (default)</span>
-      `
-    )}
-    ${template(
-      { ...args, size: 'l' },
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">Large</h2>
-        <span slot="description">Size l, 160px illustration</span>
-      `
-    )}
+  render: () => html`
+    <swc-illustrated-message size="s">
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">Small</h2>
+      <span slot="description">Size s, 96px illustration</span>
+    </swc-illustrated-message>
+    <swc-illustrated-message size="m">
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">Medium</h2>
+      <span slot="description">Size m, 96px illustration (default)</span>
+    </swc-illustrated-message>
+    <swc-illustrated-message size="l">
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">Large</h2>
+      <span slot="description">Size l, 160px illustration</span>
+    </swc-illustrated-message>
   `,
   tags: ['options'],
   parameters: {
@@ -177,23 +151,17 @@ export const Sizes: Story = {
 };
 
 export const Orientation: Story = {
-  render: (args) => html`
-    ${template(
-      { ...args, orientation: 'vertical' },
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">Vertical (default)</h2>
-        <span slot="description">Illustration stacked above the content.</span>
-      `
-    )}
-    ${template(
-      { ...args, orientation: 'horizontal' },
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">Horizontal</h2>
-        <span slot="description">Illustration beside the content.</span>
-      `
-    )}
+  render: () => html`
+    <swc-illustrated-message orientation="vertical">
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">Vertical (default)</h2>
+      <span slot="description">Illustration stacked above the content.</span>
+    </swc-illustrated-message>
+    <swc-illustrated-message orientation="horizontal">
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">Horizontal</h2>
+      <span slot="description">Illustration beside the content.</span>
+    </swc-illustrated-message>
   `,
   tags: ['options'],
   parameters: {
@@ -202,31 +170,22 @@ export const Orientation: Story = {
 };
 
 export const HeadingLevels: Story = {
-  render: (args) => html`
-    ${template(
-      args,
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">Heading h2</h2>
-        <span slot="description">Can be used for full-page empty states.</span>
-      `
-    )}
-    ${template(
-      args,
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h3 slot="heading">Heading h3</h3>
-        <span slot="description">Can be used inside a page section.</span>
-      `
-    )}
-    ${template(
-      args,
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h4 slot="heading">Heading h4</h4>
-        <span slot="description">Can be used inside a panel or card.</span>
-      `
-    )}
+  render: () => html`
+    <swc-illustrated-message>
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">Heading h2</h2>
+      <span slot="description">Can be used for full-page empty states.</span>
+    </swc-illustrated-message>
+    <swc-illustrated-message>
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h3 slot="heading">Heading h3</h3>
+      <span slot="description">Can be used inside a page section.</span>
+    </swc-illustrated-message>
+    <swc-illustrated-message>
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h4 slot="heading">Heading h4</h4>
+      <span slot="description">Can be used inside a panel or card.</span>
+    </swc-illustrated-message>
   `,
   tags: ['options'],
   parameters: {
@@ -240,34 +199,26 @@ HeadingLevels.storyName = 'Heading levels';
 // ──────────────────────────────
 
 export const Actions: Story = {
-  render: (args) => html`
+  render: () => html`
     ${['s', 'm', 'l'].map(
       (size) => html`
-        ${template(
-          { ...args, size },
-          html`
-            ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-            <h2 slot="heading">Upload your files</h2>
-            <span slot="description">Drag and drop or browse to upload.</span>
-            <swc-button slot="actions" variant="accent">
-              Browse files
-            </swc-button>
-          `
-        )}
+        <swc-illustrated-message size=${size}>
+          ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+          <h2 slot="heading">Upload your files</h2>
+          <span slot="description">Drag and drop or browse to upload.</span>
+          <swc-button slot="actions" variant="accent">Browse files</swc-button>
+        </swc-illustrated-message>
       `
     )}
-    ${template(
-      { ...args, size: 'm' },
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">No results found</h2>
-        <span slot="description">Try adjusting your search or filters.</span>
-        <swc-button-group slot="actions">
-          <swc-button variant="accent">Clear filters</swc-button>
-          <swc-button variant="secondary">Browse all</swc-button>
-        </swc-button-group>
-      `
-    )}
+    <swc-illustrated-message size="m">
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">No results found</h2>
+      <span slot="description">Try adjusting your search or filters.</span>
+      <swc-button-group slot="actions">
+        <swc-button variant="accent">Clear filters</swc-button>
+        <swc-button variant="secondary">Browse all</swc-button>
+      </swc-button-group>
+    </swc-illustrated-message>
   `,
   tags: ['behaviors'],
   parameters: {
@@ -276,18 +227,15 @@ export const Actions: Story = {
 };
 
 export const DescriptionWithLink: Story = {
-  render: (args) => html`
-    ${template(
-      args,
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">Upload your files</h2>
-        <span slot="description">
-          <a href="#">Select a file</a>
-          from your computer to get started.
-        </span>
-      `
-    )}
+  render: () => html`
+    <swc-illustrated-message>
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">Upload your files</h2>
+      <span slot="description">
+        <a href="#">Select a file</a>
+        from your computer to get started.
+      </span>
+    </swc-illustrated-message>
   `,
   tags: ['behaviors'],
 };
@@ -298,37 +246,31 @@ DescriptionWithLink.storyName = 'Description with link';
 // ────────────────────────────────
 
 export const IllustrationAccessibility: Story = {
-  render: (args) => html`
-    ${template(
-      args,
-      html`
-        ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
-        <h2 slot="heading">Illustrated message title</h2>
-        <span slot="description">
-          The icon above uses
-          <code>aria-hidden="true"</code>
-          so screen readers skip the illustration entirely and move on to the
-          heading and description.
-        </span>
-      `
-    )}
-    ${template(
-      args,
-      html`
-        ${unsafeHTML(
-          cloudSvg('role="img" aria-label="Cloud storage illustration"')
-        )}
-        <h2 slot="heading">Illustrated message title</h2>
-        <span slot="description">
-          The icon above uses
-          <code>role="img"</code>
-          and
-          <code>aria-label</code>
-          so screen readers announce its meaning before reading the heading and
-          description.
-        </span>
-      `
-    )}
+  render: () => html`
+    <swc-illustrated-message>
+      ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
+      <h2 slot="heading">Illustrated message title</h2>
+      <span slot="description">
+        The icon above uses
+        <code>aria-hidden="true"</code>
+        so screen readers skip the illustration entirely and move on to the
+        heading and description.
+      </span>
+    </swc-illustrated-message>
+    <swc-illustrated-message>
+      ${unsafeHTML(
+        cloudSvg('role="img" aria-label="Cloud storage illustration"')
+      )}
+      <h2 slot="heading">Illustrated message title</h2>
+      <span slot="description">
+        The icon above uses
+        <code>role="img"</code>
+        and
+        <code>aria-label</code>
+        so screen readers announce its meaning before reading the heading and
+        description.
+      </span>
+    </swc-illustrated-message>
   `,
   tags: ['a11y'],
 };

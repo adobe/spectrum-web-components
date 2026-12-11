@@ -41,8 +41,8 @@
  */
 
 import { html } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import './demo-hosts.js';
 

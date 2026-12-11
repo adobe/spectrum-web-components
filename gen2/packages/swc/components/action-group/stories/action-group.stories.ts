@@ -14,7 +14,6 @@ import type { TemplateResult } from 'lit';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   ACTION_GROUP_ORIENTATIONS,
@@ -30,28 +29,6 @@ import '@adobe/spectrum-wc-icons/swc-icon-edit.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes } = getStorybookHelpers('swc-action-group');
-
-// No default size: an unset group leaves each child at its own size. The manifest has
-// no default to show, so say so explicitly.
-argTypes.size = {
-  ...argTypes.size,
-  table: {
-    ...argTypes.size?.table,
-    defaultValue: { summary: 'none' },
-  },
-};
-
-// Extends the source description with when the attribute has a visible effect.
-argTypes.justified = {
-  ...argTypes.justified,
-  description:
-    'Whether slotted children should expand equally to fill the available ' +
-    'inline width of the group. Has no visible effect unless the host has ' +
-    'more available width than its content needs, e.g., an explicit ' +
-    '`inline-size` set on the host, or a container that stretches it.',
-};
-
 /**
  * An action group clusters related actions together with consistent
  * spacing, sizing, and orientation.
@@ -65,24 +42,32 @@ argTypes.justified = {
 const meta: Meta = {
   title: 'Action group',
   component: 'swc-action-group',
-  args,
-  argTypes,
-  render: (renderArgs) => html`
-    <swc-action-group
-      accessible-label="Image adjustments"
-      orientation=${renderArgs.orientation ?? 'horizontal'}
-      ?disabled=${renderArgs.disabled}
-      ?compact=${renderArgs.compact}
-      ?quiet=${renderArgs.quiet}
-      ?justified=${renderArgs.justified}
-      size=${ifDefined(renderArgs.size || undefined)}
-      static-color=${ifDefined(renderArgs['static-color'] || undefined)}
-    >
-      <swc-action-button>Crop</swc-action-button>
-      <swc-action-button>Rotate</swc-action-button>
-      <swc-action-button>Flip</swc-action-button>
-    </swc-action-group>
-  `,
+  args: {
+    orientation: 'horizontal',
+    'accessible-label': 'Image adjustments',
+    'default-slot': [
+      '<swc-action-button>Crop</swc-action-button>',
+      '<swc-action-button>Rotate</swc-action-button>',
+      '<swc-action-button>Flip</swc-action-button>',
+    ].join('\n'),
+  },
+  argTypes: {
+    // No default size: an unset group leaves each child at its own size. The manifest has
+    // no default to show, so say so explicitly.
+    size: {
+      table: {
+        defaultValue: { summary: 'none' },
+      },
+    },
+    // Extends the source description with when the attribute has a visible effect.
+    justified: {
+      description:
+        'Whether slotted children should expand equally to fill the available ' +
+        'inline width of the group. Has no visible effect unless the host has ' +
+        'more available width than its content needs, e.g., an explicit ' +
+        '`inline-size` set on the host, or a container that stretches it.',
+    },
+  },
   parameters: {
     docs: {
       subtitle: 'Clusters related actions with composite keyboard navigation',

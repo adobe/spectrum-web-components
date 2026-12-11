@@ -113,7 +113,6 @@ const meta: Meta = {
   component: 'swc-badge',
   args,
   argTypes,
-  render: (args) => template(args),
   parameters: {
     docs: { subtitle: `Visual label for status, category, or attribute` },
     // ... other parameters
@@ -166,9 +165,15 @@ A component-name consists of:
 ```typescript
 export const Anatomy: Story = {
   render: (args) => html`
-    ${template({ ...args /* minimal */ })}
-    ${template({ ...args /* with icon */ })}
-    ${template({ ...args /* with additional content */ })}
+    <swc-component-name size=${args.size}>Minimal</swc-component-name>
+    <swc-component-name size=${args.size}>
+      <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
+      With icon
+    </swc-component-name>
+    <swc-component-name size=${args.size}>
+      With additional content
+      <span slot="description">Supporting text</span>
+    </swc-component-name>
   `,
   tags: ['anatomy'],
   parameters: {
@@ -217,10 +222,10 @@ All sizes shown below for comparison.
 
 ```typescript
 export const Sizes: Story = {
-  render: (args) => html`
-    ${template({ ...args, size: 's', label: 'Small' })}
-    ${template({ ...args, size: 'm', label: 'Medium' })}
-    ${template({ ...args, size: 'l', label: 'Large' })}
+  render: () => html`
+    <swc-component-name size="s" label="Small"></swc-component-name>
+    <swc-component-name size="m" label="Medium"></swc-component-name>
+    <swc-component-name size="l" label="Large"></swc-component-name>
   `,
   tags: ['options'],
   parameters: {
@@ -251,11 +256,15 @@ All semantic variants shown below for comparison.
 ```typescript
 export const SemanticVariants: Story = {
   render: (args) => html`
-    ${template({ ...args, variant: 'positive', label: 'Positive' })}
-    ${template({ ...args, variant: 'informative', label: 'Informative' })}
-    ${template({ ...args, variant: 'negative', label: 'Negative' })}
-    ${template({ ...args, variant: 'neutral', label: 'Neutral' })}
-    ${template({ ...args, variant: 'notice', label: 'Notice' })}
+    ${SEMANTIC_VARIANTS.map(
+      (variant) => html`
+        <swc-component-name
+          variant=${variant}
+          size=${args.size}
+          label=${variantLabels[variant]}
+        ></swc-component-name>
+      `
+    )}
   `,
   tags: ['options'],
   parameters: {
@@ -279,7 +288,10 @@ export const StaticColors: Story = {
   render: (args) => html`
     ${['white', 'black'].map(
       (color) => html`
-        ${template({ ...args, 'static-color': color })}
+        <swc-component-name
+          static-color=${color}
+          label=${args.label}
+        ></swc-component-name>
       `
     )}
   `,
@@ -322,10 +334,22 @@ All states shown below for comparison.
 ```typescript
 export const States: Story = {
   render: (args) => html`
-    ${template({ ...args, label: 'Default' })}
-    ${template({ ...args, selected: true, label: 'Selected' })}
-    ${template({ ...args, disabled: true, label: 'Disabled' })}
-    ${template({ ...args, invalid: true, label: 'Error' })}
+    <swc-component-name size=${args.size} label="Default"></swc-component-name>
+    <swc-component-name
+      size=${args.size}
+      selected
+      label="Selected"
+    ></swc-component-name>
+    <swc-component-name
+      size=${args.size}
+      disabled
+      label="Disabled"
+    ></swc-component-name>
+    <swc-component-name
+      size=${args.size}
+      invalid
+      label="Error"
+    ></swc-component-name>
   `,
   tags: ['states'],
   parameters: {
@@ -385,12 +409,12 @@ When space is constrained, text truncates with an ellipsis (...).
 
 ```typescript
 export const TextWrapping: Story = {
-  render: (args) => html`
-    ${template({ 'default-slot': 'Short text' })}
-    ${template({
-      'default-slot':
-        'This is a much longer text that will wrap to multiple lines when the container becomes too narrow to fit it all on one line',
-    })}
+  render: () => html`
+    <swc-component-name>Short text</swc-component-name>
+    <swc-component-name>
+      This is a much longer text that will wrap to multiple lines when the
+      container becomes too narrow to fit it all on one line
+    </swc-component-name>
   `,
   tags: ['behaviors'],
   parameters: {
