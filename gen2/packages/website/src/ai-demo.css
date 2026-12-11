@@ -1,0 +1,245 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * Licensed under the Apache License, Version 2.0.
+ */
+
+website-ai-demo {
+  display: block;
+}
+
+.assistant-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  max-inline-size: 1232px;
+  padding: 64px 40px;
+  margin-inline: auto;
+}
+
+.assistant-intro {
+  justify-self: center;
+  max-inline-size: 640px;
+  text-align: center;
+}
+
+.assistant-intro h2 {
+  margin-block: 16px 20px;
+  font-size: var(--site-title-size);
+  font-weight: var(--swc-medium-font-weight);
+  line-height: var(--site-tight-leading);
+}
+
+.assistant-intro > p:last-of-type {
+  color: var(--site-muted);
+}
+
+.assistant-toolkit-link {
+  justify-content: center;
+  margin-block-start: 16px;
+}
+
+.assistant-stage {
+  min-inline-size: 0;
+}
+
+.assistant-component-guide {
+  grid-column: 1 / -1;
+  margin-block-start: 0;
+}
+
+.assistant-suggestions {
+  padding: 0 24px 20px;
+}
+
+.assistant-stage .component-label {
+  inset-inline: calc(100% + 40px) auto;
+}
+
+.assistant-stage .component-label::before {
+  inset-inline-start: -36px;
+}
+
+.assistant-stage .component-label::after {
+  inset-inline-start: -36px;
+  inline-size: 28px;
+}
+
+.assistant-thread-anchor > .component-label {
+  inset-block-start: 38px;
+}
+
+.assistant-composer > .component-label {
+  inset-block-start: 64px;
+}
+
+.assistant-header > span {
+  font-weight: var(--swc-medium-font-weight);
+}
+
+.assistant-shell {
+  position: relative;
+  min-inline-size: 0;
+  background: var(--site-surface);
+  border: 1px solid var(--site-line);
+  border-radius: 20px;
+}
+
+.assistant-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-block-end: 1px solid var(--site-line);
+}
+
+.assistant-messages {
+  max-block-size: 340px;
+  padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.assistant-response {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.assistant-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-inline-size: 480px;
+  margin-block-start: 16px;
+}
+
+.assistant-visual-grid swc-card {
+  --swc-card-base-max-inline-size: 100%;
+  --swc-card-base-content-padding: 8px;
+
+  min-inline-size: 0;
+}
+
+.assistant-visual-grid swc-card[aria-pressed="true"] {
+  outline: 2px solid var(--site-ink);
+  outline-offset: -2px;
+}
+
+.assistant-visual-grid img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.assistant-context-pointer {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.assistant-context-pointer > .component-label {
+  inset-block-start: 0;
+}
+
+.assistant-composer {
+  padding: 0 20px 20px;
+}
+
+.assistant-file-kind {
+  display: grid;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+  font-size: var(--site-small-size);
+  background: var(--site-soft);
+}
+
+.assistant-error:not(:empty) {
+  margin-block-start: 8px;
+  font-size: var(--site-small-size);
+  color: var(--swc-negative-content-color-default);
+}
+
+@media (width <= 800px) {
+  .assistant-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 48px 20px;
+  }
+}
+
+@media (width <= 480px) {
+  .assistant-section {
+    padding-inline: 16px;
+  }
+
+  .assistant-header,
+  .assistant-messages {
+    padding: 16px;
+  }
+
+  .assistant-composer {
+    padding: 0 12px 12px;
+  }
+
+  .assistant-suggestions {
+    padding: 0 16px 16px;
+  }
+
+  .assistant-component-guide ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width >= 1100px) {
+  .assistant-stage {
+    padding-inline: 180px;
+  }
+
+  .assistant-stage .component-label {
+    font-size: var(--swc-font-size-100);
+  }
+
+  .assistant-thread-anchor > .component-label,
+  .assistant-context-pointer > .component-label {
+    inset-inline: auto calc(100% + 32px);
+  }
+
+  .assistant-thread-anchor > .component-label::before,
+  .assistant-context-pointer > .component-label::before {
+    inset-inline-start: calc(100% + 28px);
+  }
+
+  .assistant-thread-anchor > .component-label::after,
+  .assistant-context-pointer > .component-label::after {
+    inset-inline-start: calc(100% + 8px);
+    inline-size: 20px;
+  }
+}
+
+@media (forced-colors: active) {
+  .assistant-shell,
+  .assistant-header {
+    border-color: CanvasText;
+  }
+
+  .assistant-error {
+    color: CanvasText;
+  }
+
+  .assistant-visual-grid swc-card[aria-pressed="true"] {
+    outline-color: Highlight;
+  }
+}
