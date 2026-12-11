@@ -18,7 +18,6 @@ import '../swc-ai-button.js';
 
 import {
   captioned,
-  forcePseudoState,
   row,
   SIZE_LABELS,
   theme,
@@ -26,7 +25,6 @@ import {
 import {
   AI_BUTTON_ICONS,
   AI_BUTTON_VALID_SIZES,
-  type AiButton,
   type AiButtonIcon,
 } from '../AiButton.js';
 
@@ -107,39 +105,6 @@ const ICON_EXAMPLES = [
   ['ai-layer', 'Add layer'],
   ['ai-search', 'Search'],
 ] as const satisfies ReadonlyArray<readonly [AiButtonIcon, string]>;
-
-const STATE_LABELS = {
-  default: 'Default',
-  hover: 'Hover',
-  disabled: 'Disabled',
-} as const;
-
-type AiButtonState = keyof typeof STATE_LABELS;
-
-/** Renders an AI button in a state. Hover is forced by `forceHover`. */
-const renderState = (
-  storyArgs: Record<string, unknown>,
-  state: AiButtonState
-) => html`
-  <div ?data-force-hover=${state === 'hover'}>
-    ${template({ ...storyArgs, disabled: state === 'disabled' })}
-  </div>
-`;
-
-/** Forces the hover appearance on AI buttons inside `[data-force-hover]`. */
-const forceHover = async ({
-  canvasElement,
-}: {
-  canvasElement: HTMLElement;
-}): Promise<void> => {
-  const hosts = canvasElement.querySelectorAll<AiButton>(
-    '[data-force-hover] swc-ai-button'
-  );
-  for (const host of hosts) {
-    await host.updateComplete;
-    forcePseudoState(host, 'hover', '.swc-AiButton');
-  }
-};
 
 const THEME_LABELS = { light: 'Light theme', dark: 'Dark theme' } as const;
 
@@ -313,47 +278,3 @@ export const Accessibility: Story = {
   parameters: { flexLayout: 'row-wrap' },
   tags: ['a11y'],
 };
-
-// ────────────────────────────────
-//    DESIGN REFERENCE STORY
-// ────────────────────────────────
-
-export const DesignReference: Story = {
-  render: (args) => html`
-    <div
-      style="display: grid; grid-template-columns: repeat(4, auto); gap: var(--swc-spacing-500) var(--swc-spacing-700); align-items: center; justify-items: start;"
-    >
-      <span></span>
-      ${Object.values(STATE_LABELS).map(
-        (label) => html`
-          <span class="swc-Detail swc-Detail--sizeS">${label}</span>
-        `
-      )}
-      ${AI_BUTTON_VALID_SIZES.map((size) =>
-        [false, true].map(
-          (iconOnly) => html`
-            <span class="swc-Detail swc-Detail--sizeS">
-              ${SIZE_LABELS[size]}, ${iconOnly ? 'icon only' : 'icon and label'}
-            </span>
-            ${(Object.keys(STATE_LABELS) as AiButtonState[]).map((state) =>
-              renderState(
-                {
-                  ...args,
-                  size,
-                  ...(iconOnly ? ICON_ONLY_ARGS : { 'default-slot': 'Ask AI' }),
-                },
-                state
-              )
-            )}
-          `
-        )
-      )}
-    </div>
-  `,
-  play: forceHover,
-  // Runs `forceHover` on the first render, which Storybook otherwise skips
-  // outside Chromatic (see `autoplay` in .storybook/preview.ts).
-  parameters: { layout: 'padded', autoplay: true },
-  tags: ['dev'],
-};
-DesignReference.storyName = 'Design reference';
