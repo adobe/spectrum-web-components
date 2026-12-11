@@ -31,6 +31,7 @@
     "generate:skills": "node scripts/generate-agent-skills.mjs",
     "generate:ui-icons": "yarn workspace @adobe/spectrum-wc generate:ui-icons",
     "generate:workflow-icons": "yarn workspace @adobe/spectrum-wc-icons generate:workflow-icons",
+    "global-api": "yarn workspace @adobe/spectrum-wc analyze && node scripts/generate-global-api-list.mjs",
     "install:browsers:1st-gen": "yarn dlx playwright@1.53.1 install --with-deps",
     "lint": "run-s --continue-on-error lint:eslint lint:styles lint:prettier lint:ai",
     "lint:1st-gen": "LINT_PATH=1st-gen yarn lint",

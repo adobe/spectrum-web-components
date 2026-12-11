@@ -93,6 +93,7 @@
 - Strategies
     - [Focus Management Strategy: gen2 Proposal](05_strategies/focus-management-strategy-rfc.md)
     - [Forms Strategy: gen2 Proposal](05_strategies/forms-strategy-rfc.md)
+    - [Global API list](05_strategies/global-api-list.md)
     - [RFC: gen2 icon strategy (Spectrum 2)](05_strategies/icon-rfc.md)
 
 </details>
