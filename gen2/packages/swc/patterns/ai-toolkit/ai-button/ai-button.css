@@ -255,9 +255,8 @@
   mask-image: linear-gradient(to bottom, transparent 50%, black 85%);
 }
 
-/* The design blurs the highlight progressively, from sharp at its bottom edge
-   to soft at the top. Clipping the blur below the bottom edge keeps the glow
-   rim under it clean. */
+/* Softens the bottom highlight over the 1px bottom rim, matching React
+   Spectrum's blur without a hard clip edge. */
 .swc-AiButton-surface::after {
   position: absolute;
   inset: token("spacing-100") token("spacing-75") 1px;
@@ -265,8 +264,7 @@
   border-radius: inherit;
   content: "";
   opacity: var(--_swc-ai-button-highlight-opacity);
-  filter: blur(2px);
-  clip-path: inset(-12px -12px 0);
+  filter: blur(1px);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
