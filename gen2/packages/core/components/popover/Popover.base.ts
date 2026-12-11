@@ -749,6 +749,10 @@ export abstract class PopoverBase extends SpectrumElement {
     if (!outsideDialogBox) {
       return;
     }
+    // Cancel the press's default action: closing restores focus to the
+    // trigger, and the trailing `mousedown` would then move it to `<body>`,
+    // because the press landed on a dialog that is no longer shown.
+    event.preventDefault();
     this._closeSource = 'outside';
     (dialog as HTMLDialogElement).close();
   };

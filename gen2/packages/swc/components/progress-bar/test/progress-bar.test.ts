@@ -222,6 +222,19 @@ export const CustomRangeClampTest: Story = {
       expect(roleEl.getAttribute('aria-valuenow')).toBe('0');
       expect(getFillEl(progressBar).style.inlineSize).toBe('0%');
     });
+
+    await step(
+      'a range wider than Number.MAX_VALUE still fills by position',
+      async () => {
+        // max - min overflows to Infinity here; the fill must not be NaN.
+        progressBar.minValue = -Number.MAX_VALUE;
+        progressBar.maxValue = Number.MAX_VALUE;
+        progressBar.value = 0;
+        await progressBar.updateComplete;
+        expect(getFillEl(progressBar).style.inlineSize).toBe('50%');
+        expect(roleEl.getAttribute('aria-valuetext')).toBe('50%');
+      }
+    );
   },
 };
 

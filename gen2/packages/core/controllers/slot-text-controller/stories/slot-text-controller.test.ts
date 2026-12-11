@@ -32,6 +32,7 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import './demo-hosts.js';
 
 import type {
+  DemoSlotTextForwardingHost,
   DemoSlotTextHost,
   DemoSlotTextNamedHost,
   DemoSlotTextStaticHost,
@@ -216,6 +217,69 @@ export const CommentMarkerTest: Story = {
   },
 };
 CommentMarkerTest.storyName = 'Comment marker is not content';
+
+// ──────────────────────────────────────────────────────────────────────────
+//     A forwarded slot counts as the nodes it forwards
+// ──────────────────────────────────────────────────────────────────────────
+
+export const ForwardedSlotTest: Story = {
+  // The initial check must agree with `assignedNodes({ flatten: true })`: an
+  // empty forwarded `<slot>` is not content, and one that forwards text is,
+  // for a named slot too.
+  // Uses the static host (no `@slotchange`) through the forwarding host, so
+  // the initial check is the only signal.
+  render: () => html`
+    <demo-slot-text-forwarding-host
+      id="forward-empty"
+    ></demo-slot-text-forwarding-host>
+    <demo-slot-text-forwarding-host id="forward-text">
+      Verified
+    </demo-slot-text-forwarding-host>
+    <demo-slot-text-forwarding-host id="forward-named" named>
+      Label
+    </demo-slot-text-forwarding-host>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const empty =
+      canvasElement.querySelector<DemoSlotTextForwardingHost>('#forward-empty');
+    const text =
+      canvasElement.querySelector<DemoSlotTextForwardingHost>('#forward-text');
+    const named =
+      canvasElement.querySelector<DemoSlotTextForwardingHost>('#forward-named');
+    if (!empty || !text || !named) {
+      throw new Error('demo-slot-text-forwarding-host not found');
+    }
+    const hosts = [empty, text, named];
+    await Promise.all(hosts.map((host) => host.updateComplete));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await Promise.all(hosts.map((host) => host.inner.updateComplete));
+
+    await step('an empty forwarded slot is not content', async () => {
+      expect(
+        empty.inner.hasContent,
+        'hasContent is false when the forwarded slot is empty'
+      ).toBe(false);
+    });
+
+    await step('a forwarded slot with text is content', async () => {
+      expect(
+        text.inner.hasContent,
+        'hasContent is true when the forwarded slot carries text'
+      ).toBe(true);
+    });
+
+    await step(
+      'text forwarded into a named slot is content after slotchange',
+      async () => {
+        expect(
+          named.inner.hasContent,
+          'hasContent is true for text a forwarded named slot carries'
+        ).toBe(true);
+      }
+    );
+  },
+};
+ForwardedSlotTest.storyName = 'Forwarded slot';
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Named slot ignores bare text nodes

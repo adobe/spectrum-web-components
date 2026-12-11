@@ -154,6 +154,30 @@ test.describe('Popover - native dismissal', () => {
     expect(await readCloseSource(page)).toBe('escape');
   });
 
+  // Regression test: the backdrop press's default action used to move focus
+  // to <body> right after the closing dialog had restored it to the trigger.
+  test('modal mode: a backdrop press closes and returns focus to the trigger', async ({
+    page,
+  }) => {
+    await gotoStory(page, 'components-popover--modal', 'swc-button');
+    const popover = page.locator('swc-popover');
+    const trigger = page.locator('#modal-trigger');
+    await trackCloseSource(page);
+
+    // Open from the keyboard: WebKit doesn't focus a button on click, so the
+    // trigger has to hold focus before opening for it to get focus back.
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(popover).toHaveJSProperty('open', true);
+    // The bottom-right corner is outside the dialog box, so the press lands
+    // on the backdrop.
+    const viewport = page.viewportSize()!;
+    await page.mouse.click(viewport.width - 2, viewport.height - 2);
+    await expect(popover).toHaveJSProperty('open', false);
+    expect(await readCloseSource(page)).toBe('outside');
+    await expect(trigger).toBeFocused();
+  });
+
   test('nested (3 levels): Escape peels the topmost popover, ancestor clicks dismiss only descendants', async ({
     page,
   }) => {

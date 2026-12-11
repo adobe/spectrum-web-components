@@ -21,6 +21,7 @@ declare global {
     'demo-slot-text-host': DemoSlotTextHost;
     'demo-slot-text-named-host': DemoSlotTextNamedHost;
     'demo-slot-text-static-host': DemoSlotTextStaticHost;
+    'demo-slot-text-forwarding-host': DemoSlotTextForwardingHost;
   }
 }
 
@@ -108,6 +109,48 @@ export class DemoSlotTextStaticHost extends AbstractSlotTextHost {
     return html`
       <slot></slot>
     `;
+  }
+}
+
+/**
+ * @internal
+ *
+ * Storybook/test-only host that forwards its own default slot into an inner
+ * slot text host, the way a composite component passes its label through to
+ * an inner `swc-button`. By default the inner host is a
+ * {@link DemoSlotTextStaticHost} with no `@slotchange`, so its `hasContent`
+ * comes only from the controller's initial check. With `named`, the inner host
+ * is a {@link DemoSlotTextNamedHost} and the forwarded slot carries
+ * `slot="label"`.
+ */
+@customElement('demo-slot-text-forwarding-host')
+export class DemoSlotTextForwardingHost extends LitElement {
+  static override properties = { named: { type: Boolean } };
+
+  declare named: boolean;
+
+  constructor() {
+    super();
+    this.named = false;
+  }
+
+  /** The inner host that observes the forwarded slot. */
+  public get inner(): DemoSlotTextStaticHost | DemoSlotTextNamedHost {
+    return this.shadowRoot!.querySelector<
+      DemoSlotTextStaticHost | DemoSlotTextNamedHost
+    >('demo-slot-text-static-host, demo-slot-text-named-host')!;
+  }
+
+  protected override render(): TemplateResult {
+    return this.named
+      ? html`
+          <demo-slot-text-named-host>
+            <slot slot="label"></slot>
+          </demo-slot-text-named-host>
+        `
+      : html`
+          <demo-slot-text-static-host><slot></slot></demo-slot-text-static-host>
+        `;
   }
 }
 

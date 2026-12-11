@@ -40,6 +40,9 @@ declare global {
     'demo-focusgroup-dynamic': DemoFocusgroupDynamic;
     'demo-focusgroup-event-tracker': DemoFocusgroupEventTracker;
     'demo-focusgroup-disabled-host': DemoFocusgroupDisabledHost;
+    'demo-focusgroup-delegating-item': DemoFocusgroupDelegatingItem;
+    'demo-focusgroup-closed-item': DemoFocusgroupClosedItem;
+    'demo-focusgroup-delegating-items': DemoFocusgroupDelegatingItems;
   }
 }
 
@@ -1228,6 +1231,126 @@ export class DemoFocusgroupDisabledHost extends DisabledMixin(LitElement) {
       <button type="button">Alpha</button>
       <button type="button">Beta</button>
       <button type="button">Gamma</button>
+    `;
+  }
+}
+
+/**
+ * @internal
+ *
+ * Test-only item that delegates focus to a shadow `<button>`. While
+ * `disabled`, the inner button is either natively `disabled`, so the item
+ * can't take focus, or `aria-disabled` when `focusable-when-disabled` is set,
+ * so it still can. With `nested`, it renders an enabled inner item instead of
+ * a button, so it still takes focus through two shadow roots; with
+ * `nested-closed`, that inner item keeps its button in a closed shadow root.
+ */
+@customElement('demo-focusgroup-delegating-item')
+export class DemoFocusgroupDelegatingItem extends LitElement {
+  static override shadowRootOptions: ShadowRootInit = {
+    ...LitElement.shadowRootOptions,
+    delegatesFocus: true,
+  };
+
+  static override properties = {
+    disabled: { type: Boolean, reflect: true },
+    focusableWhenDisabled: {
+      type: Boolean,
+      attribute: 'focusable-when-disabled',
+    },
+    nested: { type: Boolean },
+    nestedClosed: { type: Boolean, attribute: 'nested-closed' },
+  };
+
+  declare disabled: boolean;
+  declare focusableWhenDisabled: boolean;
+  declare nested: boolean;
+  declare nestedClosed: boolean;
+
+  constructor() {
+    super();
+    this.disabled = false;
+    this.focusableWhenDisabled = false;
+    this.nested = false;
+    this.nestedClosed = false;
+  }
+
+  protected override render(): TemplateResult {
+    if (this.nestedClosed) {
+      return html`
+        <demo-focusgroup-closed-item>
+          <slot></slot>
+        </demo-focusgroup-closed-item>
+      `;
+    }
+    if (this.nested) {
+      return html`
+        <demo-focusgroup-delegating-item>
+          <slot></slot>
+        </demo-focusgroup-delegating-item>
+      `;
+    }
+    const nativelyDisabled = this.disabled && !this.focusableWhenDisabled;
+    return html`
+      <button
+        type="button"
+        ?disabled=${nativelyDisabled}
+        aria-disabled=${this.disabled && !nativelyDisabled ? 'true' : 'false'}
+      >
+        <slot></slot>
+      </button>
+    `;
+  }
+}
+
+/**
+ * @internal
+ *
+ * Test-only element that delegates focus to an enabled `<button>` in a closed
+ * shadow root, so other code can't see that it holds a focusable control.
+ */
+@customElement('demo-focusgroup-closed-item')
+export class DemoFocusgroupClosedItem extends LitElement {
+  static override shadowRootOptions: ShadowRootInit = {
+    ...LitElement.shadowRootOptions,
+    mode: 'closed',
+    delegatesFocus: true,
+  };
+
+  protected override render(): TemplateResult {
+    return html`
+      <button type="button"><slot></slot></button>
+    `;
+  }
+}
+
+/**
+ * @internal
+ *
+ * Test-only horizontal group of {@link DemoFocusgroupDelegatingItem} children
+ * with `skipDisabled: false`. Used to verify that arrow keys step over a
+ * disabled item only when it can't take focus.
+ */
+@customElement('demo-focusgroup-delegating-items')
+export class DemoFocusgroupDelegatingItems extends LitElement {
+  private readonly navigation = new FocusgroupNavigationController(this, {
+    direction: 'horizontal',
+    wrap: true,
+    skipDisabled: false,
+    getItems: () =>
+      Array.from(
+        this.querySelectorAll<HTMLElement>('demo-focusgroup-delegating-item')
+      ),
+  });
+
+  protected override firstUpdated(changedProperties: PropertyValues): void {
+    super.firstUpdated(changedProperties);
+    this.navigation.refresh();
+  }
+
+  protected override render(): TemplateResult {
+    return html`
+      <slot></slot>
     `;
   }
 }

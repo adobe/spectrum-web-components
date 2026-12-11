@@ -179,6 +179,26 @@ export abstract class AccordionBase extends SizedMixin(SpectrumElement, {
     }
   }
 
+  /**
+   * Syncs slotted items when the default slot changes. An item added after
+   * the first render can arrive open, with no toggle event for the controller
+   * to observe, so this also keeps the first open item, as on the first
+   * render.
+   */
+  protected handleItemsSlotChange(): void {
+    this.syncAccordionItems();
+    if (!this.hasUpdated) {
+      return;
+    }
+    // Wait a microtask so a toggle the controller is still reconciling, such
+    // as one whose listener added this item, settles first.
+    queueMicrotask(() => {
+      if (!this.allowMultiple) {
+        this.selectionController.refresh();
+      }
+    });
+  }
+
   protected override update(changedProperties: PropertyValues): void {
     validateEnum(this, {
       prop: 'level',

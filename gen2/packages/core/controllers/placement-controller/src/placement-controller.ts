@@ -196,6 +196,13 @@ export class PlacementController implements ReactiveController {
     null;
 
   /**
+   * Incremented by every compute when it starts measuring. A compute writes
+   * only while it is still the latest one, so a slow compute that settles
+   * after a newer one can't overwrite the newer position.
+   */
+  private computeGeneration = 0;
+
+  /**
    * Registers this controller on `host` via `addController`.
    *
    * @param host - Reactive element that owns the floating surface lifecycle.
@@ -371,7 +378,8 @@ export class PlacementController implements ReactiveController {
    *
    * Waits for web fonts and a WebKit animation frame before measuring. Skips
    * when the floating element has zero dimensions. Aborts if `stop` or a
-   * new `start` call replaces the active session while awaiting async work.
+   * new `start` call replaces the active session while awaiting async work,
+   * or if a newer compute starts measuring before this one writes.
    */
   private async computePlacement(): Promise<void> {
     const session = this.session;
@@ -396,6 +404,14 @@ export class PlacementController implements ReactiveController {
         return;
       }
     }
+
+    // Claim the generation when measuring starts, not when the compute is
+    // requested: a stream of requests (one per frame while scrolling) would
+    // otherwise cancel each compute during its frame wait and never write.
+    this.computeGeneration += 1;
+    const generation = this.computeGeneration;
+    const isCurrent = (): boolean =>
+      this.session === session && this.computeGeneration === generation;
 
     const floatingRect = floating.getBoundingClientRect();
     if (floatingRect.width === 0 && floatingRect.height === 0) {
@@ -450,9 +466,10 @@ export class PlacementController implements ReactiveController {
         padding: containerPadding,
         apply: ({ availableHeight, availableWidth, rects }) => {
           // Ignore a superseded compute: a new `start()` (or `stop()`) may
-          // have replaced the session while this `computePosition` was in
-          // flight, and writing baseline state here would bleed into it.
-          if (this.session !== session) {
+          // have replaced the session, or a newer compute may have started
+          // measuring, while this `computePosition` was in flight, and
+          // writing baseline state here would bleed into it.
+          if (!isCurrent()) {
             return;
           }
           const maxHeight = Math.max(
@@ -495,7 +512,7 @@ export class PlacementController implements ReactiveController {
         strategy: 'absolute', // Required for correct top-layer element placement
       }
     );
-    if (this.session !== session) {
+    if (!isCurrent()) {
       return;
     }
 
