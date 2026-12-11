@@ -682,8 +682,16 @@ export class HandleController {
     const modelValues = handles.map((handle, index) => {
       const rangeAndClamp = getRangeAndClamp(index);
       const { toNormalized } = handle.normalization;
+      const boundedValue = Math.max(
+        Math.min(handle.value, rangeAndClamp.range.max),
+        rangeAndClamp.range.min
+      );
+      if (handle.value !== boundedValue && !Number.isNaN(boundedValue)) {
+        // Update absolute bounds before linked handles read this value.
+        handle.value = boundedValue;
+      }
       const clampedValue = Math.max(
-        Math.min(handle.value, rangeAndClamp.clamp.max),
+        Math.min(boundedValue, rangeAndClamp.clamp.max),
         rangeAndClamp.clamp.min
       );
       const normalizedValue = toNormalized(
