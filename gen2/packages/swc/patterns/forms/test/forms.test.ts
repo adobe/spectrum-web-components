@@ -746,6 +746,18 @@ export const WholeFormResetTest: Story = {
         ['email', 'river@example.com'],
         ['terms', 'accepted'],
       ]);
+
+      // Clear the statuses, so the post-play axe scan doesn't flag disabled
+      // text, which WCAG 1.4.3 exempts.
+      for (const control of [email, accountType, updates, terms]) {
+        control.fieldStatus = undefined;
+      }
+      await Promise.all([
+        email.updateComplete,
+        accountType.updateComplete,
+        updates.updateComplete,
+        terms.updateComplete,
+      ]);
     });
   },
 };
