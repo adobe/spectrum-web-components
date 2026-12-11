@@ -89,3 +89,19 @@ test('swc/component-rule-order reports misplaced rules', async () => {
   );
   assert.equal(warnings.length, 3);
 });
+
+test('swc/no-slot-styles reports rules that target a slot element', async () => {
+  const warnings = await lint(
+    'slot { display: contents; } slot[name="heading"] { font-size: 1rem; } .swc-A > slot:not([hidden]) { gap: 4px; } :host(:has([slot="a"])) slot[name="a"] { margin: 0; }',
+    'swc/no-slot-styles'
+  );
+  assert.equal(warnings.length, 4);
+});
+
+test('swc/no-slot-styles allows ::slotted() and non-slot selectors', async () => {
+  const warnings = await lint(
+    '::slotted([slot="visual"]) { display: block; } slot[name="prefix"]::slotted(*) { color: red; } .swc-A ::slotted(*) {} :host([slot="x"]) {} .slot-wrapper { display: grid; }',
+    'swc/no-slot-styles'
+  );
+  assert.deepEqual(warnings, []);
+});

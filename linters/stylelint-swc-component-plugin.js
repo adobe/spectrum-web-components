@@ -257,4 +257,51 @@ ruleOrder.ruleName = ruleOrderName;
 ruleOrder.messages = ruleOrderMessages;
 ruleOrder.meta = { url: `${DOCS_URL}/01_component-css.md#rule-order` };
 
-export default [validToken, noPrivateOnHost, noArtifacts, ruleOrder];
+/* ── swc/no-slot-styles ──────────────────────────────── */
+
+const noSlotStylesName = 'swc/no-slot-styles';
+
+const noSlotStylesMessages = ruleMessages(noSlotStylesName, {
+  rejected: (selector) =>
+    `"${selector}" styles a slot element. Use ::slotted() for assigned elements, or wrap the slot in an element and style that.`,
+});
+
+// A selector whose subject is a `slot` element rather than a ::slotted() target.
+const SLOT_SUBJECT = /(^|[\s>+~(])slot(\[[^\]]*\]|:(?!:)[\w-]+(\([^)]*\))?)*$/;
+
+const noSlotStyles = createPlugin(
+  noSlotStylesName,
+  (primary) => (root, result) => {
+    if (!validateOptions(result, noSlotStylesName, { actual: primary })) {
+      return;
+    }
+
+    root.walkRules((rule) => {
+      const slotSelectors = rule.selectors.filter((selector) =>
+        SLOT_SUBJECT.test(selector.trim())
+      );
+      for (const selector of slotSelectors) {
+        report({
+          ruleName: noSlotStylesName,
+          result,
+          node: rule,
+          word: selector,
+          message: noSlotStylesMessages.rejected(selector.trim()),
+        });
+      }
+    });
+  }
+);
+noSlotStyles.ruleName = noSlotStylesName;
+noSlotStyles.messages = noSlotStylesMessages;
+noSlotStyles.meta = {
+  url: `${DOCS_URL}/05_anti-patterns.md#14-styling-the-slot-element`,
+};
+
+export default [
+  validToken,
+  noPrivateOnHost,
+  noArtifacts,
+  ruleOrder,
+  noSlotStyles,
+];

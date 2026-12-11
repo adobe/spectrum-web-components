@@ -289,7 +289,7 @@ Action button (when present): secondary, outline, `static-color="white"`. Confir
 
 No `--mod-*` properties will be exposed. New `--swc-*` component-level properties may be introduced where needed — these are additive and not breaking. See [Component Custom Property Exposure](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md#component-custom-property-exposure) for what to expose and how.
 
-No properties are exposed in the initial set. Add a `--swc-toast-*` property only once implementation surfaces a concrete override need, per the [decision tree](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md#decision-tree-for-exposure) above. Height in particular is composed from padding, font-size, and line-height rather than exposed as its own property, matching Design's direction away from explicit height controls.
+No properties are exposed in the initial set. Add a `--swc-toast-*` property only once implementation surfaces a concrete override need, per [Deciding What to Expose](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md#deciding-what-to-expose) above. Height in particular is composed from padding, font-size, and line-height rather than exposed as its own property, matching Design's direction away from explicit height controls.
 
 **Excluded:**
 

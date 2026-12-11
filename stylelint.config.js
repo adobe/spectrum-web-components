@@ -128,6 +128,7 @@ export default {
         // errors.
         'swc/no-private-property-on-host': [true, { severity: 'warning' }],
         'swc/component-rule-order': [true, { severity: 'warning' }],
+        'swc/no-slot-styles': [true, { severity: 'warning' }],
       },
     },
     {

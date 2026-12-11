@@ -47,7 +47,7 @@ For concrete before/after examples of each of these steps, review the [reference
     - Visual styling should generally move off of `:host` and onto the component wrapper class. Styles left on `:host` should be limited to layout participation or defensive defaults (see `:host` guidance in the [Component CSS Style Guide](01_component-css.md)).
 4. Remove `--mod` properties, and migrate behavior using exposed or internal custom properties, plus upgrade to `token()`, as described in the [Custom Properties style guide](02_custom-properties.md)
     - during migration, collapse `--mod-*` fallback chains into a single, intentional component custom property
-    - classify each value as exposed, internal, or static using [Internal vs. Exposed vs. Static](02_custom-properties.md#internal-vs-exposed-vs-static) and the [decision tree](02_custom-properties.md#decision-tree-for-exposure), rather than keeping the Spectrum CSS placement
+    - classify each value as exposed, internal, or static using [Internal vs. Exposed vs. Static](02_custom-properties.md#internal-vs-exposed-vs-static) and [Deciding What to Expose](02_custom-properties.md#deciding-what-to-expose), rather than keeping the Spectrum CSS placement
 5. Remove any extra override CSS files after combination is complete
 6. After applying custom properties guidance and the additional [Component CSS Style Guide](01_component-css.md) rules, revisit the `render()` and remove any unused classes
    - this often indicates successful consolidation of variant and state logic into CSS

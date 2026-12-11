@@ -16,7 +16,7 @@
     - [Reusing private properties](#reusing-private-properties)
 - [Component Custom Property Exposure](#component-custom-property-exposure)
     - [Internal vs. Exposed vs. Static](#internal-vs-exposed-vs-static)
-    - [Decision Tree for Exposure](#decision-tree-for-exposure)
+    - [Deciding What to Expose](#deciding-what-to-expose)
     - [Exclusions for Custom Property Overrides](#exclusions-for-custom-property-overrides)
 - [Selector Conventions](#selector-conventions)
     - [Variant Selectors and Inheritance](#variant-selectors-and-inheritance)
@@ -46,7 +46,8 @@ This guide explains how to manage **private, internal, and exposed custom proper
 
 ## Private Properties
 
-- Used for **repeated**, **multi-value**, or **contextually updated** properties (themes, states, passthroughs)
+- Used for **repeated**, **multi-value**, or **contextually updated** properties (themes, passthroughs, and internal states that aren't part of the customization surface)
+- A property that changes across states a consumer might need to restyle, such as hover or pressed colors, is exposed per state instead. See [Selector Conventions](#selector-conventions).
 - Always prepended with `_` to signal internal use
 - Not directly overrideable by consumers
 
@@ -176,19 +177,37 @@ sp-button[size="l"] {
 }
 ```
 
-### Decision Tree for Exposure
+### Deciding What to Expose
 
-```mermaid
-flowchart TD
-    A[Property changes per variant/attribute/state?] -->|Yes| B[Expose property]
-    A -->|No| C[Changes for CJK?]
-    C -->|Yes| B
-    C -->|No| D[Changes for WHCM?]
-    D -->|Yes| B
-    D -->|No| E[Keep internal]
-```
+Expose a property when the component itself changes it for a variant, attribute, or state. Otherwise keep it internal: write it inline with `token()`, or use a private property if the value is reused. CJK and forced-colors adjustments don't add exposure (see below and [Exclusions](#exclusions-for-custom-property-overrides)).
 
 > For **nested component relationships**, expose only if dependent on the base library and _not_ legacy consumer customization.
+
+**CJK adjustments don't add exposure.** When a value changes for Chinese, Japanese, or Korean text (usually `line-height`), add a `:lang(ja)`, `:lang(zh)`, `:lang(ko)` rule, but don't create a property for it. If the property is already exposed for sizes or variants, set that exposed property in the CJK rule. Otherwise, set the value directly:
+
+```css
+/* Already exposed for sizes: the CJK rule sets the exposed property */
+.swc-Badge {
+  &:lang(ja),
+  &:lang(zh),
+  &:lang(ko) {
+    --swc-badge-line-height: token("cjk-line-height-100");
+  }
+}
+
+/* Not exposed: the CJK rule sets the value directly */
+.swc-Tab-label {
+  line-height: token("line-height-100");
+
+  &:lang(ja),
+  &:lang(zh),
+  &:lang(ko) {
+    line-height: token("cjk-line-height-100");
+  }
+}
+```
+
+Typography utilities (for example, `--swc-heading-cjk-font-size`) are the exception: they expose CJK-specific properties as [shared utility properties](#component-custom-property-exposure).
 
 For examples of exposed vs internal properties applied via selectors, see:
 - [Selector Conventions](#selector-conventions)
@@ -206,7 +225,8 @@ There are some exclusions as to what should be exposed for overrides:
 - certain geometric variants (e.g. fixed-edge Badge) intentionally override exposed properties, such as corner radius
 - properties modified for forced-colors mode
     - ensures forced-colors related overrides take precedence over consumer overrides for base component
-    - forced-colors overrides are applied at the end of the component stylesheet. See the forced-colors section in the [Component CSS Style Guide](01_component-css.md).
+    - don't create a property for forced colors. Either set the value directly, or set an existing exposed property, and in both cases use an internal selector (`.swc-ComponentName`), never `:host`, so a consumer's override can't win
+    - forced-colors overrides are applied at the end of the component stylesheet. See [Forced colors requirements](01_component-css.md#forced-colors-requirements).
 
 Use internal selectors (ex. `.swc-Badge--magenta` ) to pass library overrides for these exclusions.
 
@@ -214,7 +234,7 @@ Use internal selectors (ex. `.swc-Badge--magenta` ) to pass library overrides fo
 
 **Prefer overriding a custom property per variant rather than redefining the CSS property.** When a CSS property changes across component API attributes (size, variant, fill-style, etc.), define it once on the base using a custom property and override that custom property in `:host([variant])` selectors. Redefining the underlying CSS property in each variant rule creates duplication and obscures which values are intentionally exposed.
 
-**Native browser states on internal elements require state-specific custom properties.** When a property changes across native states (`:hover`, `:focus-visible`, `:active`) on an internal element such as `.swc-ComponentName`, expose a separate custom property for each state — for example, `--swc-button-background-color-default`, `--swc-button-background-color-hover`, `--swc-button-background-color-focus`, `--swc-button-background-color-down`. Apply each on the internal element's state selector, then override the complete set from `:host([variant])` and `:host([static-color])`. This is the only way to support compound overrides from `:host`, since consumers cannot reach `.swc-ComponentName:hover` from outside the shadow root.
+**Properties that change across interactive states require state-specific custom properties.** When a property changes across states such as `:hover`, `:focus-visible`, `:active`, or disabled, expose a separate custom property for each state — for example, `--swc-button-background-color-default`, `--swc-button-background-color-hover`, `--swc-button-background-color-focus`, `--swc-button-background-color-down`. This applies whether the state selector is on an internal element (`.swc-Button:hover`) or on the host (`:host(:hover) .swc-MenuItem`). Read each one in its state rule, then override the complete set from `:host([variant])` and `:host([static-color])`. Switching values with private properties instead leaves consumers no way to restyle a single state, and can't support compound overrides from `:host`.
 
 This pattern does not apply to component API attributes — those use a single property overridden per selector, never variant-specific properties.
 

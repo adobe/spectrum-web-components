@@ -82,6 +82,11 @@
     - [Why This Happens](#why-this-happens)
     - [Why This Is a Problem](#why-this-is-a-problem)
     - [✅ Correct Approach](#-correct-approach)
+- [14. Styling the `slot` Element](#14-styling-the-slot-element)
+    - [❌ Anti-Pattern](#-anti-pattern)
+    - [Why This Happens](#why-this-happens)
+    - [Why This Is a Problem](#why-this-is-a-problem)
+    - [✅ Correct Approach](#-correct-approach)
 - [Final Reminder](#final-reminder)
 
 </details>
@@ -670,6 +675,68 @@ Add `box-sizing: border-box` directly to every `::slotted()` rule that sets one 
 ```
 
 🔎 **Reference implementations:** [card.css](../../../gen2/packages/swc/components/card/card.css) and [card-template.css](../../../gen2/packages/swc/stylesheets/_lit-styles/card-template.css) both declare `box-sizing: border-box` on their sized `::slotted()` rules.
+
+## 14. Styling the `slot` Element
+
+### ❌ Anti-Pattern
+
+```css
+.swc-MenuItem-content {
+  display: grid;
+  grid-template-areas: "visual label secondary";
+}
+
+slot[name="visual"] {
+  display: block;
+  grid-area: visual;
+}
+
+slot[name="heading"] {
+  font-size: token("font-size-300");
+}
+```
+
+### Why This Happens
+
+The `slot` is the element in the template, so it looks like the natural place for layout or text styles. Spectrum CSS has no slots, so its rules for parts like `.spectrum-Menu-itemIcon` get mapped onto the nearest element in the shadow tree. Text styles on a `slot` also inherit into bare text nodes, which `::slotted()` can't select.
+
+### Why This Is a Problem
+
+A `slot` defaults to `display: contents`: it creates no box, and whatever is assigned to it takes part in the parent's layout directly. Styling it makes its behavior depend on which properties are set:
+
+- A box-producing `display` (`block`, `flex`, `grid`, and so on) makes the slot a real box that exists whether or not anything is assigned. An empty slot then still takes a grid cell, adds a gap, or affects alignment, which is hard to notice in stories that fill every slot.
+- Box properties such as `margin`, `padding`, or `grid-area` do nothing while the slot is `display: contents`, so the rule looks like it works until someone changes `display`.
+- Inherited properties do apply, so the same rule mixes working and inert declarations.
+
+Readers can't tell which of these a given `slot` rule relies on.
+
+### ✅ Correct Approach
+
+Never style a `slot` directly. Use one of these instead:
+
+- **`::slotted()`** for the assigned elements. With the slot generating no box, the slotted element is the grid or flex item:
+
+  ```css
+  ::slotted([slot="visual"]) {
+    grid-area: visual;
+  }
+  ```
+
+- **A wrapper element** around the slot when you need a box (a flex or grid container for several slotted items) or text styles that must reach bare text nodes. Render the wrapper only when the slot has content, or make sure an empty wrapper takes no space:
+
+  ```html
+  <div class="swc-IllustratedMessage-heading">
+    <slot name="heading"></slot>
+  </div>
+  ```
+
+  ```css
+  .swc-IllustratedMessage-heading {
+    font-size: token("font-size-300");
+  }
+  ```
+
+To hide a slot, use the `hidden` attribute in the template; no CSS is needed. The `swc/no-slot-styles` Stylelint rule warns on any rule that targets a `slot` element.
 
 ## Final Reminder
 

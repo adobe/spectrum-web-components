@@ -84,7 +84,8 @@ Follow this outline for ordering rulesets within component stylesheets. This wil
     - states: `:host([aria-expanded])` , `:host:focus-visible` , etc.
         - states should be attached to `:host/:host()` unless the WC expresses the state on internal elements
         - include within variant styles if needed for specificity reasons
-    - `::slotted()` and `slot` styles
+    - `::slotted()` styles
+        - Never style a `slot` element directly. Use `::slotted()`, or a wrapper element when you need a box or text styles for bare text nodes. See [anti-pattern 14](05_anti-patterns.md#14-styling-the-slot-element).
     - `@media (forced-colors: active)`
         - **First ensure that the styles are actually necessary**. Do not include styles if the browser defaults achieve visibility of critical component parts and states.
         - If needed, this media query should *always* be at the end of the stylesheet to take priority over other styles.
