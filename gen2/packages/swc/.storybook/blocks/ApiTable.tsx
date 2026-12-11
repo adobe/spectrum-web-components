@@ -453,6 +453,39 @@ function CssPartsTable({
 // ────────────────────────────
 
 /**
+ * Whether an element has anything to put in its API tables.
+ *
+ * `false` only when the element is in the manifest and every table would be
+ * empty, so a component with no public surface (a separator, say) renders no
+ * "API" heading over nothing. A missing manifest or an unknown tag returns
+ * `true`, so {@link ApiTable} still gets to show why.
+ */
+export function hasApiContent(tagName: string | undefined): boolean {
+  const cem = window.__STORYBOOK_CUSTOM_ELEMENTS_MANIFEST__;
+  if (!cem || !tagName) {
+    return true;
+  }
+  const component = findComponent(cem, tagName);
+  if (!component) {
+    return true;
+  }
+  const hasProps = (component.members ?? []).some(
+    (m) =>
+      isField(m) &&
+      m.privacy !== 'private' &&
+      m.privacy !== 'protected' &&
+      !m.static
+  );
+  return (
+    hasProps ||
+    (component.slots ?? []).length > 0 ||
+    (component.events ?? []).length > 0 ||
+    (component.cssProperties ?? []).length > 0 ||
+    (component.cssParts ?? []).length > 0
+  );
+}
+
+/**
  * Custom API reference tables sourced directly from the Custom Elements
  * Manifest. Renders categorized, read-only tables for Properties, Slots,
  * Events, CSS Custom Properties, and CSS Parts.

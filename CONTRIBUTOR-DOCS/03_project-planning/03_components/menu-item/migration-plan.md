@@ -171,14 +171,15 @@ Role: `menuitem`, set on the host before the owning menu's first discovery pass.
 
 ## Architecture: core vs SWC split
 
-Rows ship **inside the menu component folder**, not as a folder of their own. `swc-accordion-item` and `swc-tab` set the precedent: a sub-element that only exists inside its parent lives beside it and shares one Storybook entry and one docs page. `swc-close-button` and `swc-infield-button` get their own folders because they are reusable across parents; a menu row is not. The rest of the family (`swc-menu-link`, `swc-menuitem-checkbox`, `swc-menuitem-radio`, `swc-menu-group`, `swc-menu-divider`) should land the same way, which also matches 1st-gen's single `packages/menu` package.
+Rows ship in **their own component folder**, as every member of the menu family does. The row first shipped inside the menu folder, following the `swc-accordion-item` and `swc-tab` precedent of a sub-element living beside its parent and sharing one Storybook entry. That was reversed: `swc-menu-separator` shipped as its own folder with its own docs page and stories, and the team decided each menu sub-component gets the same. The rest of the family (`swc-menu-item-link`, `swc-menu-item-checkbox`, `swc-menu-item-radio`, `swc-menu-group`) lands the same way.
 
-- `core/components/menu/MenuItem.base.ts`: role, disabled semantics, size, roving-tabindex participation
-- `core/components/menu/MenuItem.types.ts`: `MENU_ITEM_VALID_SIZES`, `MenuItemSize`
-- `swc/components/menu/MenuItem.ts` + `menu-item.css`: render template and row chrome
-- Stories, tests and docs extend the menu's own (`Menu/Tests`, `menu.mdx`); there is no separate `Menu item` Storybook entry
+- `core/components/menu-item/MenuItem.base.ts`: role, disabled semantics, size, roving-tabindex participation
+- `core/components/menu-item/MenuItem.types.ts`: `MENU_ITEM_VALID_SIZES`, `MenuItemSize`
+- `swc/components/menu-item/MenuItem.ts` + `menu-item.css`: render template and row chrome
+- `swc/components/menu-item/menu-item.mdx` and `stories/menu-item.stories.ts`: its own docs page and stories, nested under `Menu` as `Menu/Menu item`; the parent owns the Playground
+- Tests and the accessibility spec live in `swc/components/menu-item/test/`
 
-The Jira ticket's `menu/menu-item/` nested directory is not the convention; no gen2 component nests a sub-element in its own subdirectory.
+Sub-components nest in the Storybook sidebar through the story `title` (`Menu/Menu item`), not through a nested directory. Each component folder stays a direct child of `components/`.
 
 Row chrome belongs here, not in `swc-menu`: in `spectrum-css`, `.spectrum-Menu` carries no background, border, radius or shadow, and every visual property is scoped under `.spectrum-Menu-item`.
 
@@ -189,7 +190,7 @@ Row chrome belongs here, not in `swc-menu`: in `spectrum-css`, `.spectrum-Menu` 
 - [x] `MenuItem.types.ts` with `MENU_ITEM_VALID_SIZES` and `MenuItemSize`
 - [x] `MenuItemBase` with `size`, `disabled`, and `role="menuitem"` on the host
 - [x] Resolve [Q20](#blockers-and-open-questions) before settling the `disabled` implementation
-- [x] `index.ts` exports and `core/package.json` subpath exports (re-exported from `components/menu`, no separate subpath)
+- [x] `index.ts` exports and `core/package.json` subpath exports from `components/menu-item`
 
 ### CSS
 
@@ -226,14 +227,14 @@ Red/green TDD. Each item below should fail before the implementation exists.
 - [x] `size` propagates from `swc-menu` onto its rows, overriding a row-authored value
 - [x] Enter on the trigger opens the menu without the same press activating the first row
 - [x] Modified presses (<kbd>Shift</kbd> + <kbd>Enter</kbd>, <kbd>Ctrl</kbd> + <kbd>Space</kbd>) do not activate a row
-- [x] Playwright: ARIA tree shows `menu` containing named `menuitem` rows (`menu.a11y.spec.ts`, `toMatchAriaSnapshot`)
-- [x] VRT: sizes, disabled, with and without a visual, with and without a description, forced colors (`test/vrt/menu.vrt.ts`, `test/vrt/menu-item-custom-properties.vrt.ts`); Chromatic approval still pending above
+- [x] Playwright: ARIA tree shows `menu` containing named `menuitem` rows (`menu-item.a11y.spec.ts`, `toMatchAriaSnapshot`)
+- [x] VRT: sizes, disabled, with and without a visual, with and without a description, forced colors (`test/vrt/menu-item.vrt.ts`, `test/vrt/menu-item-custom-properties.vrt.ts`); Chromatic approval still pending above
 
 > **Test-authoring note.** A spike for this plan produced a false failure by pressing a key before the menu's deferred open-focus had settled, so the key went to `body`. Assert the row actually holds focus before dispatching navigation keys.
 
 ### Documentation
 
-- [x] Rows documented in `menu.mdx` and storied in `menu.stories.ts`, per the shared-folder decision above
+- [x] Rows documented in `menu-item.mdx` and storied in `menu-item.stories.ts`, per the separate-folder decision above
 - [x] Consumer migration guide covering the dropped `href` surface and the slot renames (`components/menu/migration-guide.mdx`, merged into the menu guide per review)
 - [x] Update `swc-menu`'s stories, tests and VRT to use real rows instead of placeholders
 

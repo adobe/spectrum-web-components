@@ -19,7 +19,7 @@ import { MENU_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
-import '@adobe/spectrum-wc/components/menu/swc-menu-item.js';
+import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 import '@adobe/spectrum-wc/components/menu-separator/swc-menu-separator.js';
 
 import {
@@ -31,7 +31,7 @@ import {
 // Metadata
 
 const meta: Meta = {
-  title: 'Menu/Menu separator VRT',
+  title: 'Menu/Menu separator/Menu separator VRT',
   component: 'swc-menu-separator',
   tags: ['dev'],
 };

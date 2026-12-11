@@ -11,15 +11,12 @@
  */
 
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
-import type { Menu } from '@adobe/spectrum-wc/components/menu/Menu.js';
-
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
-import '@adobe/spectrum-wc/components/menu/swc-menu-item.js';
+import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 import '@adobe/spectrum-wc/components/menu-separator/swc-menu-separator.js';
 
 // ────────────────
@@ -55,38 +52,15 @@ export default meta;
 // Menus are `popover="auto"`, so opening several on one docs page would close
 // each other. Stories that render open use `docs.story.inline: false` so each
 // gets its own iframe.
-const renderInMenu = (id: string, open = false) => html`
+const renderInMenu = (id: string) => html`
   <swc-button id="${id}-trigger">Edit</swc-button>
-  <swc-menu ?open=${open} for="${id}-trigger">
+  <swc-menu open for="${id}-trigger">
     <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
     <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
     <swc-menu-separator></swc-menu-separator>
     <swc-menu-item><span slot="label">Delete</span></swc-menu-item>
   </swc-menu>
 `;
-
-const openMenu: Story['play'] = async ({ canvasElement }) => {
-  const menu = canvasElement.querySelector('swc-menu') as Menu;
-  await menu.updateComplete;
-  menu.open = true;
-  await menu.updateComplete;
-  await waitFor(() =>
-    expect(
-      menu.shadowRoot?.querySelector('.swc-Menu')?.matches(':popover-open'),
-      'menu is open'
-    ).toBe(true)
-  );
-};
-
-// ────────────────────────
-//    PLAYGROUND STORY
-// ────────────────────────
-
-export const Playground: Story = {
-  render: () => renderInMenu('playground'),
-  play: openMenu,
-  tags: ['dev'],
-};
 
 // ──────────────────────────
 //    OVERVIEW STORY
@@ -97,7 +71,7 @@ const isolatedOpenDocs = {
 };
 
 export const Overview: Story = {
-  render: () => renderInMenu('overview', true),
+  render: () => renderInMenu('overview'),
   parameters: isolatedOpenDocs,
   tags: ['overview'],
 };
@@ -107,7 +81,7 @@ export const Overview: Story = {
 // ──────────────────────────
 
 export const Anatomy: Story = {
-  render: () => renderInMenu('anatomy', true),
+  render: () => renderInMenu('anatomy'),
   parameters: isolatedOpenDocs,
   tags: ['anatomy'],
 };
@@ -117,7 +91,7 @@ export const Anatomy: Story = {
 // ────────────────────────────────
 
 export const Accessibility: Story = {
-  render: () => renderInMenu('accessibility', true),
+  render: () => renderInMenu('accessibility'),
   parameters: isolatedOpenDocs,
   tags: ['a11y'],
 };

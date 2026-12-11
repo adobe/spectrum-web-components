@@ -1,0 +1,80 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks';
+
+import * as MenuItemStories from './stories/menu-item.stories';
+
+<Meta of={MenuItemStories} />
+
+<DocsHeader />
+
+## Anatomy
+
+A menu item consists of:
+
+- **Label**: the row's text, slotted into the required `label` slot. It supplies the accessible name.
+- **Visual**: an optional leading icon or `swc-thumbnail`, slotted into `visual`.
+- **Description**: optional supporting text below the label, slotted into `description`.
+- **Secondary**: optional trailing text such as a keyboard shortcut, slotted into `secondary`.
+
+Naming the label keeps it distinct from the description and gives each part a handle for grid placement in the row layout. Because the layout is a grid, visual order does not depend on the order the slots are authored in.
+
+<Canvas of={MenuItemStories.Anatomy} />
+
+## Options
+
+### Sizes
+
+`size` accepts `s`, `m`, `l`, and `xl` (default `m`). Set it on the owning `swc-menu`, which propagates its own resolved size onto every `swc-menu-item` it slots. A `size` set on an item directly is not rejected: it holds until the next propagation, which runs when the menu's size changes or when its slotted items change.
+
+<Canvas of={MenuItemStories.Sizes} />
+
+### Content
+
+A row is composed from its four named slots. Only `label` is required; a row without one warns in development, because the row would otherwise name itself from its full contents and fold the description into its name.
+
+A menu item is named from its `label` slot and described from its `description` slot followed by its `secondary` slot, so both are announced as a description rather than as part of the name. Keep descriptions short, and do not repeat the label in them.
+
+<Canvas of={MenuItemStories.Content} />
+
+## States
+
+A menu item is either default or `disabled`. A disabled item is exposed with `aria-disabled="true"` rather than the native `disabled` attribute, so arrow keys still reach it and a screen reader can announce that the option exists but is unavailable. It does not activate on click, <kbd>Enter</kbd>, or <kbd>Space</kbd>, and it does not close the menu.
+
+Typing to search skips disabled items, so one never blocks a later item answering to the same prefix, and a prefix only a disabled item answers to leaves focus where it is.
+
+<Canvas of={MenuItemStories.States} />
+
+## Accessibility
+
+### Features
+
+The `<swc-menu-item>` element implements several accessibility features:
+
+#### ARIA implementation
+
+1. **ARIA role**: sets `role="menuitem"` on the host, so the owning menu's `role="menu"` has the children it expects
+2. **Accessible name**: taken from the `label` slot through element references on `ElementInternals`, so consumer markup needs no `id` attributes and the references survive slot forwarding
+3. **Accessible description**: taken from the `description` slot followed by the `secondary` slot, so a shortcut is announced after the supporting text rather than folded into the name
+4. **Disabled state**: `disabled` maps to `aria-disabled="true"`, keeping the row focusable per [APG: Focusability of disabled controls](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#focusabilityofdisabledcontrols)
+
+#### Keyboard
+
+1. <kbd>Enter</kbd> and <kbd>Space</kbd> activate the focused row on keydown and
+   close the menu
+2. Arrow keys, <kbd>Home</kbd>, and <kbd>End</kbd> move focus between rows; the owning menu manages the roving tabindex
+
+<Canvas of={MenuItemStories.Accessibility} />
+
+### Best practices
+
+- Always slot a `label`. It is the row's accessible name, and a row without one warns in development.
+- Keep descriptions short and do not repeat the label in them, since both are announced.
+- Give a slotted `visual` no accessible name of its own. The label already names the row, so an icon with its own label is announced twice.
+- Prefer `disabled` over removing a row. A disabled row still tells a screen reader user the option exists.
+
+## Upcoming features
+
+- Selection, through menu item checkbox and menu item radio
+- Link rows, through menu item link
+
+<DocsFooter />
