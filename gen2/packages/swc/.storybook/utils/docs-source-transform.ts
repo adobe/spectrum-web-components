@@ -116,6 +116,11 @@ function builtInRenderSnippet(
   const styles: string[] = [];
   const children: string[] = [];
   for (const [key, value] of Object.entries(args)) {
+    // An `aria-*` boolean is a "true"/"false" token, as `renderFromArgs` writes.
+    if (key.startsWith('aria-') && typeof value === 'boolean') {
+      attributes.push(`${key}="${value}"`);
+      continue;
+    }
     if (
       value == null ||
       value === '' ||

@@ -45,11 +45,16 @@ const propertyForAttribute = (
 
 /**
  * Storybook's built-in web components render, which renders
- * `meta.component` from args, with two fixes for our Lit elements:
+ * `meta.component` from args, with three fixes for our Lit elements:
  *
  * - An arg set to `''` (a cleared control) is left out, as unset. The
  *   built-in render would set it on the element's property, where it fails
  *   value validation.
+ * - `aria-*` and `data-*` args are set as attributes. The built-in render
+ *   sets them as plain JavaScript properties, so an `aria-label` arg gave the
+ *   element no accessible name. An `aria-*` boolean is written as the
+ *   `"true"`/`"false"` token; a `data-*` boolean adds or leaves out the
+ *   attribute.
  * - `false` for an attribute a Lit property reads sets that property. The
  *   built-in render can only add a boolean attribute, so it can't turn off a
  *   property that defaults to `true`, such as `should-flip`.
@@ -66,6 +71,18 @@ export const renderFromArgs: NonNullable<Meta['render']> = (args, context) => {
     result instanceof DocumentFragment ? result.lastElementChild : result;
   if (element instanceof HTMLElement) {
     for (const [key, value] of Object.entries(setArgs)) {
+      if (/^(aria|data)-/.test(key)) {
+        delete (element as unknown as Record<string, unknown>)[key];
+        if (value == null || typeof value === 'object') {
+          continue;
+        }
+        if (key.startsWith('aria-') || typeof value !== 'boolean') {
+          element.setAttribute(key, String(value));
+        } else if (value) {
+          element.setAttribute(key, '');
+        }
+        continue;
+      }
       if (value !== false || key in element) {
         continue;
       }

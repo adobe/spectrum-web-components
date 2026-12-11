@@ -45,19 +45,12 @@ const meta: Meta = {
     size: 'm',
     orientation: 'horizontal',
     align: 'start',
+    'default-slot': [
+      '<swc-button>Save</swc-button>',
+      '<swc-button>Cancel</swc-button>',
+      '<swc-button>Reset</swc-button>',
+    ].join('\n'),
   },
-  render: (renderArgs) => html`
-    <swc-button-group
-      orientation=${renderArgs.orientation ?? 'horizontal'}
-      size=${renderArgs.size ?? 'm'}
-      align=${renderArgs.align ?? 'start'}
-      ?disabled=${renderArgs.disabled}
-    >
-      <swc-button>Save</swc-button>
-      <swc-button>Cancel</swc-button>
-      <swc-button>Reset</swc-button>
-    </swc-button-group>
-  `,
   parameters: {
     docs: {
       subtitle:

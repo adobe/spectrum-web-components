@@ -18,7 +18,6 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
 
 import { renderFromArgs } from '../../../../.storybook/helpers/index.js';
-import { threadAlertTemplate } from '../thread-alert.usage.js';
 
 // ────────────────
 //    METADATA
@@ -157,7 +156,7 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: () => threadAlertTemplate,
+  args: { variant: 'notice' },
   tags: ['overview'],
 };
 

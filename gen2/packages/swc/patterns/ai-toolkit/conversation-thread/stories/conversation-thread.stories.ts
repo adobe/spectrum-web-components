@@ -53,31 +53,38 @@ const meta: Meta = {
 export { meta };
 export default meta;
 
+// The thread's turns, as the `default-slot` arg of the args-driven stories.
+const threadTurnsMarkup = `<swc-conversation-turn type="user">
+  <swc-user-message>
+    Can you help me create a 45-minute presentation, with animations, for an executive update?
+  </swc-user-message>
+</swc-conversation-turn>
+<swc-conversation-turn type="system">
+  <swc-system-message>
+    <swc-response-status slot="status" status="complete"><span slot="label">I interpreted your request as an executive narrative task and prioritized a concise, audience-ready structure.</span></swc-response-status>
+    <div class="swc-Typography--prose">
+      <h3>Big idea/core narrative: The warmth of welcome</h3>
+      <p>Hospitality begins the moment our customers set foot off their plane.</p>
+    </div>
+    <swc-message-feedback slot="feedback"></swc-message-feedback>
+    <swc-message-sources slot="sources">
+      <a href="#source-1">Brand brief Q1 2026</a>
+    </swc-message-sources>
+  </swc-system-message>
+</swc-conversation-turn>
+<swc-conversation-turn type="user">
+  <swc-user-message>Great. Can you shorten that into three slides?</swc-user-message>
+</swc-conversation-turn>`;
+
 const threadExampleSource = `<div style="max-inline-size: 720px;">
   <swc-conversation-thread>
-    <swc-conversation-turn type="user">
-      <swc-user-message>
-        Can you help me create a 45-minute presentation, with animations, for an executive update?
-      </swc-user-message>
-    </swc-conversation-turn>
-    <swc-conversation-turn type="system">
-      <swc-system-message>
-        <swc-response-status slot="status" status="complete"><span slot="label">I interpreted your request as an executive narrative task and prioritized a concise, audience-ready structure.</span></swc-response-status>
-        <div class="swc-Typography--prose">
-          <h3>Big idea/core narrative: The warmth of welcome</h3>
-          <p>Hospitality begins the moment our customers set foot off their plane.</p>
-        </div>
-        <swc-message-feedback slot="feedback"></swc-message-feedback>
-        <swc-message-sources slot="sources">
-          <a href="#source-1">Brand brief Q1 2026</a>
-        </swc-message-sources>
-      </swc-system-message>
-    </swc-conversation-turn>
-    <swc-conversation-turn type="user">
-      <swc-user-message>Great. Can you shorten that into three slides?</swc-user-message>
-    </swc-conversation-turn>
+${threadTurnsMarkup.replace(/^/gm, '    ')}
   </swc-conversation-thread>
 </div>`;
+
+const threadContainer = (story: () => unknown) => html`
+  <div style="max-inline-size: 720px;">${story()}</div>
+`;
 
 const renderThread = () => html`
   <div style="max-inline-size: 720px;">
@@ -125,7 +132,8 @@ const renderThread = () => html`
 // ────────────────────
 
 export const Playground: Story = {
-  render: renderThread,
+  args: { 'default-slot': threadTurnsMarkup },
+  decorators: [threadContainer],
   tags: ['dev'],
 };
 
@@ -134,7 +142,8 @@ export const Playground: Story = {
 // ──────────────────────────────
 
 export const Overview: Story = {
-  render: renderThread,
+  args: { 'default-slot': threadTurnsMarkup },
+  decorators: [threadContainer],
   tags: ['overview'],
   parameters: {
     docs: {

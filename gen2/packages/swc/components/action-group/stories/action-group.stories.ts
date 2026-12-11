@@ -44,6 +44,12 @@ const meta: Meta = {
   component: 'swc-action-group',
   args: {
     orientation: 'horizontal',
+    'accessible-label': 'Image adjustments',
+    'default-slot': [
+      '<swc-action-button>Crop</swc-action-button>',
+      '<swc-action-button>Rotate</swc-action-button>',
+      '<swc-action-button>Flip</swc-action-button>',
+    ].join('\n'),
   },
   argTypes: {
     // No default size: an unset group leaves each child at its own size. The manifest has
@@ -62,22 +68,6 @@ const meta: Meta = {
         '`inline-size` set on the host, or a container that stretches it.',
     },
   },
-  render: (renderArgs) => html`
-    <swc-action-group
-      accessible-label="Image adjustments"
-      orientation=${renderArgs.orientation ?? 'horizontal'}
-      ?disabled=${renderArgs.disabled}
-      ?compact=${renderArgs.compact}
-      ?quiet=${renderArgs.quiet}
-      ?justified=${renderArgs.justified}
-      size=${ifDefined(renderArgs.size || undefined)}
-      static-color=${ifDefined(renderArgs['static-color'] || undefined)}
-    >
-      <swc-action-button>Crop</swc-action-button>
-      <swc-action-button>Rotate</swc-action-button>
-      <swc-action-button>Flip</swc-action-button>
-    </swc-action-group>
-  `,
   parameters: {
     docs: {
       subtitle: 'Clusters related actions with composite keyboard navigation',

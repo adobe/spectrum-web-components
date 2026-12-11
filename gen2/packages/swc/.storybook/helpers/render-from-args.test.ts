@@ -83,6 +83,33 @@ export const BooleanFalseTest: Story = {
   },
 };
 
+export const AriaAndDataArgsTest: Story = {
+  args: {
+    'aria-label': 'Labelled',
+    'aria-expanded': false,
+    'data-state': 'open',
+    'data-flag': true,
+    'data-off': false,
+  },
+  play: async ({ canvasElement, step }) => {
+    const element = await elementIn(canvasElement);
+
+    await step('aria-* and data-* args are attributes', async () => {
+      expect(element.getAttribute('aria-label'), 'aria-label').toBe('Labelled');
+      expect(element.getAttribute('aria-expanded'), 'aria boolean').toBe(
+        'false'
+      );
+      expect(element.getAttribute('data-state'), 'data string').toBe('open');
+      expect(element.getAttribute('data-flag'), 'data true').toBe('');
+      expect(element.hasAttribute('data-off'), 'data false').toBe(false);
+      expect(
+        Object.prototype.hasOwnProperty.call(element, 'aria-label'),
+        'no stray property'
+      ).toBe(false);
+    });
+  },
+};
+
 // ──────────────────────────────────────────────────────────────
 // TEST: Args the built-in render handles
 // ──────────────────────────────────────────────────────────────
