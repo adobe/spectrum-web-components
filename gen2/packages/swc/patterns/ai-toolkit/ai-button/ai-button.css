@@ -161,7 +161,7 @@
 }
 
 .swc-AiButton:active {
-  transform: perspective(var(--_swc-ai-button-min-block-size)) translate3d(0, 0, token("component-size-difference-down"));
+  transform: perspective(var(--_swc-ai-button-min-block-size)) translateZ(token("component-size-difference-down"));
 }
 
 /* The disabled design drops the tints, glow, and overlay, and dims the
@@ -375,7 +375,7 @@
 @media (prefers-reduced-motion: reduce) {
   .swc-AiButton,
   .swc-AiButton-glow::after {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
 

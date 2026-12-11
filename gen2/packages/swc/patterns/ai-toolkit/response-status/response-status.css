@@ -348,7 +348,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swc-ResponseStatus-headerTrailLine {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
 

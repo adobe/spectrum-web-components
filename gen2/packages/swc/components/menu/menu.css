@@ -129,7 +129,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swc-Menu {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
 

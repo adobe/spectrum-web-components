@@ -120,20 +120,18 @@ export default {
       files: [
         'gen2/packages/swc/components/**/*.css',
         'gen2/packages/swc/patterns/**/*.css',
+        'gen2/packages/swc/stylesheets/_lit-styles/*.css',
       ],
       rules: {
         'swc/valid-token': true,
         'swc/no-spectrum-css-artifacts': true,
-        // Warnings until existing violations are cleaned up; then promote to
-        // errors.
-        'swc/no-private-property-on-host': [true, { severity: 'warning' }],
-        'swc/component-rule-order': [true, { severity: 'warning' }],
-        'swc/no-slot-styles': [true, { severity: 'warning' }],
-        'swc/section-banner': [true, { severity: 'warning' }],
+        'swc/no-private-property-on-host': true,
+        'swc/component-rule-order': true,
+        'swc/no-slot-styles': true,
+        'swc/section-banner': true,
         'declaration-property-value-disallowed-list': [
           { cursor: ['pointer'] },
           {
-            severity: 'warning',
             message:
               "Don't set cursor: pointer. gen2 components rely on the browser default cursor.",
           },

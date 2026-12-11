@@ -61,8 +61,7 @@
 .swc-CloseButton:active {
   color: var(--swc-close-button-icon-color-down, token("neutral-content-color-down"));
   background-color: var(--swc-close-button-background-color-down, token("gray-100"));
-  transform: perspective(var(--swc-close-button-size, token("component-height-100"))) translate3d(0, 0, token("component-size-difference-down"));
-  will-change: transform;
+  transform: perspective(var(--swc-close-button-size, token("component-height-100"))) translateZ(token("component-size-difference-down"));
 }
 
 .swc-CloseButton:disabled:is(*, :hover) {

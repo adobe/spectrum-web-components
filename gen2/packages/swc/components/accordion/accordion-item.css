@@ -250,7 +250,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .swc-AccordionItem-content {
-      transition: none;
+      transition-duration: 0ms;
     }
   }
 }

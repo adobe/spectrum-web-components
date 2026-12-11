@@ -88,8 +88,7 @@
 .swc-InfieldButton:active:not(:disabled) {
   color: var(--swc-infield-button-icon-color-active, token("neutral-content-color-down"));
   background-color: var(--swc-infield-button-background-color-active, token("gray-200"));
-  transform: var(--swc-infield-button-down-state-transform, perspective(var(--_swc-infield-button-perspective-size)) translate3d(0, 0, token("component-size-difference-down")));
-  will-change: transform;
+  transform: var(--swc-infield-button-down-state-transform, perspective(var(--_swc-infield-button-perspective-size)) translateZ(token("component-size-difference-down")));
 }
 
 /* Inflated specificity prevents hover from overriding disabled. */

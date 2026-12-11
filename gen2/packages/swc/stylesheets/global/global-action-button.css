@@ -71,8 +71,7 @@
   color: var(--swc-action-button-content-color-down, token("neutral-content-color-down"));
   background-color: var(--swc-action-button-background-color-down, token("gray-200"));
   border-color: var(--swc-action-button-border-color-down, transparent);
-  transform: var(--swc-action-button-down-state-transform, perspective(var(--_swc-action-button-min-block-size)) translate3d(0, 0, token("component-size-difference-down")));
-  will-change: transform;
+  transform: var(--swc-action-button-down-state-transform, perspective(var(--_swc-action-button-min-block-size)) translateZ(token("component-size-difference-down")));
 }
 
 .swc-ActionButton:disabled:is(*, :hover) {

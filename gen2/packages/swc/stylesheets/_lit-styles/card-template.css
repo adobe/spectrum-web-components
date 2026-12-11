@@ -22,9 +22,6 @@
 /* ── Host ────────────────────────────────────────── */
 
 :host {
-  --_swc-card-base-border-radius: var(--swc-card-base-border-radius, token("corner-radius-700"));
-  --_swc-card-base-selected-focus-outline: token("focus-indicator-thickness") solid token("gray-800");
-
   box-sizing: border-box;
   display: block;
   inline-size: 100%;
@@ -38,6 +35,8 @@
 /* ── Base structure ──────────────────────────────── */
 
 .swc-CardBase {
+  --_swc-card-base-border-radius: var(--swc-card-base-border-radius, token("corner-radius-700"));
+  --_swc-card-base-selected-focus-outline: token("focus-indicator-thickness") solid token("gray-800");
   --_swc-card-base-box-shadow: var(--swc-card-base-box-shadow, token("drop-shadow-emphasized"));
   --_swc-card-base-title-font-size: var(--swc-card-base-title-font-size, token("font-size-200"));
   --_swc-card-base-title-line-height: var(--swc-card-base-title-line-height, token("line-height-font-size-300"));
@@ -330,8 +329,8 @@
 
 /* ── Selectable ──────────────────────────────────── */
 :host([selectable]:not([variant="quiet"]):focus-visible) {
-  border-radius: var(--_swc-card-base-border-radius);
-  outline: var(--_swc-card-base-selected-focus-outline);
+  border-radius: var(--swc-card-base-border-radius, token("corner-radius-700"));
+  outline: token("focus-indicator-thickness") solid token("gray-800");
 }
 
 :host([selectable][variant="tertiary"]:is(:hover:focus-visible, :focus-visible)) {

@@ -59,12 +59,6 @@
   font-size: var(--swc-badge-font-size, token("font-size-75"));
   font-weight: token("medium-font-weight");
   line-height: var(--_swc-badge-line-height);
-
-  &:lang(ja),
-  &:lang(zh),
-  &:lang(ko) {
-    --swc-badge-line-height: token("cjk-line-height-100");
-  }
 }
 
 .swc-Badge-icon {
@@ -117,6 +111,14 @@
   --swc-badge-font-size: token("font-size-300");
   --swc-badge-icon-size: token("workflow-icon-extra-large");
   --swc-badge-line-height: token("line-height-font-size-300");
+}
+
+/* CJK text uses one line-height ratio at every size. Set on the host, like
+   the size rules, so a consumer override still wins. */
+:host(:lang(ja)),
+:host(:lang(zh)),
+:host(:lang(ko)) {
+  --swc-badge-line-height: token("cjk-line-height-100");
 }
 
 .swc-Badge--fixed-inline-start {

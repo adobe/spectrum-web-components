@@ -93,7 +93,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swc-PromptField-box {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
 
@@ -193,7 +193,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swc-PromptField-outer-border {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
 
@@ -216,7 +216,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swc-PromptField-box::after {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
 
@@ -542,7 +542,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swc-PromptField-controls {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
 
@@ -982,7 +982,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swc-PromptField-leading-actions {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
 
@@ -1087,7 +1087,7 @@
   .swc-PromptField-attachments-scroll,
   .swc-PromptField-attachments-scroll-prev,
   .swc-PromptField-attachments-scroll-next {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
 

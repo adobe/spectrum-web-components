@@ -218,19 +218,22 @@ Expose a property when the component itself changes it for a variant, attribute,
 
 > For **nested component relationships**, expose only if dependent on the base library and _not_ legacy consumer customization.
 
-**CJK adjustments don't add exposure.** When a value changes for Chinese, Japanese, or Korean text (usually `line-height`), add a `:lang(ja)`, `:lang(zh)`, `:lang(ko)` rule, but don't create a property for it. If the property is already exposed for sizes or variants, set that exposed property in the CJK rule. Otherwise, set the value directly:
+**CJK adjustments don't add exposure.** When a value changes for Chinese, Japanese, or Korean text (usually `line-height`), add a `:lang(ja)`, `:lang(zh)`, `:lang(ko)` rule, but don't create a property for it.
+
+If the property is already exposed for sizes or variants, set that exposed property in a `:host(:lang())` rule, next to the size rules. A consumer's override then still wins, the same as for sizes. Don't set it on an internal element: there it either blocks the consumer's override, or has no effect if a private property already resolved it on a parent.
 
 ```css
-/* Already exposed for sizes: the CJK rule sets the exposed property */
-.swc-Badge {
-  &:lang(ja),
-  &:lang(zh),
-  &:lang(ko) {
-    --swc-badge-line-height: token("cjk-line-height-100");
-  }
+/* Already exposed for sizes: set it on the host, like the size rules */
+:host(:lang(ja)),
+:host(:lang(zh)),
+:host(:lang(ko)) {
+  --swc-badge-line-height: token("cjk-line-height-100");
 }
+```
 
-/* Not exposed: the CJK rule sets the value directly */
+If the property isn't exposed, set the value directly on the element that uses it:
+
+```css
 .swc-Tab-label {
   line-height: token("line-height-100");
 

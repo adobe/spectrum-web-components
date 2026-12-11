@@ -173,8 +173,7 @@
  * the button family. */
 :host(:active:not([disabled])) .swc-MenuItem {
   background-color: var(--swc-menu-item-background-color-down, token("menu-item-background-color-down"));
-  transform: perspective(var(--_swc-menu-item-min-block-size)) translate3d(0, 0, token("component-size-difference-down"));
-  will-change: transform;
+  transform: perspective(var(--_swc-menu-item-min-block-size)) translateZ(token("component-size-difference-down"));
 }
 
 /* No background: the disabled token is the same grey as hover, so painting it

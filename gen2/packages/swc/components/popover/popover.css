@@ -235,7 +235,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swc-Popover {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
 
