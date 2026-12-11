@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { addons, makeDecorator, useEffect } from '@storybook/preview-api';
+import { addons, makeDecorator, useEffect } from 'storybook/preview-api';
 
 import type {} from '../storybook-env';
 

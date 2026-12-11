@@ -13,7 +13,6 @@
 import { html } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import { Divider } from '@adobe/spectrum-wc/divider';
 
@@ -23,14 +22,6 @@ import '@adobe/spectrum-wc/components/divider/swc-divider.js';
 //    METADATA
 // ────────────────
 
-const { events, args, argTypes, template } = getStorybookHelpers('swc-divider');
-
-argTypes['static-color'] = {
-  ...argTypes['static-color'],
-  control: { type: 'select' },
-  options: [undefined, ...Divider.STATIC_COLORS],
-};
-
 /**
  * A divider is a visual separator that brings clarity to a layout by grouping and dividing
  * content in close proximity. Dividers help establish rhythm and hierarchy, making it easier
@@ -39,15 +30,13 @@ argTypes['static-color'] = {
 const meta: Meta = {
   title: 'Divider',
   component: 'swc-divider',
-  args,
-  argTypes,
-  render: (args) => html`
-    ${template({ ...args })}
-  `,
-  parameters: {
-    actions: {
-      handles: events,
+  argTypes: {
+    'static-color': {
+      control: { type: 'select' },
+      options: [undefined, ...Divider.STATIC_COLORS],
     },
+  },
+  parameters: {
     docs: {
       subtitle: `Visual separator for grouping and dividing content`,
     },
@@ -71,18 +60,20 @@ export const Playground: Story = {
     size: 'm',
     vertical: false,
   },
-  render: (args) =>
-    args.vertical
-      ? html`
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span>Cut</span>
-            ${template({ ...args })}
-            <span>Copy</span>
-          </div>
-        `
-      : html`
-          <div style="inline-size: 200px;">${template({ ...args })}</div>
-        `,
+  decorators: [
+    (story, { args }) =>
+      args.vertical
+        ? html`
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span>Cut</span>
+              ${story()}
+              <span>Copy</span>
+            </div>
+          `
+        : html`
+            <div style="inline-size: 200px;">${story()}</div>
+          `,
+  ],
 };
 
 // ──────────────────────────
@@ -90,13 +81,18 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: (args) => html`
-    <h3>Account settings</h3>
-    <p>Update your personal details, password, and preferences.</p>
-    ${template({ ...args, size: 'm' })}
-    <h3>Team members</h3>
-    <p>Manage your team roles and access permissions.</p>
-  `,
+  args: {
+    size: 'm',
+  },
+  decorators: [
+    (story) => html`
+      <h3>Account settings</h3>
+      <p>Update your personal details, password, and preferences.</p>
+      ${story()}
+      <h3>Team members</h3>
+      <p>Manage your team roles and access permissions.</p>
+    `,
+  ],
   parameters: {
     flexLayout: 'column-stretch',
   },
@@ -108,10 +104,10 @@ export const Overview: Story = {
 // ──────────────────────────
 
 export const Anatomy: Story = {
-  render: (args) => html`
+  render: () => html`
     <h4>Account settings</h4>
     <p>Update your personal details, password, and preferences.</p>
-    ${template({ ...args, size: 'm' })}
+    <swc-divider size="m"></swc-divider>
     <h4>Team members</h4>
     <p>Manage your team roles and access permissions.</p>
   `,
@@ -126,25 +122,25 @@ export const Anatomy: Story = {
 // ──────────────────────────
 
 export const Sizes: Story = {
-  render: (args) => html`
+  render: () => html`
     <div>
       <h3>Team members</h3>
       <p>Manage your team roles and access permissions.</p>
-      ${template({ ...args, size: 's' })}
+      <swc-divider size="s"></swc-divider>
       <h3>Account settings</h3>
       <p>Update your personal details, password, and preferences.</p>
     </div>
     <div>
       <h3>Account settings</h3>
       <p>Update your personal details, password, and preferences.</p>
-      ${template({ ...args, size: 'm' })}
+      <swc-divider size="m"></swc-divider>
       <h3>Team members</h3>
       <p>Manage your team roles and access permissions.</p>
     </div>
     <div>
       <h3>Projects</h3>
       <p>Track progress across your projects.</p>
-      ${template({ ...args, size: 'l' })}
+      <swc-divider size="l"></swc-divider>
       <h3>Dashboard</h3>
       <p>Monitor activity and analytics.</p>
     </div>
@@ -157,23 +153,23 @@ export const Vertical: Story = {
   render: (args) => html`
     <div style="display: flex; align-items: center; gap: 8px;">
       <span>Cut</span>
-      ${template({ ...args, size: 's' })}
+      <swc-divider size="s" ?vertical=${args.vertical}></swc-divider>
       <span>Copy</span>
-      ${template({ ...args, size: 's' })}
+      <swc-divider size="s" ?vertical=${args.vertical}></swc-divider>
       <span>Paste</span>
     </div>
     <div style="display: flex; align-items: center; gap: 8px;">
       <span>Overview</span>
-      ${template({ ...args, size: 'm' })}
+      <swc-divider size="m" ?vertical=${args.vertical}></swc-divider>
       <span>Files</span>
-      ${template({ ...args, size: 'm' })}
+      <swc-divider size="m" ?vertical=${args.vertical}></swc-divider>
       <span>Settings</span>
     </div>
     <div style="display: flex; align-items: center; gap: 8px;">
       <span>Projects</span>
-      ${template({ ...args, size: 'l' })}
+      <swc-divider size="l" ?vertical=${args.vertical}></swc-divider>
       <span>Teams</span>
-      ${template({ ...args, size: 'l' })}
+      <swc-divider size="l" ?vertical=${args.vertical}></swc-divider>
       <span>Reports</span>
     </div>
   `,
@@ -187,12 +183,12 @@ export const Vertical: Story = {
 };
 
 export const Orientation: Story = {
-  render: (args) => html`
+  render: () => html`
     <nav style="display: flex; align-items: center; gap: 8px;">
       <span>Overview</span>
-      ${template({ ...args, size: 's', vertical: true })}
+      <swc-divider size="s" vertical></swc-divider>
       <span>Files</span>
-      ${template({ ...args, size: 's', vertical: true })}
+      <swc-divider size="s" vertical></swc-divider>
       <span>Settings</span>
     </nav>
     <div style="margin-block-start: 16px;">
@@ -200,7 +196,7 @@ export const Orientation: Story = {
       <p style="margin: 0 0 8px 0;">
         Review the project timeline and deliverables.
       </p>
-      ${template({ ...args, size: 'l' })}
+      <swc-divider size="l"></swc-divider>
       <h4 style="margin: 8px 0 8px 0;">Team members</h4>
       <p style="margin: 0;">Manage your team roles and access permissions.</p>
     </div>
@@ -224,7 +220,7 @@ const STATIC_COLORS_HORIZONTAL_SIZES = Divider.VALID_SIZES;
 const STATIC_COLORS_VERTICAL_SAMPLES = Divider.VALID_SIZES;
 
 export const StaticColors: Story = {
-  render: (args) => html`
+  render: () => html`
     ${['white', 'black'].map(
       (color) => html`
         <div
@@ -241,7 +237,7 @@ export const StaticColors: Story = {
               </div>
               <h4>${STATIC_COLORS_HORIZONTAL_COPY.headingBefore}</h4>
               <p>${STATIC_COLORS_HORIZONTAL_COPY.bodyBefore}</p>
-              ${template({ ...args, 'static-color': color, size })}
+              <swc-divider static-color=${color} size=${size}></swc-divider>
               <h4>${STATIC_COLORS_HORIZONTAL_COPY.headingAfter}</h4>
               <p>${STATIC_COLORS_HORIZONTAL_COPY.bodyAfter}</p>
             `
@@ -258,12 +254,13 @@ export const StaticColors: Story = {
                   (label, index) => html`
                     ${index === 0
                       ? ''
-                      : template({
-                          ...args,
-                          'static-color': color,
-                          size,
-                          vertical: true,
-                        })}
+                      : html`
+                          <swc-divider
+                            static-color=${color}
+                            size=${size}
+                            vertical
+                          ></swc-divider>
+                        `}
                     <span>${label}</span>
                   `
                 )}
@@ -289,13 +286,13 @@ StaticColors.storyName = 'Static colors';
 // ────────────────────────────────
 
 export const Accessibility: Story = {
-  render: (args) => html`
+  render: () => html`
     <h4>Project overview</h4>
     <p>
       Review the project timeline, milestones, and deliverables for the current
       sprint.
     </p>
-    ${template({ ...args, size: 'l' })}
+    <swc-divider size="l"></swc-divider>
     <h4>Team members</h4>
     <p>Manage your team roles and access permissions.</p>
   `,

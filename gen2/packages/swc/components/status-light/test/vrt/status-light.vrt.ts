@@ -24,7 +24,6 @@ import {
   createPermutations,
   forcedColorsVrtParameters,
   groupPermutationsBy,
-  renderStorybookPermutation,
   row,
   theme,
   vrtParameters,
@@ -53,10 +52,16 @@ const STATUS_LIGHT_PERMUTATIONS = createPermutations([
 // status-light.css), so unlike button there's no forced pseudo-state row to
 // add here. The row heading (variant) already identifies each item, so the
 // label stays plain rather than repeating the variant name.
-const renderStatusLightPermutation = renderStorybookPermutation(
-  'swc-status-light',
-  { 'default-slot': 'Status light' }
-);
+const renderStatusLightPermutation = (
+  permutation: Record<string, unknown>
+) => html`
+  <swc-status-light
+    variant=${permutation.variant as string}
+    size=${permutation.size as string}
+  >
+    Status light
+  </swc-status-light>
+`;
 
 const permutationContent = () => html`
   ${groupPermutationsBy(STATUS_LIGHT_PERMUTATIONS, 'variant').map(

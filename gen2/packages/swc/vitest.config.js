@@ -190,7 +190,7 @@ export default mergeConfig(
           plugins: [
             storybookTest({
               configDir: path.join(dirname, '.storybook'),
-              storybookScript: 'yarn storybook --no-open',
+              storybookScript: 'yarn storybook',
             }),
           ],
           resolve: {
@@ -239,6 +239,7 @@ export default mergeConfig(
           },
           test: {
             name: 'storybook',
+            setupFiles: ['./.storybook/vitest.setup.ts'],
             // .vrt.ts stories are authored for Chromatic snapshots, which
             // runs their play functions itself; keep them out of Vitest.
             // `**` doesn't match `..`, so sibling packages (icons) need
@@ -257,6 +258,15 @@ export default mergeConfig(
               ),
               headless: true,
               instances: resolvedBrowserInstances,
+              commands: {
+                // Lets `.storybook/vitest.setup.ts` run each axe scan with
+                // reduced motion and every play function without it.
+                emulateReducedMotion: async ({ page }, reduce) => {
+                  await page.emulateMedia({
+                    reducedMotion: reduce ? 'reduce' : 'no-preference',
+                  });
+                },
+              },
             },
             globals: true,
           },

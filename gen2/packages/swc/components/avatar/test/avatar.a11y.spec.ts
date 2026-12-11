@@ -17,18 +17,17 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  * Accessibility tests for Avatar component
  *
  * ARIA snapshot tests validate the accessibility tree structure.
- * aXe WCAG compliance and color contrast validation are run via
- * test-storybook (see .storybook/test-runner.ts). Both are included
- * in the `test:a11y` command.
+ * aXe WCAG compliance and color contrast validation run on every story in
+ * Vitest through addon-a11y (`yarn test`).
  */
 
 test.describe('Avatar - ARIA Snapshots', () => {
   test('should expose img role with alt text for a labeled avatar', async ({
     page,
   }) => {
-    // Use the Anatomy story (explicit html template) rather than Overview
-    // (template(args)) to avoid a timing issue where wc-toolkit sets `alt`
-    // as a JS property after first render, leaving the img briefly decorative.
+    // Use the Anatomy story rather than Overview, so `alt` is in the initial
+    // markup instead of set as a property after the first render, which
+    // would leave the img briefly decorative.
     const root = await gotoStory(
       page,
       'components-avatar--anatomy',

@@ -35,7 +35,7 @@ Run `yarn test:helper` to verify helper imports and editor discovery. These chec
 Activate the element's owning document before a focus-dependent interaction:
 
 ```typescript
-import { userEvent } from '@storybook/test';
+import { userEvent } from 'storybook/test';
 import { ensureDocumentHasFocus } from '@swc-test-helpers/dom';
 
 ensureDocumentHasFocus(canvasElement);

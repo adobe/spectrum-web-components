@@ -10,9 +10,9 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import { Asset } from '@adobe/spectrum-wc/asset';
 import {
@@ -163,6 +163,10 @@ export const AccessibleLabelUpdatesOwnAppliedNameTest: Story = {
       <img src="./images/avatar-preview.png" />
     </swc-asset>
   `,
+  parameters: {
+    // reason: the play clears accessible-label, leaving the img with no alt, so axe's `image-alt` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const asset = await getComponent<Asset>(canvasElement, 'swc-asset');
 
@@ -209,6 +213,10 @@ export const MissingAccessibleNameWarningTest: Story = {
   render: () => html`
     <swc-asset><img src="./images/avatar-preview.png" /></swc-asset>
   `,
+  parameters: {
+    // reason: an img with no alt, accessible-label, or decorative, so axe's `image-alt` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const asset = await getComponent<Asset>(canvasElement, 'swc-asset');
 
@@ -284,6 +292,10 @@ export const SlotChangeReResolvesTest: Story = {
       <img src="./images/avatar-preview.png" alt="Original" />
     </swc-asset>
   `,
+  parameters: {
+    // reason: the play swaps in an img with no alt, so axe's `image-alt` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const asset = await getComponent<Asset>(canvasElement, 'swc-asset');
 

@@ -10,10 +10,11 @@
  * governing permissions and limitations under the License.
  */
 
-import { html, LitElement, type TemplateResult } from 'lit';
+import { html, LitElement, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import '../swc-response-status.js';
 
@@ -28,16 +29,6 @@ import {
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-response-status');
-
-// Ordering only. The manifest lists the 29 icon names before the 5 presets,
-// because that is the order of the union; presets are the values you normally
-// pick, so they go first. Control, category and default come from the manifest.
-argTypes.loader = {
-  ...argTypes.loader,
-  options: [...PIXEL_LOADER_PRESET_NAMES, ...PIXEL_LOADER_ICON_NAMES],
-};
-
 /**
  * Displays AI response progress with a compact status row and optional execution step timeline.
  */
@@ -45,30 +36,25 @@ const meta: Meta = {
   title: 'AI Toolkit/Response status',
   component: 'swc-response-status',
   args: {
-    ...args,
+    status: 'active',
     'accessible-label': 'Execution steps',
+    'swc-response-status-toggle-event': fn(),
+    'swc-response-status-step-toggle-event': fn(),
   },
-  argTypes,
-  render: (args) => template(args),
+  argTypes: {
+    // Ordering only. The manifest lists the 29 icon names before the 5 presets,
+    // because that is the order of the union; presets are the values you normally
+    // pick, so they go first. Control, category and default come from the manifest.
+    loader: {
+      options: [...PIXEL_LOADER_PRESET_NAMES, ...PIXEL_LOADER_ICON_NAMES],
+    },
+  },
   parameters: {
     docs: {
       subtitle: 'AI response lifecycle status with optional execution steps.',
     },
     layout: 'padded',
     additionalApiTables: ['swc-response-status-step'],
-    a11y: {
-      // The active-step shimmer clips an animated gradient through
-      // `background-clip: text` with `color: transparent`; axe samples
-      // whatever `background-position` the animation happens to be at when
-      // the scan runs, so its reported foreground color (and therefore the
-      // contrast ratio) is nondeterministic frame-to-frame rather than a
-      // real accessibility signal. The reduced-motion and forced-colors
-      // fallbacks already render this text with a flat, compliant color;
-      // see the media queries in response-status.css.
-      exclude: {
-        'color-contrast': ['.swc-ResponseStatusStep-title'],
-      },
-    },
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
@@ -217,25 +203,36 @@ export const Playground: Story = {
     const status =
       RESPONSE_STATUSES.find((status) => status === args.status) ?? 'active';
     const { label, steps } = playgroundContentByStatus[status];
+    const labelText = (args['label-slot'] as string | undefined) || label;
+    const customSteps = args['default-slot'] as string | undefined;
 
-    return template(
-      {
-        ...args,
-        status,
-        'label-slot': args['label-slot'] || label,
-      },
-      args['default-slot'] ? undefined : steps
-    );
+    return html`
+      <swc-response-status
+        status=${status}
+        accessible-label=${args['accessible-label'] ?? nothing}
+        loader=${args.loader ?? nothing}
+        ?open=${args.open}
+        @swc-response-status-toggle=${args['swc-response-status-toggle-event']}
+        @swc-response-status-step-toggle=${args[
+          'swc-response-status-step-toggle-event'
+        ]}
+      >
+        ${labelText
+          ? html`
+              <span slot="label">${labelText}</span>
+            `
+          : nothing}
+        ${customSteps ? unsafeHTML(customSteps) : steps}
+      </swc-response-status>
+    `;
   },
   tags: ['dev'],
   argTypes: {
     'label-slot': {
-      ...argTypes['label-slot'],
       description:
         'Custom header label. Leave empty for the status-specific label and automatic active-step/Processing label switching.',
     },
     'default-slot': {
-      ...argTypes['default-slot'],
       description:
         'Custom execution steps. Leave empty for the status-specific example steps.',
     },

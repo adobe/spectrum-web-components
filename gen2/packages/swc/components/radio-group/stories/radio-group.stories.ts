@@ -12,26 +12,18 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import { RADIO_GROUP_STATUSES } from '@adobe/spectrum-wc-core/components/radio-group/index.js';
 
 import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio.js';
 
+import { renderFromArgs } from '../../../.storybook/helpers/index.js';
+
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { events, args, argTypes, template } =
-  getStorybookHelpers('swc-radio-group');
-
-argTypes['field-status'] = {
-  ...argTypes['field-status'],
-  control: { type: 'select' },
-  options: [undefined, ...RADIO_GROUP_STATUSES],
-};
-args['field-status'] = undefined;
 
 /**
  * Groups `swc-radio` items into a single selection that submits to forms under
@@ -40,15 +32,25 @@ args['field-status'] = undefined;
 const meta: Meta = {
   title: 'Radio group',
   component: 'swc-radio-group',
-  args,
-  argTypes,
+  args: {
+    'change-event': fn(),
+  },
+  argTypes: {
+    'field-status': {
+      control: { type: 'select' },
+      options: [undefined, ...RADIO_GROUP_STATUSES],
+    },
+  },
+  // A fixed group for stories without their own render, including those in
+  // test/radio.test.ts. Playground and Overview render from their args.
   render: (args) => html`
-    ${group(args, { selected: 'standard' })}
+    <swc-radio-group selected="standard" @change=${args['change-event']}>
+      <span slot="label">Shipping options</span>
+      <span slot="description">Choose how fast your order arrives.</span>
+      ${ITEMS_HTML}
+    </swc-radio-group>
   `,
   parameters: {
-    actions: {
-      handles: events,
-    },
     docs: {
       subtitle: 'A set of options where only one can be selected',
     },
@@ -94,10 +96,6 @@ const SPORTS = [
   ['basketball', 'Basketball'],
 ] as const;
 
-const SPORT_ITEMS = SPORTS.map(([value, label]) => radio(value, label)).join(
-  ''
-);
-
 const SIZES = ['s', 'm', 'l', 'xl'] as const;
 
 const SPORT_ITEMS_HTML = html`
@@ -108,18 +106,16 @@ const SPORT_ITEMS_HTML = html`
   )}
 `;
 
-// Use `''` to omit a slot; `undefined` renders the text "undefined".
-const group = (
-  args: Record<string, unknown>,
-  overrides: Record<string, unknown> = {}
-) =>
-  template({
-    ...args,
-    'label-slot': 'Shipping options',
-    'description-slot': 'Choose how fast your order arrives.',
-    'default-slot': ITEMS,
-    ...overrides,
-  });
+const ITEMS_HTML = html`
+  ${SHIPPING_OPTIONS.map(
+    ([value, label, description]) => html`
+      <swc-radio value=${value}>
+        <span slot="label">${label}</span>
+        <span slot="description">${description}</span>
+      </swc-radio>
+    `
+  )}
+`;
 
 // ────────────────────
 //    PLAYGROUND STORY
@@ -133,7 +129,7 @@ export const Playground: Story = {
     'error-text-slot': 'Overnight shipping is not available for this address.',
     'default-slot': ITEMS,
   },
-  render: (args) => template(args),
+  render: renderFromArgs,
   parameters: {
     styles: { maxInlineSize: '240px' },
   },
@@ -145,6 +141,13 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
+  args: {
+    selected: 'standard',
+    'label-slot': 'Shipping options',
+    'description-slot': 'Choose how fast your order arrives.',
+    'default-slot': ITEMS,
+  },
+  render: renderFromArgs,
   tags: ['overview'],
 };
 
@@ -154,18 +157,17 @@ export const Overview: Story = {
 
 export const Anatomy: Story = {
   render: (args) => html`
-    ${group(args, {
-      selected: 'standard',
-      'default-slot': [
-        radio(
-          'standard',
-          'Standard Shipping (Free)',
-          '',
-          'Delivers in 5–7 business days'
-        ),
-        radio('expedited', 'Expedited Shipping ($9.99)'),
-      ].join(''),
-    })}
+    <swc-radio-group selected="standard" @change=${args['change-event']}>
+      <span slot="label">Shipping options</span>
+      <span slot="description">Choose how fast your order arrives.</span>
+      <swc-radio value="standard">
+        <span slot="label">Standard Shipping (Free)</span>
+        <span slot="description">Delivers in 5–7 business days</span>
+      </swc-radio>
+      <swc-radio value="expedited">
+        <span slot="label">Expedited Shipping ($9.99)</span>
+      </swc-radio>
+    </swc-radio-group>
   `,
   tags: ['anatomy'],
 };
@@ -209,13 +211,14 @@ export const Sizes: Story = {
   render: (args) => html`
     ${SIZES.map(
       (size) => html`
-        ${group(args, {
-          size,
-          selected: 'baseball',
-          'label-slot': `Size ${size}`,
-          'description-slot': '',
-          'default-slot': SPORT_ITEMS,
-        })}
+        <swc-radio-group
+          size=${size}
+          selected="baseball"
+          @change=${args['change-event']}
+        >
+          <span slot="label">${`Size ${size}`}</span>
+          ${SPORT_ITEMS_HTML}
+        </swc-radio-group>
       `
     )}
   `,
@@ -228,20 +231,22 @@ export const Sizes: Story = {
 
 export const LabelPosition: Story = {
   render: (args) => html`
-    ${group(args, {
-      'label-position': 'top',
-      'label-slot': 'Top label',
-      selected: 'soccer',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
-    ${group(args, {
-      'label-position': 'side',
-      'label-slot': 'Side label',
-      selected: 'soccer',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
+    <swc-radio-group
+      label-position="top"
+      selected="soccer"
+      @change=${args['change-event']}
+    >
+      <span slot="label">Top label</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
+    <swc-radio-group
+      label-position="side"
+      selected="soccer"
+      @change=${args['change-event']}
+    >
+      <span slot="label">Side label</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
   `,
   parameters: {
     flexLayout: 'column-stretch',
@@ -253,26 +258,29 @@ LabelPosition.storyName = 'Label position';
 
 export const NecessityIndicator: Story = {
   render: (args) => html`
-    ${group(args, {
-      required: true,
-      'necessity-indicator': 'icon',
-      'label-slot': 'Icon',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
-    ${group(args, {
-      required: true,
-      'necessity-indicator': 'label',
-      'label-slot': 'Label',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
-    ${group(args, {
-      'necessity-indicator': 'label',
-      'label-slot': 'Label',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
+    <swc-radio-group
+      required
+      necessity-indicator="icon"
+      @change=${args['change-event']}
+    >
+      <span slot="label">Icon</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
+    <swc-radio-group
+      required
+      necessity-indicator="label"
+      @change=${args['change-event']}
+    >
+      <span slot="label">Label</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
+    <swc-radio-group
+      necessity-indicator="label"
+      @change=${args['change-event']}
+    >
+      <span slot="label">Label</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
   `,
   parameters: {
     flexLayout: 'row-wrap',
@@ -284,20 +292,22 @@ NecessityIndicator.storyName = 'Necessity indicator';
 
 export const Orientation: Story = {
   render: (args) => html`
-    ${group(args, {
-      orientation: 'vertical',
-      'label-slot': 'Vertical',
-      selected: 'soccer',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
-    ${group(args, {
-      orientation: 'horizontal',
-      'label-slot': 'Horizontal',
-      selected: 'soccer',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
+    <swc-radio-group
+      orientation="vertical"
+      selected="soccer"
+      @change=${args['change-event']}
+    >
+      <span slot="label">Vertical</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
+    <swc-radio-group
+      orientation="horizontal"
+      selected="soccer"
+      @change=${args['change-event']}
+    >
+      <span slot="label">Horizontal</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
   `,
   parameters: {
     flexLayout: 'column-stretch',
@@ -308,19 +318,18 @@ export const Orientation: Story = {
 
 export const Emphasized: Story = {
   render: (args) => html`
-    ${group(args, {
-      'label-slot': 'Default',
-      selected: 'soccer',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
-    ${group(args, {
-      'label-slot': 'Emphasized',
-      emphasized: true,
-      selected: 'soccer',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
+    <swc-radio-group selected="soccer" @change=${args['change-event']}>
+      <span slot="label">Default</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
+    <swc-radio-group
+      emphasized
+      selected="soccer"
+      @change=${args['change-event']}
+    >
+      <span slot="label">Emphasized</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
   `,
   parameters: {
     flexLayout: 'row-wrap',
@@ -335,17 +344,14 @@ export const Emphasized: Story = {
 
 export const Selection: Story = {
   render: (args) => html`
-    ${group(args, {
-      'label-slot': 'Nothing selected',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
-    ${group(args, {
-      'label-slot': 'Baseball selected',
-      selected: 'baseball',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
+    <swc-radio-group @change=${args['change-event']}>
+      <span slot="label">Nothing selected</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
+    <swc-radio-group selected="baseball" @change=${args['change-event']}>
+      <span slot="label">Baseball selected</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
   `,
   parameters: {
     flexLayout: 'row-wrap',
@@ -356,23 +362,24 @@ export const Selection: Story = {
 
 export const Disabled: Story = {
   render: (args) => html`
-    ${group(args, {
-      'field-status': 'disabled',
-      'label-slot': 'Disabled group',
-      selected: 'baseball',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-    })}
-    ${group(args, {
-      'label-slot': 'Disabled item',
-      selected: 'soccer',
-      'description-slot': '',
-      'default-slot': [
-        radio('soccer', 'Soccer'),
-        radio('baseball', 'Baseball', 'disabled'),
-        radio('basketball', 'Basketball'),
-      ].join(''),
-    })}
+    <swc-radio-group
+      field-status="disabled"
+      selected="baseball"
+      @change=${args['change-event']}
+    >
+      <span slot="label">Disabled group</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
+    <swc-radio-group selected="soccer" @change=${args['change-event']}>
+      <span slot="label">Disabled item</span>
+      <swc-radio value="soccer"><span slot="label">Soccer</span></swc-radio>
+      <swc-radio value="baseball" disabled>
+        <span slot="label">Baseball</span>
+      </swc-radio>
+      <swc-radio value="basketball">
+        <span slot="label">Basketball</span>
+      </swc-radio>
+    </swc-radio-group>
   `,
   // Skipped: axe flags disabled text contrast, which WCAG 1.4.3 exempts.
   parameters: {
@@ -384,25 +391,32 @@ export const Disabled: Story = {
 
 export const Invalid: Story = {
   render: (args) => html`
-    ${group(args, {
-      'field-status': 'invalid',
-      selected: 'overnight',
-      'error-text-slot':
-        'Overnight shipping is not available for this address.',
-    })}
+    <swc-radio-group
+      field-status="invalid"
+      selected="overnight"
+      @change=${args['change-event']}
+    >
+      <span slot="label">Shipping options</span>
+      <span slot="description">Choose how fast your order arrives.</span>
+      ${ITEMS_HTML}
+      <span slot="error-text">
+        Overnight shipping is not available for this address.
+      </span>
+    </swc-radio-group>
   `,
   tags: ['states'],
 };
 
 export const ReadOnly: Story = {
   render: (args) => html`
-    ${group(args, {
-      'field-status': 'readonly',
-      'label-slot': 'Favorite sport',
-      'description-slot': '',
-      'default-slot': SPORT_ITEMS,
-      selected: 'baseball',
-    })}
+    <swc-radio-group
+      field-status="readonly"
+      selected="baseball"
+      @change=${args['change-event']}
+    >
+      <span slot="label">Favorite sport</span>
+      ${SPORT_ITEMS_HTML}
+    </swc-radio-group>
   `,
   tags: ['states'],
 };

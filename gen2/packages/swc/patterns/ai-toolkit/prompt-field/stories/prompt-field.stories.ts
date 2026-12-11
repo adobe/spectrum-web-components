@@ -14,8 +14,7 @@ import type { PropertyValues } from 'lit';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../upload-attachment/swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
@@ -33,8 +32,6 @@ import {
 //    METADATA
 // ────────────────
 
-const { args, argTypes } = getStorybookHelpers('swc-prompt-field');
-
 const defaultPlaceholder =
   'Ready to get started? Ask a question, share an idea, or add a task.';
 const defaultLegalDisclaimer = html`
@@ -50,7 +47,7 @@ const legalDisclaimerSlot = html`
   <p slot="legal" class="swc-Typography--links">${defaultLegalDisclaimer}</p>
 `;
 
-type PromptFieldStoryArgs = typeof args;
+type PromptFieldStoryArgs = Args;
 
 function renderPromptField(
   storyArgs: PromptFieldStoryArgs,
@@ -106,8 +103,19 @@ function renderPromptField(
 const meta: Meta = {
   title: 'AI Toolkit/Prompt field',
   component: 'swc-prompt-field',
-  args,
-  argTypes,
+  args: {
+    variant: 'balanced',
+    size: 'm',
+    loader: 'aiLogo',
+    placeholder: defaultPlaceholder,
+    'accessible-label': 'AI prompt',
+    'send-accessible-label': 'Submit AI prompt',
+    'stop-accessible-label': 'Stop generating',
+    'upload-accessible-label': 'Add attachment',
+    'attachment-scroll-prev-accessible-label': 'Show previous attachments',
+    'attachment-scroll-next-accessible-label': 'Show more attachments',
+    'attachment-strip-accessible-label': 'Uploaded assets strip',
+  },
   render: (storyArgs) => renderPromptField(storyArgs),
   parameters: {
     docs: {

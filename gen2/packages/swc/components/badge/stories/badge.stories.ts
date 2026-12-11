@@ -12,7 +12,6 @@
 
 import { html, nothing, TemplateResult } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import { Badge } from '@adobe/spectrum-wc/badge';
 import {
@@ -38,24 +37,6 @@ import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-badge');
-
-// @todo: Carry the args table defaultValue pattern to all argTypes in all components. Explore how to get our custom types to properly reflect with this new pattern.
-argTypes.fixed = {
-  ...argTypes.fixed,
-  control: { type: 'select' },
-  options: ['', ...Badge.FIXED_VALUES],
-};
-
-argTypes['icon-slot'] = {
-  ...argTypes['icon-slot'],
-  control: { type: 'select' },
-  options: [undefined, 'Checkmark', 'Cross', 'Alert'],
-  description:
-    'Select a named workflow icon to display in the icon slot. Each name maps to a ' +
-    'per-icon custom element from the `@adobe/spectrum-wc-icons` package.',
-};
-
 /**
  * Similar to [status lights](/docs/components-status-light--docs), they use color and text to convey status or category information.
  *
@@ -67,9 +48,23 @@ argTypes['icon-slot'] = {
 const meta: Meta = {
   title: 'Badge',
   component: 'swc-badge',
-  args,
-  argTypes,
-  render: (args) => template(args),
+  args: {
+    variant: 'neutral',
+    size: 's',
+  },
+  argTypes: {
+    fixed: {
+      control: { type: 'select' },
+      options: [undefined, ...Badge.FIXED_VALUES],
+    },
+    'icon-slot': {
+      control: { type: 'select' },
+      options: [undefined, 'Checkmark', 'Cross', 'Alert'],
+      description:
+        'Select a named workflow icon to display in the icon slot. Each name maps to a ' +
+        'per-icon custom element from the `@adobe/spectrum-wc-icons` package.',
+    },
+  },
   parameters: {
     docs: {
       subtitle: `Display small amounts of color-categorized metadata to get a user's attention.`,
@@ -191,9 +186,6 @@ export const Playground: Story = {
 // ──────────────────────────────
 
 export const Overview: Story = {
-  render: (args) => html`
-    ${template(args)}
-  `,
   tags: ['overview'],
   args: {
     'default-slot': 'Active',
@@ -208,7 +200,7 @@ export const Anatomy: Story = {
   render: (args) => {
     const size = args.size as BadgeSize;
     return html`
-      ${template({ ...args, 'default-slot': 'Label only' })}
+      <swc-badge variant=${args.variant} size=${size}>Label only</swc-badge>
       <swc-badge
         variant=${args.variant}
         size=${size}
@@ -284,12 +276,12 @@ export const Sizes: Story = {
 
 export const SemanticVariants: Story = {
   render: (args) => html`
-    ${BADGE_VARIANTS_SEMANTIC.map((variant) =>
-      template({
-        ...args,
-        variant,
-        'default-slot': semanticLabels[variant],
-      })
+    ${BADGE_VARIANTS_SEMANTIC.map(
+      (variant) => html`
+        <swc-badge variant=${variant} size=${args.size}>
+          ${semanticLabels[variant]}
+        </swc-badge>
+      `
     )}
   `,
   tags: ['options'],
@@ -298,12 +290,12 @@ SemanticVariants.storyName = 'Semantic variants';
 
 export const NonSemanticVariants: Story = {
   render: (args) => html`
-    ${BADGE_VARIANTS_COLOR.map((variant) =>
-      template({
-        ...args,
-        variant,
-        'default-slot': nonSemanticLabels[variant],
-      })
+    ${BADGE_VARIANTS_COLOR.map(
+      (variant) => html`
+        <swc-badge variant=${variant} size=${args.size}>
+          ${nonSemanticLabels[variant]}
+        </swc-badge>
+      `
     )}
   `,
   tags: ['options'],
@@ -312,13 +304,12 @@ NonSemanticVariants.storyName = 'Non-semantic variants';
 
 export const Outline: Story = {
   render: (args) => html`
-    ${BADGE_VARIANTS_SEMANTIC.map((variant) =>
-      template({
-        ...args,
-        variant,
-        outline: true,
-        'default-slot': semanticLabels[variant],
-      })
+    ${BADGE_VARIANTS_SEMANTIC.map(
+      (variant) => html`
+        <swc-badge variant=${variant} size=${args.size} outline>
+          ${semanticLabels[variant]}
+        </swc-badge>
+      `
     )}
   `,
   tags: ['options'],
@@ -326,13 +317,12 @@ export const Outline: Story = {
 
 export const Subtle: Story = {
   render: (args) => html`
-    ${BADGE_VARIANTS.map((variant) =>
-      template({
-        ...args,
-        variant,
-        subtle: true,
-        'default-slot': allVariantsLabels[variant],
-      })
+    ${BADGE_VARIANTS.map(
+      (variant) => html`
+        <swc-badge variant=${variant} size=${args.size} subtle>
+          ${allVariantsLabels[variant]}
+        </swc-badge>
+      `
     )}
   `,
   tags: ['options'],
@@ -340,13 +330,12 @@ export const Subtle: Story = {
 
 export const Fixed: Story = {
   render: (args) => html`
-    ${FIXED_VALUES.map((fixed) =>
-      template({
-        ...args,
-        fixed,
-        variant: 'neutral',
-        'default-slot': fixedLabels[fixed],
-      })
+    ${FIXED_VALUES.map(
+      (fixed) => html`
+        <swc-badge fixed=${fixed} variant="neutral" size=${args.size}>
+          ${fixedLabels[fixed]}
+        </swc-badge>
+      `
     )}
   `,
   tags: ['options'],
@@ -358,45 +347,31 @@ export const Fixed: Story = {
 
 export const TextWrapping: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      variant: 'notice',
-      'default-slot': 'Document review pending approval from manager',
-      style: 'max-inline-size: 120px',
-    })}
+    <swc-badge
+      variant="notice"
+      size=${args.size}
+      style="max-inline-size: 120px"
+    >
+      Document review pending approval from manager
+    </swc-badge>
   `,
   tags: ['behaviors'],
 };
 TextWrapping.storyName = 'Text wrapping';
 
 export const Inline: Story = {
-  render: (args) => html`
+  render: () => html`
     <p>
       Design system components
-      ${template({
-        ...args,
-        variant: 'accent',
-        'default-slot': 'Beta',
-        size: 's',
-      })}
+      <swc-badge variant="accent" size="s">Beta</swc-badge>
     </p>
     <p>
       API documentation
-      ${template({
-        ...args,
-        variant: 'positive',
-        'default-slot': 'Stable',
-        size: 's',
-      })}
+      <swc-badge variant="positive" size="s">Stable</swc-badge>
     </p>
     <p>
       Legacy components
-      ${template({
-        ...args,
-        variant: 'notice',
-        'default-slot': 'Deprecated',
-        size: 's',
-      })}
+      <swc-badge variant="notice" size="s">Deprecated</swc-badge>
     </p>
   `,
   parameters: {
@@ -411,46 +386,14 @@ export const Inline: Story = {
 
 export const Accessibility: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      variant: 'positive',
-      'default-slot': 'Approved',
-    })}
-    ${template({
-      ...args,
-      variant: 'negative',
-      'default-slot': 'Rejected',
-    })}
-    ${template({
-      ...args,
-      variant: 'notice',
-      'default-slot': 'Pending approval',
-    })}
-    ${template({
-      ...args,
-      variant: 'informative',
-      'default-slot': 'Active',
-    })}
-    ${template({
-      ...args,
-      variant: 'neutral',
-      'default-slot': 'Archived',
-    })}
-    ${template({
-      ...args,
-      variant: 'celery',
-      'default-slot': 'Documentation',
-    })}
-    ${template({
-      ...args,
-      variant: 'yellow',
-      'default-slot': 'Busy',
-    })}
-    ${template({
-      ...args,
-      variant: 'silver',
-      'default-slot': 'Version 1.2.10',
-    })}
+    <swc-badge variant="positive" size=${args.size}>Approved</swc-badge>
+    <swc-badge variant="negative" size=${args.size}>Rejected</swc-badge>
+    <swc-badge variant="notice" size=${args.size}>Pending approval</swc-badge>
+    <swc-badge variant="informative" size=${args.size}>Active</swc-badge>
+    <swc-badge variant="neutral" size=${args.size}>Archived</swc-badge>
+    <swc-badge variant="celery" size=${args.size}>Documentation</swc-badge>
+    <swc-badge variant="yellow" size=${args.size}>Busy</swc-badge>
+    <swc-badge variant="silver" size=${args.size}>Version 1.2.10</swc-badge>
 
     <!-- Icon + text: icon is decorative, aria-hidden="true" hides it from assistive technology -->
     <swc-badge variant="positive" size=${args.size}>

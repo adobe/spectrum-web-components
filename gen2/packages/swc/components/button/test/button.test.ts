@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   ensureDocumentHasFocus,
@@ -19,6 +18,7 @@ import {
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
 import { Button } from '@adobe/spectrum-wc/button';
 import {
@@ -985,6 +985,10 @@ export const IconOnlyMissingLabelWarningTest: Story = {
       <swc-icon-add slot="icon"></swc-icon-add>
     </swc-button>
   `,
+  parameters: {
+    // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<Button>(canvasElement, 'swc-button');
 
@@ -1013,6 +1017,10 @@ export const LabelSlotUpdatesDynamicallyTest: Story = {
       Save
     </swc-button>
   `,
+  parameters: {
+    // reason: the play removes the label text, leaving an icon-only button with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<Button>(canvasElement, 'swc-button');
     // ObserveSlotText's MutationController fires as a microtask; a

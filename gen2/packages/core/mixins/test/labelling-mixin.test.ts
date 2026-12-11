@@ -11,8 +11,8 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect } from 'storybook/test';
 
 import '../stories/demo-hosts.js';
 
@@ -190,6 +190,10 @@ export const NoControlLabelTest: Story = {
       <span slot="label">Unlinked</span>
     </demo-labelling-host>
   `,
+  parameters: {
+    // reason: the `no-control` host keeps its inner input but renders an unlinked `<span>` label, so axe's `label` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const get = (id: string) =>
       canvasElement.querySelector<DemoLabellingHost>(`#${id}`)!;

@@ -372,7 +372,7 @@ jobs:
             - gen2/packages/swc/dist
             - gen2/packages/swc/stylesheets/global
 
-  # Build the ci-a11y Storybook once; the a11y and axe jobs attach it. Uses the
+  # Build the ci-a11y Storybook once; the ARIA snapshot job attaches it. Uses the
   # prebuilt gen2 CEM from build-gen2 and skips contributor-docs generation
   # (unused in ci-a11y mode).
   build-gen2-storybook:
@@ -380,7 +380,7 @@ jobs:
     steps:
       - downstream
       - run:
-          name: Build gen2 Storybook (a11y/axe — ci-a11y mode)
+          name: Build gen2 Storybook (ARIA snapshots — ci-a11y mode)
           command: |
             NODE_ENV=production SWC_STORYBOOK_MODE=ci-a11y yarn workspace @adobe/spectrum-wc exec storybook build
       - persist_to_workspace:
@@ -550,25 +550,6 @@ jobs:
           path: /root/project/gen2/test/playwright-a11y/results
       - store_artifacts:
           path: gen2/test/playwright-a11y/report
-
-  # gen2 axe-core WCAG tests (Storybook test-runner), against the prebuilt Storybook.
-  # Sharded across 4 containers while keeping --maxWorkers=2 per container to avoid
-  # browser over-subscription.
-  test-gen2-axe:
-    executor: node-large
-    parallelism: 4
-    steps:
-      - setup-node-dependencies
-      - attach_workspace:
-          at: .
-      - run:
-          name: Run axe-core WCAG tests
-          command: |
-            echo "Running axe-core WCAG shard $((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL"
-            mkdir -p gen2/packages/swc/test-results
-            yarn start-server-and-test "npx http-server gen2/packages/swc/storybook-static -p 6006 --silent" http://127.0.0.1:6006 "JEST_JUNIT_OUTPUT_DIR=./test-results JEST_JUNIT_OUTPUT_NAME=junit.xml yarn workspace @adobe/spectrum-wc test:storybook --url http://127.0.0.1:6006 --index-json --ci --junit --maxWorkers=2 --testTimeout=30000 --shard=$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL"
-      - store_test_results:
-          path: /root/project/gen2/packages/swc/test-results
 
   # ---------------------------------------------------------------------------
   # Docs + visual regression (gen1)
@@ -897,8 +878,6 @@ workflows:
           requires: [build-gen2]
       - test-gen2-a11y:
           requires: [build-gen2-storybook]
-      - test-gen2-axe:
-          requires: [build-gen2-storybook]
       # Posts the required gen2-tests status once every gen2 job passes.
       - report-gen-status:
           name: gen2-tests-status
@@ -911,4 +890,3 @@ workflows:
             - test-gen2-browser-webkit
             - test-gen2-coverage
             - test-gen2-a11y
-            - test-gen2-axe

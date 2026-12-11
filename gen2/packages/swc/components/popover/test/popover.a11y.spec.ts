@@ -20,7 +20,7 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  * Native light-dismiss needs trusted browser input, which the Storybook play functions in
  * `popover.test.ts` cannot produce, so it lives here rather than as a play function. Synthetic
  * interaction (click-to-toggle, focus, programmatic close) stays in `popover.test.ts`. aXe WCAG
- * compliance and color-contrast validation run via test-storybook (see .storybook/test-runner.ts).
+ * compliance and color-contrast validation run in Vitest through addon-a11y.
  */
 
 test.describe('Popover - ARIA snapshots', () => {
