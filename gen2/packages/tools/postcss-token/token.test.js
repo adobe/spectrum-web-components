@@ -10,6 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
+import { allTokens, generateCSS } from '@adobe/swc-tokens/src/tokens.js';
 import postcss from 'postcss';
 import { describe, expect, it } from 'vitest';
 
@@ -121,5 +122,84 @@ describe('postcss-token plugin', () => {
         { from: undefined }
       )
     ).rejects.toThrow(`token() not found: 'this-token-does-not-exist'`);
+  });
+
+  it('resolves a light/dark color set split into -light and -dark properties', async () => {
+    await run(
+      `a { color: token('opacity-checkerboard-square-dark'); }`,
+      `a { color: light-dark(var(--${prefix}-opacity-checkerboard-square-dark-light), var(--${prefix}-opacity-checkerboard-square-dark-dark)); }`
+    );
+  });
+
+  it('throws for a light/dark set whose values are not colors', async () => {
+    await expect(
+      postcss([plugin({ prefix })]).process(
+        `a { opacity: token('overlay-opacity'); }`,
+        { from: undefined }
+      )
+    ).rejects.toThrow(
+      `Use var(--${prefix}-overlay-opacity-light) and var(--${prefix}-overlay-opacity-dark) instead.`
+    );
+  });
+
+  it('throws for a composite token with no single CSS value', async () => {
+    await expect(
+      postcss([plugin({ prefix })]).process(
+        `a { font: token('component-m-bold'); }`,
+        { from: undefined }
+      )
+    ).rejects.toThrow(
+      `token() cannot resolve 'component-m-bold': it is a composite token with no single CSS value.`
+    );
+  });
+
+  it('never emits a var() for a custom property that tokens.css does not define', async () => {
+    const tokens = await allTokens(prefix);
+    const tokensCss = await generateCSS(prefix);
+    const defined = new Set(
+      [...tokensCss.matchAll(/(--[\w-]+)\s*:/g)].map(([, name]) => name)
+    );
+    const undefinedReferences = [];
+    const unresolvable = [];
+
+    for (const name of Object.keys(tokens)) {
+      let css;
+      try {
+        ({ css } = await postcss([plugin({ prefix })]).process(
+          `a { b: token('${name}'); }`,
+          { from: undefined }
+        ));
+      } catch (error) {
+        // Tokens that can't be a single value must fail loudly instead.
+        expect(error.message).toMatch(/^token\(\) cannot resolve '/);
+        unresolvable.push(name);
+        continue;
+      }
+
+      const value = css.match(/^a \{ b: (.+); \}$/s)?.[1];
+      expect(value, `${name} -> ${css}`).toBeTruthy();
+      expect(value, name).not.toMatch(/token\(|undefined|null|\[object /);
+
+      for (const [, property] of value.matchAll(/var\(\s*(--[\w-]+)/g)) {
+        if (!defined.has(property)) {
+          undefinedReferences.push(`${name} -> ${property}`);
+        }
+      }
+    }
+
+    expect(undefinedReferences).toEqual([]);
+    // Update this list on purpose when a token update adds or removes tokens
+    // that have no single CSS value.
+    expect(unresolvable.sort()).toEqual(
+      [
+        'overlay-opacity',
+        'popover-border-opacity',
+        ...['xs', 's', 'm', 'l', 'xl'].flatMap((size) =>
+          ['regular', 'medium', 'bold'].map(
+            (weight) => `component-${size}-${weight}`
+          )
+        ),
+      ].sort()
+    );
   });
 });
