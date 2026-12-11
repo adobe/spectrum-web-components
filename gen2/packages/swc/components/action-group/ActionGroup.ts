@@ -51,6 +51,8 @@ import styles from './action-group.css';
  * </swc-action-group>
  */
 export class ActionGroup extends ActionGroupBase {
+  public static override readonly tagName = 'swc-action-group';
+
   // ───────────────────
   //     API ADDITIONS
   // ───────────────────
@@ -263,9 +265,7 @@ export class ActionGroup extends ActionGroupBase {
         child.removeAttribute('quiet');
       }
 
-      if (this.size) {
-        child.setAttribute('size', this.size);
-      }
+      child.setAttribute('size', this.resolvedSize);
 
       // Children get only a valid color, so an invalid group value renders
       // them at their default without a second warning from each child.

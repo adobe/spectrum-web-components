@@ -16,7 +16,7 @@ import { mkdirSync } from 'fs';
 import { dirname, resolve } from 'path';
 import remarkGfm from 'remark-gfm';
 import { fileURLToPath } from 'url';
-import { mergeConfig } from 'vite';
+import { mergeConfig, type PluginOption } from 'vite';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -27,7 +27,7 @@ mkdirSync(resolve(__dirname, '../coverage'), { recursive: true });
 // Modes:
 // - dev: full local Storybook, including docs and test stories
 // - build: production Storybook build, excluding internal and test stories
-// - ci-a11y: minimal component-only Storybook used by CI accessibility checks
+// - ci-a11y: minimal Storybook used by CI accessibility checks
 // - vrt: Chromatic-only build containing *just* .vrt.ts stories, so the
 //   Chromatic catalog never lists the non-VRT stories it skips snapshotting.
 type StorybookMode = 'dev' | 'build' | 'ci-a11y' | 'vrt';
@@ -98,6 +98,11 @@ const ICONS_STORIES = {
   titlePrefix: 'Icons',
 };
 
+const STYLESHEET_STORIES = {
+  directory: '../stylesheets',
+  titlePrefix: 'Stylesheets',
+};
+
 const GUIDES = [
   {
     directory: 'learn-about-swc',
@@ -128,6 +133,7 @@ const TEST_FIXTURES = [
   { ...PATTERN_STORIES, files: '**/*.test.ts' },
   { ...CORE_STORIES, files: '**/*.test.ts' },
   { ...ICONS_STORIES, files: '**/*.test.ts' },
+  { ...STYLESHEET_STORIES, files: '**/*.test.ts' },
 ];
 
 const VRT_STORIES = [
@@ -165,10 +171,10 @@ const STORIES_BY_MODE: Record<StorybookMode, StorybookConfig['stories']> = {
     { ...ICONS_STORIES, files: '**/!(*.internal).mdx' },
     ...GUIDES,
   ],
-  // CI accessibility checks: component/pattern stories only. addon-docs
-  // stays enabled (see `addons` below) so pattern .mdx still parses, but
-  // component docs, core, contributor docs, and guides are all skipped —
-  // they're not needed for axe checks.
+  // CI accessibility checks: component, pattern, and icon stories.
+  // addon-docs stays enabled (see `addons` below) so pattern .mdx still
+  // parses, but component docs, core, contributor docs, and guide docs
+  // are all skipped — they're not needed for axe checks.
   'ci-a11y': [
     { ...COMPONENT_STORIES, files: '**/*.stories.ts' },
     { ...PATTERN_STORIES, files: '**/*.stories.ts' },
@@ -246,8 +252,37 @@ const config: StorybookConfig = {
             expanded: false,
           },
         },
-  viteFinal: async (config) => {
-    return mergeConfig(config, {
+  viteFinal: async (config, { configType }) => {
+    // Strip library-only plugins inherited from vite.config.ts. Storybook never
+    // needs emitted `.d.ts` declarations or flattened `dist/*.css` assets, and
+    // in production builds (`storybook build`) removing `vite-global-elements-css`
+    // avoids rewriting `stylesheets/global/` (which would also race if multiple
+    // Storybook builds run in parallel).
+    const excludedPlugins = new Set(['vite:dts', 'process-stylesheets']);
+    if (configType === 'PRODUCTION') {
+      excludedPlugins.add('vite-global-elements-css');
+    }
+
+    const filterPlugins = (plugins?: PluginOption[]): PluginOption[] =>
+      (plugins ?? [])
+        .map((plugin) =>
+          Array.isArray(plugin) ? filterPlugins(plugin) : plugin
+        )
+        .filter(
+          (plugin) =>
+            !plugin ||
+            Array.isArray(plugin) ||
+            typeof plugin !== 'object' ||
+            !('name' in plugin) ||
+            !excludedPlugins.has(plugin.name)
+        );
+
+    const cleanedConfig = {
+      ...config,
+      plugins: filterPlugins(config.plugins),
+    };
+
+    return mergeConfig(cleanedConfig, {
       css: {
         transformer: 'postcss',
       },
@@ -314,6 +349,10 @@ const config: StorybookConfig = {
           {
             find: '@adobe/spectrum-wc/patterns',
             replacement: resolve(__dirname, '../patterns'),
+          },
+          {
+            find: '@adobe/spectrum-wc/registry',
+            replacement: resolve(__dirname, '../registry'),
           },
           {
             find: '@adobe/spectrum-wc',

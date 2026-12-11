@@ -11,13 +11,62 @@
  */
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { configDefaults, defineConfig, mergeConfig } from 'vitest/config';
+import { BaseSequencer } from 'vitest/node';
 
 import viteConfig from './vite.config.ts';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Distributes test files across Vitest `--shard` buckets using greedy
+ * longest-processing-time-first (LPT) bin-packing weighted by file size.
+ *
+ * Vitest's default sequencer hashes paths with SHA-1 and slices contiguous
+ * ranges, which can cluster multiple large test suites (e.g. prompt-field,
+ * tabs, radio-group) onto a single WebKit shard. Weighting by file size keeps
+ * every shard deterministically balanced with zero external timing state.
+ */
+class SizeBalancedSequencer extends BaseSequencer {
+  async shard(files) {
+    const { config } = this.ctx;
+    const { index, count } = config.shard;
+
+    const weighted = files.map((spec) => {
+      let size = 1;
+      try {
+        size = fs.statSync(spec.moduleId).size || 1;
+      } catch {
+        // Virtual or generated modules fall back to unit weight.
+      }
+      const key = `${spec.project.name}:${path.relative(config.root, spec.moduleId).replace(/\\/g, '/')}`;
+      return { spec, size, key };
+    });
+
+    weighted.sort((a, b) => b.size - a.size || a.key.localeCompare(b.key));
+
+    const buckets = Array.from({ length: count }, () => ({
+      total: 0,
+      items: [],
+    }));
+
+    for (const entry of weighted) {
+      let lightest = buckets[0];
+      for (let i = 1; i < buckets.length; i++) {
+        if (buckets[i].total < lightest.total) {
+          lightest = buckets[i];
+        }
+      }
+      lightest.items.push(entry.spec);
+      lightest.total += entry.size;
+    }
+
+    return buckets[index - 1].items;
+  }
+}
 const allowedBrowsers = new Set(['chromium', 'firefox', 'webkit']);
 const browserInstances = (process.env.VITEST_BROWSER_INSTANCES ?? 'chromium')
   .split(',')
@@ -26,6 +75,10 @@ const browserInstances = (process.env.VITEST_BROWSER_INSTANCES ?? 'chromium')
   .map((browser) => ({ browser }));
 const resolvedBrowserInstances =
   browserInstances.length > 0 ? browserInstances : [{ browser: 'chromium' }];
+
+// Optional Playwright browser channel, for example `chrome`, to run the tests
+// in an installed browser instead of Playwright's bundled one.
+const browserChannel = process.env.VITEST_BROWSER_CHANNEL;
 
 // Cap parallel browser contexts for memory-heavy browsers. At the default
 // (CPU-count) parallelism they exceed CI's 8 GiB and get OOM-killed.
@@ -51,6 +104,9 @@ export default mergeConfig(
       // https://vitest.dev/guide/learn/writing-tests-with-ai.html
       clearMocks: true,
       restoreMocks: true,
+      sequence: {
+        sequencer: SizeBalancedSequencer,
+      },
       // See browserMemoryLimits.
       ...browserMemoryLimits,
       // JUnit reporter for CI test results
@@ -151,6 +207,10 @@ export default mergeConfig(
               // Without these, imports can resolve to built output and/or be excluded from coverage.
               '@adobe/spectrum-wc-core': path.resolve(dirname, '../core'),
               '@adobe/spectrum-wc-icons': path.resolve(dirname, '../icons/src'),
+              '@adobe/spectrum-wc/registry': path.resolve(
+                dirname,
+                './registry'
+              ),
               '@adobe/spectrum-wc': path.resolve(dirname, './components'),
               '@adobe/postcss-token': path.resolve(
                 dirname,
@@ -190,7 +250,11 @@ export default mergeConfig(
             ],
             browser: {
               enabled: true,
-              provider: playwright(),
+              provider: playwright(
+                browserChannel
+                  ? { launchOptions: { channel: browserChannel } }
+                  : undefined
+              ),
               headless: true,
               instances: resolvedBrowserInstances,
             },
