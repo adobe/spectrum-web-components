@@ -50,6 +50,27 @@ describe('findCatalogBlock', () => {
       assert.match(findCatalogBlock(text).error ?? '', /ai:catalog/);
     });
   }
+
+  test('ignores marker text inside prose', () => {
+    const text = `${START}\n- demo: Explains ${START} markers\n${END}\n`;
+    const block = findCatalogBlock(text);
+    assert.equal(block.error, undefined);
+    assert.equal(block.start, 0);
+    assert.equal(text.slice(block.start, block.end), text.trimEnd());
+  });
+
+  test('ignores a marker pair inside a code fence', () => {
+    const text = '```html\n' + START + '\nexample\n' + END + '\n```\n';
+    assert.match(findCatalogBlock(text).error ?? '', /ai:catalog/);
+  });
+
+  test('finds the real block after a fenced example', () => {
+    const example = '```html\n' + START + '\nexample\n' + END + '\n```\n';
+    const text = `${example}\n${START}\nold\n${END}\n`;
+    const block = findCatalogBlock(text);
+    assert.equal(block.error, undefined);
+    assert.equal(text.slice(block.start, block.end), `${START}\nold\n${END}`);
+  });
 });
 
 describe('syncAi catalog check', () => {
