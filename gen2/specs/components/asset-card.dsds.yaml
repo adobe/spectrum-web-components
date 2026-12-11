@@ -1,0 +1,84 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: component
+    id: asset-card
+    name: Asset card
+    description: A component for displaying and managing digital assets such as images, videos, or documents in a structured, interactive way.
+
+    refs:
+      - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
+        rel: design
+        note: User-supplied Asset card.pdf, page 1, inspected on 2026-12-11. The checksum identifies the local export; it is not a downloadable source. The PDF is not included in this repository.
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#scope-and-component-boundaries
+        rel: relates-to
+        note: The SWC Card family plan folds Asset Card into swc-card rather than planning a dedicated swc-asset-card. Its state deferrals are planning context; this specification treats the PDF-backed states as implemented under the user's explicit assumption. The shared plan and component boundary are unchanged.
+
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        items:
+          - id: component-purpose
+            level: should
+            statement: Use an asset card to display and manage digital assets such as images, videos, or documents, helping users locate, preview, and manipulate resources while browsing a large number of assets.
+            evidence:
+              - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
+                note: Page 1, Asset card introductory paragraph.
+
+      - kind: guidelines
+        for: all
+        title: Supported state coverage
+        items:
+          - id: design-state-matrix
+            level: must
+            statement: Support Default, Hover, Selected, Disabled, and Loading presentations for each combination of XS, S, M, L, and XL size and Primary, Secondary, Tertiary, and Quiet style, as shown in the PDF playground matrix.
+            evidence:
+              - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
+                note: Page 1, playground matrix size groups, style rows, and state columns. The user instructed on 2026-12-11 that these design requirements be assumed implemented; their interaction rules are not specified by the export.
+
+      - kind: definitions
+        for: all
+        title: Supported options and states
+        items:
+          - id: design-sizes
+            term: Sizes
+            definition: Supported sizes are XS, S, M, L, and XL. Property mappings, dimensions, and the default size are unspecified.
+            refs:
+              - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
+                rel: cites
+                note: Page 1, playground size-group labels.
+          - id: design-styles
+            term: Styles
+            definition: Each size supports Primary, Secondary, Tertiary, and Quiet styles. Their API mapping and default are unspecified.
+            refs:
+              - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
+                rel: cites
+                note: Page 1, playground style-row labels.
+          - id: design-states
+            term: States
+            definition: Supported states are Default, Hover, Selected, Disabled, and Loading. State transitions, activation behavior, selection ownership, focus handling, and accessibility semantics are unspecified. Default is a state presentation, not evidence for a default size or style.
+            refs:
+              - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
+                rel: cites
+                note: Page 1, State column headings.
+          - id: example-content
+            term: Example content
+            definition: Examples include Card title and Card description placeholders. An Abstract textures example includes Soft gradient waves, 1920×1080 px; another includes Adobe Inc. and 2 days ago. These are example strings, not required content, slot names, or an API contract.
+            refs:
+              - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
+                rel: cites
+                note: Page 1, examples above the playground and repeated matrix placeholders.
+
+    $extensions:
+      com.adobe.swc:
+        scope: Asset Card purpose, sizes, styles, and state presentations extracted from the supplied single-page PDF and treated as implemented support at the user's request.
+        implementationAssumption: On 2026-12-11, the user instructed that the draft design requirements be assumed implemented. This assumption establishes the implementation status used here; it is not independent code inspection, test execution, or accessibility verification.
+        evidenceLimits:
+          - Only selectable PDF text was inspected. Visual measurements, colors, icons, image treatment, and spatial relationships have not been verified.
+          - The PDF's Published label does not establish SWC lifecycle status, implementation approval, or an introduction version.
+          - No standalone Asset Card accessibility specification, migration plan, or rendering/styling analysis was found. The shared Card family plan is contextual evidence, not authorization to extract or reconcile the entire Card family.
+          - The shared Card plan defers hover, selected, disabled, and loading presentations. This specification assumes those presentations are implemented per the user's instruction rather than inferring current support from that plan. No shared-plan or runtime-code change is made here.
+          - No defaults, element tag, imports, source files, properties, events, slots, keyboard interactions, ARIA requirements, or verification procedures are established by the inspected PDF text.
+          - Options are recorded as definitions rather than enum traits because the source does not establish defaults and DSDS treats the first enum value as the implied default.
