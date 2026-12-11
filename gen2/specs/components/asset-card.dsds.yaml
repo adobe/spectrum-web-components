@@ -5,15 +5,30 @@ entries:
   - kind: component
     id: asset-card
     name: Asset card
-    description: A component for displaying and managing digital assets such as images, videos, or documents in a structured, interactive way.
+    description: An asset presentation composed from SWC Card and preview content for images, videos, documents, or folders, with metadata and independent selection or action controls.
 
     refs:
       - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
         rel: design
-        note: User-supplied Asset card.pdf, page 1, inspected on 2026-12-11. The checksum identifies the local export; it is not a downloadable source. The PDF is not included in this repository.
+        note: Historical source, Asset card.pdf, page 1, inspected on 2026-12-11. Superseded by the newer user-supplied documentation screenshots where they clarify or disagree. The checksum identifies the local export, not a downloadable source.
+      - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:anatomy
+        rel: design
+        note: User-supplied Anatomy screenshot, including the annotated preview, region table, and SWC/RSP comparison. This URN identifies chat evidence, not a downloadable or repository asset.
+      - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:api-and-tokens
+        rel: design
+        note: User-supplied Asset Card API, tokens, and variant-matrix screenshot. Property names and defaults in this panel describe Figma, not SWC declarations.
+      - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:accessibility
+        rel: design
+        note: User-supplied Accessibility screenshots, including keyboard tables, focus-flow examples, ARIA implementation, best practices, and screen-reader guidance.
+      - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
+        rel: design
+        note: User-supplied States, Interactions and Behavior screenshots, including the state strip and detailed Card/Preview ownership and motion annotations.
+      - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:usage
+        rel: design
+        note: User-supplied Usage Guidelines screenshots covering metadata/actions, title actions by size, and loading completion or failure. Overlapping screenshots are one source set, not separate requirements.
       - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#scope-and-component-boundaries
         rel: relates-to
-        note: The SWC Card family plan folds Asset Card into swc-card rather than planning a dedicated swc-asset-card. Its state deferrals are planning context; this specification treats the PDF-backed states as implemented under the user's explicit assumption. The shared plan and component boundary are unchanged.
+        note: Shared planning context for composing Asset Card from swc-card rather than a dedicated swc-asset-card. The newer screenshots govern this extraction; the shared family plan is not rewritten or treated as current implementation evidence here.
 
     sections:
       - kind: guidelines
@@ -22,21 +37,144 @@ entries:
         items:
           - id: component-purpose
             level: should
-            statement: Use an asset card to display and manage digital assets such as images, videos, or documents, helping users locate, preview, and manipulate resources while browsing a large number of assets.
+            statement: Use an asset card to display and manage digital assets such as images, videos, documents, or folders, helping users locate, preview, and manipulate resources while browsing assets.
             evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:anatomy
+                note: Asset identity and Card composition; the RSP comparison explicitly includes folders.
               - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
-                note: Page 1, Asset card introductory paragraph.
+                note: Historical introductory paragraph supplies the browsing and resource-management purpose.
 
       - kind: guidelines
         for: all
-        title: Supported state coverage
+        title: Design presentations and anatomy
         items:
           - id: design-state-matrix
             level: must
-            statement: Support Default, Hover, Selected, Disabled, and Loading presentations for each combination of XS, S, M, L, and XL size and Primary, Secondary, Tertiary, and Quiet style, as shown in the PDF playground matrix.
+            statement: Preserve the design matrix of five sizes, four styles, and five visual states (Default, Hover, Loading, Selected, Disabled), totaling 100 variants. These visual presentations do not imply matching SWC Card properties or runtime behavior; controls and consumers own the behavior described separately below.
             evidence:
-              - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
-                note: Page 1, playground matrix size groups, style rows, and state columns. The user instructed on 2026-12-11 that these design requirements be assumed implemented; their interaction rules are not specified by the export.
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:api-and-tokens
+                note: Variant matrix explicitly says 5 sizes x 5 states x 4 styles, and that visual examples do not verify runtime behavior.
+          - id: preview-content
+            level: should
+            statement: Use swc-asset as the content of Card's preview slot for images or SVGs, taking advantage of its sizing, fit, and background treatment. Treat the square, uncropped image-or-illustration preview described in the RSP comparison as RSP behavior, not an independently established SWC default.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:anatomy
+          - id: preview-overlay-limits
+            level: must
+            statement: Limit the upper-right preview action area to two quick-action buttons and each lower-left or lower-right visual area to one visual asset. Do not populate all four preview overlay regions (checkbox, direct actions, visual left, visual right) at once.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:anatomy
+                note: Annotated rules say never use all four slots at once, two action buttons maximum, and one visual asset maximum per lower visual slot.
+
+      - kind: guidelines
+        for: all
+        title: Content and title actions
+        items:
+          - id: metadata-and-actions
+            level: should
+            statement: Identify the asset with its title and use the description for useful metadata such as file type or dimensions. Keep commands in a dedicated action control rather than in metadata.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:usage
+                note: The green and red metadata panels repeat the same text and example; the red panel does not supply a distinct contrary rule.
+          - id: title-action-sizes
+            level: should
+            statement: Use Small, Medium, Large, or Extra-large when a card needs its own title-adjacent action menu; those sizes support an optional action control beside the title.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:usage
+          - id: extra-small-title-actions
+            level: must-not
+            statement: Rely on a title-adjacent action control at Extra-small. The Figma variant has no such button even when Show action button is true, and SWC excludes the actions slot at size="xs". This restriction concerns title actions, not the separate preview quick-action region.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:usage
+
+      - kind: guidelines
+        for: all
+        title: Interaction and accessibility
+        items:
+          - id: card-activation
+            level: must
+            statement: Enable Card hover behavior through title-as-link or selectable. A real title anchor owns navigation. selectable adds focus and card-surface click, Enter, and Space activation through swc-card-click, but does not manage selection or add an ARIA role or selection state; the consumer supplies pattern-appropriate semantics and application selection state. Name a focusable card from its visible title.
+            checks:
+              - to: asset-card#screen-reader-verification
+                role: Verify the card name, role, and selection exposure in its consumer pattern.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:accessibility
+          - id: title-link
+            level: must
+            statement: For navigation, use a real anchor with slot="title" and href together with title-as-link. Keep the anchor as the navigation target and preserve native link behavior across the surface; Card itself has no href property.
+            checks:
+              - to: asset-card#screen-reader-verification
+                role: Verify independent link navigation.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:accessibility
+          - id: independent-controls
+            level: must
+            statement: Keep slotted controls' own semantics and activation. Nested actions must not also activate the parent card. Right-side action buttons activate independently; their Selected or Pending states belong to those controls, not the card. Do not change selection or Favorite on focus, hover, exit, or blur.
+            checks:
+              - to: asset-card#screen-reader-verification
+                role: Verify independent checkbox and action navigation.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:accessibility
+          - id: selection-controls
+            level: must
+            statement: Label selection checkboxes with Select followed by the asset title, expose checked or mixed state, and synchronize application selection. Name icon-only actions with asset context. Checkbox Partial state is consumer-controlled; Space toggles the checkbox, while Enter activates only supporting card or action controls. Figma visibility and Selected styling alone do not implement selection.
+            checks:
+              - to: asset-card#screen-reader-verification
+                role: Verify control names and selection state.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:accessibility
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
+          - id: keyboard-navigation
+            level: must
+            statement: Preserve logical Tab and reverse Shift+Tab navigation through the card and its available controls without changing selection. In the illustrated preview flow the order is card, checkbox, More, Favorite. Arrow navigation between cards belongs to a consumer-managed grid, not standalone SWC Card; Up and Down move among items in an open menu. Tab from an open menu closes it and moves forward.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:accessibility
+          - id: action-menu-keyboard
+            level: must
+            statement: On the focused More button, Enter or Space opens its menu and places focus on a menu item; activating a menu item executes its command rather than toggling the menu. Escape closes the menu, returns focus to its More button, and leaves asset selection unchanged. The separate Favorite control remains independently activatable.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:accessibility
+                note: The annotations do not settle which item receives initial focus; nearby comments question first-versus-last item behavior.
+          - id: focus-and-hidden-content
+            level: must
+            statement: Keep focus visible and synchronized with selection while preserving logical focus order and the prohibition on focus-driven selection. Hide decorative visuals from assistive technology; hidden controls must not remain focusable or exposed.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:accessibility
+          - id: disabled-ownership
+            level: must
+            statement: Implement disabled actions and their semantics on the slotted controls that own the behavior. SWC Card and General Preview have no disabled property; the Figma Disabled appearance is not evidence of one.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
+          - id: media-alternatives
+            level: must
+            statement: Keep SWC Asset non-interactive and non-focusable. Name informative images with alt, and informative SVGs with aria-label, aria-labelledby, or title. accessible-label only fills a missing name, and named SVGs receive role="img" when a role is absent. Avoid redundant title/image announcements. For decorative SWC Asset media, set decorative on the host, which hides its entire subtree, and keep interactive overlays outside it; use alt="" on directly slotted decorative images.
+            checks:
+              - to: asset-card#screen-reader-verification
+                role: Verify media names and roles and confirm decorative media is skipped.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:accessibility
+                note: Asset requirements apply to media composed inside this pattern; this does not create a standalone Asset specification.
+          - id: loading-progress
+            level: must
+            statement: When the preview is loading, have the embedding card or consumer supply temporary progress or fallback UI. SWC Asset reports loadState and load/error events but does not draw a loader. End progress on both swc-asset-load and swc-asset-error; do not leave a spinner running after an error. Retry starts a new request, and changing existing img src does not reset load-state to loading. Preview Loading is a separate family, and Figma Loading is a visual reference, not a SWC Card API property.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:usage
+          - id: loading-announcements
+            level: must
+            statement: Preserve focus and, where appropriate, selection through loading and recovery. Expose busy state on the updating region when applicable, announce meaningful results or failures through a dedicated status message, and avoid repeated spinner announcements or a live region around the entire card or preview. Recovery UI is consumer-defined; the Figma source supplies no Error variant.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:accessibility
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:usage
+          - id: motion-boundaries
+            level: must
+            statement: Reuse nested controls' motion and preserve their reduced-motion behavior. Limit Card's documented 130 ms transition with 0 ms delay and cubic-bezier(0.45, 0, 0.4, 1) to base outline, border, and box-shadow, and Quiet/gallery media outline and box-shadow; it is not a blanket transition for every state or focus outline. Do not invent General Preview timing, combined-state timing, selection/disabled/loading entrance or exit timing, or Smart Animate behavior.
+            evidence:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
 
       - kind: definitions
         for: all
@@ -44,25 +182,63 @@ entries:
         items:
           - id: design-sizes
             term: Sizes
-            definition: Supported sizes are XS, S, M, L, and XL. Property mappings, dimensions, and the default size are unspecified.
+            definition: Design sizes are Extra-small, Small, Medium, Large, and Extra-large (XS, S, M, L, XL). Figma defaults Size to Medium. This does not establish a SWC default or a complete size-property mapping; the usage guidance explicitly identifies SWC size="xs" for the title-action restriction.
             refs:
-              - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:api-and-tokens
                 rel: cites
-                note: Page 1, playground size-group labels.
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:usage
+                rel: cites
           - id: design-styles
             term: Styles
-            definition: Each size supports Primary, Secondary, Tertiary, and Quiet styles. Their API mapping and default are unspecified.
+            definition: Each design size supports Primary, Secondary, Tertiary, and Quiet styles. Figma defaults Style to Primary; a matching SWC property or default is not established by this table.
             refs:
-              - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:api-and-tokens
                 rel: cites
-                note: Page 1, playground style-row labels.
           - id: design-states
             term: States
-            definition: Supported states are Default, Hover, Selected, Disabled, and Loading. State transitions, activation behavior, selection ownership, focus handling, and accessibility semantics are unspecified. Default is a state presentation, not evidence for a default size or style.
+            definition: Figma State defaults to Default and includes Hover, Loading, Selected, and Disabled. The behavior strip also illustrates Focus, without adding it to the root State enum. These appearances do not confer selection, disabled, or loading properties on SWC Card. General Preview has no State axis; its visibility adds no behavior.
             refs:
-              - href: urn:sha256:542fbeeb565942c1cfb08a43121a328f849fd6e422cee7222b1dcdf16183a840
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:api-and-tokens
                 rel: cites
-                note: Page 1, State column headings.
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
+                rel: cites
+          - id: figma-content-controls
+            term: Figma content and visibility controls
+            definition: Root Figma properties include Title (Card title) and Description (Card description), both accepting arbitrary text; Show description and Show action button default to true, and Show slot defaults to false. Slot is custom content with preferred sets, not restricted to them, and has no declared default. Preview controls are nested. These are Figma properties, not inferred SWC attributes or slots.
+            refs:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:api-and-tokens
+                rel: cites
+          - id: card-regions
+            term: Card content regions
+            definition: The card has media, content, and footer regions driven by populated slots. preview supplies primary media; title identifies the asset; description supplies supporting metadata; actions supplies title-adjacent metadata actions except at Extra-small; the default slot supplies optional body content below the description; footer supplies optional bottom content. A standalone swc-asset-card API is not introduced.
+            refs:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:anatomy
+                rel: cites
+          - id: preview-regions
+            term: Nested preview regions
+            definition: The .preview subcomponent contains the primary media area, a selection checkbox in the upper-left, a direct-action area in the upper-right for quick-action buttons such as Favorite or Download, and lower-left and lower-right visual slots for content such as an avatar or tag. These preview regions are distinct from title-adjacent actions.
+            refs:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:anatomy
+                rel: cites
+          - id: nested-control-states
+            term: Nested control states
+            definition: Checkbox visual states are Default, Hover, and Disabled; its selection values are None, Partial, and Selected. Partial is consumer-controlled. Right-side buttons own their Selected or Pending state independently of the card. General Preview does not supply a State axis.
+            refs:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
+                rel: cites
+          - id: design-tokens
+            term: Design token inventory
+            definition: The documentation reports 67 bound variables across all 100 variants, including hidden nested Preview, checkbox, loading, and action-button layers, plus eight text styles and two effect styles. Groups are S2 Color-theme, Layout, Typography, Iconography, and text styles. Alias identifies an immediate variable target, not necessarily a primitive; styles are composites and have no alias (N/A). Unbound literal values are not tokens.
+            refs:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:api-and-tokens
+                rel: cites
+                note: Inventory summary is readable, but individual token names, aliases, and values are not reliably legible at the supplied resolution.
+          - id: progress-motion
+            term: Nested progress motion
+            definition: SWC Progress Circle loops at 1 s; reduced motion uses 15 s with linear timing. These are nested-control timings, not a Card or General Preview transition specification. Combined-state and selection/disabled/loading entrance or exit timings remain unspecified.
+            refs:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:behavior
+                rel: cites
           - id: example-content
             term: Example content
             definition: Examples include Card title and Card description placeholders. An Abstract textures example includes Soft gradient waves, 1920×1080 px; another includes Adobe Inc. and 2 days ago. These are example strings, not required content, slot names, or an API contract.
@@ -71,14 +247,34 @@ entries:
                 rel: cites
                 note: Page 1, examples above the playground and repeated matrix placeholders.
 
+      - kind: steps
+        for: all
+        title: Screen-reader verification expectations
+        ordered: false
+        $extensions:
+          com.adobe.swc:
+            visibility: internal
+            audience: contributors
+        items:
+          - id: screen-reader-verification
+            title: Check names, roles, selection, and independent controls
+            description: Verify names, roles, selection state, and independent link, checkbox, and action navigation. Confirm that decorative media is skipped. Spoken wording varies by browser and assistive technology; this is a verification expectation, not a recorded passing result.
+            refs:
+              - href: urn:swc:asset-card:documentation-screenshots:2026-12-11:accessibility
+                rel: cites
+                note: Screen-reader checks paragraph.
+
     $extensions:
       com.adobe.swc:
-        scope: Asset Card purpose, sizes, styles, and state presentations extracted from the supplied single-page PDF and treated as implemented support at the user's request.
-        implementationAssumption: On 2026-12-11, the user instructed that the draft design requirements be assumed implemented. This assumption establishes the implementation status used here; it is not independent code inspection, test execution, or accessibility verification.
+        scope: Asset Card composition, visual options, interaction, accessibility, motion, and usage extracted from the newer user-supplied documentation screenshots. Shared Card and Asset requirements are included only as they apply to this composition.
+        implementationAssumption: The user's earlier instruction to assume implementation applies to the documented SWC behavior, not to treating Figma properties as SWC APIs. The newer documentation supersedes the older PDF-only interpretation; selection is consumer-owned, disabled belongs to slotted controls, and Loading is a visual reference rather than a Card property. No code inspection or test execution is claimed.
+        sourcePrecedence: The new documentation screenshots supersede the old PDF and earlier blanket implementation assumption where they provide more specific behavior or limitations. The PDF remains historical evidence for purpose and example strings; shared family planning documents remain unchanged.
         evidenceLimits:
-          - Only selectable PDF text was inspected. Visual measurements, colors, icons, image treatment, and spatial relationships have not been verified.
-          - The PDF's Published label does not establish SWC lifecycle status, implementation approval, or an introduction version.
+          - The screenshots were read directly, but exact visual measurements, colors, and runtime output were not independently verified. Screenshot URNs identify the supplied chat evidence and are not resolvable repository files or download links.
+          - The Figma API panel describes design properties and defaults. It does not establish matching SWC API declarations, imports, source paths, or lifecycle versions. The variant matrix explicitly does not verify runtime behavior.
           - No standalone Asset Card accessibility specification, migration plan, or rendering/styling analysis was found. The shared Card family plan is contextual evidence, not authorization to extract or reconcile the entire Card family.
-          - The shared Card plan defers hover, selected, disabled, and loading presentations. This specification assumes those presentations are implemented per the user's instruction rather than inferring current support from that plan. No shared-plan or runtime-code change is made here.
-          - No defaults, element tag, imports, source files, properties, events, slots, keyboard interactions, ARIA requirements, or verification procedures are established by the inspected PDF text.
-          - Options are recorded as definitions rather than enum traits because the source does not establish defaults and DSDS treats the first enum value as the implied default.
+          - Individual token names, aliases, numeric values, and some small nested-instance preference labels cannot be reliably transcribed from the supplied resolution. Only the readable inventory summary and overlay constraints are captured.
+          - The screenshots show source-link labels for Storybook SWC Card, GitHub SWC Card, Storybook Asset, and GitHub SWC Asset, but not their URLs. Those labels do not establish that the linked sources were inspected.
+          - The red metadata/actions panel repeats the green panel's guidance and example rather than a distinct prohibited example. No inverse rule is inferred from its red styling.
+          - The exact initial menu item, combined-state precedence, and undocumented transition timings remain unresolved. Focus is illustrated separately and is not inferred as an additional Figma State value.
+          - Figma options and defaults are recorded as definitions to avoid presenting design properties as verified SWC runtime traits. Screenshot guidance and planned screen-reader checks are not passing accessibility results.
