@@ -14,6 +14,7 @@
 - [Naming Conventions](#naming-conventions)
 - [Private Properties](#private-properties)
     - [Reusing private properties](#reusing-private-properties)
+    - [Sharing context with slotted children](#sharing-context-with-slotted-children)
 - [Component Custom Property Exposure](#component-custom-property-exposure)
     - [Internal vs. Exposed vs. Static](#internal-vs-exposed-vs-static)
     - [Deciding What to Expose](#deciding-what-to-expose)
@@ -125,6 +126,40 @@ When a private property captures a token value, reference the private property i
 ```
 
 This keeps all overrides and derived calculations linked to the private property. If the definition ever changes, every downstream call updates automatically.
+
+### Sharing context with slotted children
+
+Sometimes a child component needs to adjust to its parent's state, such as a radio that drops its press effect when its group is read-only. Setting an attribute on each child from the parent works, but it adds the attribute to the child's public API for a purely visual effect. A container style query lets the child read the parent's state through a private custom property instead.
+
+The parent sets a flag on the internal wrapper that contains the slot, not on `:host`, and names that wrapper as a container. The child reads the flag with a named style query:
+
+```css
+/* Parent: swc-radio-group */
+.swc-RadioGroup-items {
+  container-name: swc-radio-group;
+}
+
+:host([field-status="readonly"]) .swc-RadioGroup-items {
+  --_swc-radio-group-is-readonly: true;
+}
+
+/* Child: swc-radio */
+:host(:active) .swc-Radio-button {
+  transform: perspective(token("component-size-minimum-perspective-down")) translateZ(token("component-size-difference-down"));
+
+  @container swc-radio-group style(--_swc-radio-group-is-readonly: true) {
+    transform: none;
+  }
+}
+```
+
+This works across the shadow boundary because custom properties inherit through the flattened tree: the slotted child inherits from the slot, and the slot from the wrapper. Container lookup follows the same tree.
+
+- **Set the flag on the wrapper, not `:host`.** On the host, the flag becomes part of the parent's public style surface, which the [private properties](#private-properties) rule avoids. The wrapper reaches the slotted children just as well.
+- **Name the container.** A style query without a name checks the nearest ancestor, which may be an element inside the child. The name makes it clear where the flag comes from.
+- **Treat the flag as a contract between the two components.** It isn't public API, but the child depends on its name and value. Document it in both stylesheets.
+- **Write the default first, and use the query to change it.** Don't wrap the default in a `not style(…)` query. A named query matches nothing when the child isn't inside that container, and browsers without style-query support skip the whole block, so a `not` query would remove the default in both cases.
+- **Treat it as a progressive enhancement.** Where container style queries aren't supported, the child keeps its default styles, so the default must be acceptable.
 
 ## Component Custom Property Exposure
 

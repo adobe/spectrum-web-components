@@ -32,6 +32,8 @@ Use this checklist when opening or reviewing a PR.
 - [ ]  `:host` is used only for layout participation and defensive styles
 - [ ]  Visual styling lives on `.swc-ComponentName` or internal elements
 - [ ]  `@media (forced-colors: active)` (if present) is last in the file
+- [ ]  Components that transition or animate have a `prefers-reduced-motion` block (see [Reduced motion](01_component-css.md#reduced-motion))
+- [ ]  Section banners use the single-line form, or the multi-line form only when a rationale is needed
 
 ## Layout & Tokens
 
@@ -53,6 +55,7 @@ Use this checklist when opening or reviewing a PR.
 - [ ]  Compounded selectors use `:where()`
 - [ ]  Any necessary specificity bump is minimal and justified
 - [ ]  Overrides rely on rule order or layers before increasing specificity
+- [ ]  `!important` is used only for resets on slotted content (see [`!important` on slotted content](01_component-css.md#important-on-slotted-content))
 
 ## Variants & States
 

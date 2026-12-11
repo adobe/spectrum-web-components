@@ -298,10 +298,108 @@ noSlotStyles.meta = {
   url: `${DOCS_URL}/05_anti-patterns.md#14-styling-the-slot-element`,
 };
 
+/* ── swc/section-banner ──────────────────────────────── */
+
+const sectionBannerName = 'swc/section-banner';
+
+const sectionBannerMessages = ruleMessages(sectionBannerName, {
+  singleFormat:
+    'Single-line banners use the form `/* ── Label ──── */`, with one space on each side of the label.',
+  singleCase: (label) =>
+    `Single-line banner label "${label}" should be sentence case, not ALL CAPS.`,
+  multiNeedsRationale: (label) =>
+    `Multi-line banner "${label}" has no rationale. Use the single-line form: /* ── Label ──── */`,
+  multiCase: (label) =>
+    `Multi-line banner label "${label}" should be ALL CAPS. Use a single-line banner for sentence-case labels.`,
+});
+
+const RULE_LINE = /^[\s*]*─{3,}[\s*]*$/;
+const hasLowercase = (text) => /\p{Ll}/u.test(text);
+const hasLetters = (text) => /\p{L}/u.test(text);
+
+const sectionBanner = createPlugin(
+  sectionBannerName,
+  (primary) => (root, result) => {
+    if (!validateOptions(result, sectionBannerName, { actual: primary })) {
+      return;
+    }
+
+    root.walkComments((comment) => {
+      const source = comment.toString();
+      const lines = source.split('\n');
+
+      if (lines.length === 1) {
+        if (!/^\/\*\s*──/.test(source)) {
+          return;
+        }
+        const match = source.match(/^\/\* ── (.+?) ─+ \*\/$/);
+        if (!match) {
+          report({
+            ruleName: sectionBannerName,
+            result,
+            node: comment,
+            message: sectionBannerMessages.singleFormat,
+          });
+          return;
+        }
+        const label = match[1];
+        // A short acronym such as RTL or CJK is a valid sentence-case label.
+        const isAcronym = /^\p{Lu}{2,4}$/u.test(label.trim());
+        if (hasLetters(label) && !hasLowercase(label) && !isAcronym) {
+          report({
+            ruleName: sectionBannerName,
+            result,
+            node: comment,
+            message: sectionBannerMessages.singleCase(label),
+          });
+        }
+        return;
+      }
+
+      const first = lines[0].replace(/^\/\*/, '');
+      const last = lines.at(-1).replace(/\*\/$/, '');
+      if (!RULE_LINE.test(first) || !RULE_LINE.test(last)) {
+        return;
+      }
+
+      const content = lines
+        .slice(1, -1)
+        .map((line) => line.replace(/^[\s*]*/, '').trim())
+        .filter(Boolean);
+      const label = content[0] ?? '';
+
+      if (content.length < 2) {
+        report({
+          ruleName: sectionBannerName,
+          result,
+          node: comment,
+          message: sectionBannerMessages.multiNeedsRationale(label),
+        });
+        return;
+      }
+
+      if (hasLowercase(label)) {
+        report({
+          ruleName: sectionBannerName,
+          result,
+          node: comment,
+          message: sectionBannerMessages.multiCase(label),
+        });
+      }
+    });
+  }
+);
+sectionBanner.ruleName = sectionBannerName;
+sectionBanner.messages = sectionBannerMessages;
+sectionBanner.meta = {
+  url: `${DOCS_URL}/01_component-css.md#comment-conventions`,
+};
+
 export default [
   validToken,
   noPrivateOnHost,
   noArtifacts,
   ruleOrder,
   noSlotStyles,
+  sectionBanner,
 ];

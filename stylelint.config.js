@@ -129,6 +129,15 @@ export default {
         'swc/no-private-property-on-host': [true, { severity: 'warning' }],
         'swc/component-rule-order': [true, { severity: 'warning' }],
         'swc/no-slot-styles': [true, { severity: 'warning' }],
+        'swc/section-banner': [true, { severity: 'warning' }],
+        'declaration-property-value-disallowed-list': [
+          { cursor: ['pointer'] },
+          {
+            severity: 'warning',
+            message:
+              "Don't set cursor: pointer. gen2 components rely on the browser default cursor.",
+          },
+        ],
       },
     },
     {

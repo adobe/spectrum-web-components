@@ -24,11 +24,15 @@
     - [Managing specificity with `:where()`](#managing-specificity-with-where)
 - [Variant implementation patterns](#variant-implementation-patterns)
 - [State implementation patterns](#state-implementation-patterns)
+    - [Disabled state selectors](#disabled-state-selectors)
+    - [Pressed state depth](#pressed-state-depth)
 - [Size variant patterns](#size-variant-patterns)
 - [Modifier overrides on inner elements](#modifier-overrides-on-inner-elements)
 - [Animation and transition patterns](#animation-and-transition-patterns)
+    - [Reduced motion](#reduced-motion)
 - [Forced colors requirements](#forced-colors-requirements)
 - [Managing Specificity](#managing-specificity)
+    - [`!important` on slotted content](#important-on-slotted-content)
     - [Shadow DOM Specificity and Custom Property Inheritance](#shadow-dom-specificity-and-custom-property-inheritance)
     - [Using Cascade Layers (`@layer`)](#using-cascade-layers-layer)
 - [Component Specs vs. Component Styles](#component-specs-vs-component-styles)
@@ -86,6 +90,7 @@ Follow this outline for ordering rulesets within component stylesheets. This wil
         - include within variant styles if needed for specificity reasons
     - `::slotted()` styles
         - Never style a `slot` element directly. Use `::slotted()`, or a wrapper element when you need a box or text styles for bare text nodes. See [anti-pattern 14](05_anti-patterns.md#14-styling-the-slot-element).
+    - other media queries, such as `@media (prefers-reduced-motion: reduce)` (see [Reduced motion](#reduced-motion))
     - `@media (forced-colors: active)`
         - **First ensure that the styles are actually necessary**. Do not include styles if the browser defaults achieve visibility of critical component parts and states.
         - If needed, this media query should *always* be at the end of the stylesheet to take priority over other styles.
@@ -198,25 +203,24 @@ Use comments to explain non-obvious choices. Keep them short and use sentence ca
 
 **Section banner format**:
 
-Use banner comments to label distinct sections in longer stylesheets. The label is ALL CAPS. Add a rationale line only when the section's purpose or constraints are non-obvious — omit it when the label is self-explanatory.
+Use banner comments to label distinct sections in longer stylesheets. There are two forms, and the `swc/section-banner` Stylelint rule checks both.
+
+By default, use a single line with a sentence-case label:
 
 ```css
-/* ─────────────────────────────────────────────────────────────────────────────
-   SECTION LABEL
-   Optional rationale for non-obvious constraints or decisions in this section.
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── Sizes ─────────────────────────────────────────── */
 ```
 
-```css
-/* ─────────────────────────────────────────────────────────────────────────────
-   VARIANTS
-   ───────────────────────────────────────────────────────────────────────────── */
+When a section needs a rationale because its purpose or constraints aren't obvious, use the multi-line form. The label is ALL CAPS, followed by at least one rationale line:
 
+```css
 /* ─────────────────────────────────────────────────────────────────────────────
    BASE TOOLTIP
    Defaulted to "top" placement (tooltip appears above trigger, tip points down ▽).
    ───────────────────────────────────────────────────────────────────────────── */
 ```
+
+A multi-line banner with only a label should be the single-line form instead.
 
 ## Selector patterns
 
@@ -359,13 +363,28 @@ States reflect user interaction or component condition. Attach them to `:host` w
 | State    | Selector                                  | Example             |
 | -------- | ----------------------------------------- | ------------------- |
 | Expanded | `:host([aria-expanded])`                  | Accordion, dropdown |
-| Disabled | `:host([disabled])` or `:host(:disabled)` | Form controls       |
+| Disabled | See [Disabled state selectors](#disabled-state-selectors) | Form controls |
 | Focus    | `:host:focus-visible`                     | Keyboard focus ring |
 | Invalid  | `:host([invalid])`                        | Form validation     |
 
 **Why**: States on `:host` let consumers style `swc-badge[disabled]` or `swc-badge:focus-visible`. If the state lives on an internal element, target that element directly.
 
 **Prefer native pseudo-classes**: when the browser exposes a pseudo-class that maps to the same state, use it instead of the attribute selector. `:host(:popover-open)` is correct for a component using `popover="auto"`; `:host(:disabled)` is correct where the host element carries the disabled state natively. The pseudo-class reflects actual browser state rather than a synced property.
+
+### Disabled state selectors
+
+How a component reaches its disabled state decides the selector. Use the one that matches where the state actually lives:
+
+| Where the state lives | Selector | Example |
+| --- | --- | --- |
+| A `disabled` attribute reflected on the host | `:host([disabled])` | Avatar, Tab |
+| The host stays focusable and exposes `aria-disabled` | `:host([aria-disabled="true"])` | Radio |
+| A form-associated host, including disabling from an ancestor `fieldset` | `:host(:state(disabled))` | Text Field |
+| A native control inside the shadow root | `.swc-Component-control:disabled` | Close Button, Infield Button |
+
+- Match the selector to the state the component sets, not to the attribute a consumer happens to write. A host that reflects `disabled` but is also disabled by a `fieldset` needs `:state(disabled)`, since the attribute isn't added in that case.
+- Use one form per component where possible. When a component needs two (for example, a host attribute and its internal native button), keep them on the same rule so they can't drift.
+- Disabled rules come after the other states, so they win by rule order rather than specificity.
 
 **Interactive example from [Radio](../../../gen2/packages/swc/components/radio-group/radio.css)** — when a property changes across native states on an internal element, expose one property per state, read each on its state selector, and override the set from variants. Properties that never vary by variant, such as the focus outline, are set directly on the state selector:
 
@@ -419,6 +438,22 @@ See [state-specific custom properties](02_custom-properties.md#selector-conventi
 ```
 
 Custom properties set on the internal wrapper still cascade correctly to its descendants, so the behavior is identical.
+
+### Pressed state depth
+
+Spectrum 2 controls recede slightly when pressed. Apply the transform on the element that draws the control, in its `:active` state:
+
+```css
+:host(:active) .swc-MenuItem {
+  transform: perspective(var(--_swc-menu-item-min-block-size)) translateZ(token("component-size-difference-down"));
+}
+```
+
+- **Perspective:** use the control's block size, so the depth looks the same at every size. For small controls that don't track a component height, such as the radio button or a checkbox box, use `token("component-size-minimum-perspective-down")`, as Spectrum CSS does.
+- **Depth:** always `token("component-size-difference-down")`, applied with `translateZ()`.
+- **When not to apply it:** skip the transform when the control is disabled or read-only, since it signals that the press will act.
+- **Exposure:** set the transform directly in the `:active` rule. Expose it as `--swc-[component]-down-state-transform` only when the component itself overrides it, as Button and Action Button do to remove it while pending. Infield Button also exposes it, kept for compatibility.
+- **Reduced motion:** the transform changes instantly, so it needs no reduced-motion override. Only its transition does (see [Reduced motion](#reduced-motion)).
 
 ## Size variant patterns
 
@@ -503,6 +538,23 @@ Use `@keyframes` at the top of the file. Apply animations via custom properties 
 
 **Transitions**: Prefer design tokens for duration and easing. Use `transition` in the Transitions/Animations category of the property order.
 
+### Reduced motion
+
+Every component that transitions or animates needs a `@media (prefers-reduced-motion: reduce)` block. Place it after the other rules and before the forced-colors query.
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .swc-MenuItem {
+    transition-duration: 0ms;
+  }
+}
+```
+
+- **Transitions:** set `transition-duration: 0ms` on each element that transitions. The state still changes, just without the motion. It overrides only the timing, so it stays correct if the base rule's `transition-property` changes later.
+- **Animations that show progress or activity** (an indeterminate progress bar or circle, a spinner): don't remove them, since they tell the user something is happening. Slow them down instead, for example `animation-duration: 15s` with `animation-timing-function: linear`, as Progress Circle does.
+- **Decorative animations** (a glow, a shimmer): remove them with `animation: none`.
+- **Smooth scrolling:** set `scroll-behavior: auto`.
+
 ## Forced colors requirements
 
 Forced colors mode (Windows High Contrast, etc.) replaces colors with system values. Only add styles when browser defaults are not enough.
@@ -581,6 +633,25 @@ Occasionally, specificity bumping *is* necessary, but carefully evaluate the ord
 
 - use of pseudo-classes and pseudo-elements (ex. `.spectrum-Button:hover`) are an acceptable bump to specificity, and should be applied outside of `:where()`
 - compound attribute selectors in `:host()` are permissable, and most often should not use `:where()` as their computed value will be treated differently, as described next
+
+### `!important` on slotted content
+
+Don't use `!important` to win specificity battles. The one accepted use is resetting slotted elements that the component styles itself, such as a heading slot.
+
+Styles from the light DOM beat `::slotted()` for normal declarations, so a consumer's global `h2 { margin: … }` overrides the component's reset. For `!important` declarations the order flips and the shadow root wins:
+
+```css
+/* NOTE: !important wins over light DOM styles on the slotted heading. A class opts out. */
+::slotted([slot="heading"]:not([class])) {
+  margin: 0 !important;
+  font: inherit !important;
+  color: inherit !important;
+}
+```
+
+- Limit it to resets and to the typography the component owns for that slot.
+- Add `:not([class])`, so a consumer who adds a class to the slotted element can style it themselves.
+- Leave a `NOTE:` comment saying why, as Accordion Item, Illustrated Message, Tooltip, and the card template do.
 
 ### Shadow DOM Specificity and Custom Property Inheritance
 

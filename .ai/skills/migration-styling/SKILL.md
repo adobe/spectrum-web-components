@@ -33,7 +33,7 @@ Read these in order before writing CSS. Read large files by section; a truncated
 3. **[TL;DR](references/tldr-component-css-guidelines.md)** — the rules at a glance, with links into the full guides.
 4. **[Spectrum CSS to SWC migration](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/04_spectrum-swc-migration.md)** — the conversion steps.
 5. **[Custom properties](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md)** — read fully. Exposure decisions come from here.
-6. **[Component CSS](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md)** — at least Rule Order, Selector patterns, Variant/State/Size patterns, and Forced colors.
+6. **[Component CSS](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md)** — at least Rule Order, Comment conventions, Selector patterns, Variant/State/Size patterns, Animation and transition patterns, Forced colors, and Managing Specificity.
 7. **[Anti-patterns](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/05_anti-patterns.md)** and the **[PR checklist](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/03_component-css-pr-checklist.md)** — before the self-review in step 6.
 
 The style guides decide custom property exposure. If the plan says "no public custom properties" or "a small set" but the guides call for exposed properties, follow the guides and record the difference in the plan's decision log. Otherwise, if your CSS would exceed the plan's visual scope, follow [`migration-plan-contract`](../migration-prep/references/migration-plan-contract.md) rather than resolving it silently. If the plan is missing or stale, call that out and proceed only where the sources are clear.

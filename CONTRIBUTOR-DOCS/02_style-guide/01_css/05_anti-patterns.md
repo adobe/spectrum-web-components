@@ -72,6 +72,7 @@
     - [Why This Happens](#why-this-happens)
     - [Why This Is a Problem](#why-this-is-a-problem)
     - [✅ Correct Approach](#-correct-approach)
+    - [Exception: the host is focused but the ring is drawn inside](#exception-the-host-is-focused-but-the-ring-is-drawn-inside)
 - [12. Block padding on text-based components](#12-block-padding-on-text-based-components)
     - [❌ Anti-Pattern](#-anti-pattern)
     - [Why This Happens](#why-this-happens)
@@ -590,6 +591,23 @@ swc-accordion[size="compact"] {
 ### ✅ Correct Approach
 
 - Remove the rule entirely. `:focus-visible` already handles when to show the ring; no explicit suppression is needed.
+
+### Exception: the host is focused but the ring is drawn inside
+
+When the host itself takes focus (for example, it carries the role through `ElementInternals` and a `tabindex`) and the ring is drawn on an internal element, reset the browser's outline on the host. Draw the replacement ring in the same `:focus-visible` state, so there is always exactly one ring:
+
+```css
+:host(:focus-visible) {
+  outline: none;
+}
+
+:host(:focus-visible) .swc-Radio-button {
+  outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
+  outline-offset: token("focus-ring-gap");
+}
+```
+
+Menu Item, Radio, and Conversation Turn use this pattern. Never reset an outline without drawing a replacement in the same state.
 
 ## 12. Block padding on text-based components
 

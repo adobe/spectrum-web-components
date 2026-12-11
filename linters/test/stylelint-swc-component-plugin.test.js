@@ -105,3 +105,50 @@ test('swc/no-slot-styles allows ::slotted() and non-slot selectors', async () =>
   );
   assert.deepEqual(warnings, []);
 });
+
+test('swc/section-banner accepts both banner forms', async () => {
+  const warnings = await lint(
+    `/* ── Sizes ────────── */
+.swc-A {}
+
+/* ── RTL ────────── */
+.swc-A2 {}
+
+/* ─────────────
+   BASE TOOLTIP
+   Defaults to top placement.
+   ───────────── */
+.swc-B {}
+
+/*
+  .swc-A  (diagram, not a banner)
+  ┌──────┐
+*/
+.swc-C {}`,
+    'swc/section-banner'
+  );
+  assert.deepEqual(warnings, []);
+});
+
+test('swc/section-banner reports nonstandard banners', async () => {
+  const warnings = await lint(
+    `/* ── SIZES ────────── */
+.swc-A {}
+
+/* ──Sizes── */
+.swc-B {}
+
+/* ─────────────
+   VARIANTS
+   ───────────── */
+.swc-C {}
+
+/* ─────────────
+   Base wrapper
+   Explains something.
+   ───────────── */
+.swc-D {}`,
+    'swc/section-banner'
+  );
+  assert.equal(warnings.length, 4);
+});
