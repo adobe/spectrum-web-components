@@ -1,5 +1,25 @@
 # @adobe/spectrum-wc-icons
 
+## 2.0.0-beta.8
+
+### Minor Changes
+
+- **icons**:
+  - [#6921](https://github.com/adobe/spectrum-web-components/pull/6921) [`cc19eb9`](https://github.com/adobe/spectrum-web-components/commit/cc19eb990c9e76a642d3c002ac26f673c1e84ded) Thanks [@rubencarvalho](https://github.com/rubencarvalho)! - **feat(icons):** Update workflow icons to S2 Icon Global Set Open Source 7.6.0.
+
+    Add `AIChatConversation`, `AIExpand`, `AIFill`, `AIImageGenerate`, `AIImage`, `AILayer`, and `AISearch` as custom elements and SVG-string functions. All seven icons are included in the workflow icon gallery.
+
+### Patch Changes
+
+- **icons**:
+  - [#6934](https://github.com/adobe/spectrum-web-components/pull/6934) [`3989392`](https://github.com/adobe/spectrum-web-components/commit/3989392725a4e858dad5d1f5e419509d1a670f74) Thanks [@cdransf](https://github.com/cdransf)! - **fix(icons):** Stopped rewriting an invalid `size` on workflow icons, including a different letter case such as `"M"`, to a valid size. The value you set stays on the attribute and property, a development warning names it, and the icon renders at the default size. An empty `size=""`, which was rewritten to the default, now stays on the attribute and warns too.
+
+- [#6953](https://github.com/adobe/spectrum-web-components/pull/6953) [`9f0a26c`](https://github.com/adobe/spectrum-web-components/commit/9f0a26ca8314ae07f3c8611d0f8749dee7cbf9ce) Thanks [@5t3ph](https://github.com/5t3ph)! - - **Updated**: Component hosts now match their rendered box in flex and grid parents. Centering no longer collapses a divider, progress bar, or drop zone, and a taller sibling no longer stretches buttons, badges, status lights, or other inline components. Avatar, badge, status light, tab, and progress circle no longer set `place-self`, so they follow the parent's alignment; set `place-self: center` on a progress circle to keep it centered in a flex or grid parent. AI toolkit patterns are unchanged.
+  - **Updated**: Outside flex and grid parents, `<swc-action-group>`, `<swc-progress-bar>`, `<swc-meter>`, `<swc-avatar>`, and `<swc-progress-circle>` are now block-level instead of inline, so avatars and progress circles stack in block flow instead of sitting side by side. Button, action button, close button, and status light now align to the text baseline instead of `vertical-align: top` or `middle`. Set `vertical-align` on the host to restore the previous alignment.
+  - **Updated**: `<swc-icon>` and the workflow icons are now `display: inline-block` and no longer shrink in a flex row.
+  - **Added**: `--swc-divider-minimum-inline-size` and `--swc-divider-minimum-block-size` on `<swc-divider>`.
+  - **Removed**: `--swc-accordion-min-inline-size`. Set `min-inline-size` on `<swc-accordion>` instead.
+
 ## 2.0.0-beta.7
 
 ### Minor Changes
