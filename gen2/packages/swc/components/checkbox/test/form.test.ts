@@ -11,9 +11,9 @@
  */
 
 import { html } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, getComponents } from '@swc-test-helpers/dom';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import type { Checkbox } from '@adobe/spectrum-wc/checkbox';
 import {
@@ -136,6 +136,7 @@ export const PreRenderValidityTest: Story = {
       const checkbox = document.createElement('swc-checkbox');
       checkbox.setAttribute('name', 'terms');
       checkbox.setAttribute('required', '');
+      checkbox.setAttribute('accessible-label', 'Terms');
       form.append(checkbox);
       expect(
         checkbox.validity.valueMissing,
@@ -352,6 +353,7 @@ export const ValueAttributeTest: Story = {
         early.setAttribute('name', 'early');
         early.setAttribute('value', 'from-attribute');
         early.setAttribute('checked', '');
+        early.setAttribute('accessible-label', 'Early');
         form.append(early);
         early.value = 'from-property';
         await early.updateComplete;

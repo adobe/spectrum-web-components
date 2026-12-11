@@ -18,9 +18,8 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  *
  * ARIA snapshot tests validate the accessibility tree structure. The WAI-ARIA
  * `meter` role lives on the shadow `.swc-LinearProgress` wrapper; the host
- * carries no ARIA role. aXe WCAG compliance and color contrast validation are
- * run via test-storybook (see .storybook/test-runner.ts). Both are included in
- * the `test:a11y` command.
+ * carries no ARIA role. aXe WCAG compliance and color contrast validation run
+ * on every story in Vitest through addon-a11y (`yarn test`).
  */
 
 test.describe('Meter - ARIA Snapshots', () => {

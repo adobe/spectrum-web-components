@@ -50,49 +50,31 @@ Component-specific `.usage.mdx` files are no longer used. Units without a per-un
 
 ## Key Principles
 
-### Always Pass Args Through
+### How stories render
 
-When using custom `render` functions, **always** spread `...args` into template calls:
-
-```typescript
-// ✅ Good - args are passed through
-export const MyStory: Story = {
-  render: (args) => html`
-    ${template({ ...args, size: 's' })}
-  `,
-};
-
-// ❌ Bad - args are lost
-export const MyStory: Story = {
-  render: (args) => html`
-    ${template({ size: 's' })}
-  `,
-};
-```
-
-This ensures:
-
-- Storybook controls work correctly
-- Args from the Playground/global level are respected
-- Component defaults can be overridden
-
-### When to Use render vs args
-
-- **Use `args` directly**: When the default render is sufficient (single component, no wrapper)
-- **Use `render: (args) =>`**: When you need multiple instances, custom HTML structure, or conditional rendering
+- **No `render`**: the story uses `renderFromArgs`, the default render in `preview.ts`: Storybook's built-in render of `meta.component` from args, which also leaves out `''` args and lets `false` turn off a default-true property. Playground and Overview use it, so every control works. In a file whose `meta` has a `render`, write `render: renderFromArgs` on those stories.
+- **Explicit `render`**: every other story writes its elements in a Lit `html` template. Bind `args.<name>` where the story should follow `meta.args` and Controls, and write fixed values as literals. A render that reads no args is `render: () =>`.
+- **`meta.render`**: leave it out, except where the built-in render can't produce the markup. It sets an arg as a property whenever the element has one, so a property that doesn't reflect (such as a color handle's `color`) loses its attribute. Keep an explicit `meta.render` too when stories share a wrapper or tests reuse `meta.render`.
+- **A sibling element**, such as the trigger a popover's `for` points at: add it with a story decorator, so the story stays on `renderFromArgs`.
+- **"None" options and clearable values**: a select control's empty option is `undefined`, not `''`. In an explicit `html` template, bind a value that can be cleared as `attr=${args.attr || nothing}`, so it never renders `attr=""`.
 
 ```typescript
-// ✅ Good - simple case uses args
+// ✅ Built-in render from args
 export const Overview: Story = {
-  args: { size: 'm', label: 'Example' },
+  args: { size: 'm', 'default-slot': 'Example' },
   tags: ['overview'],
 };
 
-// ✅ Good - complex case uses render with args
-export const Sizes: Story = {
+// ✅ Several instances: html template, binding the args it should follow
+export const Variants: Story = {
   render: (args) => html`
-    ${template({ ...args, size: 's' })} ${template({ ...args, size: 'm' })}
-    ${template({ ...args, size: 'l' })}
+    ${VARIANTS.map(
+      (variant) => html`
+        <swc-badge variant=${variant} size=${args.size}>
+          ${variantLabels[variant]}
+        </swc-badge>
+      `
+    )}
   `,
   tags: ['options'],
 };

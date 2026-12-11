@@ -11,8 +11,7 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { expect } from 'storybook/test';
 
 import { staticColorSettings } from '../decorators/static-colors-demo.js';
 import { type ForcedPseudoState, forcePseudoState } from './pseudo-state.js';
@@ -38,16 +37,6 @@ export const FORCED_STATES = [
   'focus-visible',
   'active',
 ] as const satisfies readonly ForcedPseudoState[];
-
-export const renderStorybookPermutation = (
-  tagName: string,
-  fixedArgs: Record<string, unknown> = {}
-) => {
-  const { args, template } = getStorybookHelpers(tagName);
-
-  return (permutation: Record<string, unknown>) =>
-    template({ ...args, ...permutation, ...fixedArgs });
-};
 
 export const forcePseudoStates =
   (selector: string, internalSelector?: string) =>

@@ -12,23 +12,16 @@
 
 import { html, nothing, render } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '../swc-thread-alert.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
 
-import { threadAlertTemplate } from '../thread-alert.usage.js';
+import { renderFromArgs } from '../../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes, template } = getStorybookHelpers('swc-thread-alert');
-
-// Remove the obsolete slot even when Storybook caches the earlier manifest.
-delete args['heading-slot'];
-delete argTypes['heading-slot'];
 
 /**
  * A thread alert places a status message, required close button, and optional action in a conversation.
@@ -40,20 +33,11 @@ const meta: Meta = {
   title: 'AI Toolkit/Thread alert',
   component: 'swc-thread-alert',
   args: {
-    ...args,
     'default-slot': '<span>Message text</span>',
     'actions-slot': '<swc-button size="s">Try again</swc-button>',
     'dismiss-slot':
       '<swc-close-button size="s" accessible-label="Dismiss message"></swc-close-button>',
   },
-  argTypes: {
-    ...argTypes,
-    variant: {
-      control: 'select',
-      options: ['informative', 'positive', 'notice', 'negative', 'neutral'],
-    },
-  },
-  render: (args) => template(args),
   parameters: {
     docs: {
       packagePath: 'patterns/ai-toolkit/thread-alert',
@@ -84,6 +68,18 @@ const statusMessages = {
   negative: 'Your response could not be completed.',
   neutral: 'This conversation is archived.',
 };
+
+const actionButton = html`
+  <swc-button size="s" slot="actions">Try again</swc-button>
+`;
+
+const dismissButton = html`
+  <swc-close-button
+    size="s"
+    accessible-label="Dismiss message"
+    slot="dismiss"
+  ></swc-close-button>
+`;
 
 const insertMessage = async (event: Event): Promise<void> => {
   const trigger = event.currentTarget;
@@ -131,7 +127,7 @@ const insertMessage = async (event: Event): Promise<void> => {
 // ────────────────────
 
 export const Playground: Story = {
-  args: { variant: 'notice', showButton: false },
+  args: { variant: 'notice', showButton: false, 'actions-slot': '' },
   argTypes: {
     showButton: {
       name: 'Show button',
@@ -140,11 +136,18 @@ export const Playground: Story = {
       table: { category: 'Demo' },
     },
   },
-  render: ({ showButton, ...args }) =>
-    template({
-      ...args,
-      'actions-slot': showButton ? args['actions-slot'] : '',
-    }),
+  // `showButton` is a demo arg, not an element API, so it is not passed to
+  // the element. It adds the default action when `actions-slot` is empty.
+  render: ({ showButton, ...args }, context) =>
+    renderFromArgs(
+      {
+        ...args,
+        'actions-slot':
+          args['actions-slot'] ||
+          (showButton ? meta.args?.['actions-slot'] : ''),
+      },
+      context
+    ),
   tags: ['dev'],
 };
 
@@ -153,7 +156,7 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: () => threadAlertTemplate,
+  args: { variant: 'notice' },
   tags: ['overview'],
 };
 
@@ -174,9 +177,14 @@ export const Anatomy: Story = {
 // ──────────────────────────
 
 export const SemanticVariants: Story = {
-  render: (args) => html`
-    ${Object.entries(statusMessages).map(([variant, message]) =>
-      template({ ...args, variant, 'default-slot': `<span>${message}</span>` })
+  render: () => html`
+    ${Object.entries(statusMessages).map(
+      ([variant, message]) => html`
+        <swc-thread-alert variant=${variant}>
+          <span>${message}</span>
+          ${actionButton} ${dismissButton}
+        </swc-thread-alert>
+      `
     )}
   `,
   parameters: {
@@ -188,18 +196,15 @@ export const SemanticVariants: Story = {
 SemanticVariants.storyName = 'Semantic variants';
 
 export const OptionalControls: Story = {
-  render: (args) => html`
-    ${template({
-      ...args,
-      'default-slot': '<span>Your response was saved.</span>',
-      variant: 'positive',
-      'actions-slot': '',
-    })}
-    ${template({
-      ...args,
-      'default-slot': '<span>Your response could not be completed.</span>',
-      variant: 'negative',
-    })}
+  render: () => html`
+    <swc-thread-alert variant="positive">
+      <span>Your response was saved.</span>
+      ${dismissButton}
+    </swc-thread-alert>
+    <swc-thread-alert variant="negative">
+      <span>Your response could not be completed.</span>
+      ${actionButton} ${dismissButton}
+    </swc-thread-alert>
   `,
   parameters: {
     flexLayout: 'row-wrap',

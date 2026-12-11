@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   BUTTON_GROUP_ALIGNMENTS,
@@ -26,8 +25,6 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes } = getStorybookHelpers('swc-button-group');
 
 /**
  * A button group clusters related actions together, providing consistent spacing,
@@ -44,20 +41,16 @@ const { args, argTypes } = getStorybookHelpers('swc-button-group');
 const meta: Meta = {
   title: 'Button group',
   component: 'swc-button-group',
-  args,
-  argTypes,
-  render: (renderArgs) => html`
-    <swc-button-group
-      orientation=${renderArgs.orientation ?? 'horizontal'}
-      size=${renderArgs.size ?? 'm'}
-      align=${renderArgs.align ?? 'start'}
-      ?disabled=${renderArgs.disabled}
-    >
-      <swc-button>Save</swc-button>
-      <swc-button>Cancel</swc-button>
-      <swc-button>Reset</swc-button>
-    </swc-button-group>
-  `,
+  args: {
+    size: 'm',
+    orientation: 'horizontal',
+    align: 'start',
+    'default-slot': [
+      '<swc-button>Save</swc-button>',
+      '<swc-button>Cancel</swc-button>',
+      '<swc-button>Reset</swc-button>',
+    ].join('\n'),
+  },
   parameters: {
     docs: {
       subtitle:

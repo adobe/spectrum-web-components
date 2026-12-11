@@ -13,15 +13,15 @@
 import type { PropertyValues } from 'lit';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../upload-attachment/swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 import '@adobe/spectrum-wc/components/badge/swc-badge.js';
 import '../swc-prompt-field.js';
 
+import { renderFromArgs } from '../../../../.storybook/helpers/index.js';
 import {
   filesToAttachments,
   revokeAttachment,
@@ -32,8 +32,6 @@ import {
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes } = getStorybookHelpers('swc-prompt-field');
 
 const defaultPlaceholder =
   'Ready to get started? Ask a question, share an idea, or add a task.';
@@ -50,12 +48,51 @@ const legalDisclaimerSlot = html`
   <p slot="legal" class="swc-Typography--links">${defaultLegalDisclaimer}</p>
 `;
 
-type PromptFieldStoryArgs = typeof args;
+// The same disclaimer as `legal-slot` arg markup, for the stories that take
+// their content from args.
+const legalDisclaimerMarkup =
+  '<p class="swc-Typography--links">Responses are generated using AI, and may be inaccurate. Check before using. <a href="https://www.adobe.com/legal/licenses-terms/adobe-gen-ai-user-guidelines.html">AI User Guidelines</a></p>';
+
+type PromptFieldStoryArgs = Args;
+
+// Gives each top-level element of a `<name>-slot` arg the slot, and wraps bare
+// text in a `<span>` with it, as Storybook's built-in render does.
+function slotted(markup: unknown, name: string) {
+  if (typeof markup !== 'string' || !markup) {
+    return nothing;
+  }
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  for (const node of Array.from(template.content.childNodes)) {
+    if (node instanceof Element) {
+      node.slot = name;
+    } else if (node.textContent?.trim()) {
+      const span = document.createElement('span');
+      span.slot = name;
+      span.textContent = node.textContent;
+      node.replaceWith(span);
+    } else {
+      node.remove();
+    }
+  }
+  return unsafeHTML(template.innerHTML);
+}
+
+// Each property control (`accessibleLabel`) sets the attribute it shares with
+// its attribute control (`accessible-label`), and wins when both are set.
+const stringArg = (storyArgs: PromptFieldStoryArgs, property: string) =>
+  storyArgs[property] ||
+  storyArgs[property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)] ||
+  nothing;
 
 function renderPromptField(
   storyArgs: PromptFieldStoryArgs,
-  slots: unknown = legalDisclaimerSlot
+  attachments: unknown = nothing
 ) {
+  const customProperties = Object.entries(storyArgs)
+    .filter(([key, value]) => key.startsWith('--') && value)
+    .map(([key, value]) => `${key}: ${value}`)
+    .join('; ');
   return html`
     <swc-prompt-field
       placeholder=${storyArgs.placeholder ?? defaultPlaceholder}
@@ -65,35 +102,33 @@ function renderPromptField(
       loader=${storyArgs.loader ?? 'aiLogo'}
       ?disabled=${storyArgs.disabled ?? false}
       ?generating=${storyArgs.generating ?? false}
-      ?animate-loader=${storyArgs['animate-loader'] ?? false}
-      accessible-label=${ifDefined(storyArgs['accessible-label'] || undefined)}
-      send-accessible-label=${ifDefined(
-        storyArgs['send-accessible-label'] || undefined
+      ?animate-loader=${storyArgs.animateLoader ??
+      storyArgs['animate-loader'] ??
+      false}
+      accessible-label=${stringArg(storyArgs, 'accessibleLabel')}
+      send-accessible-label=${stringArg(storyArgs, 'sendAccessibleLabel')}
+      stop-accessible-label=${stringArg(storyArgs, 'stopAccessibleLabel')}
+      upload-accessible-label=${stringArg(storyArgs, 'uploadAccessibleLabel')}
+      attachment-scroll-prev-accessible-label=${stringArg(
+        storyArgs,
+        'attachmentScrollPrevAccessibleLabel'
       )}
-      stop-accessible-label=${ifDefined(
-        storyArgs['stop-accessible-label'] || undefined
+      attachment-scroll-next-accessible-label=${stringArg(
+        storyArgs,
+        'attachmentScrollNextAccessibleLabel'
       )}
-      upload-accessible-label=${ifDefined(
-        storyArgs['upload-accessible-label'] || undefined
+      attachment-strip-accessible-label=${stringArg(
+        storyArgs,
+        'attachmentStripAccessibleLabel'
       )}
-      attachment-scroll-prev-accessible-label=${ifDefined(
-        storyArgs['attachment-scroll-prev-accessible-label'] || undefined
-      )}
-      attachment-scroll-next-accessible-label=${ifDefined(
-        storyArgs['attachment-scroll-next-accessible-label'] || undefined
-      )}
-      attachment-strip-accessible-label=${ifDefined(
-        storyArgs['attachment-strip-accessible-label'] || undefined
-      )}
-      min-rows=${ifDefined(storyArgs['min-rows'] || undefined)}
-      max-rows=${ifDefined(storyArgs['max-rows'] || undefined)}
-      style=${ifDefined(
-        storyArgs['--swc-prompt-field-brand-color']
-          ? `--swc-prompt-field-brand-color: ${storyArgs['--swc-prompt-field-brand-color']}`
-          : undefined
-      )}
+      min-rows=${stringArg(storyArgs, 'minRows')}
+      max-rows=${stringArg(storyArgs, 'maxRows')}
+      style=${customProperties || nothing}
     >
-      ${slots}
+      ${attachments} ${slotted(storyArgs['attachment-slot'], 'attachment')}
+      ${storyArgs['legal-slot'] === undefined
+        ? legalDisclaimerSlot
+        : slotted(storyArgs['legal-slot'], 'legal')}
     </swc-prompt-field>
   `;
 }
@@ -106,8 +141,20 @@ function renderPromptField(
 const meta: Meta = {
   title: 'AI Toolkit/Prompt field',
   component: 'swc-prompt-field',
-  args,
-  argTypes,
+  args: {
+    variant: 'balanced',
+    size: 'm',
+    loader: 'aiLogo',
+    placeholder: defaultPlaceholder,
+    'accessible-label': 'AI prompt',
+    'send-accessible-label': 'Submit AI prompt',
+    'stop-accessible-label': 'Stop generating',
+    'upload-accessible-label': 'Add attachment',
+    'attachment-scroll-prev-accessible-label': 'Show previous attachments',
+    'attachment-scroll-next-accessible-label': 'Show more attachments',
+    'attachment-strip-accessible-label': 'Uploaded assets strip',
+    'legal-slot': legalDisclaimerMarkup,
+  },
   render: (storyArgs) => renderPromptField(storyArgs),
   parameters: {
     docs: {
@@ -128,11 +175,16 @@ export default meta;
 // ────────────────────
 
 export const Playground: Story = {
-  render: (storyArgs) => html`
-    <swc-prompt-field-behavior-demo
-      .storyArgs=${storyArgs}
-    ></swc-prompt-field-behavior-demo>
-  `,
+  // The canvas shows the field inside the behavior demo, which keeps the
+  // typed value and adds uploaded and dropped files as attachments. The
+  // story's own render, the field from args, is what the Code panel shows.
+  decorators: [
+    (_story, { args }) => html`
+      <swc-prompt-field-behavior-demo
+        .storyArgs=${args}
+      ></swc-prompt-field-behavior-demo>
+    `,
+  ],
   args: {
     placeholder: defaultPlaceholder,
     value: '',
@@ -152,6 +204,7 @@ export const Playground: Story = {
 // ──────────────────────────────
 
 export const Overview: Story = {
+  render: renderFromArgs,
   args: {
     placeholder: defaultPlaceholder,
     value: '',
@@ -632,50 +685,44 @@ class PromptFieldBehaviorDemo extends LitElement {
       ...this.storyArgs,
       value: this.value,
     };
-    const attachmentSlots = html`
-      ${this.attachments.map(
-        (attachment) => html`
-          <swc-upload-attachment
-            slot="attachment"
-            type="media"
-            size="l"
-            dismissible
-            accessible-label=${`${attachment.name}, ${attachment.sizeLabel}`}
-            dismiss-label=${`Remove ${attachment.name}`}
-            data-attachment-id=${attachment.id}
-          >
-            ${attachment.thumbnailUrl
-              ? html`
-                  <swc-asset slot="thumbnail">
-                    <img
-                      src=${attachment.thumbnailUrl}
-                      alt=${attachment.name}
-                    />
-                  </swc-asset>
-                `
-              : html`
-                  <swc-asset slot="thumbnail">
-                    <svg
-                      role="img"
-                      aria-label=${attachment.name}
-                      viewBox="0 0 100 100"
-                    >
-                      <rect width="100" height="100" fill="#f3f3f3"></rect>
-                    </svg>
-                  </swc-asset>
-                `}
-            ${attachment.badgeLabel
-              ? html`
-                  <swc-badge slot="badge" size="s" subtle>
-                    ${attachment.badgeLabel}
-                  </swc-badge>
-                `
-              : nothing}
-          </swc-upload-attachment>
-        `
-      )}
-      ${legalDisclaimerSlot}
-    `;
+    const attachmentSlots = this.attachments.map(
+      (attachment) => html`
+        <swc-upload-attachment
+          slot="attachment"
+          type="media"
+          size="l"
+          dismissible
+          accessible-label=${`${attachment.name}, ${attachment.sizeLabel}`}
+          dismiss-label=${`Remove ${attachment.name}`}
+          data-attachment-id=${attachment.id}
+        >
+          ${attachment.thumbnailUrl
+            ? html`
+                <swc-asset slot="thumbnail">
+                  <img src=${attachment.thumbnailUrl} alt=${attachment.name} />
+                </swc-asset>
+              `
+            : html`
+                <swc-asset slot="thumbnail">
+                  <svg
+                    role="img"
+                    aria-label=${attachment.name}
+                    viewBox="0 0 100 100"
+                  >
+                    <rect width="100" height="100" fill="#f3f3f3"></rect>
+                  </svg>
+                </swc-asset>
+              `}
+          ${attachment.badgeLabel
+            ? html`
+                <swc-badge slot="badge" size="s" subtle>
+                  ${attachment.badgeLabel}
+                </swc-badge>
+              `
+            : nothing}
+        </swc-upload-attachment>
+      `
+    );
 
     return html`
       <div

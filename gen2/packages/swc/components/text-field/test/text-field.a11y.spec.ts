@@ -21,8 +21,8 @@ import type { TextField } from '@adobe/spectrum-wc/text-field';
  * ARIA snapshot tests validate the accessibility tree (the `textbox` role,
  * its accessible name, and its description) across every labelling source,
  * size, label position, necessity indicator, prefix, and state the stories
- * cover. aXe WCAG compliance and color-contrast checks run via
- * test-storybook (see .storybook/test-runner.ts).
+ * cover. aXe WCAG compliance and color-contrast checks run in
+ * Vitest through addon-a11y.
  *
  * The component sets `delegatesFocus: true`, so tab focus lands on the
  * internal `<input>`. Keyboard-interaction tests exercise that contract

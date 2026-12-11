@@ -12,7 +12,7 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import type { Checkbox } from '@adobe/spectrum-wc/checkbox';
 import {
@@ -27,22 +27,6 @@ import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
 //    METADATA
 // ────────────────
 
-const { events, args, argTypes, template } =
-  getStorybookHelpers('swc-checkbox');
-
-argTypes.size = {
-  ...argTypes.size,
-  control: { type: 'select' },
-  options: CHECKBOX_VALID_SIZES,
-};
-
-argTypes['field-status'] = {
-  ...argTypes['field-status'],
-  control: { type: 'select' },
-  options: [undefined, ...CHECKBOX_STATUSES],
-};
-args['field-status'] = undefined;
-
 /**
  * A checkbox selects or marks an item, or gives consent. Each checkbox is an
  * independent control with its own label, and submits its own value with a
@@ -56,13 +40,19 @@ args['field-status'] = undefined;
 const meta: Meta = {
   title: 'Checkbox',
   component: 'swc-checkbox',
-  args,
-  argTypes,
-  render: (args) => template(args),
-  parameters: {
-    actions: {
-      handles: events,
+  args: {
+    size: 'm',
+    'change-event': fn(),
+    'input-event': fn(),
+    'invalid-event': fn(),
+  },
+  argTypes: {
+    'field-status': {
+      control: { type: 'select' },
+      options: [undefined, ...CHECKBOX_STATUSES],
     },
+  },
+  parameters: {
     docs: {
       subtitle: 'Independent selection or consent control',
     },
@@ -175,18 +165,17 @@ export const Overview: Story = {
 
 export const Anatomy: Story = {
   render: (args) => html`
-    ${template({ ...args, checked: true, 'label-slot': 'Label' })}
-    ${template({
-      ...args,
-      'label-slot': 'Label',
-      'description-slot': 'Description',
-    })}
-    ${template({
-      ...args,
-      'field-status': 'invalid',
-      'label-slot': 'Label',
-      'error-text-slot': 'Error text',
-    })}
+    <swc-checkbox size=${args.size} checked>
+      <span slot="label">Label</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size}>
+      <span slot="label">Label</span>
+      <span slot="description">Description</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} field-status="invalid">
+      <span slot="label">Label</span>
+      <span slot="error-text">Error text</span>
+    </swc-checkbox>
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['anatomy'],
@@ -197,14 +186,13 @@ export const Anatomy: Story = {
 // ──────────────────────────
 
 export const Sizes: Story = {
-  render: (args) => html`
-    ${CHECKBOX_VALID_SIZES.map((size) =>
-      template({
-        ...args,
-        size,
-        checked: true,
-        'label-slot': `Size ${size}`,
-      })
+  render: () => html`
+    ${CHECKBOX_VALID_SIZES.map(
+      (size) => html`
+        <swc-checkbox size=${size} checked>
+          <span slot="label">Size ${size}</span>
+        </swc-checkbox>
+      `
     )}
   `,
   parameters: { flexLayout: 'row-wrap' },
@@ -213,19 +201,15 @@ export const Sizes: Story = {
 
 export const Emphasized: Story = {
   render: (args) => html`
-    ${template({ ...args, emphasized: true, 'label-slot': 'Unchecked' })}
-    ${template({
-      ...args,
-      emphasized: true,
-      checked: true,
-      'label-slot': 'Checked',
-    })}
-    ${template({
-      ...args,
-      emphasized: true,
-      indeterminate: true,
-      'label-slot': 'Indeterminate',
-    })}
+    <swc-checkbox size=${args.size} emphasized>
+      <span slot="label">Unchecked</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} emphasized checked>
+      <span slot="label">Checked</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} emphasized indeterminate>
+      <span slot="label">Indeterminate</span>
+    </swc-checkbox>
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
@@ -246,9 +230,34 @@ WithDescription.storyName = 'With description';
 
 export const Selection: Story = {
   render: (args) => html`
-    ${template({ ...args, 'label-slot': 'Unchecked' })}
-    ${template({ ...args, checked: true, 'label-slot': 'Checked' })}
-    ${template({ ...args, indeterminate: true, 'label-slot': 'Indeterminate' })}
+    <swc-checkbox size=${args.size}>
+      <span slot="label">Unchecked</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} checked>
+      <span slot="label">Checked</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} indeterminate>
+      <span slot="label">Indeterminate</span>
+    </swc-checkbox>
+  `,
+  parameters: { flexLayout: 'row-wrap' },
+  tags: ['states'],
+};
+
+export const Disabled: Story = {
+  render: (args) => html`
+    <swc-checkbox size=${args.size} field-status="disabled">
+      <span slot="label">Unchecked</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} field-status="disabled" checked>
+      <span slot="label">Checked</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} field-status="disabled" indeterminate>
+      <span slot="label">Indeterminate</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} field-status="disabled" emphasized checked>
+      <span slot="label">Emphasized checked</span>
+    </swc-checkbox>
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['states'],
@@ -260,37 +269,6 @@ export const Required: Story = {
     'label-slot': 'I agree to the terms of service',
     'description-slot': 'Required to create an account.',
   },
-  tags: ['states'],
-};
-
-export const Disabled: Story = {
-  render: (args) => html`
-    ${template({
-      ...args,
-      'field-status': 'disabled',
-      'label-slot': 'Unchecked',
-    })}
-    ${template({
-      ...args,
-      'field-status': 'disabled',
-      checked: true,
-      'label-slot': 'Checked',
-    })}
-    ${template({
-      ...args,
-      'field-status': 'disabled',
-      indeterminate: true,
-      'label-slot': 'Indeterminate',
-    })}
-    ${template({
-      ...args,
-      'field-status': 'disabled',
-      emphasized: true,
-      checked: true,
-      'label-slot': 'Emphasized checked',
-    })}
-  `,
-  parameters: { flexLayout: 'row-wrap' },
   tags: ['states'],
 };
 
@@ -306,24 +284,17 @@ ReadOnly.storyName = 'Read-only';
 
 export const Invalid: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      'field-status': 'invalid',
-      required: true,
-      'label-slot': 'I agree to the terms',
-      'error-text-slot': 'Check this box to continue.',
-    })}
-    ${template({
-      ...args,
-      'field-status': 'invalid',
-      'label-slot': 'Share my usage data',
-      'description-slot': 'Required by your organization.',
-    })}
-    ${template({
-      ...args,
-      'field-status': 'invalid',
-      'label-slot': 'Confirm my email address',
-    })}
+    <swc-checkbox size=${args.size} field-status="invalid" required>
+      <span slot="label">I agree to the terms</span>
+      <span slot="error-text">Check this box to continue.</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} field-status="invalid">
+      <span slot="label">Share my usage data</span>
+      <span slot="description">Required by your organization.</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} field-status="invalid">
+      <span slot="label">Confirm my email address</span>
+    </swc-checkbox>
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['states'],

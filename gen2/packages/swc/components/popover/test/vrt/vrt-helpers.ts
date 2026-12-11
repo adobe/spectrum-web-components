@@ -11,8 +11,8 @@
  */
 
 import { html, nothing } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { StoryObj as Story } from '@storybook/web-components';
+import { expect, waitFor } from 'storybook/test';
 
 import { Popover } from '@adobe/spectrum-wc/popover';
 
@@ -135,12 +135,10 @@ export const openManyPopoversForVrt: NonNullable<Story['play']> = async ({
   const popovers = [...canvasElement.querySelectorAll<Popover>('swc-popover')];
   await Promise.all(popovers.map((popover) => popover.updateComplete));
   popovers.forEach((popover) => {
-    // Force via the property, not the `should-flip` attribute: `template()`
-    // serializes boolean args as a plain attribute string, and HTML boolean
-    // attributes are presence-based, so `should-flip="false"` still reads as
-    // true. A real flip (driven by viewport space, not the requested
-    // placement) would make the snapshot depend on layout rather than the
-    // axis under test.
+    // Force via the property: `shouldFlip` defaults to true, and a boolean
+    // attribute can only turn it on. A real flip (driven by viewport space,
+    // not the requested placement) would make the snapshot depend on layout
+    // rather than the axis under test.
     popover.shouldFlip = false;
     if (popover.modal) {
       return;

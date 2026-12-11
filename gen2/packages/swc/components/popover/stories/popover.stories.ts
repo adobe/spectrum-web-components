@@ -10,10 +10,11 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import { Popover } from '@adobe/spectrum-wc/popover';
 
@@ -26,27 +27,6 @@ import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { events, args, argTypes, template } = getStorybookHelpers('swc-popover');
-
-// The `undefined` option is a sentinel, not a size: it clears `size` so the
-// popover fits its contents. The manifest cannot express that.
-argTypes.size = {
-  ...argTypes.size,
-  options: [undefined, ...Popover.VALID_SIZES],
-};
-
-// `actual-placement` is internal CSS-only state that `Popover` sets via
-// setAttribute once the PlacementController anchors the surface (the flip-resolved
-// physical side); the stylesheet keys tip orientation and the entry fade on it. The
-// Storybook helper otherwise observes the attribute change, writes it back into
-// `args`, and re-applies it through its `spread` directive on the next render,
-// clobbering the resolved side with a stale value. Declaring it here (control
-// disabled) makes the helper exclude it from the spread.
-argTypes['actual-placement'] = {
-  table: { disable: true },
-  control: false,
-};
 
 /**
  * A `<swc-popover>` is an overlay element positioned relative to a trigger. It
@@ -66,13 +46,28 @@ argTypes['actual-placement'] = {
 const meta: Meta = {
   title: 'Popover',
   component: 'swc-popover',
-  args,
-  argTypes,
-  render: (args) => template(args),
-  parameters: {
-    actions: {
-      handles: events,
+  args: {
+    'swc-open-event': fn(),
+    'swc-after-open-event': fn(),
+    'swc-close-event': fn(),
+    'swc-after-close-event': fn(),
+  },
+  argTypes: {
+    // The `undefined` option is a sentinel, not a size: it clears `size` so the
+    // popover fits its contents. The manifest cannot express that.
+    size: {
+      options: [undefined, ...Popover.VALID_SIZES],
     },
+    // `actual-placement` is internal CSS-only state that `Popover` sets via
+    // setAttribute once the PlacementController anchors the surface (the
+    // flip-resolved physical side); the stylesheet keys tip orientation and the
+    // entry fade on it. Hidden so a control value can't clobber the resolved side.
+    'actual-placement': {
+      table: { disable: true },
+      control: false,
+    },
+  },
+  parameters: {
     docs: {
       subtitle: `An overlay element positioned relative to a trigger`,
     },
@@ -171,10 +166,12 @@ export const Playground: Story = {
     'accessible-label': 'Two-factor authentication',
     'default-slot': securityPanel,
   },
-  render: (args) => html`
-    <swc-button id="playground-trigger">Open popover</swc-button>
-    ${template(args)}
-  `,
+  decorators: [
+    (story) => html`
+      <swc-button id="playground-trigger">Open popover</swc-button>
+      ${story()}
+    `,
+  ],
 };
 
 // ──────────────────────────
@@ -191,10 +188,12 @@ export const Overview: Story = {
     'accessible-label': 'Account',
     'default-slot': `<div style="padding: 12px;">${accountCard}</div>`,
   },
-  render: (args) => html`
-    <swc-button id="overview-trigger">Open popover</swc-button>
-    ${template(args)}
-  `,
+  decorators: [
+    (story) => html`
+      <swc-button id="overview-trigger">Open popover</swc-button>
+      ${story()}
+    `,
+  ],
   tags: ['overview'],
 };
 
@@ -215,11 +214,9 @@ export const TriggerElement: Story = {
     // `triggerElement` property. `manual` is set so the link's own click is not
     // wired to toggle; the button owns visibility instead.
     //
-    // The ref captures only the wrapper element: lit commits bindings in
-    // document order, so the wrapper's ref callback runs before the
-    // `${template()}` child binding has rendered `<swc-popover>`. The popover
-    // and anchor are therefore resolved lazily inside `toggle`, which runs on
-    // user click once the full subtree is in the DOM.
+    // The ref captures only the wrapper element. The popover and anchor are
+    // resolved lazily inside `toggle`, which runs on user click once the full
+    // subtree is in the DOM.
     let wrapper: Element | null = null;
     // Track the desired open state in the story rather than reading
     // `popover.open`. The button sits outside the popover, so clicking it while
@@ -249,7 +246,17 @@ export const TriggerElement: Story = {
           <swc-button @click=${toggle}>Open popover</swc-button>
           <a href="#anchor" id="custom-anchor">Spectrum Web Components</a>
         </div>
-        ${template({ ...args, manual: true })}
+        <swc-popover
+          @swc-open=${args['swc-open-event']}
+          @swc-after-open=${args['swc-after-open-event']}
+          @swc-close=${args['swc-close-event']}
+          @swc-after-close=${args['swc-after-close-event']}
+          placement=${args.placement}
+          accessible-label=${args['accessible-label']}
+          manual
+        >
+          ${unsafeHTML(args['default-slot'])}
+        </swc-popover>
       </div>
     `;
   },
@@ -279,8 +286,7 @@ export const VirtualAnchor: Story = {
   render: (args) => {
     // The anchor is a `VirtualTrigger` (an object with `getBoundingClientRect`),
     // not a DOM element, so the popover opens at an arbitrary point. The wrapper
-    // is captured lazily for the same reason as `Custom anchor`: the popover is
-    // rendered by the `${template()}` child binding after this ref runs.
+    // is captured and the popover resolved lazily, as in `Custom anchor`.
     let wrapper: Element | null = null;
     const capture = (element?: Element): void => {
       wrapper = element ?? null;
@@ -322,7 +328,16 @@ export const VirtualAnchor: Story = {
         >
           Click anywhere to add a comment
         </button>
-        ${template({ ...args })}
+        <swc-popover
+          @swc-open=${args['swc-open-event']}
+          @swc-after-open=${args['swc-after-open-event']}
+          @swc-close=${args['swc-close-event']}
+          @swc-after-close=${args['swc-after-close-event']}
+          ?manual=${args.manual}
+          accessible-label=${args['accessible-label']}
+        >
+          ${unsafeHTML(args['default-slot'])}
+        </swc-popover>
       </div>
     `;
   },
@@ -344,7 +359,20 @@ const triggered = (
   buttonLabel: string
 ) => html`
   <swc-button id=${id}>${buttonLabel}</swc-button>
-  ${template({ ...popoverArgs, for: id })}
+  <swc-popover
+    @swc-open=${popoverArgs['swc-open-event']}
+    @swc-after-open=${popoverArgs['swc-after-open-event']}
+    @swc-close=${popoverArgs['swc-close-event']}
+    @swc-after-close=${popoverArgs['swc-after-close-event']}
+    accessible-label=${popoverArgs['accessible-label'] as string}
+    placement=${(popoverArgs.placement as string | undefined) ?? nothing}
+    size=${(popoverArgs.size as string | undefined) ?? nothing}
+    ?hide-arrow=${Boolean(popoverArgs['hide-arrow'])}
+    ?modal=${Boolean(popoverArgs.modal)}
+    for=${id}
+  >
+    ${unsafeHTML(popoverArgs['default-slot'] as string)}
+  </swc-popover>
 `;
 
 // ──────────────────────────

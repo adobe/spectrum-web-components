@@ -11,8 +11,8 @@
  */
 
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect, waitFor } from 'storybook/test';
 
 import type { Menu } from '@adobe/spectrum-wc/components/menu/Menu.js';
 import { MENU_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu';

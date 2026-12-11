@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import { CHECKBOX_VALID_SIZES } from '@adobe/spectrum-wc-core/components/checkbox';
 
@@ -36,24 +35,21 @@ export default {
   tags: ['!autodocs', 'dev'],
 } as Meta;
 
-const { template } = getStorybookHelpers('swc-checkbox');
-
 // ──────────────────────────
 //    EDGE CASE STORIES
 // ──────────────────────────
 
 export const LabelWrappingAtEverySize: Story = {
-  render: (args) => html`
+  render: () => html`
     ${CHECKBOX_VALID_SIZES.map(
       (size) => html`
         <div style="inline-size: 200px;">
-          ${template({
-            ...args,
-            size,
-            checked: true,
-            'label-slot': `Size ${size}: send me product updates and event invitations`,
-            'description-slot': 'We send one email a month.',
-          })}
+          <swc-checkbox size=${size} checked>
+            <span slot="label">
+              Size ${size}: send me product updates and event invitations
+            </span>
+            <span slot="description">We send one email a month.</span>
+          </swc-checkbox>
         </div>
       `
     )}
@@ -63,14 +59,15 @@ export const LabelWrappingAtEverySize: Story = {
 LabelWrappingAtEverySize.storyName = 'Label wrapping at every size';
 
 export const NoVisibleLabel: Story = {
-  render: (args) => html`
-    ${CHECKBOX_VALID_SIZES.map((size) =>
-      template({
-        ...args,
-        size,
-        checked: true,
-        'accessible-label': `Select row, size ${size}`,
-      })
+  render: () => html`
+    ${CHECKBOX_VALID_SIZES.map(
+      (size) => html`
+        <swc-checkbox
+          size=${size}
+          checked
+          accessible-label="Select row, size ${size}"
+        ></swc-checkbox>
+      `
     )}
   `,
   parameters: { flexLayout: 'row-wrap' },
@@ -79,26 +76,20 @@ NoVisibleLabel.storyName = 'No visible label';
 
 export const EmphasizedDisabled: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      emphasized: true,
-      'field-status': 'disabled',
-      'label-slot': 'Unchecked',
-    })}
-    ${template({
-      ...args,
-      emphasized: true,
-      'field-status': 'disabled',
-      checked: true,
-      'label-slot': 'Checked',
-    })}
-    ${template({
-      ...args,
-      emphasized: true,
-      'field-status': 'disabled',
-      indeterminate: true,
-      'label-slot': 'Indeterminate',
-    })}
+    <swc-checkbox size=${args.size} emphasized field-status="disabled">
+      <span slot="label">Unchecked</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} emphasized field-status="disabled" checked>
+      <span slot="label">Checked</span>
+    </swc-checkbox>
+    <swc-checkbox
+      size=${args.size}
+      emphasized
+      field-status="disabled"
+      indeterminate
+    >
+      <span slot="label">Indeterminate</span>
+    </swc-checkbox>
   `,
   parameters: { flexLayout: 'row-wrap' },
 };
@@ -106,23 +97,15 @@ EmphasizedDisabled.storyName = 'Emphasized and disabled';
 
 export const ReadOnlyVariations: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      'field-status': 'readonly',
-      'label-slot': 'Unchecked',
-    })}
-    ${template({
-      ...args,
-      'field-status': 'readonly',
-      indeterminate: true,
-      'label-slot': 'Indeterminate',
-    })}
-    ${template({
-      ...args,
-      'field-status': 'readonly',
-      required: true,
-      'label-slot': 'Required, not announced as required',
-    })}
+    <swc-checkbox size=${args.size} field-status="readonly">
+      <span slot="label">Unchecked</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} field-status="readonly" indeterminate>
+      <span slot="label">Indeterminate</span>
+    </swc-checkbox>
+    <swc-checkbox size=${args.size} field-status="readonly" required>
+      <span slot="label">Required, not announced as required</span>
+    </swc-checkbox>
   `,
   parameters: { flexLayout: 'row-wrap' },
 };

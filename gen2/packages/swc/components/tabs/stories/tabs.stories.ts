@@ -12,7 +12,6 @@
 
 import { html, type TemplateResult } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   type KeyboardActivation,
@@ -24,8 +23,6 @@ import {
 import '@adobe/spectrum-wc/components/tabs/swc-tabs.js';
 import '@adobe/spectrum-wc/components/tabs/swc-tab.js';
 import '@adobe/spectrum-wc/components/tabs/swc-tab-panel.js';
-
-const { events, args, argTypes } = getStorybookHelpers('swc-tabs');
 
 /**
  * Tabs organize content into multiple sections and allow users to navigate
@@ -41,27 +38,24 @@ const { events, args, argTypes } = getStorybookHelpers('swc-tabs');
 export const meta: Meta = {
   title: 'Tabs',
   component: 'swc-tabs',
-  argTypes,
   args: {
-    ...args,
+    density: 'regular',
+    direction: 'horizontal',
+    'keyboard-activation': 'automatic',
     selected: '1',
     'accessible-label': 'Product details',
-  },
-  render: (args) => {
-    const raw = args as Record<string, unknown>;
-
-    return renderTabGroup({
-      selected: args.selected as string,
-      accessibleLabel: (raw['accessible-label'] ?? 'Product details') as string,
-      direction: args.direction as TabsDirection,
-      keyboardActivation: (raw['keyboard-activation'] ??
-        'automatic') as KeyboardActivation,
-      density: args.density as TabDensity,
-      disabled: Boolean(args.disabled),
-    });
+    'default-slot': [
+      '<swc-tab tab-id="1">Overview</swc-tab>',
+      '<swc-tab tab-id="2">Specifications</swc-tab>',
+      '<swc-tab tab-id="3">Guidelines</swc-tab>',
+    ].join('\n'),
+    'tab-panel-slot': [
+      '<swc-tab-panel tab-id="1"><p>Overview content for the selected tab.</p></swc-tab-panel>',
+      '<swc-tab-panel tab-id="2"><p>Specifications content goes here.</p></swc-tab-panel>',
+      '<swc-tab-panel tab-id="3"><p>Guidelines content goes here.</p></swc-tab-panel>',
+    ].join('\n'),
   },
   parameters: {
-    actions: { handles: events },
     docs: {
       subtitle: 'Organize content into sections navigated by a tab bar',
       source: { type: 'dynamic' },
@@ -156,7 +150,6 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: () => renderTabGroup(),
   tags: ['overview'],
 };
 

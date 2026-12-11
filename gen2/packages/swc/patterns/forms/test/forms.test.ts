@@ -11,9 +11,9 @@
  */
 
 import { html } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, getComponents } from '@swc-test-helpers/dom';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import type { Checkbox } from '@adobe/spectrum-wc/checkbox';
 import type { Radio, RadioGroup } from '@adobe/spectrum-wc/radio-group';

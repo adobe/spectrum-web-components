@@ -10,13 +10,13 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type {
   Meta,
   StoryContext,
   StoryObj as Story,
 } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import { StatusLight } from '@adobe/spectrum-wc/status-light';
 import {
