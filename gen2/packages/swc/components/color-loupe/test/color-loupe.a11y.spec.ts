@@ -11,8 +11,7 @@
  */
 
 import { expect, test } from '@playwright/test';
-
-import { gotoStory } from '../../../utils/a11y-helpers.js';
+import { gotoStory } from '@swc-test-helpers/playwright';
 
 /**
  * Accessibility tests for ColorLoupe component
@@ -22,8 +21,8 @@ import { gotoStory } from '../../../utils/a11y-helpers.js';
  * hidden from the accessibility tree. These tests assert that
  * attribute directly rather than using toMatchAriaSnapshot, which
  * does not accept an empty string even when the tree is legitimately
- * empty. aXe WCAG compliance and color contrast validation are run
- * via test-storybook (see .storybook/test-runner.ts).
+ * empty. aXe WCAG compliance and color contrast validation run
+ * in Vitest through addon-a11y.
  */
 
 test.describe('ColorLoupe - ARIA Snapshots', () => {

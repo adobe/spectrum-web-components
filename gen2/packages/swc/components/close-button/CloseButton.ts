@@ -21,7 +21,7 @@ import {
 } from '@adobe/spectrum-wc-core/components/button';
 import { validateEnum } from '@adobe/spectrum-wc-core/utils';
 
-import '../ui-icons/swc-ui-icon.js';
+import { UiIcon } from '../ui-icons/UiIcon.js';
 
 import styles from './close-button.css';
 
@@ -45,6 +45,8 @@ import styles from './close-button.css';
  * <swc-close-button static-color="white" accessible-label="Close"></swc-close-button>
  * ```
  *
+ * @fires click - Dispatched when the button is activated by pointer, Enter, or Space. Bubbles and crosses shadow boundaries. Suppressed while `disabled`.
+ *
  * @cssprop --swc-close-button-size - Inline and block size of the close button. Defaults to the medium component height token.
  * @cssprop --swc-close-button-icon-color-default - Cross icon color in the default state.
  * @cssprop --swc-close-button-icon-color-hover - Cross icon color when hovered.
@@ -58,6 +60,9 @@ import styles from './close-button.css';
  * @cssprop --swc-close-button-focus-indicator-color - Focus ring color. Defaults to the focus indicator color token.
  */
 export class CloseButton extends ButtonBase {
+  public static override readonly tagName = 'swc-close-button';
+  public static override readonly dependencies = [UiIcon];
+
   /**
    * Static color treatment for display over colored or image backgrounds.
    */
@@ -100,7 +105,7 @@ export class CloseButton extends ButtonBase {
         aria-label=${ifDefined(this.accessibleLabel ?? undefined)}
       >
         <span class="swc-CloseButton-icon" aria-hidden="true">
-          <swc-ui-icon icon="cross" size=${this.size}></swc-ui-icon>
+          <swc-ui-icon icon="cross" size=${this.resolvedSize}></swc-ui-icon>
         </span>
       </button>
     `;
