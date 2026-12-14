@@ -160,7 +160,10 @@ export const VariantAndDensityValuesTest: Story = {
       for (const variant of CARD_VARIANTS) {
         card.variant = variant;
         await card.updateComplete;
-        expect(card.getAttribute('variant')).toBe(variant);
+        expect(
+          card.getAttribute('variant'),
+          `variant attribute is "${variant}"`
+        ).toBe(variant);
       }
     });
 
@@ -173,7 +176,10 @@ export const VariantAndDensityValuesTest: Story = {
         for (const density of CARD_DENSITIES) {
           card.density = density;
           await card.updateComplete;
-          expect(card.getAttribute('density')).toBe(density);
+          expect(
+            card.getAttribute('density'),
+            `density attribute is "${density}"`
+          ).toBe(density);
           paddings.push(
             parseFloat(getComputedStyle(content).paddingInlineStart)
           );

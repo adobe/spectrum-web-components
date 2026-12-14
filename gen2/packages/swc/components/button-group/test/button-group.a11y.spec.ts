@@ -120,53 +120,31 @@ test.describe('ButtonGroup - Keyboard Interactions', () => {
     await expect(group).not.toBeFocused();
   });
 
-  test('button is activatable via Enter key', async ({ page }) => {
-    await gotoStory(
-      page,
-      'components-button-group--overview',
-      'swc-button-group'
-    );
+  for (const key of ['Enter', 'Space']) {
+    test(`button is activatable via ${key} key`, async ({ page }) => {
+      await gotoStory(
+        page,
+        'components-button-group--overview',
+        'swc-button-group'
+      );
 
-    const firstButton = page.locator('swc-button').first();
-    await firstButton.focus();
-    await expect(firstButton).toBeFocused();
-    await firstButton.evaluate((el) => {
-      const button = el as HTMLElement & { __clickCount: number };
-      button.__clickCount = 0;
-      button.addEventListener('click', () => button.__clickCount++);
+      const firstButton = page.locator('swc-button').first();
+      await firstButton.focus();
+      await expect(firstButton).toBeFocused();
+      await firstButton.evaluate((el) => {
+        const button = el as HTMLElement & { __clickCount: number };
+        button.__clickCount = 0;
+        button.addEventListener('click', () => button.__clickCount++);
+      });
+      await page.keyboard.press(key);
+      expect(
+        await firstButton.evaluate(
+          (el) => (el as HTMLElement & { __clickCount: number }).__clickCount
+        ),
+        `${key} activates the slotted button`
+      ).toBe(1);
     });
-    await page.keyboard.press('Enter');
-    expect(
-      await firstButton.evaluate(
-        (el) => (el as HTMLElement & { __clickCount: number }).__clickCount
-      ),
-      'Enter activates the slotted button'
-    ).toBe(1);
-  });
-
-  test('button is activatable via Space key', async ({ page }) => {
-    await gotoStory(
-      page,
-      'components-button-group--overview',
-      'swc-button-group'
-    );
-
-    const firstButton = page.locator('swc-button').first();
-    await firstButton.focus();
-    await expect(firstButton).toBeFocused();
-    await firstButton.evaluate((el) => {
-      const button = el as HTMLElement & { __clickCount: number };
-      button.__clickCount = 0;
-      button.addEventListener('click', () => button.__clickCount++);
-    });
-    await page.keyboard.press('Space');
-    expect(
-      await firstButton.evaluate(
-        (el) => (el as HTMLElement & { __clickCount: number }).__clickCount
-      ),
-      'Space activates the slotted button'
-    ).toBe(1);
-  });
+  }
 });
 
 test.describe('ButtonGroup - aXe Validation', () => {

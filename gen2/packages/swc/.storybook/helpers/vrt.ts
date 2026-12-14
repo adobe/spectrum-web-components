@@ -170,6 +170,32 @@ export const verifyCustomPropertyCoverage = async ({
   );
 };
 
+export const verifyDocumentedCustomPropertyCoverage = async ({
+  documentation,
+  propertyPrefix = '--swc-',
+  coveredProperties,
+}: {
+  documentation: string;
+  propertyPrefix?: `--${string}`;
+  coveredProperties: readonly string[];
+}) => {
+  const escapedPrefix = propertyPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(
+    `^\\|\\s*\`(${escapedPrefix}[\\w-]+)\`\\s*\\|`,
+    'gm'
+  );
+  const documentedProperties = [...documentation.matchAll(pattern)]
+    .map(([, property]) => property)
+    .sort();
+
+  await expect(documentedProperties.length).toBeGreaterThan(0);
+  await expect(documentedProperties).toHaveLength(
+    new Set(documentedProperties).size
+  );
+  await expect(coveredProperties).toHaveLength(new Set(coveredProperties).size);
+  await expect(coveredProperties).toEqual(documentedProperties);
+};
+
 /**
  * Wraps content so it renders in a given theme/direction regardless of the
  * Storybook toolbar's global theme/lang. `.swc-theme--{mode}` only sets

@@ -12,13 +12,13 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { expect } from 'storybook/test';
 
 import type { CustomPropertyCase } from '../../../../.storybook/helpers/index.js';
 import {
   coveredCustomProperties,
   customPropertyRows,
   theme,
+  verifyDocumentedCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
 import typographyDocumentation from '../../typography.mdx?raw';
@@ -231,22 +231,11 @@ const coveredTypographyProperties = coveredCustomProperties([
   ...CODE_CJK_PROPERTY_CASES,
 ]);
 
-const verifyTypographyCustomPropertyCoverage = async () => {
-  const documentedProperties = [
-    ...typographyDocumentation.matchAll(/^\|\s*`(--swc-[\w-]+)`\s*\|/gm),
-  ]
-    .map(([, property]) => property)
-    .sort();
-
-  await expect(documentedProperties.length).toBeGreaterThan(0);
-  await expect(documentedProperties).toHaveLength(
-    new Set(documentedProperties).size
-  );
-  await expect(coveredTypographyProperties).toHaveLength(
-    new Set(coveredTypographyProperties).size
-  );
-  await expect(coveredTypographyProperties).toEqual(documentedProperties);
-};
+const verifyTypographyCustomPropertyCoverage = () =>
+  verifyDocumentedCustomPropertyCoverage({
+    documentation: typographyDocumentation,
+    coveredProperties: coveredTypographyProperties,
+  });
 
 // VRT stories
 

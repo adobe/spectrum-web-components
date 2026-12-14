@@ -12,7 +12,6 @@
 
 import { html, nothing } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { expect } from 'storybook/test';
 
 import type {
   CustomPropertyCase,
@@ -23,6 +22,7 @@ import {
   customPropertyRows,
   forcePseudoStates,
   theme,
+  verifyDocumentedCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
 import linkDocumentation from '../../link.mdx?raw';
@@ -91,26 +91,15 @@ const modLinkProperty = (
 
 const coveredLinkProperties = coveredCustomProperties(LINK_PROPERTY_CASES);
 
-const verifyLinkCustomPropertyCoverage = () => {
-  const documentedProperties = [
-    ...linkDocumentation.matchAll(/^\|\s*`(--swc-link-[\w-]+)`\s*\|/gm),
-  ]
-    .map(([, property]) => property)
-    .sort();
-
-  expect(documentedProperties.length).toBeGreaterThan(0);
-  expect(documentedProperties).toHaveLength(new Set(documentedProperties).size);
-  expect(coveredLinkProperties).toHaveLength(
-    new Set(coveredLinkProperties).size
-  );
-  expect(coveredLinkProperties).toEqual(documentedProperties);
-};
-
 const forceStatesAndVerifyCoverage = async (
   context: Parameters<ReturnType<typeof forcePseudoStates>>[0]
 ) => {
   await forcePseudoStates('.swc-Link[data-force-state]')(context);
-  verifyLinkCustomPropertyCoverage();
+  await verifyDocumentedCustomPropertyCoverage({
+    documentation: linkDocumentation,
+    propertyPrefix: '--swc-link-',
+    coveredProperties: coveredLinkProperties,
+  });
 };
 
 // VRT stories
