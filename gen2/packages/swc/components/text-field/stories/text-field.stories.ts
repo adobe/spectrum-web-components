@@ -10,16 +10,11 @@
  * governing permissions and limitations under the License.
  */
 
-import { html, type TemplateResult } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { html, nothing, type TemplateResult } from 'lit';
+import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
+import { fn } from 'storybook/test';
 
-import {
-  TEXT_FIELD_LABEL_POSITIONS,
-  TEXT_FIELD_NECESSITY_INDICATORS,
-  TEXT_FIELD_STATUSES,
-  TEXT_FIELD_VALID_SIZES,
-} from '@adobe/spectrum-wc-core/components/text-field';
+import { TEXT_FIELD_STATUSES } from '@adobe/spectrum-wc-core/components/text-field';
 
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
@@ -29,59 +24,28 @@ import '@adobe/spectrum-wc-icons/swc-icon-mention.js';
 //    METADATA
 // ────────────────
 
-const { events, args, argTypes, template } =
-  getStorybookHelpers('swc-text-field');
-
-argTypes['label-position'] = {
-  ...argTypes['label-position'],
-  control: { type: 'inline-radio' },
-  options: TEXT_FIELD_LABEL_POSITIONS,
-  table: {
-    ...argTypes['label-position']?.table,
-    defaultValue: { summary: 'top' },
-  },
-};
-
-argTypes['necessity-indicator'] = {
-  ...argTypes['necessity-indicator'],
-  control: { type: 'inline-radio' },
-  options: TEXT_FIELD_NECESSITY_INDICATORS,
-  table: {
-    ...argTypes['necessity-indicator']?.table,
-    defaultValue: { summary: 'icon' },
-  },
-};
-
-argTypes.size = {
-  ...argTypes.size,
-  control: { type: 'select' },
-  options: TEXT_FIELD_VALID_SIZES,
-};
-
-argTypes['field-status'] = {
-  ...argTypes['field-status'],
-  control: { type: 'select' },
-  options: [undefined, ...TEXT_FIELD_STATUSES],
-};
-args['field-status'] = undefined;
-
-for (const attribute of ['disabled', 'readonly']) {
-  argTypes[attribute] = { table: { disable: true }, control: false };
-}
-
 /**
  * A single-line text field for entering and editing text.
  */
 const meta: Meta = {
   title: 'Text field',
   component: 'swc-text-field',
-  args,
-  argTypes,
-  render: (args) => template(args),
-  parameters: {
-    actions: {
-      handles: events,
+  args: {
+    'change-event': fn(),
+    'input-event': fn(),
+    'invalid-event': fn(),
+  },
+  argTypes: {
+    'label-position': { control: { type: 'inline-radio' } },
+    'necessity-indicator': { control: { type: 'inline-radio' } },
+    'field-status': {
+      control: { type: 'select' },
+      options: [undefined, ...TEXT_FIELD_STATUSES],
     },
+    disabled: { table: { disable: true }, control: false },
+    readonly: { table: { disable: true }, control: false },
+  },
+  parameters: {
     docs: {
       subtitle: `Single-line text field for entering and editing text`,
     },
@@ -109,6 +73,45 @@ function captioned(
   `;
 }
 
+// Storybook's built-in render sets `value` and `placeholder` as properties,
+// which text field doesn't reflect, so stories that set them render the
+// element here to keep them as attributes.
+const optional = (value: unknown) =>
+  value == null || value === '' ? nothing : value;
+
+const slotText = (name: string, text: unknown) =>
+  optional(text) === nothing
+    ? nothing
+    : html`
+        <span slot=${name}>${text}</span>
+      `;
+
+const renderTextField = (args: Args) => html`
+  <swc-text-field
+    size=${optional(args.size)}
+    value=${optional(args.value)}
+    name=${optional(args.name)}
+    type=${optional(args.type)}
+    placeholder=${optional(args.placeholder)}
+    pattern=${optional(args.pattern)}
+    inputmode=${optional(args.inputmode)}
+    autocomplete=${optional(args.autocomplete)}
+    maxlength=${optional(args.maxlength)}
+    minlength=${optional(args.minlength)}
+    ?required=${Boolean(args.required)}
+    field-status=${optional(args['field-status'])}
+    label-position=${optional(args['label-position'])}
+    necessity-indicator=${optional(args['necessity-indicator'])}
+    @change=${args['change-event']}
+    @input=${args['input-event']}
+    @invalid=${args['invalid-event']}
+  >
+    ${slotText('label', args['label-slot'])}
+    ${slotText('description', args['description-slot'])}
+    ${slotText('error-text', args['error-text-slot'])}
+  </swc-text-field>
+`;
+
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
@@ -119,9 +122,6 @@ export const Playground: Story = {
     'label-slot': 'Name',
     placeholder: 'Enter your full name',
   },
-  render: (args) => html`
-    ${template({ ...args })}
-  `,
 };
 
 // ──────────────────────────
@@ -130,14 +130,15 @@ export const Playground: Story = {
 
 export const Overview: Story = {
   tags: ['overview'],
-  render: () => html`
-    <swc-text-field
-      placeholder="Enter your full name"
-      style="inline-size: 220px;"
-    >
-      <span slot="label">Name</span>
-    </swc-text-field>
-  `,
+  args: {
+    'label-slot': 'Name',
+    placeholder: 'Enter your full name',
+    style: 'inline-size: 220px;',
+  },
+  argTypes: {
+    // Demo layout only, not part of the component API.
+    style: { table: { disable: true }, control: false },
+  },
 };
 
 // ──────────────────────────
@@ -325,22 +326,6 @@ export const Labelling: Story = {
     </div>
   `,
   tags: ['options'],
-  parameters: {
-    a11y: {
-      // axe-core false positive: it can't read the `ariaLabelledByElements`
-      // reflection LabellingMixin uses for `accessible-labelledby`, so it flags
-      // a missing label that resolves fine in browsers/AT. See the forms-strategy
-      // RFC axe-core policy (CONTRIBUTOR-DOCS, "3.4 axe-core policy").
-      exclude: {
-        label: [
-          '#labelling-labelledby-field',
-          '#labelling-billing-city',
-          '#labelling-shipping-street',
-          '#labelling-shipping-city',
-        ],
-      },
-    },
-  },
 };
 
 export const Sizes: Story = {
@@ -470,6 +455,7 @@ export const Required: Story = {
 };
 
 export const Disabled: Story = {
+  render: renderTextField,
   args: {
     'field-status': 'disabled',
     value: 'person@example.com',
@@ -482,6 +468,7 @@ export const Disabled: Story = {
 };
 
 export const ReadOnly: Story = {
+  render: renderTextField,
   args: {
     'field-status': 'readonly',
     value: 'sam.rivera',
@@ -501,7 +488,19 @@ export const Invalid: Story = {
         With
         <code>error-text</code>
       `,
-      template({ ...args })
+      html`
+        <swc-text-field
+          field-status=${args['field-status']}
+          autocomplete=${args.autocomplete}
+          @change=${args['change-event']}
+          @input=${args['input-event']}
+          @invalid=${args['invalid-event']}
+        >
+          <span slot="label">${args['label-slot']}</span>
+          <span slot="description">${args['description-slot']}</span>
+          <span slot="error-text">${args['error-text-slot']}</span>
+        </swc-text-field>
+      `
     )}
     ${captioned(
       html`
@@ -531,6 +530,7 @@ export const Invalid: Story = {
 };
 
 export const Valid: Story = {
+  render: renderTextField,
   args: {
     'field-status': 'valid',
     value: 'person@example.com',

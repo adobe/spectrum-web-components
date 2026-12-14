@@ -11,8 +11,8 @@
  */
 
 import { html, nothing } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect, waitFor } from 'storybook/test';
 
 import '../../swc-user-message.js';
 import '../../../upload-attachment/swc-upload-attachment.js';

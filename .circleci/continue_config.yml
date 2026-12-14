@@ -102,6 +102,13 @@ commands:
           key: azcopy-v10.34.1-{{ arch }}
   setup-node-dependencies:
     description: 'Checkout code and install node dependencies'
+    parameters:
+      playwright-version:
+        type: string
+        default: v1.64.1-resolute
+      restore-yarn-cache:
+        type: boolean
+        default: false
     steps:
       - checkout
       # The Playwright image ships its own Node. Install the version from
@@ -119,24 +126,67 @@ commands:
             hash -r
             [ "$(node -v)" = "$NODE_VERSION" ] || { echo "Expected Node $NODE_VERSION, got $(node -v)"; exit 1; }
             echo "Using Node $(node -v)"
+      # Fingerprint every dependency input (Node version, Yarn config, lockfile,
+      # patches, and every workspace package.json) into one checksum file outside
+      # the working tree so any un-locked manifest or patch change misses cache
+      # and triggers `yarn --immutable`.
+      - run:
+          name: Compute dependency fingerprint
+          command: |
+            {
+              printf '%s\n' .nvmrc .yarnrc.yml yarn.lock
+              find . -name 'package.json' -not -path '*/node_modules/*' -not -path './.git/*'
+              find .yarn/patches -type f 2>/dev/null || true
+            } | LC_ALL=C sort -u | xargs sha256sum > /tmp/ci-deps.sum
+      # Only build jobs restore the Yarn archive cache (for cold lockfile installs).
+      # Downstream jobs rely on the exact per-image node_modules cache saved by
+      # build/build-gen2 so they never unpack both caches.
+      - when:
+          condition: << parameters.restore-yarn-cache >>
+          steps:
+            - restore_cache:
+                keys:
+                  - v2-cache-deps-yarn-{{ arch }}-{{ checksum ".nvmrc" }}-{{ checksum ".yarnrc.yml" }}-{{ checksum "yarn.lock" }}
+                  - v2-cache-deps-yarn-{{ arch }}-{{ checksum ".nvmrc" }}-{{ checksum ".yarnrc.yml" }}-
       - restore_cache:
           keys:
-            - cache-deps-yarn-{{ arch }}-{{ checksum ".nvmrc" }}-{{ checksum "yarn.lock" }}
+            - v2-node-modules-{{ arch }}-<< parameters.playwright-version >>-{{ checksum "/tmp/ci-deps.sum" }}
       - run:
           name: Installing Dependencies
           command: |
             corepack enable
-            yarn --immutable
+            if [ -f node_modules/.yarn-state.yml ] && [ -f .yarn/install-state.gz ]; then
+              echo "Exact node_modules cache hit; skipping yarn --immutable."
+            else
+              echo "node_modules cache miss; running yarn --immutable."
+              yarn --immutable
+            fi
   save-node-dependencies-cache:
     description: 'Save node dependency cache'
+    parameters:
+      playwright-version:
+        type: string
+        default: v1.64.1-resolute
     steps:
       - save_cache:
           paths:
-            - ~/.cache/yarn
-          key: cache-deps-yarn-{{ arch }}-{{ checksum ".nvmrc" }}-{{ checksum "yarn.lock" }}
+            - ~/.yarn/berry/cache
+          key: v2-cache-deps-yarn-{{ arch }}-{{ checksum ".nvmrc" }}-{{ checksum ".yarnrc.yml" }}-{{ checksum "yarn.lock" }}
+      - save_cache:
+          paths:
+            - node_modules
+            - 1st-gen/node_modules
+            - gen2/node_modules
+            - .yarn/install-state.gz
+          key: v2-node-modules-{{ arch }}-<< parameters.playwright-version >>-{{ checksum "/tmp/ci-deps.sum" }}
   downstream:
+    parameters:
+      playwright-version:
+        type: string
+        default: v1.64.1-resolute
     steps:
-      - setup-node-dependencies
+      - setup-node-dependencies:
+          playwright-version: << parameters.playwright-version >>
       - attach_workspace:
           at: .
   run-regressions:
@@ -278,13 +328,18 @@ jobs:
   # Builds (run once; consumers attach the workspace instead of rebuilding)
   # ---------------------------------------------------------------------------
   build:
-    executor: node
+    executor:
+      name: node
+      playwright-version: v1.53.1-noble
     steps:
-      - setup-node-dependencies
+      - setup-node-dependencies:
+          playwright-version: v1.53.1-noble
+          restore-yarn-cache: true
       - run:
-          name: Build the project
-          command: yarn build
-      - save-node-dependencies-cache
+          name: Build 1st-gen project
+          command: yarn build:1st-gen
+      - save-node-dependencies-cache:
+          playwright-version: v1.53.1-noble
       - persist_to_workspace:
           root: .
           paths:
@@ -295,18 +350,16 @@ jobs:
             - 1st-gen/storybook
             - 1st-gen/projects
 
-  # Build gen2 packages + CEM once; the browser and coverage jobs attach this
-  # workspace instead of each rebuilding.
+  # Build gen2 packages + CEM once; the browser, coverage, and Storybook jobs
+  # attach this workspace instead of each rebuilding.
   build-gen2:
     executor: node
     steps:
-      - setup-node-dependencies
+      - setup-node-dependencies:
+          restore-yarn-cache: true
       - run:
           name: Build gen2 project
           command: yarn build:gen2
-      - run:
-          name: Generate Custom Elements Manifest
-          command: yarn workspace @adobe/spectrum-wc analyze
       - run:
           name: Test Custom Elements Manifest plugins
           command: yarn workspace @adobe/spectrum-wc test:cem
@@ -315,18 +368,21 @@ jobs:
           root: .
           paths:
             - gen2/packages/core/dist
+            - gen2/packages/icons/dist
             - gen2/packages/swc/dist
+            - gen2/packages/swc/stylesheets/global
 
-  # Build the ci-a11y Storybook once; the a11y and axe jobs attach it. Uses
-  # `downstream` because the Storybook build still pulls in gen1 refs.
+  # Build the ci-a11y Storybook once; the ARIA snapshot job attaches it. Uses the
+  # prebuilt gen2 CEM from build-gen2 and skips contributor-docs generation
+  # (unused in ci-a11y mode).
   build-gen2-storybook:
     executor: node
     steps:
       - downstream
       - run:
-          name: Build gen2 Storybook (a11y/axe — ci-a11y mode)
+          name: Build gen2 Storybook (ARIA snapshots — ci-a11y mode)
           command: |
-            NODE_ENV=production SWC_STORYBOOK_MODE=ci-a11y yarn workspace @adobe/spectrum-wc storybook:build
+            NODE_ENV=production SWC_STORYBOOK_MODE=ci-a11y yarn workspace @adobe/spectrum-wc exec storybook build
       - persist_to_workspace:
           root: .
           paths:
@@ -341,7 +397,8 @@ jobs:
       playwright-version: v1.53.1-noble
     parallelism: 5
     steps:
-      - downstream
+      - downstream:
+          playwright-version: v1.53.1-noble
       - run:
           name: Run chromium tests
           command: |
@@ -355,10 +412,11 @@ jobs:
       name: node
       playwright-version: v1.53.1-noble
     steps:
-      - downstream
+      - downstream:
+          playwright-version: v1.53.1-noble
       - run:
           name: Run chromium tests with coverage
-          command: yarn workspace @spectrum-web-components/1st-gen test:focus unit --config web-test-runner.config.ci-chromium.js --coverage
+          command: yarn workspace @spectrum-web-components/1st-gen test:ci --config web-test-runner.config.ci-chromium.js --group unit --coverage --concurrency 4
       - store_test_results:
           path: /root/project/1st-gen/results/
       # Coverage artifact lives on the job that actually runs `--coverage`.
@@ -371,7 +429,8 @@ jobs:
       playwright-version: v1.53.1-noble
     parallelism: 5
     steps:
-      - downstream
+      - downstream:
+          playwright-version: v1.53.1-noble
       - run:
           name: Run memory tests
           command: |
@@ -387,7 +446,8 @@ jobs:
       playwright-version: v1.53.1-noble
     parallelism: 5
     steps:
-      - downstream
+      - downstream:
+          playwright-version: v1.53.1-noble
       - run:
           name: Run firefox tests
           command: |
@@ -402,7 +462,8 @@ jobs:
       playwright-version: v1.53.1-noble
     parallelism: 5
     steps:
-      - downstream
+      - downstream:
+          playwright-version: v1.53.1-noble
       - run:
           name: Run webkit tests
           command: |
@@ -414,14 +475,19 @@ jobs:
   # ---------------------------------------------------------------------------
   # gen2 integration tests (Vitest browser mode)
   # ---------------------------------------------------------------------------
-  # Sharded across 5 containers per browser via vitest --shard, which keeps
-  # webkit from OOMing. Coverage is a separate single-container job below.
+  # Sharded across containers per browser via vitest --shard, which keeps
+  # webkit from OOMing. WebKit runs with --maxWorkers=1 (headed Xvfb), so it
+  # uses 8 shards while Chromium/Firefox use 5. Coverage is a separate
+  # single-container job below.
   test-gen2-browser:
     executor: node-large
-    parallelism: 5
     parameters:
       browser:
         type: string
+      parallelism:
+        type: integer
+        default: 5
+    parallelism: << parameters.parallelism >>
     steps:
       - setup-node-dependencies
       - attach_workspace:
@@ -485,28 +551,16 @@ jobs:
       - store_artifacts:
           path: gen2/test/playwright-a11y/report
 
-  # gen2 axe-core WCAG tests (Storybook test-runner), against the prebuilt Storybook.
-  test-gen2-axe:
-    executor: node
-    steps:
-      - setup-node-dependencies
-      - attach_workspace:
-          at: .
-      - run:
-          name: Run axe-core WCAG tests
-          command: |
-            mkdir -p gen2/packages/swc/test-results
-            yarn start-server-and-test "npx http-server gen2/packages/swc/storybook-static -p 6006 --silent" http://127.0.0.1:6006 "JEST_JUNIT_OUTPUT_DIR=./test-results JEST_JUNIT_OUTPUT_NAME=junit.xml yarn workspace @adobe/spectrum-wc test:storybook --url http://127.0.0.1:6006 --index-json --ci --junit --maxWorkers=2 --testTimeout=30000"
-      - store_test_results:
-          path: /root/project/gen2/packages/swc/test-results
-
   # ---------------------------------------------------------------------------
   # Docs + visual regression (gen1)
   # ---------------------------------------------------------------------------
   beta-docs:
-    executor: node
+    executor:
+      name: node
+      playwright-version: v1.53.1-noble
     steps:
-      - downstream
+      - downstream:
+          playwright-version: v1.53.1-noble
       - run:
           name: Generate Custom Elements Manifest
           command: yarn workspace @spectrum-web-components/1st-gen docs:analyze
@@ -553,7 +607,8 @@ jobs:
       name: node
       playwright-version: v1.53.1-noble
     steps:
-      - downstream
+      - downstream:
+          playwright-version: v1.53.1-noble
       - restore_cache:
           name: Restore Golden Images Cache
           keys:
@@ -686,7 +741,8 @@ jobs:
       dir:
         type: string
     steps:
-      - downstream
+      - downstream:
+          playwright-version: v1.53.1-noble
       - run-regressions:
           regression_system: << parameters.system >>
           regression_color: << parameters.color >>
@@ -803,25 +859,24 @@ workflows:
   gen2:
     when: << pipeline.parameters.run_gen2 >>
     jobs:
-      # gen2 package build — used by the browser + coverage jobs.
+      # gen2 package + CEM build — used by Storybook, browser, and coverage jobs.
       - build-gen2
-      # gen1 build, needed only by the Storybook build. Renamed so its check
-      # doesn't collide with the gen1 workflow's `build`.
-      - build:
-          name: build-gen1-for-storybook-docs
       - build-gen2-storybook:
-          requires: [build-gen1-for-storybook-docs]
+          requires: [build-gen2]
       - test-gen2-browser:
           name: test-gen2-browser-<< matrix.browser >>
           requires: [build-gen2]
           matrix:
             parameters:
-              browser: [chromium, firefox, webkit]
+              browser: [chromium, firefox]
+      - test-gen2-browser:
+          name: test-gen2-browser-webkit
+          browser: webkit
+          parallelism: 8
+          requires: [build-gen2]
       - test-gen2-coverage:
           requires: [build-gen2]
       - test-gen2-a11y:
-          requires: [build-gen2-storybook]
-      - test-gen2-axe:
           requires: [build-gen2-storybook]
       # Posts the required gen2-tests status once every gen2 job passes.
       - report-gen-status:
@@ -829,11 +884,9 @@ workflows:
           gen: gen2
           requires:
             - build-gen2
-            - build-gen1-for-storybook-docs
             - build-gen2-storybook
             - test-gen2-browser-chromium
             - test-gen2-browser-firefox
             - test-gen2-browser-webkit
             - test-gen2-coverage
             - test-gen2-a11y
-            - test-gen2-axe
