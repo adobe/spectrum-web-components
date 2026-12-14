@@ -72,6 +72,7 @@
     "linters/*"
   ],
   "resolutions": {
+    "@storybook/web-components@npm:11.0.3": "patch:@storybook/web-components@npm%3A11.0.3#~/.yarn/patches/@storybook-web-components-npm-11.0.3-f3e6a9f7a2.patch",
     "@web/test-runner-coverage-v8": "patch:@web/test-runner-coverage-v8@npm%3A0.8.0#~/.yarn/patches/@web-test-runner-coverage-v8-npm-0.8.0-b19cf60e5f.patch",
     "@web/test-runner-playwright/playwright": "1.53.1",
     "axe-core": "4.13.0",
@@ -103,7 +104,7 @@
     "eslint-plugin-mdx": "3.6.2",
     "eslint-plugin-notice": "1.0.0",
     "eslint-plugin-simple-import-sort": "12.1.1",
-    "eslint-plugin-storybook": "10.2.1",
+    "eslint-plugin-storybook": "11.0.3",
     "eslint-plugin-wc": "3.0.1",
     "globals": "17.3.0",
     "husky": "9.1.7",
@@ -113,7 +114,6 @@
     "prettier": "3.8.1",
     "prettier-plugin-package": "1.4.0",
     "replace-in-file": "8.3.0",
-    "start-server-and-test": "2.1.5",
     "stylelint": "17.1.1",
     "stylelint-config-standard": "40.0.0",
     "stylelint-declaration-strict-value": "1.10.11",

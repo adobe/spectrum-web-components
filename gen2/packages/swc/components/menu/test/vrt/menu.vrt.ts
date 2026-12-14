@@ -12,8 +12,8 @@
 
 import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect, waitFor } from 'storybook/test';
 
 import { Menu, MenuItem } from '@adobe/spectrum-wc/menu';
 import {

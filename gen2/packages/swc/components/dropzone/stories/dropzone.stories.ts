@@ -10,11 +10,10 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
 import { action } from 'storybook/actions';
 
 import type { Dropzone } from '@adobe/spectrum-wc/dropzone';
@@ -32,22 +31,6 @@ import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-messag
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-dropzone');
-
-// Playground renders real illustrated-message/browse/file-input markup so drag-and-drop and
-// browse-to-upload actually swap the zone into its filled state; the generic slot controls
-// have no effect on that markup, so hide them rather than leave dead controls in the sidebar.
-argTypes['default-slot'] = {
-  ...argTypes['default-slot'],
-  table: { disable: true },
-  control: false,
-};
-argTypes['filled-content-slot'] = {
-  ...argTypes['filled-content-slot'],
-  table: { disable: true },
-  control: false,
-};
-
 /**
  * A drop zone is a target area that accepts dragged-and-dropped content, typically files,
  * from the operating system or from within the same page. It pairs a visual drop area with
@@ -56,9 +39,23 @@ argTypes['filled-content-slot'] = {
 const meta: Meta = {
   title: 'Drop zone',
   component: 'swc-dropzone',
-  args,
-  argTypes,
-  render: (args) => template(args),
+  args: {
+    size: 'm',
+  },
+  argTypes: {
+    // Playground renders real illustrated-message/browse/file-input markup so drag-and-drop and
+    // browse-to-upload actually swap the zone into its filled state; the generic slot controls
+    // have no effect on that markup, so hide them rather than leave dead controls in the sidebar.
+    // Overview passes its illustrated message as `default-slot`, too long to edit as text.
+    'default-slot': {
+      table: { disable: true },
+      control: false,
+    },
+    'filled-content-slot': {
+      table: { disable: true },
+      control: false,
+    },
+  },
   parameters: {
     docs: {
       subtitle: `Target area for drag-and-drop file uploads with a required browse control.`,
@@ -145,12 +142,42 @@ const bindFilledStateHandlers = (
   };
 };
 
+interface FilledStateOptions {
+  size?: DropzoneSize;
+  dragged?: boolean;
+  filled?: boolean;
+  dropEffect?: string;
+  draggedMessage?: string;
+  filledMessage?: string;
+  replaceMessage?: string;
+  // Extra inline declarations, such as `--swc-*` custom properties.
+  style?: string;
+}
+
+// The value of a camelCase property arg, or else of its attribute arg. Both
+// bind through the attribute, so a cleared control leaves it out.
+const argValue = (
+  args: Args,
+  property: string,
+  attribute: string
+): string | undefined =>
+  ((args[property] ?? args[attribute]) as string | undefined) || undefined;
+
 // Shared interactive render for the Playground and behavior/a11y stories.
 const renderFilledStateExample = (
   ariaLabel: string,
-  options: { size?: DropzoneSize; dragged?: boolean; filled?: boolean } = {}
+  options: FilledStateOptions = {}
 ) => {
-  const { size = 'm', dragged = false, filled = false } = options;
+  const {
+    size = 'm',
+    dragged = false,
+    filled = false,
+    dropEffect,
+    draggedMessage,
+    filledMessage,
+    replaceMessage,
+    style = '',
+  } = options;
   let dropzone: Dropzone | null = null;
   let fileInput: HTMLInputElement | null = null;
   let filledContent: HTMLElement | null = null;
@@ -161,8 +188,7 @@ const renderFilledStateExample = (
     () => fileInput,
     () => replaceButton
   );
-  // Custom render bypasses `template(args)`'s automatic event-to-Actions-panel
-  // wiring, so each event is logged explicitly here instead.
+  // Custom render, so each event is logged to the Actions panel explicitly.
   const logAction = (name: string) => (event: Event) => action(name)(event);
   const handleDropAndLog = (event: Event): void => {
     handleDrop(event);
@@ -171,11 +197,15 @@ const renderFilledStateExample = (
   return html`
     <swc-dropzone
       ${ref((element?: Element) => (dropzone = (element as Dropzone) ?? null))}
-      size=${size}
-      aria-label=${ariaLabel}
+      size=${size || nothing}
+      aria-label=${ariaLabel || nothing}
       ?dragged=${dragged}
       ?filled=${filled}
-      style="min-inline-size: 260px;"
+      drop-effect=${dropEffect ?? nothing}
+      dragged-message=${draggedMessage ?? nothing}
+      filled-message=${filledMessage ?? nothing}
+      replace-message=${replaceMessage ?? nothing}
+      style=${`min-inline-size: 260px;${style ? ` ${style}` : ''}`}
       @swc-dropzone-should-accept=${logAction('swc-dropzone-should-accept')}
       @swc-dropzone-dragover=${logAction('swc-dropzone-dragover')}
       @swc-dropzone-dragleave=${logAction('swc-dropzone-dragleave')}
@@ -237,11 +267,21 @@ export const Playground: Story = {
     filled: false,
     'aria-label': 'Upload files',
   },
+  // An explicit render, since the browse button and file input need event
+  // handlers; it binds every control.
   render: (args) =>
     renderFilledStateExample(args['aria-label'] as string, {
       size: args.size as DropzoneSize,
       dragged: args.dragged as boolean,
       filled: args.filled as boolean,
+      dropEffect: argValue(args, 'dropEffect', 'drop-effect'),
+      draggedMessage: argValue(args, 'draggedMessage', 'dragged-message'),
+      filledMessage: argValue(args, 'filledMessage', 'filled-message'),
+      replaceMessage: argValue(args, 'replaceMessage', 'replace-message'),
+      style: Object.entries(args)
+        .filter(([key, value]) => key.startsWith('--') && value)
+        .map(([key, value]) => `${key}: ${value};`)
+        .join(' '),
     }),
 };
 
@@ -250,11 +290,10 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: () => html`
-    <swc-dropzone aria-label="Upload files">
-      ${makeDropzoneSlot('Drag and drop your file')}
-    </swc-dropzone>
-  `,
+  args: {
+    'aria-label': 'Upload files',
+    'default-slot': `<swc-illustrated-message>${DROPZONE_SVG}<h2 slot="heading">Drag and drop your file</h2><span slot="description">${DEFAULT_DROPZONE_DESCRIPTION}</span><swc-button slot="actions" variant="accent">Browse files</swc-button></swc-illustrated-message>`,
+  },
   tags: ['overview'],
 };
 

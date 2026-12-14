@@ -11,13 +11,13 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import { InfieldButton } from '@adobe/spectrum-wc/infield-button';
 import { INFIELD_BUTTON_VALID_SIZES } from '@adobe/spectrum-wc-core/components/infield-button';
@@ -211,6 +211,10 @@ export const AccessibleLabelTest: Story = {
       <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
     </swc-infield-button>
   `,
+  parameters: {
+    // reason: an icon-only button that starts and ends with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<InfieldButton>(
       canvasElement,
@@ -530,6 +534,10 @@ export const IconOnlyMissingLabelWarningTest: Story = {
       <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
     </swc-infield-button>
   `,
+  parameters: {
+    // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<InfieldButton>(
       canvasElement,
