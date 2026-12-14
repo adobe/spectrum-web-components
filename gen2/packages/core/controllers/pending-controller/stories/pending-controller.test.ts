@@ -29,8 +29,9 @@
  * same internal button after the re-render.
  */
 
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { ensureDocumentHasFocus } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import './demo-hosts.js';
 
@@ -104,6 +105,7 @@ export const FocusRetainedTest: Story = {
     await step(
       'mouse-focus-style interaction: button receives focus',
       async () => {
+        ensureDocumentHasFocus(canvasElement);
         // Dispatch pointerdown before focus to mirror the sequence a real
         // mouse click produces (pointer-click focus, not keyboard focus).
         internalButton.dispatchEvent(

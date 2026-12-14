@@ -10,9 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import { AVATAR_VALID_SIZES } from '@adobe/spectrum-wc-core/components/avatar/index.js';
 
@@ -23,17 +22,15 @@ import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-avatar');
-
 /**
  * An avatar displays a circular profile image representing a person or entity.
  */
 const meta: Meta = {
   title: 'Avatar',
   component: 'swc-avatar',
-  args,
-  argTypes,
-  render: (args) => template(args),
+  args: {
+    size: 100,
+  },
   parameters: {
     docs: {
       subtitle: 'A circular profile image for identifying a person or entity.',
@@ -58,24 +55,20 @@ const PLACEHOLDER_SRC = './images/avatar-preview.png';
 //    PLAYGROUND STORY
 // ────────────────────
 
-// alt ?? '' guards against undefined produced by Storybook controls when
-// the user clears the alt field. Explicit stories use typed args that are always defined.
+// The outline variant gets a dark backdrop from a decorator, so the outline
+// stays visible.
 export const Playground: Story = {
-  render: (args) => html`
-    <div
-      style=${args.outline
-        ? 'padding:16px;background:linear-gradient(to right,rgb(15,23,42),rgb(51,65,85));border-radius:8px;'
-        : ''}
-    >
-      <swc-avatar
-        src=${args.src}
-        alt=${args.alt ?? ''}
-        size=${args.size}
-        ?outline=${args.outline}
-        ?disabled=${args.disabled}
-      ></swc-avatar>
-    </div>
-  `,
+  decorators: [
+    (story, { args }) => html`
+      <div
+        style=${args.outline
+          ? 'padding:16px;background:linear-gradient(to right,rgb(15,23,42),rgb(51,65,85));border-radius:8px;'
+          : ''}
+      >
+        ${story()}
+      </div>
+    `,
+  ],
   tags: ['dev'],
   args: {
     src: PLACEHOLDER_SRC,
@@ -91,7 +84,6 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: (args) => template({ ...args }),
   tags: ['overview'],
   args: {
     src: PLACEHOLDER_SRC,
@@ -105,7 +97,11 @@ export const Overview: Story = {
 
 export const Anatomy: Story = {
   render: (args) => html`
-    <swc-avatar src=${args.src} alt=${args.alt} size=${args.size}></swc-avatar>
+    <swc-avatar
+      src=${args.src}
+      alt=${args.alt || nothing}
+      size=${args.size}
+    ></swc-avatar>
   `,
   args: {
     src: PLACEHOLDER_SRC,
@@ -164,13 +160,13 @@ export const Outline: Story = {
     >
       <swc-avatar
         src=${args.src}
-        alt=${args.alt}
+        alt=${args.alt || nothing}
         size="500"
         outline
       ></swc-avatar>
       <swc-avatar
         src=${args.src}
-        alt=${args.alt}
+        alt=${args.alt || nothing}
         size="1000"
         outline
       ></swc-avatar>
@@ -191,7 +187,7 @@ export const Disabled: Story = {
   render: (args) => html`
     <swc-avatar
       src=${args.src}
-      alt=${args.alt}
+      alt=${args.alt || nothing}
       size=${args.size}
       disabled
     ></swc-avatar>

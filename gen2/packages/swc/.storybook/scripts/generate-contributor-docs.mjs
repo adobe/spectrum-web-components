@@ -38,12 +38,12 @@ const CONTRIBUTOR_DOCS_DIR = resolve(
   '../../../../CONTRIBUTOR-DOCS'
 );
 const OUTPUT_DIR = resolve(STORYBOOK_DIR, 'contributor-docs');
-const PREVIEW_FILE = resolve(STORYBOOK_DIR, 'preview.ts');
+const MAIN_FILE = resolve(STORYBOOK_DIR, 'main.ts');
 const REPO_ROOT = resolve(STORYBOOK_DIR, '../../../..');
 const GITHUB_REPO_URL =
   'https://github.com/adobe/spectrum-web-components/blob/main';
 
-// Markers for the auto-generated sort order in preview.ts
+// Markers for the auto-generated sort order in main.ts
 const SORT_ORDER_START_MARKER =
   '// GENERATED:CONTRIBUTOR-DOCS-SORT - Do not edit manually.';
 const SORT_ORDER_END_MARKER = '// GENERATED:CONTRIBUTOR-DOCS-SORT-END';
@@ -496,7 +496,7 @@ function nameToDisplayName(name) {
  * Directories that don't use numeric prefixes (e.g. `03_components/accordion`,
  * `action-button`, ...) are treated as "naturally alphabetical": Storybook's
  * alphabetical-by-kind fallback already sorts anything absent from `order`
- * correctly, so we skip emitting them. This keeps `preview.ts` (a dependency
+ * correctly, so we skip emitting them. This keeps `main.ts` (a dependency
  * of every story, per Chromatic TurboSnap) unchanged when a new component or
  * doc is added to one of these directories - only directories that use
  * numeric prefixes to express a deliberate non-alphabetical order need to be
@@ -575,27 +575,27 @@ function formatArrayAsCode(arr, baseIndent, depth = 0) {
 }
 
 /**
- * Update the sort order in preview.ts between the marker comments.
+ * Update the sort order in main.ts between the marker comments.
  *
  * @param {Array} sortOrder - The generated sort order array
  */
-function updatePreviewSortOrder(sortOrder) {
-  if (!existsSync(PREVIEW_FILE)) {
-    console.warn(`Warning: preview.ts not found at ${PREVIEW_FILE}`);
+function updateMainSortOrder(sortOrder) {
+  if (!existsSync(MAIN_FILE)) {
+    console.warn(`Warning: main.ts not found at ${MAIN_FILE}`);
     return;
   }
 
-  const content = readFileSync(PREVIEW_FILE, 'utf-8');
+  const content = readFileSync(MAIN_FILE, 'utf-8');
 
   const startIdx = content.indexOf(SORT_ORDER_START_MARKER);
   const endIdx = content.indexOf(SORT_ORDER_END_MARKER);
 
   if (startIdx === -1 || endIdx === -1) {
     console.warn(
-      'Warning: Sort order markers not found in preview.ts. Skipping sort order update.'
+      'Warning: Sort order markers not found in main.ts. Skipping sort order update.'
     );
     console.warn(
-      'Add the following markers to preview.ts around the contributor docs sort order:'
+      'Add the following markers to main.ts around the contributor docs sort order:'
     );
     console.warn(`  ${SORT_ORDER_START_MARKER}`);
     console.warn(`  ${SORT_ORDER_END_MARKER}`);
@@ -619,8 +619,8 @@ function updatePreviewSortOrder(sortOrder) {
     `${indent}${SORT_ORDER_END_MARKER}` +
     content.slice(lineEnd);
 
-  writeFileSync(PREVIEW_FILE, newContent, 'utf-8');
-  console.log(`Updated sort order in ${relative(process.cwd(), PREVIEW_FILE)}`);
+  writeFileSync(MAIN_FILE, newContent, 'utf-8');
+  console.log(`Updated sort order in ${relative(process.cwd(), MAIN_FILE)}`);
 }
 
 /**
@@ -662,14 +662,14 @@ function main() {
     `\nGenerated ${converted} .mdx files in ${relative(process.cwd(), OUTPUT_DIR)}`
   );
 
-  // Update the sort order in preview.ts
+  // Update the sort order in main.ts
   // Structure: ['Contributor documentation', 'Contributor guides', [...], 'Style guide', [...], ...]
   // 'Contributor documentation' is the index page, followed by alternating category/children pairs
   const sortOrder = [
     'Contributor documentation',
     ...buildSortOrder(CONTRIBUTOR_DOCS_DIR),
   ];
-  updatePreviewSortOrder(sortOrder);
+  updateMainSortOrder(sortOrder);
 }
 
 main();

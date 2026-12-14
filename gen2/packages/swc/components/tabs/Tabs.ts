@@ -14,6 +14,9 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 
 import { TabsBase } from '@adobe/spectrum-wc-core/components/tabs';
 
+import { Tab } from './Tab.js';
+import { TabPanel } from './TabPanel.js';
+
 import styles from './tabs.css';
 
 /**
@@ -43,6 +46,9 @@ import styles from './tabs.css';
  * </swc-tabs>
  */
 export class Tabs extends TabsBase {
+  public static override readonly tagName = 'swc-tabs';
+  public static override readonly dependencies = [Tab, TabPanel];
+
   /**
    * @internal
    *
@@ -70,7 +76,7 @@ export class Tabs extends TabsBase {
         class="tablist"
         aria-label=${this.accessibleLabel || nothing}
         aria-orientation=${ifDefined(
-          this.direction === 'vertical' ? 'vertical' : undefined
+          this.resolvedDirection === 'vertical' ? 'vertical' : undefined
         )}
         aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
         @click=${this.handleClick}
