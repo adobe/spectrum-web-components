@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { StatusMatrix } from '../blocks/StatusMatrix';
+
+<Meta title="Component status" />
+
+# Component status
+
+This page lists every gen2 component with its release status and the version it first shipped in. Each row links to the component's migration guide, accessibility docs, and Figma design. The page is generated from the component source, so it stays current as components change.
+
+## Where the data comes from
+
+- **Status:** the `@status` JSDoc tag on the component class, read from the custom elements manifest. Components that don't set `@status` yet show **Migrated (fallback)**, which comes from the `migrated` tag on their stories.
+- **Since:** the `@since` JSDoc tag on the component class. These values aren't stamped by release automation yet, so treat them as approximate.
+- **Migration guide:** the component's `migration-guide.mdx` page, when one exists.
+- **Accessibility docs:** the **Accessibility** section of the component's docs page, when one exists.
+- **Figma:** the `parameters.design.url` value on the component's stories.
+
+**Not set** or **None** means the source doesn't provide that value yet.
+
+<StatusMatrix />
