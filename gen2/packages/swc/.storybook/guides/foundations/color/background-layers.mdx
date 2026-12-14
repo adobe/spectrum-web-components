@@ -1,0 +1,41 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { SpectrumContent } from '../SpectrumContent';
+
+<Meta title="Foundations/Color/Background layers" />
+
+# Background layers
+
+<SpectrumContent
+  id="background-layers"
+  fallbackUrl="https://spectrum.adobe.com/foundations/color/background-layers"
+/>
+
+## Background layers in Spectrum Web Components
+
+Each background layer is a custom property in `@adobe/spectrum-wc/swc.css`. The values below match the layering table above.
+
+| Background layer | Token                               | Light theme | Dark theme |
+| ---------------- | ----------------------------------- | ----------- | ---------- |
+| Elevated         | `--swc-background-elevated-color`   | `gray-25`   | `gray-75`  |
+| Layer 2          | `--swc-background-layer-2-color`    | `gray-25`   | `gray-75`  |
+| Layer 1          | `--swc-background-layer-1-color`    | `gray-50`   | `gray-50`  |
+| Pasteboard       | `--swc-background-pasteboard-color` | `gray-100`  | `gray-25`  |
+| Base             | `--swc-background-base-color`       | `gray-25`   | `gray-25`  |
+
+Elevated surfaces also need a drop shadow. Pair `--swc-background-elevated-color` with `box-shadow: var(--swc-drop-shadow-elevated);`.
+
+```css
+.app-frame {
+  background-color: var(--swc-background-layer-1-color);
+}
+
+.canvas {
+  background-color: var(--swc-background-layer-2-color);
+}
+
+.floating-panel {
+  background-color: var(--swc-background-elevated-color);
+  box-shadow: var(--swc-drop-shadow-elevated);
+}
+```

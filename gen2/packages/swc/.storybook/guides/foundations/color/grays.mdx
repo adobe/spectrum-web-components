@@ -1,0 +1,20 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { SpectrumContent } from '../SpectrumContent';
+
+<Meta title="Foundations/Color/Grays" />
+
+# Grays
+
+<SpectrumContent
+  id="grays"
+  fallbackUrl="https://spectrum.adobe.com/foundations/color/grays"
+/>
+
+## Grays in Spectrum Web Components
+
+Each gray is a `--swc-gray-{25–1000}` custom property in `@adobe/spectrum-wc/swc.css`, defined with `light-dark()` so one token covers both themes. For example, `--swc-gray-25` is white in the light theme and near-black in the dark theme.
+
+- Prefer semantic tokens over raw grays. Use the [background layer](/docs/guides-foundations-color-background-layers--docs) tokens for surfaces and `--swc-neutral-content-color-default` or `--swc-neutral-subdued-content-color-default` for text and icons.
+- Reach for a raw gray only when no semantic token describes the use, such as a custom illustration or a decorative divider.
+- Spectrum Web Components ships one dark theme, matching the single dark theme described above. Set it with the `swc-theme--dark` class. See [Theme and scales](/docs/guides-customization-theme-and-scales--docs).

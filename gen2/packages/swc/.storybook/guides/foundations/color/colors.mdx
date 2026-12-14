@@ -1,0 +1,42 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { SpectrumContent } from '../SpectrumContent';
+
+<Meta title="Foundations/Color/Colors" />
+
+# Colors
+
+<SpectrumContent
+  id="colors"
+  fallbackUrl="https://spectrum.adobe.com/foundations/color/colors"
+/>
+
+## Color in Spectrum Web Components
+
+Every Spectrum color is a `--swc-*` custom property in `@adobe/spectrum-wc/swc.css`. Use these tokens in your own styles so your UI matches Spectrum components and adapts to light and dark themes.
+
+### Token families
+
+| Family            | Tokens                                                                                                                               | Use for                                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Hues              | `--swc-{hue}-{100–1600}`, for example `--swc-blue-900`                                                                               | Non-semantic color, such as categories, labels, and illustrations       |
+| Grays             | `--swc-gray-{25–1000}`                                                                                                               | Text, borders, and surfaces when no semantic token fits                 |
+| Background layers | `--swc-background-base-color`, `--swc-background-layer-1-color`, `--swc-background-layer-2-color`, `--swc-background-elevated-color` | Application hierarchy, from the base canvas up to raised surfaces       |
+| Semantic          | `--swc-{accent,informative,negative,positive,notice,neutral}-*`, for example `--swc-negative-visual-color`                           | Meaning, such as status, emphasis, and feedback                         |
+| Content           | `--swc-neutral-content-color-default`, `--swc-neutral-subdued-content-color-default`, `--swc-disabled-content-color`                 | Text and icons that need to meet contrast minimums on background layers |
+
+The available hues are red, orange, yellow, chartreuse, celery, green, seafoam, cyan, blue, indigo, purple, fuchsia, magenta, pink, turquoise, cinnamon, brown, and silver.
+
+### Apply the usage guidelines
+
+- **Don't create your own colors**: reference a token, such as `color: var(--swc-gray-800);`, instead of a hex or `rgb()` value.
+- **Create hierarchy with background layer colors**: set page and panel backgrounds with the background layer tokens, not with grays, so the hierarchy holds in both themes.
+- **Provide sufficient contrast**: use the content tokens for text and icons placed on background layers.
+- **Programmatic color changes**: do not adjust tokens with `color-mix()`, relative color syntax, or `filter`. Pick a different index in the same family instead.
+- **Color backgrounds**: on colored or image backgrounds, use a component's `static-color` attribute where it's available, for example `<swc-button static-color="white">`.
+
+### Themes
+
+Color tokens use the CSS `light-dark()` function, so their values follow the `color-scheme` of the element they're used on. Set the theme with the `swc-theme--light`, `swc-theme--dark`, or `swc-theme--adaptive` class. See [Theme and scales](/docs/guides-customization-theme-and-scales--docs).
+
+To adjust a brand color, reassign an existing token rather than adding a new one. See [Globally override design tokens](/docs/guides-customization-component-styles--docs#globally-override-design-tokens).
