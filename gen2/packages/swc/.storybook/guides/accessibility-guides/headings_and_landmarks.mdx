@@ -2,84 +2,87 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Accessibility/Headings and landmarks" />
 
+{/* page-type: explanation */}
+
 # Headings and landmarks
 
-## Overview
+Understand how headings and landmarks give screen reader users a map of the page, and how to mark them up around Spectrum Web Components.
 
-Landmarks and headings are the two main ways many screen reader users **scan a page** without reading it from top to bottom. Landmarks name large regions, like main content, navigation, or a page's header. Headings (`h1`–`h6`) form a nested outline inside those regions. Together, they should match the real structure of the screen.
+- **For:** application developers and contributors
 
-### How screen readers use headings and landmarks
+## How screen reader users move through a page
 
-Together, landmarks and headings form a navigation map for people who don't use visual scanning. In [browse (or document)](/docs/guides-accessibility-screen-reader-testing--docs) mode, screen reader users are not limited to a single, linear read-through: they can jump to significant segments of content using landmarks and headings, often with dedicated shortcuts.
+Many screen reader users scan a page by jumping between landmarks and headings instead of reading from top to bottom. Landmarks name large regions, such as main content, navigation, or the page header. Headings (`h1` to `h6`) form a nested outline inside those regions, and together they should match the real structure of the screen.
 
-- **Headings:** Many screen readers let users move from heading to heading with one key. For example, NVDA and JAWS on Windows use <kbd>H</kbd> for the next heading and <kbd>Shift</kbd> + <kbd>H</kbd> for the previous heading. VoiceOver on macOS has its own heading navigation in the rotor and related commands. A logical `h1`–`h6` tree makes that a reliable outline of the page.
-- **Landmarks:** The same browse mode usually exposes a landmarks (or "regions") list or rotor entry so users can jump to main, navigation, complementary content, or other regions on the page. The exact shortcuts may differ. For example, NVDA uses <kbd>D</kbd>, JAWS uses <kbd>R</kbd>, and VoiceOver uses landmark rings in the rotor (see the table in [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs#screen-reader-modes)). A small set of clear, uniquely-labeled landmarks is just as important as a good heading hierarchy for helping users navigate a page.
+In browse mode, most screen readers move between headings with one key. NVDA and JAWS use <kbd>H</kbd> for the next heading and <kbd>Shift</kbd> + <kbd>H</kbd> for the previous one.
 
-For a full shortcut list, an overview of screen reader modes (including browse and focus), and a workflow for testing, see [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs).
+Screen readers also list landmarks: NVDA uses <kbd>D</kbd>, JAWS uses <kbd>R</kbd>, and VoiceOver uses the landmarks rotor. For all shortcuts and modes, see [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs).
 
-The sections that follow go deeper into markup: the [related WCAG 2.2 success criteria](#related-wcag-success-criteria) table, landmarks (including when too many adds noise), heading levels and `aria` patterns, and [practical notes for Spectrum Web Components](#examples-in-a-spectrum-web-components-context) (for example, `heading-level`, slotted vs shadow headings). When you are ready to check the outline in the browser, the WAVE extension's **Structure** tab lists headings and regions, and also flags gaps or odd levels. See [WAVE toolbar testing](/docs/guides-accessibility-wave-toolbar-testing--docs#structure-tab) for more information.
-
-> **Note:** This guide is about markup and page structure. It works alongside [screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs), [keyboard testing](/docs/guides-accessibility-keyboard-testing--docs), and [semantic HTML and ARIA](/docs/guides-accessibility-semantic-html-and-aria--docs).
+A small set of clear, uniquely labeled landmarks matters as much as a logical heading outline.
 
 ## Headings
 
-HTML heading elements are the only reliable way to expose a section outline to assistive technology and match the user experience of navigating by heading. Keep these basics in mind when you mark up titles and subsections.
+Headings create structure, not visual size. HTML heading elements are the only reliable way to expose a section outline to assistive technology.
 
-- Use native heading elements: `h1`–`h6`
-- **Rank** indicates level in the outline: `h1` is the top level, `h2` is a subsection of the nearest higher section, and so on
-- Organize content so headings reflect the real structure of the page, not only font size
-
-### Use headings semantically
-
-Headings create structure, not just a visual hierarchy. Use real heading elements for section titles and CSS (or design system typography tokens) for appearance. A clear visual hierarchy that matches the semantic hierarchy helps everyone, including people with low vision or cognitive disabilities.
-
-### Avoid skipping heading levels
-
-Jumping from `h1` to `h3` without an `h2` can break the outline for users who navigate by heading level. They may think a subsection is missing. Fix styling with CSS if you need a smaller visual size while keeping the correct semantic level (for example, an `h2` that looks smaller).
+| Rule                                                                      | Why                                                                                                                          |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Use native `h1` to `h6` elements.                                         | Assistive technology exposes them as headings and lets users move between them.                                              |
+| Choose each level by its rank in the outline.                             | `h1` is the top level, and `h2` is a subsection of the nearest higher section.                                               |
+| Set visual size with CSS or typography tokens, not by changing the level. | A visual hierarchy that matches the semantic one helps everyone, including people with low vision or cognitive disabilities. |
+| Do not skip levels, such as `h1` straight to `h3`.                        | Users who navigate by heading level may think a subsection is missing.                                                       |
 
 ## Landmarks
 
-Landmark regions identify major areas of a page. In HTML, elements such as `main`, `nav`, `header`, `footer`, and `aside` (and, when named, `section`, see [MDN: the `section` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/section#accessibility)) expose familiar roles so assistive technology can list them in a "landmarks" or rotor view. How semantics map to the accessibility tree is also summarized in [How semantics help assistive technologies](/docs/guides-accessibility-semantic-html-and-aria--docs#how-semantics-help-assistive-technologies) in [Semantic HTML and ARIA](/docs/guides-accessibility-semantic-html-and-aria--docs). For how users move by landmark in browse mode, see [How screen readers use headings and landmarks](#how-screen-readers-use-headings-and-landmarks).
+Landmark regions identify the major areas of a page, and assistive technology lists them in a landmarks view or rotor. Use the native elements `main`, `nav`, `header`, `footer`, and `aside`, and `section` only when it has an accessible name ([MDN: the `section` element](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/section#accessibility)). Label each one with `aria-label` or `aria-labelledby` when the same landmark type repeats on a page.
 
-### Prefer native HTML landmarks to ARIA-only landmarks
+### Prefer native landmarks to ARIA roles
 
-See [Why prefer semantic elements](/docs/guides-accessibility-semantic-html-and-aria--docs#why-prefer-semantic-elements) and [ARIA as a secondary method](/docs/guides-accessibility-semantic-html-and-aria--docs#aria-as-a-secondary-method) in [Semantic HTML and ARIA](/docs/guides-accessibility-semantic-html-and-aria--docs): prefer native landmark elements when they match the job, and add ARIA only when HTML cannot express the needed role or relationship. In practice, use `main`, `nav`, `header`, `footer`, and `aside` in the light DOM (with appropriate labels where a landmark type can repeat) instead of generic `div`s with ARIA `role` attributes, unless a pattern in the [ARIA authoring practices guide (APG)](https://www.w3.org/WAI/ARIA/apg/) calls for a specific widget role. The same "prefer HTML" point appears in MDN's [ARIA `region` role: Best practices, Prefer HTML](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/region_role#prefer_html).
+Use native landmark elements in light DOM instead of `div` elements with an ARIA `role`. Add a role only when a pattern in the [ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/) calls for a specific widget role. MDN's [`region` role: Prefer HTML](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/region_role#prefer_html) makes the same point, and [Semantic HTML and ARIA](/docs/guides-accessibility-semantic-html-and-aria--docs) explains why native elements come first.
 
-### Don't overuse landmarks
+### Do not overuse landmarks
 
-Landmark roles are meant to label broad parts of the layout. Adding extra `region` (or `role="region"`) boundaries can add noise in the landmarks list. This makes the overall structure harder to understand, and gets in the way of quick navigation, similar to adding redundant utilities elsewhere on the page. The [ARIA `region` role, Accessibility concerns](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/region_role#accessibility_concerns) section on MDN recommends using landmarks sparingly, and reconsidering the page's structure if you need "too many" regions. If no dedicated landmark type fits, revisit headings and the real information architecture before defaulting to generic `region` after generic `region`.
+Landmarks label broad parts of the layout. Each extra `region` (or `role="region"`) adds noise to the landmarks list, which makes the structure harder to understand and slows navigation. MDN's [`region` role: Accessibility concerns](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/region_role#accessibility_concerns) recommends using landmarks sparingly.
 
-## Using headings and landmarks together
+If no dedicated landmark type fits, revisit the headings and the real information architecture before you add another generic `region`.
 
-### Headings for fixed regions (for example, sidebars)
+## Headings and landmarks together
 
-A sidebar or repeated block that is the same on every page may use a self-contained mini-outline, like its own `h2` for "On this page", which does not follow the main content's next level. This is a common pattern. What matters is **consistency** and clarity so users are not disoriented when they move between main and complementary content. Prefer landmarks (`aside`, `nav`, and the [complementary](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/complementary_role) role where appropriate) and clear labels so the purpose of the region is obvious.
+### Repeated regions, such as sidebars
 
-### Main content and navigation order
+A sidebar that repeats on every page can have its own mini-outline. For example, its `h2` "On this page" doesn't follow the main content's next level. This is a common pattern, and consistency keeps users oriented as they move between main and complementary content.
 
-The first heading in main content is often the page's primary topic. If site-wide navigation and banners come first in the DOM, they should still be correctly marked (`nav`, `header`, landmarks) so users can skip to `main` (for example, skip links for [bypass blocks](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html)). Do not put the main page's `h1` in a place other than the primary content if doing so would misrepresent the document in the outline. [WAVE's **Structure** tab](/docs/guides-accessibility-wave-toolbar-testing--docs#structure-tab) can help you review this.
+Use `aside`, `nav`, or the [`complementary`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Roles/complementary_role) role with a clear label so the region's purpose is obvious.
 
-For how screen readers use headings in browse mode, see [How screen readers use headings and landmarks](#how-screen-readers-use-headings-and-landmarks). For platform shortcuts, see [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs).
+### Main content and skip links
 
-### Sections and `aria-labelledby`
+The first heading in main content is often the page's primary topic. When site navigation and banners come first in the DOM, mark them with `header` and `nav`. Then add a skip link to `main` ([WCAG 2.2 success criterion 2.4.1 Bypass blocks, Level A](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html)).
 
-For a region with a heading, you can associate the heading with the section using `aria-labelledby` on the sectioning element, pointing to the heading's `id`. That strengthens the programmatic relationship for assistive technology. See [Semantic HTML and ARIA](/docs/guides-accessibility-semantic-html-and-aria--docs) for how light-DOM structure fits custom elements. Do not use heading markup only for visual weight.
+Keep the page's `h1` in the primary content, so the outline doesn't misrepresent the document.
 
-## Examples in a Spectrum Web Components context
+### Sections named by their heading
 
-Custom elements in this library often compose with content you provide in the light DOM. You are responsible for landmarks, headings, and labels for those components.
+To name a section with its heading, add `aria-labelledby` to the sectioning element and point it at the heading's `id`. That strengthens the programmatic relationship for assistive technology. Do not use heading markup only for visual weight.
 
-Use native landmark wrappers, like `main` or `nav`, in the page shell where you control the markup. Some components take a heading as **slotted** content, so use a real `h1`–`h6` in the light DOM where the API allows. Other components **render a heading in the shadow DOM**. This is because they typically have a default heading level and expose a **`heading-level`** attribute (or a matching property), meaning the **rendered** heading level matches what you need in the document outline. When using any component that surfaces a heading, whether slotted or shadow, **choose levels that match the page hierarchy**. WAVE's **Structure** tab is a quick way to confirm the combined outline — see [WAVE toolbar testing](/docs/guides-accessibility-wave-toolbar-testing--docs#structure-tab).
+## Headings and landmarks in Spectrum Web Components
 
-Patterns that work well:
+Components often compose with content you provide in light DOM, so you own the landmarks, headings, and labels around them.
 
-1. **One main topic per view:** A single `h1` for the page or view title, then `h2` for major sections, `h3` for subsections.
-2. **Component + heading:** Place a native heading before a block of related components so that the section is named in the outline (for example, use an `h2` "Actions" before a row of buttons).
-3. **Avoid fake headings:** Do not use a `div` or `span` with large text when the content is a title. Instead, use the appropriate `h1`-`h6` and style it.
-4. **Dialogs and cards:** If a dialog or card has a title, expose it with a real heading or an appropriate accessible name (for example, `aria-labelledby` pointing to the title string), following the component's documentation.
-5. **Check the component's docs:** Slot versus shadow heading behavior and the APIs for exact `heading-level`s (or `level`s) can differ by component. Align every heading with the surrounding `h1`-`h6` structure.
+| Where the heading or region comes from | What to do                                                                                                                                      |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Your page shell                        | Use native landmark wrappers, such as `main` and `nav`, where you control the markup.                                                           |
+| A slotted heading                      | Slot a real `h1` to `h6` element in light DOM where the component's API allows.                                                                 |
+| A heading rendered in shadow DOM       | Set the component's `heading-level` attribute or matching property, which overrides its default level, so the rendered level fits your outline. |
 
-Example (illustrative only — tag names may match your app's `swc` elements):
+Slot or shadow heading behavior and the exact `heading-level` or `level` API differ by component, so check each component's docs. Whichever source a heading comes from, choose levels that match the page hierarchy.
+
+| Pattern            | What works                                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| One topic per view | One `h1` for the page or view title, then `h2` for major sections and `h3` for subsections.                                   |
+| Component groups   | A native heading before a group of related components names the section, such as an `h2` "Actions" before a row of buttons.   |
+| Titles             | A styled `h1` to `h6` element, never a `div` or `span` with large text.                                                       |
+| Dialogs and cards  | A real heading or an accessible name for the title, such as `aria-labelledby` pointing to it, following the component's docs. |
+
+This example is illustrative; use your app's own `swc-*` elements.
 
 ```html
 <header>
@@ -100,29 +103,15 @@ Example (illustrative only — tag names may match your app's `swc` elements):
 </main>
 ```
 
-After you build, use [WAVE’s **Structure** tab](/docs/guides-accessibility-wave-toolbar-testing--docs#structure-tab) on the running page to confirm the outline matches what you ship.
-
 ## Related WCAG success criteria
 
-| Criterion  | Short name             | WAI “Understanding” link                                                                       |
-| ---------- | ---------------------- | ---------------------------------------------------------------------------------------------- |
-| **1.3.1**  | Info and relationships | [Understanding 1.3.1](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html) |
-| **2.4.1**  | Bypass blocks          | [Understanding 2.4.1](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html)          |
-| **2.4.6**  | Headings and labels    | [Understanding 2.4.6](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html)    |
-| **2.4.10** | Section headings       | [Understanding 2.4.10](https://www.w3.org/WAI/WCAG22/Understanding/section-headings.html)      |
+| Success criterion            | Level | Understanding document                                                                         |
+| ---------------------------- | ----- | ---------------------------------------------------------------------------------------------- |
+| 1.3.1 Info and relationships | A     | [Understanding 1.3.1](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html) |
+| 2.4.1 Bypass blocks          | A     | [Understanding 2.4.1](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html)          |
+| 2.4.6 Headings and labels    | AA    | [Understanding 2.4.6](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html)    |
+| 2.4.10 Section headings      | AAA   | [Understanding 2.4.10](https://www.w3.org/WAI/WCAG22/Understanding/section-headings.html)      |
 
-## Related guides and resources
+## Next step
 
-**In Storybook**
-
-- [Overview](/docs/guides-accessibility-overview--docs): all accessibility guides in this section
-- [WAVE toolbar testing](/docs/guides-accessibility-wave-toolbar-testing--docs): use the **Structure** tab to verify headings and regions
-- [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs): heading and landmark navigation shortcuts, testing workflow
-- [Keyboard testing](/docs/guides-accessibility-keyboard-testing--docs): focus order and tab order
-- [Semantic HTML and ARIA](/docs/guides-accessibility-semantic-html-and-aria--docs): why prefer native elements, ARIA as secondary, and light-DOM expectations
-- [Accessibility resources](/docs/guides-accessibility-accessibility-resources--docs): broader links
-
-**W3C WAI**
-
-- [Page structure: headings (tutorial)](https://www.w3.org/WAI/tutorials/page-structure/headings/)
-- [Page structure (overview)](https://www.w3.org/WAI/tutorials/page-structure/)
+Check the rendered outline in the **Structure** tab with [WAVE toolbar testing](/docs/guides-accessibility-wave-toolbar-testing--docs).

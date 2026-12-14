@@ -2,23 +2,19 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Accessibility/Semantic HTML and ARIA" />
 
+{/* page-type: explanation */}
+
 # Semantic HTML, ARIA, and cross-root accessibility
 
-This guide explains how to think about **semantic HTML** and **WAI-ARIA** when building or consuming Spectrum Web Components. It also covers **cross-root ARIA** limitations in shadow DOM and why they matter for custom elements. For how **landmarks** and **headings** should shape an entire page, see [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs). You can also **check** the rendered outline with [WAVE toolbar testing](/docs/guides-accessibility-wave-toolbar-testing--docs#structure-tab).
+Decide when native HTML is enough, when to add ARIA, and why shadow DOM breaks ID-based ARIA relationships in custom elements.
 
-## Semantics and HTML
+- **For:** application developers and contributors
 
-### What semantic HTML means
+## Native HTML first
 
-**Semantic HTML** uses elements whose built-in meaning matches the purpose of the content. Browsers, search engines, and assistive technologies can understand that meaning without extra hints. Examples include `button` for an action, `a` for navigation, `main` for primary content, and heading elements (`h1`-`h6`) for document structure.
+Semantic HTML uses elements whose built-in meaning matches the content's purpose, such as `button` for an action and `a` for navigation. Native elements carry roles, keyboard behavior, and state that assistive technology already understands. They need less custom code, age better as platforms improve, and reduce the need for ARIA.
 
-### Why prefer semantic elements
-
-Native HTML elements carry **roles**, **keyboard behavior**, and **state** that assistive technologies already understand. They tend to be more robust, require less custom code, and age better as platforms improve. Starting with the right element reduces the need for ARIA and lowers the risk of incorrect or incomplete accessibility implementations.
-
-### Semantic vs non-semantic examples
-
-**Prefer** elements whose name matches the job:
+Use the element whose name matches the job:
 
 ```html
 <button type="button">Save</button>
@@ -27,7 +23,7 @@ Native HTML elements carry **roles**, **keyboard behavior**, and **state** that 
 <input id="email" type="email" autocomplete="email" />
 ```
 
-**Avoid** generic elements when a native one exists:
+Avoid generic elements when a native one exists:
 
 ```html
 <!-- Avoid: div styled as a button -->
@@ -37,79 +33,64 @@ Native HTML elements carry **roles**, **keyboard behavior**, and **state** that 
 <span class="link" onclick="go()">Read the documentation</span>
 ```
 
-If you must use a non-interactive wrapper for layout, keep **real** controls, like `button` elements, `a` elements, or other form elements inside it.
+If you need a non-interactive wrapper for layout, keep real controls, such as `button`, `a`, and form elements, inside it.
 
-### How semantics help assistive technologies
+## How semantics reach assistive technology
 
-Screen readers and other assistive technologies expose an **accessibility tree** derived from the DOM. Semantic elements map to familiar roles and names. For example, a `button` is announced as a button, and a labeled text field exposes its label association. Headings define an **outline** to aid in page navigation. Landmark regions, like `main`, `nav`, or `header`, can help users jump to the right part of the page. See [Understanding success criterion 1.3.1: info and relationships](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html) in WCAG 2.2 for why programmatic relationships and structure matter. Practical guidance is found in our guide about [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs) (outlines, `aria-labelledby`, and avoiding **too many** generic regions), as well as how to perform in-browser **verification** with [WAVE](/docs/guides-accessibility-wave-toolbar-testing--docs#structure-tab).
+Assistive technology reads an **accessibility tree** that the browser derives from the DOM. Semantic elements map to familiar roles and names: a `button` is announced as a button, and a labeled text field exposes its label. Headings form an outline, and landmarks such as `main`, `nav`, and `header` let users jump to the right part of the page.
 
-## ARIA as a secondary method
+[WCAG 2.2 success criterion 1.3.1 Info and relationships (Level A)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html) requires this structure to be programmatically determinable. For outline and landmark markup, see [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs).
 
-### What ARIA is
+## When to use ARIA
 
-**WAI-ARIA** (Accessible Rich Internet Applications) is a set of attributes that refine or expose accessibility information in the accessibility tree — roles, states, properties, and relationships between nodes. The formal rules live in [WAI-ARIA 1.2](https://www.w3.org/TR/wai-aria-1.2/). Patterns for common widgets are described in the [ARIA authoring practices guide (APG)](https://www.w3.org/WAI/ARIA/apg/).
+[WAI-ARIA 1.2](https://www.w3.org/TR/wai-aria-1.2/) (Accessible Rich Internet Applications) attributes add or refine roles, states, properties, and relationships in the accessibility tree. Use ARIA only when native HTML can't express the role, state, or relationship you need, as the [first rule of ARIA use](https://www.w3.org/TR/using-aria/#rule1) states. For widget roles and keyboard models, follow the [ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/).
 
-### When to use ARIA
+| Use ARIA for                                                  | Example                                                                     |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------- | --- |
+| Open or closed state on a disclosure or menu button           | `aria-expanded` and `aria-controls`, often in addition to a native `button` |
+| Status messages that update without moving focus              | An `aria-live` region, when no native element conveys the update.           | .   |
+| Validation messages that native labeling can't clearly relate | `aria-invalid` and `aria-describedby` on the field                          |
 
-Use ARIA **only when native HTML cannot express the needed role, state, or relationship**.
+| Avoid                                                  | Why                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `role="button"` on a `div` instead of a `button`       | You lose native keyboard activation and other platform behavior unless you reimplement all of it.                                                                                                                                                                                    |
+| Redundant roles, such as `role="button"` on a `button` | The element already implies the role.                                                                                                                                                                                                                                                |
+| Large `aria-label` values that duplicate visible text  | Prefer a visible label with a native `<label>` or `aria-labelledby`. See [MDN: `aria-label`](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label) and the APG [Read me first](https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/). |
 
-### Appropriate ARIA examples
+## Custom elements and the host node
 
-- **`aria-expanded`**, **`aria-controls`**: on a disclosure or menu button when you need to expose the open or closed state and related content (often **in addition** to a native `button`)
-- **`aria-live`** regions: for status messages that update without moving focus, when no native element conveys the update
-- **`aria-invalid`** and **`aria-describedby`**: tying validation messages to fields when relationships from native labeling are unclear
+Custom elements such as `<swc-*>` often have no specific HTML role on the host. Spectrum Web Components usually render native controls inside shadow DOM, or expose ARIA on the host where the implementation supports it.
 
-### Patterns to avoid
+- **Contributors:** delegate to native elements inside the shadow tree, and document the light DOM structure consumers must provide, such as labels and headings.
+- **Consumers:** own heading levels and page landmarks in the app shell; see [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs) for `heading-level` and slots.
 
-- **`role="button"`** on a `div` instead of a real `button` — you lose native keyboard activation and many other platform behaviors unless you reimplement them completely.
-- **Redundant ARIA** on elements that already imply the role (for example, `role="button"` on a `button`).
-- **Large `aria-label` values** that duplicate visible text. Prefer visible labels and `aria-labelledby` or a native `<label>` when possible. See [MDN: ARIA labels](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Reference/Attributes/aria-label) and the APG [read me first](https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/) for naming guidance.
+## Why ID references break across shadow roots
 
-### Custom elements and the host node
+Many ARIA attributes, such as `aria-labelledby`, `aria-describedby`, and `aria-controls`, reference other elements by `id`. Shadow DOM scopes `id` values to one tree, so references don't cross from light DOM into a shadow root or between shadow roots. A label in the page can't reference an input inside a component's shadow tree, and two components can't reference each other's internal nodes.
 
-Custom elements such as `<swc-*>` are often **not** mapped to a specific HTML role on the host. Components in this library typically project **native** controls inside shadow DOM or expose appropriate ARIA on the host where the implementation supports it. When authoring features, prefer **delegating** to native elements inside the shadow tree and documenting the required light DOM structure, like labels and headings, for consumers. Consumers document **heading** levels and page **landmarks** in app shells. See [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs) for `heading-level`, slots, and end-to-end outline patterns.
+Alice Boxhall explains this tension in [How shadow DOM and accessibility are in conflict](https://blogs.igalia.com/alice/how-shadow-dom-and-accessibility-are-in-conflict/). Nolan Lawson covers it in [Shadow DOM and accessibility: the trouble with ARIA](https://nolanlawson.com/2022/11/28/shadow-dom-and-accessibility-the-trouble-with-aria/).
 
-## Cross-root ARIA challenges
+## Proposed cross-root fixes
 
-### The problem
+Two proposals address the problem, and neither has shipped broadly. Validate either one in your target browsers and assistive technology before you rely on it.
 
-Many ARIA attributes express **relationships by ID** — for example, `aria-labelledby`, `aria-describedby`, and `aria-controls` reference other elements by `id`. **Shadow DOM** scopes `id` values to a single shadow tree. References do not cross from light DOM into a shadow root, or from one shadow root to another, in the same way as they would within a single tree. This breaks patterns that work in flat HTML, such as a label in the page referencing an input inside a component’s shadow tree, or 2 separate components referencing each other’s internal nodes.
+| Aspect       | Cross-root ARIA delegation                                                                                                                            | Reference target                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What it does | Delegates selected ARIA attributes from a custom element host to nodes inside its shadow tree, similar in spirit to `delegatesFocus`.                 | Lets a shadow root name a single internal element that receives ID-based references pointing at the host. For example, a light DOM `<label for="…">` that targets the host labels the `<input>` in its shadow tree.                                                                                                                                                                                                                                                           |
+| Covers       | Selected ARIA attributes                                                                                                                              | ARIA relationship attributes, such as `aria-labelledby` and `aria-controls`, and other HTML element reference attributes                                                                                                                                                                                                                                                                                                                                                      |
+| Status       | Proposal; [Leo Balter](https://github.com/leobalter) maintains an explainer and draft ideas                                                           | Narrower in scope, and not fully supported in production browsers; availability depends on version and experimental flags                                                                                                                                                                                                                                                                                                                                                     |
+| Sources      | [Hosted explainer](https://leobalter.github.io/cross-root-aria-delegation/) and [repository](https://github.com/leobalter/cross-root-aria-delegation) | [WICG explainer](https://github.com/WICG/webcomponents/blob/gh-pages/proposals/reference-target-explainer.md), [Chrome platform status](https://cr-status.appspot.com/feature/5188237101891584), [author overview by Alice Boxhall](https://blogs.igalia.com/alice/reference-target-having-your-encapsulation-and-eating-it-too/), and [Can I use… `shadowrootreferencetarget`](https://caniuse.com/mdn-html_elements_template_shadowrootreferencetarget) for current support |
 
-This tension between encapsulation and accessibility relationships is explained in [How shadow DOM and accessibility are in conflict](https://blogs.igalia.com/alice/how-shadow-dom-and-accessibility-are-in-conflict/) (Alice Boxhall) and [Shadow DOM and accessibility: the trouble with ARIA](https://nolanlawson.com/2022/11/28/shadow-dom-and-accessibility-the-trouble-with-aria/) (Nolan Lawson).
+## Workarounds until cross-root support ships
 
-### Cross-root ARIA delegation (emerging)
+Until cross-root solutions are widely available, teams often use one of these workarounds:
 
-**Cross-root ARIA delegation** is a proposed direction that would let authors delegate selected ARIA attributes from a custom element host to nodes inside its shadow tree (similar in spirit to `delegatesFocus`). [Leo Balter](https://github.com/leobalter) maintains an explainer and draft ideas in the [cross-root ARIA delegation repository](https://github.com/leobalter/cross-root-aria-delegation) and [hosted explainer](https://leobalter.github.io/cross-root-aria-delegation/).
+- **Mirror the name:** set an accessible name on the host, such as `aria-label`, when internal labeling can't reference external nodes.
+- **Use light DOM:** slot labeling elements, or keep parts that need ID references in light DOM.
+- **Restructure:** keep relationships within one tree, the host and its own shadow root.
 
-**Reference target** (below) is a related and more narrowly scoped proposal for forwarding ID-based references to a single element inside the shadow root. Both remain **forward-looking** until browsers ship them broadly. Validate these behaviors in your target browsers and assistive technology matrix.
+These workarounds can be fragile or verbose. Shipping an accessible component includes documenting what consumers must provide, such as visible text, `for` and `id` pairs in light DOM, and heading structure.
 
-### Reference target (cross-root ARIA)
+## Next step
 
-**Reference target** lets a shadow root declare which **internal element** should receive **ID-based references** that point at the **host** — for example, a `<label for="…">` in the light DOM that targets a custom element whose shadow tree contains the real `<input>`. The same resolution model is intended to apply to many **ARIA relationship attributes** (such as `aria-labelledby` and `aria-controls`) and other HTML **element reference** attributes, so the host can stand in for an enclosed native control without exposing shadow internals as separate IDs to the page.
-
-- **Specification and design background**: [Reference target for cross-root ARIA (explainer)](https://github.com/WICG/webcomponents/blob/gh-pages/proposals/reference-target-explainer.md) in the WICG Web Components proposals repository.
-- **Implementation tracking**: [Chrome platform status: reference target](https://cr-status.appspot.com/feature/5188237101891584).
-- **Overview for authors**: [Reference target: having your encapsulation and eating it too](https://blogs.igalia.com/alice/reference-target-having-your-encapsulation-and-eating-it-too/) (Alice Boxhall).
-
-Reference target is **not fully supported** in production browsers yet. Availability often depends on version and experimental flags. For the **most up-to-date** support tables, use [Can I use… `shadowrootreferencetarget` on `<template>`](https://caniuse.com/mdn-html_elements_template_shadowrootreferencetarget) rather than the snapshot in this document.
-
-### Impact on web component accessibility
-
-Until cross-root solutions are widely available, teams often:
-
-- **Duplicate or mirror** accessible names (for example, `aria-label` on the host when internal labeling cannot reference external nodes)
-- **Slot** labeling elements or use **light DOM** for parts that must participate in ID references
-- **Restructure** UIs so relationships stay within a single tree (host + same shadow root)
-
-These workarounds can be fragile or verbose. Documenting **what consumers must provide** (visible text, `for`/`id` pairs in light DOM, heading structure) is part of shipping accessible components.
-
-## Further reading
-
-- [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs): page-level landmarks and `h1`-`h6` structure, WCAG table, and WAVE
-- [Using ARIA](https://www.w3.org/TR/using-aria/): including the [first rule of ARIA use](https://www.w3.org/TR/using-aria/#rule1)
-- [ARIA authoring practices guide](https://www.w3.org/WAI/ARIA/apg/): patterns and keyboard models for composite widgets
-- [MDN: semantics in HTML](https://developer.mozilla.org/en-US/docs/Glossary/Semantics#semantics_in_html): glossary entry tying semantics to accessibility
-- [Cross-root ARIA delegation (explainer)](https://leobalter.github.io/cross-root-aria-delegation/) and [repository](https://github.com/leobalter/cross-root-aria-delegation)
-- [Reference target for cross-root ARIA (WICG explainer)](https://github.com/WICG/webcomponents/blob/gh-pages/proposals/reference-target-explainer.md); [Can I use… `shadowrootreferencetarget`](https://caniuse.com/mdn-html_elements_template_shadowrootreferencetarget) for current support
-- [How shadow DOM and accessibility are in conflict](https://blogs.igalia.com/alice/how-shadow-dom-and-accessibility-are-in-conflict/): Alice Boxhall
-- [Shadow DOM and accessibility: the trouble with ARIA](https://nolanlawson.com/2022/11/28/shadow-dom-and-accessibility-the-trouble-with-aria/): Nolan Lawson
+Mark up the page outline with [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs).

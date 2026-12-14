@@ -2,170 +2,101 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Accessibility/Overview" />
 
+{/* page-type: explanation */}
+
 # Accessibility
 
-This guide provides essential accessibility knowledge and practices for customers and contributors to Spectrum Web Components. Building and using accessible components ensures that all users, regardless of ability, can effectively interact with web applications.
+Learn who relies on accessible components, which standards Spectrum Web Components follows, and which guide to open for your task.
 
-## What is accessibility?
+- **For:** application developers and contributors
 
-**Accessibility** (often abbreviated as **a11y**) is the practice of making web content and applications usable by as many people as possible. This means designing and developing in ways that remove barriers preventing people with disabilities from perceiving, understanding, navigating, and interacting with digital content.
+## What accessibility means for web components
 
-In the context of web components, accessibility ensures that custom elements work seamlessly with assistive technologies and follow established patterns that users have come to expect.
+Accessibility (a11y) means removing the barriers that stop people with disabilities from perceiving, understanding, navigating, and interacting with content. For web components, it also means custom elements work with assistive technology and follow the patterns users already expect.
+
+## Who relies on accessible components
+
+About one in six people, or 16% of the world's population, lives with a significant disability, according to the [World Health Organization](https://www.who.int/news-room/fact-sheets/detail/disability-and-health). Plan for each of these groups.
+
+| Group                                 | Includes                                                                                                                                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visual                                | Blindness, low vision that glasses can't correct, color blindness, and light sensitivity                                                                                                    |
+| Auditory                              | Deafness, being hard of hearing, and audio processing disorders                                                                                                                             |
+| Motor                                 | Limited fine motor control, tremors or spasms, paralysis, and repetitive stress injuries                                                                                                    |
+| Cognitive, learning, and neurological | Learning disabilities such as dyslexia and dyscalculia, memory impairments, attention disorders, autism, and seizure disorders and migraines, often triggered by visual or auditory stimuli |
+| Temporary and situational             | A broken arm, eye surgery recovery, or an ear infection; bright sunlight on a screen, a noisy room, or holding a baby in one arm                                                            |
+
+## Assistive technology and input methods
+
+Components must work with the tools people use instead of, or alongside, a mouse and a screen. For which browser to pair with each screen reader, see [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs).
+
+| Technology                      | Examples                                                                                                                                                                                                                                                                                                                                                                                                                    | Who uses it                                                                                 |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Screen readers                  | [JAWS](https://www.freedomscientific.com/products/software/jaws/), [NVDA](https://www.nvaccess.org/about-nvda/), [VoiceOver](https://support.apple.com/guide/voiceover/turn-voiceover-on-or-off-vo2682/mac), [TalkBack](https://support.google.com/accessibility/android/answer/6007100?hl=en), and [Narrator](https://support.microsoft.com/en-us/windows/complete-guide-to-narrator-e4397a0d-ef4f-b386-d8ae-c172f109bdb1) | People who are blind or have low vision, who also navigate by keyboard                      |
+| Keyboard                        | <kbd>Tab</kbd>, arrow keys, <kbd>Enter</kbd>, <kbd>Space</kbd>, and <kbd>Esc</kbd>                                                                                                                                                                                                                                                                                                                                          | People with motor disabilities, screen reader users, and anyone who prefers keys to a mouse |
+| Voice control                   | Software such as Dragon NaturallySpeaking, which turns speech into commands                                                                                                                                                                                                                                                                                                                                                 | People with motor disabilities                                                              |
+| Switch devices and eye tracking | Single-switch or dual-switch systems, and systems that follow eye movement                                                                                                                                                                                                                                                                                                                                                  | People with limited mobility                                                                |
+| Visual assistance               | Screen magnification, operating system high contrast modes, and custom user stylesheets                                                                                                                                                                                                                                                                                                                                     | People with low vision or light sensitivity                                                 |
 
 ## Why accessibility matters
 
-### User inclusion
-
-According to the [World Health Organization](https://www.who.int/news-room/fact-sheets/detail/disability-and-health), approximately one in six people, or 16% of the world's population, lives with some form of disability. Building accessible components ensures your applications serve the widest possible audience.
-
-### Ethical considerations
-
-Building accessible software is simply the right thing to do. Digital content has become essential to modern life, and excluding people with disabilities from accessing it perpetuates inequality.
-
-### Business benefits
-
-- **Larger market reach**: More users can access your applications
-- **Better SEO**: Accessible HTML often improves search engine optimization
-- **Improved usability for everyone**: Accessibility features benefit all users (e.g., captions help in noisy environments)
-- **Reduced legal risk**: Proactive accessibility reduces litigation exposure
-- **Increased compatibility**: More web-enabled devices and assistive technologies are being adopted by users
+| Reason                  | What it means                                                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Inclusion               | Your app serves the widest possible audience.                                                                                           |
+| Ethics                  | Digital content is essential to modern life, and excluding people with disabilities perpetuates inequality.                             |
+| Usability for everyone  | Accessibility features help all users, such as captions in a noisy room.                                                                |
+| Reach and compatibility | More users and more devices and assistive technologies can use your app, and accessible HTML often improves search engine optimization. |
+| Legal risk              | Many jurisdictions require digital accessibility, and proactive work reduces litigation exposure.                                       |
 
 ### Legal requirements
 
-Many jurisdictions have legal requirements for digital accessibility:
+| Law                                                                                                                                      | Applies to                                                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Americans with Disabilities Act (ADA)](https://www.ada.gov/topics/intro-to-ada/)                                                        | US state and local governments, and private entities that own, operate, or lease places of public accommodation                                                                             |
+| [Section 508](https://www.section508.gov/)                                                                                               | US federal agencies, and indirectly any business that works with the US federal government                                                                                                  |
+| [European Accessibility Act (EAA)](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019L0882)                                 | Products and services sold or used in the EU, including those from businesses outside the EU ([Deque summary](https://www.deque.com/blog/eu-web-accessibility-compliance-and-legislation/)) |
+| [Accessibility for Ontarians with Disabilities Act (AODA)](https://www.canlii.org/en/on/laws/stat/so-2005-c-11/latest/so-2005-c-11.html) | Every person or organization in Ontario's public and private sectors, including the Legislative Assembly of Ontario                                                                         |
 
-- **[Americans with Disabilities Act (ADA)](https://www.ada.gov/topics/intro-to-ada/)** requires that federal and state government entities, as well as private entities that own, operate, or lease to places of public accommodation, must be accessible to people with disabilities
-- **[Section 508](https://www.section508.gov/)** applies to US federal government entities, but impacts any entity that does business with the US federal government
-- **[European Accessibility Act](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32019L0882)** establishes accessibility standards for the EU and applies to "any business's product or service that is sold or in use within the Eurozone, not just EU member state businesses" ([Deque blog post](https://www.deque.com/blog/eu-web-accessibility-compliance-and-legislation/))
-- **[Accessibility for Ontarians with Disabilities Act (AODA)](https://www.canlii.org/en/on/laws/stat/so-2005-c-11/latest/so-2005-c-11.html)** "applies to every person or organization in the public and private sectors of the Province of Ontario, including the Legislative Assembly of Ontario" to comply with defined accessibility standards
+## Standards Spectrum Web Components follows
 
-## Types of disabilities
+### Web Content Accessibility Guidelines (WCAG)
 
-When building accessible components, consider these categories of disabilities:
+The [Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/WAI/standards-guidelines/wcag/glance/) are the World Wide Web Consortium (W3C) international standard for web accessibility. They give individuals, organizations, and governments one shared standard, organized around four principles known as POUR.
 
-### Visual disabilities
+| Principle      | Information and interface components must be                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------ |
+| Perceivable    | Presentable to users in ways they can perceive                                                   |
+| Operable       | Operable, including navigation                                                                   |
+| Understandable | Understandable, in both the information and the operation of the interface                       |
+| Robust         | Robust enough for a wide variety of user agents, including assistive technology and future tools |
 
-- Blindness: complete inability to see
-- Low vision: reduced visual acuity that cannot be corrected with glasses
-- Color blindness: difficulty distinguishing between certain colors
-- Light sensitivity: difficulty with bright lights or certain color contrasts
+WCAG defines three conformance levels. Spectrum Web Components targets WCAG 2.2 Level AA, which represents best practice for most web content.
 
-### Auditory disabilities
+| Level | Covers                                                                               |
+| ----- | ------------------------------------------------------------------------------------ |
+| A     | The minimum: the most basic web accessibility features                               |
+| AA    | The biggest and most common barriers for disabled users; the commonly targeted level |
+| AAA   | The highest level of accessibility, which isn't achievable for all content           |
 
-- Deafness: complete inability to hear
-- Hard of hearing: partial hearing loss
-- Audio processing disorders: difficulty processing auditory information
+### Authoring Tool Accessibility Guidelines (ATAG)
 
-### Motor disabilities
+The [Authoring Tool Accessibility Guidelines (ATAG)](https://www.w3.org/WAI/standards-guidelines/atag/) cover tools that create web content, including component libraries, content management systems, and frameworks. Spectrum Web Components provides the building blocks for apps, so ATAG applies in three ways:
 
-- Limited fine motor control: difficulty with precise movements like clicking small targets
-- Tremors or spasms: involuntary movements affecting interaction
-- Paralysis: inability to move certain body parts
-- Repetitive stress injuries: pain or difficulty from repeated motions
+- **Accessible by default:** components handle as much semantic HTML and ARIA internally as possible, so teams don't need deep accessibility expertise.
+- **Support accessible content:** it's always possible to use the components in an accessible way.
+- **Promote accessibility:** documentation and APIs encourage accessible patterns.
 
-### Cognitive, learning, and neurological disabilities
+| ATAG part | Requires                                    | For Spectrum Web Components                              |
+| --------- | ------------------------------------------- | -------------------------------------------------------- |
+| Part A    | An accessible authoring tool user interface | Developers with disabilities can use the library itself. |
+| Part B    | Support for producing accessible content    | Components help teams build accessible applications.     |
 
-- Learning disabilities: dyslexia, dyscalculia, and other processing differences
-- Memory impairments: difficulty retaining or recalling information
-- Attention disorders: difficulty maintaining focus
-- Autism spectrum disorders: different sensory processing and communication patterns
-- Seizure disorders: different types of epilepsy and migraines, often triggered by visual or auditory stimuli
+## Choose your path
 
-### Temporary and situational disabilities
-
-- Temporary: broken arm, eye surgery recovery, ear infection
-- Situational: bright sunlight affecting screen visibility, noisy environment, holding a baby while trying to navigate with one hand
-
-## Assistive technologies
-
-Users interact with web components using various assistive technologies:
-
-### Screen readers
-
-- **[JAWS](https://www.freedomscientific.com/products/software/jaws/)**: popular Windows screen reader, often used with Chrome or Edge browsers
-- **[NVDA](https://www.nvaccess.org/about-nvda/)**: free, open-source Windows screen reader, often used with Firefox browsers
-- **[VoiceOver](https://support.apple.com/guide/voiceover/turn-voiceover-on-or-off-vo2682/mac)**: built-in screen reader for macOS and iOS, often used with Safari browsers
-- **[TalkBack](https://support.google.com/accessibility/android/answer/6007100?hl=en)**: built-in screen reader for Android, often used with Chrome browsers
-- **[Narrator](https://support.microsoft.com/en-us/windows/complete-guide-to-narrator-e4397a0d-ef4f-b386-d8ae-c172f109bdb1)**: built-in Windows screen reader, often used with Edge browsers
-
-### Alternative input methods
-
-- **Keyboard navigation**: navigation without a mouse using <kbd>Tab</kbd>, arrow keys, <kbd>Enter</kbd>, <kbd>Space</kbd>, and <kbd>Escape</kbd>
-- **Voice control**: software like Dragon NaturallySpeaking that allows voice commands
-- **Switch devices**: single or dual-switch systems for users with limited mobility
-- **Eye tracking**: systems that track eye movement for navigation
-
-### Visual assistance tools
-
-- **Screen magnification**: software that enlarges portions of the screen
-- **High contrast modes**: operating system settings that increase contrast
-- **Custom stylesheets**: user-defined CSS to override default styles
-
-## Web Content Accessibility Guidelines (WCAG)
-
-The **[Web Content Accessibility Guidelines (WCAG)](https://www.w3.org/WAI/standards-guidelines/wcag/glance/)** are the international standard for web accessibility, developed by the World Wide Web Consortium (W3C).
-
-### Purpose
-
-WCAG provides a single shared standard for web content accessibility that meets the needs of individuals, organizations, and governments internationally.
-
-### Organization
-
-WCAG is organized around four principles (often remembered as **POUR**):
-
-1. **Perceivable**: Information and user interface components must be presentable to users in ways they can perceive
-2. **Operable**: User interface components and navigation must be operable
-3. **Understandable**: Information and the operation of user interface must be understandable
-4. **Robust**: Content must be robust enough to be interpreted by a wide variety of user agents, including assistive technologies and future tools
-
-### Conformance levels
-
-WCAG defines three conformance levels:
-
-- **Level A**: The minimum level of accessibility, which addresses the most basic web accessibility features
-- **Level AA**: The commonly targeted level, addressing the biggest and most common barriers for disabled users
-- **Level AAA**: The highest level, which provides the greatest level of accessibility but is not always achievable for all content
-
-**Target for Spectrum Web Components**: Level AA conformance is the standard we aim to achieve, as it represents best practices for most web content.
-
-## Authoring Tool Accessibility Guidelines (ATAG)
-
-The **[Authoring Tool Accessibility Guidelines (ATAG)](https://www.w3.org/WAI/standards-guidelines/atag/)** provide standards for tools used to create web content, including component libraries, content management systems, and development frameworks.
-
-### Why ATAG matters for component libraries
-
-Spectrum Web Components is an authoring tool in the sense that it provides building blocks for creating web content and applications. ATAG is relevant because:
-
-1. **Accessible by default**: Components should make it easy to create accessible content without requiring deep accessibility expertise. (Our components should handle as much semantic HTML and ARIA internally as much as possible.)
-2. **Support accessible content creation**: Components should not create barriers to producing accessible applications. (It should be possible to use our components in an accessible way.)
-3. **Promote accessibility**: Documentation and APIs should encourage accessible patterns. (Our documentation and APIs should encourage accessible patterns.)
-
-### ATAG principles
-
-ATAG has two main parts:
-
-- **Part A**: Make the authoring tool user interface accessible (the component library itself must be usable by developers with disabilities)
-- **Part B**: Support the production of accessible content (components should facilitate creating accessible applications)
-
-## Resources
-
-For deeper understanding and ongoing reference, consult these authoritative sources:
-
-- [W3C Web Accessibility Initiative (WAI)](https://www.w3.org/WAI/): the main hub for web accessibility standards and resources
-- [WCAG 2.1 Guidelines](https://www.w3.org/TR/WCAG21/): the complete specification for web content accessibility
-- [ATAG 2.0 Overview](https://www.w3.org/WAI/standards-guidelines/atag/): understanding authoring tool accessibility
-- [WebAIM Introduction to Web Accessibility](https://webaim.org/intro/): practical introduction to accessibility concepts
-- [The A11y Project Checklist](https://www.a11yproject.com/checklist/): a beginner-friendly accessibility checklist
-
-## Next steps
-
-Explore the guides in this section to learn specific accessibility practices. Start with structure and content semantics, then layer on manual testing and tools:
-
-- [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs): a logical **`h1`-`h6` outline** and **landmark** regions (`main`, `nav`, `header`, and similar), including Spectrum Web Components notes (`heading-level`, slots)
-- [Semantic HTML and ARIA](/docs/guides-accessibility-semantic-html-and-aria--docs): when native HTML is enough, when to use ARIA, and **cross-root** limitations in custom elements
-- [ElementInternals and axe-core](/docs/guides-accessibility-elementinternals-and-axe-core--docs): what browsers and assistive technology expose versus what axe-core can see, and how to scope CI failures for form-associated custom elements
-- [WAVE toolbar testing](/docs/guides-accessibility-wave-toolbar-testing--docs): free browser extension for reviewing the rendered page via the **Structure**, **Order**, **Details**, and **Contrast** tabs
-- [Keyboard testing](/docs/guides-accessibility-keyboard-testing--docs): <kbd>Tab</kbd> order, focus, and component keyboard models
-- [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs): browse and focus modes, and shortcuts to move by **heading** and **landmark**
-- [Accessible pattern libraries](/docs/guides-accessibility-accessible-pattern-libraries--docs): pattern collection for accessible UI
-- [Accessibility resources](/docs/guides-accessibility-accessibility-resources--docs): external references and checklists
+| If you're…                                                                | Start with                                                                                      |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Structuring a page so users can move by heading and landmark              | [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs)               |
+| Deciding between native HTML and ARIA in custom elements                  | [Semantic HTML and ARIA](/docs/guides-accessibility-semantic-html-and-aria--docs)               |
+| Testing a component or page by hand                                       | [Keyboard testing](/docs/guides-accessibility-keyboard-testing--docs)                           |
+| Investigating an axe-core failure on a Spectrum Web Components form field | [ElementInternals and axe-core](/docs/guides-accessibility-elementinternals-and-axe-core--docs) |
+| Looking for specs, checklists, or every guide in this section             | [Accessibility resources](/docs/guides-accessibility-accessibility-resources--docs)             |
