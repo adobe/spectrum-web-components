@@ -29,7 +29,7 @@ There are two distinct paths, depending on what changed:
 yarn tokens:update
 ```
 
-This will first run all token related tests, then update the extension-relative `tokens.json` for `swc-vscode-token` and the library-relative `tokens.css` and `typography.css` for `@adobe/spectrum-wc`.
+This will first run all token related tests, then update the extension-relative `tokens.json` for `swc-vscode-token` and the library-relative `tokens.css` and `typography.css` for `@adobe/spectrum-wc`. Last, it regenerates `color-tokens.json` for the Storybook color token reference page (see `yarn generate:reference` under [Commands](#commands)), then runs `yarn tokens:format`. That applies the Stylelint and Prettier fixes the pre-commit hook would apply, so the working tree shows only real token changes.
 
 If any test fails, the artifacts will not be generated, allowing you to investigate and fix any issues.
 
@@ -93,7 +93,7 @@ From the root of the repo:
 yarn tokens:update
 ```
 
-This runs tests, regenerates `tokens.json` for the VS Code extension (now including `renamed`, `deleted`, and `deprecatedComments`), and regenerates `tokens.css` and `typography.css` for `@adobe/spectrum-wc`.
+This runs tests, regenerates `tokens.json` for the VS Code extension (now including `renamed`, `deleted`, and `deprecatedComments`), regenerates `tokens.css` and `typography.css` for `@adobe/spectrum-wc`, regenerates `color-tokens.json` for the Storybook color token reference page, and formats the generated files with `yarn tokens:format`. Commit the regenerated `color-tokens.json` with the version bump.
 
 ### Step 5: re-deploy the VSCode extension
 
@@ -433,6 +433,8 @@ yarn generate:data
 yarn generate:tokens
 yarn generate:typography
 ```
+
+`yarn generate:reference` writes `gen2/packages/swc/.storybook/guides/design-tokens/color-tokens.json`, the data for the Storybook color token reference page. It reads `@adobe/spectrum-tokens` and the generated `stylesheets/tokens.css`, so run it after `tokens.css` is current. `yarn tokens:update` runs it for you.
 
 For the `diff-versions.js` and `fix:tokens` commands used when bumping the `@adobe/spectrum-tokens` package version, see [Upgrading @adobe/spectrum-tokens](#upgrading-adobespectrum-tokens); do not run them in isolation from that workflow.
 

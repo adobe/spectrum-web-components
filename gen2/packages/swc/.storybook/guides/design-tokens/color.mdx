@@ -1,0 +1,22 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { TokenTable } from '../../blocks/TokenTable';
+import colorTokens from './color-tokens.json';
+
+<Meta title="Design tokens/Color" />
+
+# Color tokens
+
+Spectrum color tokens are available as `--swc-*` custom properties in `tokens.css`, which `swc.css` includes. Most tokens have a light and a dark value, combined with the CSS `light-dark()` function, so they follow the active theme. Preview the dark values with the theme toolbar at the top of this page.
+
+## Tiers
+
+- **Global** tokens are the raw color palette, such as `--swc-blue-900`. Spectrum marks them as private, so prefer an alias token.
+- **Alias** tokens give palette colors a purpose, such as `--swc-accent-background-color-default` or `--swc-neutral-content-color-default`. Use these in your own styles.
+- **Component** tokens are scoped to one component, such as `--swc-swatch-border-color`.
+
+Deprecated tokens aren't emitted as custom properties. The table lists them with their replacement, if any.
+
+## Reference
+
+<TokenTable reference={colorTokens} caption="Color tokens" />
