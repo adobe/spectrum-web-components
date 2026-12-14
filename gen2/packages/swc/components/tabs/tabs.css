@@ -123,4 +123,12 @@
     /* stylelint-disable-next-line scale-unlimited/declaration-strict-value */
     background-color: Highlight;
   }
+
+  :host([disabled]) .selection-indicator {
+    background-color: GrayText;
+  }
+
+  :host([disabled]) ::slotted(swc-tab) {
+    --swc-tab-text-color: GrayText;
+  }
 }
