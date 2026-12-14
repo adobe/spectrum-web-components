@@ -314,6 +314,8 @@ export default defineConfig([
             'internal', // Internal member marker
             'status', // Component maturity status (preview, early-access, deprecated)
             'since', // Version when the component was introduced
+            'usageGuideline', // Usage guidance rendered by GuidanceBlock
+            'contentStandard', // Content standard rendered by GuidanceBlock
           ],
         },
       ],

@@ -161,6 +161,59 @@ describe('cem.config.js', () => {
     );
   });
 
+  test('exports class guidance tags in source order', () => {
+    const button = element('swc-button');
+    assert.deepEqual(
+      button.usageGuidelines?.map((entry) => entry.title),
+      [
+        'Use icons only when necessary',
+        "Don't override color",
+        'When to use static black and static white',
+        "Don't use the pending state for long progress",
+        'Use a button group to show additional actions',
+        'Display a popover when featuring subsequent options',
+      ]
+    );
+    assert.equal(button.contentStandards?.length, 5);
+    assert.match(
+      button.usageGuidelines[3].description,
+      /\[progress bar\]\(https:\/\/spectrum\.adobe\.com\/web\/swc\/components\/progress-bar\)/
+    );
+  });
+
+  test('splits guidance on the first separator and keeps paragraphs', () => {
+    const plugins = config.plugins.filter(
+      (plugin) => plugin.name === 'cem-plugin-component-guidance'
+    );
+    const source = ts.createSourceFile(
+      'fixture.ts',
+      `/**
+       * Fixture.
+       *
+       * @usageGuideline Title - Body with a - dash.
+       *
+       * Second paragraph.
+       * @contentStandard Untitled body
+       * @contentStandard
+       */
+      export class Fixture {}`,
+      ts.ScriptTarget.ES2015,
+      true
+    );
+    const [fixture] = create({ modules: [source], plugins }).modules[0]
+      .declarations;
+
+    assert.deepEqual(fixture.usageGuidelines, [
+      {
+        title: 'Title',
+        description: 'Body with a - dash.\n\nSecond paragraph.',
+      },
+    ]);
+    assert.deepEqual(fixture.contentStandards, [
+      { description: 'Untitled body' },
+    ]);
+  });
+
   test('gives each attribute the parsedType of the field it reflects', () => {
     assert.equal(
       attribute(element('swc-action-button'), 'size')?.parsedType?.text,

@@ -119,6 +119,77 @@ function statusPlugin() {
 }
 
 /**
+ * Repeatable class-level JSDoc tags that carry usage guidance, mapped to the
+ * array key each one writes on the CEM declaration.
+ */
+const GUIDANCE_TAGS = {
+  usageGuideline: 'usageGuidelines',
+  contentStandard: 'contentStandards',
+};
+
+/**
+ * CEM plugin that extracts usage guidance JSDoc tags from class declarations
+ * and attaches them, in source order, to the corresponding CEM declaration.
+ * Each tag takes a title and a Markdown description separated by ` - `, like
+ * `@slot` and `@cssprop`. The description may span lines and paragraphs.
+ *
+ * Usage in component source:
+ * ```ts
+ * /**
+ *  * @element swc-my-component
+ *  * @usageGuideline Use icons only when necessary - Icons can be used …
+ *  * @contentStandard Be concise - Button text should be concise …
+ *  *\/
+ * export class MyComponent extends … { … }
+ * ```
+ *
+ * Produces CEM entries such as
+ * `"usageGuidelines": [{ "title": "Use icons only when necessary", "description": "Icons can be used …" }]`.
+ *
+ * @returns {object} The CEM plugin.
+ */
+function guidancePlugin() {
+  return {
+    name: 'cem-plugin-component-guidance',
+    analyzePhase({ ts, node, moduleDoc }) {
+      if (!ts.isClassDeclaration(node)) return;
+
+      const jsDoc = node.jsDoc?.at(-1);
+      if (!jsDoc?.tags) return;
+
+      const className = node.name?.getText();
+      const declaration = moduleDoc?.declarations?.find(
+        (d) => d.name === className
+      );
+      if (!declaration) return;
+
+      for (const tag of jsDoc.tags) {
+        const key = GUIDANCE_TAGS[tag.tagName.getText()];
+        if (!key) continue;
+
+        const value = (
+          typeof tag.comment === 'string'
+            ? tag.comment
+            : (tag.comment?.map((c) => c.text).join('') ?? '')
+        ).trim();
+        if (!value) continue;
+
+        const separator = value.indexOf(' - ');
+        const entry =
+          separator === -1
+            ? { description: value }
+            : {
+                title: value.slice(0, separator).trim(),
+                description: value.slice(separator + 3).trim(),
+              };
+
+        (declaration[key] ??= []).push(entry);
+      }
+    },
+  };
+}
+
+/**
  * TypeScript program + checker, captured in `overrideModuleCreation` so the
  * plugins below can resolve types that `@wc-toolkit/type-parser` cannot reach.
  */
@@ -569,6 +640,7 @@ export default {
   dev: false,
   plugins: [
     statusPlugin(),
+    guidancePlugin(),
     typeParserPlugin(),
     expandRemainingTypeAliases(),
     accessorDefaults(),

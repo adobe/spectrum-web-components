@@ -37,6 +37,54 @@ import baseStyles from './button-base.css';
  * @element swc-button
  * @since 2.0.0-beta.1
  *
+ * @usageGuideline Use icons only when necessary - Icons can be used in buttons
+ * when additional clarity is required and the icon is highly relevant to the
+ * action. Icons should not be used for decoration.
+ * @usageGuideline Don't override color - Do not use custom colors for buttons.
+ * The colors of different button variations have been designed to be
+ * consistent and accessible
+ * @usageGuideline When to use static black and static white - To ensure maximum
+ * contrast with the background, use static black for light backgrounds and
+ * images, and use static white for dark backgrounds and images. Avoid placing
+ * static components on top of busy images with a lot of variance in contrast.
+ * @usageGuideline Don't use the pending state for long progress - The pending
+ * state should be reserved for indeterminate actions that are expected to take
+ * 5 seconds or less. For determinate or longer actions, use a
+ * [progress bar](https://spectrum.adobe.com/web/swc/components/progress-bar) or
+ * [progress circle](https://spectrum.adobe.com/web/swc/components/progress-circle)
+ * outside of the button.
+ * @usageGuideline Use a button group to show additional actions - Instead of a
+ * single split button (now a deprecated component), use a
+ * [button group](https://spectrum.adobe.com/web/swc/components/button-group) to
+ * show any additional actions related to the most critical action.
+ * @usageGuideline Display a popover when featuring subsequent options - In some
+ * instances, it's possible to have a call to action button display a popover
+ * (or tray) to feature subsequent options. These options should extend and
+ * parallel the action of the button. Do not include arbitrary or unrelated
+ * options.
+ *
+ * @contentStandard Be concise - Button text should be concise: 1 or 2 words, no
+ * longer than 4 words, with fewer than 20 characters including spaces. Don't
+ * use punctuation marks such as periods or exclamation points.
+ * @contentStandard Write labels as verbs - A button represents an action, so its
+ * label needs to reflect the action that a user is taking — which is a verb.
+ * Labels written as nouns or adjectives tend to be unclear and disorienting.
+ * @contentStandard Clearly state the action - Make sure that a button's label
+ * clearly states the outcome of the action. Use the same word or phrase as
+ * found elsewhere in the experience.
+ *
+ * For example, when designing a form for people to sign up for a trial offer,
+ * use "Sign up" as the call to action for completing the form. Phrases like
+ * "Start trial" skip the sign up step. Words like "Submit" or "Enter," while
+ * technically correct, focus on the action of finishing filling out the form
+ * itself, rather than what the user is actually doing by filling it out
+ * (signing up for something).
+ * @contentStandard Use sentence case - Button text should always be in sentence
+ * case. Never use capitalization to emphasize a specific button.
+ * @contentStandard Be aware of tone - Emoji and exclamation points aren't
+ * appropriate for the functional, utilitarian nature of buttons. Keep the label
+ * to just text, with no punctuation or extra decoration.
+ *
  * @slot - Visible button label.
  * @slot icon - Leading icon displayed before the label.
  *
