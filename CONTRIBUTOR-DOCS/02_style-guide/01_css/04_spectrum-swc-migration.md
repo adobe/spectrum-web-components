@@ -197,6 +197,8 @@ Private properties store values that are reused in math or repeated declarations
 
 ### 5. Validation Step: Removing Legacy Classes
 
+_Partly enforced by [`swc/no-spectrum-css-artifacts`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 After migration:
 
 - Spectrum-era classes are removed from `render()`

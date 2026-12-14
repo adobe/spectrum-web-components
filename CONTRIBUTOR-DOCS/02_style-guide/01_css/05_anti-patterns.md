@@ -156,6 +156,8 @@ Three categories of styles may legitimately live on `:host`, each for a distinct
 
 ## 2. Preserving `--mod-*` as an Extra Indirection Layer
 
+_Enforced by [`swc/no-spectrum-css-artifacts`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 This anti-pattern reflects one of the most common and subtle migration mistakes.
 
 ### ❌ Anti-Pattern
@@ -424,6 +426,8 @@ Badge exposes a minimal, intentional surface and uses `_swc-*` properties for de
 
 ## 8. Leaving Spectrum-Era Classes After Migration
 
+_Partly enforced by [`swc/no-spectrum-css-artifacts`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 ### ❌ Anti-Pattern
 
 ```html
@@ -478,6 +482,8 @@ After migration, Badge relies solely on `.swc-Badge` and attributes.
 | `var(--mod-badge-height, var(--spectrum-badge-height))` | `var(--swc-badge-height, token("component-height-100"))` |
 
 ## 9. Nesting compound pseudo-classes on `:host()` via CSS nesting
+
+_Enforced by [`swc/no-nested-host-pseudo`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
 
 ### ❌ Anti-Pattern
 
@@ -537,6 +543,8 @@ This restriction only applies when `:host()` is the outermost element being targ
 
 ## 10. Size-Specific Custom Properties
 
+_Enforced by [`swc/no-size-suffixed-property`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 ### ❌ Anti-Pattern
 
 ```css
@@ -585,6 +593,8 @@ swc-accordion[size="compact"] {
 📖 See: *Custom Properties Style Guide → [Component custom property exposure](02_custom-properties.md#component-custom-property-exposure)*
 
 ## 11. Suppressing focus outlines with `:focus { outline: none }`
+
+_Enforced by [`swc/no-focus-outline-removal`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
 
 ### ❌ Anti-Pattern
 
@@ -672,6 +682,8 @@ During migration, this removal may affect alignment of accessories (ex. status l
 
 ## 13. Missing `box-sizing` on Sized `::slotted()` Rules
 
+_Enforced by [`swc/slotted-box-sizing`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 ### ❌ Anti-Pattern
 
 ```css
@@ -710,6 +722,8 @@ Add `box-sizing: border-box` directly to every `::slotted()` rule that sets one 
 🔎 **Reference implementations:** [card.css](../../../gen2/packages/swc/components/card/card.css) and [card-template.css](../../../gen2/packages/swc/stylesheets/_lit-styles/card-template.css) both declare `box-sizing: border-box` on their sized `::slotted()` rules.
 
 ## 14. Styling the `slot` Element
+
+_Enforced by [`swc/no-slot-styles`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
 
 ### ❌ Anti-Pattern
 
@@ -771,7 +785,7 @@ Never style a `slot` directly. Use one of these instead:
   }
   ```
 
-To hide a slot, use the `hidden` attribute in the template; no CSS is needed. The `swc/no-slot-styles` Stylelint rule warns on any rule that targets a `slot` element.
+To hide a slot, use the `hidden` attribute in the template; no CSS is needed.
 
 ## Final Reminder
 

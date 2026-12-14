@@ -47,8 +47,10 @@ This guide explains how to manage **private, internal, and exposed custom proper
 
 ## Private Properties
 
+_Partly enforced by [`swc/no-private-property-on-host`](../03_linting-tools.md#stylelint-rules-for-gen2-css) and [`swc/no-single-use-private-property`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 - Used for **repeated**, **multi-value**, or **contextually updated** properties (themes and internal states that aren't part of the customization surface)
-- Not for passing along one value that's read once. Use the value where it's read: `color: var(--swc-tab-text-color, token("neutral-subdued-content-color-default"))`, not a `--_swc-tab-text-color` that holds it. The exception is a value read inside `calc()`, `min()`, `max()`, or `clamp()`, where a name keeps the expression readable. The `swc/no-single-use-private-property` Stylelint rule checks for this.
+- Not for passing along one value that's read once. Use the value where it's read: `color: var(--swc-tab-text-color, token("neutral-subdued-content-color-default"))`, not a `--_swc-tab-text-color` that holds it. The exception is a value read inside `calc()`, `min()`, `max()`, or `clamp()`, where a name keeps the expression readable.
 - A property that changes across states a consumer might need to restyle, such as hover or pressed colors, is exposed per state instead. See [Selector Conventions](#selector-conventions).
 - Always prepended with `_` to signal internal use
 - Not directly overrideable by consumers
@@ -136,10 +138,8 @@ The parent sets a flag on the internal wrapper that contains the slot, not on `:
 
 /* Child: swc-radio */
 :host(:active) .swc-Radio-button {
-  transform: perspective(token("component-size-minimum-perspective-down")) translateZ(token("component-size-difference-down"));
-
-  @container swc-radio-group style(--_swc-radio-group-is-readonly: true) {
-    transform: none;
+  @container swc-radio-group not style(--_swc-radio-group-is-readonly: true) {
+    transform: perspective(token("component-size-minimum-perspective-down")) translateZ(token("component-size-difference-down"));
   }
 }
 ```
@@ -150,7 +150,7 @@ This works across the shadow boundary because custom properties inherit through 
 - **Name the container.** A style query without a name checks the nearest ancestor, which may be an element inside the child. The name makes it clear where the flag comes from.
 - **Treat the flag as a contract between the two components.** It isn't public API, but the child depends on its name and value. Document it in both stylesheets.
 - **Treat what's inside the query as the enhancement.** Browsers without style-query support skip the whole block, and a named query also matches nothing when the child isn't inside that container. Either way the child gets only the styles outside the query, so those must be an acceptable fallback.
-- **Choose which state is the fallback.** A positive query keeps the common styles outside and changes them for the flagged state, as in the example above. A `not style(…)` query is fine when its contents are the optional part: Radio could instead add the press inside `not style(--_swc-radio-group-is-readonly: true)`, and browsers without support would simply get no press effect.
+- **Choose which state is the fallback.** A `not style(…)` query is fine when its contents are the optional part, as in the example above: browsers without support get no press effect, which is an acceptable fallback. When the flagged state must apply everywhere, use a positive query instead: keep the common styles outside it and change them inside `style(--_swc-radio-group-is-readonly: true)`.
 
 ## Component Custom Property Exposure
 
@@ -261,6 +261,8 @@ Use internal selectors (ex. `.swc-Badge--magenta` ) to pass library overrides fo
 
 ## Selector Conventions
 
+_Partly enforced by [`swc/size-variant-sets-custom-properties`](../03_linting-tools.md#stylelint-rules-for-gen2-css) and [`swc/exposed-property-on-host`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 **Prefer overriding a custom property per variant rather than redefining the CSS property.** When a CSS property changes across component API attributes (size, variant, fill-style, etc.), define it once on the base using a custom property and override that custom property in `:host([variant])` selectors. Redefining the underlying CSS property in each variant rule creates duplication and obscures which values are intentionally exposed.
 
 **Properties that change across interactive states require state-specific custom properties.** When a property changes across states such as `:hover`, `:focus-visible`, `:active`, or disabled, expose a separate custom property for each state — for example, `--swc-button-background-color-default`, `--swc-button-background-color-hover`, `--swc-button-background-color-focus`, `--swc-button-background-color-down`. This applies whether the state selector is on an internal element (`.swc-Button:hover`) or on the host (`:host(:hover) .swc-MenuItem`). Read each one in its state rule, then override the complete set from `:host([variant])` and `:host([static-color])`. Switching values with private properties instead leaves consumers no way to restyle a single state, and can't support compound overrides from `:host`.
@@ -289,6 +291,8 @@ Refer to the [Component CSS Style Guide](01_component-css.md#shadow-dom-specific
 
 ## Using `token()`
 
+_Partly enforced by [`swc/valid-token`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 - Provides dynamic resolution from design tokens
 - Can be used as full or partial values in CSS
 - Require a token name without the prefix
@@ -309,7 +313,7 @@ Will be transformed at build time into valid CSS values:
 }
 ```
 
-More examples and further information on how `token()` retrieves and processes token data can be found in the README for `@adobe/postcss-token` ( `swc/tools/postcss-token` ).
+More examples and further information on how `token()` retrieves and processes token data can be found in the README for `@adobe/postcss-token` (`swc/tools/postcss-token`).
 
 ### Troubleshooting `token()`
 

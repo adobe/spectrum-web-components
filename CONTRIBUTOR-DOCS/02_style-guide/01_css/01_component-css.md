@@ -64,6 +64,8 @@ The following are high-level guidelines for the CSS creation for components.
 
 ## Rule Order
 
+_Partly enforced by [`swc/component-rule-order`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 Follow this outline for ordering rulesets within component stylesheets. This will provide consistency across component stylesheets, as well as help mitigate common specificity issues.
 
 1. *If applicable*: `@layer` , `@keyframes`
@@ -203,7 +205,9 @@ Use comments to explain non-obvious choices. Keep them short and use sentence ca
 
 **Section banner format**:
 
-Use banner comments to label distinct sections in longer stylesheets. There are two forms, and the `swc/section-banner` Stylelint rule checks both.
+_Enforced by [`swc/section-banner`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
+Use banner comments to label distinct sections in longer stylesheets. There are two forms.
 
 By default, use a single line with a sentence-case label:
 
@@ -227,6 +231,8 @@ A multi-line banner with only a label should be the single-line form instead.
 Choose the right selector based on whether you need custom property exposure and how the component expresses state.
 
 ### When to use `:host`
+
+_Partly enforced by [`swc/no-condition-after-host`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
 
 Use `:host` only for layout participation. Do not put visual styles here.
 
@@ -551,6 +557,8 @@ Use `@keyframes` at the top of the file. Apply animations via custom properties 
 
 ### Reduced motion
 
+_Enforced by [`swc/reduced-motion`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 A component with motion needs a `@media (prefers-reduced-motion: reduce)` block. Motion means:
 
 - transitioning or animating position, size, or transforms (`transform`, `translate`, `rotate`, `scale`, `inset`, sizes, margins, padding, border widths, or `all`)
@@ -607,6 +615,8 @@ Forced colors mode (Windows High Contrast, etc.) replaces colors with system val
 
 ## Managing Specificity
 
+_Partly enforced by [`swc/compound-class-where`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 Most components are scoped enough that following the prescribed rule order will avoid specificity clashes. However, in some cases such as compounded variants or variants plus states, selectors can still start to bump up specificity.
 
 The issue with bumping up specificity is that it makes valid overrides - such as for a `:disabled` state - more challenging.
@@ -655,6 +665,8 @@ Occasionally, specificity bumping *is* necessary, but carefully evaluate the ord
 - compound attribute selectors in `:host()` are permissable, and most often should not use `:where()` as their computed value will be treated differently, as described next
 
 ### `!important` on slotted content
+
+_Enforced by [`swc/important-only-on-slotted`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
 
 Don't use `!important` to win specificity battles. The one accepted use is resetting slotted elements that the component styles itself, such as a heading slot.
 
