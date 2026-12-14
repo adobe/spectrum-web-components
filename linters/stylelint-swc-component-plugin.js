@@ -16,6 +16,9 @@
  * from Spectrum CSS commonly miss.
  */
 
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import stylelint from 'stylelint';
 
 import { allTokenData } from '../gen2/packages/tools/swc-tokens/src/tokens.js';
@@ -769,6 +772,203 @@ const compoundClassWhere = defineRule(
   }
 );
 
+/* ── swc/size-variant-sets-custom-properties ─────────── */
+
+// Properties that decide how the host takes part in layout, which the host
+// layout rules allow a :host() rule to set directly.
+const HOST_LAYOUT_PROPERTY =
+  /^(display|position|inset(-[\w-]+)?|z-index|inline-size|block-size|width|height|(min|max)-(inline-size|block-size|width|height)|align-self|justify-self|place-self|flex(-[\w-]+)?|grid(-[\w-]+)?|order|box-sizing|vertical-align|contain(-[\w-]+)?|container(-[\w-]+)?)$/;
+
+const sizeVariantSetsCustomProperties = defineRule(
+  'swc/size-variant-sets-custom-properties',
+  {
+    rejected: (prop) =>
+      `"${prop}" is set directly in a :host([size]) or :host([variant]) rule. Size and variant rules set exposed custom properties, which the internal element reads, so consumers can still override them.`,
+  },
+  `${DOCS_URL}/02_custom-properties.md#selector-conventions`,
+  (root, report) => {
+    root.walkRules((rule) => {
+      const applies = rule.selectors.some(
+        (selector) =>
+          isHostOnlySelector(selector) &&
+          /\[(size|variant)\b/.test(selector) &&
+          !/:(?!not\b|where\b|is\b|lang\b|dir\b)[\w-]+/.test(
+            selector.trim().replace(/^:host/, '')
+          )
+      );
+      if (!applies) {
+        return;
+      }
+      for (const node of rule.nodes ?? []) {
+        if (
+          node.type === 'decl' &&
+          !node.prop.startsWith('--') &&
+          !HOST_LAYOUT_PROPERTY.test(node.prop)
+        ) {
+          report(node, 'rejected', node.prop);
+        }
+      }
+    });
+  }
+);
+
+/* ── swc/no-single-use-private-property ─────────────── */
+
+// A value that only passes another value along: one var(), optionally with a
+// var() or token() fallback, or one token().
+const RENAME_VALUE =
+  /^(var\(--[\w-]+(,\s*(token\([^()]*\)|var\(--[\w-]+(,\s*token\([^()]*\))?\)))?\)|token\([^()]*\))$/;
+const MATH_FUNCTIONS = new Set(['calc', 'min', 'max', 'clamp']);
+
+// Whether the position sits inside a math function, at any nesting depth.
+const insideMathFunction = (value, index) => {
+  const open = [];
+  for (const [token, name] of value
+    .slice(0, index)
+    .matchAll(/([\w-]*)\(|\)/g)) {
+    if (token === ')') {
+      open.pop();
+    } else {
+      open.push(name.toLowerCase());
+    }
+  }
+  return open.some((name) => MATH_FUNCTIONS.has(name));
+};
+
+const repoRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  '..'
+);
+const PRIVATE_SEARCH_ROOTS = ['gen2/packages/swc', 'gen2/packages/core'];
+const SKIPPED_DIRECTORY =
+  /[/\\](node_modules|dist|storybook-static|global)([/\\]|$)/;
+
+// Every file outside the stylesheet being linted that mentions each private
+// property, so a property set from TypeScript or read by another stylesheet
+// is never reported. Built once per process.
+let privateReferences;
+const filesReferencing = (name) => {
+  if (!privateReferences) {
+    privateReferences = new Map();
+    for (const root of PRIVATE_SEARCH_ROOTS) {
+      for (const entry of readdirSync(path.join(repoRoot, root), {
+        recursive: true,
+      })) {
+        const file = path.join(repoRoot, root, entry);
+        if (
+          !/\.(ts|css)$/.test(file) ||
+          file.endsWith('.d.ts') ||
+          SKIPPED_DIRECTORY.test(file)
+        ) {
+          continue;
+        }
+        for (const [match] of readFileSync(file, 'utf8').matchAll(
+          /--_swc-[\w-]+/g
+        )) {
+          if (!privateReferences.has(match)) {
+            privateReferences.set(match, new Set());
+          }
+          privateReferences.get(match).add(file);
+        }
+      }
+    }
+  }
+  return privateReferences.get(name) ?? new Set();
+};
+
+const atRuleAncestors = (node) => {
+  const ancestors = [];
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (parent.type === 'atrule') {
+      ancestors.push(parent);
+    }
+  }
+  return ancestors;
+};
+
+// The declaration must apply wherever the read does: the same rule, an
+// unconditional wrapper class, or a rule whose selector the read's selector
+// extends, all under the same at-rules.
+const declarationCoversRead = (declRule, readRule) => {
+  if (declRule === readRule) {
+    return true;
+  }
+  const readContext = atRuleAncestors(readRule);
+  if (
+    atRuleAncestors(declRule).some((atRule) => !readContext.includes(atRule))
+  ) {
+    return false;
+  }
+  if (
+    declRule.selectors.every((selector) => /^\.[\w-]+$/.test(selector.trim()))
+  ) {
+    return true;
+  }
+  return readRule.selectors.every((readSelector) =>
+    declRule.selectors.some((declSelector) =>
+      readSelector.trim().startsWith(`${declSelector.trim()} `)
+    )
+  );
+};
+
+const noSingleUsePrivateProperty = defineRule(
+  'swc/no-single-use-private-property',
+  {
+    rejected: (prop) =>
+      `"${prop}" only passes along one value and is read once. Use the value directly where it's read. Keep a private property when it's read more than once or inside calc(), where a name keeps the expression readable.`,
+  },
+  `${DOCS_URL}/02_custom-properties.md#private-properties`,
+  (root, report) => {
+    const file = root.source?.input?.file;
+    const declarations = new Map();
+    const reads = new Map();
+    root.walkDecls((decl) => {
+      if (decl.prop.startsWith('--_swc-')) {
+        declarations.set(decl.prop, [
+          ...(declarations.get(decl.prop) ?? []),
+          decl,
+        ]);
+      }
+      for (const match of decl.value.matchAll(
+        /var\(\s*(--_swc-[\w-]+)\s*([,)])/g
+      )) {
+        reads.set(match[1], [
+          ...(reads.get(match[1]) ?? []),
+          {
+            decl,
+            hasFallback: match[2] === ',',
+            insideMath: insideMathFunction(decl.value, match.index),
+          },
+        ]);
+      }
+    });
+
+    for (const [name, [decl, ...moreDecls]] of declarations) {
+      const [read, ...moreReads] = reads.get(name) ?? [];
+      if (
+        moreDecls.length ||
+        !read ||
+        moreReads.length ||
+        read.hasFallback ||
+        read.insideMath ||
+        !RENAME_VALUE.test(decl.value.replace(/\s+/g, ' ').trim()) ||
+        decl.parent?.type !== 'rule' ||
+        read.decl.parent?.type !== 'rule' ||
+        !declarationCoversRead(decl.parent, read.decl.parent)
+      ) {
+        continue;
+      }
+      const elsewhere = [...filesReferencing(name)].filter(
+        (other) => !file || path.resolve(other) !== path.resolve(file)
+      );
+      if (elsewhere.length) {
+        continue;
+      }
+      report(decl, 'rejected', name);
+    }
+  }
+);
+
 export default [
   validToken,
   noPrivateOnHost,
@@ -784,4 +984,6 @@ export default [
   noNestedHostPseudo,
   slottedBoxSizing,
   compoundClassWhere,
+  sizeVariantSetsCustomProperties,
+  noSingleUsePrivateProperty,
 ];

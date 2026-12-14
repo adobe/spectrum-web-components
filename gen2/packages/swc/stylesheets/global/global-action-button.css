@@ -102,14 +102,13 @@
 .swc-ActionButton-icon,
 .swc-PendingSpinner {
   --_swc-action-button-icon-size: var(--swc-action-button-icon-size, token("workflow-icon-medium"));
-  --_swc-action-button-icon-block-size: var(--swc-action-button-icon-block-size, var(--_swc-action-button-icon-size));
   --_swc-pending-spinner-size: var(--_swc-action-button-icon-size);
 
   box-sizing: border-box;
   flex-shrink: 0;
   align-self: center;
   inline-size: var(--swc-action-button-icon-inline-size, var(--_swc-action-button-icon-size));
-  block-size: var(--_swc-action-button-icon-block-size);
+  block-size: var(--swc-action-button-icon-block-size, var(--_swc-action-button-icon-size));
   margin-inline-start: calc(var(--swc-action-button-edge-to-visual, token("base-padding-horizontal-medium")) - var(--swc-action-button-edge-to-text, token("base-padding-horizontal-medium")));
 }
 
@@ -223,9 +222,6 @@
 }
 
 @media (forced-colors: active) {
-  .swc-ActionButton {
-    border-color: ButtonBorder;
-  }
 
   .swc-ActionButton[aria-disabled="true"] {
     --swc-action-button-background-color-disabled: ButtonFace;

@@ -55,7 +55,6 @@
   --_swc-ai-button-icon-size: token("workflow-icon-medium");
   --_swc-ai-button-glow-offset: calc(token("spacing-50") * -1);
   --_swc-ai-button-glow-hover-block-size: 9px;
-  --_swc-ai-button-glow-hover-inset-inline: token("spacing-200");
   --_swc-ai-button-icon-only-glow-inset-inline: 10px;
   --_swc-ai-button-icon-only-glow-hover-block-size: 22px;
   --_swc-ai-button-icon-only-glow-hover-inset-inline: token("spacing-85");
@@ -223,7 +222,7 @@
   --_swc-ai-button-glow-end: color-mix(in srgb, token("orange-600") 67%, token("red-700"));
 
   inset-block-end: 0;
-  inset-inline: var(--_swc-ai-button-glow-hover-inset-inline);
+  inset-inline: token("spacing-200");
   block-size: var(--_swc-ai-button-glow-hover-block-size);
   opacity: var(--_swc-ai-button-glow-hover-opacity);
   transition: opacity token("animation-duration-100") token("animation-ease-in-out");

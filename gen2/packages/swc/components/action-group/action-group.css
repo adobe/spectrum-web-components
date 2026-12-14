@@ -24,11 +24,9 @@
 /* ── Base component ───────────────────────────────── */
 
 .swc-ActionGroup {
-  --_swc-action-group-gap: var(--swc-action-group-gap, token("group-gap-medium"));
-
   display: flex;
   flex-wrap: wrap;
-  gap: var(--_swc-action-group-gap);
+  gap: var(--swc-action-group-gap, token("group-gap-medium"));
   inline-size: 100%;
 }
 

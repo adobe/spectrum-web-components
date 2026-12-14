@@ -131,12 +131,12 @@ For the full list and annotated examples, see the [property order quick referenc
 ```css
 .swc-Badge {
   display: inline-flex;
-  gap: var(--swc-badge-gap, token("text-to-visual-100"));
+  gap: var(--swc-badge-gap, token("base-gap-medium"));
   align-items: center;
   min-block-size: var(--swc-badge-height, token("component-height-100"));
   padding-block: calc(/* ... */);
   padding-inline: calc(/* ... */);
-  color: var(--swc-badge-label-icon-color, token("white"));
+  color: var(--swc-badge-label-icon-color, token("transparent-static-white-1000"));
   background: var(--swc-badge-background-color, token("neutral-subdued-background-color-default"));
   border: var(--_swc-badge-border-width) solid var(--swc-badge-border-color, transparent);
   border-radius: var(--swc-badge-corner-radius, token("corner-radius-medium-size-medium"));
@@ -429,7 +429,7 @@ See [state-specific custom properties](02_custom-properties.md#selector-conventi
 
   ```css
   .swc-Component:has(.swc-Component-header:hover) {
-    --_swc-component-bg: token("transparent-black-100");
+    --_swc-component-bg: token("transparent-static-black-150");
   }
   ```
 
@@ -475,8 +475,8 @@ Size variants (s, m, l, xl) use `:host([size="..."])` and update custom properti
 ```css
 :host([size="s"]) {
   --swc-status-light-padding-block: token("base-padding-vertical-small");
-  --swc-status-light-top-to-dot: token("status-light-top-to-dot-small");
-  --swc-status-light-text-to-visual: token("status-light-text-to-visual-75");
+  --swc-status-light-top-to-dot: token("base-padding-vertical-small");
+  --swc-status-light-text-to-visual: token("base-gap-small");
   --swc-status-light-height: token("component-height-75");
   --swc-status-light-dot-size: token("status-light-dot-size-small");
   --swc-status-light-font-size: token("font-size-75");
@@ -581,6 +581,7 @@ Forced colors mode (Windows High Contrast, etc.) replaces colors with system val
 **Rules**:
 
 1. **Check first**: Do not add forced-colors styles if the browser already makes the component visible. Semantic HTML elements (`<button>`, `<input>`, `<a>`, etc.) receive correct system colors automatically in forced-colors mode — `ButtonText`, `Highlight` on focus, `GrayText` when disabled — without any CSS override. Only non-semantic elements (e.g. a decorative `<div>` or a `<span>` using `background-color` as a visual indicator) need explicit overrides because the browser cannot infer their role.
+    - **Don't restate the defaults.** Forced colors replace author colors with the browser's own system colors, so `color: CanvasText`, `border-color: CanvasText`, or `ButtonBorder` on a native button usually change nothing. Override only to keep meaning the browser can't infer, such as a disabled or pending state the browser doesn't know about, a shape drawn with `background-color`, or a background that needs to be opaque: forced colors keep a background's transparency.
 2. **Place last**: Put `@media (forced-colors: active)` at the end of the stylesheet so it overrides other styles.
 3. **Use internal selectors**: Target `.swc-ComponentName` or internal elements, not `:host`. This prevents accidental consumer overrides from breaking accessibility.
 4. **Reuse custom properties**: Override component custom properties (e.g. `--swc-status-light-content-color`) so the rest of the stylesheet still works.

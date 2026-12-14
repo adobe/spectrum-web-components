@@ -289,12 +289,12 @@ Badge size, variant, subtle, and outline states are all expressed via `:host()` 
 ```css
 /* Before: (0,2,0) */
 .swc-Divider--staticWhite.swc-Divider--sizeL {
-  --swc-divider-background-color: token("transparent-white-800");
+  --swc-divider-background-color: token("transparent-static-white-900");
 }
 
 /* After: (0,1,0) - rule order determines winner */
 .swc-Divider--staticWhite:where(.swc-Divider--sizeL) {
-  --swc-divider-background-color: token("transparent-white-800");
+  --swc-divider-background-color: token("transparent-static-white-900");
 }
 ```
 
@@ -631,7 +631,7 @@ Menu Item, Radio, and Conversation Turn use this pattern. Never reset an outline
 ```css
 .swc-StatusLight {
   min-block-size: var(--swc-status-light-height, token("component-height-100"));
-  padding-block: token("component-edge-to-text-100");
+  padding-block: token("base-padding-horizontal-medium");
 }
 ```
 

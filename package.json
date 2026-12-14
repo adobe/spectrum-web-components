@@ -22,6 +22,7 @@
     "changeset:gen2": "cd gen2 && yarn changeset",
     "check": "run-s --continue-on-error lint type-check",
     "check:gen2": "run-s --continue-on-error lint:gen2 type-check:gen2",
+    "css:exposure": "node scripts/css-exposure-report.js",
     "format": "run-s --continue-on-error format:eslint format:styles format:prettier",
     "format:eslint": "eslint ${LINT_PATH:-.} --cache --fix",
     "format:prettier": "prettier ${LINT_PATH:-.} --cache --write",

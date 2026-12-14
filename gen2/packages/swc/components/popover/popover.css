@@ -238,13 +238,3 @@
     transition-duration: 0ms;
   }
 }
-
-@media (forced-colors: active) {
-  .swc-Popover {
-    border-color: CanvasText;
-  }
-
-  .swc-Popover-tip {
-    border-color: CanvasText;
-  }
-}

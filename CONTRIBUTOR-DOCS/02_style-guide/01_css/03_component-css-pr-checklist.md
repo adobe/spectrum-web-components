@@ -73,6 +73,7 @@ Use this checklist when opening or reviewing a PR.
 ## Custom properties
 
 - [ ]  Private `--_swc-*` properties are declared on the internal wrapper (`.swc-ComponentName`), not on `:host` or `:host()`
+- [ ]  Private properties are reused, combined, or read in `calc()`; a single value read once is used directly
 - [ ]  Exposed `--swc-*` properties are only those the component itself overrides per variant, state, or size — not added for consumer convenience (exceptions: nested component relationships and shared utility properties)
 - [ ]  Size variants use a single exposed property overridden per size selector — no size-specific custom properties
 - [ ]  Component API attribute rules (size, variant, fill-style) override a custom property rather than redefining the CSS property directly

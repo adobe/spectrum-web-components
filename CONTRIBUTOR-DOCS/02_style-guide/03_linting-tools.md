@@ -20,6 +20,7 @@
     - [Available commands](#available-commands)
     - [From the command line](#from-the-command-line)
     - [Linting a specific directory](#linting-a-specific-directory)
+    - [Custom property exposure report](#custom-property-exposure-report)
     - [Pre-commit hooks](#pre-commit-hooks)
 - [IDE setup](#ide-setup)
     - [VS Code / Cursor](#vs-code--cursor)
@@ -163,6 +164,10 @@ For generation-wide linting without a path, you can also use:
 - `yarn lint:1st-gen` — Runs all linters on `1st-gen` only
 - `yarn lint:gen2` — Runs all linters on `gen2` only
 
+### Custom property exposure report
+
+Some custom property guidance needs judgment, so Stylelint doesn't enforce it. For review, `yarn css:exposure gen2/packages/swc/components/[component]` lists each exposed and private custom property with where it's set and read, then flags items worth a second look, such as an exposed property the component never changes or one only set on internal elements. A flag is a prompt to check the [custom properties guide](01_css/02_custom-properties.md), not an error.
+
 ### Pre-commit hooks
 
 Linting runs automatically on staged files when you commit via `lint-staged`. The pre-commit hook runs:
@@ -269,6 +274,8 @@ This is enforced as an error by `stylelint-declaration-strict-value`.
 | `swc/no-nested-host-pseudo` | No `&:pseudo` nested directly in a `:host()` rule |
 | `swc/slotted-box-sizing` | Sized `::slotted()` rules set `box-sizing` |
 | `swc/compound-class-where` | Chained classes on one element use `:where()` |
+| `swc/size-variant-sets-custom-properties` | `:host([size])` and `:host([variant])` rules set custom properties, not visual properties |
+| `swc/no-single-use-private-property` | No private property that only passes along one value read once, outside `calc()` |
 
 The plugin also disallows `cursor: pointer`. When a rule flags a deliberate exception, disable it for those lines with a reason, as described in [Disabling rules](#stylelint).
 

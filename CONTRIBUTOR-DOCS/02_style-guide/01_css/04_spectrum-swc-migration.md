@@ -149,7 +149,7 @@ Several variants set label color on `:host` (see [badge.css](../../../gen2/packa
 .swc-Badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--swc-badge-gap, token("text-to-visual-100"));
+  gap: var(--swc-badge-gap, token("base-gap-medium"));
   padding-inline-start: calc(var(--_swc-badge-padding-inline-start) - var(--_swc-badge-border-width));
   padding-inline-end: calc(var(--_swc-badge-padding-inline) - var(--_swc-badge-border-width));
   padding-block: calc(var(--_swc-badge-padding-block) - var(--_swc-badge-border-width));
@@ -158,7 +158,7 @@ Several variants set label color on `:host` (see [badge.css](../../../gen2/packa
 
 ```css
 .swc-Badge:where(:has(.swc-Badge-icon):not(.swc-Badge--no-label)) {
-  --swc-badge-padding-inline-start: var(--swc-badge-with-icon-padding-inline, token("component-edge-to-visual-100"));
+  --swc-badge-padding-inline-start: var(--swc-badge-with-icon-padding-inline, token("base-padding-horizontal-medium"));
 }
 ```
 

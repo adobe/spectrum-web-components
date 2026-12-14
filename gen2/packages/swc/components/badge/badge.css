@@ -27,7 +27,6 @@
   --_swc-badge-padding-block: var(--swc-badge-padding-block, token("base-padding-vertical-small"));
   --_swc-badge-padding-inline-start: var(--swc-badge-padding-inline-start, var(--swc-badge-padding-inline, token("base-padding-horizontal-small")));
   --_swc-badge-padding-inline: var(--swc-badge-padding-inline, token("base-padding-horizontal-small"));
-  --_swc-badge-line-height: var(--swc-badge-line-height, token("line-height-font-size-75"));
 
   display: flex;
   gap: var(--swc-badge-gap, token("base-gap-small"));
@@ -58,7 +57,7 @@
 .swc-Badge-label {
   font-size: var(--swc-badge-font-size, token("font-size-75"));
   font-weight: token("medium-font-weight");
-  line-height: var(--_swc-badge-line-height);
+  line-height: var(--swc-badge-line-height, token("line-height-font-size-75"));
 }
 
 .swc-Badge-icon {

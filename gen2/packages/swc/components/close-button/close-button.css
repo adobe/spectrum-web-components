@@ -21,8 +21,6 @@
 }
 
 .swc-CloseButton {
-  --_swc-close-button-border-width: token("border-width-200");
-
   -webkit-tap-highlight-color: transparent;
   display: flex;
   position: relative;
@@ -36,7 +34,7 @@
   background-color: var(--swc-close-button-background-color-default, transparent);
   border-color: transparent;
   border-style: solid;
-  border-width: var(--_swc-close-button-border-width);
+  border-width: token("border-width-200");
   border-radius: var(--swc-close-button-border-radius, token("corner-radius-full"));
   overflow: visible;
   user-select: none;

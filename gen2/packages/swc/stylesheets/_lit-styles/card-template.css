@@ -40,7 +40,6 @@
   --_swc-card-base-box-shadow: var(--swc-card-base-box-shadow, token("drop-shadow-emphasized"));
   --_swc-card-base-title-font-size: var(--swc-card-base-title-font-size, token("font-size-200"));
   --_swc-card-base-title-line-height: var(--swc-card-base-title-line-height, token("line-height-font-size-300"));
-  --_swc-card-base-description-font-size: var(--swc-card-base-description-font-size, token("font-size-75"));
   --_swc-card-base-action-component-height: var(--swc-card-base-action-component-height, token("component-height-75"));
   --_swc-card-base-content-padding: var(--swc-card-base-content-padding, var(--swc-card-base-content-padding-regular, token("container-padding-medium")));
   --_swc-card-base-footer-padding: 0 var(--_swc-card-base-content-padding) var(--_swc-card-base-content-padding);
@@ -178,7 +177,7 @@
 ::slotted([slot="description"]:not([class])),
 ::slotted(:not([slot], [class])),
 ::slotted([slot="footer"]) {
-  font-size: var(--_swc-card-base-description-font-size) !important;
+  font-size: var(--swc-card-base-description-font-size, token("font-size-75")) !important;
   font-weight: token("regular-font-weight") !important;
   line-height: token("line-height-200") !important;
 }

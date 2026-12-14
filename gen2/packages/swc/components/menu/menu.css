@@ -132,9 +132,3 @@
     transition-duration: 0ms;
   }
 }
-
-@media (forced-colors: active) {
-  .swc-Menu {
-    border-color: CanvasText;
-  }
-}

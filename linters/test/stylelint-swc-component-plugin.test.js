@@ -345,3 +345,64 @@ test('swc/compound-class-where', async () => {
     0
   );
 });
+
+test('swc/size-variant-sets-custom-properties', async () => {
+  assert.equal(
+    await count(
+      ':host([size="s"]) { padding: 4px; --swc-a-gap: 1px; } :host([variant="accent"]) { color: red; }',
+      'swc/size-variant-sets-custom-properties'
+    ),
+    2
+  );
+  assert.equal(
+    await count(
+      ':host([size="l"]) { --swc-a-height: 1px; inline-size: 40px; display: block; } :host([variant="quiet"]:focus-visible) { outline: 2px solid; } :host([size="s"]) .swc-A { padding: 4px; } :host([disabled]) { pointer-events: none; }',
+      'swc/size-variant-sets-custom-properties'
+    ),
+    0
+  );
+});
+
+test('swc/no-single-use-private-property reports single-use renames', async () => {
+  assert.equal(
+    await count(
+      '.swc-A { --_swc-a-gap: var(--swc-a-gap, token("spacing-100")); --_swc-a-width: token("border-width-200"); gap: var(--_swc-a-gap); border-width: var(--_swc-a-width); }',
+      'swc/no-single-use-private-property'
+    ),
+    2
+  );
+  assert.equal(
+    await count(
+      '.swc-A { --_swc-a-color: var(--swc-a-color, token("gray-800")); } .swc-A-label { color: var(--_swc-a-color); }',
+      'swc/no-single-use-private-property'
+    ),
+    1
+  );
+});
+
+test('swc/no-single-use-private-property allows reuse, calc(), overrides, and conditional values', async () => {
+  assert.equal(
+    await count(
+      `.swc-A {
+        --_swc-a-border: token("border-width-200");
+        --_swc-a-pad: var(--swc-a-pad, token("spacing-100"));
+        --_swc-a-start: token("spacing-75");
+        --_swc-a-soft: token("spacing-400");
+        --_swc-a-mix: color-mix(in srgb, red, blue);
+        padding: calc(var(--_swc-a-pad) - var(--_swc-a-border));
+        border-width: var(--_swc-a-border);
+        margin-block: calc(((var(--_swc-a-start) - 1px) / 2) * -1);
+        --_swc-a-fade: calc(1px + var(--_swc-a-soft));
+        color: var(--_swc-a-mix);
+        gap: var(--_swc-a-hook, token("spacing-200"));
+        inline-size: var(--_swc-a-fade);
+      }
+      :host([size="s"]) .swc-A { --_swc-a-hook: token("spacing-100"); --_swc-a-only-small: token("spacing-50"); }
+      .swc-A { row-gap: var(--_swc-a-only-small); }
+      @media (min-width: 1px) { .swc-B { --_swc-b-gap: token("spacing-100"); } }
+      .swc-B { gap: var(--_swc-b-gap); }`,
+      'swc/no-single-use-private-property'
+    ),
+    0
+  );
+});

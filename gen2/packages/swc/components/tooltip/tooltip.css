@@ -51,9 +51,7 @@
 
 .swc-Tooltip {
   --_swc-tooltip-tip-height: token("tooltip-tip-height");
-  --_swc-tooltip-background-color: token("neutral-background-color-default");
   --_swc-tooltip-tip-square-size: 8px;
-  --_swc-tooltip-border-radius: token("corner-radius-400");
 
   display: inline-flex;
   position: relative;
@@ -66,8 +64,8 @@
   line-height: token("line-height-font-size-75");
   color: token("gray-25");
   overflow-wrap: break-word;
-  background-color: var(--swc-tooltip-background-color, var(--_swc-tooltip-background-color));
-  border-radius: var(--_swc-tooltip-border-radius);
+  background-color: var(--swc-tooltip-background-color, token("neutral-background-color-default"));
+  border-radius: token("corner-radius-400");
 
   /* CJK line-height support */
   &:lang(ja),

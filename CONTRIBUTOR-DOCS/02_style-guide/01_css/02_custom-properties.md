@@ -47,7 +47,8 @@ This guide explains how to manage **private, internal, and exposed custom proper
 
 ## Private Properties
 
-- Used for **repeated**, **multi-value**, or **contextually updated** properties (themes, passthroughs, and internal states that aren't part of the customization surface)
+- Used for **repeated**, **multi-value**, or **contextually updated** properties (themes and internal states that aren't part of the customization surface)
+- Not for passing along one value that's read once. Use the value where it's read: `color: var(--swc-tab-text-color, token("neutral-subdued-content-color-default"))`, not a `--_swc-tab-text-color` that holds it. The exception is a value read inside `calc()`, `min()`, `max()`, or `clamp()`, where a name keeps the expression readable. The `swc/no-single-use-private-property` Stylelint rule checks for this.
 - A property that changes across states a consumer might need to restyle, such as hover or pressed colors, is exposed per state instead. See [Selector Conventions](#selector-conventions).
 - Always prepended with `_` to signal internal use
 - Not directly overrideable by consumers
@@ -81,22 +82,12 @@ A wrapper only blocks the inherited value if it *declares* that same property. R
 ```css
 .swc-Badge {
   --_swc-badge-border-width: token("border-width-200");
-  --_swc-badge-padding-inline-start: var(--swc-badge-padding-inline-start, var(--swc-badge-padding-inline, token("component-edge-to-text-100")));
+  --_swc-badge-padding-inline-start: var(--swc-badge-padding-inline-start, var(--swc-badge-padding-inline, token("base-padding-horizontal-medium")));
   --_swc-badge-padding-block: var(--swc-badge-padding-block, token("base-padding-vertical-medium"));
 
   padding-inline-start: calc(var(--_swc-badge-padding-inline-start) - var(--_swc-badge-border-width));
   padding-block: calc(var(--_swc-badge-padding-block) - var(--_swc-badge-border-width));
   background: var(--swc-badge-background-color, token("neutral-subdued-background-color-default"));
-}
-```
-
-**Example from [Status Light](../../../gen2/packages/swc/components/status-light/status-light.css)** — private properties as passthroughs for size variants:
-
-```css
-.swc-StatusLight {
-  --_swc-status-light-padding-block: var(--swc-status-light-padding-block, token("base-padding-vertical-medium"));
-
-  padding-block: var(--_swc-status-light-padding-block);
 }
 ```
 
