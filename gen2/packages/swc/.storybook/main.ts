@@ -357,11 +357,11 @@ const config: StorybookConfig = {
           // `@adobe/spectrum-wc/components/badge/swc-badge.js`) resolve to source,
           // mirroring the published `./components/*.js` and `./patterns/*.js` exports.
           {
-            find: '@adobe/spectrum-wc/components/components.js',
+            find: '@adobe/spectrum-wc/components',
             replacement: resolve(__dirname, '../components'),
           },
           {
-            find: '@adobe/spectrum-wc/components/patterns.js',
+            find: '@adobe/spectrum-wc/patterns',
             replacement: resolve(__dirname, '../patterns'),
           },
           {

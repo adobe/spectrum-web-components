@@ -231,7 +231,7 @@ export default defineConfig({
       // resolve to the source under `./components`, mirroring the published
       // `./components/*.js` export.
       {
-        find: '@adobe/spectrum-wc/components/components.js',
+        find: '@adobe/spectrum-wc/components',
         replacement: resolve(__dirname, 'components'),
       },
       // Pattern imports (e.g. `@adobe/spectrum-wc/patterns/ai-toolkit/response-status.js`)
@@ -239,7 +239,7 @@ export default defineConfig({
       // Other `@adobe/spectrum-wc/...` paths have no alias, so they resolve
       // through the package exports, as they do for consumers.
       {
-        find: '@adobe/spectrum-wc/components/patterns.js',
+        find: '@adobe/spectrum-wc/patterns',
         replacement: resolve(__dirname, 'patterns'),
       },
       // The scoped registry entry (`@adobe/spectrum-wc/registry`) lives outside
