@@ -165,6 +165,15 @@ export class PromptField extends SpectrumElement {
   public size: 's' | 'm' = 'm';
 
   /**
+   * Removes only the decorative outer ring's padding, background, and shadow.
+   * Defaults to false. Keeps medium typography, spacing, card radius, brand
+   * wash, and generating glow; small retains its existing ringless treatment.
+   * Focus, high-contrast boundaries, and file-drop feedback remain available.
+   */
+  @property({ type: Boolean, reflect: true, attribute: 'hide-outer-ring' })
+  public hideOuterRing = false;
+
+  /**
    * The size passed to the field's action buttons: `size` when valid,
    * otherwise the default.
    */

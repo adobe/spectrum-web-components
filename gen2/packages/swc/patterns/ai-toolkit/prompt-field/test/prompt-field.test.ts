@@ -49,6 +49,168 @@ export default {
   tags: ['!autodocs', 'dev'],
 } as Meta;
 
+export const HideOuterRingAppearanceTest: Story = {
+  ...Overview,
+  play: async ({ canvasElement, step }) => {
+    const el = await getComponent<PromptField>(
+      canvasElement,
+      'swc-prompt-field'
+    );
+    const outer = el.shadowRoot!.querySelector<HTMLElement>(
+      '.swc-PromptField-outer-border'
+    )!;
+    const box = el.shadowRoot!.querySelector<HTMLElement>(
+      '.swc-PromptField-box'
+    )!;
+    const textarea = el.shadowRoot!.querySelector('textarea')!;
+    const send = el.shadowRoot!.querySelector('.swc-PromptField-send')!;
+    const settle = async () => {
+      await el.updateComplete;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await waitFor(
+        () =>
+          expect(
+            box.getAnimations().length + outer.getAnimations().length
+          ).toBe(0),
+        { timeout: 2000 }
+      );
+    };
+    const innerMetrics = () => {
+      const card = getComputedStyle(box);
+      const input = getComputedStyle(textarea);
+      const action = getComputedStyle(send);
+      return {
+        width: box.getBoundingClientRect().width,
+        padding: card.padding,
+        radius: card.borderRadius,
+        background: card.backgroundImage,
+        shadow: card.boxShadow,
+        font: input.font,
+        lineHeight: input.lineHeight,
+        actionWidth: action.width,
+        actionHeight: action.height,
+      };
+    };
+
+    for (const variant of ['subtle', 'balanced', 'prominent'] as const) {
+      for (const generating of [false, true]) {
+        await step(
+          `${variant}, generating=${generating}: only wrapper decoration changes`,
+          async () => {
+            el.variant = variant;
+            el.generating = generating;
+            el.removeAttribute('hide-outer-ring');
+            el.style.inlineSize = '600px';
+            await settle();
+            await waitFor(() =>
+              expect(getComputedStyle(outer).padding).not.toBe('0px')
+            );
+            // Compare at the same inner-card width, not the smaller total host box.
+            const padding = parseFloat(
+              getComputedStyle(outer).paddingInlineStart
+            );
+            const before = innerMetrics();
+            el.setAttribute('hide-outer-ring', '');
+            el.style.inlineSize = `${600 - 2 * padding}px`;
+            await el.updateComplete;
+            await waitFor(() => {
+              const style = getComputedStyle(outer);
+              expect(style.padding).toBe('0px');
+              expect(style.backgroundImage).toBe('none');
+              expect(style.boxShadow).toBe('none');
+              expect(innerMetrics()).toEqual(before);
+            });
+            expect(getComputedStyle(box).borderRadius).toBe('24px');
+            if (generating) {
+              expect(getComputedStyle(box).boxShadow).toContain('83px');
+            }
+            el.removeAttribute('hide-outer-ring');
+            el.style.inlineSize = '600px';
+            await settle();
+            expect(getComputedStyle(outer).backgroundImage).not.toBe('none');
+            expect(getComputedStyle(outer).boxShadow).not.toBe('none');
+            expect(innerMetrics()).toEqual(before);
+          }
+        );
+      }
+    }
+
+    await step(
+      'small keeps its radius and suppressed generating glow',
+      async () => {
+        el.size = 's';
+        el.generating = true;
+        el.removeAttribute('hide-outer-ring');
+        await settle();
+        await waitFor(() =>
+          expect(getComputedStyle(box).boxShadow).not.toContain('83px')
+        );
+        const before = innerMetrics();
+        el.setAttribute('hide-outer-ring', '');
+        await el.updateComplete;
+        expect(innerMetrics()).toEqual(before);
+        expect(getComputedStyle(outer).padding).toBe('0px');
+        expect(getComputedStyle(outer).backgroundImage).toBe('none');
+        expect(getComputedStyle(outer).boxShadow).toBe('none');
+      }
+    );
+  },
+};
+
+export const HideOuterRingReflectionTest: Story = {
+  ...Overview,
+  play: async ({ canvasElement }) => {
+    const el = await getComponent<PromptField>(
+      canvasElement,
+      'swc-prompt-field'
+    );
+    expect(el.hideOuterRing).toBe(false);
+    expect(el.hasAttribute('hide-outer-ring')).toBe(false);
+    el.hideOuterRing = true;
+    await el.updateComplete;
+    expect(el.hasAttribute('hide-outer-ring')).toBe(true);
+    el.hideOuterRing = false;
+    await el.updateComplete;
+    expect(el.hasAttribute('hide-outer-ring')).toBe(false);
+    el.setAttribute('hide-outer-ring', '');
+    await el.updateComplete;
+    expect(el.hideOuterRing).toBe(true);
+    el.removeAttribute('hide-outer-ring');
+    await el.updateComplete;
+    expect(el.hideOuterRing).toBe(false);
+  },
+};
+
+export const HideOuterRingControlsTest: Story = {
+  ...Playground,
+  play: async ({ canvasElement, step }) => {
+    const demo = canvasElement.querySelector<
+      HTMLElement & {
+        storyArgs: Record<string, unknown>;
+        updateComplete: Promise<boolean>;
+      }
+    >('swc-prompt-field-behavior-demo')!;
+    const el = await getComponent<PromptField>(demo, 'swc-prompt-field');
+    for (const args of [
+      { hideOuterRing: true },
+      { hideOuterRing: false },
+      { 'hide-outer-ring': true },
+      { 'hide-outer-ring': false },
+      { hideOuterRing: false, 'hide-outer-ring': true },
+      { hideOuterRing: true, 'hide-outer-ring': false },
+    ]) {
+      await step(`controls ${JSON.stringify(args)}`, async () => {
+        demo.storyArgs = { ...meta.args, ...args };
+        await demo.updateComplete;
+        await el.updateComplete;
+        expect(el.hasAttribute('hide-outer-ring')).toBe(
+          args.hideOuterRing ?? args['hide-outer-ring'] ?? false
+        );
+      });
+    }
+  },
+};
+
 export const OverviewTest: Story = {
   ...Overview,
   play: async ({ canvasElement, step }) => {
@@ -293,6 +455,68 @@ export const InteractionTest: Story = {
 
       expect(stopCount).toBe(2);
     });
+  },
+};
+
+export const HideOuterRingInteractionTest: Story = {
+  ...InteractionTest,
+  args: { ...InteractionTest.args, 'hide-outer-ring': true },
+};
+
+export const HideOuterRingActionButtonStateTest: Story = {
+  ...ActionButtonStateTest,
+  args: { ...ActionButtonStateTest.args, hideOuterRing: true },
+};
+
+export const HideOuterRingDragAndDropTest: Story = {
+  ...Overview,
+  args: { ...Overview.args, 'hide-outer-ring': true },
+  play: async ({ canvasElement, step }) => {
+    const el = await getComponent<PromptField>(
+      canvasElement,
+      'swc-prompt-field'
+    );
+    const outer = el.shadowRoot!.querySelector(
+      '.swc-PromptField-outer-border'
+    )!;
+    const box = el.shadowRoot!.querySelector('.swc-PromptField-box')!;
+    for (const variant of ['subtle', 'balanced', 'prominent'] as const) {
+      for (const generating of [false, true]) {
+        await step(
+          `${variant}, generating=${generating}: file-drop feedback remains`,
+          async () => {
+            el.variant = variant;
+            el.generating = generating;
+            await el.updateComplete;
+            const transfer = makeFileDataTransfer();
+            el.dispatchEvent(makeDragEvent('dragover', transfer));
+            await el.updateComplete;
+            expect(outer.classList.contains('dragged')).toBe(true);
+            expect(getComputedStyle(outer).backgroundImage).toBe('none');
+            expect(getComputedStyle(box).backgroundImage).toBe('none');
+            expect(getComputedStyle(box).backgroundColor).not.toBe(
+              'rgba(0, 0, 0, 0)'
+            );
+            expect(getComputedStyle(box).outlineStyle).toBe('solid');
+            expect(
+              parseFloat(getComputedStyle(box).outlineWidth)
+            ).toBeGreaterThan(0);
+            let files: File[] | undefined;
+            el.addEventListener(
+              'swc-prompt-field-drop',
+              (event) => {
+                files = (event as CustomEvent<{ files: File[] }>).detail.files;
+              },
+              { once: true }
+            );
+            el.dispatchEvent(makeDragEvent('drop', transfer));
+            await el.updateComplete;
+            expect(files).toEqual([...transfer.files]);
+            expect(outer.classList.contains('dragged')).toBe(false);
+          }
+        );
+      }
+    }
   },
 };
 

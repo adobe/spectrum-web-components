@@ -105,6 +105,9 @@ function renderPromptField(
       ?animate-loader=${storyArgs.animateLoader ??
       storyArgs['animate-loader'] ??
       false}
+      ?hide-outer-ring=${storyArgs.hideOuterRing ??
+      storyArgs['hide-outer-ring'] ??
+      false}
       accessible-label=${stringArg(storyArgs, 'accessibleLabel')}
       send-accessible-label=${stringArg(storyArgs, 'sendAccessibleLabel')}
       stop-accessible-label=${stringArg(storyArgs, 'stopAccessibleLabel')}
@@ -304,6 +307,36 @@ export const Sizes: Story = {
   `,
   tags: ['options'],
 };
+
+export const OuterRing: Story = {
+  render: () => html`
+    ${[false, true].map(
+      (hideOuterRing) => html`
+        <div style="inline-size:100%;">
+          <span class="swc-Detail swc-Detail--sizeM">
+            ${hideOuterRing
+              ? 'Without outer ring'
+              : 'With outer ring (default)'}
+          </span>
+          <swc-prompt-field
+            size="m"
+            variant="balanced"
+            ?hide-outer-ring=${hideOuterRing}
+            accessible-label=${hideOuterRing
+              ? 'AI prompt without outer ring'
+              : 'AI prompt with outer ring'}
+            value="Summarize the API changes in this branch."
+          >
+            ${legalDisclaimerSlot}
+          </swc-prompt-field>
+        </div>
+      `
+    )}
+  `,
+  parameters: { flexLayout: 'row-wrap' },
+  tags: ['options'],
+};
+OuterRing.storyName = 'Outer ring';
 
 export const Layout: Story = {
   render: () => html`

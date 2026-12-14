@@ -141,12 +141,16 @@
     --_swc-prompt-field-outer-stop-3 var(--_swc-prompt-field-transition),
     box-shadow var(--_swc-prompt-field-transition);
 
-  /* Small size drops the ring entirely: the card's own border and shadow (.swc-PromptField-box) are the whole treatment. */
-  :host([size="s"]) & {
+  /* Ringless fields retain the card's own treatment and accessibility feedback. */
+  :host([size="s"]) &,
+  :host([hide-outer-ring]) & {
     --_swc-prompt-field-outer-padding: 0;
     --_swc-prompt-field-outer-background: none;
-    --_swc-prompt-field-outer-corner-radius: token("corner-radius-extra-large-default");
     --_swc-prompt-field-outer-box-shadow: none;
+  }
+
+  :host([size="s"]) & {
+    --_swc-prompt-field-outer-corner-radius: token("corner-radius-extra-large-default");
   }
 
   :host([variant="subtle"]) & {

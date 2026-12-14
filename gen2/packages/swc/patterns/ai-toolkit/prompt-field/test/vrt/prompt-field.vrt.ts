@@ -158,6 +158,7 @@ type FieldCase = {
   variant?: (typeof VARIANTS)[number];
   size?: 's' | 'm';
   generating?: boolean;
+  hideOuterRing?: boolean;
   collapsed?: boolean;
   disabled?: boolean;
   dragged?: boolean;
@@ -175,6 +176,7 @@ const renderField = ({
   variant = 'balanced',
   size = 'm',
   generating = false,
+  hideOuterRing = false,
   collapsed = false,
   disabled = false,
   dragged = false,
@@ -199,6 +201,7 @@ const renderField = ({
         variant=${variant}
         size=${size}
         ?generating=${generating}
+        ?hide-outer-ring=${hideOuterRing}
         ?collapsed=${collapsed}
         ?disabled=${disabled}
         ?data-dragged-state=${dragged}
@@ -321,6 +324,59 @@ const SIZE_PERMUTATIONS = createPermutations([
     fieldFocus: [true],
   },
 ]);
+
+const RINGLESS_PERMUTATIONS = createPermutations([
+  {
+    size: ['m'],
+    hideOuterRing: [true],
+    variant: VARIANTS,
+    generating: [false, true],
+    value: [SHORT_PROMPT],
+  },
+  {
+    size: ['s'],
+    hideOuterRing: [false, true],
+    variant: VARIANTS,
+    generating: [false, true],
+    value: [SHORT_PROMPT],
+  },
+]);
+
+const RINGLESS_INTERACTIONS = createPermutations([
+  {
+    group: ['Hover'],
+    hideOuterRing: [true],
+    variant: VARIANTS,
+    generating: [false, true],
+    fieldHover: [true],
+    value: [SHORT_PROMPT],
+  },
+  {
+    group: ['Focus'],
+    hideOuterRing: [true],
+    variant: VARIANTS,
+    generating: [false, true],
+    fieldFocus: [true],
+    value: [SHORT_PROMPT],
+  },
+  {
+    group: ['Dragged'],
+    hideOuterRing: [true],
+    variant: VARIANTS,
+    generating: [false, true],
+    dragged: [true],
+    value: [SHORT_PROMPT],
+  },
+]);
+
+// One labeled row per case keeps similar idle/generating and small references identifiable.
+const ringlessRows = (cases: FieldCase[]) =>
+  cases.map((field) =>
+    row(
+      renderField(field),
+      `${field.group ?? 'Appearance'}, ${field.variant}, ${field.size ?? 'm'}, ${field.generating ? 'generating' : 'idle'}, hide-outer-ring=${field.hideOuterRing}`
+    )
+  );
 
 // Resolves once `selector` exists in the host's shadow root, or after a few
 // frames. The scroll chevrons only render once the overflowing strip is
@@ -504,3 +560,52 @@ export const ForcedColors: Story = {
   parameters: forcedColorsVrtParameters,
   play: pauseLoaders,
 };
+
+// Appearance and interactions are separate captures to bound page height.
+export const Ringless: Story = {
+  render: () =>
+    theme(ringlessRows(RINGLESS_PERMUTATIONS as FieldCase[]), 'light', 'ltr'),
+  parameters: vrtParameters,
+  play: forcePermutationStates,
+};
+
+export const RinglessRtl: Story = {
+  render: () =>
+    theme(ringlessRows(RINGLESS_PERMUTATIONS as FieldCase[]), 'dark', 'rtl'),
+  parameters: vrtParameters,
+  play: forcePermutationStates,
+};
+RinglessRtl.storyName = 'Ringless RTL';
+
+export const RinglessForcedColors: Story = {
+  render: () =>
+    theme(ringlessRows(RINGLESS_PERMUTATIONS as FieldCase[]), 'light', 'ltr'),
+  parameters: forcedColorsVrtParameters,
+  play: forcePermutationStates,
+};
+RinglessForcedColors.storyName = 'Ringless forced colors';
+
+export const RinglessInteractions: Story = {
+  render: () =>
+    theme(ringlessRows(RINGLESS_INTERACTIONS as FieldCase[]), 'light', 'ltr'),
+  parameters: vrtParameters,
+  play: forcePermutationStates,
+};
+RinglessInteractions.storyName = 'Ringless interactions';
+
+export const RinglessInteractionsRtl: Story = {
+  render: () =>
+    theme(ringlessRows(RINGLESS_INTERACTIONS as FieldCase[]), 'dark', 'rtl'),
+  parameters: vrtParameters,
+  play: forcePermutationStates,
+};
+RinglessInteractionsRtl.storyName = 'Ringless interactions RTL';
+
+export const RinglessInteractionsForcedColors: Story = {
+  render: () =>
+    theme(ringlessRows(RINGLESS_INTERACTIONS as FieldCase[]), 'light', 'ltr'),
+  parameters: forcedColorsVrtParameters,
+  play: forcePermutationStates,
+};
+RinglessInteractionsForcedColors.storyName =
+  'Ringless interactions forced colors';
