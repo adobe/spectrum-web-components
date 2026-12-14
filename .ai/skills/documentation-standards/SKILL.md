@@ -32,7 +32,7 @@ The SP-ACCORDION Element Contains A List Of Items that can be expanded or collap
 
 ### ✅ Following Adobe content standards
 
-All values in the item array are assumed to be homogenous by default. This means all of the rendered rows are either delivered as provided, or, in the case you are leveraging `selects`, rendered with an `<sp-table-checkbox-cell>`. However, when virtualizing a table with selection, it can sometimes be useful to surface rows with additional interactions, e.g. "Load more data" links. To support that, you can optionally include the `_$rowType$` brand in your item. The values for this are outlined by the `RowType` enum and include `ITEM` (0) and `INFORMATION` (1). When `_$rowType$: RowType.INFORMATION` is provided, it instructs the `<sp-table>` not to deliver an `<sp-table-checkbox-cell>` in that row.
+All values in the item array are assumed to be homogenous by default. This means all of the rendered rows are either delivered as provided, or, in the case you are leveraging `selects`, rendered with an `<sp-table-checkbox-cell>`. However, when virtualizing a table with selection, it can sometimes be useful to surface rows with additional interactions, such as "Load more data" links. To support that, you can optionally include the `_$rowType$` brand in your item. The values for this are outlined by the `RowType` enum and include `ITEM` (0) and `INFORMATION` (1). When `_$rowType$: RowType.INFORMATION` is provided, it instructs the `<sp-table>` not to deliver an `<sp-table-checkbox-cell>` in that row.
 
 The `<sp-accordion>` element contains a list of items that can be expanded or collapsed to reveal additional content or information associated with each item. There can be zero expanded items, exactly one expanded item, or more than one item expanded at a time, depending on the configuration. This list of items is defined by child [`<sp-accordion-item>`](../accordion-item/) elements that are targeted to the default slot of their `<sp-accordion>` parent.
 
@@ -42,6 +42,7 @@ Most often, documentation is written in Markdown (including MDX for Storybook do
 
 For gen2 Storybook documentation specifically:
 
+- **Voice, tone, and mechanics**: follow the [`content-authoring`](../content-authoring/SKILL.md) skill. It wins over the general guidance in this skill where they differ.
 - **Per-unit docs page**: authored as a Markdown / MDX file (`<unit>.mdx`) at the unit's root. This is the docs surface for components, internal components, patterns, and controllers. See [`stories-documentation`](../../rules/stories-documentation.md) for the per-unit MDX authoring template and conventions.
 - **Guide pages**: the `learn-about-swc`, `guides`, and `resources` pages in `gen2/packages/swc/.storybook/` follow the [`guides-authoring`](../guides-authoring/SKILL.md) skill for page types, structure, and the review checklist.
 - **Public-API JSDoc**: authored on `@property`, `@slot`, public methods, dispatched events, etc. in `Component.ts`. This is read by the Custom Elements Manifest and rendered into Storybook's API table.

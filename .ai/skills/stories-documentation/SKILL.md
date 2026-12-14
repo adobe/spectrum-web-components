@@ -75,7 +75,7 @@ const allLabels = { ...semanticLabels, ...colorLabels };
 **When NOT to use:**
 
 - Component has only 1-2 options (no need for label mappings)
-- Labels are self-explanatory (e.g., true/false)
+- Labels are self-explanatory (for example, true/false)
 - Stories don't share any common code
 
 ## Section patterns
@@ -179,9 +179,9 @@ export const Anatomy: Story = {
 
 **Key principles:**
 
-- Use a flat, unordered list of parts. Never a numbered list: there is no numbered diagram for the numbers to key off of, and it reads oddly for single-part components. Never `###`/`####` subsections (e.g. no "Content", "Slots", or "Properties" headings). Doing so re-creates the API table by hand and drifts out of sync with it.
+- Use a flat, unordered list of parts. Never a numbered list: there is no numbered diagram for the numbers to key off of, and it reads oddly for single-part components. Never `###`/`####` subsections (for example, no "Content", "Slots", or "Properties" headings). Doing so re-creates the API table by hand and drifts out of sync with it.
 - Name a slot inline in the parts list only when a reader needs to know content is passed as a slot rather than a property to compose it correctly
-- Don't re-list content-rendering properties that are already visible in the rendered example or covered by the API table
+- Do not re-list content-rendering properties that are already visible in the rendered example or covered by the API table
 - Show all meaningful combinations in one story
 
 ### Options
@@ -265,7 +265,7 @@ export const SemanticVariants: Story = {
 SemanticVariants.storyName = 'Semantic variants';
 ```
 
-**Pattern for static color**: sourced from Spectrum's static color usage guidance (e.g. [Button](https://spectrum.adobe.com/page/button/#Static-color)). The component's color pins to the chosen value regardless of the active theme, and the choice of value depends on the background it sits over.
+**Pattern for static color**: sourced from Spectrum's static color usage guidance (for example, [Button](https://spectrum.adobe.com/page/button/#Static-color)). The component's color pins to the chosen value regardless of the active theme, and the choice of value depends on the background it sits over.
 
 ```mdx
 Use `static-color` when the component-name needs to sit on top of a photo or colored background. It pins the component-name's color to the chosen value regardless of the active color theme:
@@ -465,6 +465,8 @@ export const Events: Story = {
 
 **Required structure**: Two subsections - Features and Best practices.
 
+**Conformance target**: WCAG 2.2 Level AA. When you cite a criterion, give its number, name, and level, and link its `WCAG22` Understanding page, such as [2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) (A). Say how this component meets it. Do not restate what the criterion means.
+
 **Pattern**:
 
 ```mdx
@@ -477,7 +479,7 @@ The `<swc-component-name>` element implements several accessibility features:
 - <kbd>Tab</kbd>: Moves focus to/from the component
 - <kbd>Space</kbd> or <kbd>Enter</kbd>: Activates the component
 - <kbd>Arrow keys</kbd>: Navigate between items
-- <kbd>Escape</kbd>: Closes the component (if applicable)
+- <kbd>Esc</kbd>: Closes the component (if applicable)
 
 #### ARIA implementation
 
@@ -497,7 +499,7 @@ The `<swc-component-name>` element implements several accessibility features:
 ### Best practices
 
 - Always provide a descriptive `label` that explains what the component represents
-- Use meaningful, specific labels (e.g., "Uploading document" instead of "Loading")
+- Use meaningful, specific labels (for example, "Uploading document" instead of "Loading")
 - Ensure sufficient color contrast between the component and its background
 - Use semantic variants when status has specific meaning
 - Test with screen readers to verify announcements are clear
@@ -581,15 +583,15 @@ Compare gen2 against 1st-gen for:
 
 **New in gen2:**
 
-- Additional sizes (e.g., `xl`)
-- Additional variants (e.g., `accent`)
-- New properties (e.g., `subtle`, `outline`)
+- Additional sizes (for example, `xl`)
+- Additional variants (for example, `accent`)
+- New properties (for example, `subtle`, `outline`)
 - Improved ARIA implementation
 - Better high contrast support
 
 **Changed in gen2:**
 
-- Property names (e.g., `emphasized` → `outline`)
+- Property names (for example, `emphasized` → `outline`)
 - Slot names or structure
 - Event names or payloads
 - Default values
@@ -667,7 +669,7 @@ After creating or updating documentation:
    - Search for `aria-*` attributes in component code
    - Check for `role` assignments
    - Verify attribute behavior (when added/removed)
-   - **Don't claim attributes that aren't implemented**
+   - **Do not claim attributes that aren't implemented**
 
 5. **Verify behavior:**
    - Check for methods in component class (public methods only)
@@ -675,7 +677,7 @@ After creating or updating documentation:
    - Verify automatic behaviors in lifecycle methods
 
 6. **Verify constraints:**
-   - Look for validation logic (e.g., outline only with semantic variants)
+   - Look for validation logic (for example, outline only with semantic variants)
    - Check for console warnings about invalid combinations
    - Verify size/variant/option restrictions
 
@@ -758,9 +760,11 @@ After verifying accuracy:
 
 ### Documentation style
 
+Voice, tone, mechanics, and requirement levels come from the [`content-authoring`](../content-authoring/SKILL.md) skill. Follow it for all prose on the page.
+
 - **Use sentence case** for all headings and descriptions
 - **Be specific** - Instead of "Loading", use "Uploading document" or "Processing request"
-- **Show, don't just tell** - Include visual examples for every concept
+- **Show, don't tell** - Include visual examples for every concept
 - **Consolidate variations** - Combine related options into single stories for easier comparison
 - **Think multi-audience** - Balance designer needs (visual) with developer needs (technical)
 
@@ -769,8 +773,9 @@ After verifying accuracy:
 When referencing other components — whether in the meta-level JSDoc, the meta `parameters.docs.subtitle`, or anywhere in the per-unit MDX:
 
 - **Use Storybook paths**: Link to the component's docs page using relative paths
-- **Format**: `[ComponentName](../?path=/docs/components-component-name--docs)`
-- **Component name format**: Use kebab-case in the path (e.g., `action-button`, `progress-circle`)
+- **Format**: `[component name](../?path=/docs/components-component-name--docs)`
+- **Link text**: In running text, write the component as a common noun in sentence case, such as `an [action button](../?path=/docs/components-action-button--docs)`, not `[Action Button](...)`. Never use "click here" or "this page."
+- **Component name format**: Use kebab-case in the path (for example, `action-button`, `progress-circle`)
 - **Subtitle exception**: `parameters.docs.subtitle` is plain text and cannot include links.
 
 **Examples (meta-level JSDoc)**:
@@ -778,26 +783,26 @@ When referencing other components — whether in the meta-level JSDoc, the meta 
 ```typescript
 /**
  * A `<swc-badge>` is a non-interactive visual label. For interactive labels,
- * see [Action Button](../?path=/docs/components-action-button--docs).
+ * use an [action button](../?path=/docs/components-action-button--docs).
  */
 
 /**
- * Progress circles are commonly used with [Button](../?path=/docs/components-button--docs)
- * and [Card](../?path=/docs/components-card--docs) components to show loading states.
+ * Progress circles are commonly used with [buttons](../?path=/docs/components-button--docs)
+ * and [cards](../?path=/docs/components-card--docs) to show loading states.
  */
 ```
 
 **Examples (in MDX prose)**:
 
 ```mdx
-For interactive labels, see [Action Button](../?path=/docs/components-action-button--docs).
+For interactive labels, use an [action button](../?path=/docs/components-action-button--docs).
 ```
 
 ### Code examples
 
 - **Use realistic content** - Avoid placeholder text, use meaningful labels
 - **Always be accessible** - Include required labels, ARIA attributes
-- **Show complete patterns** - Don't abbreviate important details
+- **Show complete patterns** - Do not abbreviate important details
 - **Use consistent formatting** - Follow project style guidelines
 
 ### Story organization
@@ -823,6 +828,6 @@ All headings inside MDX section prose must start at level 3 (`###`) or deeper:
 
 - **Level 2 (`##`)**: Reserved for top-level sections (`## Anatomy`, `## Options`, etc.) — author these as the section roots in MDX
 - **Level 3 (`###`)**: Per-story title in sections with `hideTitle=false` (Options, States, Behaviors, Full pattern)
-- **Level 4 (`####`)**: Sub-sections inside per-story prose (e.g., "Slots", "ARIA implementation", "Keyboard navigation")
+- **Level 4 (`####`)**: Sub-sections inside per-story prose (for example, "Slots", "ARIA implementation", "Keyboard navigation")
 
 This preserves the hierarchy expected by the docs page layout (the unit title is `h1`, section headings are `h2`, story titles are `h3`).

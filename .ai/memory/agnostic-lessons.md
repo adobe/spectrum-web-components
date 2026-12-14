@@ -28,7 +28,7 @@ Accumulated lessons from working sessions on this project. Grouped by category. 
 
 ## Component patterns
 
-- **`.internal.stories.ts` files don't need `migrated` tag**: Files named `*.internal.stories.ts` (e.g. `icon.internal.stories.ts`) are dev-only and are exempt from the `tags: ['migrated']` requirement on the meta object.
+- **`.internal.stories.ts` files don't need `migrated` tag**: Files named `*.internal.stories.ts` (for example, `icon.internal.stories.ts`) are dev-only and are exempt from the `tags: ['migrated']` requirement on the meta object.
 - **`utility` is a valid meta tag**: The `typography` component uses `tags: ['migrated', 'utility']` on its meta — `utility` is a legitimate tag alongside `migrated`.
 
 ---
