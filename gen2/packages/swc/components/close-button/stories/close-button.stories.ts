@@ -12,7 +12,7 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import {
   BUTTON_STATIC_COLORS,
@@ -25,20 +25,6 @@ import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-close-button');
-
-argTypes['static-color'] = {
-  ...argTypes['static-color'],
-  control: 'select',
-  options: ['', ...BUTTON_STATIC_COLORS],
-  table: {
-    ...argTypes['static-color']?.table,
-    category: 'attributes',
-  },
-};
-
-args['accessible-label'] = 'Close';
-
 /**
  * Close buttons dismiss dialogs, banners, toasts, and similar surfaces. They
  * are compact, icon-forward controls that require an accessible name describing
@@ -48,9 +34,20 @@ args['accessible-label'] = 'Close';
 const meta: Meta = {
   title: 'Close button',
   component: 'swc-close-button',
-  args,
-  argTypes,
-  render: (args) => template(args),
+  args: {
+    size: 'm',
+    'accessible-label': 'Close',
+    'click-event': fn(),
+  },
+  argTypes: {
+    'static-color': {
+      control: 'select',
+      options: [undefined, ...BUTTON_STATIC_COLORS],
+      table: {
+        category: 'attributes',
+      },
+    },
+  },
   parameters: {
     docs: {
       subtitle: 'Compact dismiss control for overlays and chrome regions',
@@ -104,12 +101,14 @@ export const Anatomy: Story = {
 
 export const Sizes: Story = {
   render: (args) => html`
-    ${BUTTON_VALID_SIZES.map((size) =>
-      template({
-        ...args,
-        size,
-        'accessible-label': `Close (${size})`,
-      })
+    ${BUTTON_VALID_SIZES.map(
+      (size) => html`
+        <swc-close-button
+          size=${size}
+          accessible-label="Close (${size})"
+          @click=${args['click-event']}
+        ></swc-close-button>
+      `
     )}
   `,
   tags: ['options'],
@@ -120,16 +119,18 @@ export const Sizes: Story = {
 
 export const StaticColors: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      'static-color': 'white',
-      'accessible-label': 'Close (white)',
-    })}
-    ${template({
-      ...args,
-      'static-color': 'black',
-      'accessible-label': 'Close (black)',
-    })}
+    <swc-close-button
+      size=${args.size}
+      accessible-label="Close (white)"
+      static-color="white"
+      @click=${args['click-event']}
+    ></swc-close-button>
+    <swc-close-button
+      size=${args.size}
+      accessible-label="Close (black)"
+      static-color="black"
+      @click=${args['click-event']}
+    ></swc-close-button>
   `,
   tags: ['options', '!test'],
   parameters: {
@@ -145,8 +146,17 @@ StaticColors.storyName = 'Static colors';
 
 export const States: Story = {
   render: (args) => html`
-    ${template({ ...args, 'accessible-label': 'Close' })}
-    ${template({ ...args, disabled: true, 'accessible-label': 'Close' })}
+    <swc-close-button
+      size=${args.size}
+      accessible-label="Close"
+      @click=${args['click-event']}
+    ></swc-close-button>
+    <swc-close-button
+      size=${args.size}
+      accessible-label="Close"
+      disabled
+      @click=${args['click-event']}
+    ></swc-close-button>
   `,
   tags: ['states'],
   parameters: {
@@ -172,7 +182,11 @@ export const Accessibility: Story = {
           <code>accessible-label</code>
           on the host.
         </p>
-        ${template({ ...args, 'accessible-label': 'Close' })}
+        <swc-close-button
+          size=${args.size}
+          accessible-label="Close"
+          @click=${args['click-event']}
+        ></swc-close-button>
       </section>
 
       <section
@@ -188,20 +202,22 @@ export const Accessibility: Story = {
               &quot;Close&quot;), not a clear/reset verb.
             </p>
           </div>
-          ${template({
-            ...args,
-            'accessible-label': 'Close dialog',
-          })}
+          <swc-close-button
+            size=${args.size}
+            accessible-label="Close dialog"
+            @click=${args['click-event']}
+          ></swc-close-button>
         </div>
       </section>
 
       <section>
         <h4 style="margin: 0 0 8px;">Disabled</h4>
-        ${template({
-          ...args,
-          disabled: true,
-          'accessible-label': 'Close',
-        })}
+        <swc-close-button
+          size=${args.size}
+          accessible-label="Close"
+          disabled
+          @click=${args['click-event']}
+        ></swc-close-button>
       </section>
     </div>
   `,

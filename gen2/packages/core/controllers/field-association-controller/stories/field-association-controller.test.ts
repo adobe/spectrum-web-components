@@ -18,8 +18,8 @@
  * `new FormData(form)`, which includes form-associated custom elements.
  */
 
-import { expect, fn } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect, fn } from 'storybook/test';
 
 import './demo-hosts.js';
 

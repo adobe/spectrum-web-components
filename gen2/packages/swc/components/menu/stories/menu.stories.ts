@@ -12,9 +12,8 @@
 
 import { html, type TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
 import '@adobe/spectrum-wc-icons/swc-icon-cut.js';
@@ -29,15 +28,6 @@ import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-menu');
-
-// Internal CSS-only state `Menu` sets itself; excluded so the helper's
-// attribute round-trip doesn't clobber it with a stale value.
-argTypes['actual-placement'] = {
-  table: { disable: true },
-  control: false,
-};
-
 /**
  * A `<swc-menu>` is a list of actions or options anchored to a trigger. It
  * renders in the top layer and follows the
@@ -48,9 +38,20 @@ argTypes['actual-placement'] = {
 const meta: Meta = {
   title: 'Menu',
   component: 'swc-menu',
-  args,
-  argTypes,
-  render: (args) => template(args),
+  args: {
+    'swc-open-event': fn(),
+    'swc-after-open-event': fn(),
+    'swc-close-event': fn(),
+    'swc-after-close-event': fn(),
+  },
+  argTypes: {
+    // Internal CSS-only state `Menu` sets itself; hidden so a control value
+    // can't clobber it.
+    'actual-placement': {
+      table: { disable: true },
+      control: false,
+    },
+  },
   parameters: {
     docs: {
       subtitle: `Menus display a list of actions or options that a user can choose.`,
@@ -76,6 +77,13 @@ export default meta;
 //    HELPERS
 // ────────────────────
 
+// The same items as a string, for stories on the built-in render.
+const defaultItemsMarkup = `
+  <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
+  <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
+  <swc-menu-item><span slot="label">Paste</span></swc-menu-item>
+`;
+
 const defaultItems = html`
   <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
   <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
@@ -93,11 +101,14 @@ export const Playground: Story = {
     'actual-placement': null,
     placement: 'bottom-start',
     'should-flip': true,
+    'default-slot': defaultItemsMarkup,
   },
-  render: (args) => html`
-    <swc-button id="playground-trigger">Edit</swc-button>
-    ${template(args, defaultItems)}
-  `,
+  decorators: [
+    (story) => html`
+      <swc-button id="playground-trigger">Edit</swc-button>
+      ${story()}
+    `,
+  ],
   tags: ['dev'],
 };
 
@@ -110,11 +121,14 @@ export const Overview: Story = {
     open: true,
     for: 'overview-trigger',
     'actual-placement': null,
+    'default-slot': defaultItemsMarkup,
   },
-  render: (args) => html`
-    <swc-button id="overview-trigger">Edit</swc-button>
-    ${template(args, defaultItems)}
-  `,
+  decorators: [
+    (story) => html`
+      <swc-button id="overview-trigger">Edit</swc-button>
+      ${story()}
+    `,
+  ],
   tags: ['overview'],
 };
 
@@ -129,7 +143,15 @@ export const Anatomy: Story = {
   },
   render: (args) => html`
     <swc-button id="anatomy-trigger">Edit</swc-button>
-    ${template(args, defaultItems)}
+    <swc-menu
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      for=${args.for}
+    >
+      ${defaultItems}
+    </swc-menu>
   `,
   // Forces the surface open so the anatomy is visible without a click.
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -160,7 +182,16 @@ export const Sizes: Story = {
   },
   render: (args) => html`
     <swc-button id="sizes-trigger">Edit</swc-button>
-    ${template(args, defaultItems)}
+    <swc-menu
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      for=${args.for}
+      size=${args.size}
+    >
+      ${defaultItems}
+    </swc-menu>
   `,
   tags: ['options'],
 };
@@ -172,37 +203,40 @@ export const ItemContent: Story = {
   },
   render: (args) => html`
     <swc-button id="item-content-trigger">Edit</swc-button>
-    ${template(
-      args,
-      html`
-        <swc-menu-item>
-          <swc-icon-copy slot="visual"></swc-icon-copy>
-          <span slot="label">Copy</span>
-          <span slot="secondary">⌘C</span>
-        </swc-menu-item>
-        <swc-menu-item disabled>
-          <swc-icon-cut slot="visual"></swc-icon-cut>
-          <span slot="label">Cut</span>
-          <span slot="description">Cut the selected text</span>
-          <span slot="secondary">⌘X</span>
-        </swc-menu-item>
-        <swc-menu-item>
-          <swc-thumbnail slot="visual">
-            <img src="./images/avatar-preview.png" alt="" />
-          </swc-thumbnail>
-          <span slot="label">Paste</span>
-          <span slot="secondary">⌘V</span>
-        </swc-menu-item>
-        <swc-menu-item disabled>
-          <swc-thumbnail slot="visual">
-            <img src="./images/landscape-asset.jpg" alt="" />
-          </swc-thumbnail>
-          <span slot="label">Paste special</span>
-          <span slot="description">Keeps the source formatting</span>
-          <span slot="secondary">⌘⇧V</span>
-        </swc-menu-item>
-      `
-    )}
+    <swc-menu
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      for=${args.for}
+    >
+      <swc-menu-item>
+        <swc-icon-copy slot="visual"></swc-icon-copy>
+        <span slot="label">Copy</span>
+        <span slot="secondary">⌘C</span>
+      </swc-menu-item>
+      <swc-menu-item disabled>
+        <swc-icon-cut slot="visual"></swc-icon-cut>
+        <span slot="label">Cut</span>
+        <span slot="description">Cut the selected text</span>
+        <span slot="secondary">⌘X</span>
+      </swc-menu-item>
+      <swc-menu-item>
+        <swc-thumbnail slot="visual">
+          <img src="./images/avatar-preview.png" alt="" />
+        </swc-thumbnail>
+        <span slot="label">Paste</span>
+        <span slot="secondary">⌘V</span>
+      </swc-menu-item>
+      <swc-menu-item disabled>
+        <swc-thumbnail slot="visual">
+          <img src="./images/landscape-asset.jpg" alt="" />
+        </swc-thumbnail>
+        <span slot="label">Paste special</span>
+        <span slot="description">Keeps the source formatting</span>
+        <span slot="secondary">⌘⇧V</span>
+      </swc-menu-item>
+    </swc-menu>
   `,
   tags: ['options'],
 };
@@ -211,45 +245,49 @@ ItemContent.storyName = 'Item content';
 export const Placements: Story = {
   render: (args) => html`
     <swc-button id="placement-bottom-start-trigger">Edit</swc-button>
-    ${template(
-      {
-        ...args,
-        for: 'placement-bottom-start-trigger',
-        placement: 'bottom-start',
-        'actual-placement': null,
-      },
-      defaultItems
-    )}
+    <swc-menu
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      for="placement-bottom-start-trigger"
+      placement="bottom-start"
+    >
+      ${defaultItems}
+    </swc-menu>
     <swc-button id="placement-top-start-trigger">Edit</swc-button>
-    ${template(
-      {
-        ...args,
-        for: 'placement-top-start-trigger',
-        placement: 'top-start',
-        'actual-placement': null,
-      },
-      defaultItems
-    )}
+    <swc-menu
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      for="placement-top-start-trigger"
+      placement="top-start"
+    >
+      ${defaultItems}
+    </swc-menu>
     <swc-button id="placement-start-top-trigger">Edit</swc-button>
-    ${template(
-      {
-        ...args,
-        for: 'placement-start-top-trigger',
-        placement: 'start-top',
-        'actual-placement': null,
-      },
-      defaultItems
-    )}
+    <swc-menu
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      for="placement-start-top-trigger"
+      placement="start-top"
+    >
+      ${defaultItems}
+    </swc-menu>
     <swc-button id="placement-end-top-trigger">Edit</swc-button>
-    ${template(
-      {
-        ...args,
-        for: 'placement-end-top-trigger',
-        placement: 'end-top',
-        'actual-placement': null,
-      },
-      defaultItems
-    )}
+    <swc-menu
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      for="placement-end-top-trigger"
+      placement="end-top"
+    >
+      ${defaultItems}
+    </swc-menu>
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
@@ -266,7 +304,15 @@ export const States: Story = {
   },
   render: (args) => html`
     <swc-button id="states-trigger">Edit</swc-button>
-    ${template(args, defaultItems)}
+    <swc-menu
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      for=${args.for}
+    >
+      ${defaultItems}
+    </swc-menu>
   `,
   tags: ['states'],
 };
@@ -278,15 +324,18 @@ export const ItemStates: Story = {
   },
   render: (args) => html`
     <swc-button id="item-states-trigger">Edit</swc-button>
-    ${template(
-      args,
-      html`
-        <swc-menu-item><span slot="label">Default</span></swc-menu-item>
-        <swc-menu-item disabled>
-          <span slot="label">Disabled</span>
-        </swc-menu-item>
-      `
-    )}
+    <swc-menu
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      for=${args.for}
+    >
+      <swc-menu-item><span slot="label">Default</span></swc-menu-item>
+      <swc-menu-item disabled>
+        <span slot="label">Disabled</span>
+      </swc-menu-item>
+    </swc-menu>
   `,
   tags: ['states'],
 };
@@ -303,7 +352,15 @@ export const OpenAndClose: Story = {
   },
   render: (args) => html`
     <swc-button id="open-close-trigger">Edit</swc-button>
-    ${template(args, defaultItems)}
+    <swc-menu
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      for=${args.for}
+    >
+      ${defaultItems}
+    </swc-menu>
   `,
   tags: ['behaviors'],
 };
@@ -381,7 +438,15 @@ export const Accessibility: Story = {
   },
   render: (args) => html`
     <swc-button id="a11y-trigger">Edit</swc-button>
-    ${template(args, defaultItems)}
+    <swc-menu
+      @swc-open=${args['swc-open-event']}
+      @swc-after-open=${args['swc-after-open-event']}
+      @swc-close=${args['swc-close-event']}
+      @swc-after-close=${args['swc-after-close-event']}
+      for=${args.for}
+    >
+      ${defaultItems}
+    </swc-menu>
   `,
   // Forces the surface open so the ARIA/keyboard notes below have something
   // to point at without requiring a click first.

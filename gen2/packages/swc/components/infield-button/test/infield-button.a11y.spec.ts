@@ -20,9 +20,8 @@ type ClickCounter = HTMLElement & { __clickCount: number };
  * Accessibility tests for Infield Button component .
  *
  * ARIA snapshot tests validate the accessibility tree structure.
- * aXe WCAG compliance and color contrast validation are run via
- * test-storybook (see .storybook/test-runner.ts). Both are included
- * in the `test:a11y` command.
+ * aXe WCAG compliance and color contrast validation run on every story in
+ * Vitest through addon-a11y (`yarn test`).
  */
 
 test.describe('Infield Button - ARIA Snapshots', () => {

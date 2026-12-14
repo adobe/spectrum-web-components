@@ -127,9 +127,12 @@ export const NameSourcePrecedence: Story = {
       // false "Form element does not have a label" ("label" rule) violation
       // on this host even though the name resolves correctly in real
       // browsers and assistive technology. Remove once axe-core adds
-      // ARIAMixin element-reference support (review quarterly).
-      exclude: {
-        label: ['#labelling-mixin-labelledby-host'],
+      // ARIAMixin element-reference support (review quarterly). The host is
+      // excluded from every axe rule, not only `label`: axe-core has no
+      // per-rule exclusion, and a rule `selector` override replaces the
+      // rule's built-in selector.
+      context: {
+        exclude: ['#labelling-mixin-labelledby-host'],
       },
     },
   },
@@ -176,8 +179,8 @@ export const ConflictingLabelSources: Story = {
       // reason: same axe-core / ariaLabelledByElements limitation as
       // `NameSourcePrecedence` above. These hosts resolve their accessible
       // name via `accessible-labelledby`, which axe-core cannot read.
-      exclude: {
-        label: [
+      context: {
+        exclude: [
           '#labelling-mixin-conflict-labelledby-host',
           '#labelling-mixin-conflict-labelledby-slot-host',
         ],
@@ -270,8 +273,8 @@ export const OtherDevWarnings: Story = {
       // dev-mode warning, so axe-core's "Form element does not have a label"
       // rule fires by design. The stories exist to surface those warnings;
       // scope the axe exclusion to just these hosts.
-      exclude: {
-        label: [
+      context: {
+        exclude: [
           '#labelling-mixin-warn-missing-name',
           '#labelling-mixin-warn-placeholder-only',
           '#labelling-mixin-warn-host-aria',

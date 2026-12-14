@@ -11,9 +11,9 @@
  */
 
 import { html } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import '../swc-response-status.js';
 
@@ -981,6 +981,10 @@ export const DetailOverflowVisibilityTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const DescriptionOverflowUpdatesTest: Story = {
+  parameters: {
+    // reason: renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-response-status-step status="complete" open>
       <span slot="label">Reviewing source documents</span>
@@ -1050,6 +1054,10 @@ export const DescriptionOverflowUpdatesTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const StepCodeToggleTest: Story = {
+  parameters: {
+    // reason: renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-response-status-step status="complete">
       <span slot="label">Reviewed the source material</span>

@@ -11,9 +11,9 @@
  */
 
 import { html, LitElement } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { withWarningSpy } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import { SizedMixin } from '../index.js';
 

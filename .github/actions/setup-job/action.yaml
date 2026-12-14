@@ -5,24 +5,77 @@ inputs:
     description: 'Build command to run after install. Gen2-only jobs pass `yarn build:gen2` to skip the 1st-gen build.'
     required: false
     default: 'yarn build'
+  skip-build:
+    description: 'Skip running the build step after installing dependencies (e.g. for jobs that test an already-deployed site).'
+    required: false
+    default: 'false'
+  cache-node-modules:
+    description: 'Restore and cache node_modules (opt-in for non-publish PR jobs; publish workflows keep this false for clean checksum-verified installs).'
+    required: false
+    default: 'false'
 runs:
   using: 'composite'
   steps:
-    - name: Enable Corepack
+    - name: Detect OS version for cache key
+      if: ${{ inputs.cache-node-modules == 'true' }}
+      id: os
+      shell: bash
+      run: |
+        if [ -f /etc/os-release ]; then
+          # shellcheck disable=SC1091
+          . /etc/os-release
+          echo "version=${ID}-${VERSION_ID}" >> "$GITHUB_OUTPUT"
+        else
+          echo "version=${RUNNER_OS}" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Check for cached dependencies
+      if: ${{ inputs.cache-node-modules == 'true' }}
+      id: cache-dependencies
+      continue-on-error: true
+      uses: actions/cache@v6
+      with:
+        path: |
+          node_modules
+          1st-gen/node_modules
+          gen2/node_modules
+          .yarn/install-state.gz
+        key: v3-node-modules-${{ runner.os }}-${{ runner.arch }}-${{ steps.os.outputs.version }}-${{ hashFiles('.nvmrc', '.yarnrc.yml', 'yarn.lock', '.yarn/patches/**', '**/package.json', '!**/node_modules/**') }}
+
+    - name: Enable Corepack before Yarn cache discovery
+      if: ${{ inputs.cache-node-modules != 'true' || steps.cache-dependencies.outputs.cache-hit != 'true' }}
       shell: bash
       run: corepack enable
 
     - name: Setup Node from .nvmrc
+      if: ${{ inputs.cache-node-modules == 'true' && steps.cache-dependencies.outputs.cache-hit == 'true' }}
+      uses: actions/setup-node@v7
+      with:
+        node-version-file: '.nvmrc'
+        registry-url: 'https://registry.npmjs.org'
+
+    - name: Setup Node from .nvmrc (with Yarn cache)
+      if: ${{ inputs.cache-node-modules != 'true' || steps.cache-dependencies.outputs.cache-hit != 'true' }}
       uses: actions/setup-node@v7
       with:
         node-version-file: '.nvmrc'
         cache: 'yarn'
         registry-url: 'https://registry.npmjs.org'
 
-    - name: Install dependencies
+    - name: Enable Corepack
       shell: bash
-      run: yarn --immutable
+      run: corepack enable
+
+    - name: Install dependencies
+      if: ${{ inputs.cache-node-modules != 'true' || steps.cache-dependencies.outputs.cache-hit != 'true' }}
+      shell: bash
+      run: |
+        if [ "${{ inputs.cache-node-modules }}" = "true" ]; then
+          echo "node_modules cache miss; running yarn --immutable."
+        fi
+        yarn --immutable
 
     - name: Build the project
+      if: ${{ inputs.skip-build != 'true' }}
       shell: bash
       run: ${{ inputs.build-command }}
