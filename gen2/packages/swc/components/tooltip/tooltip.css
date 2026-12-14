@@ -20,6 +20,10 @@
 :host {
   --_swc-tooltip-animation-distance: token("spacing-75");
 
+  /* TODO: replace with a token once Spectrum 2 defines motion tokens. 200ms
+   * matches React Spectrum's Tooltip; `animation-duration-200` is 160ms. */
+  --_swc-tooltip-animation-duration: 200ms;
+
   position: absolute;
   inset: auto;
   max-inline-size: min(100%, var(--swc-placement-available-width), token("tooltip-maximum-width"));
@@ -31,8 +35,11 @@
   border: none;
   overflow: visible;
   opacity: 0; /* EXIT animation state */
-  transition-timing-function: ease-in-out;
-  transition-duration: token("animation-duration-100");
+
+  /* The closed state's timing governs the exit. Easing in, as React Spectrum
+   * does, holds the surface a moment before it fades. */
+  transition-timing-function: token("animation-ease-in");
+  transition-duration: var(--_swc-tooltip-animation-duration);
   transition-property: transform, opacity, overlay, display;
   transition-behavior: allow-discrete;
 }
@@ -123,9 +130,14 @@
    `offset` gap.
    ───────────────────────────────────────────────────────────────────────────── */
 
-/* Final open state: opacity only */
+/* Final open state: opacity and entrance timing */
 :host(:popover-open) {
   opacity: 1;
+
+  /* The open state's timing governs the entrance. TODO: replace with a token
+   * once Spectrum 2 defines motion tokens; React Spectrum's Tooltip enters on
+   * the CSS default `ease`. */
+  transition-timing-function: ease;
 }
 
 /* Top (default): bubble is above; start shifted down toward trigger, slide up */
