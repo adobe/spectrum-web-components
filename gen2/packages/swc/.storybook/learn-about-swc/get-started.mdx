@@ -1,94 +1,106 @@
 import { Meta } from '@storybook/addon-docs/blocks';
-import headerImage from '../assets/images/banner_principles_S2_desktop_2x_1689964204945.png';
 
 <Meta title="Get started" />
 
-<img src={headerImage} alt="When to use SWC" class="docs-image" />
+{/* page-type: tutorial */}
 
-# Get started
+# Add SWC to your app
 
-If you are new to Spectrum Web Components (SWC), start here.
+Install Spectrum Web Components (SWC) Gen2, set a color scheme, and render your first component and pattern.
 
-## Install SWC
+- **For:** application developers new to SWC
+- **Time:** about 10 minutes across 5 phases
+- **Before you start:** a web app that uses [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm) and a bundler that resolves package imports, such as [Vite](https://vite.dev/)
 
-Install the package in your app:
+## Phase 1: Install the package
 
-```bash
-npm install @adobe/spectrum-wc
-```
+The `@adobe/spectrum-wc` package includes every component and pattern. Patterns are composed UI flows built from several components.
 
-Depending on your project setup, you may use `yarn add` or `pnpm add`.
+1. Install the package from your project root.
 
-This SWC package includes both components and patterns (composed UI flows built from multiple components for common product experiences).
+   ```bash
+   npm install @adobe/spectrum-wc
+   ```
 
-## Add the base stylesheet
+If your project uses yarn or pnpm, run `yarn add @adobe/spectrum-wc` or `pnpm add @adobe/spectrum-wc` instead.
 
-Import the SWC stylesheet once in your app setup, from your TypeScript/JavaScript entry or from your root CSS file.
+You should see `@adobe/spectrum-wc` under `dependencies` in your `package.json`.
 
-```ts
-import '@adobe/spectrum-wc/swc.css';
-```
+## Phase 2: Import the base stylesheet
 
-This will load the Spectrum 2 tokens, typography, and base app styles.
+The stylesheet loads the Spectrum 2 design tokens, default font settings, and the app background color.
 
-Load Adobe Clean Spectrum VF fonts separately. See the [Fonts guide](/docs/guides-customization-fonts--docs).
+1. Import the stylesheet once, in your app's entry file.
 
-## Set the application color scheme
+   ```ts
+   import '@adobe/spectrum-wc/swc.css';
+   ```
 
-Apply `swc-theme` plus one color class on a root element. Nested SWC components inherit it. Without any class, the theme defaults to light.
+To load it from CSS instead, add `@import '@adobe/spectrum-wc/swc.css';` to your root stylesheet. The Adobe Clean Spectrum VF font loads separately, in the [next step](#next-step).
 
-```html
-<html class="swc-theme swc-theme--dark">
-  <body>
-    <swc-badge variant="positive">Ready</swc-badge>
-  </body>
-</html>
-```
+You should see `--swc-*` custom properties on `:root` in your browser's **Styles** pane.
 
-- `swc-theme--light`: light color scheme.
-- `swc-theme--dark`: dark color scheme.
-- `swc-theme--adaptive`: follows the user's OS setting.
+## Phase 3: Set the color scheme
 
-## Use your first component
+Nested SWC components inherit the color scheme from your root element, and `swc-theme--adaptive` follows the user's OS setting.
 
-Import the component module, then use its HTML tag in your markup.
+1. Add `swc-theme` and one color class to your root element.
 
-You only need to import the components you use.
+   ```html
+   <html class="swc-theme swc-theme--adaptive"></html>
+   ```
 
-```ts
-import '@adobe/spectrum-wc/components/badge/swc-badge.js';
-```
+Without a color class, the theme is light. For the other color classes and scales, see [Theme and scales](/docs/guides-customization-theme-and-scales--docs).
 
-```html
-<swc-badge variant="positive">Ready</swc-badge>
-```
+You should see `color-scheme: light dark` on `<html>` in your browser's **Computed** styles.
 
-You can open that component's documentation page for the feature overview, accessibility guidance, and the full API. For this example, see [Badge](/docs/components-badge--docs).
+## Phase 4: Add your first component
 
-## Use your first pattern
+Import only the components you use. Each import registers one custom element.
 
-Patterns use the same per-element side-effect imports as components. Include only the pattern elements your application uses:
+1. Import the badge in your entry file.
 
-```ts
-import '@adobe/spectrum-wc/patterns/ai-toolkit/response-status/swc-response-status.js';
-```
+   ```ts
+   import '@adobe/spectrum-wc/components/badge/swc-badge.js';
+   ```
 
-```html
-<swc-response-status loading></swc-response-status>
-```
+2. Add the badge to your markup.
 
-Import a pattern's public class or types from its index path without registering the custom element:
+   ```html
+   <swc-badge variant="positive">Ready</swc-badge>
+   ```
 
-```ts
-import type { ResponseStatus } from '@adobe/spectrum-wc/patterns/ai-toolkit/response-status';
-```
+Each component's docs page covers features, accessibility guidance, and the full API, such as [Badge](/docs/components-badge--docs).
 
-See the [AI Toolkit pattern overview](/docs/patterns-ai-toolkit-pattern-overview--docs) for the available elements and their registration imports.
+You should see a green badge labeled **Ready**.
 
-## Where to look next
+## Phase 5: Add your first pattern
 
-- **Components**: individual building blocks such as badge, button, avatar, progress circle, and more
-- **Patterns**: higher-level UI flows composed of components
-- **Guides**: deeper setup for theme color schemes, fonts, customization, and accessibility
-- **[Support and compatibility](/docs/resources-support-and-compatibility--docs)**: versioning, APIs, and browser support for `@adobe/spectrum-wc`
-- **[Changelog](/docs/resources-changelog--docs)**: release notes for `@adobe/spectrum-wc`
+Patterns use the same per-element imports as components. Import only the pattern elements you use.
+
+1. Import the response status element.
+
+   ```ts
+   import '@adobe/spectrum-wc/patterns/ai-toolkit/response-status/swc-response-status.js';
+   ```
+
+2. Add it to your markup.
+
+   ```html
+   <swc-response-status status="active"></swc-response-status>
+   ```
+
+To import a pattern's class or types without registering its element, use the index path, such as `import type { ResponseStatus } from '@adobe/spectrum-wc/patterns/ai-toolkit/response-status';`. For every element and its import, see the [AI Toolkit overview](/docs/patterns-ai-toolkit-conversational-pattern-overview--docs).
+
+You should see an animated loader next to the label **Generating response**.
+
+## Troubleshooting
+
+| Symptom                          | Cause                                     | Fix                                                                           |
+| -------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------- |
+| The badge renders as plain text. | The `swc-badge` element isn't registered. | Import `swc-badge.js` in a module that runs on that page.                     |
+| Text renders in a system font.   | Adobe Clean Spectrum VF isn't loaded yet. | Load the font with the [Fonts guide](/docs/guides-customization-fonts--docs). |
+
+## Next step
+
+Load Adobe Clean Spectrum VF, which SWC components need to render correctly, with the [Fonts guide](/docs/guides-customization-fonts--docs).
