@@ -82,6 +82,9 @@ export class DemoFocusgroupPlayground extends LitElement {
       grid-template-columns: repeat(3, 5rem);
       gap: 8px;
     }
+    .grid [role='row'] {
+      display: contents;
+    }
     button {
       font: inherit;
       padding: 8px 12px;
@@ -229,49 +232,60 @@ export class DemoFocusgroupPlayground extends LitElement {
   private renderVertical(): TemplateResult {
     return html`
       <div class="vertical" role="menu" aria-label="Playground menu">
-        <button type="button">Copy</button>
-        <button type="button">Paste</button>
-        <button type="button" disabled>Cut</button>
+        <button type="button" role="menuitem">Copy</button>
+        <button type="button" role="menuitem">Paste</button>
+        <button type="button" role="menuitem" disabled>Cut</button>
         <button
           type="button"
+          role="menuitem"
           aria-disabled="true"
           @click=${this.handleAriaDisabledClick}
           @keydown=${this.handleAriaDisabledKeydown}
         >
           Delete
         </button>
-        <button type="button">Select all</button>
+        <button type="button" role="menuitem">Select all</button>
       </div>
     `;
   }
 
   private renderGrid(): TemplateResult {
-    const cells = Array.from({ length: 9 }, (_, i) => i + 1);
+    const rows = [
+      [1, 2, 3],
+      [4, 5, 6],
+      [7, 8, 9],
+    ];
     return html`
       <div class="grid" role="grid" aria-label="Playground grid">
-        ${cells.map((n) => {
-          if (n === 5) {
-            return html`
-              <button type="button" role="gridcell" disabled>${n}</button>
-            `;
-          }
-          if (n === 8) {
-            return html`
-              <button
-                type="button"
-                role="gridcell"
-                aria-disabled="true"
-                @click=${this.handleAriaDisabledClick}
-                @keydown=${this.handleAriaDisabledKeydown}
-              >
-                ${n}
-              </button>
-            `;
-          }
-          return html`
-            <button type="button" role="gridcell">${n}</button>
-          `;
-        })}
+        ${rows.map(
+          (cells) => html`
+            <div role="row">
+              ${cells.map((n) => {
+                if (n === 5) {
+                  return html`
+                    <button type="button" role="gridcell" disabled>${n}</button>
+                  `;
+                }
+                if (n === 8) {
+                  return html`
+                    <button
+                      type="button"
+                      role="gridcell"
+                      aria-disabled="true"
+                      @click=${this.handleAriaDisabledClick}
+                      @keydown=${this.handleAriaDisabledKeydown}
+                    >
+                      ${n}
+                    </button>
+                  `;
+                }
+                return html`
+                  <button type="button" role="gridcell">${n}</button>
+                `;
+              })}
+            </div>
+          `
+        )}
       </div>
     `;
   }
@@ -500,17 +514,18 @@ export class DemoFocusgroupVertical extends LitElement {
    */
   protected override render(): TemplateResult {
     return html`
-      <button type="button">Copy</button>
-      <button type="button">Paste</button>
+      <button type="button" role="menuitem">Copy</button>
+      <button type="button" role="menuitem">Paste</button>
       <button
         type="button"
+        role="menuitem"
         aria-disabled="true"
         @click=${this.handleInertMenuItemClick}
         @keydown=${this.handleInertMenuItemKeydown}
       >
         Cut (unavailable)
       </button>
-      <button type="button">Select all</button>
+      <button type="button" role="menuitem">Select all</button>
     `;
   }
 }
@@ -595,18 +610,19 @@ export class DemoFocusgroupSkipDisabled extends LitElement {
    */
   protected override render(): TemplateResult {
     return html`
-      <button type="button">New</button>
-      <button type="button">Open</button>
-      <button type="button" disabled>Save</button>
-      <button type="button">Print</button>
+      <button type="button" role="menuitem">New</button>
+      <button type="button" role="menuitem">Open</button>
+      <button type="button" role="menuitem" disabled>Save</button>
+      <button type="button" role="menuitem">Print</button>
       <button
         type="button"
+        role="menuitem"
         aria-disabled="true"
         @click=${this.handleSkippedAriaDisabledClick}
       >
         Close
       </button>
-      <button type="button">Help</button>
+      <button type="button" role="menuitem">Help</button>
     `;
   }
 }
@@ -629,6 +645,9 @@ export class DemoFocusgroupGrid extends LitElement {
       display: grid;
       grid-template-columns: repeat(3, 5rem);
       gap: 8px;
+    }
+    .grid [role='row'] {
+      display: contents;
     }
     button {
       font: inherit;
@@ -665,15 +684,26 @@ export class DemoFocusgroupGrid extends LitElement {
   }
 
   /**
-   * Renders a `role="grid"` region with nine `role="gridcell"` buttons.
+   * Renders a `role="grid"` region with three `role="row"` groups of
+   * `role="gridcell"` buttons.
    */
   protected override render(): TemplateResult {
-    const cells = Array.from({ length: 9 }, (_, i) => i + 1);
+    const rows = [
+      [1, 2, 3],
+      [4, 5, 6],
+      [7, 8, 9],
+    ];
     return html`
       <div class="grid" role="grid" aria-label="Sample grid">
-        ${cells.map(
-          (n) => html`
-            <button type="button" role="gridcell">${n}</button>
+        ${rows.map(
+          (cells) => html`
+            <div role="row">
+              ${cells.map(
+                (n) => html`
+                  <button type="button" role="gridcell">${n}</button>
+                `
+              )}
+            </div>
           `
         )}
       </div>
@@ -975,17 +1005,22 @@ export class DemoFocusgroupTextPrefix extends LitElement {
   protected override render(): TemplateResult {
     return html`
       <div class="menu" role="menu" aria-label="Edit actions (typeahead demo)">
-        <button type="button">Copy</button>
-        <button type="button">Cut</button>
-        <button type="button">Paste</button>
-        <button type="button">Select all</button>
+        <button type="button" role="menuitem">Copy</button>
+        <button type="button" role="menuitem">Cut</button>
+        <button type="button" role="menuitem">Paste</button>
+        <button type="button" role="menuitem">Select all</button>
         <!--
           Natively disabled, and the only item answering to "d". It can be
           matched but cannot hold the roving tab stop, so it shows why a
           caller must not focus getActiveItem() after a match.
         -->
-        <button type="button" disabled>Delete</button>
-        <button type="button" class="typeahead-icon" aria-label="Undo">
+        <button type="button" role="menuitem" disabled>Delete</button>
+        <button
+          type="button"
+          role="menuitem"
+          class="typeahead-icon"
+          aria-label="Undo"
+        >
           ↩
         </button>
       </div>

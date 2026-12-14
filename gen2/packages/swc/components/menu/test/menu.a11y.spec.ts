@@ -21,8 +21,7 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  * functions in `menu.test.ts` cannot produce, so it lives here rather than as a
  * play function. Synthetic interaction (click-to-toggle, focus, arrow-key
  * navigation, programmatic open/close) stays in `menu.test.ts`. aXe WCAG
- * compliance and color-contrast validation run via test-storybook (see
- * `.storybook/test-runner.ts`).
+ * compliance and color-contrast validation run in Vitest through addon-a11y.
  */
 
 test.describe('Menu - ARIA snapshots', () => {
