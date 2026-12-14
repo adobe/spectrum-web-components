@@ -20,13 +20,15 @@ import React from 'react';
 
 import { GettingStarted } from './GettingStarted.js';
 import { OverviewStory } from './OverviewStory.js';
+import { SpectrumGuidance } from './SpectrumGuidance.js';
 import { StatusBadge } from './StatusBadge.js';
 
 /**
  * The standard top of a Storybook docs page: title, status badge, subtitle,
- * description, overview story, and getting-started instructions. Genre-aware
- * via meta tags (`migrated`, `controller`, `utility`); component, pattern,
- * and controller pages all use this single block.
+ * description, overview story, getting-started instructions, and Spectrum
+ * design guidelines (for components with a spectrum.adobe.com page).
+ * Genre-aware via meta tags (`migrated`, `controller`, `utility`); component,
+ * pattern, and controller pages all use this single block.
  *
  * Authors compose a docs page as:
  *
@@ -48,6 +50,7 @@ export const DocsHeader = ({ showSince = false }: { showSince?: boolean }) => {
       <Description />
       <OverviewStory />
       <GettingStarted tags={tags} />
+      <SpectrumGuidance />
     </>
   );
 };
