@@ -12,9 +12,7 @@
 
 import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 
-import {
-  RadioBase,
-} from '@adobe/spectrum-wc-core/components/radio-group/Radio.base.js';
+import { RadioBase } from '@adobe/spectrum-wc-core/components/radio-group/Radio.base.js';
 
 import styles from './radio.css';
 

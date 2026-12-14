@@ -12,11 +12,7 @@
 import { PropertyValues, ReactiveElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import {
-  componentDocsHref,
-  resolveEnum,
-  validateEnum,
-} from '../utils.js';
+import { componentDocsHref, resolveEnum, validateEnum } from '../utils.js';
 
 type Constructor<T = Record<string, unknown>> = {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

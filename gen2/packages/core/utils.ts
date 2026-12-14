@@ -37,8 +37,8 @@ export {
   numberAttribute,
   parseNumericText,
   stringAttribute,
-} from './attribute-converters.js';
-export { resolveEnum } from './resolve-enum.js';
+} from './utils/attribute-converters.js';
+export { resolveEnum } from './utils/resolve-enum.js';
 export {
   resolveTrigger,
   type ResolvedTrigger,

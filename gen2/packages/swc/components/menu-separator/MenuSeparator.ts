@@ -12,9 +12,7 @@
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import {
-  MenuSeparatorBase,
-} from '@adobe/spectrum-wc-core/components/menu-separator/MenuSeparator.base.js';
+import { MenuSeparatorBase } from '@adobe/spectrum-wc-core/components/menu-separator/MenuSeparator.base.js';
 
 import styles from './menu-separator.css';
 

@@ -19,7 +19,10 @@ import { MutationController } from '@lit-labs/observers/mutation-controller.js';
 
 import { Icon } from '@adobe/spectrum-wc/components/icon/Icon.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
-import { stringAttribute, validateEnum } from '@adobe/spectrum-wc-core/utils.js';
+import {
+  stringAttribute,
+  validateEnum,
+} from '@adobe/spectrum-wc-core/utils.js';
 
 import { uniqueId } from '../../../../utils/id.js';
 import {

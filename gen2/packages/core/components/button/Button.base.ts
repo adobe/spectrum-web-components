@@ -17,10 +17,7 @@ import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot
 import { SlotTextController } from '@adobe/spectrum-wc-core/controllers/slot-text-controller.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins.js';
-import {
-  componentDocsHref,
-  warnIf,
-} from '@adobe/spectrum-wc-core/utils.js';
+import { componentDocsHref, warnIf } from '@adobe/spectrum-wc-core/utils.js';
 
 import { BUTTON_VALID_SIZES, type ButtonSize } from './Button.types.js';
 

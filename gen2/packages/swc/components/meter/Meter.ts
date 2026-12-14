@@ -14,9 +14,7 @@ import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-import {
-  MeterBase,
-} from '@adobe/spectrum-wc-core/components/meter/Meter.base.js';
+import { MeterBase } from '@adobe/spectrum-wc-core/components/meter/Meter.base.js';
 import {
   METER_VARIANTS,
   type MeterVariant,

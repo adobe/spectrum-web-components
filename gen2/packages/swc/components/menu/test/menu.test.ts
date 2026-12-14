@@ -24,9 +24,7 @@ import {
   MENU_PLACEMENTS,
   MENU_VALID_SIZES,
 } from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
-import {
-  MENU_ITEM_VALID_SIZES,
-} from '@adobe/spectrum-wc-core/components/menu/MenuItem.types.js';
+import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu/MenuItem.types.js';
 import { isTopDismissible } from '@adobe/spectrum-wc-core/utils.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';

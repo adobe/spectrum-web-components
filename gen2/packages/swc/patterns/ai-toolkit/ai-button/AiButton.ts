@@ -16,12 +16,8 @@ import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
-import {
-  ButtonBase,
-} from '@adobe/spectrum-wc-core/components/button/Button.base.js';
-import {
-  type ButtonSize,
-} from '@adobe/spectrum-wc-core/components/button/Button.types.js';
+import { ButtonBase } from '@adobe/spectrum-wc-core/components/button/Button.base.js';
+import { type ButtonSize } from '@adobe/spectrum-wc-core/components/button/Button.types.js';
 import { validateEnum } from '@adobe/spectrum-wc-core/utils.js';
 import { Icon_AIChatConversation } from '@adobe/spectrum-wc-icons/AIChatConversation.js';
 import { Icon_AIExpand } from '@adobe/spectrum-wc-icons/AIExpand.js';

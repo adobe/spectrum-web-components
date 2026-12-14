@@ -14,9 +14,7 @@ import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
-import {
-  RADIO_GROUP_STATUSES,
-} from '@adobe/spectrum-wc-core/components/radio-group/RadioGroup.types.js';
+import { RADIO_GROUP_STATUSES } from '@adobe/spectrum-wc-core/components/radio-group/RadioGroup.types.js';
 
 import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio.js';

@@ -13,9 +13,7 @@
 import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
-import {
-  RadioGroupBase,
-} from '@adobe/spectrum-wc-core/components/radio-group/RadioGroup.base.js';
+import { RadioGroupBase } from '@adobe/spectrum-wc-core/components/radio-group/RadioGroup.base.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 
 import { Icon } from '../icon/Icon.js';

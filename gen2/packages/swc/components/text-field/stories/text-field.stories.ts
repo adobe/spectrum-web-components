@@ -14,9 +14,7 @@ import { html, nothing, type TemplateResult } from 'lit';
 import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
-import {
-  TEXT_FIELD_STATUSES,
-} from '@adobe/spectrum-wc-core/components/text-field/TextField.types.js';
+import { TEXT_FIELD_STATUSES } from '@adobe/spectrum-wc-core/components/text-field/TextField.types.js';
 
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';

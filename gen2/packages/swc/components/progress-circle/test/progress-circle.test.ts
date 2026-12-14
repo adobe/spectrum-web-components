@@ -20,9 +20,7 @@ import {
 import { expect } from 'storybook/test';
 
 import { ProgressCircle } from '@adobe/spectrum-wc/components/progress-circle.js';
-import {
-  PROGRESS_CIRCLE_VALID_SIZES,
-} from '@adobe/spectrum-wc-core/components/progress-circle/ProgressCircle.types.js';
+import { PROGRESS_CIRCLE_VALID_SIZES } from '@adobe/spectrum-wc-core/components/progress-circle/ProgressCircle.types.js';
 
 import '@adobe/spectrum-wc/components/progress-circle/swc-progress-circle.js';
 

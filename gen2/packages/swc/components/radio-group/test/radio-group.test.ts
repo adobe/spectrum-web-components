@@ -19,7 +19,10 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
-import { Radio, RadioGroup } from '@adobe/spectrum-wc/components/radio-group.js';
+import {
+  Radio,
+  RadioGroup,
+} from '@adobe/spectrum-wc/components/radio-group.js';
 
 import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio.js';

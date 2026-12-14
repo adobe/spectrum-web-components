@@ -13,10 +13,7 @@ import { CSSResultArray, PropertyValues, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
-import {
-  resolveEnum,
-  validateEnum,
-} from '@adobe/spectrum-wc-core/utils.js';
+import { resolveEnum, validateEnum } from '@adobe/spectrum-wc-core/utils.js';
 
 import {
   ALERT_BANNER_VALID_VARIANTS,
