@@ -2,33 +2,38 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Customization/Global element styling" />
 
+{/* page-type: reference */}
+
 # Global element styling
 
-Optional styling is available for **global elements**, such as native links styled as buttons, in order to retain native semantics and default accessibility benefits.
+Stylesheets and classes that give native `<a>` and `<button>` elements button and action button styling, so they keep their native semantics and built-in accessibility.
 
-For global element styles to be fully available to slotted elements, you must include the stylesheet for `@adobe/spectrum-wc/global-elements.css` at the application level and ensure that it's processed by your bundler to resolve the relative imports.
+- **For:** application developers
 
-To use global element styles within the shadow DOM of extended and custom components, ensure their stylesheet also imports the global stylesheet.
+## Stylesheets
 
-Individual stylesheets are also available as `global-[component].css` instead of the comprehensive index.
+| Import                                        | Contains                                                                                                             |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `@adobe/spectrum-wc/global-elements.css`      | Button and action button styles, in the `swc-global-elements` cascade layer                                          |
+| `@adobe/spectrum-wc/global-button.css`        | Button styles only                                                                                                   |
+| `@adobe/spectrum-wc/global-action-button.css` | Action button styles only                                                                                            |
+| `@adobe/spectrum-wc/global-link.css`          | Styles for bare `<a href>` elements, not included in `global-elements.css`. See [Link](/docs/components-link--docs). |
 
-## Customizing global elements
+- **Slotted elements:** include `global-elements.css` at the app level, and let your bundler process it so its relative imports resolve.
+- **Shadow DOM:** to use these styles inside extended or custom components, import the global stylesheet in each component's stylesheet too.
 
-There are two ways to provide style customizations to global elements:
+## Customization hooks
 
-### Custom properties
-
-The preferred method is to pass overrides to the exposed custom properties.
+| Hook                                 | Use for                                    |
+| ------------------------------------ | ------------------------------------------ |
+| Custom properties (preferred)        | Values the element exposes                 |
+| `swc-global-element-overrides` layer | Properties that no custom property exposes |
 
 ```css
 .swc-Button {
   --swc-button-max-inline-size: 120px;
 }
 ```
-
-### Overrides cascade layer
-
-If you need to modify properties that aren't exposed through custom properties, you can pass your additions to the global element by including styles within the `swc-global-element-overrides` layer.
 
 ```css
 @layer swc-global-element-overrides {
@@ -38,51 +43,69 @@ If you need to modify properties that aren't exposed through custom properties, 
 }
 ```
 
-## Button styles
+## Button classes
 
-You may use Button styling for either native links or button elements. Classes use BEM-style naming, and require the `swc-Button` class in addition to any variant classes.
+Use button styling on `<a>` or `<button>` elements. Classes use BEM-style naming, and every element needs the `swc-Button` base class.
 
-> **Note:** Button-styled native links do not support disabled or pending states.
+| Class                                                                                        | Purpose                                                               |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `swc-Button`                                                                                 | Base class, required                                                  |
+| `swc-Button-label`                                                                           | Label wrapper. Recommended for text wrapping, required for truncation |
+| `swc-Button-icon`                                                                            | Icon, as an SVG                                                       |
+| `swc-Button--primary`, `swc-Button--secondary`, `swc-Button--accent`, `swc-Button--negative` | Variant                                                               |
+| `swc-Button--outline`                                                                        | Outline style                                                         |
+| `swc-Button--staticBlack`, `swc-Button--staticWhite`                                         | Static color                                                          |
+| `swc-Button--sizeS`, `swc-Button--sizeL`, `swc-Button--sizeXl`                               | Size (medium when omitted)                                            |
+| `swc-Button--justified`                                                                      | Fills the available inline size                                       |
+| `swc-Button--truncate`                                                                       | Truncates the label with an ellipsis                                  |
+| `swc-Button--hasIcon`                                                                        | Icon plus label                                                       |
+| `swc-Button--iconOnly`                                                                       | Icon without a visible label. Add an `aria-label`.                    |
+
+> ⚠️ **Important:** Button-styled links don't support disabled or pending states. Use a `<button>` when you need them.
+
+### Base
 
 {/* prettier-ignore */}
-<a href="#" class="swc-Button">As Link</a>
+<a href="#" class="swc-Button">As link</a>
 {/* prettier-ignore */}
-<button type="button" class="swc-Button">As Button</button>
+<button type="button" class="swc-Button">As button</button>
 
 ```html
-<a href="#" class="swc-Button">As Link</a>
-<button type="button" class="swc-Button">As Button</button>
+<a href="#" class="swc-Button">As link</a>
+<button type="button" class="swc-Button">As button</button>
 ```
 
-Links and buttons support variant styles using associated modifier classes.
+### Variants
 
 {/* prettier-ignore */}
-<a href="#" class="swc-Button swc-Button--secondary">As Link (Secondary)</a>
-<a href="#" class="swc-Button swc-Button--accent">As Link (Accent)</a>
-<a href="#" class="swc-Button swc-Button--primary swc-Button--outline">As Link (Outlined)</a>
-<button class="swc-Button swc-Button--staticBlack">As Button (Static Black)</button>
+<a href="#" class="swc-Button swc-Button--secondary">As link (secondary)</a>
+<a href="#" class="swc-Button swc-Button--accent">As link (accent)</a>
+<a href="#" class="swc-Button swc-Button--primary swc-Button--outline">As link (outlined)</a>
+<button class="swc-Button swc-Button--staticBlack">As button (static black)</button>
 
 ```html
-<a href="#" class="swc-Button swc-Button--secondary">As Link (Secondary)</a>
-<a href="#" class="swc-Button swc-Button--accent">As Link (Accent)</a>
+<a href="#" class="swc-Button swc-Button--secondary">As link (secondary)</a>
+<a href="#" class="swc-Button swc-Button--accent">As link (accent)</a>
 <a href="#" class="swc-Button swc-Button--primary swc-Button--outline">
-  As Link (Outlined)
+  As link (outlined)
 </a>
 <button class="swc-Button swc-Button--staticBlack">
-  As Button (Static Black)
+  As button (static black)
 </button>
 ```
 
-Buttons support `disabled` state styles.
+### Disabled
+
+Buttons take the native `disabled` attribute.
 
 {/* prettier-ignore */}
-<button type="button" class="swc-Button" disabled>As Button (Disabled)</button>
+<button type="button" class="swc-Button" disabled>As button (disabled)</button>
 
 ```html
-<button type="button" class="swc-Button" disabled>As Button (Disabled)</button>
+<button type="button" class="swc-Button" disabled>As button (disabled)</button>
 ```
 
-Using a wrapper around the label with class `swc-Button-label` is recommended to best support text wrapping. It is required for truncation.
+### Label wrapping and truncation
 
 {/* prettier-ignore */}
 <button type="button" class="swc-Button" style={{ '--swc-button-max-inline-size': '120px' }}><span class="swc-Button-label">Submit to stakeholders</span></button>
@@ -105,16 +128,14 @@ Using a wrapper around the label with class `swc-Button-label` is recommended to
 </button>
 ```
 
-Icons in buttons or icon-only variants are supported, with the assumption that the icon is represented as an SVG with the class `swc-Button-icon`. For the best text wrapping support, add `swc-Button--hasIcon` to the base element.
-
-Icon-only should include the class `swc-Button--iconOnly` on the base element, and provide a label via `aria-label`.
+### Icons
 
 {/* prettier-ignore */}
 <button type="button" class="swc-Button swc-Button--hasIcon">
   <svg class="swc-Button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><path d="M31.5 17H19V4.5a1 1 0 0 0-2 0V17H4.5a1 1 0 0 0 0 2H17v12.5a1 1 0 0 0 2 0V19h12.5a1 1 0 0 0 0-2z"/></svg>
-  <span class="swc-Button-label">With Icon</span>
+  <span class="swc-Button-label">With icon</span>
 </button>
-<button type="button" class="swc-Button swc-Button--iconOnly" aria-label="icon-only">
+<button type="button" class="swc-Button swc-Button--iconOnly" aria-label="Add">
   <svg class="swc-Button-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><path d="M31.5 17H19V4.5a1 1 0 0 0-2 0V17H4.5a1 1 0 0 0 0 2H17v12.5a1 1 0 0 0 2 0V19h12.5a1 1 0 0 0 0-2z"/></svg>
 </button>
 
@@ -123,13 +144,13 @@ Icon-only should include the class `swc-Button--iconOnly` on the base element, a
   <svg class="swc-Button-icon" aria-hidden="true" focusable="false">
     <!-- ... -->
   </svg>
-  <span class="swc-Button-label">With Icon</span>
+  <span class="swc-Button-label">With icon</span>
 </button>
 
 <button
   type="button"
   class="swc-Button swc-Button--iconOnly"
-  aria-label="icon-only"
+  aria-label="Add"
 >
   <svg class="swc-Button-icon" aria-hidden="true" focusable="false">
     <!-- ... -->
@@ -137,53 +158,71 @@ Icon-only should include the class `swc-Button--iconOnly` on the base element, a
 </button>
 ```
 
-## Action button styles
+## Action button classes
 
-You may use Action button styling for either native links or button elements. Classes use BEM-style naming, and require the `swc-ActionButton` class.
+Use action button styling on `<a>` or `<button>` elements. Classes use BEM-style naming, and every element needs the `swc-ActionButton` base class.
 
-> **Note:** Action-button-styled native links do not support disabled or pending states.
+| Class                                                                                                        | Purpose                                            |
+| ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| `swc-ActionButton`                                                                                           | Base class, required                               |
+| `swc-ActionButton-label`                                                                                     | Label wrapper                                      |
+| `swc-ActionButton-icon`                                                                                      | Icon, as an SVG                                    |
+| `swc-ActionButton--quiet`                                                                                    | Removes the default background                     |
+| `swc-ActionButton--staticBlack`, `swc-ActionButton--staticWhite`                                             | Static color                                       |
+| `swc-ActionButton--sizeXs`, `swc-ActionButton--sizeS`, `swc-ActionButton--sizeL`, `swc-ActionButton--sizeXl` | Size (medium when omitted)                         |
+| `swc-ActionButton--hasIcon`                                                                                  | Icon plus label                                    |
+| `swc-ActionButton--iconOnly`                                                                                 | Icon without a visible label. Add an `aria-label`. |
+
+> ⚠️ **Important:** Action-button-styled links don't support disabled or pending states. Use a `<button>` when you need them.
+
+### Base
 
 {/* prettier-ignore */}
-<a href="#" class="swc-ActionButton">As Link</a>
+<a href="#" class="swc-ActionButton">As link</a>
 {/* prettier-ignore */}
-<button type="button" class="swc-ActionButton">As Button</button>
+<button type="button" class="swc-ActionButton">As button</button>
 
 ```html
-<a href="#" class="swc-ActionButton">As Link</a>
-<button type="button" class="swc-ActionButton">As Button</button>
+<a href="#" class="swc-ActionButton">As link</a>
+<button type="button" class="swc-ActionButton">As button</button>
 ```
 
-The quiet variant removes the default background.
+### Quiet
 
 {/* prettier-ignore */}
-<a href="#" class="swc-ActionButton swc-ActionButton--quiet">As Link (Quiet)</a>
+<a href="#" class="swc-ActionButton swc-ActionButton--quiet">As link (quiet)</a>
 {/* prettier-ignore */}
-<button type="button" class="swc-ActionButton swc-ActionButton--quiet">As Button (Quiet)</button>
+<button type="button" class="swc-ActionButton swc-ActionButton--quiet">As button (quiet)</button>
 
 ```html
-<a href="#" class="swc-ActionButton swc-ActionButton--quiet">As Link (Quiet)</a>
+<a href="#" class="swc-ActionButton swc-ActionButton--quiet">As link (quiet)</a>
 <button type="button" class="swc-ActionButton swc-ActionButton--quiet">
-  As Button (Quiet)
+  As button (quiet)
 </button>
 ```
 
-Action buttons support `disabled` state styles via the native `disabled` attribute, as well as via `aria-disabled="true"` for group-level disabling (for example, when disabled as part of a `swc-action-group`) where the button must remain focusable and in the tab order.
+### Disabled
+
+| Attribute              | Use when                                                                                                    |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `disabled`             | The button is unavailable and leaves the tab order.                                                          |
+| `aria-disabled="true"` | The button must stay focusable and in the tab order, such as when a `swc-action-group` disables its buttons. |
 
 {/* prettier-ignore */}
-<button type="button" class="swc-ActionButton" disabled>As Button (Disabled)</button>
+<button type="button" class="swc-ActionButton" disabled>As button (disabled)</button>
 {/* prettier-ignore */}
-<button type="button" class="swc-ActionButton" aria-disabled="true">As Button (aria-disabled)</button>
+<button type="button" class="swc-ActionButton" aria-disabled="true">As button (aria-disabled)</button>
 
 ```html
 <button type="button" class="swc-ActionButton" disabled>
-  As Button (Disabled)
+  As button (disabled)
 </button>
 <button type="button" class="swc-ActionButton" aria-disabled="true">
-  As Button (aria-disabled)
+  As button (aria-disabled)
 </button>
 ```
 
-Icons are supported with the class `swc-ActionButton-icon`. Add `swc-ActionButton--hasIcon` when combining an icon with a label, or `swc-ActionButton--iconOnly` with `aria-label` for icon-only variants.
+### Icons
 
 {/* prettier-ignore */}
 <button type="button" class="swc-ActionButton swc-ActionButton--hasIcon">

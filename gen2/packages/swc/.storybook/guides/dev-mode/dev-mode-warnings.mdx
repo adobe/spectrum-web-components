@@ -2,51 +2,45 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Dev mode warnings" />
 
+{/* page-type: reference */}
+
 # Dev mode warnings
 
-Spectrum Web Components Gen2 components run extra validation checks in development builds of your application. When a component receives an invalid value, is missing a required property, has a mutually exclusive combination of properties set, or is missing required slot content, you'll see a warning printed to the browser console describing the problem and linking to the component's documentation.
+What SWC Gen2 checks in development builds, how to filter the console warnings it prints, and how to keep the checks out of production.
 
-These warnings exist to catch configuration mistakes early, in your own development environment, rather than surfacing as a subtle visual or accessibility bug later.
+- **For:** application developers
+
+Each warning describes the problem and links to the component's docs. The checks catch configuration mistakes in development, before they ship as visual or accessibility bugs.
 
 ## What triggers a warning
 
-- **Invalid enum/union values**: e.g. setting `variant` to a value that isn't one of the component's documented options.
-- **Missing required properties**: e.g. omitting an accessible label where one is required.
-- **Missing conditionally required properties**: e.g. omitting an accessible label when no label content is slotted either.
-- **Mutually exclusive or no-effect property combinations**: e.g. setting two properties together where one has no effect given the other's value.
-- **Missing required slot content**: a slot that must have something assigned to it is empty.
-- **Disallowed slotted children**: a slot received an element type it doesn't support (e.g. a `<p>` in a slot that only accepts headings).
-- **Elements defined twice**: two copies of a component try to register the same tag, usually because the page loads more than one copy or version of a Spectrum Web Components package. The browser then throws an error for the second definition. Make sure your app installs only one version of each package.
+| Trigger                                              | Example                                                                          |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Invalid enum or union value                          | `variant` set to a value that isn't one of the component's documented options    |
+| Missing required property                            | No accessible label where one is required                                        |
+| Missing conditionally required property              | No accessible label, and no label content slotted either                         |
+| Mutually exclusive or no-effect property combination | Two properties set together, where one has no effect given the other's value     |
+| Missing required slot content                        | A slot that must have content is empty.                                           |
+| Disallowed slotted child                             | A `<p>` in a slot that only accepts headings                                     |
+| Element defined twice                                | The page loads two copies or versions of an SWC package that define the same tag. |
 
-## Only in development
+## How warnings are grouped
 
-These checks run behind a `window.__swc.DEBUG` flag, enabled whenever `process.env.NODE_ENV` is not `'production'` (so `'development'`, `'staging'`, `'test'`, or unset all enable it, and `DEBUG` can be toggled in any of them), plus an internal guard in each validation helper that skips its own logic when `process.env.NODE_ENV === 'production'`. Both are literal checks this package ships as-is (it does not pre-strip them), so whether your production build actually removes them depends on **your own build configuration** replacing `process.env.NODE_ENV` with `'production'` and minifying.
+- **Once per problem:** each distinct message for a tag fires once per page load. Two different problems on the same component each warn.
+- **One line per batch:** when many instances with the same problem update together, you get one console line. It reports the count, such as `10 <swc-badge> elements affected:`, and one element to inspect.
+- **Verbose mode:** set `verbose: true` to log every check that fails, every time, with up to 10 affected elements per line.
 
-Even in a well-configured production build, this removes the internal validation logic (the actual checks, message building, and console output), not the call sites themselves: every component still invokes a cheap property check that immediately no-ops, on every update.
+## Configuration
 
-**Recommended: confirm your production build actually strips what it can.** Most setups handle it automatically, but "automatically" depends on your bundler processing `node_modules`, which not every default config does:
+Set options on `window.__swc` before your first SWC import runs. SWC merges them with its defaults when its first module loads.
 
-- **Webpack / Next.js**: `mode: 'production'` sets `process.env.NODE_ENV` via `DefinePlugin` and minifies with Terser, both of which apply to `node_modules` by default. No extra configuration needed in most setups.
-- **Vite (app builds)**: `vite build` (default mode `production`) replaces `process.env.NODE_ENV` and removes the resulting dead branch during minification, including inside dependencies. No extra configuration needed in most setups.
-- **esbuild directly**: pass `--define:process.env.NODE_ENV='"production"'`. esbuild removes statically-false branches as part of normal bundling, so this alone is enough even without `--minify`.
-- **Rollup**: use [`@rollup/plugin-replace`](https://github.com/rollup/plugins/tree/master/packages/replace) to replace `process.env.NODE_ENV`, paired with a minifier plugin (e.g. `@rollup/plugin-terser`) so the resulting dead branch is actually removed, not just replaced.
-- **No bundler at all** (a bare `<script type="module">` import): there is no build step to strip anything, and `process` is not defined in the browser, so the check throws a `ReferenceError` rather than silently running. Load a `process` shim (e.g. a global `window.process = { env: { NODE_ENV: 'production' } }` set before the import) if you need to support this.
-
-If your production bundle still contains the dev-mode strings (search your built output for `"Spectrum Web Components is in dev mode"` to check), nothing is broken, but you're shipping validation code, message strings, and the warning engine to users for no benefit. Fixing that is a build configuration change on your end, not something this package can guarantee on its own. See [Known limitations](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/02_style-guide/02_typescript/17_debug-validation.md#known-limitations) for why.
-
-## Configuring which warnings you see
-
-Each distinct warning message fires once per element type per page load, not once per problem occurrence; this keeps a single repeated mistake from flooding your console. Two different problems on the same component (even ones that share a warning type and severity) each get their own warning; the one case that's still collapsed is **multiple instances of the same component with the identical problem**: ten badges all set to the same invalid `variant` produce one console warning, not ten, from whichever badge updates first.
-
-If you want to see every occurrence while debugging (e.g. auditing a page for every instance of an issue), set:
-
-```js
-window.__swc = { ...window.__swc, verbose: true };
-```
-
-This disables the once-per-session dedup and logs every check that fails, every time it fails.
-
-You can silence categories of warnings from your application code before any components are defined:
+| Option                    | Default                   | Effect                                                                               |
+| ------------------------- | ------------------------- | ------------------------------------------------------------------------------------ |
+| `DEBUG`                   | `true` outside production | `false` turns off every check and the dev mode notice.                                |
+| `verbose`                 | unset                     | `true` turns off the once-per-problem rule and lists more elements.                   |
+| `ignoreWarningLocalNames` | `{}`                      | Tag names set to `true` are silenced, such as `{ 'swc-badge': true }`.                |
+| `ignoreWarningTypes`      | All `false`               | Types set to `true` are silenced: `default`, `accessibility`, `api`.                  |
+| `ignoreWarningLevels`     | All `false`               | Levels set to `true` are silenced: `default`, `low`, `medium`, `high`, `deprecation`. |
 
 ```js
 window.__swc = {
@@ -54,16 +48,41 @@ window.__swc = {
   // Silence every warning from a specific tag name.
   ignoreWarningLocalNames: { 'swc-badge': true },
   // Silence a warning type across all components.
-  ignoreWarningTypes: { accessibility: false, api: false },
-  // Silence a severity level across all components (e.g. hide deprecation notices).
+  ignoreWarningTypes: { api: true },
+  // Silence a severity level across all components, such as deprecation notices.
   ignoreWarningLevels: { deprecation: true },
 };
 ```
 
-Or disable dev mode checks entirely:
-
 ```js
+// Log every occurrence while you debug.
+window.__swc = { ...window.__swc, verbose: true };
+
+// Turn off dev mode checks entirely.
 window.__swc = { ...window.__swc, DEBUG: false };
 ```
 
-Set these before your first `<swc-*>` element is defined (e.g. before your component imports run), since `window.__swc` is created once, the first time a Spectrum Web Component initializes.
+## Only in development
+
+Dev mode turns on whenever `process.env.NODE_ENV` isn't `'production'`, so `'development'`, `'staging'`, `'test'`, and unset all enable it. Each validation helper also returns early when `process.env.NODE_ENV === 'production'`.
+
+SWC ships these checks as-is, so your build must replace `process.env.NODE_ENV` with `'production'` and minify to remove them. Even then, the call sites stay: every component still runs a cheap check that returns at once on each update. See [Known limitations](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/02_style-guide/02_typescript/17_debug-validation.md#known-limitations) for why.
+
+| Build setup        | What strips the checks                                                                                                                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Webpack or Next.js | `mode: 'production'` sets `process.env.NODE_ENV` through `DefinePlugin` and minifies with Terser, including `node_modules`. Most setups need no change.                                               |
+| Vite (app builds)  | `vite build` replaces `process.env.NODE_ENV` and removes the dead branch during minification, including in dependencies. Most setups need no change.                                                  |
+| esbuild            | Pass `--define:process.env.NODE_ENV='"production"'`. esbuild removes statically false branches during bundling, even without `--minify`.                                                              |
+| Rollup             | Use [`@rollup/plugin-replace`](https://github.com/rollup/plugins/tree/master/packages/replace) for `process.env.NODE_ENV`, plus a minifier such as `@rollup/plugin-terser` to remove the dead branch. |
+| No bundler         | Nothing strips them. Set a `process` shim before the import, such as `window.process = { env: { NODE_ENV: 'production' } }`.                                                                          |
+
+To check a production build, search its output for `Spectrum Web Components is in dev mode`. A match doesn't break anything, but it means you ship validation code and message strings to users.
+
+## Troubleshooting
+
+| Symptom                                                                  | Cause                                                                                  | Fix                                                                               |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Your production bundle contains `Spectrum Web Components is in dev mode` | Your build doesn't replace `process.env.NODE_ENV` in `node_modules`, or doesn't minify. | Apply the setting for your bundler in [Only in development](#only-in-development). |
+| `ReferenceError` for `process` in the browser                            | You import SWC without a bundler.                                                       | Set the `process` shim before the import.                                          |
+| `Attempted to redefine <swc-…>` warning, then a browser error            | The page loads more than one copy or version of an SWC package.                         | Install only one version of each package.                                          |
+| One warning appears, but many elements have the problem                  | Warnings are grouped once per problem.                                                  | Set `verbose: true` while you debug.                                               |

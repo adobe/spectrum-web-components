@@ -2,38 +2,56 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Customization/Getting started" />
 
+{/* page-type: how-to */}
+
 # Getting started
 
-For guidance about how to install the package, add the base stylesheet, and render your first component, see [Get started](/docs/learn-about-swc-get-started--docs). This page covers specifics about customization once a basic setup is in place.
+Change the app background color, and keep the SWC stylesheet working when you reprocess it with PostCSS.
 
-With the deprecation of `<sp-theme>`, the SWC stylesheet contains basic document typography values, a default application background color, and all of the relevant Spectrum 2 design data tokens as custom properties.
+- **For:** application developers
+- **Time:** about 5 minutes
+- **Before you start:** load `@adobe/spectrum-wc/swc.css` as shown in [Get started](/docs/learn-about-swc-get-started--docs)
 
-Spectrum Web Components (SWC) also offers options to alter the [theme and scale contexts](/docs/guides-customization-theme-and-scales--docs).
+`swc.css` replaces `<sp-theme>`. It holds the document typography defaults, a default app background color, and every Spectrum 2 design token as a custom property.
 
-## Application background color
+## Set the app background color
 
-You may override the default application background color via the `--swc-application-background` custom property. Place this override after inclusion of the main stylesheet.
+1. Add a rule after the `swc.css` import that sets `--swc-application-background`.
 
-```css
-:root {
-  --swc-application-background: [your-app-color];
-}
-```
+   ```css
+   :root {
+     --swc-application-background: var(--swc-background-layer-1-color);
+   }
+   ```
 
-**Note**: It is strongly encouraged to use a Spectrum color token, which has the built-in capability to adapt to light and dark theme contexts.
+2. Use a Spectrum color token for the value, as shown. The default is `--swc-background-base-color`, and color tokens adapt to light and dark themes for you.
 
-## PostCSS Options
+You should see your color behind the page, and `background-color` on `<html>` in the browser's **Computed** styles resolves to it.
 
-Please note that if you're re-processing the stylesheet through PostCSS and using PostCSS Preset Env, you'll need to use the options below. Otherwise, you'll encounter issues with these features, as the transpilation is not successful for applied use across shadow DOM.
+## Configure PostCSS Preset Env
 
-```json
-stage: 2,
-features: {
-    'nesting-rules': false,
-    'custom-properties': false,
-    'light-dark-function': false,
-    'logical-properties-and-values': false,
-    'is-pseudo-class': false,
-    'cascade-layers': false,
-}
-```
+Skip this section unless your build reprocesses `swc.css` with PostCSS Preset Env. Its transpiled output for these features doesn't work across shadow DOM.
+
+1. Set `stage: 2` and turn off these features in your PostCSS config.
+
+   ```js
+   postcssPresetEnv({
+     stage: 2,
+     features: {
+       'nesting-rules': false,
+       'custom-properties': false,
+       'light-dark-function': false,
+       'logical-properties-and-values': false,
+       'is-pseudo-class': false,
+       'cascade-layers': false,
+     },
+   });
+   ```
+
+2. Rebuild your app.
+
+You should see native nesting, `light-dark()`, `:is()`, and `@layer` rules unchanged in your processed CSS.
+
+## Next step
+
+Set a color theme and scale with [Theme and scales](/docs/guides-customization-theme-and-scales--docs).

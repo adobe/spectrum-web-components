@@ -3,280 +3,189 @@ import * as StatusLightStories from '../../../components/status-light/stories/st
 
 <Meta title="Customization/Fonts" />
 
+{/* page-type: how-to */}
+
 # Fonts
 
-Gen2 SWC uses **Adobe Clean Spectrum VF** (Variable Font), which is the updated font family introduced with Spectrum 2. This is different from Gen1 SWC, which uses the legacy **Adobe Clean** font.
+Load Adobe Clean Spectrum VF in your app so SWC components render with the Spectrum 2 typeface.
 
-## What's new in Adobe Clean Spectrum VF
+- **For:** application developers, plus contributors who work on this Storybook's font loading
+- **Time:** about 15 minutes
+- **Before you start:** load `swc.css` as shown in [Get started](/docs/learn-about-swc-get-started--docs), and have access to [Adobe Fonts](https://fonts.adobe.com/) or licensed font files
 
-Adobe Clean Spectrum VF is the default typeface for Spectrum 2. While it looks visually identical to Adobe Clean — the characters, glyphs, and sizing remain the same — it introduces several important improvements:
+> ⚠️ **Important:** SWC doesn't load fonts for you. Components don't render correctly with Gen1's Adobe Clean or with system fonts.
 
-- **Updated font metrics**: Improved vertical alignment, especially within components and patterns. The font's baseline position is adjusted to better align text with nearby UI elements like icons and visuals.
-- **Variable font technology**: Supports expanded width and weight controls, including Condensed and SemiCondensed options, for more precise typographic adjustments and better performance.
-- **Serif alignment**: Adobe Clean Spectrum VF and Adobe Clean Spectrum Serif VF are now aligned vertically.
-- **Performance and consistency**: Bug fixes and greater consistency across tools used in product design.
-- **Modern font development**: Unified vertical metrics in line with current best practices, reducing the need for manual pixel tweaks in layouts.
+Adobe Clean Spectrum VF looks the same as Adobe Clean, with updated vertical metrics that align text better with icons. It also adds variable width and weight axes, including Condensed and SemiCondensed, and aligns vertically with Adobe Clean Spectrum Serif VF.
 
-## Font loading in Gen2 Storybook
+## Choose your approach
 
-Adobe Clean Spectrum VF (and CJK fonts when needed) are loaded via Adobe Fonts (Typekit) for preview and development. The **Language** decorator in the toolbar (globe icon) controls which kit is active:
+| If you…                                  | Use                                                   |
+| ---------------------------------------- | ----------------------------------------------------- |
+| Have access to Adobe Fonts (recommended) | [Load from Adobe Fonts](#load-from-adobe-fonts)       |
+| Must serve the font files yourself       | [Self-host the font files](#self-host-the-font-files) |
+| Also render Chinese, Japanese, or Korean | [Add CJK support](#add-cjk-support) as well           |
 
-- **Latin** (e.g., English, Arabic, Hebrew) uses the default kit and loads on first paint.
-- **CJK** (Japanese, Korean, Chinese Simplified, Traditional, Hong Kong) load **on demand**: when you switch the **Language** toolbar to a CJK locale, the language decorator injects that locale's Adobe Fonts kit script. Only one CJK kit is loaded at a time to keep payloads small.
+## Load from Adobe Fonts
 
-The default (Latin) kit uses two resources loaded via `preview-head.html`:
+1. Create an Adobe Fonts web project, or open an existing one.
+2. Add **Adobe Clean Spectrum VF** to the project. Add **Adobe Clean Serif** only if you need serif text.
+3. Add the project's embed code to your app's `<head>`.
 
-1. **CSS link** (`https://use.typekit.net/obc6cux.css`): static `@font-face` declarations loaded into the page `<head>` as a stylesheet. Provides font registration immediately, even before the JS loads.
-2. **JS script** (`//use.typekit.net/obc6cux.js`): the Typekit loader. Calling `Typekit.load()` activates fonts and toggles `wf-*` CSS classes on `<html>` for FOUT management.
+   ```html
+   <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+   <link rel="stylesheet" href="https://use.typekit.net/YOUR-KIT-ID.css" />
+   ```
 
-This is a "belt-and-suspenders" setup: the CSS registers the fonts, the JS manages the visual loading state. This approach differs from [how CJK fonts are delivered](#cjk-font-support).
+You should see a `200` response from `use.typekit.net` in the browser's **Network** tab.
 
-### RTL text direction
+A static (non-variable) version of Adobe Clean Spectrum exists for platforms without variable font support. Adobe teams can ask the Spectrum team for access, and can find more detail in the React Spectrum 2 Fonts guide on the Adobe-internal wiki. External consumers can check their web project for a static option or contact Adobe Fonts support.
 
-The language decorator also handles text direction. When a right-to-left locale is selected (Arabic or Hebrew), the decorator sets `dir="rtl"` on the document root. This affects layout, alignment, and bidirectional text rendering across all components. Switching back to a left-to-right locale restores `dir="ltr"`.
+## Self-host the font files
 
-### Verifying font loading
+1. Get the Adobe Clean Spectrum VF font files through your organization's license.
+2. Host the files on your CDN or app server.
+3. Define an `@font-face` rule in your CSS.
 
-You can verify the font is loaded by:
+   ```css
+   @font-face {
+     font-family: 'adobe-clean-spectrum-vf';
+     src: url('/path/to/adobe-clean-spectrum-vf.woff2') format('woff2');
+     font-weight: 100 900;
+     font-display: swap;
+   }
+   ```
 
-1. Opening your browser's **Network** tab and looking for successful requests to `use.typekit.net` (status 200)
-2. Checking the browser's **Computed** tab to verify the font family is inherited correctly when inspecting any component's individual text elements
-3. Switching the **Language** toolbar and confirming a new kit script loads (e.g., for Japanese, a request for the Japanese kit)
+You should see a `200` response for the `.woff2` file in the browser's **Network** tab.
 
-You can also verify this programmatically in the browser console. Inside the Storybook preview `iframe`:
+## Add CJK support
 
-- **`document.fonts`**: Lists all registered font faces and their load status. Filter for CJK fonts with `[...document.fonts].filter(f => f.family.includes('han'))`.
-- **`document.documentElement.className`**: Typekit adds `wf-*-active` classes for each loaded font weight (e.g., `wf-adobe-clean-han-japanese-n4-active` for Japanese normal weight 400).
-- **`window.currentKitId`**: Shows the currently active Adobe Fonts kit ID.
+Adobe Fonts delivers CJK fonts with [dynamic subsetting](https://helpx.adobe.com/fonts/using/dynamic-subsetting.html), which works only through JavaScript. A CJK kit's CSS URL returns `HTTP 412 Precondition Failed`.
 
-### Try it with translations
+1. Add **Adobe Clean Han** to your Adobe Fonts web project.
+2. Add the project's JavaScript embed code to your app's `<head>`, instead of a CSS `<link>`.
+3. Apply the font family token for each locale you support.
 
-Use the **Language** toolbar above to change the locale. The sample below will render in the correct font for the selected language (either Latin or the matching CJK kit).
+   ```css
+   font-family: var(--swc-font-family-japanese);
+   ```
 
-<Canvas of={StatusLightStories.WithLocaleWrapper} />
+You should see `FontFace` entries with `status: 'loaded'` when you run `[...document.fonts].filter((f) => f.family.includes('han'))` in the console.
 
-## Using fonts in your application
+| Locale                | Token                                   | First family in the stack      |
+| --------------------- | --------------------------------------- | ------------------------------ |
+| Japanese              | `--swc-font-family-japanese`            | `adobe-clean-han-japanese`     |
+| Korean                | `--swc-font-family-korean`              | `adobe-clean-han-korean`       |
+| Chinese (Simplified)  | `--swc-font-family-chinese-simplified`  | `adobe-clean-han-simplified-c` |
+| Chinese (Traditional) | `--swc-font-family-chinese-traditional` | `adobe-clean-han-traditional`  |
+| Chinese (Hong Kong)   | `--swc-font-family-hong-kong`           | `adobe-clean-han-hong-kong`    |
 
-> ⚠️ **Important:** If you're using SWC Gen2 in your application, you **must also** include Adobe Clean Spectrum VF in your project. The components will not render correctly with legacy Adobe Clean or system fonts.
+The full fallback stacks, and the `--swc-font-family-arabic` and `--swc-font-family-hebrew` tokens, are in `@adobe/spectrum-wc/tokens.css`.
 
-### Option 1: Adobe Fonts (Typekit) - Recommended
+## Font fallback stacks
 
-If your organization has access to Adobe Fonts:
-
-1. Create or use an existing Adobe Fonts web project
-2. Add the following fonts to your project:
-   - **Adobe Clean Spectrum VF** (sans-serif)
-   - **Adobe Clean Serif** (serif, if needed)
-   - **Adobe Clean Han** (CJK languages, if needed)
-3. Include the Adobe Fonts embed code in your application's `<head>`:
-
-```html
-<link rel="preconnect" href="https://use.typekit.net" crossorigin />
-<link rel="stylesheet" href="https://use.typekit.net/YOUR-KIT-ID.css" />
-```
-
-For additional details, Adobe employees can refer to the React Spectrum 2 Fonts guide documentation on the Adobe-internal wiki.
-
-**Note:** There is also a static (i.e., non-variable) version of Adobe Clean Spectrum available for teams or platforms that don't support variable fonts. They look exactly the same — the difference is in how they function. Adobe-internal teams can reach out to the Spectrum team for access. Variable fonts are broadly supported across modern browsers, so this only matters for legacy platform constraints. If you hit constraints as an external consumer, check your Adobe Fonts web project for a static font option, or contact Adobe Fonts support directly.
-
-### Option 2: Self-hosted fonts
-
-If you need to self-host the fonts:
-
-1. Obtain the Adobe Clean Spectrum VF font files through your organization's licensing
-2. Host the font files on your CDN or application server
-3. Define `@font-face` rules in your CSS:
+SWC sets `font-family` from these tokens. Each stack falls back to system fonts if the primary font doesn't load.
 
 ```css
-@font-face {
-  font-family: 'adobe-clean-spectrum-vf';
-  src: url('/path/to/adobe-clean-spectrum-vf.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
-```
-
-## Font fallback stack
-
-Gen2 SWC uses the following font fallback stacks:
-
-### Sans-serif (default)
-
-```css
-/* adobe-clean-spectrum-vf, 'Adobe Clean Spectrum VF', adobe-clean, 'Adobe Clean',
-'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-Ubuntu, 'Trebuchet MS', 'Lucida Grande', sans-serif */
-
+/* adobe-clean-spectrum-vf, 'Adobe Clean Spectrum VF', 'Source Sans Pro',
+-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Ubuntu,
+'Trebuchet MS', 'Lucida Grande', sans-serif */
 font-family: var(--swc-sans-font-family-stack);
-```
 
-Note: `'Adobe Clean Spectrum VF'` appears from the upstream Spectrum token resolution.
-
-### Serif
-
-```css
-/* adobe-clean-spectrum-srf-vf, 'Adobe Clean Spectrum Serif VF', adobe-clean-serif,
-'Adobe Clean Serif', 'Source Serif Pro', Georgia, serif */
-
+/* adobe-clean-spectrum-srf-vf, 'Adobe Clean Serif', 'Source Serif Pro',
+Georgia, serif */
 font-family: var(--swc-serif-font-family-stack);
 ```
 
-Note: `'Adobe Clean Spectrum Serif VF'` appears from the upstream Spectrum token resolution.
+## Preview fonts in this Storybook
 
-## CJK font support
+This site loads fonts from Adobe Fonts. The **Language** toolbar (globe icon) picks the kit, and the sample below follows it.
 
-CJK (Chinese, Japanese, Korean) font delivery is handled separately from the base Latin fonts. If you need CJK support, ensure you've included Adobe Clean Han in your Adobe Fonts web project or font-loading setup.
+<Canvas of={StatusLightStories.WithLocaleWrapper} />
 
-Japanese font family token example:
+| Kit                               | How it loads                                                                                                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Default (English, Arabic, Hebrew) | On first paint, from `preview-head.html`. A CSS link (`obc6cux.css`) registers the fonts, and the script (`obc6cux.js`) calls `Typekit.load()` to toggle `wf-*` classes on `<html>`. |
+| CJK (Japanese, Korean, Chinese)   | On demand. The language decorator (`decorators/language.ts`) injects one CJK kit script at a time when you pick that locale.                                                         |
 
-```css
-/* adobe-clean-han-japanese, 'Adobe Clean Han Japanese', 'Source Han Sans JP', 'Source Han Sans', 'ヒラギノ角ゴ ProN W3', '源ノ角ゴシック JP', '源ノ角ゴシック', Osaka, 'Noto Sans JP', 'Noto Sans CJK JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', YuGothic, 'Yu Gothic UI', 'メイリオ',  'ＭＳ Ｐゴシック', 'MS PGothic', '游ゴシック', '游ゴシック体', 'Kozuka Gothic Pr6N', '小塚ゴシック Pr6N', Meiryo, sans-serif */
+Arabic and Hebrew also set `dir="rtl"` on the document root, and other locales restore `dir="ltr"`. The **Direction** toolbar overrides this.
 
-font-family: var(--swc-font-family-japanese);
-```
+### Verify a kit loaded
 
-Note: `'Adobe Clean Han Japanese'` appears from the upstream Spectrum token resolution.
+Run these in the console of the Storybook preview `iframe` after you switch the **Language** toolbar.
 
-These stacks ensure graceful degradation if the primary fonts are unavailable.
+| Check            | Run                                                                               | Expect                                                                                               |
+| ---------------- | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Active kit       | `window.currentKitId`                                                             | The kit ID for the locale in `__SWC_FONT_KIT_IDS__`                                                  |
+| Loaded weights   | `document.documentElement.className`                                              | `wf-active` plus four classes such as `wf-adobe-clean-han-korean-n4-active` (`n4`, `n5`, `n7`, `n9`) |
+| Registered faces | `[...document.fonts].filter((f) => f.family.includes('korean'))`                  | Four `FontFace` objects with `status: 'loaded'`                                                      |
+| Applied font     | `getComputedStyle(document.querySelector('swc-status-light')).fontFamily`         | The CJK family, such as `adobe-clean-han-korean`, first in the stack                                 |
+| Load event       | `document.addEventListener('typekit-loaded', (e) => console.log(e.detail.kitId))` | The kit ID, logged when `active()` fires. Add it before you switch locales.                          |
 
-### Dynamic subsetting for CJK fonts
+The decorator also logs `Current font loaded [id: <kitId>]` when a CJK kit activates. Replace `korean` with `japanese` or `han-simplified` for other locales.
 
-CJK kits do not have a CSS delivery endpoint. Instead, they are only delivered via JS (`Typekit.load()`). In Spectrum Web Components, Japanese, Simplified Chinese, Traditional Chinese, Korean, and the Hong Kong Chinese characters are supported with [dynamic subsetting](https://helpx.adobe.com/fonts/using/dynamic-subsetting.html), and therefore CJK `@font-face` rules will **not** appear as `<style>` elements in the DOM.
+### Where CJK font rules don't appear
 
-Attempting to load a CJK font's CSS URL (e.g., `https://use.typekit.net/cbs0ykg.css`) returns `HTTP 412 Precondition Failed`.
+`Typekit.load()` registers CJK fonts through the [CSS Font Loading API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Font_Loading_API), so `document.fonts` is the source of truth.
 
-When `Typekit.load()` runs for a CJK kit, it registers font faces directly via the browser's [CSS Font Loading API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Font_Loading_API) — essentially calling `document.fonts.add(new FontFace(...))` internally. The `@font-face` declarations live in `document.fonts`, not in any `<style>` element in the DOM.
+| You look for                                            | You find                                    | Why                                                                              |
+| ------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------- |
+| `<style>` element with CJK `@font-face` rules           | Not present                                 | The fonts are registered through the CSS Font Loading API.                        |
+| `[data-swc-typekit-dynamic]` elements with `@font-face` | Not present                                 | The decorator's `MutationObserver` only stamps `.tk-*` helper `<style>` elements. |
+| `<link rel="stylesheet">` to the CJK kit CSS            | Not present                                 | CJK kit CSS URLs return `412`, so delivery is JavaScript only.                    |
+| CJK `@font-face` in DevTools **Sources** or **Network** | Present under the JS script, not a CSS file | `Typekit.load()` delivers it.                                                     |
+| CJK font family name in **Rendered Fonts**              | A numeric font ID                           | Dynamic subsetting streams specific glyphs.                                       |
 
-### How to verify CJK fonts are loading correctly
+### Add a locale to this Storybook
 
-**Check `wf-*` active classes on `<html>`**
+1. Create an Adobe Fonts web project with the font family for that language, and note the kit ID.
+2. Add the kit ID to `window.__SWC_FONT_KIT_IDS__` in `preview-head.html`.
 
-After switching to a CJK locale in the Storybook toolbar, open the browser console and run:
+   ```js
+   window.__SWC_FONT_KIT_IDS__ = {
+     // ...existing entries
+     th: 'your-kit-id',
+   };
+   ```
 
-```js
-document.documentElement.className;
-```
+3. Add the locale to the **Language** toolbar items in the Storybook global types.
+4. Select the new locale in the toolbar.
 
-You should see classes, like:
-
-```
-wf-loading → (briefly, while loading)
-wf-active wf-adobe-clean-han-korean-n4-active wf-adobe-clean-han-korean-n5-active wf-adobe-clean-han-korean-n7-active wf-adobe-clean-han-korean-n9-active
-```
-
-All four weight variants becoming active (`n4` = normal, `n5` = 500, `n7` = 700, `n9` = 900) confirms that Typekit has fully loaded the kit.
-
-**Check `document.fonts` for registered `FontFace` objects**
-
-```js
-[...document.fonts].filter((f) => f.family.includes('korean'));
-// Replace 'korean' with 'japanese', 'han-simplified', etc. for other CJK locales
-```
-
-Expected output for Korean:
-
-```
-FontFace { family: 'adobe-clean-han-korean', weight: '900', status: 'loaded' }
-FontFace { family: 'adobe-clean-han-korean', weight: '500', status: 'loaded' }
-FontFace { family: 'adobe-clean-han-korean', weight: '700', status: 'loaded' }
-FontFace { family: 'adobe-clean-han-korean', weight: 'normal', status: 'loaded' }
-```
-
-`status: 'loaded'` confirms the fonts are fully available to the browser. This is the source of truth for CJK font registration.
-
-**Confirm the font is applied to an element**
-
-```js
-getComputedStyle(document.body).fontFamily;
-// or target a specific element:
-getComputedStyle(document.querySelector('swc-status-light')).fontFamily;
-```
-
-Expected: `adobe-clean-han-korean` (or the appropriate CJK family) appears **first** in the resolved font stack.
-
-**Verify kit loaded in console**
-
-The `language.ts` decorator logs:
-
-```
-Current font loaded [id: cbs0ykg] ← Typekit active() callback fired
-```
-
-**Verify the `typekit-loaded` custom event fired (optional)**
-
-```js
-document.addEventListener('typekit-loaded', (e) => {
-  console.log('Kit loaded:', e.detail.kitId);
-});
-```
-
-Add this before switching locales. The event is dispatched by both `preview-head.html` (for the default kit) and `language.ts` (for CJK kits) when `active()` fires.
-
-#### CJK Troubleshooting
-
-| What you might look for                                 | What you'll find                            | Why                                                                       |
-| ------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------- |
-| `<style>` element with CJK `@font-face` rules           | Not present                                 | CJK fonts registered via CSS Font Loading API, not DOM injection          |
-| `[data-swc-typekit-dynamic]` elements with `@font-face` | Not present                                 | MutationObserver only stamps `.tk-*` helper `<style>` elements            |
-| `<link rel="stylesheet">` to CJK kit CSS                | Not present                                 | CSS URLs return 412; CJK kits are JS-only delivery                        |
-| CJK `@font-face` in DevTools **Sources**/**Network**    | Present under the JS script, not a CSS file | Delivered via `Typekit.load()` JS execution                               |
-| CJK font family name present in "Rendered Fonts"        | Numerical font id, not the font family name | Dynamic subsetting streams specific glyphs in addition to the font family |
-
-## Adding a new locale
-
-To add font support for a new language in Storybook:
-
-1. **Create an Adobe Fonts web project** containing the font family for that language (e.g., Adobe Clean Han for CJK locales). Note the kit ID.
-2. **Register the kit ID** in `preview-head.html` by adding an entry to the `__SWC_FONT_KIT_IDS__` mapping:
-
-```js
-window.__SWC_FONT_KIT_IDS__ = {
-  // ...existing entries
-  th: 'your-kit-id',
-};
-```
-
-3. **Add the locale to the Storybook toolbar** so it appears in the **Language** dropdown. This is configured in the Storybook global types.
-4. **Verify** by selecting the new locale in the toolbar, then confirming the kit loads using the programmatic verification steps above.
-
-The language decorator (`decorators/language.ts`) handles the rest automatically: it reads the kit ID from `__SWC_FONT_KIT_IDS__`, injects the script, and calls `Typekit.load()` to activate the fonts.
-
-## Differences from Gen1
-
-| Aspect           | Gen1                       | Gen2                          |
-| ---------------- | -------------------------- | ----------------------------- |
-| Primary font     | Adobe Clean                | Adobe Clean Spectrum VF       |
-| Font technology  | Traditional                | Variable Font                 |
-| Spectrum version | Spectrum 1                 | Spectrum 2                    |
-| Loading method   | Via `<sp-theme>` or manual | Manual (required in your app) |
+You should see the new kit ID in `window.currentKitId`. The language decorator reads the ID, injects the script, and calls `Typekit.load()` for you.
 
 ## Troubleshooting
 
-### Fonts not loading
+### Text renders in a system font instead of Adobe Clean Spectrum VF
 
-1. Check browser **Network** tab for failed requests to Adobe Fonts
-2. Verify your Adobe Fonts kit ID is correct
-3. Ensure your domain is allowlisted in your Adobe Fonts web project settings
-4. Check for CORS issues if self-hosting fonts
+**Cause:** the browser can't load the font files. The kit ID is wrong, your domain isn't allowlisted, or self-hosted files are blocked by CORS.
 
-### Wrong font rendering
+**Fix:**
 
-1. Inspect computed styles to see which font is actually being used
-2. Check if Adobe Clean Spectrum VF is in your font fallback stack
-3. Verify font files are accessible and loading correctly
-4. Clear browser cache and reload
+1. Open the browser's **Network** tab and find the failed font request.
+2. If it's an Adobe Fonts request, confirm the kit ID and add your domain to the web project's allowlist.
+3. If you self-host, allow your app's origin in the font server's CORS headers.
 
-### CJK fonts not rendering
+### Text renders in a different font than expected
 
-If you switch to a CJK locale in the **Language** toolbar, but text still renders in a system font:
+**Cause:** a `font-family` value earlier in the cascade wins, or the browser cached an old font file.
 
-1. Manually inspect the element and check the text elements **Computed** styles. Inheritance of the `font-family` property value could be interfering.
-2. Check `window.currentKitId` in the preview iframe console. It should match the expected kit for that locale.
-3. Look for `wf-*-active` classes on the iframe's `<html>` element (e.g., `wf-adobe-clean-han-japanese-n4-active`). If missing, the kit script loaded, but `Typekit.load()` may not have been called.
-4. Check the browser console for `Typekit.load() failed` warnings.
-5. Verify the kit ID in `preview-head.html` (`__SWC_FONT_KIT_IDS__`) is correct and the Adobe Fonts web project is published.
-6. Try a hard refresh (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> / <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd>) to clear cached scripts.
+**Fix:**
 
-## Resources
+1. Inspect the text element and read `font-family` in the **Computed** styles.
+2. Confirm Adobe Clean Spectrum VF is in that stack.
+3. Clear the browser cache and reload.
 
-- [Adobe Fonts](https://fonts.adobe.com/) (requires Adobe account)
+### CJK text in this Storybook renders in a system font
+
+**Cause:** the CJK kit didn't activate, or an inherited `font-family` overrides it.
+
+**Fix:**
+
+1. Read `font-family` in the text element's **Computed** styles to rule out inheritance.
+2. Run the checks in [Verify a kit loaded](#verify-a-kit-loaded). If `wf-*-active` classes are missing, the kit script loaded but `Typekit.load()` didn't run.
+3. Look for a `Typekit.load() failed` warning in the console.
+4. Confirm the kit ID in `__SWC_FONT_KIT_IDS__` is correct and the web project is published.
+5. Hard refresh with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> (<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>R</kbd> on macOS).
+
+## Next step
+
+Override component styling with [Component styles](/docs/guides-customization-component-styles--docs).

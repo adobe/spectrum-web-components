@@ -2,107 +2,101 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Customization/Component styles" />
 
+{/* page-type: how-to */}
+
 # Component styles
 
-Component styles can be customized in a few ways, listed in the recommended order of implementation:
+Change how a component looks with the least intrusive method that works, so it stays aligned with Spectrum and keeps working as the library evolves.
 
-1. Use of style-related attributes per component such as `variant` and `size`
-2. Providing [overrides of component custom properties](#overriding-component-custom-properties)
-3. _Coming soon:_ writing styles for specific component shadow parts
-4. _Coming soon:_ providing granular customization via the theme object
-5. Extending the components to include custom styles
-6. [Globally overriding design token](#globally-override-design-tokens) custom properties
+- **For:** application developers
+- **Time:** about 10 minutes
+- **Before you start:** load `swc.css` as shown in [Get started](/docs/learn-about-swc-get-started--docs)
 
-SWC strongly recommends using the least intrusive method possible for assigning custom styles. This will help keep your component styles overall inline with Spectrum design recommendations, and reduce the likelihood of compatibility issues as the library evolves.
+## Choose your approach
 
-## Migration from SWC Gen1
+Methods are listed from least to most intrusive. Use the first one that covers your change.
 
-For SWC Gen2, the custom property API surface has been reduced, and `--mod` properties have been removed.
+| If you need to…                         | Use                                                                           |
+| --------------------------------------- | ----------------------------------------------------------------------------- |
+| Pick a built-in look                    | The component's style attributes, such as `variant` and `size`                |
+| Adjust a style the component exposes    | [Override component custom properties](#override-component-custom-properties) |
+| Add styles the component doesn't expose | Extend the component class and add your own styles.                            |
+| Change a design token across your app   | [Override design tokens globally](#override-design-tokens-globally)           |
 
-Additionally, the namespace for custom properties has changed from `spectrum` to `swc`.
+Shadow parts and a theme object for granular customization aren't available yet.
 
-## Overriding component custom properties
+Coming from Gen1? `--mod-*` properties are gone, fewer custom properties are exposed, and the prefix changed from `--spectrum-*` to `--swc-*`. To map your overrides, see [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs).
 
-Selected component styles are exposed for override via custom properties.
+## Override component custom properties
 
-{/* TODO - TBD: exposing eligible properties in documentation */}
+Each component's docs page lists its custom properties in the **CSS Custom Properties** table under **API**. Names follow the pattern `--swc-[component]-[property]-[feature]`.
 
-To determine what is available, inspect the component styles and note the availability of custom properties with the naming convention `--swc-[component]-[property]-[feature]`.
+1. Find the property in the component's **API** table.
+2. Scope your selector to the attribute for the variant or state you're changing. A bare `swc-badge` selector changes every variant.
 
-### Applying custom property overrides
+   ```css
+   /* Badge, size extra-large */
+   swc-badge[size='xl'] {
+     --swc-badge-font-size: var(--swc-font-size-400);
+   }
+   ```
 
-Since most components feature multiple variants and/or state-based styles, selectors for overrides must also be scoped to specific attributes to prevent too greedily overriding values.
+3. For a look that combines features, include every related attribute.
 
-```css
-/* Badge, size extra-large */
-swc-badge[size='xl'] {
-  --swc-badge-font-size: var(--swc-font-size-400);
-}
-```
+   ```css
+   /* Badge, outline, positive variant */
+   swc-badge[outline][variant='positive'] {
+     --swc-badge-border-color: var(--swc-celery-background-color-default);
+   }
+   ```
 
-For components with compounding visual features, include all related features for proper scoping.
+4. To change only some instances, put the override on a class and add it to those elements.
 
-```css
-/* Badge, outline, positive variant */
-swc-badge[outline][variant='positive'] {
-  --swc-badge-border-color: var(--swc-celery-background-color-default);
-}
-```
+   ```css
+   /* <swc-divider class="divider--accent" size="m"></swc-divider> */
+   .divider--accent {
+     --swc-divider-background-color: var(--swc-accent-visual-color);
+   }
+   ```
 
-If you notice the visual impact of your override is unexpected, re-assess how the selector is scoped. For example, you may have used the simple component selector instead of a compound attribute selector.
+You should see the new value in the element's **Computed** styles, and no change to other variants or instances.
 
-```css
-/* Avoid using only the component selector */
-swc-badge
+### Check what you can't override
 
-/* Use a compound attribute selector */
-swc-badge[VARIANT]
-```
+Custom property overrides don't apply to:
 
-To exclude a style further, overrides can be applied via custom classes for specific component instances.
+- Color properties of the static white and static black variants
+- Color properties of non-semantic color variants, such as the badge's `magenta`
+- Properties that forced-colors mode changes
 
-```css
-.divider--accent {
-  --swc-divider-background-color: var(--swc-accent-visual-color);
-}
+To change a non-semantic color variant, [override its design tokens globally](#override-design-tokens-globally) instead.
 
-/* Apply directly to component instance:
-<swc-divider class="divider--accent" size="m"></swc-divider> */
-```
+## Override design tokens globally
 
-### Custom property override exclusions
+Use this for brand-specific changes that apply across your app.
 
-There are some exclusions to what can be successfully overridden:
+1. Add your overrides after the `swc.css` import, so the cascade applies them.
+2. Reassign color tokens to other Spectrum color tokens on `:root`. Spectrum color tokens adapt to light and dark themes.
+3. For scaling tokens, give both the medium and large values, even if you change only one. Target `:root` and `.swc-theme` so dynamic scaling keeps working.
 
-- Color properties for static white and static black variants
-- Color properties when tied to non-semantic color palette variants
-  - **Example**: the `magenta` variant of Badge
-- Properties modified for forced-colors mode
+   ```css
+   /* Assumes @adobe/spectrum-wc/swc.css is loaded first */
 
-To modify non-semantic color palette variants, you may add a global override to re-assign those values instead.
+   /* Non-scaling values */
+   :root {
+     --swc-accent-color-500: var(--swc-indigo-500);
+   }
 
-## Globally override design tokens
+   /* Scaling values */
+   :root,
+   .swc-theme {
+     --swc-avatar-size-400: var(--swc-theme--sizeM, 32px)
+       var(--swc-theme--sizeL, 48px);
+   }
+   ```
 
-For brand-specific reasons, you may need to override design tokens at a global application level.
+You should see your token value on `:root` in the **Computed** styles, at both the medium and large scales. For how scaling values work, see [Theme and scales](/docs/guides-customization-theme-and-scales--docs).
 
-It is strongly encouraged to re-assign color values to existing Spectrum color tokens, which have the built-in capability to adapt to light and dark theme contexts.
+## Next step
 
-For scaling values, you will need to provide both the medium and large values, even if only one value has been revised. Scaling values need to be attached to both `:root` and `.swc-theme` to continue successfully supporting dynamic scaling.
-
-Overrides should be included after the [main library stylesheet](/docs/guides-customization-getting-started--docs), which allows overrides to work via the natural CSS cascade.
-
-```css
-/* Assumes @adobe/spectrum-wc/swc.css is loaded prior */
-
-/* Overrides for non-scaling values */
-:root {
-  --swc-accent-color-500: var(--swc-indigo-500);
-}
-
-/* Overrides for scaling values */
-:root,
-.swc-theme {
-  --swc-avatar-size-400: var(--swc-theme--sizeM, 32px)
-    var(--swc-theme--sizeL, 48px);
-}
-```
+Style native links and buttons with [Global element styling](/docs/guides-customization-global-element-styling--docs).
