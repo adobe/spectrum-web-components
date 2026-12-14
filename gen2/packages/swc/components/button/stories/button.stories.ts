@@ -27,6 +27,7 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc-icons/swc-icon-add.js';
 
 import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import type { UsageGuidanceParameter } from '../../../.storybook/helpers/usage-guidance.types.js';
 
 // ────────────────
 //    METADATA
@@ -44,6 +45,81 @@ const meta: Meta = {
   parameters: {
     docs: {
       subtitle: `Buttons trigger actions when activated.`,
+      // Source: https://spectrum.adobe.com/web/swc/components/button (usage guidelines)
+      // and https://spectrum.adobe.com/fragments/components/button/content-standards
+      guidance: {
+        source: 'https://spectrum.adobe.com/web/swc/components/button',
+        usage: [
+          {
+            title: 'Use icons only when necessary',
+            body: 'Icons can be used in buttons when additional clarity is required and the icon is highly relevant to the action. Icons should not be used for decoration.',
+          },
+          {
+            title: "Don't override color",
+            body: 'Do not use custom colors for buttons. The colors of different button variations have been designed to be consistent and accessible',
+          },
+          {
+            title: 'When to use static black and static white',
+            body: 'To ensure maximum contrast with the background, use static black for light backgrounds and images, and use static white for dark backgrounds and images. Avoid placing static components on top of busy images with a lot of variance in contrast.',
+          },
+          {
+            title: "Don't use the pending state for long progress",
+            body: 'The pending state should be reserved for indeterminate actions that are expected to take 5 seconds or less. For determinate or longer actions, use a [progress bar](/docs/components-progress-bar--docs) or [progress circle](/docs/components-progress-circle--docs) outside of the button.',
+          },
+          {
+            title: 'Use a button group to show additional actions',
+            body: 'Instead of a single split button (now a deprecated component), use a [button group](/docs/components-button-group--docs) to show any additional actions related to the most critical action.',
+          },
+          {
+            title: 'Display a popover when featuring subsequent options',
+            body: "In some instances, it's possible to have a call to action button display a popover (or tray) to feature subsequent options. These options should extend and parallel the action of the button. Do not include arbitrary or unrelated options.",
+          },
+        ],
+        contentStandards: [
+          {
+            title: 'Be concise',
+            body: "Button text should be concise: 1 or 2 words, no longer than 4 words, with fewer than 20 characters including spaces. Don't use punctuation marks such as periods or exclamation points.",
+          },
+          {
+            title: 'Write labels as verbs',
+            body: 'A button represents an action, so its label needs to reflect the action that a user is taking — which is a verb. Labels written as nouns or adjectives tend to be unclear and disorienting.',
+          },
+          {
+            title: 'Clearly state the action',
+            body: 'Make sure that a button\'s label clearly states the outcome of the action. Use the same word or phrase as found elsewhere in the experience.\n\nFor example, when designing a form for people to sign up for a trial offer, use "Sign up" as the call to action for completing the form. Phrases like "Start trial" skip the sign up step. Words like "Submit" or "Enter," while technically correct, focus on the action of finishing filling out the form itself, rather than what the user is actually doing by filling it out (signing up for something).',
+          },
+          {
+            title: 'Use sentence case',
+            body: 'Button text should always be in sentence case. Never use capitalization to emphasize a specific button.',
+          },
+          {
+            title: 'Be aware of tone',
+            body: "Emoji and exclamation points aren't appropriate for the functional, utilitarian nature of buttons. Keep the label to just text, with no punctuation or extra decoration.",
+          },
+        ],
+        related: [
+          {
+            tag: 'swc-button-group',
+            reason:
+              'Show additional actions related to the most critical action.',
+          },
+          {
+            tag: 'swc-progress-bar',
+            reason:
+              'Show progress for determinate or longer actions, outside of the button.',
+          },
+          {
+            tag: 'swc-progress-circle',
+            reason:
+              'Show progress for determinate or longer actions, outside of the button.',
+          },
+          {
+            tag: 'swc-popover',
+            reason:
+              'Feature subsequent options that extend and parallel the action of the button.',
+          },
+        ],
+      } satisfies UsageGuidanceParameter,
     },
     stackblitz: {
       url: 'https://stackblitz.com/edit/vitejs-vite-efws3xzp?file=src%2Fmy-element.ts',

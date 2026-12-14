@@ -18,3 +18,4 @@ export * from './OverviewStory.js';
 export * from './SpectrumDocs.js';
 export * from './SpectrumStories.js';
 export * from './StatusBadge.js';
+export * from './UsageGuidance.js';

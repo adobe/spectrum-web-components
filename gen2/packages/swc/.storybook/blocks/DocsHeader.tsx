@@ -21,10 +21,12 @@ import React from 'react';
 import { GettingStarted } from './GettingStarted.js';
 import { OverviewStory } from './OverviewStory.js';
 import { StatusBadge } from './StatusBadge.js';
+import { UsageGuidance } from './UsageGuidance.js';
 
 /**
  * The standard top of a Storybook docs page: title, status badge, subtitle,
- * description, overview story, and getting-started instructions. Genre-aware
+ * description, usage guidance (when `parameters.docs.guidance` is set),
+ * overview story, and getting-started instructions. Genre-aware
  * via meta tags (`migrated`, `controller`, `utility`); component, pattern,
  * and controller pages all use this single block.
  *
@@ -46,6 +48,7 @@ export const DocsHeader = ({ showSince = false }: { showSince?: boolean }) => {
       <StatusBadge showSince={showSince} />
       <Subtitle />
       <Description />
+      <UsageGuidance />
       <OverviewStory />
       <GettingStarted tags={tags} />
     </>
