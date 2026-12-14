@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
@@ -19,6 +18,7 @@ import {
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import { Accordion, AccordionItem } from '@adobe/spectrum-wc/accordion';
 
@@ -1850,5 +1850,17 @@ export const NestedAccordionIsolationTest: Story = {
         ).toBe(true);
       }
     );
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Registration
+// ──────────────────────────────────────────────────────────────
+
+export const DependenciesTest: Story = {
+  play: async ({ step }) => {
+    await step('Accordion.define() also defines accordion items', () => {
+      expect(Accordion.dependencies).toContain(AccordionItem);
+    });
   },
 };

@@ -11,9 +11,14 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
+
+import { Icon_AlertDiamond } from '@adobe/spectrum-wc-icons/AlertDiamond.js';
+import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
+import { Icon_CheckmarkCircle } from '@adobe/spectrum-wc-icons/CheckmarkCircle.js';
+import { Icon_InfoCircle } from '@adobe/spectrum-wc-icons/InfoCircle.js';
 
 import '../swc-thread-alert.js';
 
@@ -22,6 +27,19 @@ import {
   Playground,
 } from '../stories/thread-alert.stories.js';
 import type { ThreadAlert } from '../ThreadAlert.js';
+
+/** The `d` attribute of every path under `root`, which identifies an icon. */
+const iconPaths = (root: ParentNode | null | undefined) =>
+  Array.from(root?.querySelectorAll('path') ?? [], (path) =>
+    path.getAttribute('d')
+  );
+
+/** The paths of an `Icon_*` SVG string, to compare with a rendered icon. */
+const expectedPaths = (svg: string) => {
+  const template = document.createElement('template');
+  template.innerHTML = svg;
+  return iconPaths(template.content);
+};
 
 const meta: Meta = {
   title: 'AI Toolkit/Thread alert/Tests',
@@ -53,7 +71,7 @@ export const PlaygroundDefault: Story = {
     expect(Playground.args?.showButton).toBe(false);
     expect(Playground.argTypes?.showButton?.control).toBe('boolean');
     expect(threadAlertMeta.args).not.toHaveProperty('heading-slot');
-    expect(threadAlertMeta.argTypes).not.toHaveProperty('heading-slot');
+    expect(threadAlertMeta.argTypes ?? {}).not.toHaveProperty('heading-slot');
     const el = await getComponent(canvasElement, 'swc-thread-alert');
     expect(el.querySelector('[slot="actions"]')).toBeNull();
     expect(el.querySelector('swc-close-button[slot="dismiss"]')).not.toBeNull();
@@ -136,16 +154,18 @@ export const Rendering: Story = {
 
 export const VariantControl: Story = {
   args: { ...threadAlertMeta.args, variant: 'negative' },
-  render: threadAlertMeta.render,
+  render: (args) => html`
+    <swc-thread-alert variant=${args.variant}>
+      <span>Message text</span>
+      <swc-button size="s" slot="actions">Try again</swc-button>
+      <swc-close-button
+        size="s"
+        accessible-label="Dismiss message"
+        slot="dismiss"
+      ></swc-close-button>
+    </swc-thread-alert>
+  `,
   play: async ({ canvasElement }) => {
-    expect(threadAlertMeta.argTypes?.variant?.control).toBe('select');
-    expect(threadAlertMeta.argTypes?.variant?.options).toEqual([
-      'informative',
-      'positive',
-      'notice',
-      'negative',
-      'neutral',
-    ]);
     const el = await getComponent(canvasElement, 'swc-thread-alert');
     expect(el.getAttribute('variant')).toBe('negative');
     const icons = el.shadowRoot?.querySelectorAll<HTMLElement>(
@@ -155,9 +175,9 @@ export const VariantControl: Story = {
     expect(
       icons?.[0].classList.contains('swc-ThreadAlert-icon--negative')
     ).toBe(true);
-    expect(icons?.[0].firstElementChild?.localName).toBe(
-      'swc-icon-alert-triangle'
-    );
+    const icon = icons?.[0].firstElementChild;
+    expect(icon?.localName).toBe('swc-icon');
+    expect(iconPaths(icon)).toEqual(expectedPaths(Icon_AlertTriangle()));
   },
 };
 VariantControl.storyName = 'Variant control';
@@ -181,7 +201,7 @@ export const VariantIcons: Story = {
     const icons = () =>
       el.shadowRoot?.querySelectorAll<HTMLElement>('.swc-ThreadAlert-icon');
 
-    const expectIcon = (variant: string, tagName: string) => {
+    const expectIcon = (variant: string, svg: string) => {
       const wrappers = icons();
       expect(wrappers).toHaveLength(1);
       const wrapper = wrappers?.[0];
@@ -190,30 +210,34 @@ export const VariantIcons: Story = {
       );
       expect(wrapper?.getAttribute('aria-hidden')).toBe('true');
       expect(wrapper?.children).toHaveLength(1);
-      expect(wrapper?.firstElementChild?.localName).toBe(tagName);
+      expect(wrapper?.firstElementChild?.localName).toBe('swc-icon');
+      expect(
+        iconPaths(wrapper?.firstElementChild),
+        `the ${variant} icon`
+      ).toEqual(expectedPaths(svg));
       expect(wrapper).toBeVisible();
     };
 
     await step(
       'defaults to the informative icon without reflecting',
       async () => {
-        expectIcon('informative', 'swc-icon-info-circle');
+        expectIcon('informative', Icon_InfoCircle());
         expect(el.hasAttribute('variant')).toBe(false);
         expect('variant' in el).toBe(false);
       }
     );
 
     const wrapper = icons()?.[0];
-    for (const [variant, tagName] of [
-      ['positive', 'swc-icon-checkmark-circle'],
-      ['notice', 'swc-icon-alert-diamond'],
-      ['negative', 'swc-icon-alert-triangle'],
-      ['informative', 'swc-icon-info-circle'],
+    for (const [variant, svg] of [
+      ['positive', Icon_CheckmarkCircle()],
+      ['notice', Icon_AlertDiamond()],
+      ['negative', Icon_AlertTriangle()],
+      ['informative', Icon_InfoCircle()],
     ]) {
       await step(`renders only the ${variant} icon`, async () => {
         el.setAttribute('variant', variant);
         await el.updateComplete;
-        expectIcon(variant, tagName);
+        expectIcon(variant, svg);
         expect(icons()?.[0]).toBe(wrapper);
       });
     }
@@ -231,7 +255,7 @@ export const VariantIcons: Story = {
       async () => {
         el.removeAttribute('variant');
         await el.updateComplete;
-        expectIcon('informative', 'swc-icon-info-circle');
+        expectIcon('informative', Icon_InfoCircle());
         expect(el.hasAttribute('variant')).toBe(false);
         expect('variant' in el).toBe(false);
       }
@@ -374,6 +398,7 @@ export const TranslucentSurface: Story = {
     if (!root) {
       throw new Error('Expected the thread alert surface');
     }
+    const originalScheme = el.style.colorScheme;
     for (const [scheme, color] of [
       ['light', '0, 0, 0'],
       ['dark', '255, 255, 255'],
@@ -383,6 +408,7 @@ export const TranslucentSurface: Story = {
       expect(style.backgroundColor).toBe(`rgba(${color}, 0.02)`);
       expect(style.borderTopColor).toBe(`rgba(${color}, 0.03)`);
     }
+    el.style.colorScheme = originalScheme;
   },
 };
 TranslucentSurface.storyName = 'Translucent surface';

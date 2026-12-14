@@ -44,32 +44,12 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v7
+
+      - name: Setup Job and Install Dependencies
+        uses: ./.github/actions/setup-job
         with:
-          fetch-depth: 0
-
-      - name: Use Node version from .nvmrc
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: yarn
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      ## --- YARN CACHE --- ##
-      - name: Check for cached dependencies
-        continue-on-error: true
-        id: cache-dependencies
-        uses: actions/cache@v6
-        with:
-          path: |
-            .cache/yarn
-            node_modules
-          key: ubuntu-26.04-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock') }}
-
-      ## --- INSTALL --- ##
-      - name: Install dependencies
-        run: yarn install --immutable
+          skip-build: 'true'
+          cache-node-modules: 'true'
 
       # Run the compiler and annotate diagnostics inline via a GitHub problem
       # matcher (no third-party actions). The step fails on any type error

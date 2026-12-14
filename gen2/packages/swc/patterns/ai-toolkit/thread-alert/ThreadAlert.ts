@@ -11,13 +11,14 @@
  */
 
 import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
+import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
+import { Icon } from '@adobe/spectrum-wc/components/icon/Icon.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-
-import '@adobe/spectrum-wc-icons/swc-icon-alert-diamond.js';
-import '@adobe/spectrum-wc-icons/swc-icon-alert-triangle.js';
-import '@adobe/spectrum-wc-icons/swc-icon-checkmark-circle.js';
-import '@adobe/spectrum-wc-icons/swc-icon-info-circle.js';
+import { Icon_AlertDiamond } from '@adobe/spectrum-wc-icons/AlertDiamond.js';
+import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
+import { Icon_CheckmarkCircle } from '@adobe/spectrum-wc-icons/CheckmarkCircle.js';
+import { Icon_InfoCircle } from '@adobe/spectrum-wc-icons/InfoCircle.js';
 
 import styles from './thread-alert.css';
 
@@ -52,6 +53,9 @@ import styles from './thread-alert.css';
  * @cssprop --swc-thread-alert-line-height - Message line height.
  */
 export class ThreadAlert extends SpectrumElement {
+  public static override readonly tagName = 'swc-thread-alert';
+  public static override readonly dependencies = [Icon];
+
   public static override get observedAttributes(): string[] {
     return [...super.observedAttributes, 'variant'];
   }
@@ -75,19 +79,19 @@ export class ThreadAlert extends SpectrumElement {
     switch (variant) {
       case 'informative':
         return html`
-          <swc-icon-info-circle></swc-icon-info-circle>
+          <swc-icon>${unsafeSVG(Icon_InfoCircle())}</swc-icon>
         `;
       case 'positive':
         return html`
-          <swc-icon-checkmark-circle></swc-icon-checkmark-circle>
+          <swc-icon>${unsafeSVG(Icon_CheckmarkCircle())}</swc-icon>
         `;
       case 'notice':
         return html`
-          <swc-icon-alert-diamond></swc-icon-alert-diamond>
+          <swc-icon>${unsafeSVG(Icon_AlertDiamond())}</swc-icon>
         `;
       case 'negative':
         return html`
-          <swc-icon-alert-triangle></swc-icon-alert-triangle>
+          <swc-icon>${unsafeSVG(Icon_AlertTriangle())}</swc-icon>
         `;
       default:
         return nothing;

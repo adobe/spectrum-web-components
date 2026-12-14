@@ -11,13 +11,13 @@
  */
 
 import { html } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   ensureDocumentHasFocus,
   getComponent,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { CloseButton } from '@adobe/spectrum-wc/components/close-button';
 import {
@@ -127,6 +127,10 @@ export const AccessibleLabelMutationTest: Story = {
   render: () => html`
     <swc-close-button accessible-label="Close"></swc-close-button>
   `,
+  parameters: {
+    // reason: the play clears accessible-label, leaving the button unnamed, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const closeButton = await getComponent<CloseButton>(
       canvasElement,
@@ -174,6 +178,10 @@ export const LightDomTextIgnoredTest: Story = {
   render: () => html`
     <swc-close-button>Dismiss</swc-close-button>
   `,
+  parameters: {
+    // reason: light DOM text with no accessible-label, which the button ignores, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const closeButton = await getComponent<CloseButton>(
       canvasElement,
@@ -440,6 +448,10 @@ export const MissingAccessibleLabelWarningTest: Story = {
   render: () => html`
     <swc-close-button></swc-close-button>
   `,
+  parameters: {
+    // reason: a close button with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const closeButton = await getComponent<CloseButton>(
       canvasElement,
