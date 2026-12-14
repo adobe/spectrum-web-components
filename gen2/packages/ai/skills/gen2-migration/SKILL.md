@@ -1,6 +1,6 @@
 ---
 name: 'migrate-swc-gen1-to-gen2'
-description: 'Upgrade Spectrum 1 (sp-* elements, @spectrum-web-components/*) to Spectrum 2 (swc-* elements, @adobe/spectrum-wc). Use when developers need to migrate from Spectrum 1 to Spectrum 2 web components, or when they mention @spectrum-web-components, sp-* elements, or Spectrum 1.'
+description: 'Upgrade an app from Spectrum 1 (sp-* elements, @spectrum-web-components/*) to Spectrum 2 (swc-* elements, @adobe/spectrum-wc). Use when a developer asks to migrate, upgrade, or move from Spectrum 1 to Spectrum 2 web components, or to replace @spectrum-web-components packages or sp-* elements with their swc-* equivalents. For building with one generation only, use the spectrum-web-components or spectrum-wc skill instead.'
 license: 'Apache-2.0'
 kind: 'migration'
 metadata:
@@ -8,51 +8,51 @@ metadata:
   website: 'https://spectrum-web-components.adobe.com'
 ---
 
-# Spectrum 1 → Spectrum 2 migration
+# Migrate from Gen1 to Gen2
 
-Upgrade `sp-*` Spectrum 1 components (`@spectrum-web-components/*`) to
-`swc-*` Spectrum 2 components (`@adobe/spectrum-wc`).
+Move an app from Gen1 (Spectrum 1: `sp-*` elements from `@spectrum-web-components/*`) to Gen2 (Spectrum 2: `swc-*` elements from `@adobe/spectrum-wc`), one component at a time.
 
-**You do not have to migrate everything at once.** Gen 1 and Gen 2 coexist in
-the same app — `<sp-badge>` and `<swc-badge>` are independent custom elements.
-Migrate one component (or one screen) at a time.
-
-## TL;DR
-
-1. Install `@adobe/spectrum-wc` alongside your existing `@spectrum-web-components/*` packages.
-2. Switch Gen 1 to the `spectrum-two` theme so it aligns visually with Gen 2.
-3. Add the Gen 2 stylesheet and `swc-theme` classes to your application root.
-4. Load Adobe Clean Spectrum VF (the Spectrum 2 font).
-5. Replace `<sp-*>` elements with `<swc-*>` one component at a time, following
-   each component's migration guide.
-6. Once no `<sp-*>` elements remain, remove Gen 1 packages, theme imports, and
-   `<sp-theme>`.
-
-For the full coexistence walkthrough — including font setup, `--mod-*` → `--swc-*`
-CSS mapping, and decommissioning Gen 1 — read
-[Migrate from Gen1](references/guides/migrate-from-gen1.md) first.
+Gen1 and Gen2 coexist in the same app. `<sp-badge>` and `<swc-badge>` are independent custom elements, so never migrate everything at once.
 
 ## Scope
 
-This skill covers the Spectrum 1 → Spectrum 2 migration only. Do **not** perform
-major framework upgrades (e.g. React version bumps) as part of this migration;
-note them as recommended follow-ups in the final report instead.
+- **In scope:** the Gen1 to Gen2 migration only.
+- **Out of scope:** major framework or dependency upgrades, such as a React version bump. List them as follow-ups in the final report instead.
 
-## Step 1 — Read the overarching migration guide
+## Workflow
 
-Before starting, read [Migrate from Gen1](references/guides/migrate-from-gen1.md).
-It covers the coexistence model, theme bridging, font loading, CSS namespace
-changes, and decommissioning. Understanding this context prevents common mistakes.
+The workflow follows the eight phases of [Migrate from Gen1](references/guides/migrate-from-gen1.md), the human-facing guide. Planning runs before phase 1, and the final report runs after phase 8.
 
-## Step 2 — Identify what is being migrated
+| When           | Phase                               | Output                                                       |
+| -------------- | ----------------------------------- | ------------------------------------------------------------ |
+| Before phase 1 | Plan your migration                 | Package manager, `sp-*` inventory, guide lookup              |
+| Phase 1 of 8   | Install Gen2                        | `@adobe/spectrum-wc` in `package.json`                       |
+| Phase 2 of 8   | Align Gen1 visually with Spectrum 2 | `<sp-theme system="spectrum-two">`                           |
+| Phase 3 of 8   | Add the Gen2 stylesheet and theme   | `swc.css` imported, `swc-theme` classes set                  |
+| Phase 4 of 8   | Load Adobe Clean Spectrum VF        | Font loaded in the app                                       |
+| Phase 5 of 8   | Replace components one at a time    | `sp-*` tags swapped for `swc-*`                              |
+| Phase 6 of 8   | Migrate styling                     | `--mod-*` overrides reviewed, `<sp-theme>` attributes mapped |
+| Phase 7 of 8   | Validate your app                   | Type-check, tests, and build pass                            |
+| Phase 8 of 8   | Decommission Gen1, only when ready  | Gen1 packages and `<sp-theme>` removed                       |
+| After phase 8  | Write the final report              | Report to the user                                           |
 
-- Search package manifests for `@spectrum-web-components/*` dependencies.
-- Note the package manager (npm / yarn / pnpm) from the lockfile.
-- Find app entrypoints, root providers, and any `<sp-theme>` usages.
-- Check each `sp-*` component against the list of available migration guides below.
-  Components without a guide are still Gen 1 only — keep them installed.
+Also run the phase 7 checks after each component in phase 5, not only at the end.
 
-## Step 3 — Install Gen 2
+## Before phase 1: Plan your migration
+
+This mirrors the "Plan your migration" checklist on the guide. Items 1 and 3 are agent-only.
+
+1. Read [Migrate from Gen1](references/guides/migrate-from-gen1.md). It covers coexistence, theme bridging, fonts, the CSS namespace change, and decommissioning.
+2. Search every `package.json` for `@spectrum-web-components/*` dependencies.
+3. Detect the package manager from the lockfile: `package-lock.json` (npm), `yarn.lock` (yarn), or `pnpm-lock.yaml` (pnpm).
+4. Find the app entry points, root layout, and every `<sp-theme>`.
+5. List each `sp-*` element in use and look it up in [Per-component migration guides](#per-component-migration-guides). Components without a guide are Gen1 only, so keep their packages installed.
+
+Done when you can name the package manager and say, for each `sp-*` element, whether it has a migration guide.
+
+## Phase 1 of 8: Install Gen2
+
+Install `@adobe/spectrum-wc` with the detected package manager. Keep every existing `@spectrum-web-components/*` package.
 
 ```bash
 npm install @adobe/spectrum-wc
@@ -60,13 +60,13 @@ yarn add @adobe/spectrum-wc
 pnpm add @adobe/spectrum-wc
 ```
 
-Keep existing `@spectrum-web-components/*` packages. Gen 2 ships as a single
-monorepo package; import individual components from subpaths.
+Gen2 is one package. Import each component from its own subpath.
 
-## Step 4 — Align Gen 1 visually with Spectrum 2
+Done when `@adobe/spectrum-wc` is in `dependencies`.
 
-Switch the existing `<sp-theme>` to `system="spectrum-two"` to keep Gen 1
-components visually consistent with their `<swc-*>` neighbors:
+## Phase 2 of 8: Align Gen1 visually with Spectrum 2
+
+Switch each `<sp-theme>` to `system="spectrum-two"` so remaining `sp-*` components match their `swc-*` neighbors.
 
 ```ts
 import '@spectrum-web-components/theme/sp-theme.js';
@@ -79,38 +79,38 @@ import '@spectrum-web-components/theme/src/spectrum-two/themes.js';
 </sp-theme>
 ```
 
-## Step 5 — Add the Gen 2 stylesheet and theme classes
+Done when every `<sp-theme>` uses `system="spectrum-two"`.
 
-```ts
-// App entry — import once
-import '@adobe/spectrum-wc/swc.css';
-```
+## Phase 3 of 8: Add the Gen2 stylesheet and theme classes
 
-```html
-<html class="swc-theme swc-theme--light">
-  <body>
-    <!-- your app -->
-  </body>
-</html>
-```
+1. Import the stylesheet once, at the app entry.
 
-Theme classes: `swc-theme--light`, `swc-theme--dark`, `swc-theme--adaptive`.
-See [Theme and scales](references/guides/customization-theme-scales.md).
+   ```ts
+   import '@adobe/spectrum-wc/swc.css';
+   ```
 
-## Step 6 — Load Adobe Clean Spectrum VF
+2. Add `swc-theme` and one color class to the app root.
 
-Gen 2 uses Adobe Clean Spectrum VF (the Spectrum 2 font family). See
-[Fonts](references/guides/customization-fonts.md) for Adobe Fonts, CDN, and
-self-hosted setup instructions.
+   ```html
+   <html class="swc-theme swc-theme--light"></html>
+   ```
 
-## Step 7 — Replace components one at a time
+For the other color and scale classes, read [Theme and scales](references/guides/customization-theme-scales.md).
 
-For each component to migrate:
+Done when the root element has `swc-theme` and a color class.
 
-1. Open the component's migration guide from `references/components/` (e.g.
-   `references/components/badge.md`). It lists renamed attributes, removed
-   features, new additions, and a CSS custom property mapping table.
-2. Update the import:
+## Phase 4 of 8: Load Adobe Clean Spectrum VF
+
+Load the Spectrum 2 font. Pick the method that matches the app (Adobe Fonts, CDN, or self-hosted) from [Fonts](references/guides/customization-fonts.md).
+
+Done when the app requests Adobe Clean Spectrum VF.
+
+## Phase 5 of 8: Replace components one at a time
+
+Repeat for each `sp-*` element that has a migration guide:
+
+1. Read its guide from [Per-component migration guides](#per-component-migration-guides). Note renamed attributes, changed defaults, and removed features.
+2. Update the import.
 
    ```ts
    // Before
@@ -120,62 +120,75 @@ For each component to migrate:
    import '@adobe/spectrum-wc/components/badge/swc-badge.js';
    ```
 
-3. Rename the tag (`<sp-badge>` → `<swc-badge>`) and apply attribute renames.
-4. Replace `--mod-badge-*` CSS overrides with `--swc-badge-*` equivalents.
-   See [Component styles](references/guides/customization-component-styles.md).
+3. Rename the tag to the `swc-*` tag the guide names, and apply the attribute renames and new defaults from the guide.
+4. Run the checks from [phase 7](#phase-7-of-8-validate-your-app).
+5. When the last `<sp-*>` use of that component is gone, remove its `@spectrum-web-components/<name>` package.
 
-The tag prefix always changes from `sp-` to `swc-` across all components.
+Done when every `sp-*` element with a guide is replaced and validation passes.
 
-## Step 8 — Validate
+## Phase 6 of 8: Migrate styling
 
-1. Type-check: `tsc --noEmit`
-2. Run tests covering the migrated components.
-3. Run the build and verify output.
+1. Review each `--mod-*` override against the component's CSS mapping table. `--mod-*` and `--spectrum-*` become `--swc-*`, but the API isn't one-to-one, so keep only overrides the app still needs.
+2. Move `<sp-theme>` attributes to the root element: `color` and `scale` become `swc-theme` classes, and `lang` and `dir` become standard HTML attributes.
 
-Fix all failures before declaring the migration complete.
+For details, read [Component styles](references/guides/customization-component-styles.md).
 
-## Step 9 — Decommission Gen 1 (when ready)
+Done when no `--mod-*` override targets a `swc-*` element.
 
-Once no `<sp-*>` elements remain:
+## Phase 7 of 8: Validate your app
 
-1. Remove `@spectrum-web-components/*` from `package.json`.
-2. Remove `<sp-theme>` and its imports.
-3. Remove remaining `--mod-*` CSS overrides.
+1. Run the project's type-check, such as `tsc --noEmit`.
+2. Run the tests that cover the migrated components.
+3. Run the build.
+4. Fix every failure before you move to phase 8 or call the migration complete.
 
-## Step 10 — Generate final report
+Done when the type-check, tests, and build pass.
 
-Summarise:
+## Phase 8 of 8: Decommission Gen1, only when ready
 
-**Changes made**
+Skip this phase while any `sp-*` element remains, and report why. Confirm with the user before you remove packages.
 
-- Packages added and removed
-- Components migrated (before/after tag names)
-- Attributes renamed or removed
-- CSS custom property renames applied
+1. Remove the remaining `@spectrum-web-components/*` packages from `package.json`.
+2. Remove `<sp-theme>` and its `@spectrum-web-components/theme/*` imports.
+3. Remove the remaining `--mod-*` overrides.
+4. Repeat the phase 7 checks.
 
-**Remaining items**
+Done when no `@spectrum-web-components/*` import, `<sp-*>` element, or `--mod-*` override remains, and the phase 7 checks pass.
 
-- Components with no Gen 2 equivalent yet (still on Gen 1)
-- Any open questions or gaps
+## After phase 8: Write the final report
 
-**Recommended follow-ups**
+This work is agent-only. Report:
 
-- Any major dependency upgrades that were out of scope
+- **Changes made:** packages added and removed, components migrated (before and after tags), attributes renamed or removed, and CSS custom properties renamed.
+- **Remaining items:** components still on Gen1 because no Gen2 guide exists, and open questions.
+- **Follow-ups:** out-of-scope upgrades, such as a framework version bump.
 
-## Documentation structure
+## Report progress to the user
 
-### Overarching guides
+Shape every message so the reader can act on it at a glance:
 
-{{MIGRATION_GUIDE_LIST}}
+1. Lead with the next action or the result, not a preamble.
+2. Name the position with the table labels, such as "Phase 5 of 8: Replace components (badge, 2 of 6)".
+3. Number multi-step work, and keep each list to five items or fewer.
+4. State each error as location, cause, and fix.
+5. End with one next action the user can take.
 
-### Per-component migration guides
+Example:
 
-One file per migrated component in `references/components/`.
-Read the guide for a component to see its exact breaking changes and CSS mapping.
+```text
+Phase 3 of 8 done: imported swc.css in src/main.ts and added swc-theme classes to index.html.
+
+Next: phase 4 of 8, load Adobe Clean Spectrum VF. Do you use Adobe Fonts, a CDN, or self-hosted fonts?
+```
+
+## Per-component migration guides
+
+Each guide in `references/components/` lists the component's breaking changes, new defaults, and a CSS custom property mapping table. Components without a guide are Gen1 only, so keep their packages installed.
 
 Components with a migration guide: {{MIGRATION_COMPONENT_NAMES}}.
 
-Components **without** a migration guide are still Gen 1 only. Keep
-`@spectrum-web-components/[name]` installed until a Gen 2 equivalent ships.
-
 {{MIGRATION_COMPONENT_LIST}}
+
+## Guides
+
+{{MIGRATION_GUIDE_LIST}}

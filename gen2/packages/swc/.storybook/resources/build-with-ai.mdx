@@ -2,50 +2,84 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Build with AI" />
 
+{/* page-type: how-to */}
+
 # Build with AI
 
-Resources to help AI coding tools understand and work with Spectrum Web Components.
+Install the Spectrum Web Components [Agent Skills](https://agentskills.io) so your AI coding tool loads the right docs for Gen1, Gen2, or a migration between them.
 
-## Agent Skills
+- **For:** application developers who use an AI coding tool, such as Claude Code, Cursor, or GitHub Copilot
+- **Time:** about 5 minutes
+- **Before you start:** install [Node.js](https://nodejs.org/en/download), which provides `npx`
 
-[Agent Skills](https://agentskills.io) are bundles of instructions and reference files that
-your AI coding tool can load when they are relevant to a task.
+## Choose your skill
 
-Three skills are available for Spectrum Web Components: one for building with each generation,
-plus a migration skill.
+Each skill is a bundle of instructions and reference files. Your AI tool loads a skill when your request matches its description.
 
-### Gen1
+| If you're…                         | Install                    | It loads when you ask to…                                           |
+| ---------------------------------- | -------------------------- | ------------------------------------------------------------------- |
+| Building with Gen1                 | `spectrum-web-components`  | Work with `sp-*` elements or `@spectrum-web-components/*` packages  |
+| Building with Gen2                 | `spectrum-wc`              | Work with `swc-*` elements or the `@adobe/spectrum-wc` package      |
+| Migrating an app from Gen1 to Gen2 | `migrate-swc-gen1-to-gen2` | Migrate or upgrade from Spectrum 1 (`sp-*`) to Spectrum 2 (`swc-*`) |
 
-Activated when your project uses `@spectrum-web-components/*` packages or `sp-*` custom elements.
-Includes guides, component API references, accessibility guidance, and integration examples. See
-the [Gen1 documentation site](https://opensource.adobe.com/spectrum-web-components/) for the full
-component and guide reference.
+If you're migrating, go to [Migrate an app with AI](#migrate-an-app-with-ai). If your tool doesn't support Agent Skills, go to [Use llms.txt instead](#use-llmstxt-instead).
 
-### Gen2
+## Install skills
 
-Activated when your project uses the `@adobe/spectrum-wc` package or `swc-*` custom elements.
-Includes Spectrum 2 component and pattern API references (properties, slots, events, CSS custom
-properties, CSS parts) plus usage guidance.
+1. Run this command from your project root.
 
-### Migrate from Gen1 to Gen2
+   ```bash
+   npx skills add https://spectrum-web-components.adobe.com
+   ```
 
-Activated when migrating `sp-*` elements to `swc-*` elements from `@adobe/spectrum-wc`.
-Includes the full coexistence walkthrough, per-component migration guides, and a CSS property
-mapping reference.
+2. Select the skills you chose from the table.
+3. Select your AI coding tool when prompted.
 
----
+You should see `Installed` followed by a folder path for each skill, such as `.claude/skills/spectrum-wc`.
 
-Run the following command and select the skills you want to install from the list:
+## Migrate an app with AI
 
-```bash
-npx skills add https://spectrum-web-components.adobe.com
-```
+The migration skill follows the 8 phases of [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs) and reports its position as "Phase N of 8". It includes a migration guide for each Gen2 component.
 
-- Choose **Gen1** if you are building with `sp-*` components. When prompting your AI client, mentioning `sp-*`, `@spectrum-web-components`, or "Spectrum 1" will activate this skill.
-- Choose **Gen2** if you are building with `swc-*` components. Mentioning `swc-*`, `@adobe/spectrum-wc`, or "Spectrum 2" will activate this skill.
-- Choose **Migrate from Gen1 to Gen2** if you are upgrading an existing app to `swc-*` components. Mentioning "migrate", "Gen2", or `@adobe/spectrum-wc` will activate this skill.
-- Choose both if you are mid-migration and working with both generations at the same time.
+1. Install the migration skill and the Gen2 skill from your project root.
 
-## llms.txt
+   ```bash
+   npx skills add https://spectrum-web-components.adobe.com --skill migrate-swc-gen1-to-gen2 spectrum-wc
+   ```
 
-An [`llms.txt`](https://spectrum-web-components.adobe.com/llms.txt) file lists the Gen2 documentation pages. AI tools that support the [llms.txt convention](https://llmstxt.org) can use it to find and load the right page for a task. It also links to [`llms-full.txt`](https://spectrum-web-components.adobe.com/llms-full.txt), which has every Spectrum 2 component API in one file, and to the Gen1 `llms.txt`.
+2. Ask your AI tool to start, for example: "Migrate this app from Spectrum 1 to Spectrum 2."
+3. Review the changes from each phase before you ask for the next one.
+
+You should see a reply that lists your `sp-*` elements, says which ones have a Gen2 migration guide, and names phase 1 of 8 as the next action.
+
+## Verify the install
+
+1. Run this command from your project root.
+
+   ```bash
+   npx skills list
+   ```
+
+2. Ask your AI tool a question that names a package or element for a skill you installed, such as "How do I set the variant on `swc-badge`?" for `spectrum-wc`.
+
+You should see each installed skill listed with your AI tool under **Agents**, and your tool's answer should cite a file from the skill's `references/` folder.
+
+## Use llms.txt instead
+
+1. Add [`llms.txt`](https://spectrum-web-components.adobe.com/llms.txt) to your AI tool's documentation sources. It lists every Gen2 docs page.
+2. Add [`llms-full.txt`](https://spectrum-web-components.adobe.com/llms-full.txt) instead if your tool needs every Spectrum 2 component API in one file.
+
+You should see your tool cite `spectrum-web-components.adobe.com` pages in its answers. Both files follow the [llms.txt convention](https://llmstxt.org), and `llms.txt` links to the Gen1 version.
+
+## Troubleshooting
+
+| Symptom                                            | Cause                                                        | Fix                                                                                                                                           |
+| -------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npx skills add` finds no skills                   | A network or proxy setting blocks the docs site.             | Open the [skills index](https://spectrum-web-components.adobe.com/.well-known/agent-skills/index.json) in a browser to confirm that it loads. |
+| Your AI tool answers without using a skill         | The skill is installed for a different tool, or not at all.  | Run `npx skills list`, then reinstall and select your tool.                                                                                   |
+| Your AI tool builds with Gen2 instead of migrating | The request doesn't mention migrating from Spectrum 1.       | Ask to "migrate from Spectrum 1" and name the `sp-*` element.                                                                                 |
+| Answers don't match the current docs               | Installed skills are a copy from the day you installed them. | Run `npx skills update`.                                                                                                                      |
+
+## Next step
+
+Plan your migration with [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs).
