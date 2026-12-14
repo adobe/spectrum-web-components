@@ -31,7 +31,7 @@ This guide explains when and how to write a consumer-facing migration guide for 
 
 Write a migration guide when a gen2 component is approaching production readiness and consumers will need to migrate from the equivalent 1st-gen component. A migration guide is required before a component is considered fully production-ready.
 
-You do not need to wait until the component is feature-complete — guides can be updated as the API stabilizes.
+You don't need to wait until the component is feature-complete. Update the guide as the API stabilizes.
 
 ## File location
 
@@ -45,26 +45,27 @@ The file is MDX. Storybook's config picks it up automatically and renders it at 
 
 ## Document structure
 
-Every migration guide follows a consistent structure. The full format specification — including required sections, code example conventions, table formats, and accuracy requirements — is defined in the skill at:
+Every migration guide follows one template, built on the scannable guides standard in the `guides-authoring` skill. The skeleton, section rules, and a worked badge example live in the skill at:
 
 ```
-.ai/skills/consumer-migration-guide/references/consumer-migration-guide-prompt.md
+.ai/skills/consumer-migration-guide/references/template.md
 ```
 
-At a high level, every guide includes:
+Every guide has these sections, in this order:
 
-1. **H1 + one-sentence summary** — what the consumer needs to do, in one line
-2. **What changed** — up to three tables: Renamed, Added in Spectrum 2, Removed in Spectrum 2
-3. **Update your code** — numbered steps in the order the consumer performs them, each with a before/after snippet
-4. **Accessibility** — consumer-facing a11y actions only (omit if nothing changed)
-5. **Styling** — public CSS custom properties and a "do not target internals" callout (omit if nothing changed)
-6. **Checklist** — concrete task list mapping 1:1 to the steps above
+| Section                      | Required | Contents                                                               |
+| ---------------------------- | -------- | ---------------------------------------------------------------------- |
+| H1 and lead                  | Yes      | Outcome sentence, **For**, **Time**, **Journey**, **Before you start** |
+| `## Review breaking changes` | Yes      | One summary table; its Action column is the checklist                  |
+| `## Update your code`        | Yes      | One before-and-after `html` block                                      |
+| Four optional sections       | No       | Style overrides, accessibility, new features, and troubleshooting      |
+| `## Next step`               | Yes      | One link back to Migrate from Gen1                                     |
 
-Do not include: Installation instructions repeated across every section, `### Unchanged` sub-sections, links to `CONTRIBUTOR-DOCS/`, or test-update instructions.
+Do not include installation steps, a checklist, the full custom property list, inline-styled callouts, `### Unchanged` sub-sections, links to `CONTRIBUTOR-DOCS/`, or test-update instructions. The journey page owns installation, and the component docs page owns the custom property list.
 
 ## Using AI to generate migration guides
 
-Use the `consumer-migration-guide` skill in Claude Code:
+Use the `consumer-migration-guide` skill to write a new guide or to retrofit an existing one:
 
 ```
 /consumer-migration-guide [component-name]
@@ -72,10 +73,10 @@ Use the `consumer-migration-guide` skill in Claude Code:
 
 The agent will:
 
-- Read the 1st-gen and gen2 component source to identify real API changes
-- Generate before/after examples for each change
-- Build the What changed tables
-- Write component-specific accessibility and styling notes
+- Read the migration plan and the 1st-gen and gen2 source to find real API changes
+- Build the breaking-changes table and the before-and-after code block
+- Map Spectrum 1 style overrides to their `--swc-*` replacements
+- Add troubleshooting rows for observable behavior changes
 
 **Always review AI-generated guides against the source.** Verify that attribute names, CSS custom property names, and behavioral descriptions are accurate before merging.
 
@@ -83,17 +84,13 @@ The agent will:
 
 - [ ] File is at `gen2/packages/swc/components/[component]/migration-guide.mdx`
 - [ ] Starts with the correct MDX header (`import { Meta }` + `<Meta title="...">`)
-- [ ] All required sections are present (What changed, Update your code, Checklist)
-- [ ] Every step in Update your code has a before/after code block
-- [ ] Accessibility section does not duplicate snippets already in Update your code
-- [ ] Styling section lists only public `--swc-*` custom properties verified against the Spectrum 2 source
-- [ ] All claims verified against `1st-gen/packages/[component]/` and `gen2/packages/swc/components/[component]/`
-- [ ] All code examples are accessible and use meaningful content
+- [ ] The lead has an outcome sentence, **For**, **Time**, **Journey**, and **Before you start**
+- [ ] `## Review breaking changes` comes first, and every Action cell starts with a verb
+- [ ] `## Update your code` has exactly one before-and-after code block
+- [ ] Style overrides map Spectrum 1 properties to `--swc-*` properties verified against the Spectrum 2 source
+- [ ] All claims are verified against `1st-gen/packages/[component]/` and `gen2/packages/swc/components/[component]/`
+- [ ] The page ends with `## Next step` and one link
 
 ## Examples
 
-The following migration guides are good references:
-
-- `gen2/packages/swc/components/badge/migration-guide.mdx` — default variant change, new attributes, CSS custom properties
-- `gen2/packages/swc/components/avatar/migration-guide.mdx` — attribute renames, removed feature, CSS custom properties
-- `gen2/packages/swc/components/status-light/migration-guide.mdx` — removed attribute, new color variants
+The existing guides predate this template and are being retrofitted in batches. Until a retrofitted guide lands, use the worked badge example in `.ai/skills/consumer-migration-guide/references/template.md` as the reference.
