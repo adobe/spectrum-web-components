@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   ensureDocumentHasFocus,
@@ -19,6 +18,7 @@ import {
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
 import { ActionButton } from '@adobe/spectrum-wc/action-button';
 import {
@@ -783,6 +783,10 @@ export const IconOnlyMissingLabelWarningTest: Story = {
       <swc-icon-edit slot="icon"></swc-icon-edit>
     </swc-action-button>
   `,
+  parameters: {
+    // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<ActionButton>(
       canvasElement,

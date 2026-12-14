@@ -107,6 +107,8 @@ export type AiButtonSize = (typeof AI_BUTTON_VALID_SIZES)[number];
  * <swc-ai-button accessible-label="Ask AI"></swc-ai-button>
  */
 export class AiButton extends ButtonBase {
+  public static override readonly tagName = 'swc-ai-button';
+
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────
