@@ -85,7 +85,7 @@ Follow this outline for ordering rulesets within component stylesheets. This wil
         - generally ordered from lower-specificity simple selectors to compound selectors as part of specificity management
         - `.swc-ComponentName--variant` - used for variants excluded from custom property exposure
         - `:host([variant="value"])` - used for variants that should maintain custom property exposure
-    - states: `:host([aria-expanded])` , `:host:focus-visible` , etc.
+    - states: `:host([aria-expanded])` , `:host(:focus-visible)` , etc.
         - states should be attached to `:host/:host()` unless the WC expresses the state on internal elements
         - include within variant styles if needed for specificity reasons
     - `::slotted()` styles
@@ -364,10 +364,10 @@ States reflect user interaction or component condition. Attach them to `:host` w
 | -------- | ----------------------------------------- | ------------------- |
 | Expanded | `:host([aria-expanded])`                  | Accordion, dropdown |
 | Disabled | See [Disabled state selectors](#disabled-state-selectors) | Form controls |
-| Focus    | `:host:focus-visible`                     | Keyboard focus ring |
+| Focus    | `:host(:focus-visible)`                   | Keyboard focus ring |
 | Invalid  | `:host([invalid])`                        | Form validation     |
 
-**Why**: States on `:host` let consumers style `swc-badge[disabled]` or `swc-badge:focus-visible`. If the state lives on an internal element, target that element directly.
+**Why**: States on `:host` let consumers style `swc-badge[disabled]` or `swc-badge:focus-visible`. Conditions always go inside the `:host()` parentheses; `:host:focus-visible` never matches. If the state lives on an internal element, target that element directly.
 
 **Prefer native pseudo-classes**: when the browser exposes a pseudo-class that maps to the same state, use it instead of the attribute selector. `:host(:popover-open)` is correct for a component using `popover="auto"`; `:host(:disabled)` is correct where the host element carries the disabled state natively. The pseudo-class reflects actual browser state rather than a synced property.
 
@@ -423,21 +423,32 @@ See [state-specific custom properties](02_custom-properties.md#selector-conventi
 
 **Derived states are not on `:host`**: If a state is computed from slot content (e.g. icon-only), it is not a consumer-settable attribute and must not appear in the state table above. Express it as a class modifier on the internal element via `classMap`. See [When to use classes vs attributes](#when-to-use-classes-vs-attributes).
 
-**`:host:has()` cross-browser compatibility**: Avoid `:host:has(.some-internal-selector)`. This selector pattern has inconsistent behavior in shadow DOM across Safari and Firefox — the browser must evaluate `:has()` relative to a shadow host boundary, which is not yet uniformly supported. Move the `:has()` to the internal wrapper instead:
+**`:has()` and shadow DOM**: `:has()` only sees the elements in the tree it's evaluated in, so where you put it depends on what you're checking.
 
-```css
-/* ❌ Avoid — :has() relative to :host is unreliable across browsers */
-:host:has(.swc-Component-header:hover) {
-  --_swc-component-bg: token("transparent-black-100");
-}
+- **Internal elements:** put `:has()` on the internal wrapper. `:host` can't see into its own shadow tree.
 
-/* ✅ Use — :has() on the internal wrapper works consistently */
-.swc-Component:has(.swc-Component-header:hover) {
-  --_swc-component-bg: token("transparent-black-100");
-}
-```
+  ```css
+  .swc-Component:has(.swc-Component-header:hover) {
+    --_swc-component-bg: token("transparent-black-100");
+  }
+  ```
 
-Custom properties set on the internal wrapper still cascade correctly to its descendants, so the behavior is identical.
+- **Slotted content:** use `:host(:has([slot="name"]))`, which checks the host's light DOM children. Chromium doesn't yet support `:has()` inside `:host()`, so repeat the rule in an `@scope` block, where `:scope` matches the host:
+
+  ```css
+  :host(:has([slot="preview"])) .swc-Card {
+    --_swc-card-media-contains: preview;
+  }
+
+  /* Chromium :host(:has()) support */
+  @scope {
+    :scope:has([slot="preview"]) .swc-Card {
+      --_swc-card-media-contains: preview;
+    }
+  }
+  ```
+
+  Card uses this pattern.
 
 ### Pressed state depth
 
@@ -540,7 +551,15 @@ Use `@keyframes` at the top of the file. Apply animations via custom properties 
 
 ### Reduced motion
 
-Every component that transitions or animates needs a `@media (prefers-reduced-motion: reduce)` block. Place it after the other rules and before the forced-colors query.
+A component with motion needs a `@media (prefers-reduced-motion: reduce)` block. Motion means:
+
+- transitioning or animating position, size, or transforms (`transform`, `translate`, `rotate`, `scale`, `inset`, sizes, margins, padding, border widths, or `all`)
+- any repeating animation, whatever it changes, since a looping color or opacity change can blink or flash
+- smooth scrolling
+
+A one-time color, opacity, shadow, or outline transition, such as a hover state, doesn't need the block. Place the block after the other rules and before the forced-colors query. The `swc/reduced-motion` Stylelint rule checks for it.
+
+Reduced motion is a user preference and doesn't cover flashing. Content must never flash more than three times in one second ([WCAG 2.3.1](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)), whatever the setting. Check any repeating animation, especially loading and progress states, against that limit.
 
 ```css
 @media (prefers-reduced-motion: reduce) {
@@ -550,7 +569,7 @@ Every component that transitions or animates needs a `@media (prefers-reduced-mo
 }
 ```
 
-- **Transitions:** set `transition-duration: 0ms` on each element that transitions. The state still changes, just without the motion. It overrides only the timing, so it stays correct if the base rule's `transition-property` changes later.
+- **Transitions:** set `transition-duration: 0ms` on each element that moves. The state still changes, just without the motion. It overrides only the timing, so it stays correct if the base rule's `transition-property` changes later.
 - **Animations that show progress or activity** (an indeterminate progress bar or circle, a spinner): don't remove them, since they tell the user something is happening. Slow them down instead, for example `animation-duration: 15s` with `animation-timing-function: linear`, as Progress Circle does.
 - **Decorative animations** (a glow, a shimmer): remove them with `animation: none`.
 - **Smooth scrolling:** set `scroll-behavior: auto`.

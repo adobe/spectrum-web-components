@@ -141,6 +141,7 @@
 }
 
 ::slotted(img[slot="preview"]) {
+  box-sizing: border-box;
   aspect-ratio: var(--swc-card-base-preview-aspect-ratio, 3/2);
   object-fit: cover;
 }

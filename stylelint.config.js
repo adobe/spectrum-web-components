@@ -111,7 +111,6 @@ export default {
             ],
             message:
               "Use a design token (CSS custom property or token() function) instead of hardcoded value for '${property}'",
-            severity: 'warning',
           },
         ],
       },
@@ -129,6 +128,14 @@ export default {
         'swc/component-rule-order': true,
         'swc/no-slot-styles': true,
         'swc/section-banner': true,
+        'swc/no-size-suffixed-property': true,
+        'swc/no-focus-outline-removal': true,
+        'swc/important-only-on-slotted': true,
+        'swc/reduced-motion': true,
+        'swc/no-condition-after-host': true,
+        'swc/no-nested-host-pseudo': true,
+        'swc/slotted-box-sizing': true,
+        'swc/compound-class-where': true,
         'declaration-property-value-disallowed-list': [
           { cursor: ['pointer'] },
           {

@@ -32,6 +32,7 @@
     - [Import sorting](#import-sorting)
     - [CSS property ordering](#css-property-ordering)
     - [Design tokens (gen2 only)](#design-tokens-gen2-only)
+    - [Stylelint rules for gen2 CSS](#stylelint-rules-for-gen2-css)
     - [Accessibility (lit-a11y)](#accessibility-lit-a11y)
 - [Disabling rules](#disabling-rules)
     - [ESLint](#eslint)
@@ -98,6 +99,7 @@ Run the custom rule tests with `yarn test:linters` or `yarn workspace @spectrum-
 | `stylelint-order`                                  | Logical order property ordering         |
 | `stylelint-declaration-strict-value`               | Design token enforcement (gen2 only) |
 | `@spectrum-web-components/stylelint-header-plugin` | Custom header comment rule              |
+| `linters/stylelint-swc-component-plugin.js`        | gen2 style guide rules (see below)      |
 
 ## Running linters
 
@@ -245,7 +247,30 @@ In gen2 CSS files, use design tokens (CSS custom properties) instead of hardcode
 - `fill`, `stroke`
 - `font-family`, `font-size`, `font-weight`, `line-height`
 
-This is enforced as a warning by `stylelint-declaration-strict-value`.
+This is enforced as an error by `stylelint-declaration-strict-value`.
+
+### Stylelint rules for gen2 CSS
+
+[`stylelint-swc-component-plugin.js`](../../linters/stylelint-swc-component-plugin.js) checks the parts of the [CSS style guide](01_css/README.md) that can be verified mechanically. The rules apply to component, pattern, and `_lit-styles` stylesheets, and all report errors. Each message links to the guidance it enforces.
+
+| Rule | Checks |
+| --- | --- |
+| `swc/valid-token` | `token()` names exist; names the replacement for renamed tokens |
+| `swc/no-spectrum-css-artifacts` | No `--mod-*`, `--spectrum-*`, `--highcontrast-*`, or `.spectrum-*` |
+| `swc/no-private-property-on-host` | `--_swc-*` properties aren't declared on `:host` |
+| `swc/component-rule-order` | `:host` first, the `*` reset next, forced colors last |
+| `swc/section-banner` | Section banners use the single-line or multi-line form |
+| `swc/no-slot-styles` | No rule styles a `slot` element |
+| `swc/no-size-suffixed-property` | No size-specific custom property names |
+| `swc/no-focus-outline-removal` | No `outline: none` on `:focus` |
+| `swc/important-only-on-slotted` | `!important` only in `::slotted()` resets |
+| `swc/reduced-motion` | Movement and repeating animations have a reduced-motion block, which uses `transition-duration: 0ms` |
+| `swc/no-condition-after-host` | Conditions go inside `:host()`, not after it |
+| `swc/no-nested-host-pseudo` | No `&:pseudo` nested directly in a `:host()` rule |
+| `swc/slotted-box-sizing` | Sized `::slotted()` rules set `box-sizing` |
+| `swc/compound-class-where` | Chained classes on one element use `:where()` |
+
+The plugin also disallows `cursor: pointer`. When a rule flags a deliberate exception, disable it for those lines with a reason, as described in [Disabling rules](#stylelint).
 
 ### Accessibility (lit-a11y)
 

@@ -116,3 +116,10 @@
   color: token("neutral-content-color-default");
   text-underline-offset: 2px;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .swc-MessageSources-chevron,
+  .swc-MessageSources-list {
+    transition-duration: 0ms;
+  }
+}

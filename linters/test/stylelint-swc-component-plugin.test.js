@@ -152,3 +152,196 @@ test('swc/section-banner reports nonstandard banners', async () => {
   );
   assert.equal(warnings.length, 4);
 });
+
+const count = async (code, rule) => (await lint(code, rule)).length;
+
+test('swc/no-size-suffixed-property', async () => {
+  assert.equal(
+    await count(
+      '.swc-A { --swc-a-padding-s: 1px; --_swc-a-gap-large: 1px; }',
+      'swc/no-size-suffixed-property'
+    ),
+    2
+  );
+  assert.equal(
+    await count(
+      '.swc-A { --swc-a-padding: 1px; --swc-a-size: 1px; }',
+      'swc/no-size-suffixed-property'
+    ),
+    0
+  );
+});
+
+test('swc/no-focus-outline-removal', async () => {
+  assert.equal(
+    await count(
+      '.swc-A:focus { outline: none; } :host(:focus) { outline: 0; }',
+      'swc/no-focus-outline-removal'
+    ),
+    2
+  );
+  assert.equal(
+    await count(
+      ':host(:focus-visible) { outline: none; } .swc-A:focus-within { outline: none; } .swc-A:focus { outline: 2px solid; }',
+      'swc/no-focus-outline-removal'
+    ),
+    0
+  );
+});
+
+test('swc/important-only-on-slotted', async () => {
+  assert.equal(
+    await count(
+      '.swc-A { color: red !important; }',
+      'swc/important-only-on-slotted'
+    ),
+    1
+  );
+  assert.equal(
+    await count(
+      '::slotted(h2:not([class])) { margin: 0 !important; } .swc-A ::slotted(*) { &:hover { color: red !important; } }',
+      'swc/important-only-on-slotted'
+    ),
+    0
+  );
+});
+
+test('swc/reduced-motion reports movement without a reduced-motion block', async () => {
+  assert.equal(
+    await count('.swc-A { transition: transform 1s; }', 'swc/reduced-motion'),
+    1
+  );
+  assert.equal(
+    await count(
+      '.swc-A { transition-property: color, inline-size; }',
+      'swc/reduced-motion'
+    ),
+    1
+  );
+  assert.equal(
+    await count(
+      '@keyframes spin { to { rotate: 1turn; } } .swc-A { animation: spin 1s; }',
+      'swc/reduced-motion'
+    ),
+    1
+  );
+});
+
+test('swc/reduced-motion reports repeating animations of any property', async () => {
+  assert.equal(
+    await count(
+      '@keyframes pulse { to { opacity: 0; } } .swc-A { animation: pulse 1s infinite; }',
+      'swc/reduced-motion'
+    ),
+    1
+  );
+  assert.equal(
+    await count(
+      '@keyframes pulse { to { opacity: 0; } } .swc-A { animation-name: pulse; animation-iteration-count: infinite; }',
+      'swc/reduced-motion'
+    ),
+    1
+  );
+});
+
+test('swc/reduced-motion allows fades and covered movement', async () => {
+  assert.equal(
+    await count(
+      '.swc-A { transition: color 1s, opacity 1s, box-shadow 1s; }',
+      'swc/reduced-motion'
+    ),
+    0
+  );
+  assert.equal(
+    await count(
+      '@keyframes fade { to { mask-image: none; } } .swc-A { animation-name: fade; }',
+      'swc/reduced-motion'
+    ),
+    0
+  );
+  assert.equal(
+    await count(
+      '.swc-A { transition: transform 1s; } @media (prefers-reduced-motion: reduce) { .swc-A { transition-duration: 0ms; } }',
+      'swc/reduced-motion'
+    ),
+    0
+  );
+});
+
+test('swc/reduced-motion reports transition: none in the reduced-motion block', async () => {
+  assert.equal(
+    await count(
+      '.swc-A { transition: transform 1s; } @media (prefers-reduced-motion: reduce) { .swc-A { transition: none; } }',
+      'swc/reduced-motion'
+    ),
+    1
+  );
+});
+
+test('swc/no-condition-after-host', async () => {
+  assert.equal(
+    await count(
+      ':host:focus-visible {} :host:where([size="l"]) {} :host[open] {}',
+      'swc/no-condition-after-host'
+    ),
+    3
+  );
+  assert.equal(
+    await count(
+      ':host(:focus-visible) {} :host([size="l"]) .swc-A {} :host::before {}',
+      'swc/no-condition-after-host'
+    ),
+    0
+  );
+});
+
+test('swc/no-nested-host-pseudo', async () => {
+  assert.equal(
+    await count(
+      ':host([open]) { &:dir(rtl) { color: red; } &[hidden] { display: none; } }',
+      'swc/no-nested-host-pseudo'
+    ),
+    2
+  );
+  assert.equal(
+    await count(
+      ':host([open]) { &::before { content: ""; } } :host([open]) .swc-A { &:hover { color: red; } }',
+      'swc/no-nested-host-pseudo'
+    ),
+    0
+  );
+});
+
+test('swc/slotted-box-sizing', async () => {
+  assert.equal(
+    await count(
+      '::slotted(img) { aspect-ratio: 1; } ::slotted(*) { inline-size: 100%; }',
+      'swc/slotted-box-sizing'
+    ),
+    2
+  );
+  assert.equal(
+    await count(
+      '::slotted(img) { box-sizing: border-box; aspect-ratio: 1; } ::slotted(*) { inline-size: unset; } ::slotted(a) { inline-size: fit-content; }',
+      'swc/slotted-box-sizing'
+    ),
+    0
+  );
+});
+
+test('swc/compound-class-where', async () => {
+  assert.equal(
+    await count(
+      '.swc-A.swc-A--b {} .swc-A .swc-B.is-open::before {}',
+      'swc/compound-class-where'
+    ),
+    2
+  );
+  assert.equal(
+    await count(
+      '.swc-A--b:where(.swc-A--l) {} .swc-A:is(.x, .y) {} .swc-A .swc-B {} :host([a="b.c"]) .swc-A[data-x=".y"] {}',
+      'swc/compound-class-where'
+    ),
+    0
+  );
+});

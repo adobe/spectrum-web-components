@@ -117,3 +117,9 @@
   --swc-close-button-icon-color-focus: token("transparent-static-black-1000");
   --swc-close-button-icon-color-hover: token("transparent-static-black-1000");
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .swc-CloseButton {
+    transition-duration: 0ms;
+  }
+}

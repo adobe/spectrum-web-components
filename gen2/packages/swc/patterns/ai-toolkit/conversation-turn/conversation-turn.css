@@ -55,6 +55,7 @@
  * tree's authority over projected content, so narrowing the selector is
  * the fix rather than fighting that with specificity tricks. */
 :host([type="system"]) ::slotted(swc-system-message) {
+  box-sizing: border-box;
   flex: 1 1 100%;
   min-inline-size: 0;
   max-inline-size: 100%;

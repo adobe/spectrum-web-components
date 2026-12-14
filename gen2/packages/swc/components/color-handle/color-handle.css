@@ -108,6 +108,12 @@
   display: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition-duration: 0ms;
+  }
+}
+
 @media (forced-colors: active) {
   :host {
     forced-color-adjust: none;

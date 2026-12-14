@@ -109,6 +109,12 @@
   fill: currentcolor;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .swc-InfieldButton {
+    transition-duration: 0ms;
+  }
+}
+
 /* ── Forced colors ────────────────────────────────── */
 
 /* The base style removes borders. In forced-colors mode the button loses its

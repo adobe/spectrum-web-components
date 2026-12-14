@@ -290,6 +290,7 @@
 /* The built-in icon, or an element slotted in its place, fills the icon box. */
 .swc-AiButton-icon svg,
 ::slotted([slot="icon"]) {
+  box-sizing: border-box;
   display: block;
   flex-shrink: 0;
   inline-size: 100%;

@@ -121,11 +121,10 @@
 
 :host(:active) .swc-Radio-button {
   border-color: var(--swc-radio-border-color-down, token("neutral-content-color-down"));
-  transform: perspective(token("component-size-minimum-perspective-down")) translateZ(token("component-size-difference-down"));
 
   /* Read-only groups block the press, so it has no depth. */
-  @container swc-radio-group style(--_swc-radio-group-is-readonly: true) {
-    transform: none;
+  @container swc-radio-group not style(--_swc-radio-group-is-readonly: true) {
+    transform: perspective(token("component-size-minimum-perspective-down")) translateZ(token("component-size-difference-down"));
   }
 }
 
@@ -156,6 +155,12 @@
 :host([aria-disabled="true"]) .swc-Radio-label,
 :host([aria-disabled="true"]) .swc-Radio-description {
   color: var(--swc-radio-content-color-disabled, token("disabled-content-color"));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swc-Radio-button {
+    transition-duration: 0ms;
+  }
 }
 
 /* ── Forced colors ────────────────────────────────── */

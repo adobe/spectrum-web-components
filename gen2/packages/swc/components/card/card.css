@@ -62,6 +62,7 @@
 }
 
 ::slotted(img[slot="collection"]) {
+  box-sizing: border-box;
   aspect-ratio: var(--_swc-card-collection-item-aspect-ratio);
   object-fit: cover;
 }
@@ -147,6 +148,7 @@
 
   @container not style(--_swc-card-media-contains: collection) {
     ::slotted(img[slot="preview"]) {
+      box-sizing: border-box;
       aspect-ratio: var(--_swc-card-gallery-preview-aspect-ratio);
     }
 

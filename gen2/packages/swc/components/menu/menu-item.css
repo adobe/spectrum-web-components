@@ -198,7 +198,8 @@
   outline-offset: calc(token("focus-ring-gap") * -1);
 }
 
-:host(:focus) {
+/* UA reset: the host takes focus, but the ring is drawn on .swc-MenuItem. */
+:host(:focus-visible) {
   outline: none;
 }
 

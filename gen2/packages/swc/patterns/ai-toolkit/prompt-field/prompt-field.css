@@ -486,6 +486,7 @@
 /* The dragged state tints only the container surface and exposes the drop
  * target with a focus ring. Placed last so it wins across every variant and
  * generating state. */
+/* stylelint-disable swc/compound-class-where -- .dragged must match the specificity of the variant and generating rules it overrides. */
 :host .swc-PromptField-outer-border.dragged {
   --_swc-prompt-field-drag-fill: light-dark(color-mix(in oklch, white, oklch(from var(--swc-prompt-field-brand-color) 91.32% 0.0721 calc(h + 0.1)) 30%), color-mix(in srgb, token("background-layer-2-color") 85%, token("static-fuchsia-600") 15%));
   --_swc-prompt-field-drag-focus-indicator-color: token("indigo-800");
@@ -512,6 +513,7 @@
   box-shadow: inset 0 0 0 token("border-width-100") var(--_swc-prompt-field-border-color);
 }
 
+/* stylelint-enable swc/compound-class-where */
 /* stylelint-enable no-descending-specificity */
 
 /* ── Input area (attachment + text area) ─────────── */
@@ -705,7 +707,7 @@
   mask-position: left var(--_swc-prompt-field-attachment-fade-offset) top 0;
 }
 
-.swc-PromptField-attachments-scroll.has-scroll-prev {
+.swc-PromptField-attachments-scroll:where(.has-scroll-prev) {
   --_swc-prompt-field-attachment-fade-offset: 0px;
 }
 
@@ -887,8 +889,8 @@
     animation-direction: reverse;
   }
 
-  .swc-PromptField-attachments-scroll-prev.is-focus-visible,
-  .swc-PromptField-attachments-scroll-next.is-focus-visible {
+  .swc-PromptField-attachments-scroll-prev:where(.is-focus-visible),
+  .swc-PromptField-attachments-scroll-next:where(.is-focus-visible) {
     animation-name: none;
   }
 

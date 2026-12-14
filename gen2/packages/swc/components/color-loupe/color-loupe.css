@@ -106,6 +106,12 @@
   transform: translate(0, 0);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .swc-ColorLoupe {
+    transition-duration: 0ms;
+  }
+}
+
 @media (forced-colors: active) {
   /* The checkerboard layer keeps `forced-color-adjust: none` via the shared
      `.swc-OpacityCheckerboard` fragment; only the color fill needs it here. */

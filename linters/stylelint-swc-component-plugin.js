@@ -395,6 +395,380 @@ sectionBanner.meta = {
   url: `${DOCS_URL}/01_component-css.md#comment-conventions`,
 };
 
+/* ── Shared helpers for the rules below ───────────────── */
+
+// Builds a rule whose check receives (root, report) and calls
+// report(node, messageKey, ...args).
+const defineRule = (name, messages, url, check) => {
+  const ruleMessagesFor = ruleMessages(name, messages);
+  const plugin = createPlugin(name, (primary) => (root, result) => {
+    if (!validateOptions(result, name, { actual: primary })) {
+      return;
+    }
+    check(root, (node, key, ...args) => {
+      const message = ruleMessagesFor[key];
+      report({
+        ruleName: name,
+        result,
+        node,
+        message: typeof message === 'function' ? message(...args) : message,
+      });
+    });
+  });
+  plugin.ruleName = name;
+  plugin.messages = ruleMessagesFor;
+  plugin.meta = { url };
+  return plugin;
+};
+
+const hasAncestorAtRule = (node, name, paramsPattern) => {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (
+      parent.type === 'atrule' &&
+      parent.name === name &&
+      paramsPattern.test(parent.params)
+    ) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const hasAncestorSelector = (node, pattern) => {
+  for (let parent = node.parent; parent; parent = parent.parent) {
+    if (parent.type === 'rule' && pattern.test(parent.selector)) {
+      return true;
+    }
+  }
+  return false;
+};
+
+// Removes functional pseudo-classes and attribute selectors, including nested
+// parentheses, so class counting only sees the compound's own classes.
+const stripNested = (selector) => {
+  let out = '';
+  let depth = 0;
+  let inAttribute = false;
+  for (let i = 0; i < selector.length; i += 1) {
+    const char = selector[i];
+    if (!depth && char === '[') {
+      inAttribute = true;
+    } else if (inAttribute && char === ']') {
+      inAttribute = false;
+      continue;
+    }
+    if (inAttribute) {
+      continue;
+    }
+    if (char === '(') {
+      depth += 1;
+      continue;
+    }
+    if (char === ')') {
+      depth -= 1;
+      continue;
+    }
+    if (!depth) {
+      out += char;
+    }
+  }
+  return out;
+};
+
+/* ── swc/no-size-suffixed-property ───────────────────── */
+
+const SIZE_SUFFIX =
+  /-(xs|s|m|l|xl|xxl|small|medium|large|extra-small|extra-large|[23]x-small|[23]x-large)$/;
+
+const noSizeSuffixedProperty = defineRule(
+  'swc/no-size-suffixed-property',
+  {
+    rejected: (prop) =>
+      `"${prop}" is size-specific. Use one property and override it in each :host([size]) rule.`,
+  },
+  `${DOCS_URL}/05_anti-patterns.md#10-size-specific-custom-properties`,
+  (root, report) => {
+    root.walkDecls(/^--/, (decl) => {
+      if (SIZE_SUFFIX.test(decl.prop)) {
+        report(decl, 'rejected', decl.prop);
+      }
+    });
+  }
+);
+
+/* ── swc/no-focus-outline-removal ────────────────────── */
+
+const REMOVED_OUTLINE = {
+  outline: /^(none|0)(\s|$)/,
+  'outline-style': /^none$/,
+  'outline-width': /^0(px)?$/,
+};
+
+const noFocusOutlineRemoval = defineRule(
+  'swc/no-focus-outline-removal',
+  {
+    rejected:
+      'Removing the outline on :focus hides the keyboard focus indicator. Let :focus-visible decide when the ring shows. To draw the ring on an internal element instead, reset it in the same :focus-visible state.',
+  },
+  `${DOCS_URL}/05_anti-patterns.md#11-suppressing-focus-outlines-with-focus--outline-none-`,
+  (root, report) => {
+    root.walkDecls((decl) => {
+      const pattern = REMOVED_OUTLINE[decl.prop];
+      const rule = decl.parent;
+      if (
+        pattern?.test(decl.value.trim()) &&
+        rule?.type === 'rule' &&
+        rule.selectors.some((selector) => /:focus(?![\w-])/.test(selector))
+      ) {
+        report(decl, 'rejected');
+      }
+    });
+  }
+);
+
+/* ── swc/important-only-on-slotted ───────────────────── */
+
+const importantOnlyOnSlotted = defineRule(
+  'swc/important-only-on-slotted',
+  {
+    rejected: (prop) =>
+      `"${prop}" uses !important outside a ::slotted() rule. !important is only for resetting slotted content that light DOM styles would otherwise override.`,
+  },
+  `${DOCS_URL}/01_component-css.md#important-on-slotted-content`,
+  (root, report) => {
+    root.walkDecls((decl) => {
+      if (
+        decl.important &&
+        !(
+          decl.parent?.type === 'rule' &&
+          /::slotted\(/.test(decl.parent.selector)
+        ) &&
+        !hasAncestorSelector(decl, /::slotted\(/)
+      ) {
+        report(decl, 'rejected', decl.prop);
+      }
+    });
+  }
+);
+
+/* ── swc/reduced-motion ──────────────────────────────── */
+
+const MOVEMENT_PROPERTY =
+  /^(all|transform|translate|rotate|scale|inset(-[\w-]+)?|top|right|bottom|left|inline-size|block-size|width|height|(min|max)-(inline-size|block-size|width|height)|margin(-[\w-]+)?|padding(-[\w-]+)?|border(-[\w-]+)?-width|offset(-[\w-]+)?)$/;
+const TIME = /^-?[\d.]+m?s$/;
+
+const splitTopLevel = (value) => {
+  const parts = [];
+  let depth = 0;
+  let current = '';
+  for (const char of value) {
+    if (char === '(') {
+      depth += 1;
+    }
+    if (char === ')') {
+      depth -= 1;
+    }
+    if (char === ',' && !depth) {
+      parts.push(current.trim());
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  parts.push(current.trim());
+  return parts.filter(Boolean);
+};
+
+const transitionedProperties = (decl) => {
+  if (decl.prop === 'transition-property') {
+    return splitTopLevel(decl.value);
+  }
+  return splitTopLevel(decl.value).map((part) => {
+    const first = part.split(/\s+/)[0];
+    return TIME.test(first) || first.includes('(') ? 'all' : first;
+  });
+};
+
+const reducedMotion = defineRule(
+  'swc/reduced-motion',
+  {
+    missing:
+      'This stylesheet has motion (a transform, position, or size change, or a repeating animation) but no @media (prefers-reduced-motion: reduce) block.',
+    transitionNone:
+      'Use transition-duration: 0ms instead of transition: none, so the state still changes and transitionend still fires.',
+  },
+  `${DOCS_URL}/01_component-css.md#reduced-motion`,
+  (root, report) => {
+    const movingKeyframes = new Set();
+    const knownKeyframes = new Set();
+    root.walkAtRules('keyframes', (atRule) => {
+      knownKeyframes.add(atRule.params.trim());
+      atRule.walkDecls((decl) => {
+        if (MOVEMENT_PROPERTY.test(decl.prop)) {
+          movingKeyframes.add(atRule.params.trim());
+        }
+      });
+    });
+
+    let hasReducedMotion = false;
+    root.walkAtRules('media', (atRule) => {
+      if (/prefers-reduced-motion/.test(atRule.params)) {
+        hasReducedMotion = true;
+      }
+    });
+
+    let firstMovement;
+    root.walkDecls((decl) => {
+      const value = decl.value.trim();
+      if (hasAncestorAtRule(decl, 'media', /prefers-reduced-motion/)) {
+        if (decl.prop === 'transition' && value === 'none') {
+          report(decl, 'transitionNone');
+        }
+        return;
+      }
+      if (firstMovement || value === 'none' || TIME.test(value)) {
+        return;
+      }
+      let moves = false;
+      if (decl.prop === 'transition' || decl.prop === 'transition-property') {
+        moves = transitionedProperties(decl).some((prop) =>
+          MOVEMENT_PROPERTY.test(prop)
+        );
+      } else if (decl.prop === 'animation' || decl.prop === 'animation-name') {
+        const tokens = value.split(/[\s,]+/);
+        const named = tokens.filter((token) => knownKeyframes.has(token));
+        // A repeating animation can blink or flash whatever it changes.
+        moves =
+          tokens.includes('infinite') ||
+          (named.length
+            ? named.some((name) => movingKeyframes.has(name))
+            : decl.prop === 'animation-name');
+      } else if (decl.prop === 'animation-iteration-count') {
+        moves = value.split(/[\s,]+/).includes('infinite');
+      } else if (decl.prop === 'scroll-behavior') {
+        moves = value === 'smooth';
+      }
+      if (moves) {
+        firstMovement = decl;
+      }
+    });
+
+    if (firstMovement && !hasReducedMotion) {
+      report(firstMovement, 'missing');
+    }
+  }
+);
+
+/* ── swc/no-condition-after-host ─────────────────────── */
+
+const noConditionAfterHost = defineRule(
+  'swc/no-condition-after-host',
+  {
+    rejected: (selector) =>
+      `"${selector}" puts a condition after :host, which never matches. Put it inside the parentheses, for example :host(:focus-visible).`,
+  },
+  `${DOCS_URL}/01_component-css.md#when-to-use-host`,
+  (root, report) => {
+    root.walkRules((rule) => {
+      const invalid = rule.selectors.find((selector) =>
+        /:host(:(?!:)|\[)/.test(selector)
+      );
+      if (invalid) {
+        report(rule, 'rejected', invalid.trim());
+      }
+    });
+  }
+);
+
+/* ── swc/no-nested-host-pseudo ───────────────────────── */
+
+const noNestedHostPseudo = defineRule(
+  'swc/no-nested-host-pseudo',
+  {
+    rejected: (selector) =>
+      `"${selector}" nested in a :host() rule expands to a selector after :host(), which browsers ignore. Move the condition inside the :host() argument.`,
+  },
+  `${DOCS_URL}/05_anti-patterns.md#9-nesting-compound-pseudo-classes-on-host-via-css-nesting`,
+  (root, report) => {
+    root.walkRules((rule) => {
+      const parent = rule.parent;
+      if (
+        parent?.type !== 'rule' ||
+        !parent.selectors.every(isHostOnlySelector)
+      ) {
+        return;
+      }
+      const nested = rule.selectors.find((selector) =>
+        /^&(:(?!:)|\[)/.test(selector.trim())
+      );
+      if (nested) {
+        report(rule, 'rejected', nested.trim());
+      }
+    });
+  }
+);
+
+/* ── swc/slotted-box-sizing ──────────────────────────── */
+
+const SLOTTED_SIZING =
+  /^(inline-size|block-size|width|height|aspect-ratio|max-(inline-size|block-size|width|height))$/;
+
+// Keywords that don't size the box from its own dimensions, so box-sizing
+// makes no difference.
+const SIZE_KEYWORD =
+  /^(auto|none|unset|initial|inherit|revert|revert-layer|fit-content|min-content|max-content)$/;
+
+const slottedBoxSizing = defineRule(
+  'swc/slotted-box-sizing',
+  {
+    rejected:
+      "A ::slotted() rule that sets a size needs its own box-sizing: border-box. The * reset doesn't reach slotted light DOM content.",
+  },
+  `${DOCS_URL}/05_anti-patterns.md#13-missing-box-sizing-on-sized-slotted-rules`,
+  (root, report) => {
+    root.walkRules((rule) => {
+      if (!/::slotted\(/.test(rule.selector)) {
+        return;
+      }
+      const sizing = rule.nodes.find(
+        (node) =>
+          node.type === 'decl' &&
+          SLOTTED_SIZING.test(node.prop) &&
+          !SIZE_KEYWORD.test(node.value.trim())
+      );
+      const hasBoxSizing = rule.some(
+        (node) => node.type === 'decl' && node.prop === 'box-sizing'
+      );
+      if (sizing && !hasBoxSizing) {
+        report(sizing, 'rejected');
+      }
+    });
+  }
+);
+
+/* ── swc/compound-class-where ────────────────────────── */
+
+const compoundClassWhere = defineRule(
+  'swc/compound-class-where',
+  {
+    rejected: (selector) =>
+      `"${selector}" chains classes on one element. Wrap the extra classes in :where() to keep specificity at one class.`,
+  },
+  `${DOCS_URL}/01_component-css.md#managing-specificity`,
+  (root, report) => {
+    root.walkRules((rule) => {
+      const chained = rule.selectors.find((selector) =>
+        stripNested(selector)
+          .split(/\s*[\s>+~]\s*/)
+          .some((compound) => (compound.match(/\.[\w-]+/g) ?? []).length > 1)
+      );
+      if (chained) {
+        report(rule, 'rejected', chained.trim());
+      }
+    });
+  }
+);
+
 export default [
   validToken,
   noPrivateOnHost,
@@ -402,4 +776,12 @@ export default [
   ruleOrder,
   noSlotStyles,
   sectionBanner,
+  noSizeSuffixedProperty,
+  noFocusOutlineRemoval,
+  importantOnlyOnSlotted,
+  reducedMotion,
+  noConditionAfterHost,
+  noNestedHostPseudo,
+  slottedBoxSizing,
+  compoundClassWhere,
 ];

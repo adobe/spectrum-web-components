@@ -158,8 +158,8 @@ This works across the shadow boundary because custom properties inherit through 
 - **Set the flag on the wrapper, not `:host`.** On the host, the flag becomes part of the parent's public style surface, which the [private properties](#private-properties) rule avoids. The wrapper reaches the slotted children just as well.
 - **Name the container.** A style query without a name checks the nearest ancestor, which may be an element inside the child. The name makes it clear where the flag comes from.
 - **Treat the flag as a contract between the two components.** It isn't public API, but the child depends on its name and value. Document it in both stylesheets.
-- **Write the default first, and use the query to change it.** Don't wrap the default in a `not style(…)` query. A named query matches nothing when the child isn't inside that container, and browsers without style-query support skip the whole block, so a `not` query would remove the default in both cases.
-- **Treat it as a progressive enhancement.** Where container style queries aren't supported, the child keeps its default styles, so the default must be acceptable.
+- **Treat what's inside the query as the enhancement.** Browsers without style-query support skip the whole block, and a named query also matches nothing when the child isn't inside that container. Either way the child gets only the styles outside the query, so those must be an acceptable fallback.
+- **Choose which state is the fallback.** A positive query keeps the common styles outside and changes them for the flagged state, as in the example above. A `not style(…)` query is fine when its contents are the optional part: Radio could instead add the press inside `not style(--_swc-radio-group-is-readonly: true)`, and browsers without support would simply get no press effect.
 
 ## Component Custom Property Exposure
 

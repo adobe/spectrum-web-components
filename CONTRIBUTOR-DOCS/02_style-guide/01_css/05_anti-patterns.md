@@ -37,6 +37,7 @@
     - [Why This Happens](#why-this-happens)
     - [Why This Is a Problem](#why-this-is-a-problem)
     - [✅ Correct Approach](#-correct-approach)
+    - [Exception: two `:host()` rules set the same property](#exception-two-host-rules-set-the-same-property)
 - [6. Exposing Too Many Custom Properties “Just in Case”](#6-exposing-too-many-custom-properties-just-in-case)
     - [❌ Anti-Pattern](#-anti-pattern)
     - [Why This Happens](#why-this-happens)
@@ -307,7 +308,7 @@ Badge size, variant, subtle, and outline states are all expressed via `:host()` 
 ### ❌ Anti-Pattern
 
 ```css
-:host:where([size="l"][variant="primary"]) {
+:host(:where([size="l"][variant="primary"])) {
   --swc-badge-height: 40px;
 }
 ```
@@ -315,12 +316,12 @@ Badge size, variant, subtle, and outline states are all expressed via `:host()` 
 ### Why This Happens
 
 - Over-application of `:where()` as a universal fix
-- Assuming specificity controls custom property precedence
+- Assuming specificity decides which custom property value wins
 
 ### Why This Is a Problem
 
-- Custom properties resolve via **inheritance**, not specificity
-- This obscures intent and adds complexity
+- A `:host()` rule usually competes with rules on internal elements, and there the nearer element wins by inheritance, whatever the specificity
+- `:where()` adds complexity without changing that result
 
 ### ✅ Correct Approach
 
@@ -332,6 +333,20 @@ Badge size, variant, subtle, and outline states are all expressed via `:host()` 
 
 🔎 **Badge reference:**  
 Badge safely compounds attributes within `:host()` when updating custom properties only.
+
+### Exception: two `:host()` rules set the same property
+
+When two `:host()` rules set the same property, specificity decides between them, as for any two rules on the same element. Use `:where()` there to keep a later state rule winning by order. In Menu Item, the `:where()` keeps the pressed state, which comes later, ahead of keyboard focus:
+
+```css
+:host(:focus-visible:not([disabled]):where(:not([pointer-focus]))) {
+  --swc-menu-item-label-color: token("neutral-content-color-key-focus");
+}
+
+:host(:active:not([disabled])) {
+  --swc-menu-item-label-color: token("neutral-content-color-down");
+}
+```
 
 📖 See: *Component CSS Style Guide → [Shadow DOM specificity and custom property inheritance](01_component-css.md#shadow-dom-specificity-and-custom-property-inheritance)*
 

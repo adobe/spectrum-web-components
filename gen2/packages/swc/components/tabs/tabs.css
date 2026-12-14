@@ -78,7 +78,7 @@
   transition: transform 130ms ease-in-out;
 }
 
-.selection-indicator.first-position {
+.selection-indicator:where(.first-position) {
   transition: none;
 }
 
@@ -116,6 +116,12 @@
 
 :host(:not([direction="vertical"]):dir(rtl)) .selection-indicator {
   transform-origin: right center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-indicator {
+    transition-duration: 0ms;
+  }
 }
 
 /* ── High contrast ─────────────────────────────────────── */
