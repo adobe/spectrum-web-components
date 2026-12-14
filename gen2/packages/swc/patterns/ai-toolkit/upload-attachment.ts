@@ -10,3 +10,4 @@
  * governing permissions and limitations under the License.
  */
 export * from './upload-attachment/UploadAttachment.js';
+export * from './upload-attachment/files-to-attachments.js';

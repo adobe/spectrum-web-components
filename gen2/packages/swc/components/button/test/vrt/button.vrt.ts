@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
@@ -29,7 +29,6 @@ import {
   forcedColorsVrtParameters,
   forcePseudoStates,
   groupPermutationsBy,
-  renderStorybookPermutation,
   row,
   staticColorBackground,
   theme,
@@ -47,10 +46,6 @@ const meta: Meta = {
 export default meta;
 
 // Helpers
-
-// Matches arrowIcon() below. This needs to be a plain string since template()'s
-// icon-slot takes markup, not a lit TemplateResult.
-const ICON_SLOT_MARKUP = '<swc-ui-icon icon="arrow" size="m"></swc-ui-icon>';
 
 // Main button permutations: variant x fill-style x size, disabled/pending,
 // forced hover/focus-visible/active per variant, and icon+label anatomy.
@@ -82,7 +77,7 @@ const BUTTON_PERMUTATIONS = createPermutations([
   {
     'fill-style': BUTTON_FILL_STYLES,
     size: BUTTON_VALID_SIZES,
-    'icon-slot': [ICON_SLOT_MARKUP],
+    icon: [true],
   },
 ]);
 
@@ -121,26 +116,31 @@ const STATIC_COLOR_PERMUTATION_GROUPS = BUTTON_STATIC_COLORS.map((color) => ({
   ]),
 }));
 
-// Spreads onto the default `args` (not just `permutation`) because
-// template()'s named-slot rendering (unlike default-slot) doesn't guard
-// against a missing key: an omitted `icon-slot` reads as `undefined` and
-// gets serialized into a literal "undefined" text node. `args` already
-// carries every declared slot/attr at its real default (empty string for
-// slots), so only the axes each permutation actually sets override it.
+const arrowIcon = () => html`
+  <swc-ui-icon icon="arrow" size="m" slot="icon"></swc-ui-icon>
+`;
+
 // The per-variant row grouping conveys the structure, so the button keeps a
 // plain label rather than spelling out its permutation.
-const renderButtonPermutation = renderStorybookPermutation('swc-button', {
-  'default-slot': 'Button',
-});
+const renderButtonPermutation = (permutation: Record<string, unknown>) => html`
+  <swc-button
+    variant=${(permutation.variant as string | undefined) ?? nothing}
+    fill-style=${(permutation['fill-style'] as string | undefined) ?? nothing}
+    size=${(permutation.size as string | undefined) ?? nothing}
+    static-color=${(permutation['static-color'] as string | undefined) ??
+    nothing}
+    ?disabled=${Boolean(permutation.disabled)}
+    ?pending=${Boolean(permutation.pending)}
+    data-force-state=${(permutation['data-force-state'] as
+      | string
+      | undefined) ?? nothing}
+  >
+    ${permutation.icon ? arrowIcon() : nothing}Button
+  </swc-button>
+`;
 
-// Icon-only is the one anatomy variant `template()` can't render correctly:
-// its icon-slot content goes through an extra DOM-parsing step that leaves a
-// Lit child-position marker comment inside <swc-button>.
-// observe-slot-text.ts's content filter doesn't special-case comment nodes,
-// so it misreads that marker as label text and `iconOnly` never activates.
-// button.stories.ts's own Anatomy story hits the same bug and sidesteps it
-// the same way: writing the markup directly instead of going through
-// template()'s icon-slot.
+// Icon-only anatomy renders without a label and with an accessible name, so it
+// has its own renderer.
 const ICON_ONLY_PERMUTATIONS = createPermutations([
   { 'fill-style': BUTTON_FILL_STYLES, size: BUTTON_VALID_SIZES },
   // Disabled and pending icon-only, at the default size since the state, not
@@ -171,10 +171,6 @@ const renderIconOnlyPermutation = ({
   >
     <swc-ui-icon icon="arrow" size="m" slot="icon"></swc-ui-icon>
   </swc-button>
-`;
-
-const arrowIcon = () => html`
-  <swc-ui-icon icon="arrow" size="m" slot="icon"></swc-ui-icon>
 `;
 
 const forceButtonStates = forcePseudoStates(

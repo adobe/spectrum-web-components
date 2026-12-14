@@ -131,7 +131,7 @@ export function findGen2ImportProblem(specifier, coreExports) {
       },
     };
   }
-  if (subpath === 'customElements') {
+  if (subpath === 'customElements' || subpath === 'registry') {
     return null;
   }
   if (!/\.(js|css)$/.test(subpath)) {

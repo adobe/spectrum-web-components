@@ -1,6 +1,6 @@
 {
   "name": "@adobe/spectrum-wc-core",
-  "version": "2.0.0-beta.7",
+  "version": "2.0.0-beta.8",
   "description": "Abstract base classes for Spectrum Web Components",
   "license": "Apache-2.0",
   "author": "Adobe",
@@ -102,6 +102,10 @@
     "./mixins.js": {
       "types": "./dist/mixins.d.ts",
       "import": "./dist/mixins.js"
+    },
+    "./types.js": {
+      "types": "./dist/types.d.ts",
+      "import": "./dist/types.js"
     },
     "./utils.js": {
       "types": "./dist/utils.d.ts",

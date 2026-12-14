@@ -11,15 +11,15 @@
  */
 
 import { expect, test } from '@playwright/test';
-
-import { gotoStory } from '../../swc/utils/a11y-helpers.js';
+import { gotoStory } from '@swc-test-helpers/playwright';
 
 /**
  * Accessibility tests for the public workflow icons .
  *
  * These validate the host-owned accessibility contract inherited from `IconBase`: a
  * labeled icon is exposed as an image, an unlabeled icon is decorative and hidden from
- * the accessibility tree. aXe WCAG compliance runs separately via test-storybook.
+ * the accessibility tree. aXe WCAG compliance runs separately on every story in
+ * Vitest through addon-a11y.
  */
 test.describe('Workflow icons - accessibility', () => {
   test('exposes a labeled icon as an img and hides a decorative one', async ({

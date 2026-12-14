@@ -76,11 +76,7 @@ const INLINE_SIZE_PROPERTY = '--swc-pending-inline-size';
  * host element: the delayed visual activation, freezing the host's inline size
  * while busy, and deriving the pending accessible name. Rendering is handled
  * separately by the `renderPendingSpinner` directive
- * (`@adobe/spectrum-wc-core/directives/pending-spinner.js`); wiring (the
- * `pending` / `pending-label` properties and click suppression) is handled by
- * `PendingMixin` (`@adobe/spectrum-wc-core/mixins.js`).
- *
- * The accessible name and `aria-disabled` are applied by the host's own
+ * (`@adobe/spectrum-wc-core/directives.js's own
  * template, keyed off `host.pending` for an immediate (non-delayed) response;
  * this controller exposes {@link getPendingAccessibleName} for the host to read.
  *

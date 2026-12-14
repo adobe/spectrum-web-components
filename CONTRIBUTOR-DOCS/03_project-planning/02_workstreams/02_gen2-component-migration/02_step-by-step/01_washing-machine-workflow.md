@@ -239,9 +239,12 @@ Use the decision tree under **Decision trees** below. If the answer is "split," 
 
 1. **Core:** Create `gen2/packages/core/components/<name>/` with `Component.base.ts` and `Component.types.ts`. Core components have no barrel: the SWC class imports each file directly, for example `@adobe/spectrum-wc-core/components/<name>/Component.base.js`.
 2. **SWC:** Create `gen2/packages/swc/components/<name>/` with `Component.ts`, `component.css`, `swc-<tag>.ts`, `stories/`, `test/`.
-   - `gen2/packages/swc/components/<name>.ts` — the barrel, next to the folder. Class re-export only (`export * from './<name>/Component.js'`). No `defineElement`, no `HTMLElementTagNameMap`.
-   - `swc-<tag>.ts` — side-effect entry point that calls `defineElement('swc-<tag>', Component)` and declares the `HTMLElementTagNameMap` augmentation. Use `gen2/packages/swc/components/badge/swc-badge.ts` as the reference.
+   - `Component.ts`: declares `public static override readonly tagName = 'swc-<tag>'` as its first member. If the component renders other SWC elements in its shadow root or needs child elements to work, it imports their classes and lists them in `static dependencies`.
+   - `gen2/packages/swc/components/<name>.ts`: the barrel, next to the folder. Class re-export only (`export * from './<name>/Component.js'`). No registration, no `HTMLElementTagNameMap`.
+   - `swc-<tag>.ts`: registration file that declares the `HTMLElementTagNameMap` augmentation and calls `Component.define()`. Use `gen2/packages/swc/components/badge/swc-badge.ts` as the reference.
 3. **Wire up exports:** The SWC wildcard exports already make the side-effect file importable as `@adobe/spectrum-wc/components/<name>/swc-<tag>.js` and the barrel importable as `@adobe/spectrum-wc/components/<name>.js`. The core `./components/*.js` wildcard export already covers every core component file, so neither `package.json` needs a change.
+
+See [Element registration](../../../../02_style-guide/02_typescript/01_file-organization.md#element-registration) for the `tagName` and `dependencies` rules.
 
 See [Step 2](02_factor-rendering-out-of-1st-gen-component.md) and [Step 3](03_move-base-class-to-gen2-core.md) for directory layout, code structure, and reference implementations (Badge).
 
@@ -249,6 +252,7 @@ See [Step 2](02_factor-rendering-out-of-1st-gen-component.md) and [Step 3](03_mo
 
 - [ ] Core base class extends the right mixins (e.g. `SizedMixin`, `SpectrumElement`).
 - [ ] SWC class extends the core base (e.g. `extends BadgeBase`).
+- [ ] SWC class declares `tagName`, and `dependencies` lists every SWC element it renders or requires.
 - [ ] Imports resolve; build passes with minimal or stub implementation.
 
 ### Common problems and solutions
@@ -258,12 +262,16 @@ See [Step 2](02_factor-rendering-out-of-1st-gen-component.md) and [Step 3](03_mo
 | Wrong base or mixin | See Badge and [Step 2](02_factor-rendering-out-of-1st-gen-component.md). |
 | CSS not applied | Add `static override get styles()` and import the CSS module. See Badge. |
 | Package not exporting | The SWC `./components/*.js` wildcard export covers `swc-<tag>.js`. Check that the build emits `dist/components/<name>/swc-<tag>.js`. |
-| `defineElement` in the barrel | Move it to `swc-<tag>.ts`; the `<name>.ts` barrel should only re-export the class. |
+| Registration in the barrel | Move it to `swc-<tag>.ts`; the `<name>.ts` barrel should only re-export the class. |
+| `define()` throws "must declare its own static tagName" | Add `public static override readonly tagName = 'swc-<tag>'` to the concrete class. Base classes in core don't declare it. |
+| ESLint `no-restricted-imports` error on a `swc-*.js` import | Import the class instead and add it to `dependencies`. For a workflow icon, render its `Icon_*` SVG function inside `<swc-icon>` and add `Icon` to `dependencies`. |
+| An element in the shadow root doesn't upgrade | Add its class to `dependencies`. |
 
 ### Quality gate
 
 - [ ] All files exist, including `swc-<tag>.ts`; `nx build` (or equivalent) for the affected packages succeeds.
-- [ ] `import '@adobe/spectrum-wc/components/<name>/swc-<tag>.js'` registers the element; `import { Class } from '@adobe/spectrum-wc/components/<name>.js'` does not.
+- [ ] `import '@adobe/spectrum-wc/components/<name>/swc-<tag>.js'` registers the element and its dependencies; `import { Class } from '@adobe/spectrum-wc/components/<name>.js'` registers nothing.
+- [ ] ESLint passes; component modules don't import any `swc-*.js` file.
 
 ---
 
@@ -391,7 +399,7 @@ Adopt the shared [`FieldAssociationController`](../../../../../2nd-gen/packages/
 - Push the value with `setValue()`; pass `null` to exclude the field from `FormData` (unchecked, unselected, or disabled).
 - Restore `defaultValue` from the element's `formResetCallback`.
 - Forward the element's `formDisabledCallback` to the controller for the ancestor form / `<fieldset disabled>` cascade.
-- Compute effective disabled from the authored status and the cascade: `fieldStatus === 'disabled' || fieldAssoc.formDisabled`, or `fieldAssoc.disabled` once the controller's status-aware API is available. Never read a host `disabled` attribute; fields do not reflect one ([forms strategy §3.7](../../../05_strategies/forms-strategy-rfc.md#37-field-status-and-validation-sources)).
+- Pass `getStatus: () => this.fieldStatus` and `host: this` to the controller, then read `fieldAssoc.disabled` for effective disabled from the authored status and the cascade. Never read a host `disabled` attribute; fields do not reflect one ([forms strategy §3.7](../../../05_strategies/forms-strategy-rfc.md#37-field-status-and-validation-sources)).
 - Write validity from one private `syncValidity()` that calls `setValidity()`, per [forms strategy §3.7](../../../05_strategies/forms-strategy-rfc.md#37-field-status-and-validation-sources).
 
 `swc-text-field` is the reference adoption. Name the public API from its [naming table](../../../05_strategies/forms-strategy-rfc.md#4-naming-table) so property, slot, and event names match; do not invent per-component names, and align text-like fields and pickers to the same table.
@@ -405,7 +413,7 @@ Adopt the shared [`FieldAssociationController`](../../../../../2nd-gen/packages/
 - [ ] Invalid prop combinations emit `window.__swc.warn()` when debug is on (where the component has combination rules).
 - [ ] Every applicable dev-warning category is covered: enum values, required properties, conditionally required properties, mutually exclusive/no-effect combinations, required slots, allowed children.
 - [ ] Dev-warning checks use the shared helpers (`validateEnum`, `warnIf`, `validateRequiredSlot`, `validateAllowedChildren`) rather than hand-rolled `includes()` + `warn()` code.
-- [ ] **Form fields:** the field adopts `FieldAssociationController` for form participation (value with `null` exclusion, `defaultValue` reset, and the disabled cascade) rather than hand-wiring `ElementInternals`; `static formAssociated = true`, `attachInternals()`, and `setValidity()` stay on the element; effective disabled is `fieldStatus === 'disabled' || fieldAssoc.formDisabled` (or `fieldAssoc.disabled` where the controller provides it); validity is written by a private `syncValidity()` per the forms strategy; and property, slot, and event names match the forms strategy naming table.
+- [ ] **Form fields:** the field adopts `FieldAssociationController` for form participation (value with `null` exclusion, `defaultValue` reset, and the disabled cascade) rather than hand-wiring `ElementInternals`; `static formAssociated = true`, `attachInternals()`, and `setValidity()` stay on the element; the controller receives `getStatus: () => this.fieldStatus` and `host: this`, and effective disabled is `fieldAssoc.disabled`; validity is written by a private `syncValidity()` per the forms strategy; and property, slot, and event names match the forms strategy naming table.
 
 ### Common problems and solutions
 
@@ -540,7 +548,7 @@ For troubleshooting and detailed patterns (e.g. 1st-gen Constructable Stylesheet
 3. **Storybook play functions:** Add play functions for defaults, variants, keyboard.
 4. **Visual regression stories:** Add dedicated `test/vrt/*.vrt.ts` stories for dense visual coverage. See [Visual regression testing](../../../../02_style-guide/04_testing/04_visual-regresssion-testing.md).
 5. **Coverage:** Main props, variants, user actions, visual states, global styles, and public custom properties when applicable.
-6. **Dev-warning tests:** For every dev-warning check added in Phase 3/4, add a pair of test cases (fires for the invalid/missing case, silent for the valid case) using `withWarningSpy` from `@spectrum-web-components/swc/utils/test-utils`. See the **Testing deprecation warnings** pattern in [Debug and validation](../../../../02_style-guide/02_typescript/17_debug-validation.md#testing-deprecation-warnings), which applies to all warning categories, not just deprecations.
+6. **Dev-warning tests:** For every dev-warning check added in Phase 3/4, add a pair of test cases (fires for the invalid/missing case, silent for the valid case) using `withWarningSpy` from `@swc-test-helpers/dom`. See the **Testing deprecation warnings** pattern in [Debug and validation](../../../../02_style-guide/02_typescript/17_debug-validation.md#testing-deprecation-warnings), which applies to all warning categories, not just deprecations.
 
 Follow the two-file layout (`test/<component>.test.ts`, `test/<component>.a11y.spec.ts`). See the [gen2 testing conventions](../../../../01_contributor-guides/11_gen2_testing.md) and reference implementations in `link/test/`, `checkbox/test/`, `badge/test/`, etc.
 
@@ -561,7 +569,7 @@ Follow the two-file layout (`test/<component>.test.ts`, `test/<component>.a11y.s
 | Shadow DOM | Use `shadowRoot.querySelector` and the test utils the repo provides. |
 | A11y rules too strict | Tune rules in the a11y config if needed; do not disable without team agreement. |
 | VRT file is too large | Split by concern: permutations, global styles, custom properties. Keep reusable mechanics in `.storybook/helpers`. |
-| Native dismissal (Escape, outside/backdrop click) won't fire | `@storybook/test`'s `userEvent` is synthetic (`isTrusted === false`); browser-native `popover`/`<dialog>` light-dismiss ignores it. Test the native path in the Playwright a11y spec (`test/<component>.a11y.spec.ts`) with trusted input, not in a play function (`vitest/browser` throws in the dev Storybook). See [Native dismissal and trusted input](../../../../02_style-guide/04_testing/02_storybook-testing.md#native-dismissal-and-trusted-input). |
+| Native dismissal (Escape, outside/backdrop click) won't fire | `storybook/test`'s `userEvent` is synthetic (`isTrusted === false`); browser-native `popover`/`<dialog>` light-dismiss ignores it. Test the native path in the Playwright a11y spec (`test/<component>.a11y.spec.ts`) with trusted input, not in a play function (`vitest/browser` throws in the dev Storybook). See [Native dismissal and trusted input](../../../../02_style-guide/04_testing/02_storybook-testing.md#native-dismissal-and-trusted-input). |
 
 ### Quality gate
 
@@ -687,7 +695,7 @@ Use Badge as the reference implementation:
 | **Concrete class** | — | — | `Badge.ts` (extends BadgeBase, render, styles) |
 | **Types** | Own types | `Badge.types.ts` (VARIANTS_*, FixedValues, BadgeVariant) | Imports from core |
 | **CSS** | `badge.css.ts` (Constructable) | — | `badge.css` (plain CSS module) |
-| **Stories** | `stories/badge.stories.ts` | — | `stories/badge.stories.ts` (getStorybookHelpers, argTypes from component) |
+| **Stories** | `stories/badge.stories.ts` | — | `stories/badge.stories.ts` (built-in render for Playground and Overview, `html` templates elsewhere; argTypes generated by Storybook) |
 | **Tests** | `test/badge.test.ts`, `badge.a11y.spec.ts` | — | `test/badge.test.ts`, `test/badge.a11y.spec.ts` |
 
 **Paths:**

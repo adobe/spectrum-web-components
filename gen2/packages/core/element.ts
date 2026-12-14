@@ -11,5 +11,12 @@
  */
 
 export { defineElement } from './element/define-element.js';
-export { SpectrumElement } from './element/spectrum-element.js';
+export {
+  ScopedRenderMixin,
+  supportsScopedRegistries,
+} from './element/scoped-registry.js';
+export {
+  type DefinableElement,
+  SpectrumElement,
+} from './element/spectrum-element.js';
 export { coreVersion, version } from './element/version.js';

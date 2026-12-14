@@ -11,8 +11,14 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import {
+  ensureDocumentHasFocus,
+  getComponent,
+  getComponents,
+  withWarningSpy,
+} from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
 import { ActionButton } from '@adobe/spectrum-wc/components/action-button.js';
 import {
@@ -22,11 +28,6 @@ import {
 
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 
-import {
-  getComponent,
-  getComponents,
-  withWarningSpy,
-} from '../../../utils/test-utils.js';
 import meta, {
   Accessibility,
   Anatomy,
@@ -709,12 +710,16 @@ export const HostListenersTest: Story = {
     await step(
       'routes programmatic focus to internal button via delegatesFocus',
       async () => {
-        button.focus();
-        const activeElement = (button.renderRoot as ShadowRoot).activeElement;
-        expect(
-          activeElement?.tagName.toLowerCase(),
-          'delegatesFocus routes focus to internal <button>'
-        ).toBe('button');
+        ensureDocumentHasFocus(canvasElement);
+        // Retry focus while sibling test frames compete for it in Firefox.
+        await waitFor(() => {
+          button.focus();
+          const activeElement = (button.renderRoot as ShadowRoot).activeElement;
+          expect(
+            activeElement?.tagName.toLowerCase(),
+            'delegatesFocus routes focus to internal <button>'
+          ).toBe('button');
+        });
       }
     );
   },
@@ -778,6 +783,10 @@ export const IconOnlyMissingLabelWarningTest: Story = {
       <swc-icon-edit slot="icon"></swc-icon-edit>
     </swc-action-button>
   `,
+  parameters: {
+    // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<ActionButton>(
       canvasElement,
@@ -797,6 +806,10 @@ export const IconOnlyMissingLabelWarningTest: Story = {
           String(warnCalls[0]?.[1] || ''),
           'warning message mentions accessible-label'
         ).toContain('accessible-label');
+        expect(
+          String(warnCalls[0]?.[2] || ''),
+          'warning links to the action button docs, not the button docs'
+        ).toContain('components-action-button--docs');
       })
     );
   },
@@ -827,6 +840,10 @@ export const PendingAndDisabledWarningTest: Story = {
             String(warnCalls[0]?.[1] || ''),
             'warning message mentions pending'
           ).toContain('pending');
+          expect(
+            String(warnCalls[0]?.[2] || ''),
+            'warning links to the action button docs, not the button docs'
+          ).toContain('components-action-button--docs');
         })
     );
   },

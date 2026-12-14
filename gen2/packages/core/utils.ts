@@ -34,6 +34,12 @@ export {
 export { getLabelFromSlot } from './utils/get-label-from-slot.js';
 export { isFocusVisibleInTree } from './utils/is-focus-visible-in-tree.js';
 export {
+  numberAttribute,
+  parseNumericText,
+  stringAttribute,
+} from './attribute-converters.js';
+export { resolveEnum } from './resolve-enum.js';
+export {
   resolveTrigger,
   type ResolvedTrigger,
   type ResolveTriggerOptions,
