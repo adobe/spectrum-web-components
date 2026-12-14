@@ -494,13 +494,13 @@ For **derived state modifiers** (computed in the component class, not consumer-s
 
 ```css
 /* ❌ Compound selector re-asserts individual properties */
-.swc-Button--iconOnly slot[name="icon"]::slotted(*) {
+.swc-Button--iconOnly ::slotted([slot="icon"]) {
   margin-block-start: 0;
   margin-inline-start: 0;
 }
 
 /* ✅ Override the custom properties the element already reads */
-.swc-Button--iconOnly slot[name="icon"]::slotted(*) {
+.swc-Button--iconOnly ::slotted([slot="icon"]) {
   --swc-button-edge-to-visual: 0;
 }
 ```
