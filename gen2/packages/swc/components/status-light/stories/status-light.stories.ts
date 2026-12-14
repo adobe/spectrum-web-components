@@ -9,10 +9,9 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   STATUS_LIGHT_VALID_SIZES,
@@ -25,25 +24,16 @@ import {
 import '@adobe/spectrum-wc/components/status-light/swc-status-light.js';
 
 import { getTranslationKey } from '../../../.storybook/helpers/get-translation-key.js';
-import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import {
+  renderFromArgs,
+  SIZE_LABELS,
+} from '../../../.storybook/helpers/index.js';
 import translations from '../../../.storybook/intl/translations.json';
 type TranslationKey = keyof typeof translations;
 
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes, template } = getStorybookHelpers('swc-status-light');
-
-argTypes.size = {
-  ...argTypes.size,
-  table: {
-    category: 'attributes',
-    defaultValue: {
-      summary: 'm',
-    },
-  },
-};
 
 /**
  * Status lights describe the condition of an entity. Much like [badges](../?path=/docs/components-badge--docs), they can be used to convey semantic meaning, such as statuses and categories.
@@ -60,9 +50,27 @@ const meta: Meta = {
     },
     flexLayout: 'row-wrap',
   },
-  args,
-  argTypes,
-  render: (args) => template(args),
+  argTypes: {
+    size: {
+      table: {
+        category: 'attributes',
+        defaultValue: {
+          summary: 'm',
+        },
+      },
+    },
+  },
+  // Rendered explicitly, rather than by Storybook's built-in render, because
+  // status-light.test.ts composes `meta.render` into a larger template.
+  // Playground and Overview use the built-in render so every control applies.
+  render: (args) => html`
+    <swc-status-light
+      variant=${args.variant ?? nothing}
+      size=${args.size ?? nothing}
+    >
+      ${args['default-slot']}
+    </swc-status-light>
+  `,
   tags: ['migrated'],
 };
 
@@ -106,6 +114,7 @@ export const Playground: Story = {
   args: {
     'default-slot': semanticLabels.neutral,
   },
+  render: renderFromArgs,
 };
 
 // ────────────────────
@@ -117,6 +126,7 @@ export const Overview: Story = {
   args: {
     'default-slot': semanticLabels.neutral,
   },
+  render: renderFromArgs,
 };
 
 // ──────────────────────────
@@ -124,12 +134,8 @@ export const Overview: Story = {
 // ──────────────────────────
 
 export const Anatomy: Story = {
-  render: (args) => html`
-    ${template({
-      ...args,
-      variant: 'positive',
-      'default-slot': 'Approved',
-    })}
+  render: () => html`
+    <swc-status-light variant="positive">Approved</swc-status-light>
   `,
   tags: ['anatomy'],
 };
@@ -139,27 +145,24 @@ export const Anatomy: Story = {
 // ──────────────────────────
 
 export const Sizes: Story = {
-  render: (args) => html`
-    ${STATUS_LIGHT_VALID_SIZES.map((size) =>
-      template({
-        ...args,
-        size,
-        'default-slot': SIZE_LABELS[size],
-      })
+  render: () => html`
+    ${STATUS_LIGHT_VALID_SIZES.map(
+      (size) => html`
+        <swc-status-light size=${size}>${SIZE_LABELS[size]}</swc-status-light>
+      `
     )}
   `,
   tags: ['options'],
 };
 
 export const SemanticVariants: Story = {
-  render: (args) => html`
+  render: () => html`
     ${STATUS_LIGHT_VARIANTS_SEMANTIC.map(
-      (variant: StatusLightSemanticVariant) =>
-        template({
-          ...args,
-          variant,
-          'default-slot': semanticLabels[variant],
-        })
+      (variant: StatusLightSemanticVariant) => html`
+        <swc-status-light variant=${variant}>
+          ${semanticLabels[variant]}
+        </swc-status-light>
+      `
     )}
   `,
   tags: ['options'],
@@ -167,13 +170,13 @@ export const SemanticVariants: Story = {
 SemanticVariants.storyName = 'Semantic variants';
 
 export const NonSemanticVariants: Story = {
-  render: (args) => html`
-    ${STATUS_LIGHT_VARIANTS_COLOR.map((variant: StatusLightColorVariant) =>
-      template({
-        ...args,
-        variant,
-        'default-slot': nonSemanticLabels[variant],
-      })
+  render: () => html`
+    ${STATUS_LIGHT_VARIANTS_COLOR.map(
+      (variant: StatusLightColorVariant) => html`
+        <swc-status-light variant=${variant}>
+          ${nonSemanticLabels[variant]}
+        </swc-status-light>
+      `
     )}
   `,
   tags: ['options'],
@@ -185,14 +188,11 @@ NonSemanticVariants.storyName = 'Non-semantic variants';
 // ──────────────────────────────
 
 export const TextWrapping: Story = {
-  render: (args) => html`
-    ${template({
-      ...args,
-      variant: 'positive',
-      'default-slot':
-        'Document processing in progress - please wait while we validate your submission',
-      style: 'max-inline-size: 200px',
-    })}
+  render: () => html`
+    <swc-status-light variant="positive" style="max-inline-size: 200px">
+      Document processing in progress - please wait while we validate your
+      submission
+    </swc-status-light>
   `,
   tags: ['behaviors'],
 };
@@ -203,47 +203,31 @@ TextWrapping.storyName = 'Text wrapping';
 // ────────────────────────────────
 
 export const Accessibility: Story = {
-  render: (args) => html`
-    ${template({
-      ...args,
-      variant: 'positive',
-      'default-slot': semanticLabels['positive'],
-    })}
-    ${template({
-      ...args,
-      variant: 'negative',
-      'default-slot': semanticLabels['negative'],
-    })}
-    ${template({
-      ...args,
-      variant: 'notice',
-      'default-slot': semanticLabels['notice'],
-    })}
-    ${template({
-      ...args,
-      variant: 'info',
-      'default-slot': semanticLabels['info'],
-    })}
-    ${template({
-      ...args,
-      variant: 'neutral',
-      'default-slot': semanticLabels['neutral'],
-    })}
-    ${template({
-      ...args,
-      variant: 'celery',
-      'default-slot': nonSemanticLabels['celery'],
-    })}
-    ${template({
-      ...args,
-      variant: 'yellow',
-      'default-slot': nonSemanticLabels['yellow'],
-    })}
-    ${template({
-      ...args,
-      variant: 'silver',
-      'default-slot': nonSemanticLabels['silver'],
-    })}
+  render: () => html`
+    <swc-status-light variant="positive">
+      ${semanticLabels['positive']}
+    </swc-status-light>
+    <swc-status-light variant="negative">
+      ${semanticLabels['negative']}
+    </swc-status-light>
+    <swc-status-light variant="notice">
+      ${semanticLabels['notice']}
+    </swc-status-light>
+    <swc-status-light variant="info">
+      ${semanticLabels['info']}
+    </swc-status-light>
+    <swc-status-light variant="neutral">
+      ${semanticLabels['neutral']}
+    </swc-status-light>
+    <swc-status-light variant="celery">
+      ${nonSemanticLabels['celery']}
+    </swc-status-light>
+    <swc-status-light variant="yellow">
+      ${nonSemanticLabels['yellow']}
+    </swc-status-light>
+    <swc-status-light variant="silver">
+      ${nonSemanticLabels['silver']}
+    </swc-status-light>
   `,
   tags: ['a11y'],
 };
@@ -271,7 +255,7 @@ function withLocaleWrapperRender(
 
   return html`
     <div lang=${ifDefined(lang ?? undefined)}>
-      ${template({ ...args, 'default-slot': labelText })}
+      <swc-status-light>${labelText}</swc-status-light>
     </div>
   `;
 }

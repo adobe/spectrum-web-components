@@ -10,9 +10,9 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import '../swc-pixel-loader.js';
 

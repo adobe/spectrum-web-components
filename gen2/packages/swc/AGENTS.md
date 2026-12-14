@@ -25,6 +25,14 @@ Use [Badge](./components/badge/) as the reference implementation.
 
 The concrete class declares `static tagName`. If it renders other SWC elements in its shadow root or needs child elements to work, it lists their classes in `static dependencies`. `swc-<tag>.ts` registers the class and its dependencies with `Component.define()`. Component modules never import another component's `swc-*.js` file; ESLint reports it. See [Element registration](../../../CONTRIBUTOR-DOCS/02_style-guide/02_typescript/01_file-organization.md#element-registration).
 
+## Storybook
+
+Storybook 11 runs from this package; run its CLI here.
+
+- Before you change a component or story, look up the components you could reuse with the `component-docs` skill.
+- Write stories with the `stories-format` skill, and test the ones a change affects with the `test-stories` skill.
+- After a change people can see, tell the user they can check it in Storybook with the `ui-review` skill.
+
 ## Does NOT belong here
 
 - Shared logic, validation, or lifecycle hooks — goes in the core base class

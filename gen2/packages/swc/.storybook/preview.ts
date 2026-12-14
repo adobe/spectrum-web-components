@@ -9,50 +9,26 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-/** @type { import('@storybook/web-components').Preview } */
 import type { DocsContainerProps } from '@storybook/addon-docs/blocks';
-import { setCustomElementsManifest } from '@storybook/web-components';
-import {
-  type Options,
-  setStorybookHelpersConfig,
-} from '@wc-toolkit/storybook-helpers';
 import isChromatic from 'chromatic/isChromatic';
 import { createElement, lazy, type PropsWithChildren, Suspense } from 'react';
 
-import customElements from '../dist/custom-elements.json';
 import { docsMdxComponents } from './blocks/DocsElements.js';
 import { withContext } from './decorators/contexts.js';
 import { withFlexLayout, withStaticColorsDemo } from './decorators/index.js';
 import { withLanguageWrapper } from './decorators/language.js';
 import { withStaticColorPlayground } from './decorators/static-color-playground.js';
 import DocumentTemplate from './DocumentTemplate.mdx';
+import { renderFromArgs } from './helpers/render-from-args.js';
 import { FontLoader } from './loaders/font-loader.js';
 import { transformDocsSource } from './utils/docs-source-transform.js';
+import { settleAnimations } from './utils/settle-animations.js';
 
 import '../stylesheets/swc.css';
 import '../stylesheets/typography.css';
 import '../stylesheets/link.css';
 import '../stylesheets/global/global-elements.css';
 import './assets/preview.css';
-
-const storybookHelperOptions: Options = {
-  categoryOrder: [
-    'attributes',
-    'properties',
-    'slots',
-    'cssProps',
-    'cssParts',
-    'events',
-    'methods',
-  ],
-  hideArgRef: true,
-  renderDefaultValues: true,
-};
-
-setStorybookHelpersConfig(storybookHelperOptions);
-
-// Set the Custom Elements Manifest for automatic controls generation
-setCustomElementsManifest(customElements);
 
 // Loaded on demand because it imports addon-docs, which Vitest doesn't load.
 const SpectrumDocsContainer = lazy(() =>
@@ -66,7 +42,6 @@ const preview = {
     theme: {
       name: 'Theme',
       description: 'Global theme for components',
-      defaultValue: 'adaptive',
       type: 'string',
       toolbar: {
         title: 'Theme',
@@ -83,7 +58,6 @@ const preview = {
       name: 'Language',
       description:
         'Locale for typography (loads the corresponding Adobe Fonts kit on demand)',
-      defaultValue: 'en-US',
       type: 'string',
       toolbar: {
         title: 'Language',
@@ -119,7 +93,6 @@ const preview = {
       name: 'Direction',
       description:
         'Text direction for stories. Auto follows language; LTR/RTL overrides it.',
-      defaultValue: 'auto',
       type: 'string',
       toolbar: {
         title: 'Direction',
@@ -138,6 +111,9 @@ const preview = {
     lang: 'en-US',
     textDirection: 'auto',
   },
+  // Stories without their own render use Storybook's built-in render through
+  // `renderFromArgs`, which fixes `''` and default-true boolean args.
+  render: renderFromArgs,
   decorators: [
     withContext,
     withLanguageWrapper,
@@ -147,7 +123,7 @@ const preview = {
   ],
   parameters: {
     layout: 'centered',
-    // The Storybook patch (.yarn/patches/storybook-npm-10.6.3.patch) gates play
+    // The Storybook patch (.yarn/patches/storybook-npm-*.patch) gates play
     // functions on initial render behind `parameters.autoplay` so they do not run
     // automatically while browsing the dev UI. Chromatic renders each story via that
     // same initial path, so without this it would snapshot the pre-play state. Enable
@@ -164,12 +140,16 @@ const preview = {
       },
     },
     a11y: {
-      // CI enforces a11y via the custom Storybook test-runner; keep addon-a11y non-blocking here.
-      test: 'todo',
-      config: {
-        rules: [
-          // Customize axe-core rules if needed
-        ],
+      // Fail a story on any WCAG 2.0/2.1 A or AA violation. Deliberate
+      // negative fixtures opt out per story with `a11y: { test: 'todo' }`.
+      // Firefox reports violations without failing until a CI run confirms
+      // it matches Chromium and WebKit, which were measured with this setup.
+      test: navigator.userAgent.includes('Firefox') ? 'todo' : 'error',
+      options: {
+        runOnly: {
+          type: 'tag',
+          values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+        },
       },
     },
     html: {
@@ -209,366 +189,16 @@ const preview = {
       },
       source: {
         excludeDecorators: true,
-        // Prefer serialized DOM so docs code panels show HTML for stories that use
-        // custom render functions; type "auto" often surfaces raw source instead.
+        // `transformDocsSource` shows each story's markup for its current
+        // args, replacing Storybook 11's server snippet (built from the story
+        // source, so it doesn't follow args changes).
         type: 'dynamic',
         language: 'html',
         transform: transformDocsSource,
-      },
-    },
-    options: {
-      storySort: {
-        method: 'alphabetical-by-kind',
-        includeNames: true,
-        order: [
-          'Learn about SWC',
-          ['Overview', 'Get started', 'Gen1 vs Gen2'],
-          'Resources',
-          [
-            'Support and compatibility',
-            'Migrate from Gen1',
-            'Build with AI',
-            'Changelog',
-          ],
-          'Core',
-          ['Overview', 'Controllers'],
-          'Components',
-          [
-            '*',
-            [
-              'Docs',
-              'Playground',
-              'Migration guide',
-              'Tests',
-              '*',
-              'VRT',
-              [
-                'Permutations',
-                'Forced Colors',
-                'Global Styles',
-                'Custom Properties',
-                '*',
-              ],
-            ],
-          ],
-          'Patterns',
-          [
-            'Forms',
-            ['Docs', 'Account details', 'Playground', 'Tests', '*'],
-            'AI Toolkit',
-            // Implementation order: input, structure, turns, follow-ups, then
-            // shared primitives. storySort is parsed statically, so each child
-            // order must be repeated inline rather than shared via a constant.
-            [
-              'Conversational pattern overview',
-              'Conversational pattern playground',
-              'Prompt field',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-              'Upload attachment',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-              'Conversation thread',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-              'Conversation turn',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-              'User message',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-              'System message',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-              'Response status',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-              'Message feedback',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-              'Message sources',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-              'Suggestion group',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-              'Pixel loader',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-              '*',
-              [
-                'Docs',
-                'Playground',
-                'Tests',
-                '*',
-                'VRT',
-                [
-                  'Permutations',
-                  'Forced Colors',
-                  'Global Styles',
-                  'Custom Properties',
-                  '*',
-                ],
-              ],
-            ],
-          ],
-          'Guides',
-          [
-            'Accessibility',
-            [
-              'Overview',
-              'Semantic HTML and ARIA',
-              'Headings and landmarks',
-              'Accessible pattern libraries',
-              'Keyboard testing',
-              'Screen reader testing',
-              'WAVE toolbar testing',
-              'Accessibility resources',
-            ],
-            'Customization',
-            [
-              'Getting started',
-              'Theme and scales',
-              'Fonts',
-              'Component styles',
-              'Global element styling',
-            ],
-          ],
-          'Contributor docs',
-          // GENERATED:CONTRIBUTOR-DOCS-SORT - Do not edit manually. Run `yarn generate:contributor-docs` to update.
-          [
-            'Contributor documentation',
-            'Contributor guides',
-            [
-              'Getting involved',
-              'Using the issue tracker',
-              'Working in the SWC repo',
-              'Making a pull request',
-              'Participating in PR reviews',
-              'Releasing SWC',
-              'Authoring contributor docs',
-              'Patching dependencies',
-              'Accessibility testing',
-              'Using stackblitz',
-              'Gen2 testing',
-              'Tools vs packages',
-              'Writing migration guides',
-              'Focus management',
-              'Changelog strategy',
-              'Gen2 shared resources',
-              'Component status and since',
-            ],
-            'Style guide',
-            [
-              'CSS',
-              [
-                'Component CSS',
-                'Custom properties',
-                'Component CSS PR checklist',
-                'Spectrum SWC migration',
-                'Anti patterns',
-                'Property order quick reference',
-                'Stylesheets',
-              ],
-              'TypeScript',
-              [
-                'File organization',
-                'Class structure',
-                'TypeScript modifiers',
-                'Lit decorators',
-                'Property patterns',
-                'Method patterns',
-                'JSDoc standards',
-                'Component types',
-                'Rendering patterns',
-                'Naming conventions',
-                'Base vs concrete',
-                'Composition patterns',
-                'Mixin composition',
-                'Controller composition',
-                'Directive composition',
-                'Interface composition',
-                'Debug validation',
-              ],
-              'Linting tools',
-              'Testing',
-              [
-                'Testing overview',
-                'Storybook testing',
-                'Playwright accessbility testing',
-                'Visual regresssion testing',
-                'Testing utilities',
-                'Code coverage',
-                'Avoiding flaky tests',
-                'Running tests.',
-                'PR review checklist',
-                'Resources',
-              ],
-            ],
-            'Project planning',
-            [
-              'Objectives and strategy',
-              'Workstreams',
-              [
-                'Gen2 definition and development',
-                'Gen2 component migration',
-                [
-                  'Status',
-                  'Step by step',
-                  [
-                    'Analyze rendering and styling',
-                    'Washing machine workflow',
-                    'Factor rendering out of 1st gen component',
-                    'Move base class to gen2 core',
-                    'Formalize spectrum data model',
-                    'Implement gen2 component',
-                    'Migrate rendering and styles',
-                    'Add stories for gen2 component',
-                  ],
-                  'Migration project planning',
-                ],
-                'Accessibility improvements',
-                'Component improvements',
-              ],
-              'Components',
-              'Milestones',
-              'Strategies',
-            ],
-          ],
-          // GENERATED:CONTRIBUTOR-DOCS-SORT-END
-        ],
+        // Storybook only calls `transform` when it has some source for the
+        // story; this placeholder covers stories the server can't snippet.
+        // Story-level source still takes precedence.
+        originalSource: '<!-- rendered from the story -->',
       },
     },
   },
@@ -583,11 +213,14 @@ const preview = {
   },
   // We only want the playground stories to be visible in the docs and sidenav. Since a majority of our stories are tagged with '!autodocs' and '!dev', we set those tags globally. We can opt in to visibility by adding the 'autodocs' or 'dev' tags to individual stories.
   // Since Storybook 10.4.3, MDX docs pages without 'dev' are hidden too. The
-  // Storybook patch (.yarn/patches/storybook-npm-10.6.3.patch) restores the
+  // Storybook patch (.yarn/patches/storybook-npm-*.patch) restores the
   // earlier behavior so every docs page stays in the sidebar; reapply it on
   // each Storybook upgrade.
   tags: ['!autodocs', '!dev'],
   loaders: [FontLoader],
+  // Runs before addon-a11y's axe scan (Storybook runs afterEach hooks in
+  // reverse), so axe never measures an overlay or transition mid-fade.
+  afterEach: [settleAnimations],
 };
 
 export default preview;
