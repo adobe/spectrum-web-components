@@ -144,11 +144,15 @@ export abstract class AccordionBase extends SizedMixin(SpectrumElement, {
     mode: () => (this.allowMultiple ? 'multiple' : 'single'),
   });
 
+  /** Items slotted at the last slot change, to tell newly added ones apart. */
+  private knownItems = new Set<AccordionItemBase>();
+
   protected override firstUpdated(changedProperties: PropertyValues): void {
     super.firstUpdated(changedProperties);
     // The controller is event-driven and won't catch items that start open via
     // HTML attributes; read the initial DOM state and enforce the constraint now.
     this.selectionController.refresh();
+    this.knownItems = new Set(this.assignedItems());
   }
 
   /**
@@ -182,21 +186,29 @@ export abstract class AccordionBase extends SizedMixin(SpectrumElement, {
   /**
    * Syncs slotted items when the default slot changes. An item added after
    * the first render can arrive open, with no toggle event for the controller
-   * to observe, so this also keeps the first open item, as on the first
-   * render.
+   * to observe. Without `allow-multiple`, it closes if another item is
+   * already open, as on the first render. Items that were already slotted
+   * are left alone, so a toggle in progress keeps its result.
    */
   protected handleItemsSlotChange(): void {
     this.syncAccordionItems();
-    if (!this.hasUpdated) {
+    const items = this.assignedItems();
+    const added = items.filter((item) => !this.knownItems.has(item));
+    let hasOpen = items.some((item) => this.knownItems.has(item) && item.open);
+    this.knownItems = new Set(items);
+    if (!this.hasUpdated || this.allowMultiple) {
       return;
     }
-    // Wait a microtask so a toggle the controller is still reconciling, such
-    // as one whose listener added this item, settles first.
-    queueMicrotask(() => {
-      if (!this.allowMultiple) {
-        this.selectionController.refresh();
+    for (const item of added) {
+      if (!item.open) {
+        continue;
       }
-    });
+      if (hasOpen) {
+        item.open = false;
+      } else {
+        hasOpen = true;
+      }
+    }
   }
 
   protected override update(changedProperties: PropertyValues): void {
