@@ -120,7 +120,7 @@ Use this doc for **what order** to do things and **what to check**; use the link
 | **1. Preparation** | Uses output of **Step 1: Analyze rendering and styling** (read the component analysis). Plan breaking changes and scope. |
 | **2. Setup** | **Steps 2–3** — study 1st-gen structure, create base class in core — then create gen2 core/SWC layout per Phase 2. |
 | **3. API migration** | **Step 4: Formalize Spectrum data model** + **Step 5: Add gen2 SWC** (API overrides/additions). |
-| **4. Accessibility** | Use the **accessibility migration analysis** (`03_components/<component>/accessibility-migration-analysis.md`). |
+| **4. Accessibility** | Use the **component accessibility specification** (`03_components/<component>/component-accessibility-specification.md`). |
 | **5. Styling** | **Step 6: Migrate rendering & styles from Spectrum CSS**. |
 | **6. Testing** | (Mentioned in steps as "confirm tests pass" — this guide makes it a full phase.) |
 | **7. Documentation** | **Step 7: Add stories for gen2 component** + per-component MDX docs page + public-API JSDoc on `Component.ts`. |
@@ -239,9 +239,12 @@ Use the decision tree under **Decision trees** below. If the answer is "split," 
 
 1. **Core:** Create `gen2/packages/core/components/<name>/` with `Component.base.ts`, `Component.types.ts`, `index.ts`.
 2. **SWC:** Create `gen2/packages/swc/components/<name>/` with `Component.ts`, `component.css`, `index.ts`, `swc-<tag>.ts`, `stories/`, `test/`.
-   - `index.ts` — class re-export only (`export * from './Component.js'`). No `defineElement`, no `HTMLElementTagNameMap`.
-   - `swc-<tag>.ts` — side-effect entry point that calls `defineElement('swc-<tag>', Component)` and declares the `HTMLElementTagNameMap` augmentation. Use `gen2/packages/swc/components/badge/swc-badge.ts` as the reference.
+   - `Component.ts`: declares `public static override readonly tagName = 'swc-<tag>'` as its first member. If the component renders other SWC elements in its shadow root or needs child elements to work, it imports their classes and lists them in `static dependencies`.
+   - `index.ts`: class re-export only (`export * from './Component.js'`). No registration, no `HTMLElementTagNameMap`.
+   - `swc-<tag>.ts`: registration file that declares the `HTMLElementTagNameMap` augmentation and calls `Component.define()`. Use `gen2/packages/swc/components/badge/swc-badge.ts` as the reference.
 3. **Wire up exports** in `package.json` with a `./components/<name>/swc-<tag>.js` export entry so the side-effect file is importable as `@adobe/spectrum-wc/components/<name>/swc-<tag>.js`.
+
+See [Element registration](../../../../02_style-guide/02_typescript/01_file-organization.md#element-registration) for the `tagName` and `dependencies` rules.
 
 See [Step 2](02_factor-rendering-out-of-1st-gen-component.md) and [Step 3](03_move-base-class-to-gen2-core.md) for directory layout, code structure, and reference implementations (Badge).
 
@@ -249,6 +252,7 @@ See [Step 2](02_factor-rendering-out-of-1st-gen-component.md) and [Step 3](03_mo
 
 - [ ] Core base class extends the right mixins (e.g. `SizedMixin`, `SpectrumElement`).
 - [ ] SWC class extends the core base (e.g. `extends BadgeBase`).
+- [ ] SWC class declares `tagName`, and `dependencies` lists every SWC element it renders or requires.
 - [ ] Imports resolve; build passes with minimal or stub implementation.
 
 ### Common problems and solutions
@@ -258,12 +262,16 @@ See [Step 2](02_factor-rendering-out-of-1st-gen-component.md) and [Step 3](03_mo
 | Wrong base or mixin | See Badge and [Step 2](02_factor-rendering-out-of-1st-gen-component.md). |
 | CSS not applied | Add `static override get styles()` and import the CSS module. See Badge. |
 | Package not exporting | Add a `./components/<name>/swc-<tag>.js` entry to the SWC `package.json` exports map. |
-| `defineElement` in `index.ts` | Move it to `swc-<tag>.ts`; `index.ts` should only re-export the class. |
+| Registration in `index.ts` | Move it to `swc-<tag>.ts`; `index.ts` should only re-export the class. |
+| `define()` throws "must declare its own static tagName" | Add `public static override readonly tagName = 'swc-<tag>'` to the concrete class. Base classes in core don't declare it. |
+| ESLint `no-restricted-imports` error on a `swc-*.js` import | Import the class instead and add it to `dependencies`. For a workflow icon, render its `Icon_*` SVG function inside `<swc-icon>` and add `Icon` to `dependencies`. |
+| An element in the shadow root doesn't upgrade | Add its class to `dependencies`. |
 
 ### Quality gate
 
 - [ ] All files exist, including `swc-<tag>.ts`; `nx build` (or equivalent) for the affected packages succeeds.
-- [ ] `import '@adobe/spectrum-wc/components/<name>/swc-<tag>.js'` registers the element; `import { Class } from '@adobe/spectrum-wc/<name>'` does not.
+- [ ] `import '@adobe/spectrum-wc/components/<name>/swc-<tag>.js'` registers the element and its dependencies; `import { Class } from '@adobe/spectrum-wc/<name>'` registers nothing.
+- [ ] ESLint passes; component modules don't import any `swc-*.js` file.
 
 ---
 
@@ -391,7 +399,8 @@ Adopt the shared [`FieldAssociationController`](../../../../../2nd-gen/packages/
 - Push the value with `setValue()`; pass `null` to exclude the field from `FormData` (unchecked, unselected, or disabled).
 - Restore `defaultValue` from the element's `formResetCallback`.
 - Forward the element's `formDisabledCallback` to the controller for the ancestor form / `<fieldset disabled>` cascade.
-- Compute effective disabled as the element's own `disabled` OR `fieldAssoc.formDisabled`, never the attribute alone.
+- Pass `getStatus: () => this.fieldStatus` and `host: this` to the controller, then read `fieldAssoc.disabled` for effective disabled from the authored status and the cascade. Never read a host `disabled` attribute; fields do not reflect one ([forms strategy §3.7](../../../05_strategies/forms-strategy-rfc.md#37-field-status-and-validation-sources)).
+- Write validity from one private `syncValidity()` that calls `setValidity()`, per [forms strategy §3.7](../../../05_strategies/forms-strategy-rfc.md#37-field-status-and-validation-sources).
 
 `swc-text-field` is the reference adoption. Name the public API from its [naming table](../../../05_strategies/forms-strategy-rfc.md#4-naming-table) so property, slot, and event names match; do not invent per-component names, and align text-like fields and pickers to the same table.
 
@@ -404,7 +413,7 @@ Adopt the shared [`FieldAssociationController`](../../../../../2nd-gen/packages/
 - [ ] Invalid prop combinations emit `window.__swc.warn()` when debug is on (where the component has combination rules).
 - [ ] Every applicable dev-warning category is covered: enum values, required properties, conditionally required properties, mutually exclusive/no-effect combinations, required slots, allowed children.
 - [ ] Dev-warning checks use the shared helpers (`validateEnum`, `warnIf`, `validateRequiredSlot`, `validateAllowedChildren`) rather than hand-rolled `includes()` + `warn()` code.
-- [ ] **Form fields:** the field adopts `FieldAssociationController` for form participation (value with `null` exclusion, `defaultValue` reset, and the disabled cascade) rather than hand-wiring `ElementInternals`; `static formAssociated = true`, `attachInternals()`, and `setValidity()` stay on the element; effective disabled is `disabled || fieldAssoc.formDisabled`; and property, slot, and event names match the forms strategy naming table. (Populating validity via `setValidity()` is deferred to the labelling and render work; do not block on it.)
+- [ ] **Form fields:** the field adopts `FieldAssociationController` for form participation (value with `null` exclusion, `defaultValue` reset, and the disabled cascade) rather than hand-wiring `ElementInternals`; `static formAssociated = true`, `attachInternals()`, and `setValidity()` stay on the element; the controller receives `getStatus: () => this.fieldStatus` and `host: this`, and effective disabled is `fieldAssoc.disabled`; validity is written by a private `syncValidity()` per the forms strategy; and property, slot, and event names match the forms strategy naming table.
 
 ### Common problems and solutions
 
@@ -430,11 +439,11 @@ If you are renaming or removing a public prop or attribute, confirm with the tea
 
 ## Phase 4: Accessibility
 
-**Goal:** Implement the accessibility requirements defined in the component's **accessibility migration analysis** (`CONTRIBUTOR-DOCS/03_project-planning/03_components/<component>/accessibility-migration-analysis.md`). That document is the source of truth for this phase — implement exactly what it specifies, cross-referencing the repo’s [Accessibility testing](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/01_contributor-guides/09_accessibility-testing.md) guide and the PR template’s accessibility checklist.
+**Goal:** Implement the accessibility requirements defined in the **component accessibility specification** (`CONTRIBUTOR-DOCS/03_project-planning/03_components/<component>/component-accessibility-specification.md`). That document is the source of truth for this phase — implement exactly what it specifies, cross-referencing the repo’s [Accessibility testing](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/01_contributor-guides/09_accessibility-testing.md) guide and the PR template’s accessibility checklist.
 
 ### What to do
 
-1. **Read the component's accessibility migration analysis** — `CONTRIBUTOR-DOCS/03_project-planning/03_components/<component>/accessibility-migration-analysis.md`. The analysis defines the APG pattern (if any), required ARIA roles/states/properties, shadow DOM considerations, accessibility tree shape, keyboard and focus behavior, and the testing checklist. **Everything you implement in this phase flows from that document.**  
+1. **Read the component accessibility specification** — `CONTRIBUTOR-DOCS/03_project-planning/03_components/<component>/component-accessibility-specification.md`. The analysis defines the APG pattern (if any), required ARIA roles/states/properties, shadow DOM considerations, accessibility tree shape, keyboard and focus behavior, and the testing checklist. **Everything you implement in this phase flows from that document.**
 2. **Follow the [Accessibility testing](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/01_contributor-guides/09_accessibility-testing.md) guide** and the PR template checklist.
 3. **Use gen2 Storybook accessibility guides:** `gen2/packages/swc/.storybook/guides/accessibility-guides/` — codebase-specific a11y patterns and docs surfaced in Storybook (complement the contributor guide and APG).
 4. **Identify the APG pattern** for your component type (e.g. button, combobox) — [WCAG ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/patterns/).
@@ -446,7 +455,7 @@ If you are renaming or removing a public prop or attribute, confirm with the tea
 
 ### What to check
 
-- [ ] The component's accessibility migration analysis doc exists and has been read in full.
+- [ ] The component accessibility specification doc exists and has been read in full.
 - [ ] All requirements in the analysis are implemented.
 - [ ] ARIA and semantics match the chosen APG pattern that the analysis identified.
 - [ ] Component behaves as expected with screen reader.
@@ -471,7 +480,7 @@ Prefer native events when they give the right semantics (e.g. `click`). Add cust
 
 ### Quality gate
 
-- [ ] Component's accessibility migration analysis doc exists and all its requirements are implemented.
+- [ ] The component accessibility specification doc exists and all its requirements are implemented.
 - [ ] Keyboard and ARIA implemented per the analysis.
 - [ ] APG pattern identified and linked
 - [ ] Keyboard and ARIA implemented
@@ -539,7 +548,7 @@ For troubleshooting and detailed patterns (e.g. 1st-gen Constructable Stylesheet
 3. **Storybook play functions:** Add play functions for defaults, variants, keyboard.
 4. **Visual regression stories:** Add dedicated `test/vrt/*.vrt.ts` stories for dense visual coverage. See [Visual regression testing](../../../../02_style-guide/04_testing/04_visual-regresssion-testing.md).
 5. **Coverage:** Main props, variants, user actions, visual states, global styles, and public custom properties when applicable.
-6. **Dev-warning tests:** For every dev-warning check added in Phase 3/4, add a pair of test cases (fires for the invalid/missing case, silent for the valid case) using `withWarningSpy` from `@spectrum-web-components/swc/utils/test-utils`. See the **Testing deprecation warnings** pattern in [Debug and validation](../../../../02_style-guide/02_typescript/17_debug-validation.md#testing-deprecation-warnings), which applies to all warning categories, not just deprecations.
+6. **Dev-warning tests:** For every dev-warning check added in Phase 3/4, add a pair of test cases (fires for the invalid/missing case, silent for the valid case) using `withWarningSpy` from `@swc-test-helpers/dom`. See the **Testing deprecation warnings** pattern in [Debug and validation](../../../../02_style-guide/02_typescript/17_debug-validation.md#testing-deprecation-warnings), which applies to all warning categories, not just deprecations.
 
 Follow the two-file layout (`test/<component>.test.ts`, `test/<component>.a11y.spec.ts`). See the [gen2 testing conventions](../../../../01_contributor-guides/11_gen2_testing.md) and reference implementations in `link/test/`, `checkbox/test/`, `badge/test/`, etc.
 
@@ -560,7 +569,7 @@ Follow the two-file layout (`test/<component>.test.ts`, `test/<component>.a11y.s
 | Shadow DOM | Use `shadowRoot.querySelector` and the test utils the repo provides. |
 | A11y rules too strict | Tune rules in the a11y config if needed; do not disable without team agreement. |
 | VRT file is too large | Split by concern: permutations, global styles, custom properties. Keep reusable mechanics in `.storybook/helpers`. |
-| Native dismissal (Escape, outside/backdrop click) won't fire | `@storybook/test`'s `userEvent` is synthetic (`isTrusted === false`); browser-native `popover`/`<dialog>` light-dismiss ignores it. Test the native path in the Playwright a11y spec (`test/<component>.a11y.spec.ts`) with trusted input, not in a play function (`vitest/browser` throws in the dev Storybook). See [Native dismissal and trusted input](../../../../02_style-guide/04_testing/02_storybook-testing.md#native-dismissal-and-trusted-input). |
+| Native dismissal (Escape, outside/backdrop click) won't fire | `storybook/test`'s `userEvent` is synthetic (`isTrusted === false`); browser-native `popover`/`<dialog>` light-dismiss ignores it. Test the native path in the Playwright a11y spec (`test/<component>.a11y.spec.ts`) with trusted input, not in a play function (`vitest/browser` throws in the dev Storybook). See [Native dismissal and trusted input](../../../../02_style-guide/04_testing/02_storybook-testing.md#native-dismissal-and-trusted-input). |
 
 ### Quality gate
 
@@ -665,7 +674,8 @@ Use these when you are not sure how to structure the migration.
 
 - **Small, fixed set** (e.g. size: S/M/L): Use a **string attribute** and reflect it; use a const array for type and Storybook options.
 - Match the **primary role** of the component (button, listbox, combobox, dialog, etc.) to native HTML or an existing accessible [pattern](https://www.w3.org/WAI/ARIA/apg/patterns/).
-- **Boolean toggles** (e.g. disabled, readonly): Use **boolean attributes** and reflect.
+- **Boolean toggles** (e.g. pending, emphasized): Use **boolean attributes** and reflect.
+- **Form-field status** (`disabled`, `invalid`, `valid`, `readonly`): Use one mutually exclusive `field-status` attribute instead of separate booleans, per [forms strategy RFC §3.7](../../../05_strategies/forms-strategy-rfc.md#37-field-status-and-validation-sources).
 - **Stop and ask** when the 1st-gen uses a different pattern (e.g. only classes) and you want to change to attributes.
 
 ### What accessibility pattern applies?
@@ -685,7 +695,7 @@ Use Badge as the reference implementation:
 | **Concrete class** | — | — | `Badge.ts` (extends BadgeBase, render, styles) |
 | **Types** | Own types | `Badge.types.ts` (VARIANTS_*, FixedValues, BadgeVariant) | Imports from core |
 | **CSS** | `badge.css.ts` (Constructable) | — | `badge.css` (plain CSS module) |
-| **Stories** | `stories/badge.stories.ts` | — | `stories/badge.stories.ts` (getStorybookHelpers, argTypes from component) |
+| **Stories** | `stories/badge.stories.ts` | — | `stories/badge.stories.ts` (built-in render for Playground and Overview, `html` templates elsewhere; argTypes generated by Storybook) |
 | **Tests** | `test/badge.test.ts`, `badge.a11y.spec.ts` | — | `test/badge.test.ts`, `test/badge.a11y.spec.ts` |
 
 **Paths:**

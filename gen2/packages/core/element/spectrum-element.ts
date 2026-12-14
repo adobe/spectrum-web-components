@@ -12,9 +12,18 @@
 
 import { LitElement } from 'lit';
 
+import { defineElement } from './define-element.js';
+import { ScopedRenderMixin } from './scoped-registry.js';
 import { coreVersion, version } from './version.js';
 
-export class SpectrumElement extends LitElement {
+/**
+ * A class that can define itself in a custom element registry.
+ */
+export interface DefinableElement {
+  define(registry?: CustomElementRegistry): void;
+}
+
+export class SpectrumElement extends ScopedRenderMixin(LitElement) {
   /**
    * @internal
    */
@@ -24,6 +33,45 @@ export class SpectrumElement extends LitElement {
    * @internal
    */
   static CORE_VERSION = coreVersion;
+
+  /**
+   * The custom element name that `define()` uses. Each concrete component
+   * declares its own.
+   *
+   * @internal
+   */
+  declare static readonly tagName?: string;
+
+  /**
+   * Elements this component renders in its shadow root, and child elements it
+   * needs to work, such as `swc-tab` for `swc-tabs`. `define()` defines them in
+   * the same registry first.
+   *
+   * @internal
+   */
+  static readonly dependencies: readonly DefinableElement[] = [];
+
+  /**
+   * Defines this component and its `dependencies` in `registry`. The global
+   * registry is the default. Pass a scoped registry to use more than one
+   * version of Spectrum Web Components on a page.
+   *
+   * @param registry - The registry to define the elements in.
+   */
+  static define(registry: CustomElementRegistry = customElements): void {
+    if (
+      !Object.prototype.hasOwnProperty.call(this, 'tagName') ||
+      !this.tagName
+    ) {
+      throw new Error(
+        `${this.name} must declare its own static tagName before it can be defined.`
+      );
+    }
+    for (const dependency of this.dependencies) {
+      dependency.define(registry);
+    }
+    defineElement(this.tagName, this, registry);
+  }
 }
 
 /**
@@ -150,9 +198,15 @@ export function recordAffectedElement(
   }
 }
 
-// Enabled in every environment except production (the ecosystem convention);
-// a production build strips this block via dead-code elimination.
-if (process.env.NODE_ENV !== 'production') {
+/**
+ * Creates the dev-mode `window.__swc` API. Keeps the settings that the page
+ * put on `window.__swc` before the first component loaded, including
+ * `DEBUG: false`, which also turns off the dev-mode notice. Runs once when this
+ * module loads outside production; exported so tests can run it again.
+ *
+ * @internal
+ */
+export function installDevMode(): void {
   const ignoreWarningTypes = {
     default: false,
     accessibility: false,
@@ -187,7 +241,7 @@ if (process.env.NODE_ENV !== 'production') {
 
   window.__swc = {
     ...window.__swc,
-    DEBUG: true,
+    DEBUG: window.__swc?.DEBUG ?? true,
     ignoreWarningLocalNames: {
       ...(window.__swc?.ignoreWarningLocalNames || {}),
     },
@@ -252,10 +306,18 @@ if (process.env.NODE_ENV !== 'production') {
     },
   };
 
-  window.__swc.warn(
-    undefined,
-    'Spectrum Web Components is in dev mode. Not recommended for production!',
-    'https://spectrum-web-components.adobe.com/dev-mode/',
-    { type: 'default' }
-  );
+  if (window.__swc.DEBUG) {
+    window.__swc.warn(
+      undefined,
+      'Spectrum Web Components is in dev mode. Not recommended for production!',
+      'https://spectrum-web-components.adobe.com/?path=/docs/guides-dev-mode-warnings--docs',
+      { type: 'default' }
+    );
+  }
+}
+
+// Enabled in every environment except production (the ecosystem convention);
+// a production build strips this call via dead-code elimination.
+if (process.env.NODE_ENV !== 'production') {
+  installDevMode();
 }

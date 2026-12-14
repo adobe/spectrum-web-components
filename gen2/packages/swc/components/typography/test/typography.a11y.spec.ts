@@ -11,8 +11,7 @@
  */
 
 import { expect, test } from '@playwright/test';
-
-import { gotoStory } from '../../../utils/a11y-helpers.js';
+import { gotoStory } from '@swc-test-helpers/playwright';
 
 /**
  * Accessibility tests for Typography styles
@@ -22,9 +21,8 @@ import { gotoStory } from '../../../utils/a11y-helpers.js';
  * is no custom element to upgrade, that visibility check alone is sufficient.
  *
  * ARIA snapshot tests validate the accessibility tree structure.
- * aXe WCAG compliance and color contrast validation are run via
- * test-storybook (see .storybook/test-runner.ts). Both are included
- * in the `test:a11y` command.
+ * aXe WCAG compliance and color contrast validation run on every story in
+ * Vitest through addon-a11y (`yarn test`).
  */
 
 test.describe('Typography - ARIA Snapshots', () => {

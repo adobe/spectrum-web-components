@@ -11,8 +11,8 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect } from 'storybook/test';
 
 import '../stories/demo-hosts.js';
 
@@ -174,6 +174,44 @@ export const MissingAccessibleNameTest: Story = {
         host.remove();
       })
     );
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Label with no labelable control
+// ──────────────────────────────────────────────────────────────
+
+export const NoControlLabelTest: Story = {
+  render: () => html`
+    <demo-labelling-host id="with-control">
+      <span slot="label">Linked</span>
+    </demo-labelling-host>
+    <demo-labelling-host id="no-control" no-control>
+      <span slot="label">Unlinked</span>
+    </demo-labelling-host>
+  `,
+  parameters: {
+    // reason: the `no-control` host keeps its inner input but renders an unlinked `<span>` label, so axe's `label` fails by design.
+    a11y: { test: 'todo' },
+  },
+  play: async ({ canvasElement, step }) => {
+    const get = (id: string) =>
+      canvasElement.querySelector<DemoLabellingHost>(`#${id}`)!;
+
+    await step('a forId renders a `<label for>`', () => {
+      const label = get('with-control').shadowRoot?.querySelector(
+        'label.swc-FormFieldLabel'
+      );
+      expect(label?.getAttribute('for')).toBe('demo-labelling-host-input');
+    });
+
+    await step('an undefined forId renders a `<span>` label', () => {
+      const root = get('no-control').shadowRoot;
+      expect(root?.querySelector('label')).toBeNull();
+      const label = root?.querySelector('span.swc-FormFieldLabel');
+      expect(label).toBeTruthy();
+      expect(label?.querySelector('slot[name="label"]')).toBeTruthy();
+    });
   },
 };
 

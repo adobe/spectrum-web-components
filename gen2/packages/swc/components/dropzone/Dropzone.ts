@@ -59,6 +59,8 @@ import styles from './dropzone.css';
  * @cssprop --swc-illustrated-message-illustration-color - Illustration color cascaded into a slotted `swc-illustrated-message`. Unset by default; overridden to the accent-content-color-default token in the dragged state.
  */
 export class Dropzone extends DropzoneBase {
+  public static override readonly tagName = 'swc-dropzone';
+
   // ───────────────────
   //     API ADDITIONS
   // ───────────────────
@@ -178,7 +180,7 @@ export class Dropzone extends DropzoneBase {
       this,
       true,
       `<${this.localName}> requires an accessible name describing the upload purpose.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-dropzone--docs',
+      'https://spectrum-web-components.adobe.com/?path=/docs/components-drop-zone--docs',
       {
         type: 'accessibility',
         issues: [

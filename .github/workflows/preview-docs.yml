@@ -33,17 +33,6 @@ jobs:
       ## --- SETUP --- ##
       - name: Check out code
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-
-      - name: Use Node version from .nvmrc
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: yarn
-
-      - name: Enable Corepack
-        run: corepack enable
 
       - name: Generate PR hash
         id: pr_hash
@@ -53,30 +42,18 @@ jobs:
           echo "hash=${pr_hash}" >> "$GITHUB_OUTPUT"
           echo "Generated PR hash: ${pr_hash}"
 
-      ## --- YARN CACHE --- ##
-      - name: Check for cached dependencies
-        continue-on-error: true
-        id: cache-dependencies
-        uses: actions/cache@v6
+      - name: Setup Job and Install Dependencies
+        uses: ./.github/actions/setup-job
         with:
-          path: |
-            .cache/yarn
-            node_modules
-          key: ubuntu-26.04-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock') }}
+          skip-build: 'true'
+          cache-node-modules: 'true'
 
-      ## --- INSTALL & BUILD --- ##
-      - name: Install dependencies
-        shell: bash
-        run: yarn install --immutable
+      - name: Build all generations in parallel
+        # build:gen2 also runs `yarn workspace @adobe/spectrum-wc analyze`.
+        run: yarn run-p build:gen2 build:1st-gen
 
-      - name: Build all generations
-        run: yarn build
-
-      - name: Generate Custom Elements Manifest
+      - name: Generate Custom Elements Manifest (1st-gen)
         run: yarn workspace @spectrum-web-components/1st-gen docs:analyze
-
-      - name: Analyze gen2 components
-        run: yarn workspace @adobe/spectrum-wc analyze
 
       - name: Generate LLM reference files
         run: yarn generate:llms
@@ -87,84 +64,107 @@ jobs:
       - name: Move CEM to Storybook directory
         run: cp 1st-gen/projects/documentation/custom-elements.json 1st-gen/storybook/
 
-      - name: Build documentation with path prefix
+      - name: Generate gen2 contributor docs
+        # Generate once before building both gen2 Storybooks so they don't
+        # rewrite `.storybook/preview.ts` or `.storybook/contributor-docs/`.
+        run: yarn workspace @adobe/spectrum-wc generate:contributor-docs
+
+      - name: Build preview sites in parallel
         env:
-          SWC_DIR: ${{ steps.pr_hash.outputs.hash }}/docs/gen1-docs
+          PR_HASH: ${{ steps.pr_hash.outputs.hash }}
         run: |
-          yarn workspace @spectrum-web-components/1st-gen docs:build
+          set -euo pipefail
 
-      - name: Build Gen1 Storybook
-        env:
-          # Cross-link to this PR's gen2 preview (prod-mode build) instead of
-          # the default production URL.
-          SWC_GEN2_STORYBOOK_URL: https://swcpreviews.z13.web.core.windows.net/${{ steps.pr_hash.outputs.hash }}/docs/gen2-storybook-prod/
-        run: yarn workspace @spectrum-web-components/1st-gen storybook:build
+          # Run three race-free lanes in parallel, capturing each lane's output
+          # into its own log file so logs stay readable instead of interleaving:
+          # 1. Gen1 docs
+          # 2. Gen1 Storybook
+          # 3. Gen2 Storybook (dev then prod sequentially so they never share
+          #    Storybook's manager cache concurrently; both finish well within
+          #    Gen1 docs build time)
+          SWC_DIR="${PR_HASH}/docs/gen1-docs" \
+            yarn workspace @spectrum-web-components/1st-gen docs:build > /tmp/gen1-docs.log 2>&1 &
+          pid_gen1_docs=$!
 
-      - name: Build Gen2 Storybook (dev mode)
-        env:
-          # Full dev-mode story set (internal stories, .test.ts fixtures,
-          # .vrt.ts). `storybook build` only defaults NODE_ENV to production
-          # when unset, so setting it explicitly here keeps the dev story set.
-          NODE_ENV: development
-        run: yarn workspace @adobe/spectrum-wc storybook:build --output-dir storybook-static-dev
+          SWC_GEN2_STORYBOOK_URL="https://swcpreviews.z13.web.core.windows.net/${PR_HASH}/docs/gen2-storybook-prod/" \
+            yarn workspace @spectrum-web-components/1st-gen storybook:build > /tmp/gen1-sb.log 2>&1 &
+          pid_gen1_sb=$!
 
-      - name: Build Gen2 Storybook (prod mode)
-        # No NODE_ENV override: this is the same production-trimmed build
-        # that publish-gen2-docs.yml deploys to the live site, so
-        # reviewers can validate exactly what will end up on prod.
-        env:
-          # Cross-link to this PR's gen1 preview instead of the default
-          # production URL.
-          SWC_GEN1_STORYBOOK_URL: https://swcpreviews.z13.web.core.windows.net/${{ steps.pr_hash.outputs.hash }}/docs/gen1-storybook/
-        run: yarn workspace @adobe/spectrum-wc storybook:build --output-dir storybook-static-prod
+          (
+            NODE_ENV=development \
+              yarn workspace @adobe/spectrum-wc exec storybook build --output-dir storybook-static-dev
+            SWC_GEN1_STORYBOOK_URL="https://swcpreviews.z13.web.core.windows.net/${PR_HASH}/docs/gen1-storybook/" \
+              yarn workspace @adobe/spectrum-wc exec storybook build --output-dir storybook-static-prod
+          ) > /tmp/gen2-sb.log 2>&1 &
+          pid_gen2_sb=$!
+
+          rc_gen1_docs=0
+          wait "$pid_gen1_docs" || rc_gen1_docs=$?
+          rc_gen1_sb=0
+          wait "$pid_gen1_sb" || rc_gen1_sb=$?
+          rc_gen2_sb=0
+          wait "$pid_gen2_sb" || rc_gen2_sb=$?
+
+          echo "::group::Gen1 documentation build (exit ${rc_gen1_docs})"
+          cat /tmp/gen1-docs.log
+          echo "::endgroup::"
+
+          echo "::group::Gen1 Storybook build (exit ${rc_gen1_sb})"
+          cat /tmp/gen1-sb.log
+          echo "::endgroup::"
+
+          echo "::group::Gen2 Storybook builds (dev + prod) (exit ${rc_gen2_sb})"
+          cat /tmp/gen2-sb.log
+          echo "::endgroup::"
+
+          if [ "$rc_gen1_docs" -ne 0 ] || [ "$rc_gen1_sb" -ne 0 ] || [ "$rc_gen2_sb" -ne 0 ]; then
+            echo "::error::Preview build failed (gen1-docs=${rc_gen1_docs}, gen1-sb=${rc_gen1_sb}, gen2-sb=${rc_gen2_sb})"
+            exit 1
+          fi
 
       ## --- DEPLOY TO AZURE BLOB STORAGE --- ##
       - name: Setup AzCopy
         uses: ./.github/actions/setup-azcopy
 
-      - name: Deploy Gen1 documentation to Azure Blob Storage
+      - name: Deploy all previews to Azure Blob Storage in parallel
         env:
           PR_HASH: ${{ steps.pr_hash.outputs.hash }}
         run: |
-          echo "Uploading Gen1 documentation to ${PR_HASH}/docs/gen1-docs/"
+          set -euo pipefail
+
           azcopy copy "1st-gen/projects/documentation/dist/*" \
             "https://swcpreviews.blob.core.windows.net/\$web/${PR_HASH}/docs/gen1-docs/" \
             --recursive \
-            --from-to LocalBlob
-          echo "✅ Gen1 documentation uploaded successfully"
+            --from-to LocalBlob &
+          pid_gen1_docs=$!
 
-      - name: Deploy Gen1 Storybook to Azure Blob Storage
-        env:
-          PR_HASH: ${{ steps.pr_hash.outputs.hash }}
-        run: |
-          echo "Uploading Gen1 Storybook to ${PR_HASH}/docs/gen1-storybook/"
           azcopy copy "1st-gen/projects/documentation/dist/storybook/*" \
             "https://swcpreviews.blob.core.windows.net/\$web/${PR_HASH}/docs/gen1-storybook/" \
             --recursive \
-            --from-to LocalBlob
-          echo "✅ Gen1 Storybook uploaded successfully"
+            --from-to LocalBlob &
+          pid_gen1_sb=$!
 
-      - name: Deploy Gen2 Storybook (dev mode) to Azure Blob Storage
-        env:
-          PR_HASH: ${{ steps.pr_hash.outputs.hash }}
-        run: |
-          echo "Uploading Gen2 Storybook (dev) to ${PR_HASH}/docs/gen2-storybook-dev/"
           azcopy copy "gen2/packages/swc/storybook-static-dev/*" \
             "https://swcpreviews.blob.core.windows.net/\$web/${PR_HASH}/docs/gen2-storybook-dev/" \
             --recursive \
-            --from-to LocalBlob
-          echo "✅ Gen2 Storybook (dev) uploaded successfully"
+            --from-to LocalBlob &
+          pid_gen2_dev=$!
 
-      - name: Deploy Gen2 Storybook (prod mode) to Azure Blob Storage
-        env:
-          PR_HASH: ${{ steps.pr_hash.outputs.hash }}
-        run: |
-          echo "Uploading Gen2 Storybook (prod) to ${PR_HASH}/docs/gen2-storybook-prod/"
           azcopy copy "gen2/packages/swc/storybook-static-prod/*" \
             "https://swcpreviews.blob.core.windows.net/\$web/${PR_HASH}/docs/gen2-storybook-prod/" \
             --recursive \
-            --from-to LocalBlob
-          echo "✅ Gen2 Storybook (prod) uploaded successfully"
+            --from-to LocalBlob &
+          pid_gen2_prod=$!
+
+          status=0
+          wait "$pid_gen1_docs" || status=1
+          wait "$pid_gen1_sb" || status=1
+          wait "$pid_gen2_dev" || status=1
+          wait "$pid_gen2_prod" || status=1
+          if [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+          echo "✅ All previews uploaded successfully"
 
       - name: Set deployment URLs
         id: deploy
@@ -240,6 +240,9 @@ jobs:
 
       - name: Setup Job and Install Dependencies
         uses: ./.github/actions/setup-job
+        with:
+          skip-build: 'true'
+          cache-node-modules: 'true'
 
       - name: Install Chromium
         run: cd 1st-gen && yarn playwright install --with-deps chromium
@@ -267,8 +270,6 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - name: Generate PR hash
         id: pr_hash
         run: |

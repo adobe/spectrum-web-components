@@ -14,13 +14,16 @@ import { CSSResultArray, html, TemplateResult } from 'lit';
 
 import { MenuBase } from '@adobe/spectrum-wc-core/components/menu';
 
+import { MenuSeparator } from '../menu-separator/MenuSeparator.js';
+import { MenuItem } from './MenuItem.js';
+
 import styles from './menu.css';
 
 /**
  * A menu is a list of actions or options anchored to an externally-referenced
- * trigger, following the menu-button pattern. `swc-menu-item` rows
- * (`swc-menu-group` and `swc-divider` as a separator join in a later
- * migration phase) render in a shadow-internal `role="menu"` surface.
+ * trigger, following the menu-button pattern. `swc-menu-item` rows and
+ * `swc-menu-separator` lines (`swc-menu-group` joins in a later migration
+ * phase) render in a shadow-internal `role="menu"` surface.
  *
  * The behavior (trigger and ARIA wiring, positioning, keyboard navigation,
  * and event dispatch) lives in `MenuBase`; this class supplies only the
@@ -32,12 +35,14 @@ import styles from './menu.css';
  *
  * @example
  * <swc-menu>
- *   <swc-menu-item>Cut</swc-menu-item>
- *   <swc-menu-item>Copy</swc-menu-item>
- *   <swc-menu-item>Paste</swc-menu-item>
+ *   <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
+ *   <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
+ *   <swc-menu-item><span slot="label">Paste</span></swc-menu-item>
  * </swc-menu>
  *
- * @slot - `swc-menu-item` elements.
+ * @slot - `swc-menu-item` and `swc-menu-separator` elements.
+ *
+ * @cssprop --swc-menu-item-padding-inline - Inline padding of each row and inline inset of each separator. Set on the host; defaults per `size`.
  *
  * @fires swc-open - Dispatched when the menu begins opening.
  * @fires swc-after-open - Dispatched after the open transition completes.
@@ -45,6 +50,9 @@ import styles from './menu.css';
  * @fires swc-after-close - Dispatched after the close transition completes.
  */
 export class Menu extends MenuBase {
+  public static override readonly tagName = 'swc-menu';
+  public static override readonly dependencies = [MenuItem, MenuSeparator];
+
   public static override get styles(): CSSResultArray {
     return [styles];
   }

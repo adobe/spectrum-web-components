@@ -12,10 +12,10 @@
 /// <reference types="./storybook-env.d.ts" />
 
 import { GithubIcon, OutlineIcon } from '@storybook/icons';
-import { addons, types, useGlobals } from '@storybook/manager-api';
 import React from 'react';
 import { Button, ToggleButton } from 'storybook/internal/components';
 import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
+import { addons, types, useGlobals } from 'storybook/manager-api';
 import type { ThemeVars } from 'storybook/theming';
 
 import { Icon_FileText } from '../../icons/src/FileText.js';
@@ -140,8 +140,8 @@ const createManagerTheme = (theme: string): ThemeVars => {
 
 // The Theme toolbar global themes the Storybook UI as well as the stories.
 // `manager-head.html` already applied the URL's theme class before this
-// bundle loaded; `light` matches `initialGlobals` in preview.ts.
-const initialTheme = getThemeFromUrl() ?? 'light';
+// bundle loaded; `adaptive` matches `initialGlobals` in preview.ts.
+const initialTheme = getThemeFromUrl() ?? 'adaptive';
 
 addons.register('swc/theme', (api) => {
   let theme = initialTheme;

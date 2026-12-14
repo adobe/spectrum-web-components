@@ -19,6 +19,7 @@ import {
   MeterBase,
   type MeterVariant,
 } from '@adobe/spectrum-wc-core/components/meter';
+import { stringAttribute } from '@adobe/spectrum-wc-core/utils';
 
 import sharedStyles from '../../stylesheets/_lit-styles/linear-progress-base.css';
 import styles from './meter.css';
@@ -51,6 +52,8 @@ import styles from './meter.css';
  * @cssprop --swc-linear-progress-top-to-text - Spacing between the bar and the text. Defaults to the size-specific component top-to-text token.
  */
 export class Meter extends MeterBase {
+  public static override readonly tagName = 'swc-meter';
+
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────
@@ -62,7 +65,12 @@ export class Meter extends MeterBase {
 
   // Re-declare so the `reflect: true` setting from the base is honored on
   // the concrete element class (ES2022 class-field semantics).
-  @property({ type: String, reflect: true })
+  @property({
+    type: String,
+    reflect: true,
+    // A removed attribute resets to the default rather than `null`.
+    converter: stringAttribute('informative'),
+  })
   public override variant: MeterVariant = 'informative';
 
   // ──────────────────────────────

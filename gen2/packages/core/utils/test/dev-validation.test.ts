@@ -11,8 +11,8 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect } from 'storybook/test';
 
 import {
   isDebug,
@@ -84,6 +84,26 @@ export const DevValidationTest: Story = {
           url: URL,
         });
         expect(warnCalls.length).toBe(0);
+      })
+    );
+
+    await step('validateEnum validates numeric enums', () =>
+      withWarningSpy((warnCalls) => {
+        const el = document.createElement('div');
+        validateEnum(el, {
+          prop: 'size',
+          value: 100,
+          valid: [100, 200],
+          url: URL,
+        });
+        expect(warnCalls.length).toBe(0);
+        validateEnum(el, {
+          prop: 'size',
+          value: 999,
+          valid: [100, 200],
+          url: URL,
+        });
+        expect(String(warnCalls[0]?.[1] || '')).toContain('Received "999"');
       })
     );
 
