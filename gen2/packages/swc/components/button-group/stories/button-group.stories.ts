@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   BUTTON_GROUP_ALIGNMENTS,
@@ -26,46 +25,6 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes } = getStorybookHelpers('swc-button-group');
-
-argTypes.size = {
-  ...argTypes.size,
-  control: { type: 'select' },
-  options: [...BUTTON_GROUP_SIZES],
-  table: {
-    category: 'attributes',
-    defaultValue: { summary: 'm' },
-  },
-};
-
-argTypes.orientation = {
-  ...argTypes.orientation,
-  control: { type: 'select' },
-  options: [...BUTTON_GROUP_ORIENTATIONS],
-  table: {
-    category: 'attributes',
-    defaultValue: { summary: 'horizontal' },
-  },
-};
-
-argTypes.align = {
-  ...argTypes.align,
-  control: { type: 'select' },
-  options: [...BUTTON_GROUP_ALIGNMENTS],
-  table: {
-    category: 'attributes',
-    defaultValue: { summary: 'start' },
-  },
-};
-
-argTypes.disabled = {
-  ...argTypes.disabled,
-  table: {
-    category: 'attributes',
-    defaultValue: { summary: 'false' },
-  },
-};
 
 /**
  * A button group clusters related actions together, providing consistent spacing,
@@ -82,20 +41,16 @@ argTypes.disabled = {
 const meta: Meta = {
   title: 'Button group',
   component: 'swc-button-group',
-  args,
-  argTypes,
-  render: (renderArgs) => html`
-    <swc-button-group
-      orientation=${renderArgs.orientation ?? 'horizontal'}
-      size=${renderArgs.size ?? 'm'}
-      align=${renderArgs.align ?? 'start'}
-      ?disabled=${renderArgs.disabled}
-    >
-      <swc-button>Save</swc-button>
-      <swc-button>Cancel</swc-button>
-      <swc-button>Reset</swc-button>
-    </swc-button-group>
-  `,
+  args: {
+    size: 'm',
+    orientation: 'horizontal',
+    align: 'start',
+    'default-slot': [
+      '<swc-button>Save</swc-button>',
+      '<swc-button>Cancel</swc-button>',
+      '<swc-button>Reset</swc-button>',
+    ].join('\n'),
+  },
   parameters: {
     docs: {
       subtitle:
@@ -181,6 +136,9 @@ export const Sizes: Story = {
     )}
   `,
   tags: ['options'],
+  parameters: {
+    flexLayout: 'column-center',
+  },
 };
 
 export const Orientations: Story = {
@@ -195,6 +153,10 @@ export const Orientations: Story = {
     )}
   `,
   tags: ['options'],
+  parameters: {
+    flexLayout: 'column-center',
+    styles: { gap: 'var(--swc-spacing-500)' },
+  },
 };
 
 export const Alignment: Story = {

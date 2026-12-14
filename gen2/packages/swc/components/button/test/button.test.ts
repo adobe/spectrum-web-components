@@ -11,8 +11,14 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import {
+  ensureDocumentHasFocus,
+  getComponent,
+  getComponents,
+  withWarningSpy,
+} from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
 import { Button } from '@adobe/spectrum-wc/button';
 import {
@@ -23,12 +29,8 @@ import {
 } from '@adobe/spectrum-wc-core/components/button';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
+import '@adobe/spectrum-wc-icons/swc-icon-add.js';
 
-import {
-  getComponent,
-  getComponents,
-  withWarningSpy,
-} from '../../../utils/test-utils.js';
 import meta, {
   Accessibility,
   Anatomy,
@@ -308,6 +310,60 @@ export const PendingAriaAttributesTest: Story = {
   },
 };
 
+export const InvalidSizeTest: Story = {
+  render: () => html`
+    <swc-button size="M">Uppercase</swc-button>
+    <swc-button size="banana">Invalid</swc-button>
+    <swc-button>Default</swc-button>
+    <swc-button size="l">Large</swc-button>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const [upper, invalid, reference, large] = await getComponents<Button>(
+      canvasElement,
+      'swc-button'
+    );
+    const height = (button: Button): number =>
+      button.shadowRoot!.querySelector('button')!.getBoundingClientRect()
+        .height;
+
+    await step(
+      'keeps an uppercase or invalid size as written and renders medium',
+      () => {
+        expect(upper.getAttribute('size'), 'attribute stays "M"').toBe('M');
+        expect(invalid.getAttribute('size')).toBe('banana');
+        expect(height(upper), 'size="M" renders medium').toBe(
+          height(reference)
+        );
+        expect(height(invalid), 'invalid size renders medium').toBe(
+          height(reference)
+        );
+        expect(height(large), 'a valid size still differs').not.toBe(
+          height(reference)
+        );
+      }
+    );
+
+    await step('warns with the property and received value', () =>
+      withWarningSpy(async (warnCalls) => {
+        upper.size = 'XL' as Button['size'];
+        await upper.updateComplete;
+        expect(upper.getAttribute('size')).toBe('XL');
+        expect(String(warnCalls[0]?.[1] ?? '')).toMatch(/"size".*"XL"/);
+      })
+    );
+
+    await step('warns when an invalid size is set as an attribute', () =>
+      withWarningSpy(async (warnCalls) => {
+        upper.setAttribute('size', 'huge');
+        await upper.updateComplete;
+        expect(upper.getAttribute('size')).toBe('huge');
+        expect(upper.size).toBe('huge');
+        expect(String(warnCalls[0]?.[1] ?? '')).toMatch(/"size".*"huge"/);
+      })
+    );
+  },
+};
+
 // ──────────────────────────────────────────────────────────────
 // SECTION 3: Slots
 // ──────────────────────────────────────────────────────────────
@@ -512,17 +568,7 @@ export const StatesTest: Story = {
 export const DisabledBehaviorTest: Story = {
   render: () => html`
     <swc-button disabled>
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 36 36"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          d="M31.5 17H19V4.5a1 1 0 0 0-2 0V17H4.5a1 1 0 0 0 0 2H17v12.5a1 1 0 0 0 2 0V19h12.5a1 1 0 0 0 0-2z"
-        />
-      </svg>
+      <swc-icon-add slot="icon"></swc-icon-add>
       Save
     </swc-button>
   `,
@@ -568,17 +614,7 @@ export const DisabledBehaviorTest: Story = {
 export const IconOnlyPendingAriaTest: Story = {
   render: () => html`
     <swc-button accessible-label="Add item" pending>
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 36 36"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          d="M31.5 17H19V4.5a1 1 0 0 0-2 0V17H4.5a1 1 0 0 0 0 2H17v12.5a1 1 0 0 0 2 0V19h12.5a1 1 0 0 0 0-2z"
-        />
-      </svg>
+      <swc-icon-add slot="icon"></swc-icon-add>
     </swc-button>
   `,
   play: async ({ canvasElement, step }) => {
@@ -694,12 +730,16 @@ export const HostListenersTest: Story = {
     await step(
       'routes programmatic focus to internal button via delegatesFocus',
       async () => {
-        button.focus();
-        const activeElement = (button.renderRoot as ShadowRoot).activeElement;
-        expect(
-          activeElement?.tagName.toLowerCase(),
-          'delegatesFocus routes focus to internal <button>'
-        ).toBe('button');
+        ensureDocumentHasFocus(canvasElement);
+        // Retry focus while sibling test frames compete for it in Firefox.
+        await waitFor(() => {
+          button.focus();
+          const activeElement = (button.renderRoot as ShadowRoot).activeElement;
+          expect(
+            activeElement?.tagName.toLowerCase(),
+            'delegatesFocus routes focus to internal <button>'
+          ).toBe('button');
+        });
       }
     );
   },
@@ -775,6 +815,52 @@ export const InvalidFillStyleWarningTest: Story = {
           String(warnCalls[0]?.[1] || ''),
           'warning message mentions fill-style'
         ).toContain('fill-style');
+      })
+    );
+  },
+};
+
+export const InvalidStaticColorWarningTest: Story = {
+  render: () => html`
+    <swc-button>Label</swc-button>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const button = await getComponent<Button>(canvasElement, 'swc-button');
+    const inner = button.shadowRoot!.querySelector('button')!;
+    const defaultBackground = getComputedStyle(inner).backgroundColor;
+
+    await step(
+      'warns, keeps the value, and renders the default for an invalid static-color',
+      () =>
+        withWarningSpy(async (warnCalls) => {
+          button.staticColor = 'purple' as Button['staticColor'];
+          await button.updateComplete;
+
+          expect(
+            String(warnCalls[0]?.[1] || ''),
+            'warning names the property and received value'
+          ).toMatch(/"static-color".*"purple"/);
+          expect(
+            button.getAttribute('static-color'),
+            'attribute keeps the value set'
+          ).toBe('purple');
+          expect(
+            getComputedStyle(inner).backgroundColor,
+            'renders the default background'
+          ).toBe(defaultBackground);
+        })
+    );
+
+    await step('does not warn for valid static-color values', () =>
+      withWarningSpy(async (warnCalls) => {
+        for (const staticColor of BUTTON_STATIC_COLORS) {
+          button.staticColor = staticColor;
+          await button.updateComplete;
+        }
+        button.staticColor = undefined;
+        await button.updateComplete;
+
+        expect(warnCalls.length, 'no warnings for valid static-colors').toBe(0);
       })
     );
   },
@@ -896,19 +982,13 @@ export const PendingAndDisabledWarningTest: Story = {
 export const IconOnlyMissingLabelWarningTest: Story = {
   render: () => html`
     <swc-button>
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 36 36"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          d="M31.5 17H19V4.5a1 1 0 0 0-2 0V17H4.5a1 1 0 0 0 0 2H17v12.5a1 1 0 0 0 2 0V19h12.5a1 1 0 0 0 0-2z"
-        />
-      </svg>
+      <swc-icon-add slot="icon"></swc-icon-add>
     </swc-button>
   `,
+  parameters: {
+    // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<Button>(canvasElement, 'swc-button');
 
@@ -933,20 +1013,14 @@ export const IconOnlyMissingLabelWarningTest: Story = {
 export const LabelSlotUpdatesDynamicallyTest: Story = {
   render: () => html`
     <swc-button>
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 36 36"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          d="M31.5 17H19V4.5a1 1 0 0 0-2 0V17H4.5a1 1 0 0 0 0 2H17v12.5a1 1 0 0 0 2 0V19h12.5a1 1 0 0 0 0-2z"
-        />
-      </svg>
+      <swc-icon-add slot="icon"></swc-icon-add>
       Save
     </swc-button>
   `,
+  parameters: {
+    // reason: the play removes the label text, leaving an icon-only button with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<Button>(canvasElement, 'swc-button');
     // ObserveSlotText's MutationController fires as a microtask; a

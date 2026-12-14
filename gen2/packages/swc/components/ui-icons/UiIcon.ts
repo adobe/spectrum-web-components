@@ -22,26 +22,25 @@ import uiIconDirectionStyles from './ui-icon-direction.css';
 import uiIconSizeStyles from './ui-icon-sizes.css';
 
 /**
- * An internal icon renderer for Spectrum UI icons (chevrons, checkmarks, arrows, and
- * other control internals). The `icon` attribute selects the icon-set, and the
+ * Renders a Spectrum UI icon (chevrons, checkmarks, arrows, and other control
+ * internals) selected by name. The `icon` attribute selects the icon-set, and the
  * element renders the optically-tuned step that matches its `size`. Extends
  * `IconBase` for size and host-owned accessibility. A curated set of directional
- * icons (chevrons, arrows,corner-triangle) mirror automatically in RTL; consuming components do not
- * need their own mirror rule for these icons. Not published for consumers; used by
- * other swc components.
+ * icons (chevrons, arrows, corner-triangle) mirror automatically in RTL; consuming
+ * components do not need their own mirror rule for these icons. Rendered by Spectrum
+ * controls and available directly from `@adobe/spectrum-wc`.
  *
  * @element swc-ui-icon
- * @status internal
- * @since 2.0.0-beta.1
+ * @since 2.0.0-beta.5
  *
  * @example
  * <swc-ui-icon icon="chevron" size="m" accessible-label="Expand"></swc-ui-icon>
  *
  * @cssprop --swc-icon-color - Color of the icon.
- * @cssprop --swc-icon-inline-size - Inline size of the icon box.
- * @cssprop --swc-icon-block-size - Block size of the icon box.
  */
 export class UiIcon extends IconBase {
+  public static override readonly tagName = 'swc-ui-icon';
+
   /**
    * The logical UI icon to render, matching a key in the icon-set registry (for
    * example `chevron` or `corner-triangle`). Reflected so RTL mirroring can key off
@@ -67,9 +66,9 @@ export class UiIcon extends IconBase {
   protected override render(): TemplateResult {
     // Prefer the step for the current size; `resolveUiIconArt` falls back to the
     // nearest available step when a logical icon does not ship every step.
-    const art = resolveUiIconArt(UI_ICONS[this.icon], this.size);
+    const art = resolveUiIconArt(UI_ICONS[this.icon], this.resolvedSize);
     return html`
-      <span class="swc-Icon">${art}</span>
+      ${art}
     `;
   }
 }

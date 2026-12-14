@@ -16,11 +16,12 @@ import { IconBase } from '@adobe/spectrum-wc-core/components/icon';
 import styles from '../../stylesheets/_lit-styles/icon-base.css';
 
 /**
- * Minimal icon renderer that accepts slotted SVG markup.
+ * The frame for a custom, non-Spectrum SVG: slot an `<svg>` and it gets a
+ * Spectrum size box, color, and host-owned accessibility. For Spectrum's own
+ * art, use a workflow icon or a UI icon instead.
  *
  * @element swc-icon
- * @status internal
- * @since 2.0.0-beta.1
+ * @since 2.0.0-beta.4
  *
  * @example
  * <swc-icon accessible-label="Search">
@@ -29,16 +30,13 @@ import styles from '../../stylesheets/_lit-styles/icon-base.css';
  *   </svg>
  * </swc-icon>
  *
- * @example
- * import { Chevron100Icon } from './elements/Chevron100Icon.js';
- *
- * html`<swc-icon accessible-label="Expand">${Chevron100Icon()}</swc-icon>`;
- *
  * @cssprop --swc-icon-color - Color of the icon.
  * @cssprop --swc-icon-inline-size - Inline size of the icon.
  * @cssprop --swc-icon-block-size - Block size of the icon.
  */
 export class Icon extends IconBase {
+  public static override readonly tagName = 'swc-icon';
+
   // ──────────────────────────────
   //     RENDERING & STYLING
   // ──────────────────────────────
@@ -49,9 +47,7 @@ export class Icon extends IconBase {
 
   protected override render(): TemplateResult {
     return html`
-      <span class="swc-Icon">
-        <slot></slot>
-      </span>
+      <slot></slot>
     `;
   }
 }

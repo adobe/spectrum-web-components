@@ -13,30 +13,13 @@
 import { html } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import '../swc-message-feedback.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes, template } = getStorybookHelpers(
-  'swc-message-feedback'
-);
-
-delete (args as Record<string, unknown>).selection;
-delete (argTypes as Record<string, unknown>).selection;
-
-argTypes.status = {
-  ...argTypes.status,
-  control: { type: 'select' },
-  options: ['positive', 'negative'],
-  table: {
-    category: 'attributes',
-    defaultValue: { summary: '(unset)' },
-  },
-};
 
 /**
  * Binary positive / negative feedback control placed below an AI response.
@@ -48,12 +31,23 @@ argTypes.status = {
 const meta: Meta = {
   title: 'AI Toolkit/Message feedback',
   component: 'swc-message-feedback',
-  args,
-  argTypes,
-  render: (args) => template(args),
+  args: {
+    'group-label': 'Response feedback',
+    'positive-label': 'Positive response',
+    'negative-label': 'Negative response',
+    'swc-message-feedback-change-event': fn(),
+  },
+  argTypes: {
+    // `status` is intentionally unset by default: the component is controlled, so
+    // "no selection yet" is a real state the manifest cannot express as a default.
+    status: {
+      table: {
+        defaultValue: { summary: '(unset)' },
+      },
+    },
+  },
   parameters: {
     docs: {
-      packagePath: 'patterns/ai-toolkit/message-feedback',
       subtitle: 'Binary positive / negative feedback control.',
     },
     layout: 'padded',

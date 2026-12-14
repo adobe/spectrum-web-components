@@ -62,7 +62,8 @@ The script:
 - Seeds `custom/deleted.json` with its best guesses:
   - Tokens with zero-value removal comments in the source data are seeded as `"0"` automatically
   - Other deleted tokens get a fuzzy-matched candidate from the added token set, or `null` if no match is close enough
-  - Previously curated entries are preserved exactly as-is
+  - Previously curated entries are preserved unless the target version has made that token active again; active tokens are removed from the deleted-token map
+- Removes stale `custom/deleted.json` entries whose token names are active in the target version, even when there are no newly deleted tokens
 - Warns about any new source JSON files in the package that are not yet listed in `SPECTRUM_TOKENS` in `src/tokens.js`
 - Lists newly deprecated+renamed tokens (these are handled automatically after the bump via `extractRenamedTokenValues` — no curation needed)
 
@@ -297,15 +298,19 @@ The unified token stylesheet splits tokens into two groups:
 The token groups are segmented into specific selectors in the final unified stylesheet:
 
 ```css
-:root {
+:root,
+:host {
   /* Non-scaling values */
 }
 
 :root,
+:host,
 .swc-theme {
   /* Scaling values */
 }
 ```
+
+`:host` matches nothing in the document. When an app loads the stylesheet in its shadow root, for example to use its own version of Spectrum Web Components with a scoped registry, `:host` sets the tokens on the shadow host. For the same reason, `swc.css` declares the toggles that the scaling tokens read (`--swc-theme-size`, `--swc-theme--sizeM`, and `--swc-theme--sizeL`) on `:host`. Without them, a scaling token holds both its medium and its large value, for example `14px 17px`, instead of one.
 
 CSS computes custom property values at declaration time. For scale-aware tokens, their resolved values must be re-evaluated whenever a size context changes (for example, from medium to large).
 

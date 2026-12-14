@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   check-changesets:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     # Only feeds version-pr/publish (the main-only release path), so gate it to main. The
     # snapshot job does not need it - it synthesizes its own changeset - so a feature-branch
     # dispatch skips straight to snapshot without running this.
@@ -37,7 +37,7 @@ jobs:
       needs_publish: ${{ steps.check.outputs.needs_publish }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Always main (this job is gated to main below), so the changeset count reflects
           # the release path. The feature-branch snapshot job does its own checkout.
@@ -48,7 +48,24 @@ jobs:
         run: |
           # Independent of 1st-gen in every trigger - this workflow never reads
           # 1st-gen/.changeset/.
-          COUNT=$(find gen2/.changeset -maxdepth 1 -name '*.md' ! -name 'README.md' | wc -l | tr -d ' ')
+          # In pre mode `changeset version` leaves consumed changesets on disk and lists
+          # them in pre.json, so only files missing from that list are still pending.
+          # Counting every *.md would never reach 0 after a release PR merges.
+          COUNT=$(node -e "
+            const fs = require('fs');
+            const dir = 'gen2/.changeset';
+            const preFile = dir + '/pre.json';
+            const consumed = new Set(
+              fs.existsSync(preFile)
+                ? JSON.parse(fs.readFileSync(preFile, 'utf8')).changesets
+                : []
+            );
+            const pending = fs
+              .readdirSync(dir)
+              .filter((f) => f.endsWith('.md') && f !== 'README.md')
+              .filter((f) => !consumed.has(f.replace(/\.md\$/, '')));
+            console.log(pending.length);
+          ")
 
           if [ "$COUNT" -ne 0 ]; then
             echo "has_changesets=true" >> $GITHUB_OUTPUT
@@ -102,7 +119,7 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' &&
       github.ref != 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     environment: npm-publish
     permissions:
       contents: read # snapshot never writes back - no commit, tag, or PR
@@ -110,7 +127,7 @@ jobs:
       YARN_ENABLE_IMMUTABLE_INSTALLS: false
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # The dispatched feature branch itself (github.ref). No cross-branch checkout,
           # so there's nothing to point at a fork.
@@ -228,7 +245,7 @@ jobs:
     if: >-
       github.ref == 'refs/heads/main' &&
       needs.check-changesets.outputs.has_changesets == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: write # commits the Version PR branch
       pull-requests: write # opens/updates the Version PR
@@ -236,7 +253,7 @@ jobs:
       YARN_ENABLE_IMMUTABLE_INSTALLS: false
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -253,6 +270,9 @@ jobs:
             (cd gen2 && yarn changeset pre enter beta)
           fi
           (cd gen2 && yarn changeset version)
+          # @adobe/spectrum-wc-core is internal, so it has no public changelog.
+          # Changesets always writes one per released package, so drop it here.
+          rm -f gen2/packages/core/CHANGELOG.md
           node scripts/generate-versions.js --gen=gen2
           yarn install --refresh-lockfile
 
@@ -264,6 +284,7 @@ jobs:
           branch: changeset-release/gen2
           base: main
           delete-branch: true
+          labels: skip_vrt
           add-paths: |
             gen2
             yarn.lock
@@ -281,9 +302,8 @@ jobs:
     # Main-only - a snapshot runs from a feature branch, so the ref check keeps them apart.
     if: >-
       github.ref == 'refs/heads/main' &&
-      needs.check-changesets.outputs.has_changesets == 'false' &&
       needs.check-changesets.outputs.needs_publish == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     environment: npm-publish
     permissions:
       contents: write # pushes the release git tag
@@ -291,7 +311,7 @@ jobs:
       YARN_ENABLE_IMMUTABLE_INSTALLS: false
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 

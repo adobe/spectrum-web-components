@@ -12,9 +12,9 @@
 
 import type { ReactiveElement } from 'lit';
 import { nothing } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import Color from 'colorjs.io';
+import { expect } from 'storybook/test';
 
 import { ColorController, type ColorTypes } from '../index.js';
 

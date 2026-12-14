@@ -21,6 +21,7 @@ import {
 
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
+import '@adobe/spectrum-wc-icons/swc-icon-edit.js';
 
 import {
   createPermutations,
@@ -28,7 +29,6 @@ import {
   forcedColorsVrtParameters,
   forcePseudoStates,
   groupPermutationsBy,
-  renderStorybookPermutation,
   row,
   staticColorBackground,
   theme,
@@ -47,12 +47,6 @@ export default meta;
 
 // Helpers
 
-// A plain <svg> assigned to the icon slot, matching how the stories file passes
-// `editIconSvg`. `template()`'s named-slot rendering sets `slot="icon"` for us,
-// so the markup itself carries no slot attribute.
-const ICON_SLOT_MARKUP =
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><path d="M33.567 8.2 27.8 2.432a1.215 1.215 0 0 0-.866-.353H26.9a1.371 1.371 0 0 0-.927.406L5.084 23.372a.99.99 0 0 0-.251.422L2.055 33.1c-.114.377.459.851.783.851a.251.251 0 0 0 .062-.007c.276-.063 7.866-2.344 9.311-2.778a.972.972 0 0 0 .414-.249l20.888-20.889a1.372 1.372 0 0 0 .4-.883 1.221 1.221 0 0 0-.346-.945ZM11.4 29.316c-2.161.649-4.862 1.465-6.729 2.022l2.009-6.73Z"></path></svg>';
-
 // Group labels for the `quiet` axis, since `groupPermutationsBy` would
 // otherwise render raw 'true'/'false' row headings.
 const QUIET_LABELS: Record<string, string> = {
@@ -67,11 +61,7 @@ const QUIET_LABELS: Record<string, string> = {
 // below.
 const ACTION_BUTTON_PERMUTATIONS = createPermutations([
   { quiet: [false, true], size: ACTION_BUTTON_VALID_SIZES },
-  {
-    quiet: [false, true],
-    size: ACTION_BUTTON_VALID_SIZES,
-    'icon-slot': [ICON_SLOT_MARKUP],
-  },
+  { quiet: [false, true], size: ACTION_BUTTON_VALID_SIZES, icon: [true] },
   { quiet: [false, true], disabled: [true] },
   { quiet: [false, true], pending: [true] },
   { quiet: [false, true], 'data-force-state': FORCED_STATES },
@@ -84,11 +74,7 @@ const STATIC_COLOR_PERMUTATION_GROUPS = ACTION_BUTTON_STATIC_COLORS.map(
   (color) => ({
     color,
     permutations: createPermutations([
-      {
-        'static-color': [color],
-        quiet: [false, true],
-        'icon-slot': [ICON_SLOT_MARKUP],
-      },
+      { 'static-color': [color], quiet: [false, true], icon: [true] },
       {
         'static-color': [color],
         quiet: [false, true],
@@ -100,23 +86,31 @@ const STATIC_COLOR_PERMUTATION_GROUPS = ACTION_BUTTON_STATIC_COLORS.map(
   })
 );
 
-// Spreads onto the default `args` (not just `permutation`) because
-// template()'s named-slot rendering (unlike default-slot) doesn't guard
-// against a missing key: an omitted `icon-slot` reads as `undefined` and gets
-// serialized into a literal "undefined" text node. `args` already carries every
-// declared slot/attr at its real default (empty string for slots), so only the
-// axes each permutation actually sets override it.
-const renderActionButtonPermutation = renderStorybookPermutation(
-  'swc-action-button',
-  { 'default-slot': 'Edit' }
-);
+const renderActionButtonPermutation = (
+  permutation: Record<string, unknown>
+) => html`
+  <swc-action-button
+    size=${(permutation.size as string | undefined) ?? nothing}
+    static-color=${(permutation['static-color'] as string | undefined) ??
+    nothing}
+    ?quiet=${Boolean(permutation.quiet)}
+    ?disabled=${Boolean(permutation.disabled)}
+    ?pending=${Boolean(permutation.pending)}
+    data-force-state=${(permutation['data-force-state'] as
+      | string
+      | undefined) ?? nothing}
+  >
+    ${permutation.icon
+      ? html`
+          <swc-icon-edit slot="icon"></swc-icon-edit>
+        `
+      : nothing}
+    Edit
+  </swc-action-button>
+`;
 
-// Icon-only is the one anatomy variant `template()` can't render correctly: its
-// icon-slot content goes through an extra DOM-parsing step that leaves a Lit
-// child-position marker comment inside <swc-action-button>. The slotted-text
-// observer misreads that marker as label text and `iconOnly` never activates.
-// The stories file's own Icon only story sidesteps it the same way: writing the
-// markup directly instead of going through template()'s icon-slot.
+// Icon-only anatomy renders without a label and with an accessible name, so it
+// has its own renderer.
 const ICON_ONLY_PERMUTATIONS = createPermutations([
   { size: ACTION_BUTTON_VALID_SIZES },
   { quiet: [true], size: ACTION_BUTTON_VALID_SIZES },
@@ -144,26 +138,15 @@ const renderIconOnlyPermutation = ({
     ?pending=${pending}
     accessible-label="Edit"
   >
-    <svg
-      slot="icon"
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 36 36"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <path
-        d="M33.567 8.2 27.8 2.432a1.215 1.215 0 0 0-.866-.353H26.9a1.371 1.371 0 0 0-.927.406L5.084 23.372a.99.99 0 0 0-.251.422L2.055 33.1c-.114.377.459.851.783.851a.251.251 0 0 0 .062-.007c.276-.063 7.866-2.344 9.311-2.778a.972.972 0 0 0 .414-.249l20.888-20.889a1.372 1.372 0 0 0 .4-.883 1.221 1.221 0 0 0-.346-.945ZM11.4 29.316c-2.161.649-4.862 1.465-6.729 2.022l2.009-6.73Z"
-      />
-    </svg>
+    <swc-icon-edit slot="icon"></swc-icon-edit>
   </swc-action-button>
 `;
 
 // A slotted <swc-avatar> as the icon. action-button.css sets
 // `--swc-avatar-size: var(--_swc-action-button-icon-size)` on the icon slot, so
 // the avatar tracks each button size without the consumer restating a size on
-// the avatar. Written as direct markup (not template()) for the same icon-slot
-// parsing reason as icon-only above, and rendered across every size because
-// size is the axis this scaling actually drives. A local asset keeps the
+// the avatar. Rendered across every size because size is the axis this
+// scaling actually drives. A local asset keeps the
 // image deterministic for Chromatic (matching the docs stories).
 const AVATAR_ICON_SRC = './images/avatar-preview.png';
 

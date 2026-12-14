@@ -10,8 +10,16 @@
  * governing permissions and limitations under the License.
  */
 
+/* Fills its parent down to a 90% cap in narrow containers (e.g. a
+   mobile-width conversation thread), scaling down to a 65% floor in wide
+   ones, so the status never reads as the full width of its row.
+   `clamp()` holds 90%/65% outside a ~395-960px container-width range;
+   `calc(168px + 47.5%)` is the line through 90% at 395px and 65% at
+   960px in between. */
 :host {
   display: block;
+  inline-size: 100%;
+  max-inline-size: clamp(65%, calc(168px + 47.5%), 90%);
 }
 
 *,
@@ -29,23 +37,29 @@
    Status row (icon + label [+ checkmark])
    ───────────────────────────────────── */
 
+/* The row stays mounted when steps turn it into a disclosure. */
 .swc-ResponseStatus-row {
   display: flex;
+  position: relative;
   gap: token("spacing-100");
   align-items: center;
-  min-block-size: var(--_swc-response-status-row-block-size, 32px);
-}
-
-/* When the row is a button (reasoning toggle). Full inline-size so the
-   entire row is clickable. */
-.swc-ResponseStatus-row--button {
   inline-size: 100%;
-  padding: var(--_swc-response-status-toggle-padding-block, 3px) token("spacing-100");
+  min-block-size: var(--_swc-response-status-row-block-size, 32px);
+  padding: 0;
   color: inherit;
   text-align: start;
   background: transparent;
   border: none;
+}
+
+/* Active disclosure toggle (has steps). */
+.swc-ResponseStatus-row--button {
   border-radius: token("corner-radius-medium-default");
+}
+
+.swc-ResponseStatus-row--button:has(> .swc-ResponseStatus-headerTrail--button:focus-visible) {
+  outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
+  outline-offset: token("focus-ring-gap");
 }
 
 .swc-ResponseStatus-label {
@@ -61,6 +75,28 @@
   gap: token("spacing-100");
   align-items: center;
   min-inline-size: 0;
+}
+
+.swc-ResponseStatus-headerTrail--button {
+  flex: 1;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: transparent;
+  border: none;
+}
+
+.swc-ResponseStatus-headerTrail--button:focus-visible {
+  outline: none;
+}
+
+/* The loader is a sibling, but its full row remains part of the hit target. */
+.swc-ResponseStatus-headerTrail--button::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
 }
 
 .swc-ResponseStatus-headerTrailViewport {
@@ -112,25 +148,28 @@
   text-overflow: ellipsis;
 }
 
-/* Settled: allow the label to wrap across multiple lines instead of
-   truncating to one, since a narrow container or a longer translation can
-   easily exceed one line's width. Mid-roll (no `--settled` class) keeps the
-   single line + ellipsis the cross-fade geometry above depends on. */
+/* Settled labels stay on one line and truncate at the available width. */
 .swc-ResponseStatus-headerTrailLine--settled {
   block-size: auto;
   white-space: normal;
 }
 
-/* Capped rather than unbounded: the row sizes to this content (see
-   `.swc-ResponseStatus-row`'s `min-block-size`), so an unbounded label could
-   grow the row arbitrarily tall. Past the cap, the last visible line ellipses. */
+/* Disclosure labels default to one line. */
 .swc-ResponseStatus-headerTrailLine--settled .swc-ResponseStatus-label {
   -webkit-box-orient: vertical;
   display: -webkit-box;
   white-space: normal;
   overflow: hidden;
-  -webkit-line-clamp: var(--swc-response-status-label-max-lines, 2);
-  line-clamp: var(--swc-response-status-label-max-lines, 2);
+  -webkit-line-clamp: var(--swc-response-status-label-max-lines, 1);
+  line-clamp: var(--swc-response-status-label-max-lines, 1);
+}
+
+/* A label with no disclosure to expand into (any status without steps, not
+   just `complete`) has no escape hatch if it's clamped, so keep its full
+   text visible unless the consumer explicitly sets a line cap. */
+.swc-ResponseStatus-row:not(.swc-ResponseStatus-row--button) .swc-ResponseStatus-headerTrailLine--settled .swc-ResponseStatus-label {
+  -webkit-line-clamp: var(--swc-response-status-label-max-lines, unset);
+  line-clamp: var(--swc-response-status-label-max-lines, unset);
 }
 
 /* Outgoing/incoming labels start at their pre-transition opacity; the
@@ -183,41 +222,34 @@
   rotate: 90deg;
 }
 
-.swc-ResponseStatus-row--button:hover .swc-ResponseStatus-label,
-.swc-ResponseStatus-row--button:focus-visible .swc-ResponseStatus-label,
-.swc-ResponseStatus-row--button[aria-expanded="true"] .swc-ResponseStatus-label {
+.swc-ResponseStatus-row--button:has(> .swc-ResponseStatus-headerTrail--button:is(:hover, :focus-visible, [aria-expanded="true"])) .swc-ResponseStatus-label {
   --swc-body-font-color: token("gray-800");
 
   transition: all token("animation-duration-100") token("animation-ease-in-out");
 }
 
-.swc-ResponseStatus-row--button:hover .swc-ResponseStatus-chevron,
-.swc-ResponseStatus-row--button:focus-visible .swc-ResponseStatus-chevron,
-.swc-ResponseStatus-row--button[aria-expanded="true"] .swc-ResponseStatus-chevron {
+.swc-ResponseStatus-row--button:has(> .swc-ResponseStatus-headerTrail--button:is(:hover, :focus-visible, [aria-expanded="true"])) .swc-ResponseStatus-chevron {
   color: token("gray-800");
   transition:
     rotate token("animation-duration-100") token("animation-ease-in-out"),
     color token("animation-duration-100") token("animation-ease-in-out");
 }
 
-.swc-ResponseStatus-row--button:hover .swc-ResponseStatus-loader,
-.swc-ResponseStatus-row--button:focus-visible .swc-ResponseStatus-loader,
-.swc-ResponseStatus-row--button[aria-expanded="true"] .swc-ResponseStatus-loader {
+.swc-ResponseStatus-row--button:has(> .swc-ResponseStatus-headerTrail--button:is(:hover, :focus-visible, [aria-expanded="true"])) .swc-ResponseStatus-loader {
   --swc-pixel-loader-color: token("gray-800");
-}
-
-.swc-ResponseStatus-row--button:focus-visible {
-  outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
-  outline-offset: token("focus-ring-gap");
 }
 
 /* ─────────────────────────────────────
    Agentic mode
    ───────────────────────────────────── */
 
+/* The width clamp lives on `:host` (not here) so the custom element's own
+   box matches what's painted — anything hanging host-level styling off
+   `swc-response-status` (a border, an outline, a surrounding grid track)
+   sees the same 65-90% width as the content, instead of a full-width host
+   with a narrower box centered inside it. */
 .swc-ResponseStatus--agentic {
   inline-size: 100%;
-  max-inline-size: 540px;
 }
 
 .swc-ResponseStatus-row--processing {
@@ -331,7 +363,7 @@
     color: CanvasText;
   }
 
-  .swc-ResponseStatus-row--button:focus-visible {
+  .swc-ResponseStatus-row--button:has(> .swc-ResponseStatus-headerTrail--button:focus-visible) {
     outline-color: CanvasText;
   }
 }

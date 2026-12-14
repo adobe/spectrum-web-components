@@ -12,17 +12,15 @@
 
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-
-import { gotoStory } from '../../../utils/a11y-helpers.js';
+import { gotoStory } from '@swc-test-helpers/playwright';
 
 /**
  * Accessibility tests for Meter component
  *
  * ARIA snapshot tests validate the accessibility tree structure. The WAI-ARIA
  * `meter` role lives on the shadow `.swc-LinearProgress` wrapper; the host
- * carries no ARIA role. Eligible stories receive axe checks via test-storybook
- * (see .storybook/test-runner.ts). The StaticColors story is excluded there;
- * the focused check below covers ARIA semantics, not gradient color contrast.
+ * carries no ARIA role. aXe WCAG compliance and color contrast validation run
+ * on every story in Vitest through addon-a11y (`yarn test`).
  */
 
 test.describe('Meter - ARIA Snapshots', () => {

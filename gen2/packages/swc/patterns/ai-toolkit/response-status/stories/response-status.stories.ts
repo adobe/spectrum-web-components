@@ -10,10 +10,11 @@
  * governing permissions and limitations under the License.
  */
 
-import { html, LitElement, type TemplateResult } from 'lit';
+import { html, LitElement, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import '../swc-response-status.js';
 
@@ -21,77 +22,12 @@ import {
   PIXEL_LOADER_ICON_NAMES,
   PIXEL_LOADER_PRESET_NAMES,
   RESPONSE_STATUSES,
+  type ResponseStatusStatus,
 } from '../ResponseStatus.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes, template } = getStorybookHelpers('swc-response-status');
-
-const activeStepsSlot = `<swc-response-status-step status="complete"><span slot="label">Looked through documentation</span><span slot="description">Prioritizing data from your documents like the '2023 Annual Report' and press releases related to Hilton.</span></swc-response-status-step><swc-response-status-step status="complete"><span slot="label">Searching web for: Carnival cruise trip packages Europe Asia</span><span slot="description">Correlating package availability across regions and travel windows.</span></swc-response-status-step><swc-response-status-step status="active"><span slot="label">Searching repositories for Europe trips</span><span slot="description">Checked 3 internal repositories for previously compiled trip package data and pricing templates.</span></swc-response-status-step>`;
-
-delete (args as Record<string, unknown>)['summary-slot'];
-delete (argTypes as Record<string, unknown>)['summary-slot'];
-
-argTypes.status = {
-  ...argTypes.status,
-  control: { type: 'select' },
-  options: RESPONSE_STATUSES,
-  table: {
-    ...argTypes.status?.table,
-    category: 'attributes',
-    defaultValue: { summary: 'active' },
-  },
-};
-
-argTypes.open = {
-  ...argTypes.open,
-  control: { type: 'boolean' },
-  table: {
-    ...argTypes.open?.table,
-    category: 'attributes',
-    defaultValue: { summary: 'false' },
-  },
-};
-
-argTypes.loader = {
-  ...argTypes.loader,
-  control: { type: 'select' },
-  options: [...PIXEL_LOADER_PRESET_NAMES, ...PIXEL_LOADER_ICON_NAMES],
-  table: {
-    ...argTypes.loader?.table,
-    category: 'attributes',
-    defaultValue: { summary: 'mega' },
-  },
-};
-
-argTypes['accessible-label'] = {
-  ...argTypes['accessible-label'],
-  control: { type: 'text' },
-  table: {
-    ...argTypes['accessible-label']?.table,
-    category: 'attributes',
-  },
-};
-
-argTypes['label-slot'] = {
-  ...argTypes['label-slot'],
-  control: { type: 'text' },
-  table: {
-    ...argTypes['label-slot']?.table,
-    category: 'slots',
-  },
-};
-
-argTypes['default-slot'] = {
-  ...argTypes['default-slot'],
-  control: { type: 'text' },
-  table: {
-    ...argTypes['default-slot']?.table,
-    category: 'slots',
-  },
-};
 
 /**
  * Displays AI response progress with a compact status row and optional execution step timeline.
@@ -100,36 +36,25 @@ const meta: Meta = {
   title: 'AI Toolkit/Response status',
   component: 'swc-response-status',
   args: {
-    ...args,
     status: 'active',
-    open: false,
-    loader: 'mega',
     'accessible-label': 'Execution steps',
-    'label-slot': 'Searching repositories for Europe trips',
-    'default-slot': activeStepsSlot,
+    'swc-response-status-toggle-event': fn(),
+    'swc-response-status-step-toggle-event': fn(),
   },
-  argTypes,
-  render: (args) => template(args),
+  argTypes: {
+    // Ordering only. The manifest lists the 29 icon names before the 5 presets,
+    // because that is the order of the union; presets are the values you normally
+    // pick, so they go first. Control, category and default come from the manifest.
+    loader: {
+      options: [...PIXEL_LOADER_PRESET_NAMES, ...PIXEL_LOADER_ICON_NAMES],
+    },
+  },
   parameters: {
     docs: {
-      packagePath: 'patterns/ai-toolkit/response-status',
       subtitle: 'AI response lifecycle status with optional execution steps.',
     },
     layout: 'padded',
     additionalApiTables: ['swc-response-status-step'],
-    a11y: {
-      // The active-step shimmer clips an animated gradient through
-      // `background-clip: text` with `color: transparent`; axe samples
-      // whatever `background-position` the animation happens to be at when
-      // the scan runs, so its reported foreground color (and therefore the
-      // contrast ratio) is nondeterministic frame-to-frame rather than a
-      // real accessibility signal. The reduced-motion and forced-colors
-      // fallbacks already render this text with a flat, compliant color;
-      // see the media queries in response-status.css.
-      exclude: {
-        'color-contrast': ['.swc-ResponseStatusStep-title'],
-      },
-    },
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
@@ -247,12 +172,71 @@ const allStateSteps = html`
   </swc-response-status-step>
 `;
 
+const playgroundContentByStatus: Record<
+  ResponseStatusStatus,
+  { label: string; steps: TemplateResult }
+> = {
+  active: {
+    label: '',
+    steps: activeSteps,
+  },
+  complete: {
+    label: 'Thought for 9 seconds',
+    steps: completeSteps,
+  },
+  stopped: {
+    label: 'You stopped the response',
+    steps: stoppedSteps,
+  },
+};
+
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
 export const Playground: Story = {
+  args: {
+    'label-slot': '',
+    'default-slot': '',
+  },
+  render: (args) => {
+    const status =
+      RESPONSE_STATUSES.find((status) => status === args.status) ?? 'active';
+    const { label, steps } = playgroundContentByStatus[status];
+    const labelText = (args['label-slot'] as string | undefined) || label;
+    const customSteps = args['default-slot'] as string | undefined;
+
+    return html`
+      <swc-response-status
+        status=${status}
+        accessible-label=${args['accessible-label'] ?? nothing}
+        loader=${args.loader ?? nothing}
+        ?open=${args.open}
+        @swc-response-status-toggle=${args['swc-response-status-toggle-event']}
+        @swc-response-status-step-toggle=${args[
+          'swc-response-status-step-toggle-event'
+        ]}
+      >
+        ${labelText
+          ? html`
+              <span slot="label">${labelText}</span>
+            `
+          : nothing}
+        ${customSteps ? unsafeHTML(customSteps) : steps}
+      </swc-response-status>
+    `;
+  },
   tags: ['dev'],
+  argTypes: {
+    'label-slot': {
+      description:
+        'Custom header label. Leave empty for the status-specific label and automatic active-step/Processing label switching.',
+    },
+    'default-slot': {
+      description:
+        'Custom execution steps. Leave empty for the status-specific example steps.',
+    },
+  },
 };
 
 // ──────────────────────────────

@@ -11,8 +11,7 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { expect } from 'storybook/test';
 
 import { staticColorSettings } from '../decorators/static-colors-demo.js';
 import { type ForcedPseudoState, forcePseudoState } from './pseudo-state.js';
@@ -38,16 +37,6 @@ export const FORCED_STATES = [
   'focus-visible',
   'active',
 ] as const satisfies readonly ForcedPseudoState[];
-
-export const renderStorybookPermutation = (
-  tagName: string,
-  fixedArgs: Record<string, unknown> = {}
-) => {
-  const { args, template } = getStorybookHelpers(tagName);
-
-  return (permutation: Record<string, unknown>) =>
-    template({ ...args, ...permutation, ...fixedArgs });
-};
 
 export const forcePseudoStates =
   (selector: string, internalSelector?: string) =>
@@ -101,6 +90,19 @@ export const row = (children: unknown, label?: string) =>
           ${children}
         </div>
       `;
+
+/**
+ * Stacks content above a small caption, for permutations a snapshot can't
+ * identify on its own (e.g. one per numeric size).
+ */
+export const captioned = (content: unknown, label: string) => html`
+  <div
+    style="display: flex; flex-direction: column; align-items: center; gap: var(--swc-spacing-100);"
+  >
+    ${content}
+    <span class="swc-Detail swc-Detail--sizeM">${label}</span>
+  </div>
+`;
 
 /**
  * Partitions permutations by the value of `key` (e.g. 'variant') so each

@@ -37,6 +37,8 @@ import styles from './action-button.css';
  * @slot - Visible button label.
  * @slot icon - Optional leading icon displayed before the label.
  *
+ * @fires click - Dispatched when the button is activated by pointer, Enter, or Space. Bubbles and crosses shadow boundaries. Suppressed while `disabled`, `pending`, or `aria-disabled="true"` (such as inside a disabled `swc-action-group`).
+ *
  * @cssprop --swc-action-button-min-block-size - Minimum block size. Defaults to the medium component height token.
  * @cssprop --swc-action-button-border-radius - Corner radius applied to all four corners. Defaults to `corner-radius-medium-size-medium`.
  * @cssprop --swc-action-button-border-start-start-radius - Start-start corner radius override. Defaults to `--swc-action-button-border-radius`.
@@ -79,6 +81,8 @@ import styles from './action-button.css';
  * </swc-action-button>
  */
 export class ActionButton extends PendingMixin(ButtonBase) {
+  public static override readonly tagName = 'swc-action-button';
+
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────
@@ -148,7 +152,8 @@ export class ActionButton extends PendingMixin(ButtonBase) {
       return;
     }
     if (name === 'aria-disabled') {
-      this._ariaDisabled = value ?? undefined;
+      this._ariaDisabled = (value ??
+        undefined) as ActionButton['_ariaDisabled'];
     }
     super.attributeChangedCallback(name, old, value);
   }
@@ -185,7 +190,7 @@ export class ActionButton extends PendingMixin(ButtonBase) {
   private _ariaExpanded?: 'true' | 'false';
 
   @state()
-  private _ariaDisabled?: string;
+  private _ariaDisabled?: 'true' | 'false';
 
   // Guard against re-entrant attributeChangedCallback: removeAttribute fires a
   // second callback with value=null; the guard prevents that from clearing the

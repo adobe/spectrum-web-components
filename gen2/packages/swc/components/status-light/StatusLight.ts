@@ -49,6 +49,8 @@ import styles from './status-light.css';
  * @cssprop --swc-status-light-content-color - Color of the label text.
  */
 export class StatusLight extends StatusLightBase {
+  public static override readonly tagName = 'swc-status-light';
+
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────
@@ -87,8 +89,7 @@ export class StatusLight extends StatusLightBase {
       <div
         class=${classMap({
           ['swc-StatusLight']: true,
-          [`swc-StatusLight--size${this.size?.toUpperCase()}`]:
-            this.size != null,
+          [`swc-StatusLight--size${this.resolvedSize.toUpperCase()}`]: true,
           [`swc-StatusLight--${this.variant}`]:
             typeof this.variant !== 'undefined',
         })}

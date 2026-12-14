@@ -11,10 +11,10 @@
  */
 
 import { html, LitElement } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { getComponent } from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
-import { getComponent } from '../../../../swc/utils/test-utils.js';
 import { DragAndDropController } from '../index.js';
 
 class DragAndDropTestHost extends LitElement {

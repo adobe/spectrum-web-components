@@ -1,5 +1,21 @@
 # Change Log
 
+## 1.12.6
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @spectrum-web-components/base@1.12.6
+  - @spectrum-web-components/opacity-checkerboard@1.12.6
+
+## 1.12.5
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @spectrum-web-components/base@1.12.5
+  - @spectrum-web-components/opacity-checkerboard@1.12.5
+
 ## 1.12.4
 
 ### Patch Changes

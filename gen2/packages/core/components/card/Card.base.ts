@@ -65,10 +65,18 @@ import {
  * @cssprop --swc-card-base-content-padding-regular - Content padding used at the default (regular) density, per size.
  * @cssprop --swc-card-base-content-padding-compact - Content padding used at compact density, per size.
  * @cssprop --swc-card-base-content-padding-spacious - Content padding used at spacious density, per size.
+ * @cssprop --swc-card-base-grid-template-rows - Row track sizes of the card's media, content, and footer grid areas. Defaults to `auto 1fr auto`.
  */
 export abstract class CardBase extends SizedMixin(SpectrumElement, {
   validSizes: CARD_VALID_SIZES,
 }) {
+  /**
+   * The size of the card.
+   *
+   * @default m
+   */
+  declare public size: CardSize;
+
   // ─────────────────────────
   //     API TO OVERRIDE
   // ─────────────────────────
@@ -134,7 +142,7 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
     this,
     {
       attribute: 'size',
-      getValue: () => CardBase.getSmallerSize(this.size),
+      getValue: () => CardBase.getSmallerSize(this.resolvedSize),
       slotName: 'actions',
     }
   );
@@ -258,7 +266,7 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
    * to exclude the slot for other reasons, independent of size.
    */
   protected get actionsSupported(): boolean {
-    return this.size !== 'xs';
+    return this.resolvedSize !== 'xs';
   }
 
   /**

@@ -11,19 +11,20 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import {
+  getComponent,
+  getComponents,
+  withWarningSpy,
+} from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import { InfieldButton } from '@adobe/spectrum-wc/infield-button';
 import { INFIELD_BUTTON_VALID_SIZES } from '@adobe/spectrum-wc-core/components/infield-button';
 
 import '@adobe/spectrum-wc/components/infield-button/swc-infield-button.js';
+import '@adobe/spectrum-wc/components/ui-icons/swc-ui-icon.js';
 
-import {
-  getComponent,
-  getComponents,
-  withWarningSpy,
-} from '../../../utils/test-utils.js';
 import meta, {
   Anatomy,
   Overview,
@@ -42,8 +43,8 @@ export default {
   tags: ['!autodocs', 'dev'],
 } as Meta;
 
-// Shared inline chevron SVG used in tests that need a slotted icon.
-const chevronSvg = `<svg slot="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M5 7.376 1.281 3.656l.875-.875L5 5.625l2.844-2.844.875.875Z"/></svg>`;
+// Shared inline chevron icon used in tests that need a slotted icon.
+const chevronSvg = `<swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>`;
 
 // ──────────────────────────────────────────────────────────────
 // SECTION 1: Defaults
@@ -207,17 +208,13 @@ export const PropertyMutationTest: Story = {
 export const AccessibleLabelTest: Story = {
   render: () => html`
     <swc-infield-button>
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 10 10"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M5 7.376 1.281 3.656l.875-.875L5 5.625l2.844-2.844.875.875Z" />
-      </svg>
+      <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
     </swc-infield-button>
   `,
+  parameters: {
+    // reason: an icon-only button that starts and ends with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<InfieldButton>(
       canvasElement,
@@ -435,15 +432,7 @@ export const DisabledBehaviorTest: Story = {
 export const ClickBehaviorTest: Story = {
   render: () => html`
     <swc-infield-button accessible-label="Clear">
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 10 10"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M5 7.376 1.281 3.656l.875-.875L5 5.625l2.844-2.844.875.875Z" />
-      </svg>
+      <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
     </swc-infield-button>
   `,
   play: async ({ canvasElement, step }) => {
@@ -469,15 +458,7 @@ export const ClickBehaviorTest: Story = {
 export const FocusDelegationTest: Story = {
   render: () => html`
     <swc-infield-button accessible-label="Clear">
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 10 10"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M5 7.376 1.281 3.656l.875-.875L5 5.625l2.844-2.844.875.875Z" />
-      </svg>
+      <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
     </swc-infield-button>
   `,
   play: async ({ canvasElement, step }) => {
@@ -506,15 +487,7 @@ export const AccessibilityTest: Story = {
   // refactors to the docs story.
   render: () => html`
     <swc-infield-button accessible-label="Open picker">
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 10 10"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M5 7.376 1.281 3.656l.875-.875L5 5.625l2.844-2.844.875.875Z" />
-      </svg>
+      <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
     </swc-infield-button>
   `,
   play: async ({ canvasElement, step }) => {
@@ -558,17 +531,13 @@ export const AccessibilityTest: Story = {
 export const IconOnlyMissingLabelWarningTest: Story = {
   render: () => html`
     <swc-infield-button>
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 10 10"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M5 7.376 1.281 3.656l.875-.875L5 5.625l2.844-2.844.875.875Z" />
-      </svg>
+      <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
     </swc-infield-button>
   `,
+  parameters: {
+    // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<InfieldButton>(
       canvasElement,
@@ -596,15 +565,7 @@ export const IconOnlyMissingLabelWarningTest: Story = {
 export const IconOnlyWithLabelNoWarningTest: Story = {
   render: () => html`
     <swc-infield-button accessible-label="Open picker">
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 10 10"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path d="M5 7.376 1.281 3.656l.875-.875L5 5.625l2.844-2.844.875.875Z" />
-      </svg>
+      <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
     </swc-infield-button>
   `,
   play: async ({ canvasElement, step }) => {

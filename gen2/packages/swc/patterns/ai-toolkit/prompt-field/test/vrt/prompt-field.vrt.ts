@@ -15,6 +15,8 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-prompt-field.js';
 import '../../../upload-attachment/swc-upload-attachment.js';
+import '@adobe/spectrum-wc/components/asset/swc-asset.js';
+import '@adobe/spectrum-wc/components/badge/swc-badge.js';
 
 import {
   createPermutations,
@@ -54,7 +56,8 @@ type AttachmentKind =
   | 'cards'
   | 'media'
   | 'mediaBadge'
-  | 'manyMedia';
+  | 'manyMedia'
+  | 'manyCards';
 
 // Every action button (upload, send, and both attachment-scroll chevrons),
 // forced together so one snapshot captures all their hover/focus colors ahead
@@ -81,33 +84,32 @@ const legalDisclaimerSlot = html`
 
 const cardAttachment = (title: string, subtitle: string) => html`
   <swc-upload-attachment slot="attachment" type="card" dismissible>
-    <div slot="thumbnail" role="img" aria-label=${subtitle}></div>
+    <swc-asset slot="thumbnail">
+      <img src="images/landscape-asset.jpg" alt=${subtitle} />
+    </swc-asset>
     <span slot="title">${title}</span>
     <span slot="subtitle">${subtitle}</span>
   </swc-upload-attachment>
 `;
 
-// Static gradients stand in for real thumbnails so VRT snapshots don't depend
-// on a network image request.
-const THUMBNAIL_GRADIENTS: Record<number, string> = {
-  64: 'linear-gradient(135deg, #a78bfa, #f472b6)',
-  56: 'linear-gradient(135deg, #f472b6, #facc15)',
-  823: 'linear-gradient(135deg, #38bdf8, #a78bfa)',
+// Local, network-free images stand in for real thumbnails so VRT snapshots
+// don't depend on an external request. Distinct images keep tiles visually
+// distinguishable in multi-attachment permutations.
+const THUMBNAIL_IMAGES: Record<number, string> = {
+  64: 'images/landscape-asset.jpg',
+  56: 'images/card-preview.jpg',
+  823: 'images/portrait-asset.jpg',
 };
 
 const mediaAttachment = (id: number, alt: string, badge?: string) => html`
   <swc-upload-attachment slot="attachment" type="media" dismissible>
-    <div
-      slot="thumbnail"
-      role="img"
-      aria-label=${alt}
-      style="inline-size: 100%; block-size: 100%; background: ${THUMBNAIL_GRADIENTS[
-        id
-      ]};"
-    ></div>
+    <swc-asset slot="thumbnail">
+      <img src=${THUMBNAIL_IMAGES[id]} alt=${alt} />
+    </swc-asset>
+    <span slot="title">${alt}</span>
     ${badge
       ? html`
-          <span slot="badge">${badge}</span>
+          <swc-badge slot="badge" size="s" subtle>${badge}</swc-badge>
         `
       : nothing}
   </swc-upload-attachment>
@@ -138,6 +140,14 @@ const attachmentSlot = (kind: AttachmentKind) => {
           mediaAttachment([64, 56, 823][i % 3], `Frame ${i + 1}`)
         )}
       `;
+    // Card tiles overflow too; the chevrons center on the taller card row.
+    case 'manyCards':
+      return html`
+        ${cardAttachment('Brand guidelines', 'PDF')}
+        ${cardAttachment('Q2 metrics draft', 'XLSX')}
+        ${cardAttachment('Launch brief', 'DOCX')}
+        ${cardAttachment('Campaign timeline', 'PDF')}
+      `;
     default:
       return nothing;
   }
@@ -155,6 +165,7 @@ type FieldCase = {
   attachment?: AttachmentKind;
   buttonState?: ButtonState;
   fieldHover?: boolean;
+  fieldFocus?: boolean;
 };
 
 // Fields render at a roomy composer width by default. Long prompts and the
@@ -171,8 +182,12 @@ const renderField = ({
   attachment = 'none',
   buttonState,
   fieldHover = false,
+  fieldFocus = false,
 }: FieldCase) => {
-  const constrained = value === LONG_PROMPT || attachment === 'manyMedia';
+  const constrained =
+    value === LONG_PROMPT ||
+    attachment === 'manyMedia' ||
+    attachment === 'manyCards';
   const width = constrained
     ? 'inline-size: 380px;'
     : 'inline-size: 800px; max-inline-size: 90vw;';
@@ -190,18 +205,13 @@ const renderField = ({
         value=${value}
         data-button-state=${buttonState ?? nothing}
         data-field-hover=${fieldHover ? '' : nothing}
+        data-field-focus=${fieldFocus ? '' : nothing}
       >
         ${attachmentSlot(attachment)} ${legalDisclaimerSlot}
       </swc-prompt-field>
     </div>
   `;
 };
-
-// Renders content in light/ltr and dark/rtl (that pair covers both axes) in one
-// story so each matrix costs a single snapshot.
-const bothThemes = (content: unknown) => html`
-  ${theme(content, 'light', 'ltr')} ${theme(content, 'dark', 'rtl')}
-`;
 
 // The AI brand treatment (ring/hue-sweep/gloss/inset-shadow) across every
 // variant x generating combination.
@@ -221,6 +231,15 @@ const ANATOMY_PERMUTATIONS = createPermutations([
     value: [SHORT_PROMPT],
     fieldHover: [true],
   },
+  // Focus recedes the treatment to the contrast border and drop shadow on
+  // every variant while idle; generating keeps its wash through focus.
+  {
+    group: ['Focus'],
+    variant: VARIANTS,
+    generating: [false, true],
+    value: [SHORT_PROMPT],
+    fieldFocus: [true],
+  },
   {
     group: ['Content'],
     collapsed: [false, true],
@@ -235,7 +254,14 @@ const ANATOMY_PERMUTATIONS = createPermutations([
   {
     group: ['Attachments'],
     value: [SHORT_PROMPT],
-    attachment: ['card', 'cards', 'media', 'mediaBadge', 'manyMedia'],
+    attachment: [
+      'card',
+      'cards',
+      'media',
+      'mediaBadge',
+      'manyMedia',
+      'manyCards',
+    ],
   },
   // manyMedia overflows the strip so the scroll chevrons render and can be
   // forced alongside the upload/send buttons.
@@ -279,7 +305,7 @@ const SIZE_PERMUTATIONS = createPermutations([
     group: ['Small size — attachments'],
     size: ['s'],
     value: [SHORT_PROMPT],
-    attachment: ['card', 'media', 'manyMedia'],
+    attachment: ['card', 'media', 'manyMedia', 'manyCards'],
   },
   {
     group: ['Small size — buttons hover'],
@@ -287,6 +313,12 @@ const SIZE_PERMUTATIONS = createPermutations([
     value: [SHORT_PROMPT],
     attachment: ['manyMedia'],
     buttonState: ['hover'],
+  },
+  {
+    group: ['Small size — focus'],
+    size: ['s'],
+    value: [SHORT_PROMPT],
+    fieldFocus: [true],
   },
 ]);
 
@@ -394,6 +426,18 @@ const forceFieldHover = ({ canvasElement }: { canvasElement: HTMLElement }) => {
     );
 };
 
+// Forces the composer's :focus-within treatment. The box and the ring each
+// key their own recede rules off :focus-within, so both get the forced
+// attribute.
+const forceFieldFocus = ({ canvasElement }: { canvasElement: HTMLElement }) => {
+  canvasElement
+    .querySelectorAll<HTMLElement>('swc-prompt-field[data-field-focus]')
+    .forEach((field) => {
+      forcePseudoState(field, 'focus-within', '.swc-PromptField-box');
+      forcePseudoState(field, 'focus-within', '.swc-PromptField-outer-border');
+    });
+};
+
 // Stack a group's fields vertically instead of packing them side by side.
 const stack = (cases: FieldCase[]) => html`
   <div
@@ -418,18 +462,39 @@ const sizeRows = () =>
     row(stack(cases as FieldCase[]), group)
   );
 
+const permutationContent = () => [
+  ...variantRows(),
+  ...anatomyRows(),
+  ...sizeRows(),
+];
+
+const forcePermutationStates = async (context: {
+  canvasElement: HTMLElement;
+}) => {
+  await forceButtonStates(context);
+  await forceDraggedStates(context);
+  forceFieldHover(context);
+  forceFieldFocus(context);
+  await pauseLoaders(context);
+};
+
 // VRT stories
 
+// Light / LTR. Each theme has its own story: both in one snapshot exceed
+// Chromatic's 25,000,000 px limit.
 export const Permutations: Story = {
-  render: () => bothThemes([...variantRows(), ...anatomyRows(), ...sizeRows()]),
+  render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-  play: async (context) => {
-    await forceButtonStates(context);
-    await forceDraggedStates(context);
-    forceFieldHover(context);
-    await pauseLoaders(context);
-  },
+  play: forcePermutationStates,
 };
+
+// Dark / RTL: the same permutations, also covering RTL layout.
+export const PermutationsRtl: Story = {
+  render: () => theme(permutationContent(), 'dark', 'rtl'),
+  parameters: vrtParameters,
+  play: forcePermutationStates,
+};
+PermutationsRtl.storyName = 'Permutations RTL';
 
 // Forced-colors replaces the whole palette, so it gets its own story:
 // checks the opaque card boundary the treatment falls back to when the

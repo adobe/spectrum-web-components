@@ -11,15 +11,19 @@
  */
 
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import '../swc-response-status.js';
 
-import { getComponent } from '../../../../utils/test-utils.js';
-import type { ResponseStatusStep } from '../response-status-step/ResponseStatusStep.js';
-import type { ResponseStatus } from '../ResponseStatus.js';
-import { LongDescription, meta } from '../stories/response-status.stories.js';
+import { ResponseStatusStep } from '../response-status-step/ResponseStatusStep.js';
+import { ResponseStatus } from '../ResponseStatus.js';
+import {
+  LongDescription,
+  meta,
+  Playground,
+} from '../stories/response-status.stories.js';
 
 export default {
   ...meta,
@@ -32,6 +36,114 @@ export default {
 } as Meta;
 
 type TestResponseStatus = ResponseStatus;
+
+export const PlaygroundLabelControlTest: Story = {
+  ...Playground,
+  args: {
+    ...Playground.args,
+    'label-slot': 'Reviewing uploaded documents',
+  },
+  play: async ({ canvasElement }) => {
+    const el = await getComponent<TestResponseStatus>(
+      canvasElement,
+      'swc-response-status'
+    );
+
+    await waitFor(() => {
+      expect(
+        el.shadowRoot
+          ?.querySelector('.swc-ResponseStatus-label')
+          ?.textContent?.trim()
+      ).toBe('Reviewing uploaded documents');
+    });
+  },
+};
+
+export const PlaygroundDisclosureLabelTest: Story = {
+  ...Playground,
+  play: async ({ canvasElement }) => {
+    const el = await getComponent<TestResponseStatus>(
+      canvasElement,
+      'swc-response-status'
+    );
+    const expectLabel = async (label: string): Promise<void> => {
+      await waitFor(
+        () => {
+          expect(
+            el.shadowRoot
+              ?.querySelector('.swc-ResponseStatus-label')
+              ?.textContent?.trim()
+          ).toBe(label);
+        },
+        { timeout: 2000 }
+      );
+    };
+
+    await expectLabel('Searching repositories for Europe trips');
+    const button = el.shadowRoot?.querySelector('button');
+    expect(button).toBeTruthy();
+    await userEvent.click(button as HTMLButtonElement);
+    await expectLabel('Processing…');
+    await userEvent.click(button as HTMLButtonElement);
+    await expectLabel('Searching repositories for Europe trips');
+  },
+};
+
+export const PlaygroundCompleteStatusTest: Story = {
+  ...Playground,
+  args: {
+    ...Playground.args,
+    status: 'complete',
+  },
+  play: async ({ canvasElement }) => {
+    const el = await getComponent<TestResponseStatus>(
+      canvasElement,
+      'swc-response-status'
+    );
+
+    await waitFor(() => {
+      expect(el.status).toBe('complete');
+      expect(
+        el.shadowRoot
+          ?.querySelector('.swc-ResponseStatus-label')
+          ?.textContent?.trim()
+      ).toBe('Thought for 9 seconds');
+      expect(
+        Array.from(el.querySelectorAll('swc-response-status-step')).map(
+          (step) => step.getAttribute('status')
+        )
+      ).toEqual(['complete', 'complete', 'complete', 'complete']);
+    });
+  },
+};
+
+export const PlaygroundStoppedStatusTest: Story = {
+  ...Playground,
+  args: {
+    ...Playground.args,
+    status: 'stopped',
+  },
+  play: async ({ canvasElement }) => {
+    const el = await getComponent<TestResponseStatus>(
+      canvasElement,
+      'swc-response-status'
+    );
+
+    await waitFor(() => {
+      expect(el.status).toBe('stopped');
+      expect(
+        el.shadowRoot
+          ?.querySelector('.swc-ResponseStatus-label')
+          ?.textContent?.trim()
+      ).toBe('You stopped the response');
+      expect(
+        Array.from(el.querySelectorAll('swc-response-status-step')).map(
+          (step) => step.getAttribute('status')
+        )
+      ).toEqual(['complete', 'complete', 'stopped']);
+    });
+  },
+};
 
 // A step's label/description are projected through a `<slot>`, so
 // `.textContent` (raw-tree only) reads empty, and `.innerText` is gated by
@@ -138,21 +250,37 @@ export const StatusApiTest: Story = {
       );
     });
 
-    await step(
-      'coerces unsupported host status to active behavior',
-      async () => {
-        el.setAttribute('status', 'pending');
-        await el.updateComplete;
+    await step('settled labels without steps are not buttons', async () => {
+      const row = el.shadowRoot?.querySelector('.swc-ResponseStatus-row');
+      expect(row?.querySelector('button')).toBeNull();
+      expect(row?.querySelector('[role="status"]')).toBeNull();
 
-        expect(el.getAttribute('status')).toBe('pending');
-        expect(el.shadowRoot?.querySelector('[role="status"]')).toBeTruthy();
-        expect(
-          el.shadowRoot?.querySelector('.swc-ResponseStatus-row--processing')
-        ).toBeTruthy();
-        const loader = el.shadowRoot?.querySelector('swc-pixel-loader');
-        expect(loader).toBeTruthy();
-        expect(loader?.getAttribute('preset')).toBe('mega');
-      }
+      el.status = 'stopped';
+      await el.updateComplete;
+      expect(row?.querySelector('button')).toBeNull();
+      expect(row?.querySelector('[role="status"]')).toBeNull();
+    });
+
+    await step(
+      'warns on an unsupported host status and renders active behavior',
+      () =>
+        withWarningSpy(async (warnCalls) => {
+          el.setAttribute('status', 'pending');
+          await el.updateComplete;
+
+          expect(
+            String(warnCalls[0]?.[1] || ''),
+            'warning names the property and received value'
+          ).toMatch(/"status".*"pending"/);
+          expect(el.getAttribute('status')).toBe('pending');
+          expect(el.shadowRoot?.querySelector('[role="status"]')).toBeTruthy();
+          expect(
+            el.shadowRoot?.querySelector('.swc-ResponseStatus-row--processing')
+          ).toBeTruthy();
+          const loader = el.shadowRoot?.querySelector('swc-pixel-loader');
+          expect(loader).toBeTruthy();
+          expect(loader?.getAttribute('preset')).toBe('mega');
+        })
     );
 
     await step('forwards a generating preset to the pixel loader', async () => {
@@ -176,19 +304,90 @@ export const StatusApiTest: Story = {
     });
 
     await step(
-      'coerces an unsupported loader value to the mega preset',
-      async () => {
-        el.setAttribute('loader', 'not-a-preset-or-icon');
-        await el.updateComplete;
+      'warns on an unsupported loader value and renders the mega preset',
+      () =>
+        withWarningSpy(async (warnCalls) => {
+          el.setAttribute('loader', 'not-a-preset-or-icon');
+          await el.updateComplete;
 
-        expect(el.getAttribute('loader')).toBe('not-a-preset-or-icon');
-        expect(
-          el.shadowRoot
-            ?.querySelector('swc-pixel-loader')
-            ?.getAttribute('preset')
-        ).toBe('mega');
-      }
+          expect(el.getAttribute('loader')).toBe('not-a-preset-or-icon');
+          expect(
+            el.shadowRoot
+              ?.querySelector('swc-pixel-loader')
+              ?.getAttribute('preset')
+          ).toBe('mega');
+          expect(
+            String(warnCalls[0]?.[1] || ''),
+            'warning names the property and received value'
+          ).toMatch(/"loader".*"not-a-preset-or-icon"/);
+        })
     );
+
+    await step('does not warn on valid loader values', () =>
+      withWarningSpy(async (warnCalls) => {
+        el.loader = 'cc';
+        await el.updateComplete;
+        el.loader = 'wand';
+        await el.updateComplete;
+        expect(warnCalls.length, 'no warnings for valid loaders').toBe(0);
+      })
+    );
+  },
+};
+
+export const FirstStepTransitionTest: Story = {
+  render: () => html`
+    <swc-response-status status="active">
+      <span slot="label">Generating response</span>
+    </swc-response-status>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const el = await getComponent<TestResponseStatus>(
+      canvasElement,
+      'swc-response-status'
+    );
+    const header = el.shadowRoot?.querySelector<HTMLElement>(
+      '.swc-ResponseStatus-row'
+    );
+    const loader = el.shadowRoot?.querySelector('swc-pixel-loader');
+
+    await step('a status without steps is not a button', async () => {
+      expect(header?.querySelector('[role="status"]')).toBeTruthy();
+      expect(header?.querySelector('button')).toBeNull();
+      expect(header?.hasAttribute('tabindex')).toBe(false);
+      expect(loader).toBeTruthy();
+    });
+
+    await step('the first step preserves the header and loader', async () => {
+      el.appendChild(document.createElement('swc-response-status-step'));
+      await waitFor(() => {
+        expect(
+          header
+            ?.querySelector('button.swc-ResponseStatus-headerTrail')
+            ?.getAttribute('aria-expanded')
+        ).toBe('false');
+      });
+
+      expect(el.shadowRoot?.querySelector('.swc-ResponseStatus-row')).toBe(
+        header
+      );
+      expect(el.shadowRoot?.querySelector('swc-pixel-loader')).toBe(loader);
+      expect(
+        header?.querySelector('button')?.getAttribute('aria-controls')
+      ).toBe(el.shadowRoot?.querySelector('.swc-ResponseStatus-panel')?.id);
+    });
+
+    await step('Enter and Space toggle the disclosure', async () => {
+      const button = header?.querySelector('button');
+      button?.focus();
+      await userEvent.keyboard('{Enter}');
+      await el.updateComplete;
+      expect(el.open).toBe(true);
+
+      await userEvent.keyboard(' ');
+      await el.updateComplete;
+      expect(el.open).toBe(false);
+    });
   },
 };
 
@@ -307,31 +506,37 @@ export const StepApiTest: Story = {
       }
     );
 
-    await step('coerces unsupported step statuses to active', async () => {
-      const invalidStep = document.createElement('swc-response-status-step');
-      invalidStep.setAttribute('status', 'pending');
-      invalidStep.innerHTML = `
+    await step('warns on unsupported step statuses and renders active', () =>
+      withWarningSpy(async (warnCalls) => {
+        const invalidStep = document.createElement('swc-response-status-step');
+        invalidStep.setAttribute('status', 'pending');
+        invalidStep.innerHTML = `
         <span slot="label">Unsupported pending step</span>
         <span slot="description">This should still render as active.</span>
       `;
 
-      el.append(invalidStep);
-      await el.updateComplete;
+        el.append(invalidStep);
+        await el.updateComplete;
 
-      // The raw attribute is reflected verbatim (unvalidated); the step's own
-      // rendering is what falls back to `active` for an unsupported value.
-      await waitFor(
-        () => {
-          expect(invalidStep.getAttribute('status')).toBe('pending');
-          expect(
-            invalidStep.shadowRoot?.querySelector(
-              '.swc-ResponseStatusStep-icon--active'
-            )
-          ).toBeTruthy();
-        },
-        { timeout: 2000 }
-      );
-    });
+        // The raw attribute is kept as set; the step's own rendering falls back
+        // to `active` for an unsupported value.
+        await waitFor(
+          () => {
+            expect(invalidStep.getAttribute('status')).toBe('pending');
+            expect(
+              invalidStep.shadowRoot?.querySelector(
+                '.swc-ResponseStatusStep-icon--active'
+              )
+            ).toBeTruthy();
+          },
+          { timeout: 2000 }
+        );
+        expect(
+          warnCalls.some((call) => call[0] === invalidStep),
+          'the step warns about its own status'
+        ).toBe(true);
+      })
+    );
   },
 };
 
@@ -431,7 +636,7 @@ export const AgenticApiTest: Story = {
       });
 
       const button = el.shadowRoot?.querySelector<HTMLButtonElement>(
-        '.swc-ResponseStatus-row--button'
+        '.swc-ResponseStatus-headerTrail--button'
       );
       button?.click();
       await el.updateComplete;
@@ -611,6 +816,13 @@ export const DetailOverflowVisibilityTest: Story = {
           },
           { timeout: 2000 }
         );
+
+        expect(overflowingRegion()?.classList).toContain(
+          'swc-ResponseStatusStep-detailScroll--overflows'
+        );
+        expect(getComputedStyle(overflowingRegion()!, '::before').content).toBe(
+          '""'
+        );
       }
     );
 
@@ -667,11 +879,261 @@ export const DetailOverflowVisibilityTest: Story = {
         freshStep.remove();
       }
     );
+
+    await step(
+      'a short, non-overflowing description does not get a tabindex',
+      async () => {
+        // Regression: the sticky fade pseudo-elements (see .css) reserve
+        // their own negative-margined layout space inside the scroll
+        // region, which can inflate `scrollHeight` even when the content
+        // doesn't visually overflow. A short description must not be
+        // measured as overflowing because of that.
+        const shortStep = document.createElement(
+          'swc-response-status-step'
+        ) as ResponseStatusStep;
+        shortStep.setAttribute('status', 'complete');
+        shortStep.innerHTML = `
+          <span slot="label">Short step</span>
+          <span slot="description">A short one-line description.</span>
+        `;
+        canvasElement.appendChild(shortStep);
+        await shortStep.updateComplete;
+
+        shortStep.open = true;
+        await shortStep.updateComplete;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+
+        const shortRegion = shortStep.shadowRoot?.querySelector<HTMLElement>(
+          '.swc-ResponseStatusStep-detailScroll'
+        );
+        expect(shortRegion?.hasAttribute('tabindex')).toBe(false);
+
+        expect(shortRegion?.classList).not.toContain(
+          'swc-ResponseStatusStep-detailScroll--overflows'
+        );
+        expect(getComputedStyle(shortRegion!, '::before').content).toBe('none');
+
+        shortStep.remove();
+      }
+    );
+
+    await step(
+      'a short but wide code sample overflows horizontally and still gets a tabindex',
+      async () => {
+        const wideStep = document.createElement(
+          'swc-response-status-step'
+        ) as ResponseStatusStep;
+        wideStep.setAttribute('status', 'complete');
+        wideStep.innerHTML = `
+          <span slot="label">Wide step</span>
+          <pre>const veryLongVariableNameThatKeepsGoingAndGoingAndGoing = 'a value long enough to overflow the detail panel horizontally';</pre>
+        `;
+        canvasElement.appendChild(wideStep);
+        await wideStep.updateComplete;
+
+        wideStep.open = true;
+        await wideStep.updateComplete;
+
+        const wideRegion = (): HTMLElement | null | undefined =>
+          wideStep.shadowRoot?.querySelector<HTMLElement>(
+            '.swc-ResponseStatusStep-detailScroll'
+          );
+
+        await waitFor(
+          () => {
+            const region = wideRegion();
+            if (!region) {
+              throw new Error('Expected the description scroll region');
+            }
+
+            expect(
+              region.getAttribute('tabindex'),
+              'remains keyboard-focusable'
+            ).toBe('0');
+
+            expect(
+              region.clientHeight,
+              'the region is rendered'
+            ).toBeGreaterThan(0);
+
+            expect(
+              region.scrollWidth,
+              'wide code still scrolls horizontally'
+            ).toBeGreaterThan(region.clientWidth);
+
+            expect(
+              region.scrollHeight,
+              'a single code line must not acquire vertical overflow'
+            ).toBeLessThanOrEqual(region.clientHeight + 1);
+
+            expect(
+              getComputedStyle(region, '::before').content,
+              'horizontal-only overflow does not trigger the vertical fade'
+            ).toBe('none');
+          },
+          { timeout: 2000 }
+        );
+
+        wideStep.remove();
+      }
+    );
   },
 };
 
 // ──────────────────────────────────────────────────────────────
-// TEST: Settled header label wraps instead of overflowing
+// TEST: Growing a description while its step is already open updates the
+// overflow fade/focusability without requiring a close/reopen
+// ──────────────────────────────────────────────────────────────
+
+export const DescriptionOverflowUpdatesTest: Story = {
+  parameters: {
+    // reason: renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
+  render: () => html`
+    <swc-response-status-step status="complete" open>
+      <span slot="label">Reviewing source documents</span>
+      <span slot="description">Review started.</span>
+    </swc-response-status-step>
+  `,
+  play: async ({ canvasElement, step }) => {
+    await step(
+      'updates overflow fades when an open description grows',
+      async () => {
+        const el = await getComponent<ResponseStatusStep>(
+          canvasElement,
+          'swc-response-status-step'
+        );
+        const region = el.shadowRoot?.querySelector<HTMLElement>(
+          '.swc-ResponseStatusStep-detailScroll'
+        );
+        const description = el.querySelector('[slot="description"]');
+
+        if (!region || !description) {
+          throw new Error('Expected the description and its scroll region');
+        }
+
+        await waitFor(() => {
+          expect(
+            region.clientHeight,
+            'the description is rendered'
+          ).toBeGreaterThan(0);
+
+          expect(
+            region.scrollHeight,
+            'the initial short description fits'
+          ).toBeLessThanOrEqual(region.clientHeight + 1);
+
+          expect(
+            getComputedStyle(region, '::after').content,
+            'short content has no fade overlay'
+          ).toBe('none');
+        });
+
+        description.textContent =
+          'Reviewing source documents and cross-checking the reported figures. '.repeat(
+            100
+          );
+        await el.updateComplete;
+
+        await waitFor(() => {
+          expect(el.open, 'the step remains open').toBe(true);
+
+          expect(
+            region.scrollHeight,
+            'the updated description overflows vertically'
+          ).toBeGreaterThan(region.clientHeight + 1);
+
+          expect(
+            getComputedStyle(region, '::after').content,
+            'the fade overlay appears without reopening the step'
+          ).toBe('""');
+        });
+      }
+    );
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: A slotted `<pre>` toggles the step's code styling on and off
+// ──────────────────────────────────────────────────────────────
+
+export const StepCodeToggleTest: Story = {
+  parameters: {
+    // reason: renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
+  render: () => html`
+    <swc-response-status-step status="complete">
+      <span slot="label">Reviewed the source material</span>
+      <span slot="description">A plain-text description.</span>
+    </swc-response-status-step>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const el = await getComponent<ResponseStatusStep>(
+      canvasElement,
+      'swc-response-status-step'
+    );
+    const scroll = (): HTMLElement | null | undefined =>
+      el.shadowRoot?.querySelector<HTMLElement>(
+        '.swc-ResponseStatusStep-detailScroll'
+      );
+
+    await step(
+      'does not get the code class with a plain-text description',
+      async () => {
+        await waitFor(() => {
+          expect(
+            scroll()?.classList.contains(
+              'swc-ResponseStatusStep-detailScroll--code'
+            )
+          ).toBe(false);
+        });
+      }
+    );
+
+    await step('adds the code class once a `<pre>` is slotted in', async () => {
+      const description = el.querySelector('[slot="description"]');
+      description?.remove();
+
+      const pre = document.createElement('pre');
+      pre.textContent = 'const value = 1;';
+      el.appendChild(pre);
+      await el.updateComplete;
+
+      await waitFor(() => {
+        expect(
+          scroll()?.classList.contains(
+            'swc-ResponseStatusStep-detailScroll--code'
+          )
+        ).toBe(true);
+      });
+    });
+
+    await step(
+      'removes the code class once the `<pre>` is removed again',
+      async () => {
+        el.querySelector('pre')?.remove();
+        const description = document.createElement('span');
+        description.setAttribute('slot', 'description');
+        description.textContent = 'Back to a plain-text description.';
+        el.appendChild(description);
+        await el.updateComplete;
+
+        await waitFor(() => {
+          expect(
+            scroll()?.classList.contains(
+              'swc-ResponseStatusStep-detailScroll--code'
+            )
+          ).toBe(false);
+        });
+      }
+    );
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Completed header label remains readable at narrow widths
 // ──────────────────────────────────────────────────────────────
 
 export const HeaderLabelWrapTest: Story = {
@@ -680,8 +1142,8 @@ export const HeaderLabelWrapTest: Story = {
       <swc-response-status status="complete">
         <span slot="label">
           A deliberately long status label written to exceed two full lines of
-          wrapped text at this width so the multi-line clamp has something real
-          to bound instead of just happening to fit
+          wrapped text at this width so completed responses can still be read in
+          full without expanding a panel
         </span>
       </swc-response-status>
     </div>
@@ -693,7 +1155,7 @@ export const HeaderLabelWrapTest: Story = {
     );
 
     await step(
-      'wraps and clamps the settled label without leaking past the row',
+      'wraps the complete label without hiding the end of the text',
       async () => {
         await waitFor(
           () => {
@@ -716,12 +1178,7 @@ export const HeaderLabelWrapTest: Story = {
             );
             const labelHeight = label?.getBoundingClientRect().height ?? 0;
 
-            // Wrapped to more than one line...
-            expect(labelHeight).toBeGreaterThan(lineHeight * 1.5);
-            // ...but clamped rather than unbounded: stays within the default
-            // 2-line cap (`--swc-response-status-label-max-lines`) even
-            // though the text alone would wrap to more lines at this width.
-            expect(labelHeight).toBeLessThanOrEqual(lineHeight * 2 + 1);
+            expect(labelHeight).toBeGreaterThan(lineHeight * 2 + 1);
 
             // The row grows to fit the wrapped label instead of staying a
             // fixed single-line height and letting the extra lines spill past
@@ -736,5 +1193,217 @@ export const HeaderLabelWrapTest: Story = {
         );
       }
     );
+
+    await step('allows consumers to cap long labels explicitly', async () => {
+      el.style.setProperty('--swc-response-status-label-max-lines', '2');
+      const label = el.shadowRoot?.querySelector<HTMLElement>(
+        '.swc-ResponseStatus-headerTrailLine .swc-ResponseStatus-label'
+      );
+      const lineHeight = parseFloat(
+        getComputedStyle(label as HTMLElement).lineHeight || '0'
+      );
+      expect(label?.getBoundingClientRect().height).toBeLessThanOrEqual(
+        lineHeight * 2 + 1
+      );
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Completed disclosure labels truncate at one line
+// ──────────────────────────────────────────────────────────────
+
+export const CompletedDisclosureLabelTest: Story = {
+  render: () => html`
+    <div style="inline-size: 240px;">
+      <swc-response-status status="complete" open>
+        <span slot="label">
+          A deliberately long completed response status label that should be
+          clamped at the available width when the execution steps disclosure is
+          present
+        </span>
+        <swc-response-status-step status="complete">
+          <span slot="label">Reviewed the source material</span>
+        </swc-response-status-step>
+      </swc-response-status>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const el = await getComponent<TestResponseStatus>(
+      canvasElement,
+      'swc-response-status'
+    );
+
+    await step('clamps the disclosure label to one line', async () => {
+      const label = el.shadowRoot?.querySelector<HTMLElement>(
+        '.swc-ResponseStatus-headerTrailLine--settled .swc-ResponseStatus-label'
+      );
+      expect(label).toBeTruthy();
+
+      const lineHeight = parseFloat(getComputedStyle(label!).lineHeight);
+      await waitFor(() => {
+        expect(label!.getBoundingClientRect().height).toBeLessThanOrEqual(
+          lineHeight + 1
+        );
+        expect(label!.scrollHeight).toBeGreaterThan(label!.clientHeight);
+      });
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Agentic status width scales with its parent container
+// ──────────────────────────────────────────────────────────────
+
+export const AgenticWidthTest: Story = {
+  render: () => html`
+    <div
+      class="width-test-container"
+      style="display: flex; inline-size: 320px;"
+    >
+      <swc-response-status status="active"></swc-response-status>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const container = canvasElement.querySelector<HTMLElement>(
+      '.width-test-container'
+    );
+    const el = await getComponent<TestResponseStatus>(
+      canvasElement,
+      'swc-response-status'
+    );
+    const content = el.shadowRoot?.querySelector<HTMLElement>(
+      '.swc-ResponseStatus'
+    );
+
+    await step(
+      'caps at 90% of a narrow container and interpolates down to 65% in a wide one',
+      async () => {
+        expect(container).toBeTruthy();
+        expect(content).toBeTruthy();
+        // The clamp lives on `:host`, so the host's own box and its painted
+        // content clamp together instead of the host staying full-width
+        // while only the inner content is constrained. Assert the two
+        // boundary cases only (the 90% cap and the 65% floor), rather than
+        // every width the `calc()` interpolates through in between.
+        expect(el.getBoundingClientRect().width).toBe(288);
+        expect(content!.getBoundingClientRect().width).toBe(288);
+
+        container!.style.inlineSize = '1280px';
+        expect(el.getBoundingClientRect().width).toBeCloseTo(832, 0);
+        expect(content!.getBoundingClientRect().width).toBeCloseTo(832, 0);
+      }
+    );
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Loader pauses on disconnect and resumes on reconnect
+// ──────────────────────────────────────────────────────────────
+
+export const LoaderReconnectTest: Story = {
+  render: () => html`
+    <swc-response-status status="active"></swc-response-status>
+  `,
+  play: async ({ canvasElement }) => {
+    const el = await getComponent<TestResponseStatus>(
+      canvasElement,
+      'swc-response-status'
+    );
+
+    el.loader = 'cc';
+    await el.updateComplete;
+
+    const loader = (): Element | null | undefined =>
+      el.shadowRoot?.querySelector('swc-pixel-loader');
+    expect(loader()?.hasAttribute('paused')).toBe(true);
+
+    el.remove();
+    canvasElement.appendChild(el);
+    await el.updateComplete;
+
+    expect(loader()?.hasAttribute('paused')).toBe(false);
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Properties / Attributes
+// ──────────────────────────────────────────────────────────────
+
+export const AttributeRemovalResetsTest: Story = {
+  render: () => html`
+    <swc-response-status>
+      <span slot="label">Thinking</span>
+    </swc-response-status>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const el = await getComponent<TestResponseStatus>(
+      canvasElement,
+      'swc-response-status'
+    );
+    const cases: [string, string, string, unknown][] = [
+      ['status', 'complete', 'status', 'active'],
+      ['loader', 'cc', 'loader', 'mega'],
+    ];
+
+    for (const [attribute, value, property, defaultValue] of cases) {
+      await step(
+        `resets ${attribute} to its default without a warning when removed`,
+        () =>
+          withWarningSpy(async (warnCalls) => {
+            el.setAttribute(attribute, value);
+            await el.updateComplete;
+            el.removeAttribute(attribute);
+            await el.updateComplete;
+
+            expect(
+              (el as unknown as Record<string, unknown>)[property],
+              `${property} after removal`
+            ).toBe(defaultValue);
+            expect(warnCalls.length, 'no warning when unset').toBe(0);
+          })
+      );
+    }
+  },
+};
+
+export const StepStatusRemovalResetsTest: Story = {
+  render: () => html`
+    <swc-response-status>
+      <span slot="label">Thinking</span>
+      <swc-response-status-step status="complete">
+        <span slot="label">Step</span>
+      </swc-response-status-step>
+    </swc-response-status>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const stepEl = await getComponent<ResponseStatusStep>(
+      canvasElement,
+      'swc-response-status-step'
+    );
+
+    await step(
+      'resets the step status to active without a warning when removed',
+      () =>
+        withWarningSpy(async (warnCalls) => {
+          stepEl.removeAttribute('status');
+          await stepEl.updateComplete;
+
+          expect(stepEl.status, 'status after removal').toBe('active');
+          expect(warnCalls.length, 'no warning when unset').toBe(0);
+        })
+    );
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Registration
+// ──────────────────────────────────────────────────────────────
+
+export const DependenciesTest: Story = {
+  play: async ({ step }) => {
+    await step('ResponseStatus.define() also defines its steps', () => {
+      expect(ResponseStatus.dependencies).toContain(ResponseStatusStep);
+    });
   },
 };

@@ -1,6 +1,6 @@
 {
   "name": "@adobe/spectrum-wc-core",
-  "version": "2.0.0-beta.3",
+  "version": "2.0.0-beta.8",
   "description": "Abstract base classes for Spectrum Web Components",
   "license": "Apache-2.0",
   "author": "Adobe",
@@ -151,6 +151,22 @@
       "types": "./dist/components/infield-button/index.d.ts",
       "import": "./dist/components/infield-button/index.js"
     },
+    "./components/menu": {
+      "types": "./dist/components/menu/index.d.ts",
+      "import": "./dist/components/menu/index.js"
+    },
+    "./components/menu-separator": {
+      "types": "./dist/components/menu-separator/index.d.ts",
+      "import": "./dist/components/menu-separator/index.js"
+    },
+    "./components/menu-separator/index.js": {
+      "types": "./dist/components/menu-separator/index.d.ts",
+      "import": "./dist/components/menu-separator/index.js"
+    },
+    "./components/menu/index.js": {
+      "types": "./dist/components/menu/index.d.ts",
+      "import": "./dist/components/menu/index.js"
+    },
     "./components/meter": {
       "types": "./dist/components/meter/index.d.ts",
       "import": "./dist/components/meter/index.js"
@@ -183,6 +199,14 @@
       "types": "./dist/components/progress-circle/index.d.ts",
       "import": "./dist/components/progress-circle/index.js"
     },
+    "./components/radio-group": {
+      "types": "./dist/components/radio-group/index.d.ts",
+      "import": "./dist/components/radio-group/index.js"
+    },
+    "./components/radio-group/index.js": {
+      "types": "./dist/components/radio-group/index.d.ts",
+      "import": "./dist/components/radio-group/index.js"
+    },
     "./components/status-light": {
       "types": "./dist/components/status-light/index.d.ts",
       "import": "./dist/components/status-light/index.js"
@@ -198,6 +222,22 @@
     "./components/tabs/index.js": {
       "types": "./dist/components/tabs/index.d.ts",
       "import": "./dist/components/tabs/index.js"
+    },
+    "./components/text-field": {
+      "types": "./dist/components/text-field/index.d.ts",
+      "import": "./dist/components/text-field/index.js"
+    },
+    "./components/text-field/index.js": {
+      "types": "./dist/components/text-field/index.d.ts",
+      "import": "./dist/components/text-field/index.js"
+    },
+    "./components/thumbnail": {
+      "types": "./dist/components/thumbnail/index.d.ts",
+      "import": "./dist/components/thumbnail/index.js"
+    },
+    "./components/thumbnail/index.js": {
+      "types": "./dist/components/thumbnail/index.d.ts",
+      "import": "./dist/components/thumbnail/index.js"
     },
     "./components/tooltip": {
       "types": "./dist/components/tooltip/index.d.ts",
@@ -218,6 +258,14 @@
     "./controllers/drag-and-drop-controller.js": {
       "types": "./dist/controllers/drag-and-drop-controller/index.d.ts",
       "import": "./dist/controllers/drag-and-drop-controller/index.js"
+    },
+    "./controllers/field-association-controller": {
+      "types": "./dist/controllers/field-association-controller/index.d.ts",
+      "import": "./dist/controllers/field-association-controller/index.js"
+    },
+    "./controllers/field-association-controller/index.js": {
+      "types": "./dist/controllers/field-association-controller/index.d.ts",
+      "import": "./dist/controllers/field-association-controller/index.js"
     },
     "./controllers/focus-group-navigation-controller.js": {
       "types": "./dist/controllers/focus-group-navigation-controller/focus-group-navigation-controller.d.ts",
@@ -303,6 +351,22 @@
       "types": "./dist/directives/pending-spinner/index.d.ts",
       "import": "./dist/directives/pending-spinner/index.js"
     },
+    "./directives/render-field-description": {
+      "types": "./dist/directives/render-field-description/index.d.ts",
+      "import": "./dist/directives/render-field-description/index.js"
+    },
+    "./directives/render-field-description/index.js": {
+      "types": "./dist/directives/render-field-description/index.d.ts",
+      "import": "./dist/directives/render-field-description/index.js"
+    },
+    "./directives/render-label": {
+      "types": "./dist/directives/render-label/index.d.ts",
+      "import": "./dist/directives/render-label/index.js"
+    },
+    "./directives/render-label/index.js": {
+      "types": "./dist/directives/render-label/index.d.ts",
+      "import": "./dist/directives/render-label/index.js"
+    },
     "./element": {
       "types": "./dist/element/index.d.ts",
       "import": "./dist/element/index.js"
@@ -314,6 +378,10 @@
     "./element/index.js": {
       "types": "./dist/element/index.d.ts",
       "import": "./dist/element/index.js"
+    },
+    "./element/scoped-registry.js": {
+      "types": "./dist/element/scoped-registry.d.ts",
+      "import": "./dist/element/scoped-registry.js"
     },
     "./element/spectrum-element.js": {
       "types": "./dist/element/spectrum-element.d.ts",
@@ -334,6 +402,18 @@
     "./mixins/sized-mixin.js": {
       "types": "./dist/mixins/sized-mixin.d.ts",
       "import": "./dist/mixins/sized-mixin.js"
+    },
+    "./types": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js"
+    },
+    "./types/field-status.js": {
+      "types": "./dist/types/field-status.d.ts",
+      "import": "./dist/types/field-status.js"
+    },
+    "./types/index.js": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js"
     },
     "./utils": {
       "types": "./dist/utils/index.d.ts",
@@ -475,6 +555,18 @@
       "components/infield-button/index.js": [
         "dist/components/infield-button/index.d.ts"
       ],
+      "components/menu": [
+        "dist/components/menu/index.d.ts"
+      ],
+      "components/menu-separator": [
+        "dist/components/menu-separator/index.d.ts"
+      ],
+      "components/menu-separator/index.js": [
+        "dist/components/menu-separator/index.d.ts"
+      ],
+      "components/menu/index.js": [
+        "dist/components/menu/index.d.ts"
+      ],
       "components/meter": [
         "dist/components/meter/index.d.ts"
       ],
@@ -499,6 +591,12 @@
       "components/progress-circle/index.js": [
         "dist/components/progress-circle/index.d.ts"
       ],
+      "components/radio-group": [
+        "dist/components/radio-group/index.d.ts"
+      ],
+      "components/radio-group/index.js": [
+        "dist/components/radio-group/index.d.ts"
+      ],
       "components/status-light": [
         "dist/components/status-light/index.d.ts"
       ],
@@ -510,6 +608,18 @@
       ],
       "components/tabs/index.js": [
         "dist/components/tabs/index.d.ts"
+      ],
+      "components/text-field": [
+        "dist/components/text-field/index.d.ts"
+      ],
+      "components/text-field/index.js": [
+        "dist/components/text-field/index.d.ts"
+      ],
+      "components/thumbnail": [
+        "dist/components/thumbnail/index.d.ts"
+      ],
+      "components/thumbnail/index.js": [
+        "dist/components/thumbnail/index.d.ts"
       ],
       "components/tooltip": [
         "dist/components/tooltip/index.d.ts"
@@ -525,6 +635,12 @@
       ],
       "controllers/drag-and-drop-controller.js": [
         "dist/controllers/drag-and-drop-controller/index.d.ts"
+      ],
+      "controllers/field-association-controller": [
+        "dist/controllers/field-association-controller/index.d.ts"
+      ],
+      "controllers/field-association-controller/index.js": [
+        "dist/controllers/field-association-controller/index.d.ts"
       ],
       "controllers/focus-group-navigation-controller/focus-group-navigation-controller.js": [
         "dist/controllers/focus-group-navigation-controller/focus-group-navigation-controller.d.ts"
@@ -589,6 +705,18 @@
       "directives/pending-spinner/index.js": [
         "dist/directives/pending-spinner/index.d.ts"
       ],
+      "directives/render-field-description": [
+        "dist/directives/render-field-description/index.d.ts"
+      ],
+      "directives/render-field-description/index.js": [
+        "dist/directives/render-field-description/index.d.ts"
+      ],
+      "directives/render-label": [
+        "dist/directives/render-label/index.d.ts"
+      ],
+      "directives/render-label/index.js": [
+        "dist/directives/render-label/index.d.ts"
+      ],
       "element": [
         "dist/element/index.d.ts"
       ],
@@ -597,6 +725,9 @@
       ],
       "element/index.js": [
         "dist/element/index.d.ts"
+      ],
+      "element/scoped-registry.js": [
+        "dist/element/scoped-registry.d.ts"
       ],
       "element/spectrum-element.js": [
         "dist/element/spectrum-element.d.ts"
@@ -612,6 +743,15 @@
       ],
       "mixins/sized-mixin.js": [
         "dist/mixins/sized-mixin.d.ts"
+      ],
+      "types": [
+        "dist/types/index.d.ts"
+      ],
+      "types/field-status.js": [
+        "dist/types/field-status.d.ts"
+      ],
+      "types/index.js": [
+        "dist/types/index.d.ts"
       ],
       "utils": [
         "dist/utils/index.d.ts"
@@ -636,6 +776,7 @@
   "devDependencies": {
     "glob": "11.0.3",
     "rimraf": "6.0.1",
+    "svgo": "4.0.0",
     "typescript": "5.9.2",
     "vite": "8.0.8",
     "vite-plugin-dts": "4.5.4"

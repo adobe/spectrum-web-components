@@ -29,6 +29,11 @@
   grid-area: media;
 }
 
+/* A loading spinner in the media slot centers over the media area. */
+::slotted(swc-progress-circle[slot="media"]) {
+  place-self: center;
+}
+
 /* ─────────────────────────────────────────────────────────────────────────────
    COLLECTION SLOT
    ───────────────────────────────────────────────────────────────────────────── */
@@ -140,7 +145,7 @@
       z-index: 2;
       border-radius: var(--_swc-card-base-border-radius);
       pointer-events: none;
-      outline: token("focus-indicator-thickness") solid token("transparent-white-600");
+      outline: token("focus-indicator-thickness") solid token("transparent-static-white-700");
       outline-offset: calc(token("focus-indicator-thickness") * -1);
       content: "";
     }

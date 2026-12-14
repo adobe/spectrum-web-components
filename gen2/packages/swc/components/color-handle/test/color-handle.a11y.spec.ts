@@ -11,8 +11,7 @@
  */
 
 import { expect, test } from '@playwright/test';
-
-import { gotoStory } from '../../../utils/a11y-helpers.js';
+import { gotoStory } from '@swc-test-helpers/playwright';
 
 /**
  * Accessibility tests for the ColorHandle component .
@@ -20,11 +19,12 @@ import { gotoStory } from '../../../utils/a11y-helpers.js';
  * The color handle is a non-interactive visual primitive. Name, role, value,
  * and keyboard semantics belong to the parent color picker, so the handle host
  * exposes no role and no accessible name, and its built-in color-loupe keeps
- * its SVG aria-hidden. `gotoStory` returns the Storybook root; assertions
- * must target the handle within it to catch host attribute regressions. We
- * check attributes directly rather than with toMatchAriaSnapshot, which
- * rejects an empty string even when the tree is legitimately empty. aXe WCAG
- * compliance runs via test-storybook.
+ * its SVG aria-hidden. `gotoStory` resolves the `swc-color-handle` element
+ * itself (not a Storybook wrapper), so these assertions run on the handle and
+ * fail if a `role`, name, or `tabindex` regresses onto it. We check attributes
+ * directly rather than with toMatchAriaSnapshot, which rejects an empty string
+ * even when the tree is legitimately empty. aXe WCAG compliance runs in
+ * Vitest through addon-a11y.
  */
 
 test.describe('ColorHandle - ARIA', () => {

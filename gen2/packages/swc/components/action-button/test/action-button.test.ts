@@ -11,8 +11,14 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import {
+  ensureDocumentHasFocus,
+  getComponent,
+  getComponents,
+  withWarningSpy,
+} from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
 import { ActionButton } from '@adobe/spectrum-wc/action-button';
 import {
@@ -22,11 +28,6 @@ import {
 
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 
-import {
-  getComponent,
-  getComponents,
-  withWarningSpy,
-} from '../../../utils/test-utils.js';
 import meta, {
   Accessibility,
   Anatomy,
@@ -617,17 +618,7 @@ export const PendingBehaviorTest: Story = {
 export const DynamicLabelBehaviorTest: Story = {
   render: () => html`
     <swc-action-button>
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 36 36"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          d="M33.567 8.2L27.8 2.432a1.215 1.215 0 0 0-1.717 0L23 5.516 30.485 13l3.082-3.083a1.215 1.215 0 0 0 0-1.717zM21.586 7l-3.805 3.805 7.414 7.415 3.805-3.805zM3 29.788V37h7.212L23.414 23.8l-7.414-7.415zM6 32v-1.591l9.914-9.914 1.591 1.591L7.591 32z"
-        />
-      </svg>
+      <swc-icon-edit slot="icon"></swc-icon-edit>
       Edit
     </swc-action-button>
   `,
@@ -680,17 +671,7 @@ DynamicLabelBehaviorTest.storyName = 'Dynamic label behavior';
 export const IconOnlyAriaTest: Story = {
   render: () => html`
     <swc-action-button accessible-label="Edit" pending>
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 36 36"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          d="M33.567 8.2L27.8 2.432a1.215 1.215 0 0 0-1.717 0L23 5.516 30.485 13l3.082-3.083a1.215 1.215 0 0 0 0-1.717zM21.586 7l-3.805 3.805 7.414 7.415 3.805-3.805zM3 29.788V37h7.212L23.414 23.8l-7.414-7.415zM6 32v-1.591l9.914-9.914 1.591 1.591L7.591 32z"
-        />
-      </svg>
+      <swc-icon-edit slot="icon"></swc-icon-edit>
     </swc-action-button>
   `,
   play: async ({ canvasElement, step }) => {
@@ -729,12 +710,16 @@ export const HostListenersTest: Story = {
     await step(
       'routes programmatic focus to internal button via delegatesFocus',
       async () => {
-        button.focus();
-        const activeElement = (button.renderRoot as ShadowRoot).activeElement;
-        expect(
-          activeElement?.tagName.toLowerCase(),
-          'delegatesFocus routes focus to internal <button>'
-        ).toBe('button');
+        ensureDocumentHasFocus(canvasElement);
+        // Retry focus while sibling test frames compete for it in Firefox.
+        await waitFor(() => {
+          button.focus();
+          const activeElement = (button.renderRoot as ShadowRoot).activeElement;
+          expect(
+            activeElement?.tagName.toLowerCase(),
+            'delegatesFocus routes focus to internal <button>'
+          ).toBe('button');
+        });
       }
     );
   },
@@ -795,19 +780,13 @@ export const AccessibilityTest: Story = {
 export const IconOnlyMissingLabelWarningTest: Story = {
   render: () => html`
     <swc-action-button>
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 36 36"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          d="M33.567 8.2L27.8 2.432a1.215 1.215 0 0 0-1.717 0L23 5.516 30.485 13l3.082-3.083a1.215 1.215 0 0 0 0-1.717zM21.586 7l-3.805 3.805 7.414 7.415 3.805-3.805zM3 29.788V37h7.212L23.414 23.8l-7.414-7.415zM6 32v-1.591l9.914-9.914 1.591 1.591L7.591 32z"
-        />
-      </svg>
+      <swc-icon-edit slot="icon"></swc-icon-edit>
     </swc-action-button>
   `,
+  parameters: {
+    // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<ActionButton>(
       canvasElement,
@@ -827,6 +806,10 @@ export const IconOnlyMissingLabelWarningTest: Story = {
           String(warnCalls[0]?.[1] || ''),
           'warning message mentions accessible-label'
         ).toContain('accessible-label');
+        expect(
+          String(warnCalls[0]?.[2] || ''),
+          'warning links to the action button docs, not the button docs'
+        ).toContain('components-action-button--docs');
       })
     );
   },
@@ -857,6 +840,10 @@ export const PendingAndDisabledWarningTest: Story = {
             String(warnCalls[0]?.[1] || ''),
             'warning message mentions pending'
           ).toContain('pending');
+          expect(
+            String(warnCalls[0]?.[2] || ''),
+            'warning links to the action button docs, not the button docs'
+          ).toContain('components-action-button--docs');
         })
     );
   },
@@ -865,17 +852,7 @@ export const PendingAndDisabledWarningTest: Story = {
 export const IconOnlyWithLabelNoWarningTest: Story = {
   render: () => html`
     <swc-action-button accessible-label="Edit">
-      <svg
-        slot="icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 36 36"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <path
-          d="M33.567 8.2L27.8 2.432a1.215 1.215 0 0 0-1.717 0L23 5.516 30.485 13l3.082-3.083a1.215 1.215 0 0 0 0-1.717zM21.586 7l-3.805 3.805 7.414 7.415 3.805-3.805zM3 29.788V37h7.212L23.414 23.8l-7.414-7.415zM6 32v-1.591l9.914-9.914 1.591 1.591L7.591 32z"
-        />
-      </svg>
+      <swc-icon-edit slot="icon"></swc-icon-edit>
     </swc-action-button>
   `,
   play: async ({ canvasElement, step }) => {

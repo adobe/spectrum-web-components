@@ -10,14 +10,12 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 import {
-  TOOLTIP_PLACEMENTS,
   TOOLTIP_VARIANTS,
   type TooltipPlacement,
   type TooltipVariant,
@@ -26,36 +24,13 @@ import {
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';
+import '@adobe/spectrum-wc-icons/swc-icon-add.js';
+
+import { renderFromArgs } from '../../../.storybook/helpers/index.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes, template } = getStorybookHelpers('swc-tooltip');
-
-argTypes.variant = {
-  ...argTypes.variant,
-  control: { type: 'select' },
-  options: TOOLTIP_VARIANTS,
-};
-
-argTypes.placement = {
-  ...argTypes.placement,
-  control: { type: 'select' },
-  options: TOOLTIP_PLACEMENTS,
-};
-
-// `actual-placement` is internal CSS-only state that `Tooltip` manages directly
-// via setAttribute (declared side before showPopover, then the flip-resolved
-// side from PlacementController). The Storybook helper otherwise observes every
-// attribute change, writes it back into `args`, and re-applies it through its
-// `spread` directive on the next render — clobbering the resolved side with a
-// stale value (e.g., a flipped tooltip reverting to its declared `top`). Declaring
-// it here (control disabled) makes the helper exclude it from the spread.
-argTypes['actual-placement'] = {
-  table: { disable: true },
-  control: false,
-};
 
 // ────────────────────
 //    HELPERS
@@ -91,6 +66,23 @@ const TABULAR_PLACEMENTS: TooltipPlacement[] = [
   'start',
 ];
 
+const tooltipFor = (tooltipArgs: Record<string, unknown>, id: string) => html`
+  <swc-tooltip
+    for=${id}
+    variant=${(tooltipArgs.variant as string | undefined) ?? nothing}
+    placement=${(tooltipArgs.placement as string | undefined) ?? nothing}
+    ?disabled=${Boolean(tooltipArgs.disabled)}
+    ?manual=${Boolean(tooltipArgs.manual)}
+    ?labeling=${Boolean(tooltipArgs.labeling)}
+    @swc-open=${tooltipArgs['swc-open-event']}
+    @swc-close=${tooltipArgs['swc-close-event']}
+    @swc-after-open=${tooltipArgs['swc-after-open-event']}
+    @swc-after-close=${tooltipArgs['swc-after-close-event']}
+  >
+    ${tooltipArgs['default-slot']}
+  </swc-tooltip>
+`;
+
 // Renders a button+tooltip pair linked via the `for` attribute.
 // Each pair needs a unique `id` so multiple instances can coexist in the same story.
 const triggered = (
@@ -102,7 +94,7 @@ const triggered = (
   if (!iconOnly) {
     return html`
       <swc-button id=${id}>${buttonLabel}</swc-button>
-      ${template({ ...tooltipArgs, for: id })}
+      ${tooltipFor(tooltipArgs, id)}
     `;
   } else {
     return html`
@@ -110,21 +102,19 @@ const triggered = (
         id=${id}
         accessible-label=${String(tooltipArgs['default-slot'] ?? '')}
       >
-        <svg
-          slot="icon"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 36 36"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            d="M31.5 17H19V4.5a1 1 0 0 0-2 0V17H4.5a1 1 0 0 0 0 2H17v12.5a1 1 0 0 0 2 0V19h12.5a1 1 0 0 0 0-2z"
-          />
-        </svg>
+        <swc-icon-add slot="icon"></swc-icon-add>
       </swc-button>
-      ${template({ ...tooltipArgs, for: id })}
+      ${tooltipFor(tooltipArgs, id)}
     `;
   }
+};
+
+// Finishes the fade-in before checking opacity so play functions don't depend
+// on transition timing, which CI browsers (notably WebKit) can throttle.
+const expectTooltipShown = (tooltip: HTMLElement): void => {
+  expect(tooltip.matches(':popover-open')).toBe(true);
+  tooltip.getAnimations().forEach((animation) => animation.finish());
+  expect(getComputedStyle(tooltip).opacity).toBe('1');
 };
 
 /**
@@ -142,9 +132,6 @@ const meta: Meta = {
   parameters: {
     controls: {
       exclude: ['for'],
-    },
-    actions: {
-      handles: ['swc-open', 'swc-close', 'swc-after-open', 'swc-after-close'],
     },
     docs: {
       subtitle: `Brief contextual message that appears near a trigger element.`,
@@ -165,8 +152,22 @@ const meta: Meta = {
       },
     },
   },
-  args,
-  argTypes,
+  args: {
+    'swc-open-event': fn(),
+    'swc-close-event': fn(),
+    'swc-after-open-event': fn(),
+    'swc-after-close-event': fn(),
+  },
+  argTypes: {
+    // `actual-placement` is internal CSS-only state that `Tooltip` manages
+    // directly via setAttribute (declared side before showPopover, then the
+    // flip-resolved side from PlacementController). Hidden from Controls so a
+    // stale arg value never overwrites the resolved side.
+    'actual-placement': {
+      table: { disable: true },
+      control: false,
+    },
+  },
   render: (args) => {
     return html`
       ${triggered({ ...args }, 'swc-tooltip-default-trigger', 'Open')}
@@ -182,10 +183,15 @@ export default meta;
 // ────────────────────
 
 export const Playground: Story = {
-  render: (args) => html`
-    ${triggered({ ...args }, 'tooltip-playground', 'Open')}
-  `,
+  render: renderFromArgs,
+  decorators: [
+    (story) => html`
+      <swc-button id="tooltip-playground">Open</swc-button>
+      ${story()}
+    `,
+  ],
   args: {
+    for: 'tooltip-playground',
     variant: 'neutral',
     placement: 'top',
     'default-slot': variantLabels.neutral,
@@ -197,10 +203,7 @@ export const Playground: Story = {
       open: boolean;
     };
     tooltip.open = true;
-    await waitFor(() => {
-      expect(tooltip.matches(':popover-open')).toBe(true);
-      expect(getComputedStyle(tooltip).opacity).toBe('1');
-    });
+    await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['dev'],
 };
@@ -210,10 +213,15 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  render: (args) => html`
-    ${triggered({ ...args }, 'tooltip-overview', 'Open')}
-  `,
+  render: renderFromArgs,
+  decorators: [
+    (story) => html`
+      <swc-button id="tooltip-overview">Open</swc-button>
+      ${story()}
+    `,
+  ],
   args: {
+    for: 'tooltip-overview',
     variant: 'neutral',
     placement: 'top',
     'default-slot': 'Save your changes',
@@ -225,10 +233,7 @@ export const Overview: Story = {
       open: boolean;
     };
     tooltip.open = true;
-    await waitFor(() => {
-      expect(tooltip.matches(':popover-open')).toBe(true);
-      expect(getComputedStyle(tooltip).opacity).toBe('1');
-    });
+    await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['overview'],
 };
@@ -261,10 +266,7 @@ export const Anatomy: Story = {
       open: boolean;
     };
     tooltip.open = true;
-    await waitFor(() => {
-      expect(tooltip.matches(':popover-open')).toBe(true);
-      expect(getComputedStyle(tooltip).opacity).toBe('1');
-    });
+    await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['anatomy'],
   parameters: { flexLayout: 'row-wrap' },
@@ -288,10 +290,7 @@ export const Variants: Story = {
     const tooltips = canvasElement.querySelectorAll('swc-tooltip');
     const tooltip = tooltips[1] as HTMLElement & { open: boolean }; // informative
     tooltip.open = true;
-    await waitFor(() => {
-      expect(tooltip.matches(':popover-open')).toBe(true);
-      expect(getComputedStyle(tooltip).opacity).toBe('1');
-    });
+    await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
@@ -345,10 +344,7 @@ export const Placements: Story = {
     const tooltips = canvasElement.querySelectorAll('swc-tooltip');
     const tooltip = tooltips[3] as HTMLElement & { open: boolean }; // bottom
     tooltip.open = true;
-    await waitFor(() => {
-      expect(tooltip.matches(':popover-open')).toBe(true);
-      expect(getComputedStyle(tooltip).opacity).toBe('1');
-    });
+    await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['options'],
   parameters: {
@@ -381,10 +377,7 @@ export const Open: Story = {
       open: boolean;
     };
     tooltip.open = true;
-    await waitFor(() => {
-      expect(tooltip.matches(':popover-open')).toBe(true);
-      expect(getComputedStyle(tooltip).opacity).toBe('1');
-    });
+    await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['states'],
 };
@@ -433,10 +426,7 @@ export const Manual: Story = {
     const buttons = canvasElement.querySelectorAll('swc-button');
     const tooltip = canvasElement.querySelector('swc-tooltip') as HTMLElement;
     await userEvent.click(buttons[1] as HTMLElement);
-    await waitFor(() => {
-      expect(tooltip.matches(':popover-open')).toBe(true);
-      expect(getComputedStyle(tooltip).opacity).toBe('1');
-    });
+    await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['states'],
   parameters: { flexLayout: 'row-wrap' },
@@ -462,10 +452,7 @@ export const Events: Story = {
       open: boolean;
     };
     tooltip.open = true;
-    await waitFor(() => {
-      expect(tooltip.matches(':popover-open')).toBe(true);
-      expect(getComputedStyle(tooltip).opacity).toBe('1');
-    });
+    await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['behaviors'],
 };
@@ -507,10 +494,7 @@ export const TriggerElement: Story = {
       open: boolean;
     };
     tooltip.open = true;
-    await waitFor(() => {
-      expect(tooltip.matches(':popover-open')).toBe(true);
-      expect(getComputedStyle(tooltip).opacity).toBe('1');
-    });
+    await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['behaviors'],
 };
@@ -540,10 +524,7 @@ export const Labeling: Story = {
       open: boolean;
     };
     tooltip.open = true;
-    await waitFor(() => {
-      expect(tooltip.matches(':popover-open')).toBe(true);
-      expect(getComputedStyle(tooltip).opacity).toBe('1');
-    });
+    await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['behaviors'],
 };
@@ -568,10 +549,7 @@ export const Accessibility: Story = {
       open: boolean;
     };
     tooltip.open = true;
-    await waitFor(() => {
-      expect(tooltip.matches(':popover-open')).toBe(true);
-      expect(getComputedStyle(tooltip).opacity).toBe('1');
-    });
+    await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['a11y'],
 };
