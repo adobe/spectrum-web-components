@@ -296,6 +296,12 @@ export const Playground: Story<ToastRegionArgs> = {
         nextMessageSuffix()
       );
     };
+    // Gives time to expand the stack first, to test how a toast that arrives while expanded is announced.
+    const addDelayed = (): void => {
+      setTimeout(() => {
+        addToast({ ...args, message: 'Export finished' }, nextMessageSuffix());
+      }, 5000);
+    };
     return html`
       ${playgroundVariantButtons.map(
         ({ variant, buttonVariant }) => html`
@@ -316,6 +322,9 @@ export const Playground: Story<ToastRegionArgs> = {
       </swc-button>
       <swc-button variant="secondary" fill-style="outline" @click=${addOne}>
         Show custom toast
+      </swc-button>
+      <swc-button variant="secondary" fill-style="outline" @click=${addDelayed}>
+        Show toast in 5 seconds
       </swc-button>
       <swc-button variant="secondary" @click=${clear}>Clear</swc-button>
       ${renderRegion(args)}
