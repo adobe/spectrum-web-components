@@ -166,7 +166,7 @@ For generation-wide linting without a path, you can also use:
 
 ### Custom property exposure report
 
-Some custom property guidance needs judgment, so Stylelint doesn't enforce it. For review, `yarn css:exposure gen2/packages/swc/components/[component]` lists each exposed and private custom property with where it's set and read, then flags items worth a second look, such as an exposed property the component never changes or one only set on internal elements. A flag is a prompt to check the [custom properties guide](01_css/02_custom-properties.md), not an error.
+Some custom property guidance needs judgment, so Stylelint doesn't enforce it. For review, `yarn css:exposure gen2/packages/swc/components/[component]` flags items worth a second look, such as an exposed property the component never changes or one only set on internal elements, then lists each exposed and private custom property with where it's set and read. Add `--summary` to print only the flags. A flag is a prompt to check the [custom properties guide](01_css/02_custom-properties.md), not an error.
 
 ### Pre-commit hooks
 
@@ -275,6 +275,7 @@ This is enforced as an error by `stylelint-declaration-strict-value`.
 | `swc/slotted-box-sizing` | Sized `::slotted()` rules set `box-sizing` |
 | `swc/compound-class-where` | Chained classes on one element use `:where()` |
 | `swc/size-variant-sets-custom-properties` | `:host([size])` and `:host([variant])` rules set custom properties, not visual properties |
+| `swc/exposed-property-on-host` | A component's own exposed properties are set from `:host()`, not on internal elements, so consumer overrides win |
 | `swc/no-single-use-private-property` | No private property that only passes along one value read once, outside `calc()` |
 
 The plugin also disallows `cursor: pointer`. When a rule flags a deliberate exception, disable it for those lines with a reason, as described in [Disabling rules](#stylelint).

@@ -16,9 +16,10 @@ import stylelint from 'stylelint';
 
 import swcComponentRules from '../stylelint-swc-component-plugin.js';
 
-const lint = async (code, rule) => {
+const lint = async (code, rule, codeFilename) => {
   const { results } = await stylelint.lint({
     code,
+    codeFilename,
     config: { plugins: swcComponentRules, rules: { [rule]: true } },
   });
   return results[0].warnings.map((warning) => warning.text);
@@ -153,7 +154,8 @@ test('swc/section-banner reports nonstandard banners', async () => {
   assert.equal(warnings.length, 4);
 });
 
-const count = async (code, rule) => (await lint(code, rule)).length;
+const count = async (code, rule, codeFilename) =>
+  (await lint(code, rule, codeFilename)).length;
 
 test('swc/no-size-suffixed-property', async () => {
   assert.equal(
@@ -402,6 +404,32 @@ test('swc/no-single-use-private-property allows reuse, calc(), overrides, and co
       @media (min-width: 1px) { .swc-B { --_swc-b-gap: token("spacing-100"); } }
       .swc-B { gap: var(--_swc-b-gap); }`,
       'swc/no-single-use-private-property'
+    ),
+    0
+  );
+});
+
+test('swc/exposed-property-on-host', async () => {
+  const rule = 'swc/exposed-property-on-host';
+  const file = 'components/tabs/tabs.css';
+  assert.equal(
+    await count(
+      `:host([density="compact"]) .tablist { --swc-tabs-gap: 0; }
+      :host([disabled]) { .indicator { --swc-tabs-indicator-color: red; } }`,
+      rule,
+      file
+    ),
+    2
+  );
+  assert.equal(
+    await count(
+      `:host([density="compact"]) { --swc-tabs-gap: 0; --swc-tab-height: 1px; }
+      :host([disabled]) ::slotted(swc-tab) { --swc-tabs-text-color: red; }
+      :host([density="compact"]) .tablist { --swc-tab-height: 1px; }
+      .swc-Tabs--static { --swc-tabs-indicator-color: white; }
+      @media (forced-colors: active) { :host([disabled]) .indicator { --swc-tabs-indicator-color: GrayText; } }`,
+      rule,
+      file
     ),
     0
   );

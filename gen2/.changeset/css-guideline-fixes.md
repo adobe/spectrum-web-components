@@ -8,3 +8,5 @@
 - **Fixed**: `<swc-status-light>` respects a `--swc-status-light-line-height` override for CJK text.
 - **Fixed**: `<swc-suggestion-group>` keeps its heading styles when the page styles headings globally. Add a class to the slotted heading to style it yourself.
 - **Fixed**: `<swc-close-button>`, `<swc-color-handle>`, `<swc-color-loupe>`, `<swc-infield-button>`, `<swc-radio>`, `<swc-tabs>`, and `<swc-message-sources>` turn off their motion when the user prefers reduced motion.
+- **Added**: `--swc-tabs-gap` on `<swc-tabs>` sets the space between tabs.
+- **Fixed**: `<swc-tabs>` sets compact density from the host, so consumer overrides of `--swc-tabs-gap`, `--swc-tab-height`, `--swc-tab-padding-block`, and `--swc-tab-padding-block-end` now apply. A disabled tab list always shows the disabled indicator color, even when `--swc-tabs-indicator-color` is overridden.

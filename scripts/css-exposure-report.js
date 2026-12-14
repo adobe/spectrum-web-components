@@ -24,8 +24,10 @@
  * It then flags items worth a second look. A flag is a prompt to check the
  * guidance, not an error.
  *
+ * Flags print first. Pass `--summary` to skip the per-property details.
+ *
  * Usage:
- *   yarn css:exposure gen2/packages/swc/components/[component]
+ *   yarn css:exposure gen2/packages/swc/components/[component] [--summary]
  */
 
 import fs from 'fs';
@@ -47,10 +49,12 @@ const postcss = requireFromStylelint('postcss');
 //   Inputs
 // ────────────────────────────────────────────────────────────────────────────
 
-const target = process.argv[2];
+const args = process.argv.slice(2);
+const summaryOnly = args.includes('--summary');
+const target = args.find((arg) => !arg.startsWith('--'));
 if (!target) {
   console.error(
-    'Usage: yarn css:exposure gen2/packages/swc/components/[component]'
+    'Usage: yarn css:exposure gen2/packages/swc/components/[component] [--summary]'
   );
   process.exit(1);
 }
@@ -73,7 +77,26 @@ const listFiles = (dir, extension) =>
 const relative = (file) => path.relative(repoRoot, file);
 const oneLine = (text) => text.replace(/\s+/g, ' ').trim();
 
-const isHostSelector = (selector) => /^:host(\(|$|\s|::)/.test(selector.trim());
+// True when the selector targets the host itself, not an element inside it.
+const isHostSelector = (selector) => {
+  const trimmed = selector.trim();
+  if (!trimmed.startsWith(':host')) {
+    return false;
+  }
+  let index = ':host'.length;
+  if (trimmed[index] === '(') {
+    let depth = 0;
+    for (; index < trimmed.length; index += 1) {
+      if (trimmed[index] === '(') {
+        depth += 1;
+      } else if (trimmed[index] === ')' && --depth === 0) {
+        index += 1;
+        break;
+      }
+    }
+  }
+  return !/^\s+\S/.test(trimmed.slice(index));
+};
 
 const insideMedia = (node, pattern) => {
   for (let parent = node.parent; parent; parent = parent.parent) {
@@ -231,24 +254,22 @@ for (const component of components) {
     });
   }
 
-  console.log(`\n# ${tag}`);
-  console.log(
-    `Stylesheets: ${stylesheets.map(relative).join(', ') || '(none found)'}`
-  );
-
-  console.log(`\n## Exposed properties (${exposed.size})`);
+  const details = [];
+  const log = (line) => details.push(line);
   const flags = [];
+
+  log(`\n## Exposed properties (${exposed.size})`);
   for (const [name, { set, read, parents }] of [...exposed].sort()) {
     const host = set.filter(({ where }) => where === 'host');
     const internal = set.filter(({ where }) => where === 'internal');
-    console.log(`\n${name}${documented.has(name) ? '' : '  [no @cssprop]'}`);
+    log(`\n${name}${documented.has(name) ? '' : '  [no @cssprop]'}`);
     for (const { where, location } of set) {
-      console.log(`  set (${where}): ${location}`);
+      log(`  set (${where}): ${location}`);
     }
     for (const location of parents) {
-      console.log(`  set by another component: ${location}`);
+      log(`  set by another component: ${location}`);
     }
-    console.log(`  read: ${read.length}`);
+    log(`  read: ${read.length}`);
 
     if (read.length && !documented.has(name)) {
       flags.push(`${name}: read but has no @cssprop tag.`);
@@ -270,13 +291,13 @@ for (const component of components) {
     }
   }
 
-  console.log(`\n## Private properties (${privates.size})`);
+  log(`\n## Private properties (${privates.size})`);
   for (const [name, { set, read }] of [...privates].sort()) {
-    console.log(`\n${name}`);
+    log(`\n${name}`);
     for (const { where, location, value } of set) {
-      console.log(`  declared (${where}): ${location} = ${value}`);
+      log(`  declared (${where}): ${location} = ${value}`);
     }
-    console.log(`  read: ${read.length}`);
+    log(`  read: ${read.length}`);
 
     if (!set.length) {
       flags.push(
@@ -293,8 +314,22 @@ for (const component of components) {
     }
   }
 
+  console.log(`\n# ${tag}`);
+  console.log(
+    `Stylesheets: ${stylesheets.map(relative).join(', ') || '(none found)'}`
+  );
+  console.log(
+    `${exposed.size} exposed, ${privates.size} private, ${flags.length} worth a second look`
+  );
+
   console.log(`\n## Worth a second look (${flags.length})`);
-  for (const flag of flags) {
-    console.log(`- ${flag}`);
+  console.log(
+    flags.length
+      ? flags.map((flag) => `- ${flag}`).join('\n')
+      : 'Nothing flagged.'
+  );
+
+  if (!summaryOnly) {
+    console.log(details.join('\n'));
   }
 }

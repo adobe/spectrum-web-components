@@ -812,6 +812,78 @@ const sizeVariantSetsCustomProperties = defineRule(
   }
 );
 
+/* ── swc/exposed-property-on-host ───────────────────── */
+
+// Resolves a rule's selectors against its parent rules, so nested rules are
+// checked as the full selector they produce.
+const resolvedSelectors = (rule) => {
+  const parent = rule.parent;
+  if (parent?.type !== 'rule') {
+    return rule.selectors;
+  }
+  return resolvedSelectors(parent).flatMap((outer) =>
+    rule.selectors.map((inner) =>
+      inner.includes('&') ? inner.replaceAll('&', outer) : `${outer} ${inner}`
+    )
+  );
+};
+
+// Returns what follows the leading :host or :host(...) compound, or null when
+// the selector doesn't start with :host.
+const afterHost = (selector) => {
+  const trimmed = selector.trim();
+  if (!trimmed.startsWith(':host')) {
+    return null;
+  }
+  let index = ':host'.length;
+  if (trimmed[index] === '(') {
+    let depth = 0;
+    for (; index < trimmed.length; index += 1) {
+      if (trimmed[index] === '(') {
+        depth += 1;
+      } else if (trimmed[index] === ')' && --depth === 0) {
+        index += 1;
+        break;
+      }
+    }
+  }
+  return trimmed.slice(index);
+};
+
+const exposedPropertyOnHost = defineRule(
+  'swc/exposed-property-on-host',
+  {
+    rejected: (prop) =>
+      `"${prop}" is set on an internal element, which wins over a consumer's override on the host. Set it in the :host() rule instead. For an intentional exclusion, disable this rule with a reason.`,
+  },
+  `${DOCS_URL}/02_custom-properties.md#selector-conventions`,
+  (root, report) => {
+    const file = root.source?.input?.file;
+    if (!file) {
+      return;
+    }
+    const prefix = `--swc-${path.basename(file, '.css')}-`;
+    root.walkDecls((decl) => {
+      if (
+        !decl.prop.startsWith(prefix) ||
+        decl.parent?.type !== 'rule' ||
+        hasAncestorAtRule(decl, 'media', /forced-colors/)
+      ) {
+        return;
+      }
+      const internal = resolvedSelectors(decl.parent).some((selector) => {
+        const rest = afterHost(selector);
+        return (
+          rest !== null && /^\s+\S/.test(rest) && !rest.includes('::slotted')
+        );
+      });
+      if (internal) {
+        report(decl, 'rejected', decl.prop);
+      }
+    });
+  }
+);
+
 /* ── swc/no-single-use-private-property ─────────────── */
 
 // A value that only passes another value along: one var(), optionally with a
@@ -985,5 +1057,6 @@ export default [
   slottedBoxSizing,
   compoundClassWhere,
   sizeVariantSetsCustomProperties,
+  exposedPropertyOnHost,
   noSingleUsePrivateProperty,
 ];

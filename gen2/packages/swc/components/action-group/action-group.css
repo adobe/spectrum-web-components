@@ -74,9 +74,11 @@
 /* ── Compact ──────────────────────────────────────── */
 
 :host([compact]:not([quiet])) .swc-ActionGroup {
-  --swc-action-group-gap: token("group-gap-compact");
-
   flex-wrap: nowrap;
+
+  /* Compact joins the children's borders, so it sets the gap directly and a
+   * consumer's gap override doesn't apply. */
+  gap: token("group-gap-compact");
 }
 
 :host([compact]:not([quiet])) ::slotted(*) {

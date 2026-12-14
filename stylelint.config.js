@@ -137,6 +137,7 @@ export default {
         'swc/slotted-box-sizing': true,
         'swc/compound-class-where': true,
         'swc/size-variant-sets-custom-properties': true,
+        'swc/exposed-property-on-host': true,
         'swc/no-single-use-private-property': true,
         'declaration-property-value-disallowed-list': [
           { cursor: ['pointer'] },
