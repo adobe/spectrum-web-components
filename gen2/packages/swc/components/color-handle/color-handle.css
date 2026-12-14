@@ -41,6 +41,10 @@
   transition: all token("animation-duration-100") ease-in-out;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 * {
   box-sizing: border-box;
 }

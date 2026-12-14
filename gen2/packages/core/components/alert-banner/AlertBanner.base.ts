@@ -9,7 +9,7 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { CSSResultArray, PropertyValues, TemplateResult } from 'lit';
+import { PropertyValues, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
@@ -33,10 +33,6 @@ import {
  * @fires close - Dispatched when the alert banner is dismissed. Cancelable.
  */
 export abstract class AlertBannerBase extends SpectrumElement {
-  public static override get styles(): CSSResultArray {
-    return [];
-  }
-
   // ──────────────────
   //     SHARED API
   // ──────────────────

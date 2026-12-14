@@ -80,10 +80,22 @@ export const SizesTest: Story = {
       'swc-progress-circle'
     );
 
-    await step('renders expected size attributes', async () => {
-      circles.forEach((circle) => {
-        const size = circle.getAttribute('size');
-        expect(size, `progress circle has a size attribute`).toBeTruthy();
+    await step('renders one circle per size, in order', async () => {
+      expect(
+        circles.map((circle) => circle.getAttribute('size')),
+        'size attributes match the valid sizes'
+      ).toEqual([...PROGRESS_CIRCLE_VALID_SIZES]);
+    });
+
+    await step('each size renders larger than the previous one', async () => {
+      const widths = circles.map(
+        (circle) => circle.getBoundingClientRect().width
+      );
+      widths.slice(1).forEach((width, index) => {
+        expect(
+          width,
+          `${PROGRESS_CIRCLE_VALID_SIZES[index + 1]} is wider than ${PROGRESS_CIRCLE_VALID_SIZES[index]}`
+        ).toBeGreaterThan(widths[index]);
       });
     });
   },

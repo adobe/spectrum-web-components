@@ -276,11 +276,9 @@ function withLocaleWrapperRender(
   `;
 }
 
-/**
- * Status light with label driven by the Language toolbar and translations.json.
- * Use this story in the Fonts guide to demonstrate font loading and translated copy.
- * Learn more about [loading the expected fonts](/docs/guides-customization-fonts--docs).
- */
+// Status light with a label driven by the Language toolbar and
+// translations.json. The Fonts guide (guides/customization/fonts.mdx) embeds
+// it to demonstrate font loading and translated copy.
 // @todo: this story is docs-only, but we should start capturing Chromatic baselines for internationalized content in components. SWC-1871
 export const WithLocaleWrapper: Story = {
   render: withLocaleWrapperRender,
@@ -290,5 +288,6 @@ export const WithLocaleWrapper: Story = {
       source: { code: null },
     },
   },
+  // test-exempt: docs-only font-loading demo for the Fonts guide; it depends on the Language toolbar
   tags: ['!test'],
 };

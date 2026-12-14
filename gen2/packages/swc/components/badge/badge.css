@@ -17,6 +17,10 @@
   vertical-align: middle;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 * {
   box-sizing: border-box;
 }

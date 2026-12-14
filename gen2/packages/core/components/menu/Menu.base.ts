@@ -542,8 +542,8 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       placement: this.placement,
       shouldFlip: this.shouldFlip,
       // Fixed trigger-to-surface gap, not consumer-tunable (see the plan's
-      // Q20). 8px matches spectrum-css's own
-      // --spectrum-actionmenu-button-to-menu-gap (= --spectrum-spacing-100).
+      // Q20). 8px matches spectrum-css's own actionmenu-button-to-menu-gap
+      // token (= spacing-100).
       offset: 8,
       onPlacementChange: (resolvedPlacement) => {
         this.setAttribute('actual-placement', physicalSide(resolvedPlacement));
@@ -640,6 +640,8 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
         surface.showPopover();
         shown = true;
       } catch {
+        // `showPopover()` throws when the surface is disconnected or already
+        // open as a modal; skip the open side effects below.
         shown = false;
       }
     }

@@ -25,6 +25,10 @@
   border-radius: token("corner-radius-large-default");
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 *,
 *::before,
 *::after {

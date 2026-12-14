@@ -16,6 +16,10 @@
   inline-size: 100%;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 * {
   box-sizing: border-box;
 }

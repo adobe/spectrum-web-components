@@ -37,6 +37,10 @@
   vertical-align: top;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 *,
 *::before,
 *::after {

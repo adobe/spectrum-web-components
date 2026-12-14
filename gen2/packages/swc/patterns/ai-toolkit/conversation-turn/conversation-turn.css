@@ -15,6 +15,10 @@
   inline-size: 100%;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 :host(:focus-visible) {
   outline: none;
 }

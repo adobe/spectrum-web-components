@@ -28,6 +28,11 @@ import styles from './divider.css';
  * @cssprop --swc-divider-minimum-block-size - Minimum block size of a vertical divider defaults to one line of text.
  * @cssprop --swc-divider-minimum-inline-size - Minimum inline size of a horizontal divider, capped at the width of its container.
  * @cssprop --swc-divider-thickness - Thickness of the divider.
+ *
+ * @example
+ * <p>Section one</p>
+ * <swc-divider size="s"></swc-divider>
+ * <p>Section two</p>
  */
 export class Divider extends DividerBase {
   public static override readonly tagName = 'swc-divider';

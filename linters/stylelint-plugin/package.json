@@ -1,0 +1,45 @@
+{
+  "name": "@spectrum-web-components/stylelint-plugin",
+  "version": "1.12.2",
+  "private": true,
+  "description": "Stylelint rules for Spectrum Web Components gen2 component CSS conventions",
+  "license": "Apache-2.0",
+  "author": "Adobe",
+  "homepage": "https://spectrum-web-components.adobe.com/",
+  "repository": {
+    "directory": "linters/stylelint-plugin",
+    "type": "git",
+    "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./index.js",
+      "default": "./index.js"
+    }
+  },
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "rules/",
+    "utils.js"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "postcss-selector-parser": "^7.1.1"
+  },
+  "peerDependencies": {
+    "stylelint": "17.1.1"
+  },
+  "keywords": [
+    "stylelint",
+    "stylelint-plugin",
+    "adobe",
+    "spectrum"
+  ]
+}

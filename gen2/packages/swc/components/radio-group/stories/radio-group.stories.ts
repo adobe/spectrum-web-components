@@ -374,11 +374,11 @@ export const Disabled: Story = {
       ].join(''),
     })}
   `,
-  // Skipped: axe flags disabled text contrast, which WCAG 1.4.3 exempts.
   parameters: {
     flexLayout: 'row-wrap',
     styles: { gap: 'var(--swc-spacing-500)', alignItems: 'start' },
   },
+  // test-exempt: axe flags the disabled radio's text contrast, which WCAG 1.4.3 exempts
   tags: ['states', '!test'],
 };
 

@@ -17,6 +17,10 @@
   column-gap: token("spacing-85");
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 *,
 *::before,
 *::after {

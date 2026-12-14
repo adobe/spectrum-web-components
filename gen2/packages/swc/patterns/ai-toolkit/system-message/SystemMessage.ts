@@ -38,6 +38,12 @@ import styles from './system-message.css';
  * @slot sources - Collapsible list of sources
  * @slot suggestions - Follow-up suggestion chips (rendered outside the main body)
  * @since 2.0.0-beta.3
+ *
+ * @example
+ * <swc-system-message>
+ *   <p>Here is a summary of the report.</p>
+ *   <swc-message-feedback slot="feedback"></swc-message-feedback>
+ * </swc-system-message>
  */
 export class SystemMessage extends SpectrumElement {
   public static override readonly tagName = 'swc-system-message';

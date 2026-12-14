@@ -17,6 +17,9 @@ gen2/packages/swc/stylesheets/global/
 1st-gen/packages/icons-ui/
 1st-gen/packages/icons-workflow/
 
+# Written by `eslint --suppress-all` and `eslint --prune-suppressions`
+eslint-suppressions.json
+
 # Documentation infrastructure scripts maintained by AI agents
 CONTRIBUTOR-DOCS/
 templates/

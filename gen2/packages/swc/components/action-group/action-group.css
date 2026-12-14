@@ -17,6 +17,10 @@
   block-size: fit-content;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 * {
   box-sizing: border-box;
 }

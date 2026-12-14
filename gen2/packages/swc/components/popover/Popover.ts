@@ -40,6 +40,12 @@ import styles from './popover.css';
  * @fires swc-after-open - Dispatched after the open transition completes.
  * @fires swc-close - Dispatched when the popover begins closing. `detail.source` reports `'escape'`, `'outside'`, or `'programmatic'`.
  * @fires swc-after-close - Dispatched after the close transition completes.
+ *
+ * @example
+ * <swc-button id="account-trigger">Account</swc-button>
+ * <swc-popover for="account-trigger" accessible-label="Account settings">
+ *   <p>Signed in as Jane Doe</p>
+ * </swc-popover>
  */
 export class Popover extends PopoverBase {
   public static override readonly tagName = 'swc-popover';

@@ -33,6 +33,10 @@
   max-inline-size: var(--swc-card-base-max-inline-size, 280px);
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 * {
   box-sizing: border-box;
 }

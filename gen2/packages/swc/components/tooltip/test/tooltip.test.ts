@@ -22,15 +22,15 @@ import {
 import type { Button } from '@adobe/spectrum-wc/button';
 import type { Popover } from '@adobe/spectrum-wc/popover';
 import { Tooltip } from '@adobe/spectrum-wc/tooltip';
+import {
+  TOOLTIP_PLACEMENTS,
+  TOOLTIP_VARIANTS,
+} from '@adobe/spectrum-wc-core/components/tooltip';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';
 
-import {
-  TOOLTIP_PLACEMENTS,
-  TOOLTIP_VARIANTS,
-} from '../../../../core/components/tooltip/Tooltip.types.js';
 import meta, {
   Overview,
   Placements,
@@ -866,7 +866,7 @@ export const PlacementsTest: Story = {
 };
 
 // ──────────────────────────────────────────────────────────────
-// VRT: Visual regression tests
+// TEST: Open states (forced colors, CJK, RTL)
 // ──────────────────────────────────────────────────────────────
 
 export const ForcedColorsOpenTest: Story = {
@@ -876,9 +876,6 @@ export const ForcedColorsOpenTest: Story = {
       Save your changes
     </swc-tooltip>
   `,
-  parameters: {
-    chromatic: { forcedColors: 'active' },
-  },
   play: async ({ canvasElement }) => {
     const tooltip = await getComponent<Tooltip>(canvasElement, 'swc-tooltip');
     await openTooltip(tooltip);

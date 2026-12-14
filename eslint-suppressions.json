@@ -1,0 +1,99 @@
+{
+  "CONTRIBUTOR-DOCS/01_contributor-guides/07_authoring-contributor-docs/update-nav.js": {
+    "swc/require-disable-description": {
+      "count": 1
+    }
+  },
+  "gen2/packages/core/controllers/focusgroup-navigation-controller/test/focusgroup-navigation-controller.test.ts": {
+    "swc/no-test-sleep": {
+      "count": 2
+    }
+  },
+  "gen2/packages/core/controllers/hover-controller/stories/hover-controller.test.ts": {
+    "swc/no-test-sleep": {
+      "count": 35
+    }
+  },
+  "gen2/packages/core/controllers/pending-controller/stories/pending-controller.test.ts": {
+    "swc/no-test-sleep": {
+      "count": 3
+    }
+  },
+  "gen2/packages/core/element/test/scoped-registry.test.ts": {
+    "swc/no-conditional-expect-in-play": {
+      "count": 1
+    },
+    "swc/no-early-return-in-play": {
+      "count": 4
+    }
+  },
+  "gen2/packages/swc/components/close-button/test/close-button.scoped-registry.test.ts": {
+    "swc/no-conditional-expect-in-play": {
+      "count": 2
+    },
+    "swc/no-early-return-in-play": {
+      "count": 1
+    }
+  },
+  "gen2/packages/swc/components/dropzone/test/dropzone.test.ts": {
+    "swc/no-test-sleep": {
+      "count": 3
+    }
+  },
+  "gen2/packages/swc/components/menu/test/menu.test.ts": {
+    "swc/no-conditional-expect-in-play": {
+      "count": 1
+    },
+    "swc/no-test-sleep": {
+      "count": 3
+    }
+  },
+  "gen2/packages/swc/components/popover/test/popover.test.ts": {
+    "swc/no-conditional-expect-in-play": {
+      "count": 2
+    }
+  },
+  "gen2/packages/swc/components/tabs/test/tabs.test.ts": {
+    "swc/no-test-sleep": {
+      "count": 1
+    }
+  },
+  "gen2/packages/swc/components/text-field/test/field-status.test.ts": {
+    "swc/no-conditional-expect-in-play": {
+      "count": 1
+    }
+  },
+  "gen2/packages/swc/patterns/ai-toolkit/pixel-loader/test/pixel-loader.test.ts": {
+    "swc/no-early-return-in-play": {
+      "count": 1
+    }
+  },
+  "gen2/packages/swc/patterns/ai-toolkit/prompt-field/test/prompt-field.test.ts": {
+    "swc/no-conditional-expect-in-play": {
+      "count": 5
+    },
+    "swc/no-early-return-in-play": {
+      "count": 1
+    }
+  },
+  "gen2/packages/swc/patterns/ai-toolkit/upload-attachment/test/upload-attachment.test.ts": {
+    "swc/no-test-sleep": {
+      "count": 1
+    }
+  },
+  "gen2/packages/swc/patterns/ai-toolkit/user-message/test/user-message.test.ts": {
+    "swc/no-conditional-expect-in-play": {
+      "count": 2
+    }
+  },
+  "gen2/packages/swc/patterns/forms/test/forms.test.ts": {
+    "swc/no-test-sleep": {
+      "count": 1
+    }
+  },
+  "gen2/test/helpers/playwright/a11y-story-retry.ts": {
+    "swc/no-test-sleep": {
+      "count": 1
+    }
+  }
+}

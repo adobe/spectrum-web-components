@@ -22,10 +22,23 @@ import { resolveTemplate } from '@spectrum-web-components/eslint-plugin/notice-u
 import { swcPlugin } from '../index.js';
 
 const ruleNames = [
+  'chromatic-only-in-vrt',
   'document-active-element',
+  'no-conditional-expect-in-play',
+  'no-direct-dev-warning',
   'no-duplicate-cssprop',
+  'no-early-return-in-play',
+  'no-external-resources',
+  'no-legacy-spectrum-names',
+  'no-restricted-relative-imports',
+  'no-story-jsdoc',
+  'no-test-sleep',
   'notice-after-shebang',
+  'play-requires-assertion',
   'prevent-argument-names',
+  'require-disable-description',
+  'require-element-example',
+  'test-tag-requires-reason',
 ];
 
 test('preserves the registered rule names', () => {

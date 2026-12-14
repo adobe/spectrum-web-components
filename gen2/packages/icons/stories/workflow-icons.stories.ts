@@ -215,6 +215,7 @@ export const Gallery: Story = {
     )}
   `,
   parameters: { flexLayout: 'row-wrap' },
+  // test-exempt: docs-only gallery of every icon; icons are covered by test/vrt/workflow-icons.vrt.ts
   tags: ['options', '!test'],
 };
 

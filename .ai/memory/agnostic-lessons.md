@@ -19,7 +19,7 @@ Accumulated lessons from working sessions on this project. Grouped by category. 
 
 ## Styling API
 
-- **gen2 components expose `--swc-*` custom properties**: A gen2 component's public styling API, meaning the custom properties it documents with `@cssprop` and that consumers set to override it, uses the `--swc-*` prefix (for example `--swc-badge-height`). `--mod-*` and `--spectrum-*` are 1st-gen and Spectrum CSS conventions. Use them in gen2 docs, examples, and JSDoc only when a 1st-gen to gen2 migration guide compares the two. Stylelint's `custom-property-pattern` doesn't enforce the prefix.
+- **gen2 components expose `--swc-*` custom properties**: A gen2 component's public styling API, meaning the custom properties it documents with `@cssprop` and that consumers set to override it, uses the `--swc-*` prefix (for example `--swc-badge-height`). `--mod-*` and `--spectrum-*` are gen1 and Spectrum CSS conventions. Use them in gen2 docs, examples, and JSDoc only when a gen1 to gen2 migration guide compares the two. Stylelint's `custom-property-pattern` enforces the prefix in gen2 CSS and ESLint's `swc/no-legacy-spectrum-names` rejects the old prefixes in gen2 source; prose in MDX pages is still up to you.
 
 ---
 
@@ -32,4 +32,4 @@ Accumulated lessons from working sessions on this project. Grouped by category. 
 ## Documentation
 
 - **Contributor component-planning markdown**: Prefer plain sentences with backticks for roles, elements, and code. Bold is fine sparingly for scanning cues; follow `component-accessibility-specification` skill (about 30% cap on bold markup for body prose, single spans for multi-word emphasis).
-- **Don't hard-wrap prose**: `.prettierrc.yaml` sets `printWidth: 80` but leaves `proseWrap` at its default, `preserve`, so Prettier never reflows Markdown prose. Write each paragraph on one line in `.md` and `.mdx` files, and break lines only for structure: list items, headings, tables, and code. Reviewers have flagged hand-wrapped prose as diff noise.
+- **Don't hard-wrap prose**: `.prettierrc.yaml` sets `printWidth: 80` but leaves `proseWrap` at its default, `preserve`, so Prettier never reflows Markdown prose. Write each paragraph on one line in `.md` and `.mdx` files, and break lines only for structure: list items, headings, tables, and code. Reviewers have flagged hand-wrapped prose as diff noise. <!-- enforcedBy: yarn lint:prose -->

@@ -31,6 +31,12 @@ import styles from './message-feedback.css';
  * @fires swc-message-feedback-change - Dispatched when the user toggles feedback selection.
  * Detail: `{ status: 'positive' | 'negative' | undefined }`
  * @since 2.0.0-beta.3
+ *
+ * @example
+ * <swc-message-feedback
+ *   positive-label="Good response"
+ *   negative-label="Bad response"
+ * ></swc-message-feedback>
  */
 export class MessageFeedback extends SpectrumElement {
   public static override readonly tagName = 'swc-message-feedback';

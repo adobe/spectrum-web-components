@@ -12,7 +12,7 @@ These constraints apply when you edit a gen2 `.stories.ts` file. The full refere
 
 ## Checked by validators
 
-`yarn lint:ai` checks story tags against the allowed list in `.ai/facts.json` and requires the `migrated` tag on the meta (except `*.internal.stories.ts`). `yarn lint:docs-pages` checks that every section-tagged story has a `<Canvas>` in the per-unit MDX.
+`yarn lint:ai` checks story tags against the allowed list in `.ai/facts.json` and requires the `migrated` tag on the meta (except `*.internal.stories.ts`). `yarn lint:docs-pages` checks that every section-tagged story has a `<Canvas>` in the per-unit MDX. ESLint reports story-level JSDoc.
 
 <!-- ai:facts:story-tags:start -->
 

@@ -42,7 +42,6 @@ export const Initialization: Story = {
   render: noRender,
   play: async () => {
     const colorController = createController();
-    expect(colorController).toBeDefined();
     expect(colorController.color).toBeInstanceOf(Color);
   },
 };

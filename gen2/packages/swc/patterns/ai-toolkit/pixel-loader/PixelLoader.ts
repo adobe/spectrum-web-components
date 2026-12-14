@@ -77,6 +77,9 @@ const DOCS_URL =
  * @cssprop --swc-pixel-loader-size - Rendered inline and block size of the loader. Defaults to 56px. There is no `size` attribute; set this custom property to resize the loader.
  * @cssprop --swc-pixel-loader-color - Color of the pixel cells. Defaults to `currentcolor`, so the loader inherits the surrounding text color unless overridden.
  * @since 2.0.0-beta.3
+ *
+ * @example
+ * <swc-pixel-loader label="Generating image"></swc-pixel-loader>
  */
 export class PixelLoader extends SpectrumElement {
   public static override readonly tagName = 'swc-pixel-loader';

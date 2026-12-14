@@ -27,6 +27,12 @@ import styles from './button-group.css';
  *
  * @cssprop --swc-button-group-gap - Space between buttons in the group.
  * @cssprop --swc-button-group-justify-content - Alignment of buttons within the group along the main axis.
+ *
+ * @example
+ * <swc-button-group>
+ *   <swc-button variant="secondary" fill-style="outline">Cancel</swc-button>
+ *   <swc-button variant="accent">Save</swc-button>
+ * </swc-button-group>
  */
 export class ButtonGroup extends ButtonGroupBase {
   public static override readonly tagName = 'swc-button-group';

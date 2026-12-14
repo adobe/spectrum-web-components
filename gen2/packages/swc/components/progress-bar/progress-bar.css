@@ -18,15 +18,15 @@
   min-inline-size: 0; /* reset the 3% determinate visibility floor */
   transform-origin: left;
   transition: none; /* drop the determinate inline-size sweep */
-  animation: indeterminate-loop-ltr token("animation-duration-2000") token("animation-ease-in-out") infinite;
+  animation: swc-progress-bar-indeterminate-loop-ltr token("animation-duration-2000") token("animation-ease-in-out") infinite;
   will-change: transform;
 
   &:dir(rtl) {
-    animation-name: indeterminate-loop-rtl;
+    animation-name: swc-progress-bar-indeterminate-loop-rtl;
   }
 }
 
-@keyframes indeterminate-loop-ltr {
+@keyframes swc-progress-bar-indeterminate-loop-ltr {
   from {
     transform: translateX(-70%) scaleX(0.7);
   }
@@ -36,7 +36,7 @@
   }
 }
 
-@keyframes indeterminate-loop-rtl {
+@keyframes swc-progress-bar-indeterminate-loop-rtl {
   from {
     transform: translateX(100%) scaleX(0.7);
   }

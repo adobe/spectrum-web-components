@@ -16,6 +16,10 @@
   block-size: fit-content;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 *,
 *::before {
   box-sizing: border-box;

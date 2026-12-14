@@ -32,6 +32,9 @@ import styles from './suggestion-item.css';
  * @fires swc-suggestion - Dispatched when the suggestion chip is activated.
  * Detail: `{ label: string }`
  * @since 2.0.0-beta.3
+ *
+ * @example
+ * <swc-suggestion-item>Make it shorter</swc-suggestion-item>
  */
 export class SuggestionItem extends SpectrumElement {
   public static override readonly tagName = 'swc-suggestion-item';
