@@ -27,6 +27,7 @@ import styles from './illustrated-message.css';
  * @cssprop --swc-illustrated-message-illustration-block-size - Illustration block size override. Falls back to `--swc-illustrated-message-illustration-size`.
  * @cssprop --swc-illustrated-message-illustration-color - Color applied to the SVG illustration via `currentcolor`.
  * @cssprop --swc-illustrated-message-illustration-to-content - Gap between the illustration and the heading/description area.
+ * @cssprop --swc-illustrated-message-content-to-actions - Gap between the heading/description area and the actions.
  * @cssprop --swc-illustrated-message-heading-font-size - Font size of the heading.
  * @cssprop --swc-illustrated-message-heading-line-height - Line height of the heading.
  * @cssprop --swc-illustrated-message-description-font-size - Font size of the description.

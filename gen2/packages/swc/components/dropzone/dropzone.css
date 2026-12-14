@@ -25,6 +25,8 @@
 /* ── Base wrapper, default (medium) size ─────────── */
 
 .swc-Dropzone {
+  --swc-illustrated-message-content-to-actions: token("container-gap-medium");
+
   display: flex;
   position: relative;
   flex-direction: column;

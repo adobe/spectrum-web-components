@@ -151,7 +151,7 @@
 
 /* The content gap applies too, so the margin makes up the rest of the gap. */
 ::slotted([slot="actions"]) {
-  margin-block-start: calc(token("container-gap-extra-large") - token("spacing-75"));
+  margin-block-start: calc(var(--swc-illustrated-message-content-to-actions, token("container-gap-extra-large")) - token("spacing-75"));
 }
 
 /*
