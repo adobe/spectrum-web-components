@@ -14,37 +14,39 @@ export const waveToolbarGuideImageStyle = {
 
 <Meta title="Accessibility/WAVE toolbar testing" />
 
+{/* page-type: how-to */}
+
 # WAVE toolbar testing
 
-## Overview
+Check a rendered page's headings, landmarks, reading order, and color contrast in your browser with the WAVE extension.
 
-This guide explains how to use the [WAVE (Web Accessibility Evaluation Tool) browser extension](https://wave.webaim.org/extension/) to test accessibility in the browser, with a focus on **headings** and **landmarks** in the page outline. You'll learn **where** in WAVE to see the outline and **how** to run a report. It pairs with our [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs) guide, which covers W3C WAI principles, **landmark** and **heading** structure, screen reader navigation, and Spectrum Web Components patterns.
+- **For:** contributors testing a component, and consumers testing an app
+- **Time:** about 15 minutes per page across 5 phases; phase 1 is a one-time install of about 2 minutes
 
-WAVE is a free extension for **Chrome**, **Firefox**, and **Edge**. It evaluates the **rendered** page in your browser. No page content is sent to WAVE servers, so reporting stays private. You can use it on local files, password-protected pages, intranets, and pages with dynamic or AJAX content — anywhere the browser can load the final DOM and styles.
+[WAVE](https://wave.webaim.org/extension/) is a free WebAIM extension for Chrome, Firefox, and Edge. It runs entirely in your browser, so no page content is sent to WAVE servers. It works on local files, password-protected pages, intranets, and dynamic content.
 
-> **Note:** WAVE is one of several useful tools. It complements (and does not replace) [keyboard testing](/docs/guides-accessibility-keyboard-testing--docs), [screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs), and manual review.
+> **Note:** WAVE complements, and doesn't replace, [Keyboard testing](/docs/guides-accessibility-keyboard-testing--docs), [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs), and manual review.
 
-## What the WAVE extension is for
+## Choose a tab
 
-Use WAVE to get quick feedback on accessibility, including:
+| To check                                        | Open this tab | Go to                                                      |
+| ----------------------------------------------- | ------------- | ---------------------------------------------------------- |
+| Errors, alerts, features, and where they occur  | **Details**   | [Phase 2](#phase-2-run-a-report)                           |
+| Heading levels and landmark regions             | **Structure** | [Phase 3](#phase-3-check-the-heading-and-landmark-outline) |
+| Tab and reading order against the visual layout | **Order**     | [Phase 4](#phase-4-check-the-reading-order)                |
+| Color contrast and reliance on color            | **Contrast**  | [Phase 5](#phase-5-check-color-contrast)                   |
 
-- **Automated and semi-automated checks** for many common issues (the **Details** tab annotates the page and summarizes errors, alerts, and features)
-- **Structural review** of headings, landmarks, and how they appear in an outline (**Structure** tab)
-- **Reading and tab order** for navigable elements versus visual layout (**Order** tab)
-- **Color contrast** exploration and a **Desaturate** view on the **Contrast** tab (see [Contrast tab and color testing](#contrast-tab-and-color-testing))
+## Phase 1: Install the WAVE extension
 
-WAVE is especially helpful for **spot-checking heading levels** and **landmarks** before or alongside screen reader testing. Interpret what you see using [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs) so you know which levels, regions, and patterns to aim for in your app.
-
-## Install the WAVE extension
-
-1. Open the official WAVE extension page: [WAVE Chrome, Firefox, and Edge extensions](https://wave.webaim.org/extension/)
-2. Choose the install link for your browser (Chrome Web Store, Mozilla Add-ons, or Microsoft Edge Add-ons)
-3. After installation, pin the WAVE icon in the toolbar if you use it often
+1. Open [WAVE browser extensions](https://wave.webaim.org/extension/).
+2. Select the install link for your browser: Chrome Web Store, Mozilla Add-ons, or Microsoft Edge Add-ons.
+3. Pin the WAVE icon to the browser toolbar.
+4. To test local files or private windows, allow WAVE for them in your browser's extension settings. The wording varies by browser.
 
 <figure>
   <img
     src={waveToolbarPinned}
-    alt="WAVE icon in browser toolbar"
+    alt="WAVE icon pinned in the browser toolbar"
     style={waveToolbarGuideImageStyle}
   />
   <figcaption>
@@ -53,23 +55,17 @@ WAVE is especially helpful for **spot-checking heading levels** and **landmarks*
   </figcaption>
 </figure>
 
-To allow WAVE on **local files** or in **private/incognito** windows, enable the relevant option in your browser’s extension settings for WAVE (wording varies by browser).
+You should see the WAVE icon, a blue circle with a white wave, in the browser toolbar.
 
-## Run a WAVE report
+## Phase 2: Run a report
 
-1. Navigate to the page you want to test (for example, a Storybook page or your app).
-2. Click the **WAVE** icon in the browser toolbar, or use the shortcut <kbd>Control</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd> (Windows/Linux) or <kbd>Command</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd> (macOS). You can also use the **WAVE this page** in the context menu, where available.
-3. The WAVE panel opens (often on the left). Use the tabs at the top to switch views. To close WAVE, click the WAVE icon again or refresh the page.
+The screenshots on this page use WAVE's own extension page as the example under test.
 
-Use the **Styles** toggle in the panel to see the page with browser styles on or off. Turning styles off can expose raw document order, which is useful with the **Order** tab.
-
-## WAVE tabs for testing structure and more
-
-The following sections describe the tabs that are most relevant to **heading structure**, **reading order**, and **contrast**. Screenshots show WAVE’s own extension documentation page as the example under test.
-
-### Details tab
-
-The **Details** tab summarizes **errors**, **alerts**, **features**, and **structural** information, and overlays icons on the live page so you can see where each item occurs.
+1. Open the page you want to test, such as a Storybook page or your app.
+2. Select the WAVE icon, or press <kbd>Control</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd> (Windows, Linux) or <kbd>Command</kbd> + <kbd>Shift</kbd> + <kbd>U</kbd> (macOS). You can also choose **WAVE this page** from the context menu.
+3. On the **Details** tab, review the counts of errors, alerts, features, and structural elements.
+4. Select a row in the summary to jump to that item on the page.
+5. To close WAVE, select the icon again or refresh the page.
 
 <figure>
   <img
@@ -83,11 +79,16 @@ The **Details** tab summarizes **errors**, **alerts**, **features**, and **struc
   </figcaption>
 </figure>
 
-Use it to confirm that headings are detected, that landmark regions are present, and to jump from summary rows to the exact place on the page. It is a good first stop after opening WAVE on a new screen.
+You should see the WAVE panel, often on the left, with icons overlaid on the page where each item occurs.
 
-### Structure tab
+<span id="structure-tab" />
 
-The **Structure** tab shows a **hierarchical outline** of headings and regions (for example, `header`, `nav`, `main`, `footer`). It helps you verify that **heading levels form a logical outline** — like a table of contents — and that they match what you intend visually.
+## Phase 3: Check the heading and landmark outline
+
+1. Select the **Structure** tab.
+2. Confirm that the headings form a logical outline, like a table of contents, with no skipped levels.
+3. Confirm that the outline matches the visual design.
+4. Confirm that the page regions, such as `header`, `nav`, `main`, and `footer`, appear where you expect.
 
 <figure>
   <img
@@ -101,11 +102,16 @@ The **Structure** tab shows a **hierarchical outline** of headings and regions (
   </figcaption>
 </figure>
 
-**Why this matters for structure:** Screen reader users often **navigate by heading** and **landmark**. A clear outline of regions and `h1`–`h6` headings lets users jump between parts of the page quickly, and the Structure view makes gaps, skipped levels, or missing regions easier to see than scanning the page by eye alone. W3C WAI rules, landmark and heading practice, WCAG success criteria, and **Spectrum Web Components** (`heading-level`, slots, and similar) live in the companion guide [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs).
+Screen reader users often move by heading and landmark, and this view shows gaps that are hard to spot by eye. For the rules behind the outline, including WCAG criteria and Spectrum Web Components options such as `heading-level`, see [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs).
 
-### Order tab
+You should see one nested outline of headings and regions, with no skipped heading levels or missing regions.
 
-The **Order** tab lists **navigable** elements in sequence with their **role** and **accessible name**, and can draw a **numbered path** on the page so you can compare **focus and reading order** to **visual placement**.
+## Phase 4: Check the reading order
+
+1. Select the **Order** tab.
+2. Turn off **Styles** in the panel to expose the raw document order.
+3. Compare the numbered path on the page with the visual layout.
+4. In the list, confirm that each navigable element has the expected role and accessible name.
 
 <figure>
   <img
@@ -119,11 +125,17 @@ The **Order** tab lists **navigable** elements in sequence with their **role** a
   </figcaption>
 </figure>
 
-Use it to check whether users who move with <kbd>Tab</kbd> and users who follow the **announced order** in a screen reader get a sequence that matches your design. It does not replace keyboard testing, but it does highlight mismatches between DOM order and layout.
+This view highlights mismatches between DOM order and layout for keyboard and screen reader users. If a role or name is wrong, see [Semantic HTML and ARIA](/docs/guides-accessibility-semantic-html-and-aria--docs).
 
-### Contrast tab and color testing
+You should see a numbered path that follows the visual layout, with a role and name on every navigable element.
 
-The **Contrast** tab lets you set **foreground** and **background** colors (including with the color picker), read the **contrast ratio**, and see whether **WCAG AA/AAA** passes or fails for normal or large text. WAVE also notes that **gradients**, **filters**, and **transparency** may need **manual** checks with the eyedropper or other tools.
+## Phase 5: Check color contrast
+
+1. Select the **Contrast** tab.
+2. Set the foreground and background colors, or pick them with the color picker.
+3. Read the contrast ratio and the WCAG AA and AAA results for normal and large text.
+4. For gradients, filters, and transparency, check contrast manually with the eyedropper or another tool.
+5. Select **Desaturate page** to view the page in grayscale, and confirm that no meaning depends on hue alone.
 
 <figure>
   <img
@@ -137,8 +149,6 @@ The **Contrast** tab lets you set **foreground** and **background** colors (incl
   </figcaption>
 </figure>
 
-**Desaturate page** renders the page in **grayscale** to reduce reliance on **hue** when checking hierarchy and meaning. It can surface cases where information or structure depends too much on color. It is **not** a full simulation of all types of color vision deficiency. Dedicated **color blindness** browser extensions can simulate **specific** conditions (for example, protanopia, deuteranopia) in more detail.
-
 <figure>
   <img
     src={waveContrastDesaturate}
@@ -151,20 +161,17 @@ The **Contrast** tab lets you set **foreground** and **background** colors (incl
   </figcaption>
 </figure>
 
-## Related guides and external resources
+**Desaturate page** isn't a full simulation of color vision deficiency. To simulate a specific condition, such as protanopia or deuteranopia, use a dedicated color blindness extension.
 
-**In Storybook**
+You should see a contrast ratio with a pass or fail result for each WCAG level, and a grayscale page that still makes sense.
 
-- [Overview](/docs/guides-accessibility-overview--docs): all accessibility guides in this section
-- [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs): W3C WAI landmarks and `h1`–`h6` guidance, WCAG criteria, screen readers, and Spectrum Web Components markup patterns
-- [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs): heading shortcuts and testing workflow
-- [Keyboard testing](/docs/guides-accessibility-keyboard-testing--docs): focus order and tab order
-- [Semantic HTML and ARIA](/docs/guides-accessibility-semantic-html-and-aria--docs): roles, names, and light-DOM expectations
-- [Accessibility resources](/docs/guides-accessibility-accessibility-resources--docs): broader links
+## Troubleshooting
 
-**WAVE and WebAIM**
+| Symptom                                            | Cause                                                     | Fix                                                                     |
+| -------------------------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| The keyboard shortcut does nothing in Edge         | Edge may not have a shortcut assigned to WAVE             | Set the shortcut on Edge's **Manage Extensions** page                   |
+| WAVE doesn't run on a local file or private window | Extension access to local files or private windows is off | Allow WAVE for local files or private windows in its extension settings |
 
-- [WAVE browser extension (install and overview)](https://wave.webaim.org/extension/)
-- [WebAIM](https://webaim.org/): WAVE and accessibility articles
+## Next step
 
-**W3C** heading and page-structure tutorials, plus **WCAG** “Understanding” links, are on [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs).
+Fix what the **Structure** tab found with [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs).

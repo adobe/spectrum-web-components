@@ -9,59 +9,40 @@ export const keyboardTestingGuideImageStyle = {
 
 <Meta title="Accessibility/Keyboard testing" />
 
+{/* page-type: how-to */}
+
 # Keyboard testing
 
-This guide covers testing keyboard accessibility in Spectrum Web Components, for contributors testing a component implementation and consumers validating an application, so that all users can navigate and interact with an interface using only a keyboard.
+Confirm that every control in a component or an app works with a keyboard alone.
 
-> **Did you know?**
->
-> Approximately **[15% of all digital accessibility issues](https://www.deque.com/blog/how-keyboard-testing-improves-digital-accessibility/)** relate to keyboard support gaps, and manual keyboard testing catches issues that automated tools cannot detect.
+- **For:** contributors testing a component, and consumers testing an app
+- **Time:** about 30 minutes per page across 3 phases; phase 1 is a one-time setup of about 5 minutes on a Mac
 
-## Why keyboard accessibility matters
+To learn who relies on keyboard access, see the [Accessibility overview](/docs/guides-accessibility-overview--docs).
 
-Keyboard accessibility ensures that users who cannot or prefer not to use a mouse can still fully interact with web content. This is not just about supporting a specific disability — it's about making interfaces work for everyone.
+## Phase 1: Turn on full keyboard navigation
 
-### Who benefits from keyboard accessibility
+Find your platform in the table, then follow the matching steps below.
 
-- **Users with motor disabilities**: People with limited fine motor control, tremors, paralysis, or repetitive stress injuries who cannot operate a mouse
-- **Screen reader users**: People who are blind or have low vision navigate entirely via keyboard
-- **Voice control users**: Software like Dragon NaturallySpeaking sends keyboard commands to the browser
-- **Power users**: Many sighted users prefer keyboard navigation for speed and efficiency
-- **Situational limitations**: Anyone temporarily unable to use a mouse (broken arm, holding a baby, using a trackpad-less device)
+| Platform       | Browser               | Setup                                                                                                            |
+| -------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| macOS          | Safari                | [macOS keyboard navigation](#turn-on-macos-keyboard-navigation), then [Safari](#turn-on-safari-tab-highlighting) |
+| macOS          | Chrome, Edge, Firefox | [macOS keyboard navigation](#turn-on-macos-keyboard-navigation)                                                  |
+| Windows, Linux | Chrome, Edge          | None. Full keyboard navigation is on by default.                                                                 |
+| Windows, Linux | Firefox               | None. For more options, open **Settings** > **General** and review **Browsing**.                                 |
 
-### Common accessibility barriers
+> ⚠️ **Important:** On a Mac, macOS keyboard navigation is off by default. It's the setup step people miss most often.
 
-Without proper keyboard support, users may encounter:
+### Turn on macOS keyboard navigation
 
-- **Inaccessible interactive elements**: custom components that only respond to mouse clicks
-- **Invisible focus**: no visible indication of where focus is on the page
-- **Keyboard traps**: getting stuck in a section with no way to navigate away
-- **Illogical tab order**: focus that jumps randomly instead of following visual flow
-- **Missing skip links**: having to tab through repetitive content on every page
-
-## Platform setup instructions
-
-macOS and Safari need manual setup before keyboard testing works as expected. Other browsers are usually ready by default.
-
-### macOS keyboard navigation
-
-By default, macOS does not enable full keyboard navigation. Enable it before testing.
-
-> ⚠️ **Important:** This is the most commonly overlooked setup step on Mac.
-
-To enable keyboard navigation system-wide on macOS:
-
-1. Open **System Settings** (or **System Preferences** on older versions)
-2. Navigate to **Keyboard**
-3. Enable **Keyboard navigation**
-   - On older macOS versions, go to the **Shortcuts** tab and select **All controls** under **Full Keyboard Access**
-
-This setting allows you to use <kbd>Tab</kbd> to navigate to all controls, not just text fields and lists.
+1. Open **System Settings**, or **System Preferences** on older macOS.
+2. Select **Keyboard**.
+3. Turn on **Keyboard navigation**. On older macOS, open the **Shortcuts** tab and select **All controls** under **Full Keyboard Access**.
 
 <figure>
   <img
     src={macOsSettings}
-    alt="macOS Keyboard settings"
+    alt="macOS Keyboard settings with Keyboard navigation turned on"
     style={keyboardTestingGuideImageStyle}
   />
   <figcaption>
@@ -71,18 +52,16 @@ This setting allows you to use <kbd>Tab</kbd> to navigate to all controls, not j
   </figcaption>
 </figure>
 
-### Safari browser settings
+### Turn on Safari Tab highlighting
 
-Even with macOS keyboard navigation enabled, Safari needs its own setting for in-page <kbd>Tab</kbd> focus.
-
-1. Open **Safari** and go to **Settings** (or **Preferences**)
-2. Navigate to the **Advanced** tab
-3. Under **Accessibility**, check **Press Tab to highlight each item on a webpage**
+1. Open **Safari** > **Settings**, or **Preferences** on older versions.
+2. Select the **Advanced** tab.
+3. Under **Accessibility**, select **Press Tab to highlight each item on a webpage**.
 
 <figure>
   <img
     src={safariSettings}
-    alt="Safari Advanced settings"
+    alt="Safari Advanced settings with Press Tab to highlight each item on a webpage selected"
     style={keyboardTestingGuideImageStyle}
   />
   <figcaption>
@@ -92,16 +71,41 @@ Even with macOS keyboard navigation enabled, Safari needs its own setting for in
   </figcaption>
 </figure>
 
-### Other browsers
+You should see focus move to links and buttons, not only text fields, when you press <kbd>Tab</kbd> on a webpage.
 
-- **Chrome/Edge**: Full keyboard navigation is enabled by default
-- **Firefox**: Full keyboard navigation is enabled by default. For additional options, open **Settings** → **General** and review **Browsing**.
+## Phase 2: Tab through the page
 
-## Keyboard navigation basics
+1. Load the page and press <kbd>Tab</kbd> once. On an app page, confirm that a skip link appears.
+2. Press <kbd>Enter</kbd> on the skip link, and confirm that focus moves to the main content.
+3. Keep pressing <kbd>Tab</kbd>. Confirm that focus reaches every button, link, form control, and custom widget, and that disabled elements are skipped or clearly marked as disabled.
+4. At every stop, confirm that focus is visible and follows the visual layout, usually left to right and top to bottom.
+5. Press <kbd>Shift</kbd> + <kbd>Tab</kbd> back through the page, and confirm that focus never gets stuck in one section.
 
-### Essential keyboard interactions
+These checks cover the following WCAG 2.2 criteria:
 
-The following table summarizes the core keyboard interactions that all accessible web content must support:
+- [2.1.1 Keyboard](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html) (A)
+- [2.1.2 No Keyboard Trap](https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html) (A)
+- [2.4.1 Bypass Blocks](https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html) (A)
+- [2.4.3 Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html) (A)
+- [2.4.7 Focus Visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html) (AA)
+
+To compare the order against a drawn path, use the **Order** tab in [WAVE toolbar testing](/docs/guides-accessibility-wave-toolbar-testing--docs). For skip links and a predictable `main` and `nav` structure, see [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs).
+
+You should see a visible focus indicator at every stop, in an order that matches the layout, with no stop where focus can't move on.
+
+## Phase 3: Operate every control
+
+1. Activate each button with <kbd>Enter</kbd> and with <kbd>Space</kbd>.
+2. Activate each link with <kbd>Enter</kbd>. Links don't respond to <kbd>Space</kbd>.
+3. In tabs, menus, radio groups, and other compound widgets, use the keys in [Look up expected keys](#look-up-expected-keys).
+4. Open each modal, menu, and popover, press <kbd>Esc</kbd>, and confirm that focus returns to the control that opened it.
+5. Repeat each action you'd do with a mouse, and confirm that it works with keys alone.
+
+You should see every action complete with keys alone, and focus land back on the trigger after each overlay closes.
+
+## Look up expected keys
+
+All accessible web content supports these core keys.
 
 | Key                                  | Action                                                          |
 | ------------------------------------ | --------------------------------------------------------------- |
@@ -110,80 +114,38 @@ The following table summarizes the core keyboard interactions that all accessibl
 | <kbd>Enter</kbd> / <kbd>Return</kbd> | Activate links, buttons, and form submission                    |
 | <kbd>Space</kbd>                     | Activate buttons, toggle checkboxes/switches, expand dropdowns  |
 | <kbd>Arrow keys</kbd>                | Navigate within components (menus, tabs, sliders, radio groups) |
-| <kbd>Escape</kbd>                    | Close modals, overlays, menus, and popovers                     |
+| <kbd>Esc</kbd>                       | Close modals, overlays, menus, and popovers                     |
 | <kbd>Home</kbd>                      | Move to first item in a list or beginning of text               |
 | <kbd>End</kbd>                       | Move to last item in a list or end of text                      |
 
-<br />
-> ⚠️ **Important for link navigation** 
-> 
-> While buttons use both
-<kbd>Enter</kbd> and <kbd>Space</kbd> to activate, **links only use
-<kbd>Enter</kbd> to activate.**
+Compound components add their own patterns, which follow the [W3C ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/). For a broader walkthrough, see [WebAIM: Keyboard Accessibility](https://webaim.org/techniques/keyboard). To try the expected behavior before you test, use the [rha11y keyboard demo](https://rha11y-tests.netlify.app/keyboard.html).
 
-### Component-specific patterns
+| Component type     | Keyboard pattern                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Tabs**           | <kbd>Tab</kbd> to tab list, <kbd>Arrow keys</kbd> between tabs, <kbd>Enter</kbd>/<kbd>Space</kbd> to select                                             |
+| **Menu/Dropdown**  | <kbd>Enter</kbd>/<kbd>Space</kbd>/<kbd>Arrow Down</kbd> to open, <kbd>Arrow keys</kbd> to navigate, <kbd>Enter</kbd> to select, <kbd>Esc</kbd> to close |
+| **Modal dialog**   | <kbd>Tab</kbd> cycles within modal (focus trap), <kbd>Esc</kbd> closes                                                                                  |
+| **Accordion**      | <kbd>Tab</kbd> to headers, <kbd>Enter</kbd>/<kbd>Space</kbd> to expand/collapse                                                                         |
+| **Slider**         | <kbd>Arrow keys</kbd> to adjust value, <kbd>Home</kbd>/<kbd>End</kbd> for min/max                                                                       |
+| **Tree view**      | <kbd>Arrow Up</kbd>/<kbd>Down</kbd> between items, <kbd>Arrow Right</kbd>/<kbd>Left</kbd> to expand/collapse                                            |
+| **Combobox**       | <kbd>Arrow Down</kbd> to open, <kbd>Arrow keys</kbd> to navigate, <kbd>Enter</kbd> to select, <kbd>Esc</kbd> to close                                   |
+| **Radio group**    | <kbd>Tab</kbd> to group, <kbd>Arrow keys</kbd> between options (selection follows focus)                                                                |
+| **Checkbox group** | <kbd>Tab</kbd> between checkboxes, <kbd>Space</kbd> to toggle                                                                                           |
 
-Different component types have specific keyboard conventions based on [W3C ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/):
+## Troubleshooting
 
-| Component type     | Keyboard pattern                                                                                                                                           |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Tabs**           | <kbd>Tab</kbd> to tab list, <kbd>Arrow keys</kbd> between tabs, <kbd>Enter</kbd>/<kbd>Space</kbd> to select                                                |
-| **Menu/Dropdown**  | <kbd>Enter</kbd>/<kbd>Space</kbd>/<kbd>Arrow Down</kbd> to open, <kbd>Arrow keys</kbd> to navigate, <kbd>Enter</kbd> to select, <kbd>Escape</kbd> to close |
-| **Modal dialog**   | <kbd>Tab</kbd> cycles within modal (focus trap), <kbd>Escape</kbd> closes                                                                                  |
-| **Accordion**      | <kbd>Tab</kbd> to headers, <kbd>Enter</kbd>/<kbd>Space</kbd> to expand/collapse                                                                            |
-| **Slider**         | <kbd>Arrow keys</kbd> to adjust value, <kbd>Home</kbd>/<kbd>End</kbd> for min/max                                                                          |
-| **Tree view**      | <kbd>Arrow Up</kbd>/<kbd>Down</kbd> between items, <kbd>Arrow Right</kbd>/<kbd>Left</kbd> to expand/collapse                                               |
-| **Combobox**       | <kbd>Arrow Down</kbd> to open, <kbd>Arrow keys</kbd> to navigate, <kbd>Enter</kbd> to select, <kbd>Escape</kbd> to close                                   |
-| **Radio group**    | <kbd>Tab</kbd> to group, <kbd>Arrow keys</kbd> between options (selection follows focus)                                                                   |
-| **Checkbox group** | <kbd>Tab</kbd> between checkboxes, <kbd>Space</kbd> to toggle                                                                                              |
+| Symptom                                                                        | Cause                                                   | Fix                                                                                                                                |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Focus disappears on some controls                                              | CSS such as `outline: none` removes the focus indicator | Replace it with a visible style, such as `outline: 2px solid blue; outline-offset: 2px;`                                           |
+| The focus indicator is hard to see                                             | The indicator has low contrast                          | Give it at least 3:1 contrast ([1.4.11 Non-text Contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), AA) |
+| Focus jumps out of visual order                                                | `tabindex="1"` or higher overrides the natural order    | Use `tabindex="0"` to make an element focusable, and `tabindex="-1"` for programmatic focus only                                   |
+| A control works with a mouse but not with <kbd>Enter</kbd> or <kbd>Space</kbd> | An `onclick` handler has no keyboard support            | Use a native `<button>`, or add `onkeydown` handlers for <kbd>Enter</kbd> and <kbd>Space</kbd>                                     |
+| <kbd>Tab</kbd> skips a control that looks like a button or link                | A `<div>` or `<span>` stands in for the control         | Use a native `<button>` or `<a>` element                                                                                           |
+| Information appears on hover but not on focus                                  | The content only shows on `:hover`                      | Add `:focus` styles alongside `:hover`                                                                                             |
+| Focus is lost after a modal closes                                             | The modal doesn't manage focus                          | Trap focus within the modal, and return focus to its trigger on close                                                              |
+| <kbd>Tab</kbd> can't leave a section                                           | A keyboard trap outside a modal                         | Let <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> move past the section                                                     |
+| You tab through the navigation on every page                                   | The page has no skip link                               | Add a skip link to the main content                                                                                                |
 
-<br />
+## Next step
 
-> 💡 **Interactive demonstration**
->
-> To experience how keyboard
-> interaction should work, try out this [demonstration
-> site](https://rha11y-tests.netlify.app/keyboard.html).
-
-## Testing checklist
-
-Use this checklist when testing keyboard accessibility:
-
-- **All interactive elements are focusable**: Can you reach every button, link, form control, and custom widget using <kbd>Tab</kbd>?
-- **Focus is visible**: Can you always see where focus is on the page?
-- **No keyboard traps**: Can you navigate away from every element and section?
-- **Logical focus order**: Does focus move in a predictable order matching visual layout (generally left-to-right, top-to-bottom)?
-- **Skip links work**: Can you skip past navigation to main content?
-- **All actions are keyboard-operable**: Can you perform every action that's possible with a mouse?
-- **Escape closes overlays**: Do modals, menus, and popovers close with <kbd>Escape</kbd>?
-- **Focus returns appropriately**: After closing a modal, does focus return to the element that opened it?
-- **Arrow key patterns work**: Do tabs, menus, and other compound widgets respond to arrow keys correctly?
-- **Disabled elements are handled correctly**: Are disabled elements either skipped by <kbd>Tab</kbd> or clearly indicating their disabled state?
-
-## Common issues and how to fix them
-
-| Issue                        | Problem                                             | Solution                                                                                       |
-| ---------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **Focus outline removed**    | CSS like `outline: none` makes focus invisible      | Replace with visible custom focus styles: `outline: 2px solid blue; outline-offset: 2px;`      |
-| **Positive tabindex**        | `tabindex="1"` or higher disrupts natural tab order | Use `tabindex="0"` for focusable, `tabindex="-1"` for programmatic focus only                  |
-| **Click-only handlers**      | `onclick` without keyboard support                  | Add `onkeydown` handlers for <kbd>Enter</kbd> and <kbd>Space</kbd>, or use `<button>` elements |
-| **Mouse-only hover**         | Information only shown on `:hover`                  | Add `:focus` styles alongside `:hover`                                                         |
-| **Non-semantic elements**    | `<div>` or `<span>` used for buttons/links          | Use native `<button>` or `<a>` elements                                                        |
-| **Missing focus management** | Modal closes but focus is lost                      | Trap focus within modals; return focus on close                                                |
-| **Focus not visible**        | Low contrast focus indicators                       | Ensure focus indicators have at least 3:1 contrast ratio                                       |
-
-## See also (Storybook)
-
-- [WAVE toolbar testing](/docs/guides-accessibility-wave-toolbar-testing--docs): **order** tab: compare **navigable** order and the drawn path to your visual layout (complements **Tab** testing here)
-- [Headings and landmarks](/docs/guides-accessibility-headings-and-landmarks--docs): **skip** links and a sensible **main** / **nav** structure make keyboard traversal predictable
-- [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs): many screen reader users move focus with the same keys you use for quick navigation in browse mode
-
-## Resources
-
-For more information on keyboard accessibility, consult these authoritative sources:
-
-- [W3C ARIA Authoring Practices Guide (APG)](https://www.w3.org/WAI/ARIA/apg/): design patterns and keyboard behaviors for common components
-- [WebAIM Keyboard Accessibility](https://webaim.org/techniques/keyboard): practical guide to keyboard testing
-- [WCAG 2.1 Keyboard Success Criteria](https://www.w3.org/WAI/WCAG21/quickref/?showtechniques=211#keyboard-accessible): the official accessibility guidelines for keyboard access
-- [Deque University: How Keyboard Testing Improves Accessibility](https://www.deque.com/blog/how-keyboard-testing-improves-digital-accessibility/): why keyboard testing matters
-- [web.dev: Learn Accessibility](https://web.dev/learn/accessibility): Google's comprehensive accessibility course
+Check what assistive technology announces with [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs).
