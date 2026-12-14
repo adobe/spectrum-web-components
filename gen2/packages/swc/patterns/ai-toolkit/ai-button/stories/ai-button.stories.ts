@@ -21,10 +21,7 @@ import {
   SIZE_LABELS,
   theme,
 } from '../../../../.storybook/helpers/index.js';
-import {
-  AI_BUTTON_VALID_SIZES,
-  type AiButtonIcon,
-} from '../AiButton.js';
+import { AI_BUTTON_VALID_SIZES, type AiButtonIcon } from '../AiButton.js';
 
 // ────────────────
 //    METADATA
