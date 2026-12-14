@@ -292,7 +292,10 @@ export abstract class ToastBase extends SpectrumElement {
       this.applyRole();
     }
     if (!this.hasUpdated || changedProperties.has('open')) {
-      this.setAttribute('tabindex', '0');
+      // The expanded region roves tabindex across its toasts, so a value it set is kept.
+      if (!this.hasAttribute('tabindex')) {
+        this.setAttribute('tabindex', '0');
+      }
       if (this.open) {
         this.removeAttribute('aria-hidden');
       } else {
