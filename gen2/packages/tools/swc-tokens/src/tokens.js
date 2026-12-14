@@ -416,6 +416,23 @@ const usesLightDark = (name) => name.includes('color') || /\d$/.test(name);
 const COLOR_VALUE =
   /^(#|(rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|light-dark)\()/i;
 
+const TYPOGRAPHY_KEYS = [
+  'fontFamily',
+  'fontSize',
+  'fontWeight',
+  'lineHeight',
+  'letterSpacing',
+];
+
+function isTypographyToken(value) {
+  return (
+    Boolean(value) &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    TYPOGRAPHY_KEYS.every((part) => typeof value[part] === 'string')
+  );
+}
+
 // Follows var() references to other tokens to find out if a value is a color.
 function isColorValue(value, tokens, prefix, seen = new Set()) {
   if (isColorSchemeSet(value)) {
@@ -886,8 +903,11 @@ export async function lookupToken(key, prefix) {
     const parts = Object.entries(value)
       .map(([part, partValue]) => `${part}: ${partValue}`)
       .join(', ');
+    const snippetHint = isTypographyToken(value)
+      ? ` Or use the 'type-${key}' VS Code snippet.`
+      : '';
     throw new Error(
-      `token() cannot resolve '${key}': it is a composite token with no single CSS value. Use its parts instead (${parts}).`
+      `token() cannot resolve '${key}': it is a composite token with no single CSS value. Use its parts instead (${parts}).${snippetHint}`
     );
   }
 

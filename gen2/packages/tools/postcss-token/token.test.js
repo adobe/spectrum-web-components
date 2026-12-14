@@ -149,7 +149,7 @@ describe('postcss-token plugin', () => {
         { from: undefined }
       )
     ).rejects.toThrow(
-      `token() cannot resolve 'component-m-bold': it is a composite token with no single CSS value.`
+      /token\(\) cannot resolve 'component-m-bold': it is a composite token with no single CSS value\. Use its parts instead \(.+\)\. Or use the 'type-component-m-bold' VS Code snippet\./
     );
   });
 

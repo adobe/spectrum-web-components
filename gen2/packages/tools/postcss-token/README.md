@@ -162,7 +162,7 @@ Error: token() not found: 'not-a-real-token'
 The plugin also throws for a token that has no single CSS value:
 
 - A light/dark token whose values are not colors, such as `overlay-opacity`. `light-dark()` accepts only colors, so use `var(--swc-overlay-opacity-light)` and `var(--swc-overlay-opacity-dark)` directly.
-- A composite token, such as the typography token `component-m-bold`. The error lists its parts, which you can reference one at a time.
+- A composite token, such as the typography token `component-m-bold`. The error lists its parts (which you can reference one at a time) and, for typography tokens, points to the matching `type-<name>` VS Code snippet (for example `type-component-m-bold`).
 
 ## Plugin Options
 
