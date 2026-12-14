@@ -317,10 +317,10 @@ More examples and further information on how `token()` retrieves and processes t
 
 ### Troubleshooting `token()`
 
-| Error               | Cause                    | Action                                                             |
-| ------------------- | ------------------------ | ------------------------------------------------------------------ |
-| `token() not found` | Typo, prefix, deprecated | Remove prefix, check spelling, consult `debug-tokens.txt`          |
-| Invalid token value | Cannot resolve to CSS    | Verify against S2 Token Specs; possibly add as custom global token |
+| Error | Cause | Action |
+| --- | --- | --- |
+| `token() not found` | Typo, prefix, deprecated, or a token with no value | Remove prefix, check spelling, consult `debug-tokens.txt` |
+| `token() cannot resolve` | A light/dark token whose values aren't colors (e.g. `overlay-opacity`), or a composite token (e.g. `component-m-bold`) | Follow the error: use the `-light`/`-dark` custom properties, or the composite's parts (typography tokens have a `type-<name>` VS Code snippet) |
 
 - Debug log: `yarn debug:tokens` (from `@adobe/swc-tokens`)
 - Deprecated tokens are logged with `[DEPRECATED]`
