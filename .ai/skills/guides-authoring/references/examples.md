@@ -24,13 +24,13 @@ For a high-level comparison of what changed, see [Gen1 vs Gen2](/docs/learn-abou
 Move your app from SWC Gen1 (`@spectrum-web-components/*`) to Gen2 (`@adobe/spectrum-wc`) one component at a time, with both running side by side.
 
 - **For:** application developers
-- **Time:** about 2 hours of setup across 7 steps, then about 30 minutes per component
+- **Time:** about 2 hours of setup across 7 phases, then about 30 minutes per component
 ```
 
 ### What changed
 
 - The first sentence names the outcome instead of describing the page.
-- **Time** gives a concrete estimate and the step count, so the reader can plan.
+- **Time** gives a concrete estimate and the phase count, so the reader can plan.
 - The em dash and the parenthetical are gone.
 - The Gen1 vs Gen2 link is gone from the lead. That page compares architecture; it doesn't list which components have shipped.
 
@@ -61,22 +61,24 @@ Apply `swc-theme` plus one color class on a root element. Nested SWC components 
 ### After
 
 ````mdx
-## Step 3: Set the color scheme
+## Phase 3: Set the color scheme
 
-Add `swc-theme` and one color class to your root element. Nested SWC components inherit it, and `.swc-theme--adaptive` follows the user's OS setting.
+Nested SWC components inherit the color scheme from your root element, and `.swc-theme--adaptive` follows the user's OS setting.
 
-```html
-<html class="swc-theme swc-theme--adaptive"></html>
-```
+1. Add `swc-theme` and one color class to your root element.
+
+   ```html
+   <html class="swc-theme swc-theme--adaptive"></html>
+   ```
 
 You should see `color-scheme: light dark` on `<html>` in your browser's **Computed** styles. For the other color classes, see [Theme and scales](/docs/guides-customization-theme-and-scales--docs).
 ````
 
 ### What changed
 
-- The heading starts with a verb and carries the step number.
-- The code shows only what this step changes; the badge belongs to its own step.
-- A `You should see` check confirms the step worked.
+- The heading starts with a verb and carries the phase number.
+- The action is a numbered step, and the code shows only what that step changes; the badge belongs to its own phase.
+- A `You should see` check confirms the phase worked.
 - The class list moves to its home page, Theme and scales, and this page links to it.
 
 ## 3. Cut tangents
@@ -123,7 +125,7 @@ To learn who relies on keyboard access, see the [Accessibility overview](/docs/g
 - The "Did you know?" statistic and the "Why" section were motivation in a how-to. They move to the explanation page, and one link replaces them.
 - The reader reaches the first action in about five lines instead of about 30.
 
-## 4. Don't repeat another page
+## 4. Do not repeat another page
 
 Source: `resources/migrate-from-gen1.mdx`, "Step 3: Add the Gen2 stylesheet and theme classes."
 

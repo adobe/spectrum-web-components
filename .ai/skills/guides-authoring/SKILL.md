@@ -27,11 +27,11 @@ This skill sets page structure. For mechanics such as sentence case, em dashes, 
 
 Guide readers are mid-task and switching between the docs and their code. Five facts shape the rules:
 
-1. **Working memory is small.** Anything off screen is forgotten, so restate position and don't write "as mentioned above."
+1. **Working memory is small.** Anything off screen is forgotten, so restate position and never write "as mentioned above."
 2. **Knowing isn't doing.** Each step names one action and the result to check.
 3. **Starting is the hardest part.** The first lines say what the reader gets and what they need.
 4. **Vague estimates fail.** "Quick" and "a few hours" read the same. Use minutes and hours.
-5. **Visible progress keeps readers going.** A "You should see" check at the end of each section of steps confirms the win.
+5. **Visible progress keeps readers going.** A "You should see" check at the end of each phase or task section confirms the win.
 
 ## The standard
 
@@ -56,19 +56,20 @@ Directly under the H1, write one sentence that names what the reader gets. Follo
 - **Time:** a concrete estimate, such as "about 10 minutes" (tutorial and how-to only)
 - **Before you start:** prerequisites, each one linked (omit when there are none)
 
-Don't open with "This page walks you through", "This guide covers", history, or statistics. The H1 names the outcome or the subject, not the page type.
+Do not open with "This page walks you through", "This guide covers", history, or statistics. The H1 names the outcome or the subject, not the page type.
 
 ### 3. One action per step, one check per section
 
 This rule applies to tutorials and how-tos only. Reference and explanation pages don't have steps.
 
-- **Steps:** each numbered step is one bounded action that starts with an imperative verb. A step never contains "and then" twice. Use the fewest steps that still work.
-- **Check:** end each section of steps (a `## Step N:` section or a task section) with one sentence that starts `You should see` and names an observable result.
+- **Steps:** each numbered step is one bounded action that starts with an imperative verb. A step never contains "and then" twice, and never contains other steps. Use the fewest steps that still work.
+- **Phases:** a phase is a group of related steps under one heading. A phase holds steps; a step never holds other steps.
+- **Check:** end each section of steps (a `## Phase N:` section or a task section) with one sentence that starts `You should see` and names an observable result.
 
 ### 4. Restate position in a journey
 
-- **Single-page sequence:** title each major section `## Step N: <verb phrase>`, and put the step count in the lead's **Time** item, such as "about 2 hours across 7 steps."
-- **Multi-page journey:** add a **Journey** item to the lead list, such as `- **Journey:** Migration, step 3 of 7`. The **Next step** link goes to step 4.
+- **Single-page sequence:** group the numbered steps into `## Phase N: <verb phrase>` sections, and put the phase count in the lead's **Time** item, such as "about 2 hours across 7 phases."
+- **Multi-page journey:** add a **Journey** item to the lead list, such as `- **Journey:** Migration, phase 3 of 7`. The **Next step** link goes to phase 4.
 
 Never ask the reader to remember an earlier page. Link to it instead.
 
@@ -88,7 +89,7 @@ Never ask the reader to remember an earlier page. Link to it instead.
 
 ### 7. Troubleshoot as symptom, cause, and fix
 
-Put troubleshooting in a `## Troubleshooting` section just before the last section. Title each H3 with the symptom in the reader's words, then give `**Cause:**` and `**Fix:**`. Keep the tone matter-of-fact: no "Uh oh" or "Unfortunately."
+Put troubleshooting in a `## Troubleshooting` section immediately before the last section. Title each H3 with the symptom in the reader's words, then give `**Cause:**` and `**Fix:**`. Keep the tone matter-of-fact: no "Uh oh" or "Unfortunately."
 
 When every fix fits on one line, use a table with **Symptom**, **Cause**, and **Fix** columns instead.
 
@@ -103,10 +104,10 @@ Exceptions:
 
 ## Voice
 
-These add to [`documentation-standards`](../documentation-standards/SKILL.md) and `.ai/rules/text-formatting.md`; they don't replace them.
+These add to the `content-authoring` skill, [`documentation-standards`](../documentation-standards/SKILL.md), and `.ai/rules/text-formatting.md`; they don't replace them. Where they disagree on wording, `content-authoring` wins.
 
-- **Second person, present tense, active voice:** "Import the stylesheet," not "The stylesheet should be imported."
-- **No minimizers:** cut "just", "simply", "easy", "quick", and "obviously."
+- **Second person, present tense:** "Import the stylesheet." Active and passive voice are both fine, but active sounds more directive, so prefer it for directions.
+- **No minimizers or filler:** cut "just", "simply", "basically", "easy", "quick", "obviously", and "it's worth noting."
 - **No idioms:** write the literal action, such as "return to step 2" instead of "circle back."
 - **Hedge only real uncertainty:** delete "perhaps" and "might" unless the outcome truly varies, and then say what it depends on.
 - **Link text names the destination:** `see [Fonts](/docs/guides-customization-fonts--docs)`, never "click here" or "this page."
@@ -132,13 +133,13 @@ Score each item yes or no. A page passes when every item that applies is yes.
 - [ ] The first sentence under the H1 names the outcome, with no preamble
 - [ ] The lead list has **For**, plus **Time** with a concrete unit for tutorials and how-tos
 - [ ] Every prerequisite is linked in **Before you start**
-- [ ] Journey pages have a **Journey** item with "step N of M"
+- [ ] Journey pages have a **Journey** item with "phase N of M"
 
 ### Steps
 
-- [ ] Tutorials and how-tos only: each step is one action that starts with a verb
+- [ ] Tutorials and how-tos only: each step is one action that starts with a verb, and no step contains other steps
 - [ ] Tutorials and how-tos only: each section of steps ends with one `You should see` check
-- [ ] Single-page sequences use `## Step N:` headings and state the step count in **Time**
+- [ ] Single-page sequences group steps under `## Phase N:` headings and state the phase count in **Time**
 
 ### Scannability
 
