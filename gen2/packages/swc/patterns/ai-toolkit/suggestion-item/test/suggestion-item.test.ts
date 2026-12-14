@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
@@ -19,7 +18,6 @@ import type { Button } from '@adobe/spectrum-wc/button';
 
 import '../swc-suggestion-item.js';
 
-import { SuggestionGroup } from '../../suggestion/SuggestionGroup.js';
 import meta, { Overview } from '../stories/suggestion-item.stories.js';
 import { SuggestionItem } from '../SuggestionItem.js';
 
