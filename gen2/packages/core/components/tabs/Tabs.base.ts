@@ -526,7 +526,7 @@ export abstract class TabsBase extends SpectrumElement {
       return;
     }
 
-    const tablist = this.renderRoot?.querySelector('.swc-Tabs-tablist');
+    const tablist = this.renderRoot?.querySelector('[role="tablist"]');
     if (!tablist) {
       return;
     }
