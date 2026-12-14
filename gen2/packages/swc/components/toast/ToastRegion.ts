@@ -98,6 +98,7 @@ export class ToastRegion extends ToastRegionBase {
         toast.announces = false;
         toast.requestUpdate();
       }
+      toast.gridCell = this.expanded;
       toast.showAllLabel =
         !this.expanded && key === front?.key && entries.length > 1
           ? this.showAllLabel
@@ -206,6 +207,7 @@ export class ToastRegion extends ToastRegionBase {
           [`swc-ToastRegion--${this.placement}`]: true,
           ['swc-ToastRegion--expanded']: true,
         })}
+        role="alertdialog"
         aria-label=${this.getRegionLabel(ToastQueue.entries.length)}
         @cancel=${this.handleCancel}
         @close=${this.handleDialogClose}
@@ -217,11 +219,13 @@ export class ToastRegion extends ToastRegionBase {
         @swc-after-close=${this.handleAfterClose}
         @swc-toast-action=${this.handleAction}
       >
-        <div class="swc-ToastRegion-list">
+        <div class="swc-ToastRegion-list" role="grid">
           ${repeat(
             this._toasts,
             ([key]) => key,
-            ([, toast]) => toast
+            ([, toast]) => html`
+              <div class="swc-ToastRegion-row" role="row">${toast}</div>
+            `
           )}
         </div>
         <div class="swc-ToastRegion-controls">

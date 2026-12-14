@@ -1872,10 +1872,17 @@ export const ExpandTriggersTest: Story = {
           ).toEqual(['Newer', 'Only']);
           expect(
             toasts.every(
-              (toast) => toast.getAttribute('role') === 'alertdialog'
+              (toast) =>
+                toast.getAttribute('role') === 'gridcell' &&
+                !toast.hasAttribute('aria-modal') &&
+                toast.parentElement?.getAttribute('role') === 'row'
             ),
-            'every toast is an alertdialog'
+            'every toast is a gridcell in a row'
           ).toBe(true);
+          expect(
+            getDialog(container)!.getAttribute('role'),
+            'expanded view role'
+          ).toBe('alertdialog');
           expect(toasts[0], 'front toast element is kept').toBe(front);
           expect(getActiveElement(document), 'focus').toBe(front);
           expect(showAllOf(front), 'Show all while expanded').toBeNull();
@@ -1886,6 +1893,13 @@ export const ExpandTriggersTest: Story = {
         controlOf(container, 'Collapse').click();
         await waitForExpanded(container, false);
         expect(renderedToasts(container).length, 'rendered toasts').toBe(1);
+        const front = await getFront(container);
+        expect(front.getAttribute('role'), 'collapsed role').toBe(
+          'alertdialog'
+        );
+        expect(front.getAttribute('aria-modal'), 'collapsed aria-modal').toBe(
+          'false'
+        );
       });
 
       await step('clicking the stack expands it', async () => {
