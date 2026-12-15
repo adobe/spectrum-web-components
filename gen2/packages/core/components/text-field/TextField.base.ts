@@ -213,7 +213,16 @@ export abstract class TextFieldBase extends SizedMixin(
     this.internals.states.delete('keyboard-focused');
   };
 
-  private readonly handleKeyboardFocus = (): void => {
+  private readonly handleKeyboardFocus = (event?: KeyboardEvent): void => {
+    if (
+      event &&
+      (event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        (event.key !== 'Tab' && event.key !== 'Escape'))
+    ) {
+      return;
+    }
     this.#pointerFocus = false;
     if (this.inputElement?.matches(':focus')) {
       this.internals.states.add('keyboard-focused');

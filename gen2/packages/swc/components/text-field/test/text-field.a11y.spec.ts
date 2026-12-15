@@ -816,6 +816,43 @@ test.describe('Text field - Keyboard interactions', () => {
     }
   });
 
+  for (const { interaction, keys } of [
+    {
+      interaction: 'text editing',
+      keys: ['a', 'ArrowLeft', 'Backspace', 'ControlOrMeta+A'],
+    },
+    {
+      interaction: 'modifier keys',
+      keys: ['Shift', 'Control', 'Alt', 'Meta'],
+    },
+  ]) {
+    test(`pointer focus keeps the ring hidden during ${interaction}`, async ({
+      page,
+    }) => {
+      const root = await gotoStory(
+        page,
+        'components-text-field--overview',
+        'swc-text-field'
+      );
+      const field = root.locator('swc-text-field');
+      const input = field.locator('input');
+      const control = field.locator('.swc-TextField-control');
+
+      await input.click();
+      await expect(input).toBeFocused();
+      await expect(control).toHaveCSS('outline-style', 'none');
+      for (const key of keys) {
+        await page.keyboard.press(key);
+        await expect(input).toBeFocused();
+        await expect(control).toHaveCSS('outline-style', 'none');
+      }
+
+      await page.keyboard.press('Escape');
+      await expect(input).toBeFocused();
+      await expect(control).toHaveCSS('outline-style', 'solid');
+    });
+  }
+
   test('native external label activation focuses the internal input', async ({
     page,
   }) => {
