@@ -278,6 +278,8 @@ This is enforced as an error by `stylelint-declaration-strict-value`.
 | `swc/exposed-property-on-host` | A component's own exposed properties are set from `:host()`, not on internal elements, so consumer overrides win |
 | `swc/no-single-use-private-property` | No private property that only passes along one value read once, outside `calc()` |
 
+`yarn format:styles` and the pre-commit hook fix three of these automatically: `swc/reduced-motion` replaces `transition: none` with `transition-duration: 0ms`, `swc/compound-class-where` wraps extra classes in `:where()`, and `swc/section-banner` rewrites a malformed banner as a single-line banner. A banner label's case still needs a person, since a fixer can't tell an acronym from an ALL CAPS label. `yarn tokens:fix` updates renamed and deleted tokens for `swc/valid-token`. The other rules need a manual fix; each message says what to change.
+
 The plugin also disallows `cursor: pointer`. When a rule flags a deliberate exception, disable it for those lines with a reason, as described in [Disabling rules](#stylelint).
 
 ### Accessibility (lit-a11y)

@@ -17,6 +17,7 @@
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import stylelint from 'stylelint';
@@ -27,6 +28,11 @@ const {
   createPlugin,
   utils: { report, ruleMessages, validateOptions },
 } = stylelint;
+
+// postcss-selector-parser ships with stylelint, so resolve it from there.
+const selectorParser = createRequire(
+  createRequire(import.meta.url).resolve('stylelint')
+)('postcss-selector-parser');
 
 const DOCS_URL =
   'https://github.com/adobe/spectrum-web-components/tree/main/CONTRIBUTOR-DOCS/02_style-guide/01_css';
@@ -83,7 +89,9 @@ const validToken = createPlugin(
 );
 validToken.ruleName = validTokenName;
 validToken.messages = validTokenMessages;
-validToken.meta = { url: `${DOCS_URL}/02_custom-properties.md#using-token` };
+validToken.rule.meta = {
+  url: `${DOCS_URL}/02_custom-properties.md#using-token`,
+};
 
 /* ── swc/no-private-property-on-host ─────────────────── */
 
@@ -121,7 +129,7 @@ const noPrivateOnHost = createPlugin(
 );
 noPrivateOnHost.ruleName = noPrivateOnHostName;
 noPrivateOnHost.messages = noPrivateOnHostMessages;
-noPrivateOnHost.meta = {
+noPrivateOnHost.rule.meta = {
   url: `${DOCS_URL}/02_custom-properties.md#private-properties`,
 };
 
@@ -176,7 +184,7 @@ const noArtifacts = createPlugin(
 );
 noArtifacts.ruleName = noArtifactsName;
 noArtifacts.messages = noArtifactsMessages;
-noArtifacts.meta = { url: `${DOCS_URL}/04_spectrum-swc-migration.md` };
+noArtifacts.rule.meta = { url: `${DOCS_URL}/04_spectrum-swc-migration.md` };
 
 /* ── swc/component-rule-order ────────────────────────── */
 
@@ -258,7 +266,7 @@ const ruleOrder = createPlugin(ruleOrderName, (primary) => (root, result) => {
 });
 ruleOrder.ruleName = ruleOrderName;
 ruleOrder.messages = ruleOrderMessages;
-ruleOrder.meta = { url: `${DOCS_URL}/01_component-css.md#rule-order` };
+ruleOrder.rule.meta = { url: `${DOCS_URL}/01_component-css.md#rule-order` };
 
 /* ── swc/no-slot-styles ──────────────────────────────── */
 
@@ -297,7 +305,7 @@ const noSlotStyles = createPlugin(
 );
 noSlotStyles.ruleName = noSlotStylesName;
 noSlotStyles.messages = noSlotStylesMessages;
-noSlotStyles.meta = {
+noSlotStyles.rule.meta = {
   url: `${DOCS_URL}/05_anti-patterns.md#14-styling-the-slot-element`,
 };
 
@@ -317,6 +325,23 @@ const sectionBannerMessages = ruleMessages(sectionBannerName, {
 });
 
 const RULE_LINE = /^[\s*]*─{3,}[\s*]*$/;
+// The most common single-line banner width in gen2, in characters.
+const BANNER_WIDTH = 57;
+
+const isAllCapsLabel = (label) =>
+  hasLetters(label) &&
+  !hasLowercase(label) &&
+  // A short acronym such as RTL or CJK is a valid sentence-case label.
+  !/^\p{Lu}{2,4}$/u.test(label.trim());
+
+// Rewrites a comment as a single-line banner. The label's case is left as is,
+// since only a person can tell an acronym from an ALL CAPS label.
+const toSingleLineBanner = (comment, label) => {
+  const rule = '─'.repeat(Math.max(3, BANNER_WIDTH - label.length - 10));
+  comment.text = `── ${label} ${rule}`;
+  comment.raws.left = ' ';
+  comment.raws.right = ' ';
+};
 const hasLowercase = (text) => /\p{Ll}/u.test(text);
 const hasLetters = (text) => /\p{L}/u.test(text);
 
@@ -336,19 +361,33 @@ const sectionBanner = createPlugin(
           return;
         }
         const match = source.match(/^\/\* ── (.+?) ─+ \*\/$/);
+        let label = match?.[1];
         if (!match) {
+          const found = source
+            .replace(/^\/\*|\*\/$/g, '')
+            .replace(/─+/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
           report({
             ruleName: sectionBannerName,
             result,
             node: comment,
             message: sectionBannerMessages.singleFormat,
+            fix: found
+              ? {
+                  apply: () => {
+                    toSingleLineBanner(comment, found);
+                    label = found;
+                  },
+                  node: comment,
+                }
+              : undefined,
           });
-          return;
+          if (!label) {
+            return;
+          }
         }
-        const label = match[1];
-        // A short acronym such as RTL or CJK is a valid sentence-case label.
-        const isAcronym = /^\p{Lu}{2,4}$/u.test(label.trim());
-        if (hasLetters(label) && !hasLowercase(label) && !isAcronym) {
+        if (isAllCapsLabel(label)) {
           report({
             ruleName: sectionBannerName,
             result,
@@ -372,12 +411,30 @@ const sectionBanner = createPlugin(
       const label = content[0] ?? '';
 
       if (content.length < 2) {
+        let converted = false;
         report({
           ruleName: sectionBannerName,
           result,
           node: comment,
           message: sectionBannerMessages.multiNeedsRationale(label),
+          fix: label
+            ? {
+                apply: () => {
+                  toSingleLineBanner(comment, label);
+                  converted = true;
+                },
+                node: comment,
+              }
+            : undefined,
         });
+        if (converted && isAllCapsLabel(label)) {
+          report({
+            ruleName: sectionBannerName,
+            result,
+            node: comment,
+            message: sectionBannerMessages.singleCase(label),
+          });
+        }
         return;
       }
 
@@ -394,33 +451,38 @@ const sectionBanner = createPlugin(
 );
 sectionBanner.ruleName = sectionBannerName;
 sectionBanner.messages = sectionBannerMessages;
-sectionBanner.meta = {
+sectionBanner.rule.meta = {
   url: `${DOCS_URL}/01_component-css.md#comment-conventions`,
+  fixable: true,
 };
 
 /* ── Shared helpers for the rules below ───────────────── */
 
 // Builds a rule whose check receives (root, report) and calls
-// report(node, messageKey, ...args).
-const defineRule = (name, messages, url, check) => {
+// report(node, messageKey, ...args). A fixable rule passes a fix as the last
+// argument: { apply, node }, where apply() rewrites the node.
+const defineRule = (name, messages, url, check, { fixable = false } = {}) => {
   const ruleMessagesFor = ruleMessages(name, messages);
   const plugin = createPlugin(name, (primary) => (root, result) => {
     if (!validateOptions(result, name, { actual: primary })) {
       return;
     }
     check(root, (node, key, ...args) => {
+      const last = args.at(-1);
+      const fix = typeof last?.apply === 'function' ? args.pop() : undefined;
       const message = ruleMessagesFor[key];
       report({
         ruleName: name,
         result,
         node,
         message: typeof message === 'function' ? message(...args) : message,
+        fix,
       });
     });
   });
   plugin.ruleName = name;
   plugin.messages = ruleMessagesFor;
-  plugin.meta = { url };
+  plugin.rule.meta = { url, fixable };
   return plugin;
 };
 
@@ -685,7 +747,13 @@ const reducedMotion = defineRule(
       const value = decl.value.trim();
       if (isReduced(decl)) {
         if (decl.prop === 'transition' && value === 'none') {
-          report(decl, 'transitionNone');
+          report(decl, 'transitionNone', {
+            apply: () => {
+              decl.prop = 'transition-duration';
+              decl.value = '0ms';
+            },
+            node: decl,
+          });
         }
         if (
           decl.parent?.type === 'rule' &&
@@ -775,7 +843,8 @@ const reducedMotion = defineRule(
         report(decl, 'uncovered', uncovered.trim(), family);
       }
     }
-  }
+  },
+  { fixable: true }
 );
 
 /* ── swc/no-condition-after-host ─────────────────────── */
@@ -867,6 +936,38 @@ const slottedBoxSizing = defineRule(
 
 /* ── swc/compound-class-where ────────────────────────── */
 
+// Keeps the first class in each compound and moves the others into :where(),
+// so `.a.b.c` becomes `.a:where(.b.c)`.
+const wrapExtraClasses = (selector) =>
+  selectorParser((selectors) => {
+    selectors.each((complex) => {
+      let compound = [];
+      const flush = () => {
+        const classes = compound.filter((node) => node.type === 'class');
+        if (classes.length > 1) {
+          const [first, ...extra] = classes;
+          const inner = selectorParser.selector();
+          for (const node of extra) {
+            node.remove();
+            inner.append(node);
+          }
+          const where = selectorParser.pseudo({ value: ':where' });
+          where.append(inner);
+          first.parent.insertAfter(first, where);
+        }
+        compound = [];
+      };
+      for (const node of [...complex.nodes]) {
+        if (node.type === 'combinator') {
+          flush();
+        } else {
+          compound.push(node);
+        }
+      }
+      flush();
+    });
+  }).processSync(selector);
+
 const compoundClassWhere = defineRule(
   'swc/compound-class-where',
   {
@@ -882,10 +983,16 @@ const compoundClassWhere = defineRule(
           .some((compound) => (compound.match(/\.[\w-]+/g) ?? []).length > 1)
       );
       if (chained) {
-        report(rule, 'rejected', chained.trim());
+        report(rule, 'rejected', chained.trim(), {
+          apply: () => {
+            rule.selector = wrapExtraClasses(rule.selector);
+          },
+          node: rule,
+        });
       }
     });
-  }
+  },
+  { fixable: true }
 );
 
 /* ── swc/size-variant-sets-custom-properties ─────────── */

@@ -486,3 +486,47 @@ test('swc/exposed-property-on-host', async () => {
     0
   );
 });
+
+const fixed = async (code, rule) => {
+  const { code: output } = await stylelint.lint({
+    code,
+    fix: true,
+    config: { plugins: swcComponentRules, rules: { [rule]: true } },
+  });
+  return output;
+};
+
+test('swc/reduced-motion fixes transition: none', async () => {
+  assert.equal(
+    await fixed(
+      '.swc-A { transition: transform 1s; } @media (prefers-reduced-motion: reduce) { .swc-A { transition: none; } }',
+      'swc/reduced-motion'
+    ),
+    '.swc-A { transition: transform 1s; } @media (prefers-reduced-motion: reduce) { .swc-A { transition-duration: 0ms; } }'
+  );
+});
+
+test('swc/compound-class-where fixes chained classes', async () => {
+  assert.equal(
+    await fixed(
+      '.swc-A.swc-A--quiet.swc-A--big:hover > .swc-B.swc-C, .swc-D { color: red; } .swc-E { &.swc-F.swc-G { color: red; } }',
+      'swc/compound-class-where'
+    ),
+    '.swc-A:where(.swc-A--quiet.swc-A--big):hover > .swc-B:where(.swc-C), .swc-D { color: red; } .swc-E { &.swc-F:where(.swc-G) { color: red; } }'
+  );
+});
+
+test('swc/section-banner fixes the form but not the label case', async () => {
+  const rule = 'swc/section-banner';
+  assert.equal(
+    await fixed('/*── Icon slot ──*/', rule),
+    `/* ── Icon slot ${'─'.repeat(38)} */`
+  );
+  assert.equal(
+    await fixed('/* ─────\n * Icon slot\n * ───── */', rule),
+    `/* ── Icon slot ${'─'.repeat(38)} */`
+  );
+  const output = await fixed('/* ─────\n * ICON SLOT\n * ───── */', rule);
+  assert.equal(output, `/* ── ICON SLOT ${'─'.repeat(38)} */`);
+  assert.equal(await count(output, rule), 1);
+});
