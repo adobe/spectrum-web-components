@@ -18,7 +18,7 @@ import { glob } from 'glob';
 import { basename, resolve } from 'path';
 import postcss from 'postcss';
 import postcssPresetEnv from 'postcss-preset-env';
-import type { Plugin, PluginOption } from 'vite';
+import type { Plugin, PluginOption, UserConfig } from 'vite';
 import { defineConfig } from 'vite';
 import litCss from 'vite-plugin-lit-css';
 
@@ -107,7 +107,7 @@ export default defineConfig(async ({ command }) => {
     );
   }
 
-  return {
+  const config: UserConfig = {
     plugins: [
       globalElementCSS({
         elements: [
@@ -278,4 +278,6 @@ export default defineConfig(async ({ command }) => {
       target: 'es2018',
     },
   };
+
+  return config;
 });
