@@ -12,8 +12,8 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getComponent } from '@swc-test-helpers/dom';
-import { expect, userEvent } from 'storybook/test';
+import { ensureDocumentHasFocus, getComponent } from '@swc-test-helpers/dom';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import '../swc-message-sources.js';
 
@@ -157,7 +157,11 @@ export const OpenMutationTest: Story = {
 
       el.open = false;
       await el.updateComplete;
-      toggle.focus();
+      ensureDocumentHasFocus(canvasElement);
+      await waitFor(() => {
+        toggle.focus();
+        expect(el.shadowRoot?.activeElement).toBe(toggle);
+      });
 
       await userEvent.keyboard('{Enter}');
       await el.updateComplete;
