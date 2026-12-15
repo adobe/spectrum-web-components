@@ -21,8 +21,8 @@ import type { TextField } from '@adobe/spectrum-wc/text-field';
  * ARIA snapshot tests validate the accessibility tree (the `textbox` role,
  * its accessible name, and its description) across every labelling source,
  * size, label position, necessity indicator, prefix, and state the stories
- * cover. aXe WCAG compliance and color-contrast checks run via
- * test-storybook (see .storybook/test-runner.ts).
+ * cover. aXe WCAG compliance and color-contrast checks run in
+ * Vitest through addon-a11y.
  *
  * The native input is the field's tab stop. Keyboard-interaction tests
  * exercise delegated focus and first keyboard return from supporting text
@@ -1127,10 +1127,23 @@ test.describe('Text field - Keyboard interactions', () => {
     await link.click();
     await expect(page).toHaveURL(/#field-help$/);
     await expect(field.locator('input')).not.toBeFocused();
-    await description.dblclick({ position: { x: 10, y: 8 } });
+    // Avoid a selection crossing the slot boundary at the first word in Firefox.
+    const wordPosition = await description.evaluate((description) => {
+      const text = description.firstChild;
+      if (!text?.textContent?.includes('order')) {
+        throw new Error('Description must contain the word "order"');
+      }
+      const start = text.textContent.indexOf('order');
+      const range = document.createRange();
+      range.setStart(text, start);
+      range.setEnd(text, start + 'order'.length);
+      const { x, y, width, height } = range.getBoundingClientRect();
+      return { x: x + width / 2, y: y + height / 2 };
+    });
+    await page.mouse.dblclick(wordPosition.x, wordPosition.y);
     await expect
       .poll(() => page.evaluate(() => window.getSelection()?.toString().trim()))
-      .toContain('Used');
+      .toBe('order');
   });
 
   test('trusted Enter submits once with and without a button', async ({
@@ -1474,10 +1487,15 @@ test.describe('Text field - Keyboard interactions', () => {
     expect(dimensions.page).toBeLessThanOrEqual(dimensions.viewport);
     await expect(region).toHaveAttribute('tabindex', '0');
     await region.focus();
-    await page.keyboard.press('ArrowRight');
-    await expect
-      .poll(() => region.evaluate((element) => element.scrollLeft))
-      .toBeGreaterThan(0);
+    await expect(region).toBeFocused();
+    await page.keyboard.down('ArrowRight');
+    try {
+      await expect
+        .poll(() => region.evaluate((element) => element.scrollLeft))
+        .toBeGreaterThan(0);
+    } finally {
+      await page.keyboard.up('ArrowRight');
+    }
   });
 
   test('tab focus lands on the internal input', async ({ page }) => {

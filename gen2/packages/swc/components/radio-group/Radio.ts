@@ -44,6 +44,8 @@ import styles from './radio.css';
  * <swc-radio value="1"><span slot="label">Option</span></swc-radio>
  */
 export class Radio extends RadioBase {
+  public static override readonly tagName = 'swc-radio';
+
   public static override get styles(): CSSResultArray {
     return [styles];
   }

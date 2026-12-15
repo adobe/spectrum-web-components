@@ -11,11 +11,14 @@
  */
 
 import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
+import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
 import { RadioGroupBase } from '@adobe/spectrum-wc-core/components/radio-group';
+import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 
-import '@adobe/spectrum-wc-icons/swc-icon-alert-triangle.js';
-import '../ui-icons/swc-ui-icon.js';
+import { Icon } from '../icon/Icon.js';
+import { UiIcon } from '../ui-icons/UiIcon.js';
+import { Radio } from './Radio.js';
 
 import formFieldStyles from '../../stylesheets/_lit-styles/form-fields.css';
 import styles from './radio-group.css';
@@ -58,6 +61,9 @@ const NECESSITY_INDICATOR_TEXT = {
  * </swc-radio-group>
  */
 export class RadioGroup extends RadioGroupBase {
+  public static override readonly tagName = 'swc-radio-group';
+  public static override readonly dependencies = [Radio, UiIcon, Icon];
+
   public static override get styles(): CSSResultArray {
     return [formFieldStyles, styles];
   }
@@ -141,7 +147,7 @@ export class RadioGroup extends RadioGroupBase {
           errorIcon: this.effectiveDisabled
             ? undefined
             : html`
-                <swc-icon-alert-triangle></swc-icon-alert-triangle>
+                <swc-icon>${unsafeSVG(Icon_AlertTriangle())}</swc-icon>
               `,
         })}
       </div>

@@ -158,7 +158,7 @@ for (const hasDescription of [false, true]) {
 
 /**
  * ARIA snapshot tests for response status.
- * WCAG axe scans run via test-storybook on stories tagged `a11y`.
+ * WCAG axe scans run on every story in Vitest through addon-a11y.
  */
 
 test.describe('ResponseStatus - ARIA Snapshots', () => {

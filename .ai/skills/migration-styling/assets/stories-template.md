@@ -24,7 +24,9 @@ A minimal `[component].stories.ts` file for visual verification of gen2 CSS duri
 
 **Anatomy** should show every meaningful slot combination (e.g. label-only, icon + label). Icon-only buttons belong in Behaviors (they depend on a property, not just a slot).
 
-**Behaviors** covers properties that change rendering in a non-obvious way: `icon-only`, `truncate`, text-wrapping constraints, etc. Prefer `template({ ...args, propName: value })` over raw `html\`\``— raw html is acceptable only when slot content (e.g. inline SVG with`slot="icon"`) cannot cleanly flow through `template()`.
+**Behaviors** covers properties that change rendering in a non-obvious way: `icon-only`, `truncate`, text-wrapping constraints, etc.
+
+**Rendering**: `Playground` and `Overview` have no `render`, so `renderFromArgs` (Storybook's built-in render, set as the default in `preview.ts`) draws `meta.component` from args and every control works. Every other story writes its elements in a Lit `html` template and binds the args it needs, such as `size=${args.size}`. If the built-in render drops an attribute (it sets a property whenever the element has one, so a property that doesn't reflect loses its attribute), give `meta` an explicit `html` render instead; see the `stories-format` skill.
 
 **States** covers interactive states the CSS must style: default, disabled, pending (or selected, invalid, etc.) — whatever the component declares.
 
@@ -47,7 +49,6 @@ A minimal `[component].stories.ts` file for visual verification of gen2 CSS duri
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '@adobe/spectrum-wc/components/[component]/swc-[component].js';
 
@@ -64,22 +65,6 @@ import {
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-[component]');
-
-// Override argTypes for any attribute that needs explicit options or a control type.
-// Use the constant array from the types file — not a hand-written list.
-argTypes.variant = {
-  ...argTypes.variant,
-  control: { type: 'select' },
-  options: [COMPONENT]_VARIANTS,
-};
-
-argTypes.size = {
-  ...argTypes.size,
-  control: { type: 'select' },
-  options: [COMPONENT]_VALID_SIZES,
-};
-
 /**
  * [One or two sentences describing what the component does and when to use it.
  * Keep this brief — detailed usage guidance belongs in Phase 7 docs.]
@@ -95,9 +80,18 @@ const meta: Meta = {
     // stackblitz: { url: 'https://stackblitz.com/...' },
     // flexLayout: 'row-wrap', // set here to apply to all stories; use 'row-wrap' if items should wrap
   },
-  args,
-  argTypes,
-  render: (args) => template(args),
+  // Starting values the stories read (for example `args.size`). Storybook
+  // shows manifest defaults in the Default column but doesn't set them as args.
+  args: {
+    variant: '[default variant]',
+    size: 'm',
+    // One fn() per event the component dispatches (`fn` from 'storybook/test'),
+    // so the Actions panel logs it: '[event-name]-event': fn(),
+  },
+  // Storybook generates argTypes from the manifest, including select options
+  // for union types. Add an override only for something the type can't
+  // express, such as a curated order or a "none" option (use `undefined`,
+  // not `''`, as the "none" value).
   tags: ['migrated'],
 };
 
@@ -167,8 +161,13 @@ export const Overview: Story = {
 
 export const Anatomy: Story = {
   render: (args) => html`
-    ${template({ ...args, 'default-slot': 'Label only' })}
-    ${template({ ...args, 'default-slot': 'Icon and label', 'icon-slot': '…' })}
+    <swc-[component] variant=${args.variant} size=${args.size}>
+      Label only
+    </swc-[component]>
+    <swc-[component] variant=${args.variant} size=${args.size}>
+      <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
+      Icon and label
+    </swc-[component]>
     ${/* Add or remove combinations to match this component's actual slots */}
   `,
   tags: ['anatomy'],
@@ -188,8 +187,12 @@ export const Anatomy: Story = {
 
 export const Sizes: Story = {
   render: (args) => html`
-    ${[COMPONENT]_VALID_SIZES.map((size) =>
-      template({ ...args, size, 'default-slot': sizeLabels[size] })
+    ${[COMPONENT]_VALID_SIZES.map(
+      (size) => html`
+        <swc-[component] variant=${args.variant} size=${size}>
+          ${sizeLabels[size]}
+        </swc-[component]>
+      `
     )}
   `,
   tags: ['options'],
@@ -197,8 +200,12 @@ export const Sizes: Story = {
 
 export const Variants: Story = {
   render: (args) => html`
-    ${[COMPONENT]_VARIANTS.map((variant) =>
-      template({ ...args, variant, 'default-slot': variantLabels[variant] })
+    ${[COMPONENT]_VARIANTS.map(
+      (variant) => html`
+        <swc-[component] variant=${variant} size=${args.size}>
+          ${variantLabels[variant]}
+        </swc-[component]>
+      `
     )}
   `,
   tags: ['options'],
@@ -214,8 +221,12 @@ Variants.storyName = 'Variants'; // rename if PascalCase doesn't read as sentenc
 
 export const States: Story = {
   render: (args) => html`
-    ${template({ ...args, 'default-slot': 'Default' })}
-    ${template({ ...args, disabled: true, 'default-slot': 'Disabled' })}
+    <swc-[component] variant=${args.variant} size=${args.size}>
+      Default
+    </swc-[component]>
+    <swc-[component] variant=${args.variant} size=${args.size} disabled>
+      Disabled
+    </swc-[component]>
     ${/* Add pending, selected, invalid, or other states as applicable */}
   `,
   tags: ['states'],
@@ -227,12 +238,13 @@ export const States: Story = {
 
 // Add one story per behavior that changes rendering in a non-obvious way
 // (text wrapping, truncation, icon-only layout, etc.).
-// Prefer template({ ...args, prop: value }) over raw html`` where possible.
 
 // Example — text wrapping (common for text-bearing components):
 // export const TextWrapping: Story = {
 //   render: (args) => html`
-//     ${template({ ...args, 'default-slot': 'A label long enough to demonstrate wrapping behavior', style: 'max-inline-size: 120px' })}
+//     <swc-[component] size=${args.size} style="max-inline-size: 120px">
+//       A label long enough to demonstrate wrapping behavior
+//     </swc-[component]>
 //   `,
 //   tags: ['behaviors'],
 // };

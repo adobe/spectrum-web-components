@@ -298,15 +298,19 @@ The unified token stylesheet splits tokens into two groups:
 The token groups are segmented into specific selectors in the final unified stylesheet:
 
 ```css
-:root {
+:root,
+:host {
   /* Non-scaling values */
 }
 
 :root,
+:host,
 .swc-theme {
   /* Scaling values */
 }
 ```
+
+`:host` matches nothing in the document. When an app loads the stylesheet in its shadow root, for example to use its own version of Spectrum Web Components with a scoped registry, `:host` sets the tokens on the shadow host. For the same reason, `swc.css` declares the toggles that the scaling tokens read (`--swc-theme-size`, `--swc-theme--sizeM`, and `--swc-theme--sizeL`) on `:host`. Without them, a scaling token holds both its medium and its large value, for example `14px 17px`, instead of one.
 
 CSS computes custom property values at declaration time. For scale-aware tokens, their resolved values must be re-evaluated whenever a size context changes (for example, from medium to large).
 
@@ -342,7 +346,9 @@ It acts as a read-only query interface over the processed token map produced by 
   - A resolved primitive (e.g., rgb(0 0 0))
   - A composed custom property (e.g., var(--swc-gray-700))
   - A custom property referencing a serialized composite token (e.g., var(--swc-drop-shadow-dragged))
+  - A `light-dark()` of the `-light` and `-dark` custom properties, for a light/dark color token that the stylesheet splits into two properties (e.g., light-dark(var(--swc-opacity-checkerboard-square-dark-light), var(--swc-opacity-checkerboard-square-dark-dark)))
 - Throws an error if the requested token does not exist or is not resolvable
+- Throws an error if the token has no single CSS value: a light/dark token whose values are not colors (e.g., `overlay-opacity`), or a composite token that the stylesheet does not emit (e.g., the typography token `component-m-bold`)
 
 > `lookupToken()` does not perform token parsing, normalization, or resolution itself. It only queries the already-processed token data.
 
@@ -368,7 +374,7 @@ sequenceDiagram
 - ❌ Does not read raw Spectrum or custom JSON files
 - ❌ Does not resolve aliases dynamically
 - ❌ Does not perform fallbacks or environment-specific logic
-- ❌ Does not distinguish between light/dark or responsive sets at call time
+- ❌ Does not pick a single light, dark, medium, or large value at call time (sets resolve to custom properties that switch at runtime)
 
 All of those concerns are handled during the token generation phase.
 
