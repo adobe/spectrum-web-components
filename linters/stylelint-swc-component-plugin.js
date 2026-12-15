@@ -598,7 +598,7 @@ const reducedMotion = defineRule(
     missing:
       'This stylesheet has motion (a transform, position, or size change, or a repeating animation) but no @media (prefers-reduced-motion: reduce) block.',
     transitionNone:
-      'Use transition-duration: 0ms instead of transition: none, so the state still changes and transitionend still fires.',
+      'Use transition-duration: 0ms instead of transition: none, so the reduced-motion block overrides only the timing and keeps the base transition intact.',
   },
   `${DOCS_URL}/01_component-css.md#reduced-motion`,
   (root, report) => {
