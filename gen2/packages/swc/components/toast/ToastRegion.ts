@@ -16,7 +16,9 @@ import {
   PropertyValues,
   TemplateResult,
 } from 'lit';
+import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
@@ -43,6 +45,18 @@ const VISIBLE_LAYER_COUNT = 2;
 export class ToastRegion extends ToastRegionBase {
   public static override readonly tagName = 'swc-toast-region';
   public static override readonly dependencies = [ActionButton, Toast];
+
+  /**
+   * @internal
+   *
+   * TEMPORARY accessibility experiment; remove once a pattern is chosen.
+   * How a toast that arrives while the stack is expanded is announced:
+   * `alert` keeps the current grid cell with an inner alert, `alertdialog`
+   * makes the new toast an alertdialog, and `live` makes the grid
+   * `aria-live="assertive"` with no alert in the new toast.
+   */
+  @property({ attribute: 'new-toast-announcement' })
+  public newToastAnnouncement: 'alert' | 'alertdialog' | 'live' = 'alert';
 
   // ────────────────────
   //     API OVERRIDES
@@ -74,6 +88,8 @@ export class ToastRegion extends ToastRegionBase {
 
   // The toast elements to render, by queue key, in queue order.
   private _toasts = new Map<string, Toast>();
+  // TEMPORARY: toasts added while expanded, for the `newToastAnnouncement` experiment.
+  private readonly _arrivedWhileExpanded = new Set<Toast>();
   private _shownKey?: string;
 
   protected override willUpdate(changes: PropertyValues): void {
@@ -85,12 +101,23 @@ export class ToastRegion extends ToastRegionBase {
     const toasts = new Map<string, Toast>();
     for (const entry of shown) {
       // Only the front toast announces. The others in the expanded list were announced when they were in front.
-      toasts.set(
-        entry.key,
-        this._toasts.get(entry.key) ?? this.createToast(entry, entry === front)
-      );
+      const existing = this._toasts.get(entry.key);
+      const arrived = this.expanded && entry === front && !existing;
+      const toast =
+        existing ??
+        this.createToast(
+          entry,
+          entry === front && !(arrived && this.newToastAnnouncement === 'live')
+        );
+      if (arrived) {
+        this._arrivedWhileExpanded.add(toast);
+      }
+      toasts.set(entry.key, toast);
     }
     this._toasts = toasts;
+    if (!this.expanded) {
+      this._arrivedWhileExpanded.clear();
+    }
     for (const [key, toast] of toasts) {
       // A toast pushed back from the front stops being a live region. The reverse is never done:
       // giving an existing toast `role="alert"` can make screen readers announce it again.
@@ -98,7 +125,12 @@ export class ToastRegion extends ToastRegionBase {
         toast.announces = false;
         toast.requestUpdate();
       }
-      toast.gridCell = this.expanded;
+      toast.gridCell =
+        this.expanded &&
+        !(
+          this.newToastAnnouncement === 'alertdialog' &&
+          this._arrivedWhileExpanded.has(toast)
+        );
       // Collapsed, the front toast is a Tab stop. Expanded, the grid has one Tab stop that arrow keys move.
       if (!this.expanded) {
         toast.tabIndex = 0;
@@ -268,6 +300,9 @@ export class ToastRegion extends ToastRegionBase {
         <div
           class="swc-ToastRegion-list"
           role="grid"
+          aria-live=${ifDefined(
+            this.newToastAnnouncement === 'live' ? 'assertive' : undefined
+          )}
           @focusin=${this.handleGridFocusIn}
           @keydown=${this.handleGridKeyDown}
         >
