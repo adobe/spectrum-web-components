@@ -39,8 +39,12 @@ const __dirname = dirname(__filename);
 const require = createRequire(import.meta.url);
 
 const SWC_DIR = resolve(__dirname, '../..');
+const GEN2_DIR = resolve(SWC_DIR, '../..');
+const REPO_ROOT = resolve(SWC_DIR, '../../..');
+const CORE_DIR = resolve(SWC_DIR, '../core');
 const STORYBOOK_DIR = resolve(__dirname, '..');
-const CONTRIBUTOR_DOCS_DIR = resolve(SWC_DIR, '../../../CONTRIBUTOR-DOCS');
+const MAIN_FILE = resolve(STORYBOOK_DIR, 'main.ts');
+const CONTRIBUTOR_DOCS_DIR = resolve(REPO_ROOT, 'CONTRIBUTOR-DOCS');
 const CONTRIBUTOR_DOCS_OUT = resolve(STORYBOOK_DIR, 'contributor-docs');
 const CONTRIBUTOR_DOCS_SCRIPT = resolve(
   __dirname,
@@ -51,6 +55,9 @@ const CACHE_FILE = resolve(
   SWC_DIR,
   'node_modules/.cache/swc-storybook-prepare.json'
 );
+const SORT_ORDER_START_MARKER =
+  '// GENERATED:CONTRIBUTOR-DOCS-SORT - Do not edit manually.';
+const SORT_ORDER_END_MARKER = '// GENERATED:CONTRIBUTOR-DOCS-SORT-END';
 
 const force =
   process.argv.includes('--force') || process.env.SWC_FORCE_PREPARE === '1';
@@ -116,28 +123,70 @@ function hashParts(parts) {
   return hash.digest('hex');
 }
 
+function readMainSortOrderBlock() {
+  if (!existsSync(MAIN_FILE)) {
+    return 'missing';
+  }
+  const content = readFileSync(MAIN_FILE, 'utf8');
+  const startIdx = content.indexOf(SORT_ORDER_START_MARKER);
+  const endIdx = content.indexOf(SORT_ORDER_END_MARKER);
+  if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) {
+    return 'no-markers';
+  }
+  return content.slice(startIdx, endIdx + SORT_ORDER_END_MARKER.length);
+}
+
 function computeContributorDocsSignature() {
   const mdStamps = collectFileStamps(CONTRIBUTOR_DOCS_DIR, (_, name) =>
     name.endsWith('.md')
   );
-  return hashParts([fileStamp(CONTRIBUTOR_DOCS_SCRIPT), ...mdStamps]);
+  return hashParts([
+    fileStamp(CONTRIBUTOR_DOCS_SCRIPT),
+    readMainSortOrderBlock(),
+    ...mdStamps,
+  ]);
 }
 
 function computeCemSignature() {
   const tsconfigCemPath = resolve(SWC_DIR, 'tsconfig.cem.json');
   const { include = [] } = JSON.parse(readFileSync(tsconfigCemPath, 'utf8'));
 
-  const roots = new Set(
-    include.map((pattern) => {
-      const base = pattern.split('/**')[0];
-      return resolve(SWC_DIR, base);
-    })
-  );
+  // Always cover all of core/ so transitive imports outside tsconfig.cem.json's
+  // explicit include list (e.g. core/types/field-status.ts, core/directives/)
+  // still invalidate the manifest.
+  const roots = new Set([CORE_DIR]);
+  const extraFiles = [];
+
+  for (const pattern of include) {
+    const globIndex = pattern.search(/[*?[{]/);
+    const base =
+      globIndex === -1
+        ? pattern
+        : pattern.slice(0, globIndex).replace(/\/+$/, '');
+    const resolved = resolve(SWC_DIR, base || '.');
+
+    if (!existsSync(resolved)) {
+      throw new Error(
+        `CEM include pattern "${pattern}" resolved to missing path: ${resolved}`
+      );
+    }
+
+    if (statSync(resolved).isFile()) {
+      extraFiles.push(resolved);
+    } else if (
+      resolved !== CORE_DIR &&
+      !resolved.startsWith(`${CORE_DIR}/`) &&
+      !resolved.startsWith(`${CORE_DIR}\\`)
+    ) {
+      roots.add(resolved);
+    }
+  }
 
   const isExcludedFile = (name) =>
     name.endsWith('.stories.ts') ||
     name.endsWith('.test.ts') ||
-    name.endsWith('.spec.ts');
+    name.endsWith('.spec.ts') ||
+    name.endsWith('.vrt.ts');
 
   const isExcludedDir = (_, name) =>
     name === 'node_modules' ||
@@ -149,6 +198,9 @@ function computeCemSignature() {
     fileStamp(resolve(SWC_DIR, 'cem.config.js')),
     fileStamp(tsconfigCemPath),
     fileStamp(resolve(SWC_DIR, 'tsconfig.json')),
+    fileStamp(resolve(GEN2_DIR, 'tsconfig.json')),
+    fileStamp(resolve(REPO_ROOT, 'yarn.lock')),
+    ...extraFiles.sort().map((filePath) => fileStamp(filePath)),
   ];
 
   for (const root of [...roots].sort()) {
@@ -189,6 +241,8 @@ function hasNonEmptyDir(dir) {
   }
 }
 
+const activeChildren = new Set();
+
 /**
  * @param {string} scriptPath - Node script to execute.
  * @param {string[]} [args] - CLI arguments passed to the script.
@@ -200,8 +254,13 @@ function runNode(scriptPath, args = []) {
       cwd: SWC_DIR,
       stdio: 'inherit',
     });
-    child.on('error', rejectPromise);
+    activeChildren.add(child);
+    child.on('error', (error) => {
+      activeChildren.delete(child);
+      rejectPromise(error);
+    });
     child.on('close', (code) => {
+      activeChildren.delete(child);
       if (code === 0) {
         resolvePromise();
       } else {
@@ -239,7 +298,7 @@ async function main() {
   if (needsDocs) {
     tasks.push(
       runNode(CONTRIBUTOR_DOCS_SCRIPT).then(() => {
-        nextCache.contributorDocsSignature = docsSig;
+        nextCache.contributorDocsSignature = computeContributorDocsSignature();
       })
     );
   }
@@ -263,7 +322,14 @@ async function main() {
     );
   }
 
-  await Promise.all(tasks);
+  try {
+    await Promise.all(tasks);
+  } catch (error) {
+    for (const child of activeChildren) {
+      child.kill('SIGTERM');
+    }
+    throw error;
+  }
   writeCache(nextCache);
 }
 
