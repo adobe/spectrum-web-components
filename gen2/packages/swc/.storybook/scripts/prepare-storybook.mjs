@@ -39,7 +39,6 @@ const __dirname = dirname(__filename);
 const require = createRequire(import.meta.url);
 
 const SWC_DIR = resolve(__dirname, '../..');
-const GEN2_DIR = resolve(SWC_DIR, '../..');
 const REPO_ROOT = resolve(SWC_DIR, '../../..');
 const CORE_DIR = resolve(SWC_DIR, '../core');
 const STORYBOOK_DIR = resolve(__dirname, '..');
@@ -147,9 +146,58 @@ function computeContributorDocsSignature() {
   ]);
 }
 
+/**
+ * Collects a tsconfig file and every local tsconfig it inherits via `extends`.
+ *
+ * @param {string} entryPath - Starting tsconfig path.
+ * @returns {string[]} Ordered list of resolved tsconfig file paths.
+ */
+function collectTsconfigChain(entryPath) {
+  const seen = new Set();
+  const stack = [resolve(entryPath)];
+
+  while (stack.length > 0) {
+    const current = stack.pop();
+    if (seen.has(current) || !existsSync(current)) {
+      continue;
+    }
+    seen.add(current);
+
+    const raw = readFileSync(current, 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/^\s*\/\/.*$/gm, '');
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      continue;
+    }
+
+    const parentRefs = Array.isArray(parsed.extends)
+      ? parsed.extends
+      : typeof parsed.extends === 'string'
+        ? [parsed.extends]
+        : [];
+
+    for (const ref of parentRefs) {
+      if (!ref.startsWith('.')) {
+        continue;
+      }
+      const candidate = resolve(dirname(current), ref);
+      const nextPath = existsSync(candidate) ? candidate : `${candidate}.json`;
+      if (existsSync(nextPath)) {
+        stack.push(nextPath);
+      }
+    }
+  }
+
+  return [...seen].sort();
+}
+
 function computeCemSignature() {
   const tsconfigCemPath = resolve(SWC_DIR, 'tsconfig.cem.json');
   const { include = [] } = JSON.parse(readFileSync(tsconfigCemPath, 'utf8'));
+  const tsconfigFiles = collectTsconfigChain(tsconfigCemPath);
 
   // Always cover all of core/ so transitive imports outside tsconfig.cem.json's
   // explicit include list (e.g. core/types/field-status.ts, core/directives/)
@@ -196,9 +244,7 @@ function computeCemSignature() {
 
   const stamps = [
     fileStamp(resolve(SWC_DIR, 'cem.config.js')),
-    fileStamp(tsconfigCemPath),
-    fileStamp(resolve(SWC_DIR, 'tsconfig.json')),
-    fileStamp(resolve(GEN2_DIR, 'tsconfig.json')),
+    ...tsconfigFiles.map((filePath) => fileStamp(filePath)),
     fileStamp(resolve(REPO_ROOT, 'yarn.lock')),
     ...extraFiles.sort().map((filePath) => fileStamp(filePath)),
   ];
