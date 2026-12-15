@@ -206,16 +206,21 @@ export const Icons: Story = {
 // ──────────────────────────
 
 export const States: Story = {
+  args: {
+    size: 'm',
+  },
   render: (args) => html`
     ${captioned(
       html`
-        <swc-ai-button size=${args.size}>${args['default-slot']}</swc-ai-button>
+        <swc-ai-button size=${args.size || nothing}>
+          ${args['default-slot']}
+        </swc-ai-button>
       `,
       'Default'
     )}
     ${captioned(
       html`
-        <swc-ai-button size=${args.size} disabled>
+        <swc-ai-button size=${args.size || nothing} disabled>
           ${args['default-slot']}
         </swc-ai-button>
       `,
@@ -224,7 +229,7 @@ export const States: Story = {
     ${captioned(
       html`
         <swc-ai-button
-          size=${args.size}
+          size=${args.size || nothing}
           accessible-label="Ask AI"
         ></swc-ai-button>
       `,
@@ -233,7 +238,7 @@ export const States: Story = {
     ${captioned(
       html`
         <swc-ai-button
-          size=${args.size}
+          size=${args.size || nothing}
           accessible-label="Ask AI"
           disabled
         ></swc-ai-button>
