@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "declaration": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "target": "ES2022",
+    "types": ["vite/client"]
+  },
+  "extends": "../../../tsconfig.base.json",
+  "include": ["src/**/*.ts"]
+}

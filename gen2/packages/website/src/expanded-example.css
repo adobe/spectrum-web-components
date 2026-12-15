@@ -1,0 +1,167 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+.expand-example-control {
+  display: inline-flex;
+  align-items: center;
+}
+
+.expand-example-control swc-action-button,
+.expanded-app-navigation swc-action-button,
+.close-expanded-view {
+  --swc-action-button-min-block-size: 44px;
+  --swc-action-button-edge-to-visual-only: 12px;
+
+  inline-size: 44px;
+}
+
+.expand-example-control svg,
+.expanded-app-navigation svg,
+.close-expanded-view svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+}
+
+.expanded-view-controls {
+  display: grid;
+  grid-template-columns: minmax(44px, 1fr) auto minmax(44px, 1fr);
+  gap: 4px;
+  align-items: center;
+  margin-block-end: 12px;
+}
+
+.close-expanded-view {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.expanded-app-navigation {
+  display: flex;
+  grid-column: 2;
+  gap: 4px;
+  align-items: center;
+}
+
+.expanded-app-name {
+  min-inline-size: 120px;
+  font-size: var(--swc-font-size-100);
+  font-weight: var(--swc-medium-font-weight);
+  text-align: center;
+}
+
+website-app:where([expanded]) .project-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+website-app:where([expanded]) #document-body {
+  block-size: clamp(280px, 45dvh, 640px);
+  min-block-size: 280px;
+}
+
+website-app:where([expanded]) :is(.skip-link, .site-header, .hero, website-ai-demo, website-responsive-demo, .start-building, .site-footer, .component-label, .component-guide, .expand-example-control) {
+  display: none;
+}
+
+website-app:where([expanded]) .home-showcase {
+  padding-block-end: 0;
+}
+
+website-app:where([expanded]) .demo-section {
+  inline-size: 100%;
+  max-inline-size: none;
+  min-block-size: 100dvh;
+  padding: 16px;
+}
+
+website-app:where([expanded]) .demo-app-panels {
+  min-block-size: calc(100dvh - 88px);
+}
+
+website-app:where([expanded]) .demo-app-panel > * {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+website-app:where([expanded]) .component-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-block-size: 0;
+  padding: 0;
+}
+
+website-app:where([expanded]) :is(.dashboard, .studio-workspace, .document-workspace) {
+  flex: 1;
+}
+
+@media (width > 700px) {
+  website-app:where([expanded]) .document-workspace {
+    display: flex;
+    flex-direction: column;
+    block-size: calc(100dvh - 88px);
+    min-block-size: 640px;
+  }
+
+  website-app:where([expanded]) .document-editor {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  website-app:where([expanded]) :is(.document-sidebar, .document-viewport) {
+    block-size: 100%;
+    min-block-size: 0;
+  }
+}
+
+@media (width <= 400px) {
+  .expanded-app-navigation {
+    gap: 0;
+  }
+
+  .expanded-app-name {
+    min-inline-size: 104px;
+  }
+}
+
+@media (width <= 350px) {
+  .expanded-app-name {
+    inline-size: 88px;
+    min-inline-size: 0;
+    font-size: var(--swc-font-size-75);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-app-panel:where([aria-hidden="false"]) :is(.dashboard, .studio-workspace, .document-workspace) {
+    view-transition-name: example-app;
+  }
+
+  ::view-transition-group(root) {
+    animation-duration: 180ms;
+  }
+
+  ::view-transition-group(example-app) {
+    animation-duration: 520ms;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  ::view-transition-old(example-app),
+  ::view-transition-new(example-app) {
+    block-size: 100%;
+    object-fit: cover;
+    object-position: top left;
+    animation-duration: 180ms;
+  }
+}

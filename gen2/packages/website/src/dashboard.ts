@@ -34,6 +34,11 @@ import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';
 
 import { projectArtwork } from './artwork.js';
+import {
+  renderComponentAnnotation,
+  renderComponentGuide,
+} from './component-annotations.js';
+import { renderExpandButton } from './example-controls.js';
 
 const studioAvatar = new URL('./studio-avatar.svg', import.meta.url).href;
 const documentationBase =
@@ -591,18 +596,7 @@ class WebsiteDashboard extends LitElement {
   }
 
   private renderAnnotation(component: keyof typeof componentDescriptions) {
-    const { label, description, href } = componentDescriptions[component];
-    return html`
-      <a
-        class="component-label"
-        href=${href}
-        target="_blank"
-        rel="noopener noreferrer"
-        title=${`${description} Opens documentation in a new tab.`}
-      >
-        ${label}
-      </a>
-    `;
+    return renderComponentAnnotation(componentDescriptions[component]);
   }
 
   private renderActions(project: Project) {
@@ -1068,6 +1062,7 @@ class WebsiteDashboard extends LitElement {
                   </svg>
                 </swc-action-button>
                 <swc-tooltip for="project-view-list">List view</swc-tooltip>
+                ${renderExpandButton('Projects')}
               </fieldset>
               <div class="dashboard-actions">
                 <div class="component-anchor annotated-button">
@@ -1116,8 +1111,9 @@ class WebsiteDashboard extends LitElement {
                           actual Spectrum 2 components.
                         </p>
                         <p>
-                          This demo runs in your browser. Changes reset when you
-                          leave or reload.
+                          This demo runs in your browser. Work stays when you
+                          switch examples and resets when you leave or reload
+                          this page.
                         </p>
                         <a
                           href="https://spectrum-web-components.adobe.com/?path=/story/components-button--playground"
@@ -1254,35 +1250,17 @@ class WebsiteDashboard extends LitElement {
           </div>
         </section>
       </div>
-      <aside class="component-guide" aria-label="Components in this example">
-        <h3>Components in this example</h3>
-        <p>Links open component documentation in a new tab.</p>
-        <ul>
-          ${Object.entries(componentDescriptions)
-            .filter(
-              ([component]) =>
-                (component !== 'card' ||
-                  (this.view === 'grid' && (visible.length > 0 || hasDraft))) &&
-                (component !== 'status' || visible.length > 0) &&
-                (component !== 'dropzone' || hasDraft)
-            )
-            .map(
-              ([, { label, description, href }]) => html`
-                <li>
-                  <a
-                    href=${href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Opens documentation in a new tab."
-                  >
-                    ${label}
-                  </a>
-                  <span>${description}</span>
-                </li>
-              `
-            )}
-        </ul>
-      </aside>
+      ${renderComponentGuide(
+        Object.entries(componentDescriptions)
+          .filter(
+            ([component]) =>
+              (component !== 'card' ||
+                (this.view === 'grid' && (visible.length > 0 || hasDraft))) &&
+              (component !== 'status' || visible.length > 0) &&
+              (component !== 'dropzone' || hasDraft)
+          )
+          .map(([, description]) => description)
+      )}
     `;
   }
 }

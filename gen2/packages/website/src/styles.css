@@ -370,7 +370,19 @@ main:focus {
   text-decoration: underline;
 }
 
+.explore-app-trigger {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.explore-app-trigger svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+
 .demo-section {
+  position: relative;
   max-inline-size: 1440px;
   padding: 0 40px;
   margin-inline: auto;
@@ -382,6 +394,23 @@ main:focus {
   border: 1px solid var(--site-line);
   border-radius: 18px;
   box-shadow: 0 12px 32px -24px var(--site-shadow);
+}
+
+.demo-app-panels {
+  display: grid;
+  align-items: stretch;
+}
+
+.demo-app-panel {
+  display: flex;
+  flex-direction: column;
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+  scroll-margin-block-start: 24px;
+}
+
+.demo-app-panel[aria-hidden="true"] {
+  display: none;
 }
 
 .component-anchor {

@@ -1237,7 +1237,7 @@ test('explains the live workspace without navigating away', async ({
   ).toBeVisible();
   await expect(
     page.getByText(
-      'This demo runs in your browser. Changes reset when you leave or reload.',
+      'This demo runs in your browser. Work stays when you switch examples and resets when you leave or reload this page.',
       {
         exact: true,
       }

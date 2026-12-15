@@ -13,12 +13,6 @@ import { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { FieldAssociationController } from '@adobe/spectrum-wc-core/controllers/field-association-controller/index.js';
-import {
-  focusgroupNavigationActiveChange,
-  type FocusgroupNavigationActiveChangeDetail,
-  FocusgroupNavigationController,
-} from '@adobe/spectrum-wc-core/controllers/focusgroup-navigation-controller/index.js';
-import { SlotAttributePropagationController } from '@adobe/spectrum-wc-core/controllers/slot-attribute-propagation-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
   FieldDescriptionMixin,
@@ -27,6 +21,12 @@ import {
 } from '@adobe/spectrum-wc-core/mixins/index.js';
 import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils/index.js';
 
+import {
+  focusgroupNavigationActiveChange,
+  type FocusgroupNavigationActiveChangeDetail,
+  FocusgroupNavigationController,
+} from '../../controllers/focusgroup-navigation-controller/index.js';
+import { SlotAttributePropagationController } from '../../controllers/slot-attribute-propagation-controller/index.js';
 import { RadioBase } from './Radio.base.js';
 import {
   RADIO_GROUP_LABEL_POSITIONS,
