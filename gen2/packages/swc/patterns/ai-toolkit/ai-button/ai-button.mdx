@@ -1,0 +1,285 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../../.storybook/blocks';
+
+import alwaysIncludeIconDo from './assets/always-include-icon-do.webp';
+import alwaysIncludeIconDont from './assets/always-include-icon-dont.webp';
+import buttonPairingsDo from './assets/button-pairings-do.webp';
+import buttonPairingsDont from './assets/button-pairings-dont.webp';
+import commonScenarios from './assets/common-scenarios.webp';
+import inNavigation from './assets/in-navigation.webp';
+import mobileFabShadowDo from './assets/mobile-fab-shadow-do.webp';
+import mobileFabShadowDont from './assets/mobile-fab-shadow-dont.webp';
+import noUpsellsDo from './assets/no-upsells-do.webp';
+import noUpsellsDont from './assets/no-upsells-dont.webp';
+import oneUsagePerViewDo from './assets/one-usage-per-view-do.webp';
+import oneUsagePerViewDont from './assets/one-usage-per-view-dont.webp';
+import overflowBehavior from './assets/overflow-behavior.webp';
+import sizingComparison from './assets/sizing-comparison.webp';
+import supportedIconographyDo from './assets/supported-iconography-do.webp';
+import supportedIconographyDont from './assets/supported-iconography-dont.webp';
+import * as AiButtonStories from './stories/ai-button.stories';
+
+export const guidanceImageStyle = {
+  display: 'block',
+  width: '100%',
+  height: 'auto',
+  border: '1px solid var(--swc-gray-300, #d0d0d0)',
+  borderRadius: '12px',
+  boxSizing: 'border-box',
+};
+
+export const guidanceSingleStyle = {
+  margin: '16px 0 24px',
+};
+
+export const guidanceStackStyle = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '12px',
+  margin: '16px 0 24px',
+};
+
+export const guidanceGridStyle = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+  gap: '16px',
+  margin: '16px 0 24px',
+};
+
+<Meta of={AiButtonStories} />
+
+<DocsHeader />
+
+## Anatomy
+
+An AI button consists of:
+
+- **Leading icon**: rendered by default as the AI mark (`ai-mark`), configured via the `icon` attribute, or replaced via the `icon` slot. An AI button must always include an icon and is never used solely with text.
+- **Label** (optional): provided via the default slot. When omitted, the button renders as a circular icon-only button.
+
+<Canvas of={AiButtonStories.Anatomy} />
+
+<div style={guidanceStackStyle}>
+  <img
+    src={alwaysIncludeIconDo}
+    alt="Do: AI buttons always include an icon, either alongside a label like Ask AI or as an icon-only button."
+    style={guidanceImageStyle}
+  />
+  <img
+    src={alwaysIncludeIconDont}
+    alt="Don't: Never render an AI button with text alone and no icon."
+    style={guidanceImageStyle}
+  />
+</div>
+
+## Usage
+
+### Common scenarios
+
+AI buttons can be placed anywhere a standard [Button](../?path=/docs/components-button--docs) would be used. Because of their specialized purpose, place them where they carry elevated hierarchical importance, such as the first or last item in a grouping (for example, at the top of a sidebar, the trailing edge of a toolbar or header bar, or the action corner of a composer).
+
+<div style={guidanceSingleStyle}>
+  <img
+    src={commonScenarios}
+    alt="Examples of AI buttons placed in prominent positions: top of a navigation sidebar, trailing edge of a floating toolbar and header bar, and the action corner of a prompt composer."
+    style={guidanceImageStyle}
+  />
+</div>
+
+### One usage per view
+
+Use AI buttons sparingly to draw attention to high-importance AI capabilities. Limit usage to one AI button per view. When multiple AI features are actionable on the same screen, use the standard [Button](../?path=/docs/components-button--docs) component instead.
+
+<div style={guidanceGridStyle}>
+  <img
+    src={oneUsagePerViewDo}
+    alt="Do: Use a single Ask AI button per view."
+    style={guidanceImageStyle}
+  />
+  <img
+    src={oneUsagePerViewDont}
+    alt="Don't: Avoid stacking multiple AI buttons such as Ask AI, AI Search, and Generate Image in the same view."
+    style={guidanceImageStyle}
+  />
+</div>
+
+### Button pairings
+
+When an AI button appears alongside a supporting action, pair it with a standard [Button](../?path=/docs/components-button--docs) in its `secondary` variant (with a label or icon-only). Do not pair AI buttons with `primary`, `accent`, or gradient buttons.
+
+<div style={guidanceStackStyle}>
+  <img
+    src={buttonPairingsDo}
+    alt="Do: Pair an AI button with a secondary Spectrum button, with a label or icon-only."
+    style={guidanceImageStyle}
+  />
+  <img
+    src={buttonPairingsDont}
+    alt="Don't: Do not pair an AI button with a gradient button, accent button, or primary button."
+    style={guidanceImageStyle}
+  />
+</div>
+
+### Avoid upsells and marketing calls to action
+
+AI buttons are triggers that initiate AI-driven experiences. Do not use them for upsells, purchase flows, or marketing calls to action; doing so reduces their clarity and effectiveness on surfaces where users expect AI functionality. Use a standard [Button](../?path=/docs/components-button--docs) for those actions instead.
+
+<div style={guidanceGridStyle}>
+  <img
+    src={noUpsellsDo}
+    alt="Do: Use standard accent buttons for purchase actions such as Buy now in a credit plan modal."
+    style={guidanceImageStyle}
+  />
+  <img
+    src={noUpsellsDont}
+    alt="Don't: Do not use AI buttons for purchase or marketing calls to action such as Buy now."
+    style={guidanceImageStyle}
+  />
+</div>
+
+### In navigation
+
+Wherever AI workflow actions appear in collapsed navigation rails or icon-only menus, provide an affordance so iconography alone does not have to communicate the button's intent. For example, allow collapsed menus to expand and reveal label text on interaction, or pair the button with a tooltip or coach mark.
+
+<div style={guidanceSingleStyle}>
+  <img
+    src={inNavigation}
+    alt="A collapsed icon-only navigation rail alongside its expanded menu state showing visible text labels including Generate."
+    style={guidanceImageStyle}
+  />
+</div>
+
+### Mobile floating action button drop shadow
+
+In mobile environments where an AI button floats above page content or imagery, Spectrum guidance recommends applying a Floating Action Button (FAB) drop shadow instead of the default shadow to increase contrast and perceived elevation. `<swc-ai-button>` currently renders only its default elevation shadow; FAB drop shadow support is tracked under [Upcoming features](#upcoming-features).
+
+<div style={guidanceGridStyle}>
+  <img
+    src={mobileFabShadowDo}
+    alt="Do: Apply an elevated FAB drop shadow when an AI button floats over mobile content or imagery."
+    style={guidanceImageStyle}
+  />
+  <img
+    src={mobileFabShadowDont}
+    alt="Don't: Avoid using the default drop shadow when an AI button floats above mobile imagery."
+    style={guidanceImageStyle}
+  />
+</div>
+
+## Options
+
+### Sizes
+
+AI buttons come in three sizes:
+
+- **Medium (`m`)** (default): standard size for toolbars, headers, and general placements
+- **Large (`l`)**: increased prominence for primary AI entry points
+- **Extra-large (`xl`)**: maximum visual emphasis
+
+Unlike standard [Button](../?path=/docs/components-button--docs), AI buttons intentionally omit the small (`s`) size because their glass material appearance and emphasis require larger proportions. Passing `size="s"` renders at `m` and logs a development warning.
+
+<Canvas of={AiButtonStories.Sizes} />
+
+<div style={guidanceSingleStyle}>
+  <img
+    src={sizingComparison}
+    alt="Comparison of extra-large, large, and medium AI buttons beside standard Spectrum buttons, illustrating that AI buttons omit the small size."
+    style={guidanceImageStyle}
+  />
+</div>
+
+### Icon only
+
+Omit the default slot to render a circular icon-only button. Always provide an `accessible-label` so assistive technologies announce the button's purpose.
+
+<Canvas of={AiButtonStories.IconOnly} />
+
+### Icons
+
+Only use the AI mark (`ai-mark`, default) and the supported AI workflow icons:
+
+- **`ai-mark`** (default): general AI entry point (for example, "Ask AI")
+- **`ai-chat-conversation`**: conversational AI or chat
+- **`ai-expand`**: generative expand
+- **`ai-fill`**: generative fill
+- **`ai-image`**: AI image editing
+- **`ai-image-generate`**: generate image
+- **`ai-layer`**: generate or add layer
+- **`ai-search`**: AI search
+
+Do not use an AI button to hold unrelated iconography (such as bookmark, crop, effects, align, settings, or product logos). Use the `icon` slot only when an AI-specific workflow icon is needed that is not in the built-in set. An unknown `icon` attribute value falls back to `ai-mark` and logs a development warning.
+
+<Canvas of={AiButtonStories.Icons} />
+
+<div style={guidanceStackStyle}>
+  <img
+    src={supportedIconographyDo}
+    alt="Do: Use only the AI mark and supported AI workflow icons such as Generate image, Generate layer, AI search, Conversation, and Generative expand."
+    style={guidanceImageStyle}
+  />
+  <img
+    src={supportedIconographyDont}
+    alt="Don't: Do not use unrelated icons such as Bookmark, Crop, Lighten, Invert, Duplicate, Effects, Align vertically, Firefly, or Settings inside an AI button."
+    style={guidanceImageStyle}
+  />
+</div>
+
+## States
+
+AI buttons support the following interaction states:
+
+- **Default**: resting translucent glass surface with a subtle bottom gradient glow
+- **Hover**: intensifies the bottom gradient glow on devices with fine-pointer hover (`@media (hover: hover) and (pointer: fine)`)
+- **Down (active)**: communicates the pressed state through a subtle press-in size change (`component-size-difference-down`) rather than a color change, making interactions feel responsive
+- **Keyboard focus**: displays a visible blue focus ring (`:focus-visible`) when navigated to with a keyboard
+- **Disabled**: removes the gradient glow and glass overlay, dims the content and highlight, and removes the button from the tab order
+
+<Canvas of={AiButtonStories.States} />
+
+## Behaviors
+
+### Backgrounds
+
+The AI button uses a translucent glass surface that blurs and tints the content behind it while preserving legibility across light, dark, colored, photographic, and text backgrounds.
+
+<Canvas of={AiButtonStories.Backgrounds} />
+
+### Overflow behavior
+
+Spectrum design guidance specifies that when label text is too long for the available horizontal space, it should wrap onto another line while keeping the background glow anchored at the bottom. In the current `<swc-ai-button>` implementation, labels stay on a single line (`white-space: nowrap`), so keep button labels short and concise.
+
+<div style={guidanceSingleStyle}>
+  <img
+    src={overflowBehavior}
+    alt="Design specification for overflow behavior showing a long single-line AI button above a two-line wrapped AI button with the gradient glow anchored at the bottom."
+    style={guidanceImageStyle}
+  />
+</div>
+
+## Accessibility
+
+### Features
+
+The `<swc-ai-button>` element implements the following accessibility features:
+
+- **Native button semantics**: renders a real `<button type="button">` inside shadow DOM so assistive technologies announce a genuine button
+- **Focus delegation**: `delegatesFocus: true` routes <kbd>Tab</kbd> and programmatic focus directly to the internal `<button>`
+- **Keyboard activation**: <kbd>Enter</kbd> and <kbd>Space</kbd> activate the button through native browser behavior
+- **Focus indicator**: displays a visible focus ring on `:focus-visible` using Spectrum focus indicator tokens
+- **Icon-only labeling**: forwards `accessible-label` as `aria-label` on the internal `<button>`, marks the icon wrapper `aria-hidden="true"`, and logs a development warning when an icon-only button omits `accessible-label`
+- **High contrast and reduced motion**: adapts to forced colors (`forced-colors: active`) with system button colors and a hover highlight border, and disables transitions under `prefers-reduced-motion: reduce`
+
+### Best practices
+
+- Always provide an `accessible-label` on icon-only AI buttons so screen readers announce the action.
+- Keep visible labels short and action-oriented (for example, "Ask AI" or "Generate image").
+- In collapsed navigation or icon-only toolbars, provide an expanded label state, tooltip, or coach mark so users do not have to rely on iconography alone.
+
+<Canvas of={AiButtonStories.Accessibility} />
+
+## Upcoming features
+
+- **Multi-line overflow wrapping**: wrapping long button labels onto a second line while keeping the gradient glow anchored at the bottom edge.
+- **Mobile FAB drop shadow**: an elevated drop shadow option for AI buttons floating over page content or imagery on mobile surfaces.
+
+<DocsFooter />
