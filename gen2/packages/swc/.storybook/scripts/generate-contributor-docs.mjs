@@ -619,6 +619,10 @@ function updateMainSortOrder(sortOrder) {
     `${indent}${SORT_ORDER_END_MARKER}` +
     content.slice(lineEnd);
 
+  if (newContent === content) {
+    return;
+  }
+
   writeFileSync(MAIN_FILE, newContent, 'utf-8');
   console.log(`Updated sort order in ${relative(process.cwd(), MAIN_FILE)}`);
 }

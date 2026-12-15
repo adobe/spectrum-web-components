@@ -43,7 +43,7 @@
     "postinstall": "husky || true",
     "start": "run-p start:gen2 start:1st-gen",
     "start:1st-gen": "yarn workspace @spectrum-web-components/1st-gen start",
-    "start:gen2": "yarn workspace @spectrum-web-components/gen2 start",
+    "start:gen2": "yarn workspace @adobe/spectrum-wc storybook",
     "test": "run-p test:gen2 test:1st-gen test:linters",
     "test:1st-gen": "yarn workspace @spectrum-web-components/1st-gen test",
     "test:a11y": "playwright test --config=playwright.a11y.config.ts",
