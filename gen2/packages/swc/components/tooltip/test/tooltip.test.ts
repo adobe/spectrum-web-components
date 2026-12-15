@@ -1738,3 +1738,65 @@ export const SingletonClosesPreviousTooltipTest: Story = {
     });
   },
 };
+
+export const SharedOverlayMotionTest: Story = {
+  render: () => html`
+    <div style="padding: 80px;">
+      <button id="motion-trigger">Trigger</button>
+      <swc-tooltip for="motion-trigger" placement="top" offset="24">
+        Tooltip
+      </swc-tooltip>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const tooltip = await getComponent<Tooltip>(canvasElement, 'swc-tooltip');
+
+    await step('resolves the shared 200ms duration and exit easing', () => {
+      const style = getComputedStyle(tooltip);
+      expect(
+        style.transitionDuration,
+        'tooltip uses the shared 200ms duration'
+      ).toBe('0.2s');
+      expect(
+        style.transitionTimingFunction,
+        'closed tooltip uses the shared ease-in exit curve'
+      ).toBe('cubic-bezier(0.5, 0, 1, 1)');
+    });
+
+    await step(
+      'uses ease on open and the non-default offset as the entrance slide distance',
+      async () => {
+        tooltip.open = true;
+        await tooltip.updateComplete;
+
+        expect(
+          getComputedStyle(tooltip).transitionTimingFunction,
+          'open tooltip uses the shared ease entrance curve'
+        ).toBe('ease');
+
+        const transformTransition = tooltip
+          .getAnimations()
+          .find(
+            (animation): animation is CSSTransition =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === 'transform'
+          );
+        expect(
+          transformTransition,
+          'transform entrance transition is running'
+        ).toBeDefined();
+
+        const startKeyframe = (
+          transformTransition?.effect as KeyframeEffect | null
+        )?.getKeyframes()[0];
+        expect(
+          new DOMMatrix(String(startKeyframe?.transform)).m42,
+          'entrance transform starts from the 24px offset rather than the 4px default'
+        ).toBe(24);
+
+        tooltip.open = false;
+        await tooltip.updateComplete;
+      }
+    );
+  },
+};
