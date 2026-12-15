@@ -29,8 +29,8 @@
   border: none;
   overflow: visible;
   opacity: 0; /* EXIT animation state */
-  transition-timing-function: ease-in-out;
-  transition-duration: token("animation-duration-100");
+  transition-timing-function: var(--_swc-anchored-overlay-exit-easing);
+  transition-duration: var(--_swc-anchored-overlay-animation-duration);
   transition-property: transform, opacity, overlay, display;
   transition-behavior: allow-discrete;
 }
@@ -117,37 +117,38 @@
    `offset` gap.
    ───────────────────────────────────────────────────────────────────────────── */
 
-/* Final open state: opacity only */
+/* Final open state: opacity and entrance timing */
 :host(:popover-open) {
   opacity: 1;
+  transition-timing-function: var(--_swc-anchored-overlay-enter-easing);
 }
 
 /* Top (default): bubble is above; start shifted down toward trigger, slide up */
 @starting-style {
   :host(:popover-open) {
     opacity: 0;
-    transform: translateY(token("spacing-75"));
+    transform: translateY(var(--_swc-tooltip-animation-distance, var(--_swc-anchored-overlay-animation-distance)));
   }
 }
 
 /* Bottom: bubble is below; start shifted up toward trigger, slide down */
 @starting-style {
   :host([actual-placement="bottom"]:popover-open) {
-    transform: translateY(calc(-1 * token("spacing-75")));
+    transform: translateY(calc(-1 * var(--_swc-tooltip-animation-distance, var(--_swc-anchored-overlay-animation-distance))));
   }
 }
 
 /* Right: bubble is to the right; start shifted left toward trigger, slide right */
 @starting-style {
   :host([actual-placement="right"]:popover-open) {
-    transform: translateX(calc(-1 * token("spacing-75")));
+    transform: translateX(calc(-1 * var(--_swc-tooltip-animation-distance, var(--_swc-anchored-overlay-animation-distance))));
   }
 }
 
 /* Left: bubble is to the left; start shifted right toward trigger, slide left */
 @starting-style {
   :host([actual-placement="left"]:popover-open) {
-    transform: translateX(token("spacing-75"));
+    transform: translateX(var(--_swc-tooltip-animation-distance, var(--_swc-anchored-overlay-animation-distance)));
   }
 }
 
