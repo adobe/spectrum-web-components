@@ -110,12 +110,12 @@ const noPrivateOnHost = createPlugin(
     }
 
     root.walkDecls(/^--_/, (decl) => {
-      const rule = decl.parent;
-      if (rule?.type !== 'rule') {
+      const rule = closestRule(decl);
+      if (!rule) {
         return;
       }
 
-      if (rule.selectors.some(isHostOnlySelector)) {
+      if (resolvedSelectors(rule).some(isOnHost)) {
         report({
           ruleName: noPrivateOnHostName,
           result,
@@ -488,9 +488,25 @@ const defineRule = (name, messages, url, check, { fixable = false } = {}) => {
 
 // Resolves a rule's selectors against its parent rules, so nested rules are
 // checked as the full selector they produce.
+// Nearest ancestor rule, skipping @media, @container, and @supports.
+const closestRule = (node) => {
+  let parent = node.parent;
+  while (parent && parent.type !== 'rule') {
+    parent = parent.parent;
+  }
+  return parent;
+};
+
+// True when the selector targets the host element itself, including invalid
+// forms like :host[size] that nesting can produce.
+const isOnHost = (selector) => {
+  const rest = afterHost(selector);
+  return rest !== null && !rest.startsWith('-') && !/[\s>+~]|::/.test(rest);
+};
+
 const resolvedSelectors = (rule) => {
-  const parent = rule.parent;
-  if (parent?.type !== 'rule') {
+  const parent = closestRule(rule);
+  if (!parent) {
     return rule.selectors;
   }
   return resolvedSelectors(parent).flatMap((outer) =>
@@ -755,22 +771,20 @@ const reducedMotion = defineRule(
             node: decl,
           });
         }
-        if (
-          decl.parent?.type === 'rule' &&
-          decl.prop === 'display' &&
-          value === 'none'
-        ) {
-          for (const selector of resolvedSelectors(decl.parent)) {
+        // A block nested in a rule applies to that rule's element.
+        const owner = closestRule(decl);
+        if (owner && decl.prop === 'display' && value === 'none') {
+          for (const selector of resolvedSelectors(owner)) {
             overrides.push({
               family: 'hidden',
               subject: motionSubject(selector),
             });
           }
         }
-        if (decl.parent?.type === 'rule') {
+        if (owner) {
           for (const [family, pattern] of Object.entries(MOTION_FAMILY)) {
             if (pattern.test(decl.prop)) {
-              for (const selector of resolvedSelectors(decl.parent)) {
+              for (const selector of resolvedSelectors(owner)) {
                 overrides.push({ family, subject: motionSubject(selector) });
               }
             }
@@ -826,10 +840,11 @@ const reducedMotion = defineRule(
       return;
     }
     for (const { decl, family } of moving) {
-      if (decl.parent?.type !== 'rule') {
+      const owner = closestRule(decl);
+      if (!owner) {
         continue;
       }
-      const uncovered = resolvedSelectors(decl.parent).find((selector) => {
+      const uncovered = resolvedSelectors(owner).find((selector) => {
         const subject = motionSubject(selector);
         return !overrides.some(
           (override) =>
@@ -859,7 +874,7 @@ const noConditionAfterHost = defineRule(
   (root, report) => {
     root.walkRules((rule) => {
       const invalid = rule.selectors.find((selector) =>
-        /:host(:(?!:)|\[)/.test(selector)
+        /^(:(?!:)|[[.#])/.test(afterHost(selector) ?? '')
       );
       if (invalid) {
         report(rule, 'rejected', invalid.trim());
@@ -879,15 +894,12 @@ const noNestedHostPseudo = defineRule(
   `${DOCS_URL}/05_anti-patterns.md#9-nesting-compound-pseudo-classes-on-host-via-css-nesting`,
   (root, report) => {
     root.walkRules((rule) => {
-      const parent = rule.parent;
-      if (
-        parent?.type !== 'rule' ||
-        !parent.selectors.every(isHostOnlySelector)
-      ) {
+      const parent = closestRule(rule);
+      if (!parent || !resolvedSelectors(parent).every(isHostOnlySelector)) {
         return;
       }
       const nested = rule.selectors.find((selector) =>
-        /^&(:(?!:)|\[)/.test(selector.trim())
+        /^&(?!::)[^\s>+~]/.test(selector.trim())
       );
       if (nested) {
         report(rule, 'rejected', nested.trim());

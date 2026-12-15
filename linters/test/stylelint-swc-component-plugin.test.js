@@ -530,3 +530,51 @@ test('swc/section-banner fixes the form but not the label case', async () => {
   assert.equal(output, `/* ── ICON SLOT ${'─'.repeat(38)} */`);
   assert.equal(await count(output, rule), 1);
 });
+
+test('swc/no-condition-after-host reports conditions after :host()', async () => {
+  const warnings = await lint(
+    ':host([size="s"]):hover {} :host(.a).b {} :host([size="s"])::before {} :host-context(.a) {}',
+    'swc/no-condition-after-host'
+  );
+  assert.equal(warnings.length, 2);
+  assert.match(warnings[0], /:host\(\[size="s"\]\):hover/);
+});
+
+test('swc/no-private-property-on-host reports nested and conditional host rules', async () => {
+  const warnings = await lint(
+    ':host { @media (forced-colors: active) { --_swc-a: 1px; } &[size] { --_swc-b: 1px; } } :host::before { --_swc-c: 1px; }',
+    'swc/no-private-property-on-host'
+  );
+  assert.equal(warnings.length, 2);
+});
+
+test('swc/no-nested-host-pseudo reports classes and rules inside at-rules', async () => {
+  const warnings = await lint(
+    ':host([size="s"]) { &.a {} @media (hover: hover) { &:hover {} } &::before {} & .b {} }',
+    'swc/no-nested-host-pseudo'
+  );
+  assert.equal(warnings.length, 2);
+});
+
+test('swc/reduced-motion matches nested rules and nested reduced-motion blocks', async () => {
+  const rule = 'swc/reduced-motion';
+  assert.deepEqual(
+    await lint(
+      `:host([open]) .swc-A { transition-property: transform; &:dir(rtl) { animation: spin 1s infinite; } }
+      .swc-B::after { animation: spin 1s infinite; }
+      .swc-C { transition: rotate 1s; @media (prefers-reduced-motion: reduce) { transition-duration: 0ms; } }
+      @media (prefers-reduced-motion: reduce) { .swc-A { transition-duration: 0ms; animation: none; } .swc-B { display: none; } }`,
+      rule
+    ),
+    []
+  );
+  // Stopping the transition doesn't stop the nested animation.
+  assert.equal(
+    await count(
+      `:host([open]) .swc-A { transition-property: transform; &:dir(rtl) { animation: spin 1s infinite; } }
+      @media (prefers-reduced-motion: reduce) { .swc-A { transition-duration: 0ms; } }`,
+      rule
+    ),
+    1
+  );
+});

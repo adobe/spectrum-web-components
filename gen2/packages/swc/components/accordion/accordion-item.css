@@ -122,7 +122,7 @@
 /* RTL + open: swc-ui-icon has already mirrored the chevron horizontally, so rotating
  * the same direction as LTR would point the wrong way; rotate the opposite direction
  * to still land on "pointing down" once open. */
-:host([open]):dir(rtl) .swc-AccordionItem-indicator {
+:host([open]:dir(rtl)) .swc-AccordionItem-indicator {
   rotate: -90deg;
 }
 
