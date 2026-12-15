@@ -147,6 +147,58 @@ function computeContributorDocsSignature() {
 }
 
 /**
+ * Strips `//` and `/* ... *\/` comments from JSONC while preserving strings.
+ *
+ * @param {string} text - Raw JSONC content.
+ * @returns {string} JSON text without comments.
+ */
+function stripJsonComments(text) {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+
+    if (inString) {
+      out += ch;
+      if (escaped) {
+        escaped = false;
+      } else if (ch === '\\') {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+    } else if (ch === '/' && next === '/') {
+      i += 2;
+      while (i < text.length && text[i] !== '\n') {
+        i++;
+      }
+      if (i < text.length) {
+        out += '\n';
+      }
+    } else if (ch === '/' && next === '*') {
+      i += 2;
+      while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) {
+        i++;
+      }
+      i++;
+    } else {
+      out += ch;
+    }
+  }
+
+  return out;
+}
+
+/**
  * Collects a tsconfig file and every local tsconfig it inherits via `extends`.
  *
  * @param {string} entryPath - Starting tsconfig path.
@@ -163,15 +215,7 @@ function collectTsconfigChain(entryPath) {
     }
     seen.add(current);
 
-    const raw = readFileSync(current, 'utf8')
-      .replace(/\/\*[\s\S]*?\*\//g, '')
-      .replace(/^\s*\/\/.*$/gm, '');
-    let parsed;
-    try {
-      parsed = JSON.parse(raw);
-    } catch {
-      continue;
-    }
+    const parsed = JSON.parse(stripJsonComments(readFileSync(current, 'utf8')));
 
     const parentRefs = Array.isArray(parsed.extends)
       ? parsed.extends
@@ -185,9 +229,12 @@ function collectTsconfigChain(entryPath) {
       }
       const candidate = resolve(dirname(current), ref);
       const nextPath = existsSync(candidate) ? candidate : `${candidate}.json`;
-      if (existsSync(nextPath)) {
-        stack.push(nextPath);
+      if (!existsSync(nextPath)) {
+        throw new Error(
+          `tsconfig "${current}" extends missing file: ${nextPath}`
+        );
       }
+      stack.push(nextPath);
     }
   }
 
@@ -379,7 +426,15 @@ async function main() {
   writeCache(nextCache);
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+export {
+  collectTsconfigChain,
+  computeCemSignature,
+  computeContributorDocsSignature,
+};
+
+if (process.argv[1] && resolve(process.argv[1]) === __filename) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  });
+}
