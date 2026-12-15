@@ -18,7 +18,9 @@
    ───────────────────────────────────────────────────────────────────────────── */
 
 :host {
-  --_swc-tooltip-animation-distance: token("spacing-75");
+  /* Default slide distance inherits from `anchored-overlay.css`; `TooltipBase`
+   * overrides this inline from the `offset` property at runtime. */
+  --_swc-tooltip-animation-distance: var(--_swc-anchored-overlay-animation-distance);
 
   position: absolute;
   inset: auto;
@@ -31,8 +33,8 @@
   border: none;
   overflow: visible;
   opacity: 0; /* EXIT animation state */
-  transition-timing-function: ease-in-out;
-  transition-duration: token("animation-duration-100");
+  transition-timing-function: var(--_swc-anchored-overlay-exit-easing);
+  transition-duration: var(--_swc-anchored-overlay-animation-duration);
   transition-property: transform, opacity, overlay, display;
   transition-behavior: allow-discrete;
 }
@@ -123,9 +125,10 @@
    `offset` gap.
    ───────────────────────────────────────────────────────────────────────────── */
 
-/* Final open state: opacity only */
+/* Final open state: opacity and entrance timing */
 :host(:popover-open) {
   opacity: 1;
+  transition-timing-function: var(--_swc-anchored-overlay-enter-easing);
 }
 
 /* Top (default): bubble is above; start shifted down toward trigger, slide up */
