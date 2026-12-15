@@ -347,6 +347,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .swc-ResponseStatus-loader,
+  .swc-ResponseStatus-chevron,
+  .swc-ResponseStatus-label,
+  .swc-ResponseStatus-leadingIcon,
   .swc-ResponseStatus-headerTrailLine {
     transition-duration: 0ms;
   }

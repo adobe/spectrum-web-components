@@ -424,6 +424,20 @@ const defineRule = (name, messages, url, check) => {
   return plugin;
 };
 
+// Resolves a rule's selectors against its parent rules, so nested rules are
+// checked as the full selector they produce.
+const resolvedSelectors = (rule) => {
+  const parent = rule.parent;
+  if (parent?.type !== 'rule') {
+    return rule.selectors;
+  }
+  return resolvedSelectors(parent).flatMap((outer) =>
+    rule.selectors.map((inner) =>
+      inner.includes('&') ? inner.replaceAll('&', outer) : `${outer} ${inner}`
+    )
+  );
+};
+
 const hasAncestorAtRule = (node, name, paramsPattern) => {
   for (let parent = node.parent; parent; parent = parent.parent) {
     if (
@@ -592,16 +606,60 @@ const transitionedProperties = (decl) => {
   });
 };
 
+// The element a selector styles, for matching a moving rule to the rule in the
+// reduced-motion block that stops it. State pseudo-classes and attribute
+// selectors are dropped, so `.swc-A:hover` and `:host([size]) .swc-A` both
+// style `.swc-A`. Pseudo-elements stay, since `::before` is a separate box.
+const motionSubject = (selector) => {
+  const compounds = selector
+    .trim()
+    .split(/\s*[>+~]\s*|\s+(?![^(]*\))/)
+    .filter(Boolean);
+  const last = compounds.at(-1) ?? '';
+  const pseudoElements = [
+    ...last.matchAll(/::[\w-]+(\((?:[^()]|\([^()]*\))*\))?/g),
+  ].map(([match]) => match);
+  const base = stripNested(
+    last.replace(/::[\w-]+(\((?:[^()]|\([^()]*\))*\))?/g, '')
+  );
+  const classes = base.match(/\.[\w-]+/g) ?? [];
+  const tag = last.startsWith(':host')
+    ? ':host'
+    : (base.match(/^[a-z][\w-]*/i)?.[0] ?? '');
+  return { tag, classes, pseudoElements: pseudoElements.join('') };
+};
+
+// Whether a reduced-motion selector reaches the element a moving selector
+// styles: the same pseudo-element, the same tag (or none), and a subset of its
+// classes. `*` reaches everything with the same pseudo-element. A hidden
+// element (`display: none`) also stops its pseudo-elements.
+const subjectCovers = (reduced, moving, hidden = false) =>
+  (reduced.pseudoElements === moving.pseudoElements ||
+    (hidden && !reduced.pseudoElements)) &&
+  (!reduced.tag || reduced.tag === '*' || reduced.tag === moving.tag) &&
+  reduced.classes.every((name) => moving.classes.includes(name)) &&
+  (reduced.tag || reduced.classes.length > 0 || reduced.pseudoElements);
+
+const MOTION_FAMILY = {
+  transition: /^transition(-duration)?$/,
+  animation: /^animation(-name|-duration|-play-state)?$/,
+  scroll: /^scroll-behavior$/,
+};
+
 const reducedMotion = defineRule(
   'swc/reduced-motion',
   {
     missing:
       'This stylesheet has motion (a transform, position, or size change, or a repeating animation) but no @media (prefers-reduced-motion: reduce) block.',
+    uncovered: (selector, family) =>
+      `"${selector}" has motion, but the @media (prefers-reduced-motion: reduce) block doesn't set its ${family === 'scroll' ? 'scroll-behavior' : `${family}`}. Add the element to the block.`,
     transitionNone:
       'Use transition-duration: 0ms instead of transition: none, so the reduced-motion block overrides only the timing and keeps the base transition intact.',
   },
   `${DOCS_URL}/01_component-css.md#reduced-motion`,
   (root, report) => {
+    const isReduced = (node) =>
+      hasAncestorAtRule(node, 'media', /prefers-reduced-motion\s*:\s*reduce/);
     const movingKeyframes = new Set();
     const knownKeyframes = new Set();
     root.walkAtRules('keyframes', (atRule) => {
@@ -613,51 +671,109 @@ const reducedMotion = defineRule(
       });
     });
 
+    // Each reduced-motion override: the element it reaches and what it stops.
+    const overrides = [];
     let hasReducedMotion = false;
     root.walkAtRules('media', (atRule) => {
-      if (/prefers-reduced-motion/.test(atRule.params)) {
+      if (/prefers-reduced-motion\s*:\s*reduce/.test(atRule.params)) {
         hasReducedMotion = true;
       }
     });
 
-    let firstMovement;
+    const moving = [];
     root.walkDecls((decl) => {
       const value = decl.value.trim();
-      if (hasAncestorAtRule(decl, 'media', /prefers-reduced-motion/)) {
+      if (isReduced(decl)) {
         if (decl.prop === 'transition' && value === 'none') {
           report(decl, 'transitionNone');
         }
+        if (
+          decl.parent?.type === 'rule' &&
+          decl.prop === 'display' &&
+          value === 'none'
+        ) {
+          for (const selector of resolvedSelectors(decl.parent)) {
+            overrides.push({
+              family: 'hidden',
+              subject: motionSubject(selector),
+            });
+          }
+        }
+        if (decl.parent?.type === 'rule') {
+          for (const [family, pattern] of Object.entries(MOTION_FAMILY)) {
+            if (pattern.test(decl.prop)) {
+              for (const selector of resolvedSelectors(decl.parent)) {
+                overrides.push({ family, subject: motionSubject(selector) });
+              }
+            }
+          }
+        }
         return;
       }
-      if (firstMovement || value === 'none' || TIME.test(value)) {
+      if (
+        hasAncestorAtRule(decl, 'media', /prefers-reduced-motion/) ||
+        value === 'none' ||
+        TIME.test(value)
+      ) {
         return;
       }
-      let moves = false;
+      let family;
       if (decl.prop === 'transition' || decl.prop === 'transition-property') {
-        moves = transitionedProperties(decl).some((prop) =>
-          MOVEMENT_PROPERTY.test(prop)
-        );
+        if (
+          transitionedProperties(decl).some((prop) =>
+            MOVEMENT_PROPERTY.test(prop)
+          )
+        ) {
+          family = 'transition';
+        }
       } else if (decl.prop === 'animation' || decl.prop === 'animation-name') {
         const tokens = value.split(/[\s,]+/);
         const named = tokens.filter((token) => knownKeyframes.has(token));
         // A repeating animation can blink or flash whatever it changes.
-        moves =
+        if (
           tokens.includes('infinite') ||
           (named.length
             ? named.some((name) => movingKeyframes.has(name))
-            : decl.prop === 'animation-name');
+            : decl.prop === 'animation-name')
+        ) {
+          family = 'animation';
+        }
       } else if (decl.prop === 'animation-iteration-count') {
-        moves = value.split(/[\s,]+/).includes('infinite');
-      } else if (decl.prop === 'scroll-behavior') {
-        moves = value === 'smooth';
+        if (value.split(/[\s,]+/).includes('infinite')) {
+          family = 'animation';
+        }
+      } else if (decl.prop === 'scroll-behavior' && value === 'smooth') {
+        family = 'scroll';
       }
-      if (moves) {
-        firstMovement = decl;
+      if (family) {
+        moving.push({ decl, family });
       }
     });
 
-    if (firstMovement && !hasReducedMotion) {
-      report(firstMovement, 'missing');
+    if (!moving.length) {
+      return;
+    }
+    if (!hasReducedMotion) {
+      report(moving[0].decl, 'missing');
+      return;
+    }
+    for (const { decl, family } of moving) {
+      if (decl.parent?.type !== 'rule') {
+        continue;
+      }
+      const uncovered = resolvedSelectors(decl.parent).find((selector) => {
+        const subject = motionSubject(selector);
+        return !overrides.some(
+          (override) =>
+            (override.family === family &&
+              subjectCovers(override.subject, subject)) ||
+            (override.family === 'hidden' &&
+              subjectCovers(override.subject, subject, true))
+        );
+      });
+      if (uncovered) {
+        report(decl, 'uncovered', uncovered.trim(), family);
+      }
     }
   }
 );
@@ -813,20 +929,6 @@ const sizeVariantSetsCustomProperties = defineRule(
 );
 
 /* ── swc/exposed-property-on-host ───────────────────── */
-
-// Resolves a rule's selectors against its parent rules, so nested rules are
-// checked as the full selector they produce.
-const resolvedSelectors = (rule) => {
-  const parent = rule.parent;
-  if (parent?.type !== 'rule') {
-    return rule.selectors;
-  }
-  return resolvedSelectors(parent).flatMap((outer) =>
-    rule.selectors.map((inner) =>
-      inner.includes('&') ? inner.replaceAll('&', outer) : `${outer} ${inner}`
-    )
-  );
-};
 
 // Returns what follows the leading :host or :host(...) compound, or null when
 // the selector doesn't start with :host.

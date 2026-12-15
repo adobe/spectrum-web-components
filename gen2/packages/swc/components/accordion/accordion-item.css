@@ -246,3 +246,9 @@
     }
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .swc-AccordionItem-indicator {
+    transition-duration: 0ms;
+  }
+}

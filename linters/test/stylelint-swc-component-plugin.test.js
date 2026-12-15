@@ -270,6 +270,58 @@ test('swc/reduced-motion allows fades and covered movement', async () => {
   );
 });
 
+test('swc/reduced-motion reports each moving element the block leaves out', async () => {
+  const rule = 'swc/reduced-motion';
+  // The accordion chevron case: the block covers the panel, not the chevron.
+  assert.equal(
+    await count(
+      `.swc-A-panel { transition: height 1s; }
+      .swc-A-chevron { transition: rotate 1s; }
+      @media (prefers-reduced-motion: reduce) { .swc-A-panel { transition-duration: 0ms; } }`,
+      rule
+    ),
+    1
+  );
+  // A pseudo-element is a separate box.
+  assert.equal(
+    await count(
+      `.swc-A::before { transition: transform 1s; }
+      @media (prefers-reduced-motion: reduce) { .swc-A { transition-duration: 0ms; } }`,
+      rule
+    ),
+    1
+  );
+  // Stopping a transition doesn't stop an animation on the same element.
+  assert.equal(
+    await count(
+      `@keyframes spin { to { rotate: 1turn; } }
+      .swc-A { transition: transform 1s; animation: spin 1s infinite; }
+      @media (prefers-reduced-motion: reduce) { .swc-A { transition-duration: 0ms; } }`,
+      rule
+    ),
+    1
+  );
+});
+
+test('swc/reduced-motion matches the element across states, nesting, and hiding', async () => {
+  assert.equal(
+    await count(
+      `.swc-A { &:hover { transition: transform 1s; } }
+      :host([open]) .swc-A.swc-A--open:focus-visible { transition: rotate 1s; }
+      @keyframes sweep { to { translate: 100% 0; } }
+      :host([status="active"]) .swc-B::after { animation: sweep 1s infinite; }
+      .swc-C { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        .swc-A { transition-duration: 0ms; }
+        .swc-B { display: none; }
+        .swc-C { scroll-behavior: auto; }
+      }`,
+      'swc/reduced-motion'
+    ),
+    0
+  );
+});
+
 test('swc/reduced-motion reports transition: none in the reduced-motion block', async () => {
   assert.equal(
     await count(

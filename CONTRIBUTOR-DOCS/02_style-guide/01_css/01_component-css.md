@@ -565,7 +565,7 @@ A component with motion needs a `@media (prefers-reduced-motion: reduce)` block.
 - any repeating animation, whatever it changes, since a looping color or opacity change can blink or flash
 - smooth scrolling
 
-A one-time color, opacity, shadow, or outline transition, such as a hover state, doesn't need the block. Place the block after the other rules and before the forced-colors query. The `swc/reduced-motion` Stylelint rule checks for it.
+A one-time color, opacity, shadow, or outline transition, such as a hover state, doesn't need the block. Every element that moves needs its own entry in the block, including pseudo-elements and secondary parts such as a chevron. Target the element's base class: the entry then covers its states and variants too. Place the block after the other rules and before the forced-colors query.
 
 Reduced motion is a user preference and doesn't cover flashing. Content must never flash more than three times in one second ([WCAG 2.3.1](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)), whatever the setting. Check any repeating animation, especially loading and progress states, against that limit.
 
