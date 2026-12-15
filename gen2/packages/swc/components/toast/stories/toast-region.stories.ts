@@ -43,7 +43,7 @@ type ToastRegionArgs = ToastQueueOptions & {
   'collapse-label'?: string;
   'clear-all-label'?: string;
   // TEMPORARY accessibility experiment; remove with the region property.
-  'new-toast-announcement'?: 'alert' | 'alertdialog' | 'live';
+  'new-toast-announcement'?: 'alert' | 'alertdialog' | 'live' | 'announcer';
 };
 
 type ToastPlaygroundArgs = ToastRegionArgs & { open?: boolean };
@@ -131,9 +131,9 @@ const meta: Meta<ToastRegionArgs> = {
     onClose: hiddenControl,
     'new-toast-announcement': {
       control: 'select',
-      options: ['alert', 'alertdialog', 'live'],
+      options: ['alert', 'alertdialog', 'live', 'announcer'],
       description:
-        'TEMPORARY accessibility experiment. How a toast added while the stack is expanded is announced: `alert` (grid cell with an inner alert), `alertdialog` (the new toast is an alertdialog), or `live` (the grid is `aria-live="assertive"`). With nothing selected, the region uses `alert`.',
+        'TEMPORARY accessibility experiment. How a toast added while the stack is expanded is announced: `alert` (grid cell with an inner alert), `alertdialog` (the new toast is an alertdialog), `live` (the grid is `aria-live="assertive"`), or `announcer` (only the new message goes in a separate, visually hidden live region). With nothing selected, the region uses `alert`.',
       table: { category: 'experiment' },
     },
   },

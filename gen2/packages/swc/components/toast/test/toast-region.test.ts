@@ -2261,9 +2261,7 @@ export const ExpandedAnnouncementTest: Story = {
         async () => {
           const [, ...behind] = renderedToasts(container);
           await Promise.all(behind.map((toast) => toast.updateComplete));
-          expect(liveRegionOf(front).getAttribute('role'), 'front').toBe(
-            'alert'
-          );
+          expect(liveRegionOf(front).hasAttribute('role'), 'front').toBe(false);
           for (const toast of behind) {
             expect(
               liveRegionOf(toast).hasAttribute('role'),

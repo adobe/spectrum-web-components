@@ -136,6 +136,10 @@ export abstract class ToastBase extends SpectrumElement {
    * Whether the toast is a cell in the expanded list's grid. The region sets
    * it while expanded, so the toast is a `gridcell` instead of an
    * `alertdialog` and screen readers do not repeat a dialog role per toast.
+   * A cell that no longer announces also hides its icon and message, which
+   * its name already reads, so they are not read twice.
+   *
+   * @todo SWC-2654: After the experiment, consider replacing `gridCell` and `announces` with one internal state (for example collapsed, listed, or arriving), since together they set the role, the alert, and the hidden text.
    */
   @property({ attribute: false })
   public gridCell = false;
@@ -293,6 +297,7 @@ export abstract class ToastBase extends SpectrumElement {
     }
     if (!this.hasUpdated || changedProperties.has('open')) {
       // The expanded region roves tabindex across its toasts, so a value it set is kept.
+      // @todo SWC-2654: After the experiment, consider a region-set internal property for the Tab stop, like `gridCell`, so tabindex has one owner.
       if (!this.hasAttribute('tabindex')) {
         this.setAttribute('tabindex', '0');
       }

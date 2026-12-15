@@ -30,6 +30,7 @@ import { uniqueId } from '../../utils/id.js';
 import { ActionButton } from '../action-button/ActionButton.js';
 import { Toast } from './Toast.js';
 
+import visuallyHiddenStyles from '../../stylesheets/_lit-styles/visually-hidden.css';
 import styles from './toast-region.css';
 
 // Only the layers nearest the front toast render, however many are queued.
@@ -52,11 +53,21 @@ export class ToastRegion extends ToastRegionBase {
    * TEMPORARY accessibility experiment; remove once a pattern is chosen.
    * How a toast that arrives while the stack is expanded is announced:
    * `alert` keeps the current grid cell with an inner alert, `alertdialog`
-   * makes the new toast an alertdialog, and `live` makes the grid
-   * `aria-live="assertive"` with no alert in the new toast.
+   * makes the new toast an alertdialog, `live` makes the grid
+   * `aria-live="assertive"` with no alert in the new toast, and `announcer`
+   * puts only the new toast's message in a separate, visually hidden live
+   * region.
+   *
+   * @todo SWC-2654: Once a mode is chosen, finish the expanded-stack accessibility work:
+   * - Remove this property, the other modes, `_arrivedWhileExpanded` or `_announcement` if unused, and the story control.
+   * - Add tests for how a toast that arrives while expanded is announced; they wait on the chosen mode.
+   * - Check whether row names, computed from their content, make screen readers repeat each message.
+   * - Decide whether Tab loops inside the expanded view, as React Spectrum's does, or may leave it (F9).
+   * - Update the accessibility specification (it quotes React Spectrum's "no arrow keys") and the docs.
    */
   @property({ attribute: 'new-toast-announcement' })
-  public newToastAnnouncement: 'alert' | 'alertdialog' | 'live' = 'alert';
+  public newToastAnnouncement: 'alert' | 'alertdialog' | 'live' | 'announcer' =
+    'alert';
 
   // ────────────────────
   //     API OVERRIDES
@@ -83,13 +94,15 @@ export class ToastRegion extends ToastRegionBase {
   // ──────────────────────────────
 
   public static override get styles(): CSSResultArray {
-    return [styles];
+    return [visuallyHiddenStyles, styles];
   }
 
   // The toast elements to render, by queue key, in queue order.
   private _toasts = new Map<string, Toast>();
   // TEMPORARY: toasts added while expanded, for the `newToastAnnouncement` experiment.
   private readonly _arrivedWhileExpanded = new Set<Toast>();
+  // TEMPORARY: the `announcer` experiment's text for a toast that arrived while expanded.
+  private _announcement = '';
   private _shownKey?: string;
 
   protected override willUpdate(changes: PropertyValues): void {
@@ -103,25 +116,36 @@ export class ToastRegion extends ToastRegionBase {
       // Only the front toast announces. The others in the expanded list were announced when they were in front.
       const existing = this._toasts.get(entry.key);
       const arrived = this.expanded && entry === front && !existing;
+      const silentArrival =
+        arrived &&
+        (this.newToastAnnouncement === 'live' ||
+          this.newToastAnnouncement === 'announcer');
       const toast =
-        existing ??
-        this.createToast(
-          entry,
-          entry === front && !(arrived && this.newToastAnnouncement === 'live')
-        );
+        existing ?? this.createToast(entry, entry === front && !silentArrival);
       if (arrived) {
         this._arrivedWhileExpanded.add(toast);
+        if (this.newToastAnnouncement === 'announcer') {
+          // @todo SWC-2654: If `announcer` is chosen, include the variant icon label ("Success, …") to match the collapsed alert.
+          this._announcement = entry.message;
+        }
       }
       toasts.set(entry.key, toast);
     }
     this._toasts = toasts;
     if (!this.expanded) {
       this._arrivedWhileExpanded.clear();
+      this._announcement = '';
     }
     for (const [key, toast] of toasts) {
       // A toast pushed back from the front stops being a live region. The reverse is never done:
       // giving an existing toast `role="alert"` can make screen readers announce it again.
-      if (key !== front?.key && toast.announces) {
+      // Expanded, the front toast was already announced in the stack, so it stops too;
+      // only a toast that arrives while expanded still announces.
+      // @todo SWC-2654: After the experiment, fold this, `createToast`'s `announces` argument, and `_arrivedWhileExpanded` into one rule.
+      const announced =
+        key !== front?.key ||
+        (this.expanded && !this._arrivedWhileExpanded.has(toast));
+      if (announced && toast.announces) {
         toast.announces = false;
         toast.requestUpdate();
       }
@@ -314,6 +338,13 @@ export class ToastRegion extends ToastRegionBase {
             `
           )}
         </div>
+        ${this.newToastAnnouncement === 'announcer'
+          ? html`
+              <div class="swc-VisuallyHidden" aria-live="assertive">
+                ${this._announcement}
+              </div>
+            `
+          : nothing}
         <div class="swc-ToastRegion-controls">
           <swc-action-button size="s" @click=${this.handleClearAllClick}>
             ${this.clearAllLabel}
