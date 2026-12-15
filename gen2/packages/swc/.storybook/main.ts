@@ -229,7 +229,8 @@ const config: StorybookConfig = {
     defaultName: 'Docs',
   },
   framework: {
-    name: getAbsolutePath('@storybook/web-components-vite'),
+    // Not getAbsolutePath(): builder-vite only disables HMR for this exact name.
+    name: '@storybook/web-components-vite',
     options: {
       // Our analyzer config adds data Storybook can't read from source, such
       // as expanded `parsedType` unions; `yarn analyze` writes this file.
