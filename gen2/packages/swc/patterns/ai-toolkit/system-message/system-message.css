@@ -25,9 +25,7 @@
   box-sizing: border-box;
 }
 
-/* ─────────────────────────────────────
-   Outer wrapper — status + body + suggestions
-   ───────────────────────────────────── */
+/* ── Outer wrapper — status + body + suggestions ─── */
 
 .swc-SystemMessage {
   display: flex;
@@ -35,9 +33,7 @@
   gap: token("spacing-300");
 }
 
-/* ─────────────────────────────────────
-   Body — output content + sources
-   ───────────────────────────────────── */
+/* ── Body — output content + sources ─────────────── */
 
 .swc-SystemMessage-body {
   display: flex;
@@ -45,9 +41,7 @@
   gap: token("spacing-100");
 }
 
-/* ─────────────────────────────────────
-   Output — status + content wrapper
-   ───────────────────────────────────── */
+/* ── Output — status + content wrapper ───────────── */
 
 .swc-SystemMessage-output {
   display: flex;
@@ -55,9 +49,7 @@
   gap: token("spacing-300");
 }
 
-/* ─────────────────────────────────────
-   Content — message + feedback
-   ───────────────────────────────────── */
+/* ── Content — message + feedback ────────────────── */
 
 .swc-SystemMessage-content {
   display: flex;
