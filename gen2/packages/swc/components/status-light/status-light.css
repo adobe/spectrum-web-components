@@ -57,7 +57,7 @@
 
 :host([size="s"]) {
   --swc-status-light-text-to-visual: token("base-gap-small");
-  --swc-status-light-dot-size: token("ui-icon-small");
+  --swc-status-light-dot-size: token("ui-icon-extra-small");
   --swc-status-light-font-size: token("font-size-75");
   --swc-status-light-line-height: token("line-height-font-size-75");
 }
@@ -71,7 +71,7 @@
 
 :host([size="xl"]) {
   --swc-status-light-text-to-visual: token("base-gap-extra-large");
-  --swc-status-light-dot-size: token("ui-icon-extra-large");
+  --swc-status-light-dot-size: token("ui-icon-2x-large");
   --swc-status-light-font-size: token("font-size-300");
   --swc-status-light-line-height: token("line-height-font-size-300");
 }

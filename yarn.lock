@@ -182,10 +182,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@adobe/spectrum-tokens@npm:15.8.0":
-  version: 15.8.0
-  resolution: "@adobe/spectrum-tokens@npm:15.8.0"
-  checksum: 10c0/0f9d5410e454627d601beb62f08624b204645035076b68716fcd454c28de973c3b837beccbf28217601f7ed3105e55089b6ca1ce8962ed970311af66c8600ae2
+"@adobe/spectrum-tokens@npm:15.9.1":
+  version: 15.9.1
+  resolution: "@adobe/spectrum-tokens@npm:15.9.1"
+  checksum: 10c0/793a8e1e88ccdc3f226f9cc738d3a4327be44952c4ae51476d6de4bb9aabbb70c5e45fcf31f856fb2e0335f967b76fcff8d44f8ea222d00c397b5fc01e71de76
   languageName: node
   linkType: hard
 
@@ -289,7 +289,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@adobe/swc-tokens@workspace:gen2/packages/tools/swc-tokens"
   dependencies:
-    "@adobe/spectrum-tokens": "npm:15.8.0"
+    "@adobe/spectrum-tokens": "npm:15.9.1"
     prettier: "npm:3.8.1"
     vitest: "npm:4.1.7"
     yargs: "npm:18.0.0"

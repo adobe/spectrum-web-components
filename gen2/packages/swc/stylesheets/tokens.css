@@ -1424,6 +1424,9 @@
   --swc-corner-radius-700: 10px;
   --swc-corner-radius-75: 3px;
   --swc-corner-radius-800: 16px;
+  --swc-corner-radius-button-extra-large: 24px;
+  --swc-corner-radius-button-large: 20px;
+  --swc-corner-radius-button-small: 12px;
   --swc-corner-radius-extra-large-default: 16px;
   --swc-corner-radius-full: 50%;
   --swc-corner-radius-large-default: 10px;
