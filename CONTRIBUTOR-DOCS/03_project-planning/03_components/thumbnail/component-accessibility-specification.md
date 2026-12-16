@@ -81,10 +81,10 @@ The [APG](https://www.w3.org/WAI/ARIA/apg/) does not list a thumbnail widget. A 
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 |------|------|-------------------|-------------------------|---------|
-| [SWC-164](https://jira.corp.adobe.com/browse/SWC-164) | Story | Done | Deferred | test(thumbnail): refactor test structure |
-| [SWC-419](https://jira.corp.adobe.com/browse/SWC-419) | Story | Done | Fixed | docs(thumbnail): audit documentation |
-| [SWC-1221](https://jira.corp.adobe.com/browse/SWC-1221) | Story | Done | — | docs(Thumbnail, Avatar, Swatch, Swatch group, Opacity checkerboard): Create migration documentation |
-| [SWC-2100](https://jira.corp.adobe.com/browse/SWC-2100) | Task | To Do | Unresolved | Upload artifact: document and support thumbnail-background-image for derived previews |
+| SWC-164 | Story | Done | Deferred | test(thumbnail): refactor test structure |
+| SWC-419 | Story | Done | Fixed | docs(thumbnail): audit documentation |
+| SWC-1221 | Story | Done | — | docs(Thumbnail, Avatar, Swatch, Swatch group, Opacity checkerboard): Create migration documentation |
+| SWC-2100 | Task | To Do | Unresolved | Upload artifact: document and support thumbnail-background-image for derived previews |
 
 ---
 

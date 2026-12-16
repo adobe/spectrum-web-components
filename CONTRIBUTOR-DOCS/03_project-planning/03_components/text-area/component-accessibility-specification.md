@@ -78,10 +78,10 @@ This doc tells you how **`swc-text-area`** should work for **accessibility**. It
 | Idea | Plain meaning |
 | --- | --- |
 | [Info and relationships (1.3.1)](https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html) | Label, help text, and error message must be programmatically associated, same as `swc-text-field`. |
-| [Identify input purpose (1.3.5)](https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html) | Less commonly applicable to free-form multi-line text than to `swc-text-field`, but the `autocomplete` fix from [SWC-1176](https://jira.corp.adobe.com/browse/SWC-1176) still applies wherever a multiline field genuinely collects a recognized data type (for example a mailing address). |
+| [Identify input purpose (1.3.5)](https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html) | Less commonly applicable to free-form multi-line text than to `swc-text-field`, but the `autocomplete` fix from SWC-1176 still applies wherever a multiline field genuinely collects a recognized data type (for example a mailing address). |
 | [Labels or instructions (3.3.2)](https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html) and [Label in name (2.5.3)](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html) | Same requirement as `swc-text-field`: a real, persistent accessible name, never the placeholder alone. |
 | [Error identification (3.3.1)](https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html) | Same as `swc-text-field`: visible error text plus `aria-describedby`. |
-| [Reflow (1.4.10)](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) | Multiline-specific: the field must not force horizontal scrolling at narrow widths or in languages with different line-breaking behavior. [SWC-779](https://jira.corp.adobe.com/browse/SWC-779) (unwanted scrollbar in CJK languages at `rows="1"`) and [SWC-1520](https://jira.corp.adobe.com/browse/SWC-1520)/[SWC-1035](https://jira.corp.adobe.com/browse/SWC-1035) (inaccurate `grows`/positioning behavior) are exactly this failure mode; verify they don't recur in gen2. |
+| [Reflow (1.4.10)](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) | Multiline-specific: the field must not force horizontal scrolling at narrow widths or in languages with different line-breaking behavior. SWC-779 (unwanted scrollbar in CJK languages at `rows="1"`) and SWC-1520/SWC-1035 (inaccurate `grows`/positioning behavior) are exactly this failure mode; verify they don't recur in gen2. |
 | [Focus visible (2.4.7)](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html) | Same keyboard-vs-pointer-focus gap noted for `swc-text-field` applies here too — it's the same underlying styling implementation. |
 | [Status messages (4.1.3)](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) | Same guidance as `swc-text-field`: don't default the help-text/error container to `aria-live="assertive"`. |
 
@@ -93,24 +93,24 @@ This doc tells you how **`swc-text-area`** should work for **accessibility**. It
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 | --- | --- | --- | --- | --- |
-| [SWC-1520](https://jira.corp.adobe.com/browse/SWC-1520) | Bug | To Do | Unresolved | Textarea `multiline`/`grows` behavior is inaccurate |
-| [SWC-1316](https://jira.corp.adobe.com/browse/SWC-1316) | Story | Done | Fixed | Align slotted field label CSS styling with the standalone field-label component |
-| [SWC-1208](https://jira.corp.adobe.com/browse/SWC-1208) | Story | Done | Done | [Docs] Create migration documentation for text field/area, search, number field, color field |
-| [SWC-1176](https://jira.corp.adobe.com/browse/SWC-1176) | Bug | Done | Fixed | Missing input-purpose identification on `sp-textfield` ([WCAG 1.3.5](https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html)) |
-| [SWC-1073](https://jira.corp.adobe.com/browse/SWC-1073) | Story | Done | Fixed | Improve text area components in the `spectrum-two` theme |
-| [SWC-1042](https://jira.corp.adobe.com/browse/SWC-1042) | Story | Done | Done | Create `FormFieldMixin` and refactor two components |
-| [SWC-1035](https://jira.corp.adobe.com/browse/SWC-1035) | Bug | To Do | Unresolved | Textarea incorrectly positioned when the `value` attribute is missing |
-| [SWC-779](https://jira.corp.adobe.com/browse/SWC-779) | Bug | To Do | Unresolved | `sp-textfield` multiline with 1 row shows an unwanted scrollbar in Asian languages |
-| [SWC-772](https://jira.corp.adobe.com/browse/SWC-772) | Story | Done | Fixed | RFC: form element patterns |
-| [SWC-645](https://jira.corp.adobe.com/browse/SWC-645) | Epic | In Progress | Unresolved | Improve accessibility of form/field components |
-| [SWC-634](https://jira.corp.adobe.com/browse/SWC-634) | Bug | Done | Cannot Reproduce | Escape/delete key doesn't work in Japanese language input |
-| [SWC-513](https://jira.corp.adobe.com/browse/SWC-513) | Bug | Done | Fixed | Textarea multiline has incorrect line-height |
-| [SWC-418](https://jira.corp.adobe.com/browse/SWC-418) | Story | Done | Done | docs(textarea): audit documentation |
-| [SWC-320](https://jira.corp.adobe.com/browse/SWC-320) | Story | Done | Deferred | Improve form association for input elements |
-| [SWC-267](https://jira.corp.adobe.com/browse/SWC-267) | Story | Done | Deferred | Consistency and documentation around labelling of form fields |
-| [SWC-196](https://jira.corp.adobe.com/browse/SWC-196) | Epic | Done | Duplicate | Loosening the API for form input elements |
-| [SWC-76](https://jira.corp.adobe.com/browse/SWC-76) | Story | Done | Won't Fix | Text fields with patterns should validate positively/negatively independently — relevant here because native `<textarea>` has no `pattern` attribute at all (see [ARIA roles, states, and properties](#aria-roles-states-and-properties)) |
-| [SWC-48](https://jira.corp.adobe.com/browse/SWC-48) | Epic | Done | Deferred | RFC: recommendations for form-associated custom elements (`ElementInternals`) |
+| SWC-1520 | Bug | To Do | Unresolved | Textarea `multiline`/`grows` behavior is inaccurate |
+| SWC-1316 | Story | Done | Fixed | Align slotted field label CSS styling with the standalone field-label component |
+| SWC-1208 | Story | Done | Done | [Docs] Create migration documentation for text field/area, search, number field, color field |
+| SWC-1176 | Bug | Done | Fixed | Missing input-purpose identification on `sp-textfield` ([WCAG 1.3.5](https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html)) |
+| SWC-1073 | Story | Done | Fixed | Improve text area components in the `spectrum-two` theme |
+| SWC-1042 | Story | Done | Done | Create `FormFieldMixin` and refactor two components |
+| SWC-1035 | Bug | To Do | Unresolved | Textarea incorrectly positioned when the `value` attribute is missing |
+| SWC-779 | Bug | To Do | Unresolved | `sp-textfield` multiline with 1 row shows an unwanted scrollbar in Asian languages |
+| SWC-772 | Story | Done | Fixed | RFC: form element patterns |
+| SWC-645 | Epic | In Progress | Unresolved | Improve accessibility of form/field components |
+| SWC-634 | Bug | Done | Cannot Reproduce | Escape/delete key doesn't work in Japanese language input |
+| SWC-513 | Bug | Done | Fixed | Textarea multiline has incorrect line-height |
+| SWC-418 | Story | Done | Done | docs(textarea): audit documentation |
+| SWC-320 | Story | Done | Deferred | Improve form association for input elements |
+| SWC-267 | Story | Done | Deferred | Consistency and documentation around labelling of form fields |
+| SWC-196 | Epic | Done | Duplicate | Loosening the API for form input elements |
+| SWC-76 | Story | Done | Won't Fix | Text fields with patterns should validate positively/negatively independently — relevant here because native `<textarea>` has no `pattern` attribute at all (see [ARIA roles, states, and properties](#aria-roles-states-and-properties)) |
+| SWC-48 | Epic | Done | Deferred | RFC: recommendations for form-associated custom elements (`ElementInternals`) |
 
 ---
 
@@ -127,7 +127,7 @@ Component tag may change until API freeze. `swc-text-area` covers only the multi
 | **`pattern` has no native support on `<textarea>`** | The native `<textarea>` element does not support the `pattern` attribute or constraint at all — this is a browser/spec limitation, not a bug. 1st-gen already works around this by running a manual regex check in `checkValidity()` when `multiline` is set. gen2 must keep this JS-side emulation **and** feed its result into `internals.setValidity()` (via the `FieldAssociationController`) so the form's native validity state, `:invalid` styling, and `invalid` event fire correctly — otherwise a `pattern`-constrained `swc-text-area` would silently never register as invalid through the native form-validation path. |
 | **`grows` auto-sizing sizer** | When `grows` is set with an unset `rows`, an invisible sizer element mirrors the value purely for CSS measurement purposes. It must stay `aria-hidden="true"` and must never end up with its own accessible name or role — it exists only so the browser can compute layout, and duplicating the value into the tree a second time (even hidden) is worth double-checking on every markup change so it never accidentally becomes exposed. |
 | **No truncation handling needed** | `swc-text-field` drops its custom truncation tooltip entirely in favor of a native `title` attribute (see [that doc](../text-field/component-accessibility-specification.md#aria-roles-states-and-properties)); `swc-text-area` doesn't need even that. Multiline text wraps instead of clipping, so there is no truncated single line of value to reveal in the first place. 1st-gen's tooltip controller already explicitly skips setup when `multiline` is set — there is nothing to carry forward here either way. |
-| **Reflow across languages** | Verify `rows`/`grows` sizing does not force an unwanted scrollbar at small row counts in CJK text ([SWC-779](https://jira.corp.adobe.com/browse/SWC-779)) and that `grows` sizing is accurate when `value` is empty or unset ([SWC-1520](https://jira.corp.adobe.com/browse/SWC-1520), [SWC-1035](https://jira.corp.adobe.com/browse/SWC-1035)) — these are functional bugs with a real [reflow (1.4.10)](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) consequence, not purely cosmetic ones. |
+| **Reflow across languages** | Verify `rows`/`grows` sizing does not force an unwanted scrollbar at small row counts in CJK text (SWC-779) and that `grows` sizing is accurate when `value` is empty or unset (SWC-1520, SWC-1035) — these are functional bugs with a real [reflow (1.4.10)](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) consequence, not purely cosmetic ones. |
 
 ### Shadow DOM and cross-root ARIA Issues
 
@@ -159,9 +159,9 @@ Component tag may change until API freeze. `swc-text-area` covers only the multi
 | Kind of test | What to check |
 | --- | --- |
 | **Unit** | Same checks as [`swc-text-field`](../text-field/component-accessibility-specification.md#automated-tests) (same-root label/help-text rendering with unique ids, `aria-errormessage` only while invalid, `FieldAssociationController` form participation), plus: a `pattern`-constrained `swc-text-area` correctly reports invalid through `internals.validity` (not just through the component's own `checkValidity()`), and the `grows` sizer never gains an accessible name or role. |
-| **aXe + Storybook** | Same unlabeled-field dev-warning and error/disabled/readonly stories as `swc-text-field`. Add a CJK-content story to catch reflow regressions like [SWC-779](https://jira.corp.adobe.com/browse/SWC-779). |
+| **aXe + Storybook** | Same unlabeled-field dev-warning and error/disabled/readonly stories as `swc-text-field`. Add a CJK-content story to catch reflow regressions like SWC-779. |
 | **Playwright ARIA snapshots** | `role=textbox` with `aria-multiline="true"` (implicit) across label positions and states, matching the design spec's state matrix for text area. |
-| **Manual keyboard** | Tab order, <kbd>Enter</kbd> inserts a newline (does not submit), caret movement across wrapped lines, `grows` resizing behaves correctly with an empty value ([SWC-1035](https://jira.corp.adobe.com/browse/SWC-1035)). |
+| **Manual keyboard** | Tab order, <kbd>Enter</kbd> inserts a newline (does not submit), caret movement across wrapped lines, `grows` resizing behaves correctly with an empty value (SWC-1035). |
 
 ---
 
@@ -176,7 +176,7 @@ Component tag may change until API freeze. `swc-text-area` covers only the multi
 - [ ] No custom truncation tooltip and no native-`title` truncation treatment either — multiline wraps instead of clipping, so neither is needed.
 - [ ] `aria-multiline` is never set explicitly by component code; it stays a native, implicit mapping.
 - [ ] <kbd>Enter</kbd> inserts a newline and does not submit the form.
-- [ ] Reflow regressions from 1st-gen ([SWC-779](https://jira.corp.adobe.com/browse/SWC-779) CJK scrollbar, [SWC-1520](https://jira.corp.adobe.com/browse/SWC-1520)/[SWC-1035](https://jira.corp.adobe.com/browse/SWC-1035) inaccurate `grows`/positioning) are verified fixed, not just re-implemented as-is.
+- [ ] Reflow regressions from 1st-gen (SWC-779 CJK scrollbar, SWC-1520/SWC-1035 inaccurate `grows`/positioning) are verified fixed, not just re-implemented as-is.
 - [ ] `readonly` and `disabled` remain distinct in the tab order.
 - [ ] Keyboard-focus vs. pointer-focus styling is differentiated, same as `swc-text-field`.
 
@@ -192,4 +192,4 @@ Component tag may change until API freeze. `swc-text-area` covers only the multi
 - 1st-gen: [`sp-textfield`](../../../../1st-gen/packages/textfield/README.md) (see `textarea.md` in that package for the informal 1st-gen "textarea" spec), [`sp-field-label`](../../../../1st-gen/packages/field-label/README.md), [`sp-help-text`](../../../../1st-gen/packages/help-text/README.md)
 - [Textfield and Textarea migration roadmap (this repo)](../textfield/rendering-and-styling-migration-analysis.md)
 - [Text field component accessibility specification (this repo)](../text-field/component-accessibility-specification.md)
-- Jira: [SWC-2323](https://jira.corp.adobe.com/browse/SWC-2323) (epic), [SWC-2324](https://jira.corp.adobe.com/browse/SWC-2324) (this research ticket), [SWC-2466](https://jira.corp.adobe.com/browse/SWC-2466) (`LabellingMixin`), [SWC-2467](https://jira.corp.adobe.com/browse/SWC-2467) (`FieldAssociationController`), [SWC-1888](https://jira.corp.adobe.com/browse/SWC-1888) (RFC: form field strategy for gen2 migration)
+- Jira: SWC-2323 (epic), SWC-2324 (this research ticket), SWC-2466 (`LabellingMixin`), SWC-2467 (`FieldAssociationController`), SWC-1888 (RFC: form field strategy for gen2 migration)

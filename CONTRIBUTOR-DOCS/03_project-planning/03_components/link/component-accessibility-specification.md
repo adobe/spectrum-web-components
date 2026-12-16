@@ -59,7 +59,7 @@ gen2 does not ship a `<swc-link>` custom element. Link is delivered as Spectrum 
 
 ### Why avoid a link component (for default content)
 
-- **Proxy** and **double-activation** problems can appear when web components wrap or duplicate **`<a>`** behavior (see patterns similar to `sp-button` / `sp-action-button` with `href` and 1st-gen `sp-link`). [SWC-923](https://jira.corp.adobe.com/browse/SWC-923) and [SWC-921](https://jira.corp.adobe.com/browse/SWC-921) illustrate ecosystem issues with `href` composition and duplicate handlers; [SWC-598](https://jira.corp.adobe.com/browse/SWC-598) is related refactor context. A classed **`<a href>`** in the light DOM is one clear activation target with normal browser and assistive technology behavior.
+- **Proxy** and **double-activation** problems can appear when web components wrap or duplicate **`<a>`** behavior (see patterns similar to `sp-button` / `sp-action-button` with `href` and 1st-gen `sp-link`). SWC-923 and SWC-921 illustrate ecosystem issues with `href` composition and duplicate handlers; SWC-598 is related refactor context. A classed **`<a href>`** in the light DOM is one clear activation target with normal browser and assistive technology behavior.
 
 ### Related
 
@@ -78,7 +78,7 @@ gen2 does not ship a `<swc-link>` custom element. Link is delivered as Spectrum 
 | Idea | Plain meaning |
 |------|---------------|
 | [Link purpose (2.4.4 / 2.4.9)](https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html) | Link text (or name from image/label) must make sense in context. Avoid “click here” as the only label. If you support 2.4.9, destination information must meet that criterion. |
-| [Use of color (1.4.1)](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) & [contrast (1.4.3 / 1.4.6)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum) | Do not mark links by color alone. Link text and states (default, hover, **focus-visible**, visited if styled) must be readable; [SWC-1160](https://jira.corp.adobe.com/browse/SWC-1160) tracks 1st-gen `sp-link` contrast next to body text—gen2 **CSS** and tokens should not reintroduce that failure. |
+| [Use of color (1.4.1)](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) & [contrast (1.4.3 / 1.4.6)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum) | Do not mark links by color alone. Link text and states (default, hover, **focus-visible**, visited if styled) must be readable; SWC-1160 tracks 1st-gen `sp-link` contrast next to body text—gen2 **CSS** and tokens should not reintroduce that failure. |
 | Quiet / minimal link presentation | **Quiet** styling (for example, links without underlines) should be used only in **sections** such as **footers** (or similar scoped regions) where the **section** itself provides enough **visible** context to indicate that each item is a link—not in undifferentiated body copy. |
 | [Focus visible (2.4.7 / 1.4.11 as applicable)](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible) | Prose and static-color link styles should not remove perceivable focus treatment without a deliberate replacement. |
 | [Non-text content (1.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content) | Icon-only or image-only links: sufficient `alt`, or `aria-label`, or visible text plus a visually hidden label if needed. |
@@ -92,10 +92,10 @@ gen2 does not ship a `<swc-link>` custom element. Link is delivered as Spectrum 
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 |------|------|-------------------|-------------------------|---------|
-| [SWC-1160](https://jira.corp.adobe.com/browse/SWC-1160) | Bug | To Do | Unresolved | [Accessibility] - Link contrast is not at least 3:1 with surrounding text - sp-link |
-| [SWC-926](https://jira.corp.adobe.com/browse/SWC-926) | Bug | To Do | Unresolved | [sp-link] Create global link styling for native HTML anchor elements |
-| [SWC-1428](https://jira.corp.adobe.com/browse/SWC-1428) | Bug | To Do | Unresolved | [sp-link] Deprecate link API features in favor of native HTML styling |
-| [SWC-966](https://jira.corp.adobe.com/browse/SWC-966) | Story | To Do | Unresolved | Deprecate(link): Remove `disabled` attribute from `sp-link` |
+| SWC-1160 | Bug | To Do | Unresolved | [Accessibility] - Link contrast is not at least 3:1 with surrounding text - sp-link |
+| SWC-926 | Bug | To Do | Unresolved | [sp-link] Create global link styling for native HTML anchor elements |
+| SWC-1428 | Bug | To Do | Unresolved | [sp-link] Deprecate link API features in favor of native HTML styling |
+| SWC-966 | Story | To Do | Unresolved | Deprecate(link): Remove `disabled` attribute from `sp-link` |
 
 ---
 
@@ -111,8 +111,8 @@ There is no `<swc-link>` host in this model. Authors apply shared link classes t
 | **Name** | Visible text in the element; for icon-only links, `aria-label` or `alt` + text pattern; meet [4.1.2](https://www.w3.org/WAI/WCAG22/#name-role-value). |
 | **Attributes** | `target`, `rel`, `download`, `lang`, and `type` on the real element—no cross-root ID wiring for a CE host. |
 | **Styles** | Class names from the Spectrum link system and **prose** (see [Typography: prose (preview)](https://swcpreviews.z13.web.core.windows.net/docs/?path=/docs/components-typography--readme#prose-container) and the roadmap). Use **quiet** (non-underline) link styles only in **sections** such as **footers** (or other clearly scoped link groups) where the **section** gives enough visible context that items read as links; in long **body** **prose**, use a more obvious link treatment. Prefer a classed **`<a>`** in running text over inventing a new `sp-` link for each paragraph. |
-| **No `disabled` on a navigational link** | A real `<a href>` is not a disabled form control. If the action is unavailable, use a **`<button disabled>`** (with explanation) or **remove** the **link**—[SWC-966](https://jira.corp.adobe.com/browse/SWC-966) removes the invalid 1st-gen `disabled` pattern on `sp-link`; do not bring it back as a “class-only” feature. |
-| **Ecosystem** | Avoid architectures that attach `href` twice or layer router and custom-element `click` listeners in ways that [duplicate navigation](https://jira.corp.adobe.com/browse/SWC-923) or [open two tabs](https://jira.corp.adobe.com/browse/SWC-921) on one user gesture. Styling a single native `a` avoids an extra indirection for plain prose links. |
+| **No `disabled` on a navigational link** | A real `<a href>` is not a disabled form control. If the action is unavailable, use a **`<button disabled>`** (with explanation) or **remove** the **link**—SWC-966 removes the invalid 1st-gen `disabled` pattern on `sp-link`; do not bring it back as a “class-only” feature. |
+| **Ecosystem** | Avoid architectures that attach `href` twice or layer router and custom-element `click` listeners in ways that duplicate navigation (SWC-923) or open two tabs (SWC-921) on one user gesture. Styling a single native `a` avoids an extra indirection for plain prose links. |
 
 ### Shadow DOM and cross-root ARIA issues
 
@@ -139,15 +139,15 @@ Native links participate in the **tab** order; **Enter** (and platform conventio
 |--------------|---------------|
 | **Unit** | Examples use valid `<a href>`; names; classes cover static-color / on-image from design. |
 | **aXe + Storybook** | Typography and prose stories with links pass WCAG rules; no contrast or name regressions. |
-| **E2E** (if the repo has them) | For router-like demos, no double navigation or double open per one user click (regression guard for the class of bugs in [SWC-923](https://jira.corp.adobe.com/browse/SWC-923) and [SWC-921](https://jira.corp.adobe.com/browse/SWC-921)) |
+| **E2E** (if the repo has them) | For router-like demos, no double navigation or double open per one user click (regression guard for the class of bugs in SWC-923 and SWC-921) |
 
 ---
 
 ## Summary checklist
 
 - [ ] Typography and prose **Storybook** docs and examples show classed **`<a href>`**; gen2 in-body copy does not require **`<sp-link>`**.
-- [ ] Deprecate or document away `disabled` on `sp-link`; align consumer guides with [SWC-966](https://jira.corp.adobe.com/browse/SWC-966) (see [roadmap](./rendering-and-styling-migration-analysis.md)).
-- [ ] Contrast and 1.4.1 for link vs surrounding text: avoid repeating [SWC-1160](https://jira.corp.adobe.com/browse/SWC-1160); use [SWC-926](https://jira.corp.adobe.com/browse/SWC-926) and [SWC-1428](https://jira.corp.adobe.com/browse/SWC-1428) as pointers from 1st-gen / roadmap to native anchor styling.
+- [ ] Deprecate or document away `disabled` on `sp-link`; align consumer guides with SWC-966 (see [roadmap](./rendering-and-styling-migration-analysis.md)).
+- [ ] Contrast and 1.4.1 for link vs surrounding text: avoid repeating SWC-1160; use SWC-926 and SWC-1428 as pointers from 1st-gen / roadmap to native anchor styling.
 - [ ] [Semantic HTML and ARIA examples](../../../../gen2/packages/swc/.storybook/guides/accessibility-guides/semantic_html_aria.mdx) and link-purpose guidance appear in or alongside prose docs; **Storybook** and usage docs call out that **quiet** (non-underline) link styles are for **section**-scoped patterns such as **footers**, not generic body text.
 - [ ] Program-level (gen2) Jira is tracked in Jira, not duplicated in the 1st-gen table above, per the `component-accessibility-specification` skill.
 

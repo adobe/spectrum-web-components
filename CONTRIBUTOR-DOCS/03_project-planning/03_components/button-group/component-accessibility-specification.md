@@ -64,7 +64,7 @@ This doc describes how **`swc-button-group`** should behave for **accessibility*
 
 ### Program (gen2, Jira snapshot)
 
-Planning and migration work is tracked in Adobe Jira with **`gen2`** labels (for example [SWC-2071](https://jira.corp.adobe.com/browse/SWC-2071) **epic**, [SWC-2072](https://jira.corp.adobe.com/browse/SWC-2072) accessibility recommendations, [SWC-2073](https://jira.corp.adobe.com/browse/SWC-2073) migration plan analysis, [SWC-2074](https://jira.corp.adobe.com/browse/SWC-2074) implementation). Cross-cutting **focusgroup** / **roving tabindex** direction lives in [SWC-1676](https://jira.corp.adobe.com/browse/SWC-1676) (RFC; **Done** snapshot—see [Focus management strategy RFC](../../05_strategies/focus-management-strategy-rfc.md)). Those **`gen2`** items are **out of scope** for the **Related 1st-gen** table below, which lists **1st-gen** documentation snapshots only.
+Planning and migration work is tracked in Adobe Jira with **`gen2`** labels (for example SWC-2071 **epic**, SWC-2072 accessibility recommendations, SWC-2073 migration plan analysis, SWC-2074 implementation). Cross-cutting **focusgroup** / **roving tabindex** direction lives in SWC-1676 (RFC; **Done** snapshot—see [Focus management strategy RFC](../../05_strategies/focus-management-strategy-rfc.md)). Those **`gen2`** items are **out of scope** for the **Related 1st-gen** table below, which lists **1st-gen** documentation snapshots only.
 
 ---
 
@@ -92,12 +92,12 @@ Planning and migration work is tracked in Adobe Jira with **`gen2`** labels (for
 
 ## Related 1st-gen accessibility (Jira)
 
-Adobe Jira is authoritative for current status and resolution; refresh cells when you triage. **gen2**-labeled program tickets are omitted here (see **Program (gen2)** above). Audit epic **[SWC-872](https://jira.corp.adobe.com/browse/SWC-872)** is omitted per contributor-doc rules for cross-cutting audits.
+Adobe Jira is authoritative for current status and resolution; refresh cells when you triage. **gen2**-labeled program tickets are omitted here (see **Program (gen2)** above). Audit epic **SWC-872** is omitted per contributor-doc rules for cross-cutting audits.
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 | --- | --- | --- | --- | --- |
-| [SWC-362](https://jira.corp.adobe.com/browse/SWC-362) | Story | Done | Done | docs(button-group): audit documentation |
-| [SWC-1220](https://jira.corp.adobe.com/browse/SWC-1220) | Story | Done | Done | docs(Button, Button group, Action button, Action group): create migration documentation |
+| SWC-362 | Story | Done | Done | docs(button-group): audit documentation |
+| SWC-1220 | Story | Done | Done | docs(Button, Button group, Action button, Action group): create migration documentation |
 
 ---
 
@@ -122,7 +122,7 @@ None
 
 ### Form-associated buttons (`submit` / `reset`) — deferred
 
-**Does not apply** to **`swc-button-group`** as a host: the **group** is not a **form-associated** control. **`submit`** / **`reset`** behavior lives on individual **`swc-button`** instances and shared **`ButtonBase`** / **`ElementInternals`** work—see [Button component accessibility specification](../button/component-accessibility-specification.md) and [SWC-48](https://jira.corp.adobe.com/browse/SWC-48).
+**Does not apply** to **`swc-button-group`** as a host: the **group** is not a **form-associated** control. **`submit`** / **`reset`** behavior lives on individual **`swc-button`** instances and shared **`ButtonBase`** / **`ElementInternals`** work—see [Button component accessibility specification](../button/component-accessibility-specification.md) and SWC-48.
 
 ### Accessibility tree expectations
 
@@ -168,7 +168,7 @@ None
 - [ ] **No** **toggle-group** behavior on **`swc-button-group`**—**toggle** UX uses **`swc-toggle-group`**.
 - [ ] **No** **`FocusgroupNavigationController`** / **roving** **`tabindex`** on **`swc-button-group`**; **consumer** docs recommend **`FocusgroupNavigationController`** on **toolbars** / **composites** when [keyboard navigation inside components](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#keyboardnavigationinsidecomponents) applies ([Toolbar example](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/examples/toolbar/)).
 - [ ] **Toolbar** composition: outer **`toolbar`** + inner **`group`** matches [APG Toolbar example](https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/examples/toolbar/) and [Action button migration roadmap](../action-button/rendering-and-styling-migration-analysis.md) layering notes.
-- [ ] Storybook and consumer migration guide ([SWC-2077](https://jira.corp.adobe.com/browse/SWC-2077) program scope) explain **group** vs **segmented control** vs **toggle group** and link **`swc-button`** **children**.
+- [ ] Storybook and consumer migration guide (SWC-2077 program scope) explain **group** vs **segmented control** vs **toggle group** and link **`swc-button`** **children**.
 - [ ] Cross-links to [Button group migration roadmap](./rendering-and-styling-migration-analysis.md), [Button migration plan](../button/migration-plan.md), and [Spectrum 2 — Button group (Figma)](https://www.figma.com/design/Mngz9H7WZLbrCvGQf3GnsY/S2---Web--Desktop-scale-?node-id=13663-6530).
 
 ---

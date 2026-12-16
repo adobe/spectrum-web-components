@@ -73,14 +73,14 @@ This doc explains how **`swc-split-view`** should work for **accessibility**. It
 | Idea | Plain meaning |
 |------|----------------|
 | [`separator` role, focusable/range variant](https://www.w3.org/TR/wai-aria-1.2/#separator) | When `resizable`, the divider is a **focusable range widget**: it needs `aria-valuenow`, and should also carry `aria-valuemin` / `aria-valuemax` and `aria-orientation`. When not `resizable`, it is a plain, non-focusable separator with no value attributes. |
-| [Name, role, value (WCAG 4.1.2)](https://www.w3.org/TR/WCAG22/#name-role-value) | A focusable widget with **no accessible name is not exposed to some assistive technology at all** — this is exactly what caused [SWC-276](https://jira.corp.adobe.com/browse/SWC-276): VoiceOver on iOS skipped the resizable divider entirely because it had no label. A name (default or author-supplied) is **required**, not optional, whenever the divider is focusable. |
+| [Name, role, value (WCAG 4.1.2)](https://www.w3.org/TR/WCAG22/#name-role-value) | A focusable widget with **no accessible name is not exposed to some assistive technology at all** — this is exactly what caused SWC-276: VoiceOver on iOS skipped the resizable divider entirely because it had no label. A name (default or author-supplied) is **required**, not optional, whenever the divider is focusable. |
 | [Keyboard (WCAG 2.1.1)](https://www.w3.org/TR/WCAG22/#keyboard) | Every action available by dragging (moving the split, collapsing a pane) must also be available from the keyboard, with no keyboard trap. |
 | [Focus visible (WCAG 2.4.7)](https://www.w3.org/TR/WCAG22/#focus-visible) | The divider needs a visible focus indicator distinct from its hover/active styling. |
 | [Non-text contrast (WCAG 1.4.11)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) | The divider line and its gripper affordance are graphical objects and need at least 3:1 contrast with adjacent colors, in both the resting and `forced-colors` states. |
-| [Target size (WCAG 2.5.8)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) | The draggable hit area is visually thin (a couple of pixels wide, widened by a small gripper). Confirm the **pointer/touch** hit target meets the minimum target size guidance or qualifies for an exception; this is the same class of issue [SWC-276](https://jira.corp.adobe.com/browse/SWC-276)'s "ignored on mobile" title points at, even though that specific bug was a missing-name issue rather than a target-size one. |
+| [Target size (WCAG 2.5.8)](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) | The draggable hit area is visually thin (a couple of pixels wide, widened by a small gripper). Confirm the **pointer/touch** hit target meets the minimum target size guidance or qualifies for an exception; this is the same class of issue SWC-276's "ignored on mobile" title points at, even though that specific bug was a missing-name issue rather than a target-size one. |
 | [Use of color (WCAG 1.4.1)](https://www.w3.org/TR/WCAG22/#use-of-color) | Resized/collapsed states (`is-resized-start`, `is-collapsed-end`, etc.) are currently communicated only through cursor and color changes; the `aria-valuenow` percentage is the non-visual equivalent and must stay accurate at the collapsed extremes (0 and 100%). |
 
-**Bottom line:** Ship the divider as a **prescribed, single `separator` role** that is a plain non-focusable divider by default and becomes a focusable range widget — with a name, orientation, and value attributes — whenever `resizable` is set. Do not let the "ignored on mobile" regression from [SWC-276](https://jira.corp.adobe.com/browse/SWC-276) reappear in gen2: a resizable divider without an accessible name is not an acceptable state.
+**Bottom line:** Ship the divider as a **prescribed, single `separator` role** that is a plain non-focusable divider by default and becomes a focusable range widget — with a name, orientation, and value attributes — whenever `resizable` is set. Do not let the "ignored on mobile" regression from SWC-276 reappear in gen2: a resizable divider without an accessible name is not an acceptable state.
 
 ---
 
@@ -88,7 +88,7 @@ This doc explains how **`swc-split-view`** should work for **accessibility**. It
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 |------|------|-------------------|-------------------------|---------|
-| [SWC-276](https://jira.corp.adobe.com/browse/SWC-276) | Bug | Done | Fixed | [a11y] SplitView is entirely ignored by screen readers on mobile — VoiceOver on iOS skipped the resizable divider because it had no accessible name; fixed by always applying a default `aria-label` ("Resize the panels") when `resizable` is set, customizable via the `label` attribute. |
+| SWC-276 | Bug | Done | Fixed | [a11y] SplitView is entirely ignored by screen readers on mobile — VoiceOver on iOS skipped the resizable divider because it had no accessible name; fixed by always applying a default `aria-label` ("Resize the panels") when `resizable` is set, customizable via the `label` attribute. |
 
 ---
 
@@ -99,7 +99,7 @@ This doc explains how **`swc-split-view`** should work for **accessibility**. It
 | Topic | What to do |
 |-------|------------|
 | **One semantic role, on the divider** | The divider maps to **one** semantic role, `separator`, and it is **prescribed and fixed** — not author-overridable. The outer `swc-split-view` host carries **no** ARIA role of its own; it is a layout container. This satisfies the single-role policy without needing a split into multiple components. |
-| **Name is required whenever focusable ([SWC-276](https://jira.corp.adobe.com/browse/SWC-276))** | Preserve the 1st-gen fix: apply a default accessible name (1st-gen uses `"Resize the panels"`) to the divider whenever `resizable` is set, overridable via the `label` property/attribute. Do **not** set a name when the divider is not `resizable` — a non-interactive line needs no name, matching [Divider](../divider/component-accessibility-specification.md). Never ship a focusable divider with no name; that combination is the exact regression [SWC-276](https://jira.corp.adobe.com/browse/SWC-276) fixed. |
+| **Name is required whenever focusable (SWC-276)** | Preserve the 1st-gen fix: apply a default accessible name (1st-gen uses `"Resize the panels"`) to the divider whenever `resizable` is set, overridable via the `label` property/attribute. Do **not** set a name when the divider is not `resizable` — a non-interactive line needs no name, matching [Divider](../divider/component-accessibility-specification.md). Never ship a focusable divider with no name; that combination is the exact regression SWC-276 fixed. |
 | **`aria-valuenow` (required when resizable)** | Keep reporting the primary pane's size as a percentage of the total split-view size, updated on every drag or keyboard move. |
 | **`aria-valuemin` / `aria-valuemax` (gap to close)** | 1st-gen sets `aria-valuenow` but never sets `aria-valuemin` / `aria-valuemax`. Per the [WAI-ARIA `separator` role](https://www.w3.org/TR/wai-aria-1.2/#separator), a focusable separator "behaves as a range widget" and is expected to expose min/max alongside now. Add `aria-valuemin="0"` and `aria-valuemax="100"` (matching the percentage basis already used for `aria-valuenow`) when `resizable` is set. |
 | **`aria-valuetext` (consider)** | A bare percentage ("62%") does not say what is 62% of what. Consider a localized `aria-valuetext` (for example, "62% — First panel") so the announcement is meaningful without requiring the user to already know which pane is "now." Keep `aria-valuenow` numeric and correct even when `aria-valuetext` is present. |
@@ -124,7 +124,7 @@ This doc explains how **`swc-split-view`** should work for **accessibility**. It
 **Resizable**
 
 - Role: **separator**, behaving as a **range widget**.
-- Name: the default label ("Resize the panels") or the author-supplied `label`. Never unnamed — see [SWC-276](https://jira.corp.adobe.com/browse/SWC-276).
+- Name: the default label ("Resize the panels") or the author-supplied `label`. Never unnamed — see SWC-276.
 - Values: `aria-valuenow` always; `aria-valuemin` / `aria-valuemax` once the gap above is closed; `aria-orientation` matching the confirmed convention.
 - Focus: `tabindex="0"`, in the normal document tab order (not trapped, not a roving-tabindex composite — each divider, including nested split views, is its own independent tab stop).
 
@@ -161,14 +161,14 @@ No key currently exists to toggle collapse without moving to an extreme (1st-gen
 | **aXe + Storybook** | WCAG 2.x rules on default, `resizable`, `collapsible`, `vertical`, and nested split-view stories. |
 | **Playwright ARIA snapshots** | Keep a `split-view.a11y.spec.ts` covering non-resizable, resizable, collapsible, vertical, and a custom-`label` story. |
 | **Contrast** | Non-text contrast (1.4.11) for the divider line and gripper in default, hover, focus-visible, and `forced-colors` states. |
-| **Manual screen reader pass** | Confirm the actual announced orientation and value text for a resizable divider in at least one screen reader, given the `aria-orientation` convention ambiguity noted in [ARIA roles, states, and properties](#aria-roles-states-and-properties); confirm the divider is discoverable on a touch device with VoiceOver/TalkBack, mirroring the [SWC-276](https://jira.corp.adobe.com/browse/SWC-276) regression scenario, so it does not resurface in gen2. |
+| **Manual screen reader pass** | Confirm the actual announced orientation and value text for a resizable divider in at least one screen reader, given the `aria-orientation` convention ambiguity noted in [ARIA roles, states, and properties](#aria-roles-states-and-properties); confirm the divider is discoverable on a touch device with VoiceOver/TalkBack, mirroring the SWC-276 regression scenario, so it does not resurface in gen2. |
 
 ---
 
 ## Summary checklist
 
 - [ ] Non-resizable divider stays roleless-of-name, valueless, and out of the tab order; resizable divider always has a name, `aria-valuenow`, and (new) `aria-valuemin` / `aria-valuemax`.
-- [ ] The [SWC-276](https://jira.corp.adobe.com/browse/SWC-276) fix (default `aria-label` whenever `resizable`) is preserved and unit-tested; a resizable, unnamed divider is treated as a regression.
+- [ ] The SWC-276 fix (default `aria-label` whenever `resizable`) is preserved and unit-tested; a resizable, unnamed divider is treated as a regression.
 - [ ] `aria-orientation` convention (line orientation vs. movement axis) is confirmed against real screen reader output, not just carried over from 1st-gen unexamined.
 - [ ] `aria-controls` relationship to the primary pane is wired with the project's element-reference IDL pattern, not only a plain ID string, given the shadow-root-to-light-DOM crossing.
 - [ ] Keyboard map (arrows, Page Up/Down, Home, End, Tab/Shift+Tab) matches 1st-gen and is RTL- and `vertical`-aware.
@@ -176,7 +176,7 @@ No key currently exists to toggle collapse without moving to an extreme (1st-gen
 - [ ] Touch/pointer target size for the drag handle is confirmed or documented as an accepted exception.
 - [ ] `aXe` (WCAG 2.x tags) runs on default, resizable, collapsible, vertical, and nested stories.
 - [ ] ARIA snapshot tests cover non-resizable, resizable, collapsible, vertical, and custom-`label` stories.
-- [ ] Manual screen reader pass specifically re-tests the mobile/touch scenario from [SWC-276](https://jira.corp.adobe.com/browse/SWC-276).
+- [ ] Manual screen reader pass specifically re-tests the mobile/touch scenario from SWC-276.
 
 ---
 

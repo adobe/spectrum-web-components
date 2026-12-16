@@ -76,9 +76,9 @@ This doc explains how **`swc-color-loupe`** should work for **accessibility**. I
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 |------|------|-------------------|-------------------------|---------|
-| [SWC-1193](https://jira.corp.adobe.com/browse/SWC-1193) | Bug | Done | Working As Designed | [Accessibility] Graphical object lacks 3:1 contrast ratio — `sp-color-loupe` (Color Loupe Example) |
-| [RSP-2021](https://jira.corp.adobe.com/browse/RSP-2021) | — | — | — | Adaptive border contrast for color loupe — specification for the dual-border adaptive opacity approach that resolves 1.4.11 on spectrum tracks; see Known 1st-gen issues |
-| [SDS-16402](https://jira.corp.adobe.com/browse/SDS-16402) | — | — | — | Non-text contrast — color loupe adaptive border specification; Spectrum Design System design decision for adaptive border opacity; drives the gen2 implementation |
+| SWC-1193 | Bug | Done | Working As Designed | [Accessibility] Graphical object lacks 3:1 contrast ratio — `sp-color-loupe` (Color Loupe Example) |
+| RSP-2021 | — | — | — | Adaptive border contrast for color loupe — specification for the dual-border adaptive opacity approach that resolves 1.4.11 on spectrum tracks; see Known 1st-gen issues |
+| SDS-16402 | — | — | — | Non-text contrast — color loupe adaptive border specification; Spectrum Design System design decision for adaptive border opacity; drives the gen2 implementation |
 
 ---
 
@@ -117,7 +117,7 @@ None
 
 1st-gen `<sp-color-loupe>` border and outline styling frequently fails the 3:1 non-text contrast threshold required by WCAG 2.2 SC 1.4.11. SWC-1193 recorded this as a case where meeting 1.4.11 may not be achievable given variable background content and Spectrum visual intent, leaving it as a practical-limits exception.
 
-**Resolution for gen2 (RSP-2021, SDS-16402):** An adaptive dual-border approach has been specified and prototyped ([color-area-adaptive-borders.zip](https://jira.corp.adobe.com/secure/attachment/18750666/18750666_color-area-adaptive-borders.zip)) that achieves 3:1 across every color in the HSV cube. The prototype demonstrates four border modes — current static 42% opacity, 100% static, and two adaptive modes (white-first and live α) — with live contrast readouts. The two adaptive modes are the reference for gen2:
+**Resolution for gen2 (RSP-2021, SDS-16402):** An adaptive dual-border approach has been specified and prototyped (color-area-adaptive-borders.zip, attached to SDS-16402) that achieves 3:1 across every color in the HSV cube. The prototype demonstrates four border modes — current static 42% opacity, 100% static, and two adaptive modes (white-first and live α) — with live contrast readouts. The two adaptive modes are the reference for gen2:
 
 1. **Sample** the 5px ring surrounding the loupe chrome. Classify each sample as gradient adjacency or page-background adjacency (when the loupe overhangs a gradient edge).
 2. **Dark border check (drives α):** composite rgba(0,0,0,α) over the adjacency color; α starts at 42% and increases until 3:1 is reached.
@@ -162,7 +162,7 @@ The loupe appears only when the parent handle is in the active state (focused or
 
 ### Teardrop path construction
 
-The loupe shape is a teardrop: a circle for the bulb, tapering to a point at the bottom (the pin that touches the handle). Build it as a closed SVG path using cubic Bézier curves approximating the circular arc and a symmetric taper. The prototype constructs this with `teardropPath(tipY, bulbCy, bulbR)` — see [color-area-adaptive-borders.zip](https://jira.corp.adobe.com/secure/attachment/18750666/18750666_color-area-adaptive-borders.zip) for the reference implementation.
+The loupe shape is a teardrop: a circle for the bulb, tapering to a point at the bottom (the pin that touches the handle). Build it as a closed SVG path using cubic Bézier curves approximating the circular arc and a symmetric taper. The prototype constructs this with `teardropPath(tipY, bulbCy, bulbR)` — see color-area-adaptive-borders.zip (attached to SDS-16402) for the reference implementation.
 
 ---
 
@@ -194,8 +194,8 @@ The loupe shape is a teardrop: a circle for the bulb, tapering to a point at the
 - [WCAG 2.2 Success Criterion 1.4.11: Non-text contrast (understanding)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast)
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 - [Using ARIA (read this first)](https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/)
-- [SWC-1193](https://jira.corp.adobe.com/browse/SWC-1193) (Adobe internal Jira — non-text contrast / practical-limits exception for color loupe, superseded by adaptive approach)
-- [RSP-2021](https://jira.corp.adobe.com/browse/RSP-2021) (Adobe internal Jira — adaptive border contrast specification for color loupe)
-- [SDS-16402](https://jira.corp.adobe.com/browse/SDS-16402) (Adobe internal Jira — Spectrum Design System adaptive border specification)
-- [color-area-adaptive-borders.zip](https://jira.corp.adobe.com/secure/attachment/18750666/18750666_color-area-adaptive-borders.zip) — interactive prototype demonstrating all four border modes with live contrast readouts
+- SWC-1193 (Adobe internal Jira — non-text contrast / practical-limits exception for color loupe, superseded by adaptive approach)
+- RSP-2021 (Adobe internal Jira — adaptive border contrast specification for color loupe)
+- SDS-16402 (Adobe internal Jira — Spectrum Design System adaptive border specification)
+- color-area-adaptive-borders.zip (attached to SDS-16402) — interactive prototype demonstrating all four border modes with live contrast readouts
 - [Color field migration roadmap](../color-field/rendering-and-styling-migration-analysis.md)

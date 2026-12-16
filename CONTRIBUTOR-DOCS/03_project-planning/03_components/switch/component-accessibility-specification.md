@@ -104,16 +104,16 @@ The [React Spectrum Switch](https://react-spectrum.adobe.com/Switch) reference d
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 | --- | --- | --- | --- | --- |
-| [SWC-1115](https://jira.corp.adobe.com/browse/SWC-1115) | Bug | Done | Fixed | Active user interface component lacks 3 to 1 contrast ratio: `sp-switch` checked |
-| [SWC-1194](https://jira.corp.adobe.com/browse/SWC-1194) | Bug | Done | Duplicate | Active user interface component lacks 3 to 1 contrast ratio: `sp-switch` emphasized |
-| [SWC-209](https://jira.corp.adobe.com/browse/SWC-209) | Bug | Done | Won't Fix | `sp-switch` does not toggle on <kbd>Enter</kbd> key press |
-| [SWC-158](https://jira.corp.adobe.com/browse/SWC-158) | Story | Done | Deferred | Refactor `sp-switch` test structure |
-| [SWC-410](https://jira.corp.adobe.com/browse/SWC-410) | Story | Done | Fixed | Audit `sp-switch` documentation |
-| [SWC-268](https://jira.corp.adobe.com/browse/SWC-268) | Story | Done | Duplicate | `CheckboxBase` should support label, labelledby, and describedby |
-| [SWC-1217](https://jira.corp.adobe.com/browse/SWC-1217) | Story | Done | Done | Create migration documentation for Switch, Checkbox, Radio, and Field Group |
-| [SWC-645](https://jira.corp.adobe.com/browse/SWC-645) | Epic | In Progress | Unresolved | Improve accessibility of form and field components |
-| [SWC-196](https://jira.corp.adobe.com/browse/SWC-196) | Epic | Done | Duplicate | Loosen the API for form input elements |
-| [SWC-320](https://jira.corp.adobe.com/browse/SWC-320) | Story | Done | Deferred | Improve form association for input elements |
+| SWC-1115 | Bug | Done | Fixed | Active user interface component lacks 3 to 1 contrast ratio: `sp-switch` checked |
+| SWC-1194 | Bug | Done | Duplicate | Active user interface component lacks 3 to 1 contrast ratio: `sp-switch` emphasized |
+| SWC-209 | Bug | Done | Won't Fix | `sp-switch` does not toggle on <kbd>Enter</kbd> key press |
+| SWC-158 | Story | Done | Deferred | Refactor `sp-switch` test structure |
+| SWC-410 | Story | Done | Fixed | Audit `sp-switch` documentation |
+| SWC-268 | Story | Done | Duplicate | `CheckboxBase` should support label, labelledby, and describedby |
+| SWC-1217 | Story | Done | Done | Create migration documentation for Switch, Checkbox, Radio, and Field Group |
+| SWC-645 | Epic | In Progress | Unresolved | Improve accessibility of form and field components |
+| SWC-196 | Epic | Done | Duplicate | Loosen the API for form input elements |
+| SWC-320 | Story | Done | Deferred | Improve form association for input elements |
 
 ---
 
@@ -159,7 +159,7 @@ The switch is one Tab stop. Focus should land on the inner native input through 
 | <kbd>Tab</kbd> | Moves focus to the enabled switch in document order. |
 | <kbd>Shift</kbd> + <kbd>Tab</kbd> | Moves focus to the previous focusable element. |
 | <kbd>Space</kbd> | Toggles the switch and dispatches the composed `change` event unless the switch is read-only or disabled. |
-| <kbd>Enter</kbd> | Does not need to toggle the switch. Do not add a custom Enter activation solely to preserve the resolved 1st-gen issue [SWC-209](https://jira.corp.adobe.com/browse/SWC-209). |
+| <kbd>Enter</kbd> | Does not need to toggle the switch. Do not add a custom Enter activation solely to preserve the resolved 1st-gen issue SWC-209. |
 
 ---
 
@@ -221,4 +221,4 @@ The form story must cover the full lifecycle required by [forms strategy §3.5](
 - [Forms Strategy: 2nd-Gen Proposal](../../05_strategies/forms-strategy-rfc.md).
 - [Switch migration roadmap](./rendering-and-styling-migration-analysis.md).
 - 1st-gen: [`sp-switch`](../../../../1st-gen/packages/switch/README.md), [`sp-checkbox`](../../../../1st-gen/packages/checkbox/README.md), and [`sp-field-group`](../../../../1st-gen/packages/field-group/README.md).
-- Jira: [SWC-1115](https://jira.corp.adobe.com/browse/SWC-1115), [SWC-1194](https://jira.corp.adobe.com/browse/SWC-1194), [SWC-209](https://jira.corp.adobe.com/browse/SWC-209), [SWC-158](https://jira.corp.adobe.com/browse/SWC-158), [SWC-410](https://jira.corp.adobe.com/browse/SWC-410), [SWC-268](https://jira.corp.adobe.com/browse/SWC-268), [SWC-1217](https://jira.corp.adobe.com/browse/SWC-1217), [SWC-645](https://jira.corp.adobe.com/browse/SWC-645), [SWC-196](https://jira.corp.adobe.com/browse/SWC-196), and [SWC-320](https://jira.corp.adobe.com/browse/SWC-320).
+- Jira: SWC-1115, SWC-1194, SWC-209, SWC-158, SWC-410, SWC-268, SWC-1217, SWC-645, SWC-196, and SWC-320.

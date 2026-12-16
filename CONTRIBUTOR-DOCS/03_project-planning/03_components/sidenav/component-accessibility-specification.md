@@ -127,8 +127,8 @@ Category items map to the same concept as `swc-sidenav-heading` — they provide
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 | --- | --- | --- | --- | --- |
-| [SWC-271](https://jira.corp.adobe.com/browse/SWC-271) | Bug | To Do | Unresolved | [Bug][a11y]: SideNav: state of active SideNavItem lacks 3:1 contrast ratio — active item selection indicator does not meet non-text contrast requirement |
-| [SWC-1230](https://jira.corp.adobe.com/browse/SWC-1230) | Bug | To Do | Unresolved | [Bug][a11y] SideNav: Space should also trigger expansion of children items — Space key does not open sub-navigation, only Enter works |
+| SWC-271 | Bug | To Do | Unresolved | [Bug][a11y]: SideNav: state of active SideNavItem lacks 3:1 contrast ratio — active item selection indicator does not meet non-text contrast requirement |
+| SWC-1230 | Bug | To Do | Unresolved | [Bug][a11y] SideNav: Space should also trigger expansion of children items — Space key does not open sub-navigation, only Enter works |
 
 ---
 

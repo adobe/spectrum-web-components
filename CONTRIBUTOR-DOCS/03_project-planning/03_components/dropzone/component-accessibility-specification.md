@@ -92,8 +92,8 @@ The component has three visual states:
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 |------|------|-------------------|-------------------------|---------|
-| [SWC-2069](https://jira.corp.adobe.com/browse/SWC-2069) | Bug | To Do | Unresolved | `sp-dropzone-drop` event does not fire on Windows Chrome, affecting drag-and-drop reliability for all users |
-| [SWC-241](https://jira.corp.adobe.com/browse/SWC-241) | Bug | Done | Fixed | Dropzone — dragged state background missing (visual state required for perceiving drop affordance) |
+| SWC-2069 | Bug | To Do | Unresolved | `sp-dropzone-drop` event does not fire on Windows Chrome, affecting drag-and-drop reliability for all users |
+| SWC-241 | Bug | Done | Fixed | Dropzone — dragged state background missing (visual state required for perceiving drop affordance) |
 
 ---
 
