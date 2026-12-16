@@ -13,6 +13,7 @@ import { CSSResultArray, html, TemplateResult } from 'lit';
 
 import { TooltipBase } from '@adobe/spectrum-wc-core/components/tooltip/Tooltip.base.js';
 
+import anchoredOverlayStyles from '../../stylesheets/_lit-styles/anchored-overlay.css';
 import styles from './tooltip.css';
 
 /**
@@ -42,7 +43,7 @@ export class Tooltip extends TooltipBase {
   // ──────────────────────────────
 
   public static override get styles(): CSSResultArray {
-    return [styles];
+    return [anchoredOverlayStyles, styles];
   }
 
   // The tip is static in the template, so resolve it once and cache it.

@@ -14,6 +14,7 @@ import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 
 import { PopoverBase } from '@adobe/spectrum-wc-core/components/popover/Popover.base.js';
 
+import anchoredOverlayStyles from '../../stylesheets/_lit-styles/anchored-overlay.css';
 import styles from './popover.css';
 
 /**
@@ -45,7 +46,7 @@ export class Popover extends PopoverBase {
   public static override readonly tagName = 'swc-popover';
 
   public static override get styles(): CSSResultArray {
-    return [styles];
+    return [anchoredOverlayStyles, styles];
   }
 
   protected override get internalElement(): HTMLElement | null {
@@ -103,7 +104,7 @@ export class Popover extends PopoverBase {
     return this.modal
       ? html`
           <dialog
-            class="swc-Popover"
+            class="swc-Popover swc-AnchoredOverlay"
             aria-label=${this.accessibleLabel.trim() || nothing}
             @cancel=${this._onCancel}
             @close=${this._onClose}
@@ -114,7 +115,7 @@ export class Popover extends PopoverBase {
         `
       : html`
           <div
-            class="swc-Popover"
+            class="swc-Popover swc-AnchoredOverlay"
             popover="auto"
             role="dialog"
             tabindex="-1"
