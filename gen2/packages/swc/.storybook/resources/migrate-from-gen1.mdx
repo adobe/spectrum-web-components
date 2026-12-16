@@ -98,7 +98,7 @@ You should see Adobe Clean Spectrum VF listed as the rendered font when you insp
 
 Repeat this phase for each `<sp-*>` component that has a Gen2 version.
 
-1. Open the component's migration guide, such as the [Badge migration guide](/docs/components-badge-migration-guide--docs). It lists changes to attributes, slots, events, and default values.
+1. Open the component's migration guide, such as the [badge migration guide](/docs/components-badge-migration-guide--docs). It lists changes to attributes, slots, events, and default values.
 2. Update the import to the per-element path:
 
    ```ts
@@ -112,7 +112,7 @@ Repeat this phase for each `<sp-*>` component that has a Gen2 version.
 3. Rename the tag, such as `<sp-badge>` to `<swc-badge>`, and apply the attribute changes from the migration guide.
 4. Remove the component's Gen1 import once its last `<sp-*>` usage is gone.
 
-> ⚠️ **Important:** Some defaults change between generations. For example, Badge's default `variant` changes from `informative` to `neutral`, and [Tabs](/docs/components-tabs-migration-guide--docs) now selects a tab on arrow-key focus by default.
+> ⚠️ **Important:** Some defaults change between generations. For example, the badge's default `variant` changes from `informative` to `neutral`, and the [tabs](/docs/components-tabs-migration-guide--docs) component now selects a tab on arrow-key focus by default.
 
 You should see the `<swc-*>` element render in place of the `<sp-*>` element, with no dev-mode warnings in the console.
 

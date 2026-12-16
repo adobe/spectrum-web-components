@@ -37,6 +37,7 @@
     - [Why This Happens](#why-this-happens)
     - [Why This Is a Problem](#why-this-is-a-problem)
     - [✅ Correct Approach](#-correct-approach)
+    - [Exception: two `:host()` rules set the same property](#exception-two-host-rules-set-the-same-property)
 - [6. Exposing Too Many Custom Properties “Just in Case”](#6-exposing-too-many-custom-properties-just-in-case)
     - [❌ Anti-Pattern](#-anti-pattern)
     - [Why This Happens](#why-this-happens)
@@ -72,12 +73,18 @@
     - [Why This Happens](#why-this-happens)
     - [Why This Is a Problem](#why-this-is-a-problem)
     - [✅ Correct Approach](#-correct-approach)
+    - [Exception: the host is focused but the ring is drawn inside](#exception-the-host-is-focused-but-the-ring-is-drawn-inside)
 - [12. Block padding on text-based components](#12-block-padding-on-text-based-components)
     - [❌ Anti-Pattern](#-anti-pattern)
     - [Why This Happens](#why-this-happens)
     - [Why This Is a Problem](#why-this-is-a-problem)
     - [✅ Correct Approach](#-correct-approach)
 - [13. Missing `box-sizing` on Sized `::slotted()` Rules](#13-missing-box-sizing-on-sized-slotted-rules)
+    - [❌ Anti-Pattern](#-anti-pattern)
+    - [Why This Happens](#why-this-happens)
+    - [Why This Is a Problem](#why-this-is-a-problem)
+    - [✅ Correct Approach](#-correct-approach)
+- [14. Styling the `slot` Element](#14-styling-the-slot-element)
     - [❌ Anti-Pattern](#-anti-pattern)
     - [Why This Happens](#why-this-happens)
     - [Why This Is a Problem](#why-this-is-a-problem)
@@ -148,6 +155,8 @@ Three categories of styles may legitimately live on `:host`, each for a distinct
 
 
 ## 2. Preserving `--mod-*` as an Extra Indirection Layer
+
+_Enforced by [`swc/no-spectrum-css-artifacts`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
 
 This anti-pattern reflects one of the most common and subtle migration mistakes.
 
@@ -282,12 +291,12 @@ Badge size, variant, subtle, and outline states are all expressed via `:host()` 
 ```css
 /* Before: (0,2,0) */
 .swc-Divider--staticWhite.swc-Divider--sizeL {
-  --swc-divider-background-color: token("transparent-white-800");
+  --swc-divider-background-color: token("transparent-static-white-900");
 }
 
 /* After: (0,1,0) - rule order determines winner */
 .swc-Divider--staticWhite:where(.swc-Divider--sizeL) {
-  --swc-divider-background-color: token("transparent-white-800");
+  --swc-divider-background-color: token("transparent-static-white-900");
 }
 ```
 
@@ -301,7 +310,7 @@ Badge size, variant, subtle, and outline states are all expressed via `:host()` 
 ### ❌ Anti-Pattern
 
 ```css
-:host:where([size="l"][variant="primary"]) {
+:host(:where([size="l"][variant="primary"])) {
   --swc-badge-height: 40px;
 }
 ```
@@ -309,12 +318,12 @@ Badge size, variant, subtle, and outline states are all expressed via `:host()` 
 ### Why This Happens
 
 - Over-application of `:where()` as a universal fix
-- Assuming specificity controls custom property precedence
+- Assuming specificity decides which custom property value wins
 
 ### Why This Is a Problem
 
-- Custom properties resolve via **inheritance**, not specificity
-- This obscures intent and adds complexity
+- A `:host()` rule usually competes with rules on internal elements, and there the nearer element wins by inheritance, whatever the specificity
+- `:where()` adds complexity without changing that result
 
 ### ✅ Correct Approach
 
@@ -326,6 +335,20 @@ Badge size, variant, subtle, and outline states are all expressed via `:host()` 
 
 🔎 **Badge reference:**  
 Badge safely compounds attributes within `:host()` when updating custom properties only.
+
+### Exception: two `:host()` rules set the same property
+
+When two `:host()` rules set the same property, specificity decides between them, as for any two rules on the same element. Use `:where()` there to keep a later state rule winning by order. In Menu Item, the `:where()` keeps the pressed state, which comes later, ahead of keyboard focus:
+
+```css
+:host(:focus-visible:not([disabled]):where(:not([pointer-focus]))) {
+  --swc-menu-item-label-color: token("neutral-content-color-key-focus");
+}
+
+:host(:active:not([disabled])) {
+  --swc-menu-item-label-color: token("neutral-content-color-down");
+}
+```
 
 📖 See: *Component CSS Style Guide → [Shadow DOM specificity and custom property inheritance](01_component-css.md#shadow-dom-specificity-and-custom-property-inheritance)*
 
@@ -403,6 +426,8 @@ Badge exposes a minimal, intentional surface and uses `_swc-*` properties for de
 
 ## 8. Leaving Spectrum-Era Classes After Migration
 
+_Partly enforced by [`swc/no-spectrum-css-artifacts`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 ### ❌ Anti-Pattern
 
 ```html
@@ -457,6 +482,8 @@ After migration, Badge relies solely on `.swc-Badge` and attributes.
 | `var(--mod-badge-height, var(--spectrum-badge-height))` | `var(--swc-badge-height, token("component-height-100"))` |
 
 ## 9. Nesting compound pseudo-classes on `:host()` via CSS nesting
+
+_Enforced by [`swc/no-nested-host-pseudo`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
 
 ### ❌ Anti-Pattern
 
@@ -516,6 +543,8 @@ This restriction only applies when `:host()` is the outermost element being targ
 
 ## 10. Size-Specific Custom Properties
 
+_Enforced by [`swc/no-size-suffixed-property`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 ### ❌ Anti-Pattern
 
 ```css
@@ -565,6 +594,8 @@ swc-accordion[size="compact"] {
 
 ## 11. Suppressing focus outlines with `:focus { outline: none }`
 
+_Enforced by [`swc/no-focus-outline-removal`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 ### ❌ Anti-Pattern
 
 ```css
@@ -586,6 +617,23 @@ swc-accordion[size="compact"] {
 
 - Remove the rule entirely. `:focus-visible` already handles when to show the ring; no explicit suppression is needed.
 
+### Exception: the host is focused but the ring is drawn inside
+
+When the host itself takes focus (for example, it carries the role through `ElementInternals` and a `tabindex`) and the ring is drawn on an internal element, reset the browser's outline on the host. Draw the replacement ring in the same `:focus-visible` state, so there is always exactly one ring:
+
+```css
+:host(:focus-visible) {
+  outline: none;
+}
+
+:host(:focus-visible) .swc-Radio-button {
+  outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
+  outline-offset: token("focus-ring-gap");
+}
+```
+
+Menu Item, Radio, and Conversation Turn use this pattern. Never reset an outline without drawing a replacement in the same state.
+
 ## 12. Block padding on text-based components
 
 ### ❌ Anti-Pattern
@@ -593,7 +641,7 @@ swc-accordion[size="compact"] {
 ```css
 .swc-StatusLight {
   min-block-size: var(--swc-status-light-height, token("component-height-100"));
-  padding-block: token("component-edge-to-text-100");
+  padding-block: token("base-padding-horizontal-medium");
 }
 ```
 
@@ -634,6 +682,8 @@ During migration, this removal may affect alignment of accessories (ex. status l
 
 ## 13. Missing `box-sizing` on Sized `::slotted()` Rules
 
+_Enforced by [`swc/slotted-box-sizing`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 ### ❌ Anti-Pattern
 
 ```css
@@ -670,6 +720,72 @@ Add `box-sizing: border-box` directly to every `::slotted()` rule that sets one 
 ```
 
 🔎 **Reference implementations:** [card.css](../../../gen2/packages/swc/components/card/card.css) and [card-template.css](../../../gen2/packages/swc/stylesheets/_lit-styles/card-template.css) both declare `box-sizing: border-box` on their sized `::slotted()` rules.
+
+## 14. Styling the `slot` Element
+
+_Enforced by [`swc/no-slot-styles`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
+### ❌ Anti-Pattern
+
+```css
+.swc-MenuItem-content {
+  display: grid;
+  grid-template-areas: "visual label secondary";
+}
+
+slot[name="visual"] {
+  display: block;
+  grid-area: visual;
+}
+
+slot[name="heading"] {
+  font-size: token("font-size-300");
+}
+```
+
+### Why This Happens
+
+The `slot` is the element in the template, so it looks like the natural place for layout or text styles. Spectrum CSS has no slots, so its rules for parts like `.spectrum-Menu-itemIcon` get mapped onto the nearest element in the shadow tree. Text styles on a `slot` also inherit into bare text nodes, which `::slotted()` can't select.
+
+### Why This Is a Problem
+
+A `slot` defaults to `display: contents`: it creates no box, and whatever is assigned to it takes part in the parent's layout directly. Styling it makes its behavior depend on which properties are set:
+
+- A box-producing `display` (`block`, `flex`, `grid`, and so on) makes the slot a real box that exists whether or not anything is assigned. An empty slot then still takes a grid cell, adds a gap, or affects alignment, which is hard to notice in stories that fill every slot.
+- Box properties such as `margin`, `padding`, or `grid-area` do nothing while the slot is `display: contents`, so the rule looks like it works until someone changes `display`.
+- Inherited properties do apply, so the same rule mixes working and inert declarations.
+
+Readers can't tell which of these a given `slot` rule relies on.
+
+### ✅ Correct Approach
+
+Never style a `slot` directly. Use one of these instead:
+
+- **`::slotted()`** for the assigned elements. With the slot generating no box, the slotted element is the grid or flex item:
+
+  ```css
+  ::slotted([slot="visual"]) {
+    grid-area: visual;
+  }
+  ```
+
+  Select by the assigned element's own `slot` attribute, `::slotted([slot="visual"])`, rather than going through the slot, `slot[name="visual"]::slotted(*)`. Only elements with that `slot` value can be assigned to the slot, so both match the same elements, and the shorter form doesn't involve the `slot` element at all.
+
+- **A wrapper element** around the slot when you need a box (a flex or grid container for several slotted items) or text styles that must reach bare text nodes. Render the wrapper only when the slot has content, or make sure an empty wrapper takes no space:
+
+  ```html
+  <div class="swc-IllustratedMessage-heading">
+    <slot name="heading"></slot>
+  </div>
+  ```
+
+  ```css
+  .swc-IllustratedMessage-heading {
+    font-size: token("font-size-300");
+  }
+  ```
+
+To hide a slot, use the `hidden` attribute in the template; no CSS is needed.
 
 ## Final Reminder
 
