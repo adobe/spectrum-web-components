@@ -12,35 +12,11 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import '../swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 import '@adobe/spectrum-wc/components/badge/swc-badge.js';
-
-const { args, argTypes, template } = getStorybookHelpers(
-  'swc-upload-attachment'
-);
-
-argTypes.type = {
-  ...argTypes.type,
-  control: { type: 'radio' },
-  options: ['card', 'media'],
-  table: {
-    category: 'attributes',
-    defaultValue: { summary: 'card' },
-  },
-};
-
-argTypes.size = {
-  ...argTypes.size,
-  control: { type: 'radio' },
-  options: ['m', 'l'],
-  table: {
-    category: 'attributes',
-    defaultValue: { summary: 'm' },
-  },
-};
 
 /**
  * Shared upload attachment primitive used across AI surfaces such as prompt field and user message.
@@ -52,12 +28,16 @@ argTypes.size = {
 const meta: Meta = {
   title: 'AI Toolkit/Upload attachment',
   component: 'swc-upload-attachment',
-  args,
-  argTypes,
-  render: (args) => template(args),
+  args: {
+    'swc-upload-attachment-dismiss-event': fn(),
+  },
+  argTypes: {
+    // Radio controls instead of the inferred select; options come from the manifest.
+    type: { control: { type: 'radio' } },
+    size: { control: { type: 'radio' } },
+  },
   parameters: {
     docs: {
-      packagePath: 'patterns/ai-toolkit/upload-attachment',
       subtitle:
         'Card and media tiles for attachments. Use one layout type per strip; normalize mixed uploads to media with badges.',
     },
@@ -86,7 +66,6 @@ export const Playground: Story = {
     'badge-slot': '<swc-badge slot="badge" size="s" subtle>PDF</swc-badge>',
     size: 'l',
   },
-  render: (args) => template(args),
   tags: ['dev'],
 };
 

@@ -32,8 +32,9 @@
 }
 
 :host {
-  display: inline-block;
-  place-self: center;
+  display: block;
+  inline-size: fit-content;
+  block-size: fit-content;
 }
 
 * {
@@ -42,11 +43,9 @@
 
 .swc-ProgressCircle {
   --_swc-progress-circle-size: var(--swc-progress-circle-size, token("visual-size-300"));
-  --_swc-progress-circle-track-border-color: var(--swc-progress-circle-track-border-color, token("track-color"));
-  --_swc-progress-circle-fill-border-color: var(--swc-progress-circle-fill-border-color, token("accent-content-color-default"));
   --_swc-progress-circle-thickness: var(--swc-progress-circle-thickness, token("progress-circle-thickness-medium"));
 
-  display: inline-block;
+  display: block;
   position: relative;
   inline-size: var(--_swc-progress-circle-size);
   block-size: var(--_swc-progress-circle-size);
@@ -56,17 +55,19 @@
 
 .swc-ProgressCircle-fill,
 .swc-ProgressCircle-track {
+  /* SVG strokes are centered on the path, so inset the radius by half the stroke width to keep the whole ring inside the box. */
+  r: calc(50% - var(--_swc-progress-circle-thickness) / 2);
   inline-size: var(--_swc-progress-circle-size);
   block-size: var(--_swc-progress-circle-size);
 }
 
 .swc-ProgressCircle-track {
-  stroke: var(--_swc-progress-circle-track-border-color);
+  stroke: var(--swc-progress-circle-track-border-color, token("track-color"));
   stroke-width: var(--_swc-progress-circle-thickness);
 }
 
 .swc-ProgressCircle-fill {
-  stroke: var(--_swc-progress-circle-fill-border-color);
+  stroke: var(--swc-progress-circle-fill-border-color, token("accent-content-color-default"));
   stroke-width: var(--_swc-progress-circle-thickness);
   transform: rotate(-90deg);
   transform-origin: center;

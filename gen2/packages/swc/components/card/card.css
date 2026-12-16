@@ -29,9 +29,12 @@
   grid-area: media;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   COLLECTION SLOT
-   ───────────────────────────────────────────────────────────────────────────── */
+/* A loading spinner in the media slot centers over the media area. */
+::slotted(swc-progress-circle[slot="media"]) {
+  place-self: center;
+}
+
+/* ── Collection slot ─────────────────────────────── */
 
 .swc-Card-collection {
   display: none;
@@ -59,6 +62,7 @@
 }
 
 ::slotted(img[slot="collection"]) {
+  box-sizing: border-box;
   aspect-ratio: var(--_swc-card-collection-item-aspect-ratio);
   object-fit: cover;
 }
@@ -72,9 +76,7 @@
   display: none;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   COLLECTION WITHOUT PREVIEW
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── Collection without preview ──────────────────── */
 
 :host(:has([slot="collection"]):not(:has([slot="preview"]))) .swc-Card-collection {
   margin-block-start: 0;
@@ -87,33 +89,31 @@
   }
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   GALLERY LAYOUT
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── Gallery layout ──────────────────────────────── */
+
+:host(:has([slot="preview"])) .swc-Card {
+  --_swc-card-media-contains: preview;
+}
+
+:host(:has([slot="collection"])) .swc-Card {
+  --_swc-card-media-contains: collection;
+}
 
 :host(:not(:has([slot="title"]), :has([slot="description"]), :has([slot="actions"]), :has([slot="footer"]))) .swc-Card:not(.swc-Card--hasDefault) {
   --_swc-card-media-layout: gallery;
 }
 
-:host(:has([slot="preview"])) {
-  --_swc-card-media-contains: preview;
-}
-
-:host(:has([slot="collection"])) {
-  --_swc-card-media-contains: collection;
-}
-
 @scope {
-  :scope:not(:has([slot="title"]), :has([slot="description"]), :has([slot="actions"]), :has([slot="footer"])) .swc-Card:not(.swc-Card--hasDefault) {
-    --_swc-card-media-layout: gallery;
-  }
-
-  :scope:has([slot="preview"]) {
+  :scope:has([slot="preview"]) .swc-Card {
     --_swc-card-media-contains: preview;
   }
 
-  :scope:has([slot="collection"]) {
+  :scope:has([slot="collection"]) .swc-Card {
     --_swc-card-media-contains: collection;
+  }
+
+  :scope:not(:has([slot="title"]), :has([slot="description"]), :has([slot="actions"]), :has([slot="footer"])) .swc-Card:not(.swc-Card--hasDefault) {
+    --_swc-card-media-layout: gallery;
   }
 }
 
@@ -148,6 +148,7 @@
 
   @container not style(--_swc-card-media-contains: collection) {
     ::slotted(img[slot="preview"]) {
+      box-sizing: border-box;
       aspect-ratio: var(--_swc-card-gallery-preview-aspect-ratio);
     }
 

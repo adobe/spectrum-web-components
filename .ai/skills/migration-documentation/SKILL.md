@@ -49,6 +49,8 @@ Read the migration plan at `CONTRIBUTOR-DOCS/03_project-planning/03_components/[
 
 Before writing anything, read the `### Documentation` section of the migration plan at `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-plan.md`. Make a note of every unchecked item. These are the documentation gaps Phase 7 must close. Return to this checklist at the end and confirm which items are now covered by the per-component MDX (or by JSDoc on the public API in `Component.ts`) and which remain outstanding.
 
+**Form-associated components:** also check the page against [forms strategy RFC §3.9](../../../CONTRIBUTOR-DOCS/03_project-planning/05_strategies/forms-strategy-rfc.md#39-form-documentation) (validation timing, `novalidate` and the submit handler, focus, status barring, reset, and styling hooks), using `text-field.mdx` as the reference. Do not copy claims the component does not implement. Link to the [Forms pattern](../../../gen2/packages/swc/patterns/forms/forms.mdx) for the shared consumer-facing points; the RFC stays the source for implementation details.
+
 ### Step 1: Ask for guidance resources
 
 Before writing any "when to use" or "why to use" descriptions for sizes, variants, states, or behaviors — **stop and ask the user** for the authoritative source. Acceptable sources include:
@@ -155,19 +157,27 @@ If a component supports both `static-color` values **and** multiple fill styles 
 ```typescript
 // ✅ Correct — two direct children, each color group in its own div
 export const StaticColors: Story = {
-  render: (args) => html`
+  render: () => html`
     <div
       style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;"
     >
-      ${FILL_STYLES.map((fillStyle) =>
-        template({ ...args, 'static-color': 'white', 'fill-style': fillStyle })
+      ${FILL_STYLES.map(
+        (fillStyle) => html`
+          <swc-button static-color="white" fill-style=${fillStyle}>
+            Button
+          </swc-button>
+        `
       )}
     </div>
     <div
       style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;"
     >
-      ${FILL_STYLES.map((fillStyle) =>
-        template({ ...args, 'static-color': 'black', 'fill-style': fillStyle })
+      ${FILL_STYLES.map(
+        (fillStyle) => html`
+          <swc-button static-color="black" fill-style=${fillStyle}>
+            Button
+          </swc-button>
+        `
       )}
     </div>
   `,
@@ -177,10 +187,14 @@ export const StaticColors: Story = {
 
 // ❌ Wrong — four flat siblings; middle two get no background
 export const StaticColors: Story = {
-  render: (args) => html`
+  render: () => html`
     ${STATIC_COLORS.flatMap((color) =>
-      FILL_STYLES.map((fillStyle) =>
-        template({ ...args, 'static-color': color, 'fill-style': fillStyle })
+      FILL_STYLES.map(
+        (fillStyle) => html`
+          <swc-button static-color=${color} fill-style=${fillStyle}>
+            Button
+          </swc-button>
+        `
       )
     )}
   `,

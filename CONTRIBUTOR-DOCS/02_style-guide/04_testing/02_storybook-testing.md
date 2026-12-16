@@ -75,14 +75,14 @@ Every test file follows this structure:
 
 // Imports
 import { html } from 'lit';
-import { expect } from '@storybook/test';
+import { expect } from 'storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 // Component imports
 import { Badge } from '@adobe/swc/badge';
 import '@adobe/swc/badge';
 
-import { getComponent, getComponents, withWarningSpy } from '../../../utils/test-utils.js';
+import { getComponent, getComponents, withWarningSpy } from '@swc-test-helpers/dom';
 
 // Story imports
 import { meta, Overview, Sizes } from '../stories/badge.stories.js';
@@ -532,7 +532,7 @@ export const ComposedComponentTest: Story = {
 
 ### Native dismissal and trusted input
 
-`@storybook/test`'s `userEvent` dispatches synthetic DOM events (`isTrusted === false`). Browser-native `popover` and `<dialog>` light-dismiss behavior (Escape, outside click, dialog backdrop click) only responds to genuine, trusted browser input, so synthetic events never trigger it. Component-authored JavaScript handlers (click-to-toggle, focus, keydown backstops) work fine with synthetic input and stay in play functions.
+`storybook/test`'s `userEvent` dispatches synthetic DOM events (`isTrusted === false`). Browser-native `popover` and `<dialog>` light-dismiss behavior (Escape, outside click, dialog backdrop click) only responds to genuine, trusted browser input, so synthetic events never trigger it. Component-authored JavaScript handlers (click-to-toggle, focus, keydown backstops) work fine with synthetic input and stay in play functions.
 
 **Do not import `vitest/browser` (or the older `@vitest/browser/context`) in a play function.** Play-function files (`test/<component>.test.ts`) are indexed as Storybook stories in dev mode, so the dev Storybook server evaluates them too. `vitest/browser` is a virtual module: the Vitest browser runner resolves it to the real Playwright-backed implementation, but everywhere else (including the dev Storybook server) it resolves to a shim that throws on evaluation. A static import crashes the dev server; a lazy import only defers the same crash to when the story's play runs. Either way the story is broken outside the Vitest runner.
 
@@ -542,7 +542,7 @@ export const ComposedComponentTest: Story = {
 // test/<component>.a11y.spec.ts
 import { expect, test } from '@playwright/test';
 
-import { gotoStory } from '../../../utils/a11y-helpers.js';
+import { gotoStory } from '@swc-test-helpers/playwright';
 
 test('Escape closes the popover (native light-dismiss)', async ({ page }) => {
   // gotoStory waits on a visible custom element (an swc-button trigger), not the
@@ -583,4 +583,4 @@ const source = await page.evaluate(
 );
 ```
 
-> A quick way to confirm which input you have: assert `event.isTrusted` on the native event you are testing, such as a `keydown` or `click` listener. `@storybook/test`'s `userEvent` yields `false` (synthetic); Playwright input yields `true` (trusted). Component-dispatched custom events are created by JavaScript and can still report `false`, even when trusted input caused them.
+> A quick way to confirm which input you have: assert `event.isTrusted` on the native event you are testing, such as a `keydown` or `click` listener. `storybook/test`'s `userEvent` yields `false` (synthetic); Playwright input yields `true` (trusted). Component-dispatched custom events are created by JavaScript and can still report `false`, even when trusted input caused them.

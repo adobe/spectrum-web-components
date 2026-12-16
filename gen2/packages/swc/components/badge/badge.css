@@ -11,8 +11,9 @@
  */
 
 :host {
-  display: inline-flex;
-  place-self: start;
+  display: inline-block;
+  inline-size: fit-content;
+  block-size: fit-content;
   vertical-align: middle;
 }
 
@@ -26,11 +27,11 @@
   --_swc-badge-padding-block: var(--swc-badge-padding-block, token("base-padding-vertical-small"));
   --_swc-badge-padding-inline-start: var(--swc-badge-padding-inline-start, var(--swc-badge-padding-inline, token("base-padding-horizontal-small")));
   --_swc-badge-padding-inline: var(--swc-badge-padding-inline, token("base-padding-horizontal-small"));
-  --_swc-badge-line-height: var(--swc-badge-line-height, token("line-height-font-size-75"));
 
-  display: inline-flex;
+  display: flex;
   gap: var(--swc-badge-gap, token("base-gap-small"));
   align-items: center;
+  inline-size: fit-content;
   min-block-size: var(--swc-badge-height, token("base-height-small"));
   padding-block: calc(var(--_swc-badge-padding-block) - var(--_swc-badge-border-width));
   padding-inline-start: calc(var(--_swc-badge-padding-inline-start) - var(--_swc-badge-border-width));
@@ -56,13 +57,7 @@
 .swc-Badge-label {
   font-size: var(--swc-badge-font-size, token("font-size-75"));
   font-weight: token("medium-font-weight");
-  line-height: var(--_swc-badge-line-height);
-
-  &:lang(ja),
-  &:lang(zh),
-  &:lang(ko) {
-    --swc-badge-line-height: token("cjk-line-height-100");
-  }
+  line-height: var(--swc-badge-line-height, token("line-height-font-size-75"));
 }
 
 .swc-Badge-icon {
@@ -115,6 +110,14 @@
   --swc-badge-font-size: token("font-size-300");
   --swc-badge-icon-size: token("workflow-icon-extra-large");
   --swc-badge-line-height: token("line-height-font-size-300");
+}
+
+/* CJK text uses one line-height ratio at every size. Set on the host, like
+   the size rules, so a consumer override still wins. */
+:host(:lang(ja)),
+:host(:lang(zh)),
+:host(:lang(ko)) {
+  --swc-badge-line-height: token("cjk-line-height-100");
 }
 
 .swc-Badge--fixed-inline-start {

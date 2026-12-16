@@ -18,12 +18,16 @@
  *
  */
 
+/* inline-size is required: a bar has no intrinsic width, so without it a
+ * centered flex or grid cell shrinks the bar to its label text (or to the
+ * minimum width). */
 :host {
-  display: inline-block;
+  box-sizing: border-box;
+  display: block;
   inline-size: 100%;
   min-inline-size: token("bar-minimum-width-extra-large");
   max-inline-size: token("progress-bar-maximum-width");
-  vertical-align: top;
+  block-size: fit-content;
 }
 
 * {
@@ -189,8 +193,8 @@
  * Honor `prefers-reduced-motion` (WCAG 2.3.3): collapse the fill
  * transition so the bar snaps to its new value instead of sweeping over
  * 1s when the user has opted out of animation. `transition-duration: 0ms`
- * (rather than `transition: none`) keeps the `transitionend` event firing
- * for any JS listening for it.
+ * (rather than `transition: none`) overrides only the timing, so the base
+ * transition stays intact.
  */
 @media (prefers-reduced-motion: reduce) {
   .swc-LinearProgress-fill {

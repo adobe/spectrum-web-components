@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '../../suggestion-item/swc-suggestion-item.js';
 import '../swc-suggestion-group.js';
@@ -27,10 +26,6 @@ const threeSuggestionItems =
   `<swc-suggestion-item>Summarize in 3 bullet points</swc-suggestion-item>` +
   `<swc-suggestion-item>Translate to Spanish</swc-suggestion-item>`;
 
-const { args, argTypes, template } = getStorybookHelpers(
-  'swc-suggestion-group'
-);
-
 /**
  * Follow-up suggestion group for an AI response.
  * Put one or more `<swc-suggestion-item>` elements in the default slot.
@@ -39,15 +34,11 @@ const meta: Meta = {
   title: 'AI Toolkit/Suggestion group',
   component: 'swc-suggestion-group',
   args: {
-    ...args,
     'default-slot': threeSuggestionItems,
     'heading-slot': '<h3 slot="heading">What would you like to do next?</h3>',
   },
-  argTypes,
-  render: (args) => template(args),
   parameters: {
     docs: {
-      packagePath: 'patterns/ai-toolkit/suggestion',
       subtitle: 'Follow-up suggestion group for an AI response.',
     },
     layout: 'padded',
@@ -64,14 +55,6 @@ export default meta;
 // ────────────────────
 
 export const Playground: Story = {
-  render: () => html`
-    <swc-suggestion-group>
-      <h3 slot="heading">What would you like to do next?</h3>
-      <swc-suggestion-item>Create a slide deck from this</swc-suggestion-item>
-      <swc-suggestion-item>Summarize in 3 bullet points</swc-suggestion-item>
-      <swc-suggestion-item>Translate to Spanish</swc-suggestion-item>
-    </swc-suggestion-group>
-  `,
   tags: ['dev'],
 };
 
@@ -80,14 +63,6 @@ export const Playground: Story = {
 // ──────────────────────────────
 
 export const Overview: Story = {
-  render: () => html`
-    <swc-suggestion-group>
-      <h3 slot="heading">What would you like to do next?</h3>
-      <swc-suggestion-item>Create a slide deck from this</swc-suggestion-item>
-      <swc-suggestion-item>Summarize in 3 bullet points</swc-suggestion-item>
-      <swc-suggestion-item>Translate to Spanish</swc-suggestion-item>
-    </swc-suggestion-group>
-  `,
   tags: ['overview'],
 };
 

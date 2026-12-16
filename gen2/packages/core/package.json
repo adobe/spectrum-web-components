@@ -1,6 +1,6 @@
 {
   "name": "@adobe/spectrum-wc-core",
-  "version": "2.0.0-beta.6",
+  "version": "2.0.0-beta.8",
   "description": "Abstract base classes for Spectrum Web Components",
   "license": "Apache-2.0",
   "author": "Adobe",
@@ -131,6 +131,14 @@
       "types": "./dist/components/icon/index.d.ts",
       "import": "./dist/components/icon/index.js"
     },
+    "./components/icon/Icon.base.js": {
+      "types": "./dist/components/icon/Icon.base.d.ts",
+      "import": "./dist/components/icon/Icon.base.js"
+    },
+    "./components/icon/Icon.types.js": {
+      "types": "./dist/components/icon/Icon.types.d.ts",
+      "import": "./dist/components/icon/Icon.types.js"
+    },
     "./components/icon/index.js": {
       "types": "./dist/components/icon/index.d.ts",
       "import": "./dist/components/icon/index.js"
@@ -154,6 +162,14 @@
     "./components/menu": {
       "types": "./dist/components/menu/index.d.ts",
       "import": "./dist/components/menu/index.js"
+    },
+    "./components/menu-separator": {
+      "types": "./dist/components/menu-separator/index.d.ts",
+      "import": "./dist/components/menu-separator/index.js"
+    },
+    "./components/menu-separator/index.js": {
+      "types": "./dist/components/menu-separator/index.d.ts",
+      "import": "./dist/components/menu-separator/index.js"
     },
     "./components/menu/index.js": {
       "types": "./dist/components/menu/index.d.ts",
@@ -190,6 +206,14 @@
     "./components/progress-circle/index.js": {
       "types": "./dist/components/progress-circle/index.d.ts",
       "import": "./dist/components/progress-circle/index.js"
+    },
+    "./components/radio-group": {
+      "types": "./dist/components/radio-group/index.d.ts",
+      "import": "./dist/components/radio-group/index.js"
+    },
+    "./components/radio-group/index.js": {
+      "types": "./dist/components/radio-group/index.d.ts",
+      "import": "./dist/components/radio-group/index.js"
     },
     "./components/status-light": {
       "types": "./dist/components/status-light/index.d.ts",
@@ -355,6 +379,10 @@
       "types": "./dist/element/index.d.ts",
       "import": "./dist/element/index.js"
     },
+    "./element.js": {
+      "types": "./dist/element/index.d.ts",
+      "import": "./dist/element/index.js"
+    },
     "./element/define-element.js": {
       "types": "./dist/element/define-element.d.ts",
       "import": "./dist/element/define-element.js"
@@ -362,6 +390,10 @@
     "./element/index.js": {
       "types": "./dist/element/index.d.ts",
       "import": "./dist/element/index.js"
+    },
+    "./element/scoped-registry.js": {
+      "types": "./dist/element/scoped-registry.d.ts",
+      "import": "./dist/element/scoped-registry.js"
     },
     "./element/spectrum-element.js": {
       "types": "./dist/element/spectrum-element.d.ts",
@@ -382,6 +414,18 @@
     "./mixins/sized-mixin.js": {
       "types": "./dist/mixins/sized-mixin.d.ts",
       "import": "./dist/mixins/sized-mixin.js"
+    },
+    "./types": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js"
+    },
+    "./types/field-status.js": {
+      "types": "./dist/types/field-status.d.ts",
+      "import": "./dist/types/field-status.js"
+    },
+    "./types/index.js": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js"
     },
     "./utils": {
       "types": "./dist/utils/index.d.ts",
@@ -508,6 +552,12 @@
       "components/icon": [
         "dist/components/icon/index.d.ts"
       ],
+      "components/icon/Icon.base.js": [
+        "dist/components/icon/Icon.base.d.ts"
+      ],
+      "components/icon/Icon.types.js": [
+        "dist/components/icon/Icon.types.d.ts"
+      ],
       "components/icon/index.js": [
         "dist/components/icon/index.d.ts"
       ],
@@ -525,6 +575,12 @@
       ],
       "components/menu": [
         "dist/components/menu/index.d.ts"
+      ],
+      "components/menu-separator": [
+        "dist/components/menu-separator/index.d.ts"
+      ],
+      "components/menu-separator/index.js": [
+        "dist/components/menu-separator/index.d.ts"
       ],
       "components/menu/index.js": [
         "dist/components/menu/index.d.ts"
@@ -552,6 +608,12 @@
       ],
       "components/progress-circle/index.js": [
         "dist/components/progress-circle/index.d.ts"
+      ],
+      "components/radio-group": [
+        "dist/components/radio-group/index.d.ts"
+      ],
+      "components/radio-group/index.js": [
+        "dist/components/radio-group/index.d.ts"
       ],
       "components/status-light": [
         "dist/components/status-light/index.d.ts"
@@ -676,11 +738,17 @@
       "element": [
         "dist/element/index.d.ts"
       ],
+      "element.js": [
+        "dist/element/index.d.ts"
+      ],
       "element/define-element.js": [
         "dist/element/define-element.d.ts"
       ],
       "element/index.js": [
         "dist/element/index.d.ts"
+      ],
+      "element/scoped-registry.js": [
+        "dist/element/scoped-registry.d.ts"
       ],
       "element/spectrum-element.js": [
         "dist/element/spectrum-element.d.ts"
@@ -696,6 +764,15 @@
       ],
       "mixins/sized-mixin.js": [
         "dist/mixins/sized-mixin.d.ts"
+      ],
+      "types": [
+        "dist/types/index.d.ts"
+      ],
+      "types/field-status.js": [
+        "dist/types/field-status.d.ts"
+      ],
+      "types/index.js": [
+        "dist/types/index.d.ts"
       ],
       "utils": [
         "dist/utils/index.d.ts"

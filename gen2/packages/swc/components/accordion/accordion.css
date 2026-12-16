@@ -11,8 +11,10 @@
  */
 
 :host {
+  box-sizing: border-box;
   display: block;
-  min-inline-size: var(--swc-accordion-min-inline-size, token("list-item-minimum-width-medium"));
+  min-inline-size: token("list-item-minimum-width-medium");
+  block-size: fit-content;
 }
 
 .swc-Accordion {

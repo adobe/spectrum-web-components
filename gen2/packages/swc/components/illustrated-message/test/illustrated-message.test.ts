@@ -10,19 +10,20 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import {
+  getComponent,
+  getComponents,
+  withWarningSpy,
+} from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
+import type { Button } from '@adobe/spectrum-wc/button';
 import { IllustratedMessage } from '@adobe/spectrum-wc/illustrated-message';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
 
-import {
-  getComponent,
-  getComponents,
-  withWarningSpy,
-} from '../../../utils/test-utils.js';
 import meta, {
   Actions,
   IllustrationAccessibility,
@@ -239,6 +240,56 @@ export const IllustrationWrapperCollapsesWhenEmptyTest: Story = {
   },
 };
 
+export const DescriptionWrapperCollapsesWhenEmptyTest: Story = {
+  render: () => html`
+    <swc-illustrated-message>
+      <h2 slot="heading">Heading</h2>
+      <swc-button slot="actions">Action</swc-button>
+    </swc-illustrated-message>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const illustratedMessage = await getComponent<IllustratedMessage>(
+      canvasElement,
+      'swc-illustrated-message'
+    );
+    const wrapper = illustratedMessage.shadowRoot?.querySelector<HTMLElement>(
+      '.swc-IllustratedMessage-description'
+    );
+
+    await step(
+      'hides the description wrapper when no description is slotted',
+      async () => {
+        expect(wrapper?.hasAttribute('hidden'), 'wrapper has [hidden]').toBe(
+          true
+        );
+      }
+    );
+
+    await step('adds no extra gap above the actions', async () => {
+      const heading = illustratedMessage
+        .querySelector('[slot="heading"]')!
+        .getBoundingClientRect();
+      const actions = illustratedMessage
+        .querySelector('[slot="actions"]')!
+        .getBoundingClientRect();
+      expect(Math.round(actions.top - heading.bottom)).toBe(24);
+    });
+
+    await step('shows the wrapper once a description is added', async () => {
+      const description = document.createElement('span');
+      description.slot = 'description';
+      description.textContent = 'Added later.';
+      illustratedMessage.append(description);
+      // The presence controller updates from a MutationObserver callback.
+      await waitFor(() =>
+        expect(wrapper?.hasAttribute('hidden'), 'wrapper has [hidden]').toBe(
+          false
+        )
+      );
+    });
+  },
+};
+
 export const DescriptionSlotTest: Story = {
   render: () => html`
     <swc-illustrated-message>
@@ -383,6 +434,50 @@ export const ActionsSizeChangeTest: Story = {
           ).toBe(size);
         }
       }
+    );
+  },
+};
+
+export const ActionsInvalidSizeTest: Story = {
+  render: () => html`
+    <swc-illustrated-message>
+      <h2 slot="heading">Heading</h2>
+      <swc-button slot="actions" variant="accent">Browse files</swc-button>
+      <swc-button slot="actions" variant="secondary">Cancel</swc-button>
+    </swc-illustrated-message>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const illustratedMessage = await getComponent<IllustratedMessage>(
+      canvasElement,
+      'swc-illustrated-message'
+    );
+    const buttons = Array.from(
+      illustratedMessage.querySelectorAll<Button>('[slot="actions"]')
+    );
+
+    await step(
+      'gives slotted actions the default size for an invalid size and warns once',
+      () =>
+        withWarningSpy(async (warnCalls) => {
+          illustratedMessage.setAttribute('size', 'XL');
+          await illustratedMessage.updateComplete;
+          await Promise.all(buttons.map((button) => button.updateComplete));
+
+          expect(
+            illustratedMessage.getAttribute('size'),
+            'attribute is kept'
+          ).toBe('XL');
+          for (const button of buttons) {
+            expect(button.getAttribute('size'), 'action gets the default').toBe(
+              'm'
+            );
+          }
+          expect(
+            warnCalls.every((call) => call[0] === illustratedMessage),
+            'only the illustrated message warns'
+          ).toBe(true);
+          expect(String(warnCalls[0]?.[1] ?? '')).toMatch(/"size".*"XL"/);
+        })
     );
   },
 };

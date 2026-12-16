@@ -18,8 +18,6 @@
    ───────────────────────────────────────────────────────────────────────────── */
 
 :host {
-  --_swc-tooltip-animation-distance: token("spacing-75");
-
   position: absolute;
   inset: auto;
   max-inline-size: min(100%, var(--swc-placement-available-width), token("container-maximum-width-2x-small"));
@@ -31,19 +29,19 @@
   border: none;
   overflow: visible;
   opacity: 0; /* EXIT animation state */
-  transition-timing-function: ease-in-out;
-  transition-duration: token("animation-duration-100");
+  transition-timing-function: var(--_swc-anchored-overlay-exit-easing);
+  transition-duration: var(--_swc-anchored-overlay-animation-duration);
   transition-property: transform, opacity, overlay, display;
   transition-behavior: allow-discrete;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 /* Extra protection against accidental consumer style side effects */
 :host(:not(:popover-open)) {
   display: none;
-}
-
-* {
-  box-sizing: border-box;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -53,9 +51,7 @@
 
 .swc-Tooltip {
   --_swc-tooltip-tip-height: token("tooltip-tip-height");
-  --_swc-tooltip-background-color: token("neutral-background-color-default");
   --_swc-tooltip-tip-square-size: 8px;
-  --_swc-tooltip-border-radius: token("corner-radius-400");
 
   display: inline-flex;
   position: relative;
@@ -68,8 +64,8 @@
   line-height: token("line-height-font-size-75");
   color: token("gray-25");
   overflow-wrap: break-word;
-  background-color: var(--swc-tooltip-background-color, var(--_swc-tooltip-background-color));
-  border-radius: var(--_swc-tooltip-border-radius);
+  background-color: var(--swc-tooltip-background-color, token("neutral-background-color-default"));
+  border-radius: token("corner-radius-400");
 
   /* CJK line-height support */
   &:lang(ja),
@@ -79,9 +75,7 @@
   }
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   VARIANTS
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── Variants ────────────────────────────────────── */
 
 :host([variant="informative"]) {
   --swc-tooltip-background-color: token("informative-background-color-default");
@@ -123,37 +117,38 @@
    `offset` gap.
    ───────────────────────────────────────────────────────────────────────────── */
 
-/* Final open state: opacity only */
+/* Final open state: opacity and entrance timing */
 :host(:popover-open) {
   opacity: 1;
+  transition-timing-function: var(--_swc-anchored-overlay-enter-easing);
 }
 
 /* Top (default): bubble is above; start shifted down toward trigger, slide up */
 @starting-style {
   :host(:popover-open) {
     opacity: 0;
-    transform: translateY(var(--_swc-tooltip-animation-distance));
+    transform: translateY(var(--_swc-tooltip-animation-distance, var(--_swc-anchored-overlay-animation-distance)));
   }
 }
 
 /* Bottom: bubble is below; start shifted up toward trigger, slide down */
 @starting-style {
   :host([actual-placement="bottom"]:popover-open) {
-    transform: translateY(calc(-1 * var(--_swc-tooltip-animation-distance)));
+    transform: translateY(calc(-1 * var(--_swc-tooltip-animation-distance, var(--_swc-anchored-overlay-animation-distance))));
   }
 }
 
 /* Right: bubble is to the right; start shifted left toward trigger, slide right */
 @starting-style {
   :host([actual-placement="right"]:popover-open) {
-    transform: translateX(calc(-1 * var(--_swc-tooltip-animation-distance)));
+    transform: translateX(calc(-1 * var(--_swc-tooltip-animation-distance, var(--_swc-anchored-overlay-animation-distance))));
   }
 }
 
 /* Left: bubble is to the left; start shifted right toward trigger, slide left */
 @starting-style {
   :host([actual-placement="left"]:popover-open) {
-    transform: translateX(var(--_swc-tooltip-animation-distance));
+    transform: translateX(var(--_swc-tooltip-animation-distance, var(--_swc-anchored-overlay-animation-distance)));
   }
 }
 
@@ -205,9 +200,7 @@
   transform: rotate(-135deg);
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   LABEL
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── Label ───────────────────────────────────────── */
 
 /* NOTE: !important ensures these resets override consumer element styles on slotted content. */
 ::slotted(*:not([class])) {
@@ -216,9 +209,14 @@
   color: inherit !important;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   FORCED COLORS (HIGH CONTRAST MODE)
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── Reduced motion ──────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    transition-duration: 0ms;
+  }
+}
+
+/* ── Forced colors (high contrast mode) ──────────── */
 
 @media (forced-colors: active) {
   .swc-Tooltip {
@@ -227,14 +225,5 @@
 
   .swc-Tooltip-tip {
     background-color: CanvasText;
-  }
-}
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   PREFERS-REDUCED-MOTION
-   ───────────────────────────────────────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-  :host {
-    transition-duration: 0ms;
   }
 }

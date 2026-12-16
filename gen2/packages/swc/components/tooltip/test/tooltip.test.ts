@@ -11,8 +11,13 @@
  */
 
 import { html } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import {
+  getComponent,
+  getComponents,
+  withWarningSpy,
+} from '@swc-test-helpers/dom';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import type { Button } from '@adobe/spectrum-wc/button';
 import type { Popover } from '@adobe/spectrum-wc/popover';
@@ -26,11 +31,6 @@ import {
   TOOLTIP_PLACEMENTS,
   TOOLTIP_VARIANTS,
 } from '../../../../core/components/tooltip/Tooltip.types.js';
-import {
-  getComponent,
-  getComponents,
-  withWarningSpy,
-} from '../../../utils/test-utils.js';
 import meta, {
   Overview,
   Placements,
@@ -645,6 +645,38 @@ export const AriaWiringManualModeTest: Story = {
   },
 };
 
+export const AttributeRemovalResetsTest: Story = {
+  render: () => html`
+    <swc-tooltip>Tooltip text</swc-tooltip>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const el = await getComponent<Tooltip>(canvasElement, 'swc-tooltip');
+    const cases: [string, string, string, unknown][] = [
+      ['variant', 'negative', 'variant', 'neutral'],
+      ['placement', 'bottom', 'placement', 'top'],
+    ];
+
+    for (const [attribute, value, property, defaultValue] of cases) {
+      await step(
+        `resets ${attribute} to its default without a warning when removed`,
+        () =>
+          withWarningSpy(async (warnCalls) => {
+            el.setAttribute(attribute, value);
+            await el.updateComplete;
+            el.removeAttribute(attribute);
+            await el.updateComplete;
+
+            expect(
+              (el as unknown as Record<string, unknown>)[property],
+              `${property} after removal`
+            ).toBe(defaultValue);
+            expect(warnCalls.length, 'no warning when unset').toBe(0);
+          })
+      );
+    }
+  },
+};
+
 // ──────────────────────────────────────────────────────────────
 // TEST: ARIA wiring — labeling attribute
 // ──────────────────────────────────────────────────────────────
@@ -886,6 +918,123 @@ export const LogicalPlacementRTLTest: Story = {
 // ──────────────────────────────────────────────────────────────
 // TEST: HoverController integration
 // ──────────────────────────────────────────────────────────────
+
+export const HoverCloseBaseline: Story = {
+  render: () => html`
+    <p>
+      Hover the button, then move away without clicking. The tooltip should
+      close after 300 ms. Keyboard focus intentionally keeps it open until focus
+      leaves.
+    </p>
+    <swc-button id="tooltip-close-baseline">Immediate tooltip</swc-button>
+    <swc-tooltip for="tooltip-close-baseline" delay="0">
+      This tooltip should close when you leave
+    </swc-tooltip>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const trigger = await getComponent<HTMLElement>(
+      canvasElement,
+      '#tooltip-close-baseline'
+    );
+    const tooltip = await getComponent<Tooltip>(canvasElement, 'swc-tooltip');
+
+    await step('Open on pointer hover without keyboard focus', async () => {
+      trigger.dispatchEvent(new PointerEvent('pointerenter'));
+      await waitFor(() => expect(tooltip.matches(':popover-open')).toBe(true));
+    });
+
+    await step('Leave and confirm the tooltip closes', async () => {
+      trigger.dispatchEvent(new PointerEvent('pointerleave'));
+      await waitFor(() => expect(tooltip.matches(':popover-open')).toBe(false));
+    });
+  },
+  parameters: { flexLayout: 'column-stretch', autoplay: true },
+};
+HoverCloseBaseline.storyName = 'Hover close baseline';
+
+export const ClosesAfterCrossingAnotherTrigger: Story = {
+  render: () => html`
+    <p>
+      The play function runs the sequence automatically. To repeat it manually,
+      reload this story and follow these steps without clicking.
+    </p>
+    <ol>
+      <li>Hover A to open its immediate tooltip.</li>
+      <li>Move onto B within 300 ms of leaving A.</li>
+      <li>Move away from B before its 1500 ms opening delay expires.</li>
+    </ol>
+    <div>
+      <swc-button id="tooltip-stuck-a">A: delay 0 ms</swc-button>
+      <swc-tooltip for="tooltip-stuck-a" delay="0">
+        A should not still be visible after you leave both buttons
+      </swc-tooltip>
+      <swc-button id="tooltip-stuck-b">B: delay 1500 ms</swc-button>
+      <swc-tooltip for="tooltip-stuck-b" delay="1500">
+        B should not open during this sequence
+      </swc-tooltip>
+    </div>
+    <output role="status">Waiting for the reproduction to run.</output>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const triggerA = await getComponent<HTMLElement>(
+      canvasElement,
+      '#tooltip-stuck-a'
+    );
+    const triggerB = await getComponent<HTMLElement>(
+      canvasElement,
+      '#tooltip-stuck-b'
+    );
+    const tooltipA = await getComponent<Tooltip>(
+      canvasElement,
+      'swc-tooltip[for="tooltip-stuck-a"]'
+    );
+    const tooltipB = await getComponent<Tooltip>(
+      canvasElement,
+      'swc-tooltip[for="tooltip-stuck-b"]'
+    );
+    const status = await getComponent<HTMLElement>(canvasElement, 'output');
+
+    await step('Start with cold shared hover state', async () => {
+      // Other stories may have warmed this document. Wait for the controller
+      // to reset its shared state before exercising the cold-start path.
+      const warmStateKey = Symbol.for('swc-hover-state:swc-tooltip');
+      const storyDocument = canvasElement.ownerDocument as Document & {
+        [warmStateKey]?: { readonly isWarm: boolean };
+      };
+      triggerA.dispatchEvent(new PointerEvent('pointerleave'));
+      await waitFor(() =>
+        expect(storyDocument[warmStateKey]?.isWarm).toBe(false)
+      );
+    });
+
+    await step('Hover A until its immediate tooltip is visible', async () => {
+      triggerA.dispatchEvent(new PointerEvent('pointerenter'));
+      await waitFor(() => expect(tooltipA.matches(':popover-open')).toBe(true));
+    });
+
+    await step(
+      'Cross B briefly, then confirm A closes without B opening',
+      async () => {
+        triggerA.dispatchEvent(new PointerEvent('pointerleave'));
+        triggerB.dispatchEvent(new PointerEvent('pointerenter'));
+        triggerB.dispatchEvent(new PointerEvent('pointerleave'));
+        status.textContent = 'Waiting for tooltip A to close.';
+        await waitFor(() =>
+          expect(tooltipA.matches(':popover-open'), 'tooltip A is closed').toBe(
+            false
+          )
+        );
+        expect(tooltipB.matches(':popover-open'), 'tooltip B is closed').toBe(
+          false
+        );
+        status.textContent = 'Both tooltips closed after leaving the triggers.';
+      }
+    );
+  },
+  parameters: { flexLayout: 'column-stretch', autoplay: true },
+};
+ClosesAfterCrossingAnotherTrigger.storyName =
+  'Closes after crossing another trigger';
 
 export const HoverOpensTest: Story = {
   render: () => html`
@@ -1136,7 +1285,7 @@ export const PlacementControllerTest: Story = {
       );
     });
 
-    await step('clears translate when closed', async () => {
+    await step('clears the inline position styles when closed', async () => {
       const tip = tooltip.shadowRoot?.querySelector(
         '.swc-Tooltip-tip'
       ) as HTMLElement | null;
@@ -1155,12 +1304,29 @@ export const PlacementControllerTest: Story = {
           ).toBeFalsy(),
         { timeout: 2000 }
       );
-      // Tip translate is also cleared by dispatchAfterEvent — both are cleared
-      // in the same call, so no additional polling is needed here.
+      // The rest is cleared in the same call, so no more polling is needed.
+      for (const property of [
+        'top',
+        'left',
+        'translate',
+        '--swc-placement-available-width',
+        '--swc-placement-available-height',
+      ]) {
+        expect(
+          tooltip.style.getPropertyValue(property),
+          `bubble ${property} is cleared after close`
+        ).toBe('');
+      }
+      for (const property of ['top', 'left', 'translate']) {
+        expect(
+          tip?.style.getPropertyValue(property),
+          `tip ${property} is cleared after close`
+        ).toBe('');
+      }
       expect(
-        tip?.style.translate,
-        'tip translate is cleared after close'
-      ).toBeFalsy();
+        tooltip.style.getPropertyValue('--_swc-tooltip-animation-distance'),
+        'the tooltip keeps its own inline animation distance'
+      ).toBe('4px');
     });
 
     await step(
@@ -1687,5 +1853,67 @@ export const SingletonClosesPreviousTooltipTest: Story = {
         'first tooltip left the top layer'
       ).toBe(false);
     });
+  },
+};
+
+export const SharedOverlayMotionTest: Story = {
+  render: () => html`
+    <div style="padding: 80px;">
+      <button id="motion-trigger">Trigger</button>
+      <swc-tooltip for="motion-trigger" placement="top" offset="24">
+        Tooltip
+      </swc-tooltip>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const tooltip = await getComponent<Tooltip>(canvasElement, 'swc-tooltip');
+
+    await step('resolves the shared 200ms duration and exit easing', () => {
+      const style = getComputedStyle(tooltip);
+      expect(
+        style.transitionDuration,
+        'tooltip uses the shared 200ms duration'
+      ).toBe('0.2s');
+      expect(
+        style.transitionTimingFunction,
+        'closed tooltip uses the shared ease-in exit curve'
+      ).toBe('cubic-bezier(0.5, 0, 1, 1)');
+    });
+
+    await step(
+      'uses ease on open and the non-default offset as the entrance slide distance',
+      async () => {
+        tooltip.open = true;
+        await tooltip.updateComplete;
+
+        expect(
+          getComputedStyle(tooltip).transitionTimingFunction,
+          'open tooltip uses the shared ease entrance curve'
+        ).toBe('ease');
+
+        const transformTransition = tooltip
+          .getAnimations()
+          .find(
+            (animation): animation is CSSTransition =>
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === 'transform'
+          );
+        expect(
+          transformTransition,
+          'transform entrance transition is running'
+        ).toBeDefined();
+
+        const startKeyframe = (
+          transformTransition?.effect as KeyframeEffect | null
+        )?.getKeyframes()[0];
+        expect(
+          new DOMMatrix(String(startKeyframe?.transform)).m42,
+          'entrance transform starts from the 24px offset rather than the 4px default'
+        ).toBe(24);
+
+        tooltip.open = false;
+        await tooltip.updateComplete;
+      }
+    );
   },
 };

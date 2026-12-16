@@ -10,12 +10,12 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { getComponent } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import '../swc-system-message.js';
 
-import { getComponent } from '../../../../utils/test-utils.js';
 import { meta, Overview } from '../stories/system-message.stories.js';
 import { SystemMessage } from '../SystemMessage.js';
 

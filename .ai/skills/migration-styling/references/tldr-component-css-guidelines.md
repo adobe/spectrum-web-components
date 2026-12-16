@@ -4,6 +4,7 @@
 
 - **Working examples:** [badge.css](../../../../gen2/packages/swc/components/badge/badge.css), [status-light.css](../../../../gen2/packages/swc/components/status-light)
 - **Main rules:** [01_component-css](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md)
+- **Host layout:** [host layout rules](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md#host-layout-rules)
 - **Custom property decisions:** [02_custom-properties](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md)
 - **PR self-check:** [03_component-css-pr-checklist](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/03_component-css-pr-checklist.md)
 
@@ -14,6 +15,8 @@
 ```css
 :host {
   display: inline-block;
+  inline-size: fit-content;
+  block-size: fit-content;
 }
 
 * {
@@ -83,7 +86,7 @@ Two non-obvious cases to flag explicitly:
 
 Also check that `display: flex` or `display: grid` on `:host` is actually laying out **direct children of `:host`**, not internal children already wrapped inside a container element. Flex/grid properties (`flex: 1 1 auto`, `align-self`) only activate when their **immediate parent** is the flex/grid container — if the element is inside a wrapper div, the flex context must be on that wrapper, not on `:host`.
 
-**`:host:has()` is unreliable across browsers.** Safari and Firefox do not consistently support `:has()` relative to a shadow host boundary. Move all `:has()` selectors to the internal wrapper: `.swc-Component:has(...)` instead of `:host:has(...)`. Custom properties cascade identically either way. See [01_component-css#state-implementation-patterns](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md#state-implementation-patterns).
+**`:has()` depends on what you're checking.** For internal elements, put it on the wrapper (`.swc-Component:has(...)`), since `:host` can't see its own shadow tree. For slotted content, use `:host(:has([slot="name"]))` with an `@scope` fallback for Chromium, as Card does. Conditions always go inside `:host()`. See [01_component-css#state-implementation-patterns](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md#state-implementation-patterns).
 
 → See [01_component-css#when-to-use-host](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md#when-to-use-host)
 
@@ -102,8 +105,10 @@ Key rules:
 - **Expose only when the component itself overrides the property** based on its own variant, state, or size needs. Do not expose for consumer convenience. Exceptions: nested component relationships and shared utility properties.
 - **No size-specific custom properties.** When a property changes per size, expose a single property (e.g. `--swc-button-padding-vertical`) and override it per size selector (`:host([size="s"])`). Do not create size-specific properties — they become publicly addressable API.
 - **Prefer variant overrides over per-variant redefinition.** For component API attributes (size, variant, fill-style), set a CSS property once on the base using a custom property and override it per `:host([variant])`. Never create variant-specific custom property names.
-- **Native browser states on internal elements need state-specific custom properties.** For properties that change across `:hover`, `:focus-visible`, `:active` on an internal wrapper (e.g. `.swc-Button`), expose one property per state (`--swc-button-background-color-default`, `-hover`, `-focus`, `-down`). Override the full set from `:host([variant])` and `:host([static-color])`. This is the mechanism that makes static-color compound overrides possible. Exception: properties that never vary by variant (e.g. `outline` on `:focus-visible`) — define those directly on the state selector.
+- **Interactive states need state-specific custom properties.** When a property changes across `:hover`, `:focus-visible`, `:active`, or disabled, expose one property per state (`--swc-button-background-color-default`, `-hover`, `-focus`, `-down`), whether the state selector is on the host or an internal element. Don't switch them with private properties. Override the full set from `:host([variant])` and `:host([static-color])`. Exception: properties that never vary by variant (e.g. `outline` on `:focus-visible`) — define those directly on the state selector.
 - **Use full property names** in custom property names: `padding` not `pad`, `background` not `bg`, `color` not `clr`.
+- **`:host()` values reach the wrapper by inheritance.** Read an exposed property on the wrapper with `var(--swc-*, token(...))`; don't declare `--_swc-*` defaults on `:host` so size rules can override them. → [Private properties](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md#private-properties)
+- **Interactive states:** see the worked example in [State implementation patterns](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md#state-implementation-patterns).
 
 Every exposed `--swc-*` property must be documented with a `@cssprop` JSDoc tag on the primary component class export (the SWC layer class, not the core base). Storybook picks these up automatically and surfaces them in the API docs panel.
 
@@ -133,9 +138,9 @@ class=${classMap({ 'swc-Button': true, 'swc-Button--iconOnly': this.hasIcon && !
 
 ### 5. Vertical spacing tokens
 
-When migrating block padding, use `component-padding-vertical-{scale}` (S2). **Do not carry forward** `component-top-to-text-{scale}` or `component-bottom-to-text-{scale}` from S1/Spectrum CSS — those were offset hacks to compensate for glyph positioning in the old typeface. Adobe Clean VF corrected the glyph position, so the offsets no longer produce visually centered text in S2 components.
+When migrating block padding, use `base-padding-vertical-{size}` (S2; formerly `component-padding-vertical-{scale}`). **Do not carry forward** `component-top-to-text-{scale}` or `component-bottom-to-text-{scale}` from S1/Spectrum CSS — those were offset hacks to compensate for glyph positioning in the old typeface. Adobe Clean VF corrected the glyph position, so the offsets no longer produce visually centered text in S2 components.
 
-→ See [01_component-css#vertical-spacing-tokens](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md#vertical-spacing-tokens-component-padding-vertical--vs-component-top-to-text-)
+→ See [01_component-css#vertical-spacing-tokens](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md#vertical-spacing-tokens-base-padding-vertical--vs-component-top-to-text-)
 
 ### 6. Selector specificity
 
@@ -144,7 +149,7 @@ Keep selector specificity at or below `(0,1,0)`. If you need a compounded select
 
 ### 7. Forced colors
 
-Only add `@media (forced-colors: active)` if browser defaults are not conveying correct semantic intent, and always put it at the end of the component stylesheet.
+Only add `@media (forced-colors: active)` if browser defaults are not conveying correct semantic intent, and always put it at the end of the component stylesheet. Inside it, use internal selectors (`.swc-ComponentName`), not `:host`, and set values directly or through existing custom properties; never add a property for forced colors.
 
 Semantic HTML elements (`<button>`, `<input>`, `<a>`) get correct forced-colors treatment automatically — `ButtonText`, focus `Highlight`, disabled `GrayText` — without any CSS override. Only non-semantic elements (a decorative `<div>` or a `<span>` using `background-color` as a visual indicator) need explicit overrides. Do not carry over forced-colors rules from 1st-gen Spectrum CSS without first verifying the gen2 component uses non-semantic markup that requires them.
 
@@ -196,3 +201,9 @@ The component's `* { box-sizing: border-box; }` reset only matches elements insi
 ```
 
 → See [05_anti-patterns#13](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/05_anti-patterns.md#13-missing-box-sizing-on-sized-slotted-rules)
+
+### 12. Never style the `slot` element
+
+Style assigned elements with `::slotted()`. When you need a box (a flex or grid container) or text styles for bare text nodes, add a wrapper element around the slot and style that. A styled `slot` either gains a box that takes space when empty, or carries declarations that do nothing while it is `display: contents`.
+
+→ See [05_anti-patterns#14](../../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/05_anti-patterns.md#14-styling-the-slot-element)

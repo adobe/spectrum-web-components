@@ -15,23 +15,17 @@
   inline-size: 100%;
 }
 
-:host(:focus-visible) {
-  outline: none;
-}
-
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-.swc-ConversationTurn {
-  display: flex;
-  inline-size: 100%;
-  min-inline-size: 0;
+:host(:focus-visible) {
+  outline: none;
 }
 
-.swc-ConversationTurn > slot {
+.swc-ConversationTurn {
   display: flex;
   flex-direction: column;
   gap: token("spacing-100");
@@ -40,26 +34,28 @@
 }
 
 :host([type="user"]) .swc-ConversationTurn {
-  justify-content: flex-end;
-}
-
-:host([type="user"]) .swc-ConversationTurn > slot {
+  gap: token("spacing-300");
   align-items: flex-end;
 
   /* Keep bubbles readable in narrow and wide columns alike. */
   max-inline-size: min(100%, 536px, max(75%, 25ch));
+  margin-inline-start: auto;
 }
 
 :host([type="system"]) .swc-ConversationTurn {
-  justify-content: flex-start;
-}
-
-:host([type="system"]) .swc-ConversationTurn > slot {
   align-items: stretch;
 }
 
-/* Let system stacks span the full turn column. */
-:host([type="system"]) ::slotted(*) {
+/* Let the documented `swc-system-message` stack span the full turn column.
+ * Scoped to this element (not `*`) so a component slotted in directly
+ * (e.g. `swc-response-status`, bypassing the system-message wrapper) keeps
+ * its own intrinsic width instead of being stretched by this rule — a
+ * `::slotted()` rule always wins over a slotted component's own `:host`
+ * styles regardless of specificity, since the browser treats it as this
+ * tree's authority over projected content, so narrowing the selector is
+ * the fix rather than fighting that with specificity tricks. */
+:host([type="system"]) ::slotted(swc-system-message) {
+  box-sizing: border-box;
   flex: 1 1 100%;
   min-inline-size: 0;
   max-inline-size: 100%;

@@ -10,9 +10,14 @@
  * governing permissions and limitations under the License.
  */
 
+/* Flex stacks the tab list and the panels. It fills the container so the
+ * width doesn't follow the selected panel. */
 :host {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  inline-size: 100%;
+  block-size: fit-content;
 }
 
 * {
@@ -22,18 +27,16 @@
 /* ── Tablist container ─────────────────────────────────── */
 
 .tablist {
-  --_swc-tabs-gap: token("spacing-500");
-
   display: flex;
   position: relative;
-  gap: var(--_swc-tabs-gap);
+  gap: var(--swc-tabs-gap, token("spacing-500"));
   align-items: center;
 }
 
 /* ── Density: compact ──────────────────────────────────── */
 
-:host([density="compact"]) .tablist {
-  --_swc-tabs-gap: token("tab-gap-horizontal-medium");
+:host([density="compact"]) {
+  --swc-tabs-gap: token("tab-gap-horizontal-medium");
   --swc-tab-height: token("tab-item-compact-height-medium");
   --swc-tab-padding-block: token("base-padding-vertical-medium");
   --swc-tab-padding-block-end: token("base-padding-vertical-medium");
@@ -51,15 +54,9 @@
 }
 
 :host([direction="vertical"]) .tablist {
-  --_swc-tabs-gap: token("spacing-500");
-
   flex-direction: column;
   align-items: flex-start;
   padding-inline-start: token("base-padding-horizontal-medium");
-}
-
-:host([direction="vertical"][density="compact"]) .tablist {
-  --_swc-tabs-gap: token("tab-gap-horizontal-medium");
 }
 
 /* ── Selection indicator ───────────────────────────────── */
@@ -73,12 +70,11 @@
   transition: transform 130ms ease-in-out;
 }
 
-.selection-indicator.first-position {
+.selection-indicator:where(.first-position) {
   transition: none;
 }
 
-:host([direction="horizontal"]) .selection-indicator,
-:host(:not([direction])) .selection-indicator {
+:host(:not([direction="vertical"])) .selection-indicator {
   inset-block-end: 0;
   inset-inline-start: 0;
   inline-size: 100px;
@@ -100,19 +96,24 @@
   pointer-events: none;
 }
 
+:host([disabled]) .selection-indicator {
+  background-color: token("disabled-border-color");
+}
+
 :host([disabled]) ::slotted(swc-tab) {
   --swc-tab-text-color: token("disabled-content-color");
 }
 
-:host([disabled]) .selection-indicator {
-  --swc-tabs-indicator-color: token("disabled-border-color");
-}
-
 /* ── RTL ───────────────────────────────────────────────── */
 
-:host([direction="horizontal"]:dir(rtl)) .selection-indicator,
-:host(:not([direction]):dir(rtl)) .selection-indicator {
+:host(:not([direction="vertical"]):dir(rtl)) .selection-indicator {
   transform-origin: right center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-indicator {
+    transition-duration: 0ms;
+  }
 }
 
 /* ── High contrast ─────────────────────────────────────── */
@@ -121,5 +122,13 @@
   .selection-indicator {
     /* stylelint-disable-next-line scale-unlimited/declaration-strict-value */
     background-color: Highlight;
+  }
+
+  :host([disabled]) .selection-indicator {
+    background-color: GrayText;
+  }
+
+  :host([disabled]) ::slotted(swc-tab) {
+    --swc-tab-text-color: GrayText;
   }
 }

@@ -12,7 +12,7 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import '../swc-message-sources.js';
 
@@ -20,31 +20,8 @@ import '../swc-message-sources.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-message-sources');
-
 const defaultListItems =
   '<a href="#">Adobe Experience Manager documentation</a><a href="#">Creative Cloud release notes 2026</a><a href="#">Firefly API getting started guide</a>';
-
-delete (args as Record<string, unknown>).state;
-delete (argTypes as Record<string, unknown>).state;
-
-argTypes.open = {
-  ...argTypes.open,
-  control: { type: 'boolean' },
-  table: {
-    category: 'attributes',
-    defaultValue: { summary: 'false' },
-  },
-};
-
-argTypes.label = {
-  ...argTypes.label,
-  control: { type: 'text' },
-  table: {
-    category: 'attributes',
-    defaultValue: { summary: 'Sources' },
-  },
-};
 
 /**
  * A collapsible list of sources that informed an AI response.
@@ -54,16 +31,12 @@ const meta: Meta = {
   title: 'AI Toolkit/Message sources',
   component: 'swc-message-sources',
   args: {
-    ...args,
-    open: false,
     label: 'Sources',
     'default-slot': defaultListItems,
+    'swc-message-sources-toggle-event': fn(),
   },
-  argTypes,
-  render: (args) => template(args),
   parameters: {
     docs: {
-      packagePath: 'patterns/ai-toolkit/message-sources',
       subtitle: 'Collapsible list of sources for an AI response.',
     },
     layout: 'padded',

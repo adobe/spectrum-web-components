@@ -12,7 +12,6 @@
 import { html } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   ICON_VALID_SIZES,
@@ -27,21 +26,7 @@ import { UI_ICONS, type UiIconName } from '../icon-set/index.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-ui-icon');
-
 const ICON_NAMES = Object.keys(UI_ICONS).sort() as UiIconName[];
-
-argTypes.icon = {
-  ...argTypes.icon,
-  control: { type: 'select' },
-  options: ICON_NAMES,
-};
-
-argTypes.size = {
-  ...argTypes.size,
-  control: { type: 'select' },
-  options: ICON_VALID_SIZES,
-};
 
 /**
  * UI icons are the small, functional glyphs Spectrum controls use (chevrons,
@@ -54,13 +39,11 @@ argTypes.size = {
 const meta: Meta = {
   title: 'UI icons',
   component: 'swc-ui-icon',
-  args,
-  argTypes,
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: `The Spectrum UI icon set, rendered by the swc-ui-icon element.`,
     },
+    missingDesignDocs: true,
   },
   tags: ['migrated'],
 };
@@ -119,16 +102,15 @@ export const Overview: Story = {
 // ──────────────────────────
 
 export const AvailableIcons: Story = {
-  render: (args) => html`
+  render: () => html`
     ${ICON_NAMES.map(
       (name) => html`
         <div style=${styleMap(cardStyles)}>
-          ${template({
-            ...args,
-            icon: name,
-            size: 'm',
-            'accessible-label': name,
-          })}
+          <swc-ui-icon
+            icon=${name}
+            size="m"
+            accessible-label=${name}
+          ></swc-ui-icon>
           <code>${name}</code>
         </div>
       `
@@ -140,16 +122,15 @@ export const AvailableIcons: Story = {
 AvailableIcons.storyName = 'Available icons';
 
 export const OpticalSizes: Story = {
-  render: (args) => html`
+  render: () => html`
     ${ICON_VALID_SIZES.map(
       (size) => html`
         <div style=${styleMap(cardStyles)}>
-          ${template({
-            ...args,
-            icon: 'chevron',
-            size,
-            'accessible-label': `Chevron ${sizeLabels[size]}`,
-          })}
+          <swc-ui-icon
+            icon="chevron"
+            size=${size}
+            accessible-label="Chevron ${sizeLabels[size]}"
+          ></swc-ui-icon>
           <code>${size}</code>
         </div>
       `
@@ -165,12 +146,12 @@ OpticalSizes.storyName = 'Optical sizes';
 // ────────────────────────────────
 
 export const Accessibility: Story = {
-  render: (args) =>
-    template({
-      ...args,
-      icon: 'checkmark',
-      size: 'm',
-      'accessible-label': 'Selected',
-    }),
+  render: () => html`
+    <swc-ui-icon
+      icon="checkmark"
+      size="m"
+      accessible-label="Selected"
+    ></swc-ui-icon>
+  `,
   tags: ['a11y'],
 };

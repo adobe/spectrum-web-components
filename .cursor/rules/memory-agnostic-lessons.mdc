@@ -23,6 +23,7 @@ Accumulated lessons from working sessions on this project. Grouped by category. 
 - **Root `package.json` has `"type": "module"`**: All `.js` scripts in this repo use ESM `import`/`export` syntax. Write new scripts with `import`, not `require`.
 - **`linters/` is at the repo root**: The `stylelint-property-order.js` and ESLint plugin live at `linters/`, not inside `gen2/` or `1st-gen/`.
 - **`.ai/memory/` is the persistent lessons store**: Lessons and cross-session notes belong here, not in session-handoff documents or code comments. Each lessons file needs instruction frontmatter (`description` and a quoted `paths` list) so `yarn ai:sync` loads it as a path-scoped instruction; `yarn lint:ai` fails without it.
+- **Stage new `.ai/` sources before `yarn lint:ai`**: `yarn ai:sync` reads untracked files, but the check in `yarn lint:ai` reads only git-tracked ones. An unstaged new rule or lessons file makes it report `.ai/README.md` as out of date.
 
 ---
 
@@ -47,5 +48,5 @@ Accumulated lessons from working sessions on this project. Grouped by category. 
 
 ## Documentation
 
-- **Contributor migration-analysis markdown**: Prefer plain sentences with backticks for roles, elements, and code. Bold is fine sparingly for scanning cues; follow `accessibility-migration-analysis` skill (≈30% cap on bold markup for body prose, single spans for multi-word emphasis).
+- **Contributor component-planning markdown**: Prefer plain sentences with backticks for roles, elements, and code. Bold is fine sparingly for scanning cues; follow `component-accessibility-specification` skill (≈30% cap on bold markup for body prose, single spans for multi-word emphasis).
 - **Don't hard-wrap prose**: `.prettierrc.yaml` sets `printWidth: 80` but leaves `proseWrap` at its default, `preserve`, so Prettier never reflows Markdown prose. Write each paragraph on one line in `.md` and `.mdx` files, and break lines only for structure: list items, headings, tables, and code. Reviewers have flagged hand-wrapped prose as diff noise.
