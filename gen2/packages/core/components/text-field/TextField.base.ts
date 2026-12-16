@@ -219,7 +219,9 @@ export abstract class TextFieldBase extends SizedMixin(
       (event.altKey ||
         event.ctrlKey ||
         event.metaKey ||
-        (event.key !== 'Tab' && event.key !== 'Escape'))
+        (event.composedPath()[0] === this.inputElement &&
+          event.key !== 'Tab' &&
+          event.key !== 'Escape'))
     ) {
       return;
     }
@@ -384,6 +386,25 @@ export abstract class TextFieldBase extends SizedMixin(
       capture: true,
       signal: this.#interactionListeners.signal,
     };
+    // Focus moves within the shadow root do not propagate to the host.
+    this.renderRoot.addEventListener(
+      'focusin',
+      (event) => {
+        if (event.composedPath()[0] === this.inputElement) {
+          this.handleInputFocus();
+        }
+      },
+      options
+    );
+    this.renderRoot.addEventListener(
+      'focusout',
+      (event) => {
+        if (event.composedPath()[0] === this.inputElement) {
+          this.handleInputBlur();
+        }
+      },
+      options
+    );
     this.ownerDocument.addEventListener(
       'pointerdown',
       this.handlePointerDown,
