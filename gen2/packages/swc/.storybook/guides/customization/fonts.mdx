@@ -38,7 +38,7 @@ Adobe Clean Spectrum VF looks the same as Adobe Clean, with updated vertical met
 
 You should see a `200` response from `use.typekit.net` in the browser's **Network** tab.
 
-A static (non-variable) version of Adobe Clean Spectrum exists for platforms without variable font support. Adobe teams can ask the Spectrum team for access, and can find more detail in the React Spectrum 2 Fonts guide on the Adobe-internal wiki. External consumers can check their web project for a static option or contact Adobe Fonts support.
+A static (non-variable) version of Adobe Clean Spectrum exists for platforms without variable font support. Adobe teams can ask the Spectrum team for access. External consumers can check their web project for a static option or contact Adobe Fonts support.
 
 ## Self-host the font files
 
@@ -127,8 +127,8 @@ The decorator also logs `Current font loaded [id: <kitId>]` when a CJK kit activ
 
 `Typekit.load()` registers CJK fonts through the [CSS Font Loading API](https://developer.mozilla.org/en-US/docs/Web/API/CSS_Font_Loading_API), so `document.fonts` is the source of truth.
 
-| You look for                                            | You find                                    | Why                                                                              |
-| ------------------------------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------- |
+| You look for                                            | You find                                    | Why                                                                               |
+| ------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------- |
 | `<style>` element with CJK `@font-face` rules           | Not present                                 | The fonts are registered through the CSS Font Loading API.                        |
 | `[data-swc-typekit-dynamic]` elements with `@font-face` | Not present                                 | The decorator's `MutationObserver` only stamps `.tk-*` helper `<style>` elements. |
 | `<link rel="stylesheet">` to the CJK kit CSS            | Not present                                 | CJK kit CSS URLs return `412`, so delivery is JavaScript only.                    |

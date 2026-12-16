@@ -14,14 +14,14 @@ Each warning describes the problem and links to the component's docs. The checks
 
 ## What triggers a warning
 
-| Trigger                                              | Example                                                                          |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Invalid enum or union value                          | `variant` set to a value that isn't one of the component's documented options    |
-| Missing required property                            | No accessible label where one is required                                        |
-| Missing conditionally required property              | No accessible label, and no label content slotted either                         |
-| Mutually exclusive or no-effect property combination | Two properties set together, where one has no effect given the other's value     |
+| Trigger                                              | Example                                                                           |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Invalid enum or union value                          | `variant` set to a value that isn't one of the component's documented options     |
+| Missing required property                            | No accessible label where one is required                                         |
+| Missing conditionally required property              | No accessible label, and no label content slotted either                          |
+| Mutually exclusive or no-effect property combination | Two properties set together, where one has no effect given the other's value      |
 | Missing required slot content                        | A slot that must have content is empty.                                           |
-| Disallowed slotted child                             | A `<p>` in a slot that only accepts headings                                     |
+| Disallowed slotted child                             | A `<p>` in a slot that only accepts headings                                      |
 | Element defined twice                                | The page loads two copies or versions of an SWC package that define the same tag. |
 
 ## How warnings are grouped
@@ -34,8 +34,8 @@ Each warning describes the problem and links to the component's docs. The checks
 
 Set options on `window.__swc` before your first SWC import runs. SWC merges them with its defaults when its first module loads.
 
-| Option                    | Default                   | Effect                                                                               |
-| ------------------------- | ------------------------- | ------------------------------------------------------------------------------------ |
+| Option                    | Default                   | Effect                                                                                |
+| ------------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
 | `DEBUG`                   | `true` outside production | `false` turns off every check and the dev mode notice.                                |
 | `verbose`                 | unset                     | `true` turns off the once-per-problem rule and lists more elements.                   |
 | `ignoreWarningLocalNames` | `{}`                      | Tag names set to `true` are silenced, such as `{ 'swc-badge': true }`.                |
@@ -80,8 +80,8 @@ To check a production build, search its output for `Spectrum Web Components is i
 
 ## Troubleshooting
 
-| Symptom                                                                  | Cause                                                                                  | Fix                                                                               |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Symptom                                                                  | Cause                                                                                   | Fix                                                                                |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Your production bundle contains `Spectrum Web Components is in dev mode` | Your build doesn't replace `process.env.NODE_ENV` in `node_modules`, or doesn't minify. | Apply the setting for your bundler in [Only in development](#only-in-development). |
 | `ReferenceError` for `process` in the browser                            | You import SWC without a bundler.                                                       | Set the `process` shim before the import.                                          |
 | `Attempted to redefine <swc-…>` warning, then a browser error            | The page loads more than one copy or version of an SWC package.                         | Install only one version of each package.                                          |
