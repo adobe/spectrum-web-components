@@ -132,7 +132,7 @@ test.describe('Thumbnail - ARIA Snapshots', () => {
 
     await expect(root).toMatchAriaSnapshot(`
       - button "Layer 1"
-      - button "Consumer-styled focus example" [disabled]
+      - button "Consumer-styled disabled example" [disabled]
       - group "Active layer":
         - radio "Option 1" [checked]
         - radio "Option 2"
