@@ -10,6 +10,16 @@ The first question the documentation answers: is this the right component at all
 - **Doesn't belong here:** how to use it well once chosen, such as options, sizing, placement, writing, or how many. Those go in How to use.
 - **An item is never in both sections.** If an item is about choosing the component, move it to When to use.
 
+### Recommending a different component
+
+When another component fits a case better, say so here. Component accessibility specifications often record this as "when to use something else", so start there.
+
+1. **Name the case, then the component:** "For a single on-or-off setting, use a switch."
+2. **Link the alternative** as a common noun in running text, such as `use a [switch](...)`.
+3. **Give the reason in one sentence,** usually the semantics or interaction that differs, such as a role, a keyboard pattern, or whether the choice is exclusive.
+4. **Base it on a source:** Spectrum design guidance, the component's accessibility specification, or the ARIA Authoring Practices Guide. Do not invent alternatives.
+5. **Recommend only components that exist in gen2.** If the better fit isn't available yet, describe the pattern without naming a component.
+
 ## How to use
 
 How to use it well once it's the right choice. Each guideline has a title, a statement, and a level.

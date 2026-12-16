@@ -1,7 +1,7 @@
 ---
 name: stories-documentation
 description: >-
-  Full authoring procedure for the per-unit MDX docs page of gen2 components, internal components, patterns, and controllers: documentation structure, the Helpers section, section patterns (overview, anatomy, options, states, behaviors, accessibility), 1st-gen to gen2 comparison, verification against source so docs don't claim attributes, slots, or ARIA that don't exist, and general writing guidelines. Use when writing, migrating, or reviewing a gen2 `<unit>.mdx` docs page.
+  Full authoring procedure for the per-unit MDX docs page of gen2 components, internal components, patterns, and controllers: documentation structure, the Helpers section, section patterns (overview, anatomy, options, states, behaviors, accessibility), checking 1st-gen for missing content, verification against source so docs don't claim attributes, slots, or ARIA that don't exist, and general writing guidelines. Use when writing, migrating, or reviewing a gen2 `<unit>.mdx` docs page.
 ---
 
 # Per-unit MDX authoring procedure
@@ -91,7 +91,7 @@ const allLabels = { ...semanticLabels, ...colorLabels };
 1. **JSDoc description above meta**: Provides the main description of what the component does and when to use it. This description:
    - Is displayed as the primary documentation for the Overview story
    - Can include markdown formatting and links to other components
-   - Should reference other components using Storybook paths: `[Badge](../?path=/docs/components-badge--docs)`
+   - Should reference other components using Storybook paths, with the component name as a lowercase common noun in running text: `a [badge](../?path=/docs/components-badge--docs)`
    - Should provide fuller context than the subtitle
 
 2. **`parameters.docs.subtitle`**: Provides a brief summary displayed as the subtitle. This subtitle:
@@ -106,7 +106,7 @@ const allLabels = { ...semanticLabels, ...colorLabels };
 /**
  * A badge is a non-interactive visual label that displays a status, category, or attribute.
  * Badges can be used to highlight important information or to categorize items. For interactive
- * labels, see [Button](../?path=/docs/components-button--docs).
+ * labels, use a [button](../?path=/docs/components-button--docs).
  */
 const meta: Meta = {
   title: 'Badge',
@@ -558,37 +558,13 @@ All stories must demonstrate accessible usage:
 - Show proper ARIA usage when applicable
 - Never demonstrate inaccessible patterns
 
-## 1st-gen to gen2 comparison
+## Checking 1st-gen for missing content
 
-When creating gen2 documentation, check 1st-gen (`1st-gen/packages/*/README.md`) for content to preserve or differences to highlight.
+When creating gen2 documentation, check 1st-gen (`1st-gen/packages/*/README.md`) for content the gen2 page should still cover, such as sizes, states, behaviors, and keyboard interactions.
 
-### Where to document differences
+### Where differences go
 
-Document 1st-gen vs gen2 differences as inline notes in the relevant per-unit MDX section, immediately under the section heading and above the `<Canvas>` reference. Keep notes concise — link to the consumer migration guide for full upgrade instructions.
-
-**Pattern for new options or variants**:
-
-```mdx
-### Sizes
-
-Component-names come in [X] sizes...
-
-> **Note**: the `xl` size is new in gen2 and not available in 1st-gen.
-
-<Canvas of={Stories.Sizes} />
-```
-
-**Pattern for removed features**:
-
-```mdx
-### Methods
-
-The component exposes the following public methods...
-
-> **Migration note**: the `validate()` method from 1st-gen has been removed in gen2. Set `field-status="invalid"` instead (for a form field), or use the component's own property. See the [consumer migration guide](?path=/docs/components-<name>-migration-guide--docs) for full upgrade steps.
-
-<Canvas of={Stories.Methods} />
-```
+Do not add 1st-gen differences, "Migration note:" callouts, or "new in gen2" notes to the per-unit MDX or stories-file JSDoc. The docs page serves every user of the component, not only people upgrading. Record differences in the consumer migration guide produced by the `consumer-migration-guide` skill. Use what you find in 1st-gen only to make the gen2 page complete and accurate.
 
 ### Content to check from 1st-gen
 
@@ -603,7 +579,7 @@ Compare gen2 against 1st-gen for:
 7. **Advanced examples**: Tooltips, containers, complex layouts
 8. **Specific guidance**: Color contrast guidance for static-color variants
 
-### Common differences to highlight
+### Common differences to record in the migration guide
 
 **New in gen2:**
 

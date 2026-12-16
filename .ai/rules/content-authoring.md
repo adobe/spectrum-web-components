@@ -10,7 +10,7 @@ paths:
 
 # Content authoring
 
-Check every sentence you write or review against this list. In `.stories.ts` files, it applies to `parameters.docs.subtitle`, meta-level JSDoc, and UI text in examples, not to code. The reasoning, the full mechanics table, and per-section guidance are in the `content-authoring` skill at `.ai/skills/content-authoring/SKILL.md`. Where another writing rule disagrees on wording, this rule wins.
+Check every sentence you write or review against this list. In `.stories.ts` files, it applies to `parameters.docs.subtitle`, meta-level JSDoc, and UI text in examples, not to code. The reasoning, the full mechanics table, and per-section guidance are in the `content-authoring` skill at `.ai/skills/content-authoring/SKILL.md`. Other writing rules must agree with this one. If you find a contradiction, fix the file that's wrong instead of choosing one.
 
 ## Checks
 

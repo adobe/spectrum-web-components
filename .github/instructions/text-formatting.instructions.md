@@ -7,7 +7,7 @@ applyTo: '**/*.md,**/*.txt,**/*.mdx'
 
 # Text formatting conventions
 
-For gen2 docs pages and published AI skills, the `content-authoring` rule and skill set voice, tone, and mechanics. This rule agrees with them; where the two ever differ, follow `content-authoring`.
+For gen2 docs pages and published AI skills, the `content-authoring` rule and skill set voice, tone, and mechanics. This rule must agree with them. If you find a contradiction, fix the file that's wrong instead of choosing one.
 
 ## When to apply
 
@@ -179,6 +179,8 @@ fill-only; fill-style="outline" is not supported
 ### No Jira ticket references in documentation
 
 Do not include Jira ticket numbers (for example, `SWC-1139`, `SWC-2034`) in documentation files, JSDoc comments, or MDX guides. They are internal tracking IDs that add no value to readers outside the team and become stale or inaccessible over time. Describe the factual constraint or behavior instead.
+
+**Exception:** the "Related 1st-gen accessibility (Jira)" table in a component accessibility specification (`CONTRIBUTOR-DOCS/**/component-accessibility-specification.md`) lists Jira keys as plain, unlinked text, such as `SWC-1234`. Keep keys out of the rest of those docs.
 
 ```markdown
 <!-- ❌ Bad -->

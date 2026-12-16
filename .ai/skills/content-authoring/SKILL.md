@@ -11,7 +11,7 @@ How to write gen2 documentation so it reads like one voice. The always-apply che
 ## Scope and precedence
 
 - **Covers:** prose in per-unit `<unit>.mdx` pages, guide pages under `gen2/packages/swc/.storybook/`, consumer migration guides, story `parameters.docs.subtitle` and meta-level JSDoc, and the published skills in `gen2/packages/ai/skills/`.
-- **Wins on wording:** where another writing rule or skill disagrees on voice, tone, or mechanics, follow this skill.
+- **Agrees with other writing rules:** other rules and skills must not contradict this one on voice, tone, or mechanics. If you find a contradiction, fix the file that's wrong instead of choosing one.
 - **Doesn't cover structure:** page structure stays with [`stories-documentation`](../stories-documentation/SKILL.md) (per-unit pages), [`guides-authoring`](../guides-authoring/SKILL.md) (guide pages), and [`consumer-migration-guide`](../consumer-migration-guide/SKILL.md) (migration guides). Markdown formatting, `<kbd>` markup, and CSS class conventions stay in `.ai/rules/text-formatting.md`.
 - **Where this skill is silent,** follow AP style.
 
@@ -38,7 +38,7 @@ How to write gen2 documentation so it reads like one voice. The always-apply che
 | Rule                                                                                                   | Write                                                           | Not                                   |
 | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- | ------------------------------------- |
 | Sentence case for titles, headings, table headers, links, and UI examples                              | Text field                                                      | Text Field                            |
-| Component names in prose are common nouns; the element tag goes in code format                         | the quiet text field, a combo box, `<swc-text-field>`           | the Quiet Text Field                  |
+| Component names in prose are common nouns; the element tag goes in code format                         | the quiet text field, a combobox, `<swc-text-field>`            | the Quiet Text Field                  |
 | Colors, themes, and modes are common nouns                                                             | red, dark theme                                                 | Spectrum Red, Dark Theme              |
 | "For example" or "such as"                                                                             | for example                                                     | e.g., i.e.                            |
 | A space between a number and px in prose                                                               | 8 px                                                            | 8px                                   |
@@ -92,7 +92,7 @@ A behavior is how the component works out of the box, such as text wrapping or t
 
 - Name keys as in the mechanics table, wrapped in `<kbd>` per `.ai/rules/text-formatting.md`.
 - Each key says what it does.
-- Keyboard, accessibility, and internationalization each get their own subsection.
+- Where keyboard content sits on the page is set by `stories-documentation`, which nests it under **Accessibility**.
 
 ### Accessibility
 
@@ -102,7 +102,7 @@ A behavior is how the component works out of the box, such as text wrapping or t
 
 ### Implementation details
 
-- Document the current gen2 elements (`swc-*`). Mention 1st-gen only in a 1st-gen comparison or a consumer migration guide.
+- Document the current gen2 elements (`swc-*`). Do not add 1st-gen differences or migration notes to docs pages or stories JSDoc; they belong only in the consumer migration guide.
 - Link to the API table instead of restating it.
 
 ### Guides and patterns
