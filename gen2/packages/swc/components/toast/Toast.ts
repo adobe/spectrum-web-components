@@ -162,30 +162,21 @@ export class Toast extends ToastBase {
     switch (this.variant) {
       case 'info':
         return html`
-          <swc-icon
-            class="swc-Toast-icon"
-            size="m"
-          >
+          <swc-icon class="swc-Toast-icon" size="m">
             ${unsafeSVG(Icon_InfoCircle())}
           </swc-icon>
           ${statusLabel}
         `;
       case 'positive':
         return html`
-          <swc-icon
-            class="swc-Toast-icon"
-            size="m"
-          >
+          <swc-icon class="swc-Toast-icon" size="m">
             ${unsafeSVG(Icon_CheckmarkCircle())}
           </swc-icon>
           ${statusLabel}
         `;
       case 'negative':
         return html`
-          <swc-icon
-            class="swc-Toast-icon"
-            size="m"
-          >
+          <swc-icon class="swc-Toast-icon" size="m">
             ${unsafeSVG(Icon_AlertTriangle())}
           </swc-icon>
           ${statusLabel}

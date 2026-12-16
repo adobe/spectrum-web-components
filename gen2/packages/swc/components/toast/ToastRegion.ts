@@ -24,9 +24,8 @@ import { ToastRegionBase } from '@adobe/spectrum-wc-core/components/toast/ToastR
 import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast/ToastQueue.js';
 import type { ToastQueueEntry } from '@adobe/spectrum-wc-core/components/toast/ToastRegion.types.js';
 
-import { ActionButton } from '../action-button/ActionButton.js';
-
 import { uniqueId } from '../../utils/id.js';
+import { ActionButton } from '../action-button/ActionButton.js';
 import { Toast } from './Toast.js';
 
 import styles from './toast-region.css';
