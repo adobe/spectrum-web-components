@@ -24,10 +24,8 @@ import {
   ToastQueue,
 } from '@adobe/spectrum-wc-core/components/toast-container/index.js';
 
-import './swc-toast.js';
-
 import { uniqueId } from '../../utils/id.js';
-import type { Toast } from './Toast.js';
+import { Toast } from './Toast.js';
 
 import styles from './toast-container.css';
 
@@ -41,6 +39,9 @@ const VISIBLE_LAYER_COUNT = 2;
  * @since 2.0.0
  */
 export class ToastContainer extends ToastContainerBase {
+  public static override readonly tagName = 'swc-toast-container';
+  public static override readonly dependencies = [Toast];
+
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────
@@ -78,7 +79,12 @@ export class ToastContainer extends ToastContainerBase {
     if (entry.key === this._renderedKey) {
       return;
     }
-    const toast = this.ownerDocument.createElement('swc-toast');
+    const toast = this.ownerDocument.createElement('swc-toast', {
+      customElementRegistry:
+        this.shadowRoot?.customElementRegistry ??
+        this.customElementRegistry ??
+        undefined,
+    });
     toast.variant = entry.variant ?? 'neutral';
     toast.iconLabel = entry.iconLabel;
     toast.closeLabel = entry.closeLabel;

@@ -24,6 +24,9 @@ import {
   TOAST_VARIANTS,
   type ToastVariant,
 } from '@adobe/spectrum-wc-core/components/toast-container/index.js';
+import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
+import { Icon_CheckmarkCircle } from '@adobe/spectrum-wc-icons/CheckmarkCircle.js';
+import { Icon_InfoCircle } from '@adobe/spectrum-wc-icons/InfoCircle.js';
 
 import '../swc-toast.js';
 
@@ -142,18 +145,34 @@ export const VariantIconTest: Story = {
       toast.shadowRoot?.querySelector('.swc-Toast-icon') ?? null;
 
     await step('each variant renders its icon', async () => {
-      const expectedIcons: Record<ToastVariant, string | null> = {
+      const expectedIcons: Record<ToastVariant, (() => string) | null> = {
         neutral: null,
-        info: 'swc-icon-info-circle',
-        positive: 'swc-icon-checkmark-circle',
-        negative: 'swc-icon-alert-triangle',
+        info: Icon_InfoCircle,
+        positive: Icon_CheckmarkCircle,
+        negative: Icon_AlertTriangle,
       };
 
-      for (const [variant, tagName] of Object.entries(expectedIcons)) {
+      for (const [variant, svg] of Object.entries(expectedIcons)) {
         toast.variant = variant as ToastVariant;
         await toast.updateComplete;
 
-        expect(icon()?.localName ?? null, `icon for ${variant}`).toBe(tagName);
+        expect(icon()?.localName ?? null, `icon for ${variant}`).toBe(
+          svg ? 'swc-icon' : null
+        );
+        if (svg) {
+          const template = document.createElement('template');
+          template.innerHTML = svg();
+          expect(
+            Array.from(icon()?.querySelectorAll('path') ?? [], (path) =>
+              path.getAttribute('d')
+            ),
+            `icon artwork for ${variant}`
+          ).toEqual(
+            Array.from(template.content.querySelectorAll('path'), (path) =>
+              path.getAttribute('d')
+            )
+          );
+        }
       }
     });
 
@@ -297,11 +316,7 @@ export const VariantNameTest: Story = {
             `name for ${variant}`,
             variant === 'positive' ? 'Success' : 'Error'
           );
-          expect(icon()?.localName, `icon for ${variant}`).toBe(
-            variant === 'positive'
-              ? 'swc-icon-checkmark-circle'
-              : 'swc-icon-alert-triangle'
-          );
+          expect(icon()?.localName, `icon for ${variant}`).toBe('swc-icon');
         }
       }
     );
@@ -951,9 +966,7 @@ export const ReconnectTest: Story = {
         ),
         'host name parts'
       ).toEqual(
-        engineKeepsShadowNameParts()
-          ? ['swc-icon-checkmark-circle', 'toast-message']
-          : undefined
+        engineKeepsShadowNameParts() ? ['swc-icon', 'toast-message'] : undefined
       );
       expect(
         toast.hasAttribute('aria-labelledby'),

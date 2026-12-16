@@ -11,9 +11,8 @@
  */
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { fn } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { fn } from 'storybook/test';
 
 import type { ButtonVariant } from '@adobe/spectrum-wc-core/components/button';
 import {
@@ -41,13 +40,6 @@ type ToastContainerArgs = ToastQueueOptions & {
 };
 
 type ToastPlaygroundArgs = ToastContainerArgs & { open?: boolean };
-
-// Spreading the helper's argTypes also hides the private and protected members
-// that Storybook would otherwise list as controls.
-const { argTypes: containerArgTypes } = getStorybookHelpers(
-  'swc-toast-container'
-);
-const { argTypes: toastArgTypes } = getStorybookHelpers('swc-toast');
 
 const hiddenControl = { table: { disable: true }, control: false } as const;
 
@@ -79,10 +71,8 @@ const meta: Meta<ToastContainerArgs> = {
     onAction: fn(),
   },
   argTypes: {
-    ...containerArgTypes,
     ...functionPropertyArgTypes,
     placement: {
-      ...containerArgTypes?.placement,
       control: 'select',
       options: TOAST_CONTAINER_PLACEMENTS,
     },
@@ -420,17 +410,35 @@ export const Accessibility: Story<ToastContainerArgs> = {
 export const ToastPlayground: Story<ToastPlaygroundArgs> = {
   args: { open: true, variant: 'neutral' },
   argTypes: {
-    // Reuse the manifest entries so names, descriptions, and the
-    // attributes/slots categories match swc-toast's own API.
-    open: { ...toastArgTypes?.open },
+    open: {
+      control: 'boolean',
+      description: 'Whether the toast is visible.',
+      table: { category: 'attributes' },
+    },
     variant: {
-      ...toastArgTypes?.variant,
       control: 'select',
       options: TOAST_VARIANTS,
+      description: 'The semantic variant of the toast.',
+      table: { category: 'attributes' },
     },
-    iconLabel: { ...toastArgTypes?.['icon-label'] },
-    actionLabel: { ...toastArgTypes?.['action-label'] },
-    message: { ...toastArgTypes?.['default-slot'] },
+    iconLabel: {
+      name: 'icon-label',
+      control: 'text',
+      table: { category: 'attributes' },
+    },
+    actionLabel: {
+      name: 'action-label',
+      control: 'text',
+      description:
+        'The label for the optional action button. When set, Toast renders its own button.',
+      table: { category: 'attributes' },
+    },
+    message: {
+      name: 'default',
+      control: 'text',
+      description: 'Toast message text.',
+      table: { category: 'slots' },
+    },
     placement: hiddenControl,
     timeout: hiddenControl,
     shouldCloseOnAction: hiddenControl,
