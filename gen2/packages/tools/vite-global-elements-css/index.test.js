@@ -91,6 +91,33 @@ describe('transformSelector — basic', () => {
     ).toBe('.swc-Button-icon');
   });
 
+  it('::slotted([slot="X"]) → .block-X', () => {
+    expect(transformSelector('::slotted([slot="icon"])', 'swc-Button')).toBe(
+      '.swc-Button-icon'
+    );
+  });
+
+  it('::slotted(tag[slot="X"]) → .block-X', () => {
+    expect(
+      transformSelector('::slotted(swc-avatar[slot="icon"])', 'swc-Button')
+    ).toBe('.swc-Button-icon');
+  });
+
+  it('transforms ::slotted([slot="X"]) after a host or modifier', () => {
+    expect(
+      transformSelector(
+        ':host([disabled]) ::slotted([slot="icon"])',
+        'swc-Button'
+      )
+    ).toBe('.swc-Button--disabled .swc-Button-icon');
+    expect(
+      transformSelector(
+        '.swc-Button--iconOnly ::slotted([slot="icon"])',
+        'swc-Button'
+      )
+    ).toBe('.swc-Button--iconOnly .swc-Button-icon');
+  });
+
   it('handles comma-separated selectors', () => {
     expect(
       transformSelector(

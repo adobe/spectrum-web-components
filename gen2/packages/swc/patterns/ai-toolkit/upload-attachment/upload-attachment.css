@@ -17,6 +17,12 @@
   border-radius: token("corner-radius-medium-default");
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 /* Figma focus-order spec (node 243-9156, §9): thumbnail and Close button use a
  * dedicated ring color, distinct from the S2 default ring used elsewhere in the
  * strip (chevrons, textarea, Add/Send). No matching design token exists yet.
@@ -30,12 +36,6 @@
   border-radius: 12px;
   outline: token("focus-indicator-thickness") solid var(--swc-upload-attachment-focus-indicator-color, light-dark(token("static-black-focus-indicator-color"), token("static-white-focus-indicator-color")));
   outline-offset: calc(token("focus-indicator-thickness") * -1);
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
 }
 
 .swc-UploadAttachment-dismiss {

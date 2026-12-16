@@ -1664,3 +1664,112 @@ export const TriggerAriaTest: Story = {
     );
   },
 };
+
+export const SharedOverlayMotionTest: Story = {
+  render: () => html`
+    <div style="padding: 80px;">
+      <button id="motion-popover-trigger">Trigger</button>
+      <swc-popover
+        id="motion-anchored"
+        for="motion-popover-trigger"
+        placement="bottom"
+      >
+        Anchored content
+      </swc-popover>
+      <swc-popover id="motion-start" placement="start" manual>
+        Start content
+      </swc-popover>
+      <swc-popover id="motion-end" placement="end" manual>
+        End content
+      </swc-popover>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const anchoredPopover = canvasElement.querySelector(
+      '#motion-anchored'
+    ) as Popover;
+    const startPopover = canvasElement.querySelector(
+      '#motion-start'
+    ) as Popover;
+    const endPopover = canvasElement.querySelector('#motion-end') as Popover;
+    await Promise.all([
+      anchoredPopover.updateComplete,
+      startPopover.updateComplete,
+      endPopover.updateComplete,
+    ]);
+    const anchoredSurface = anchoredPopover.shadowRoot?.querySelector(
+      '.swc-Popover'
+    ) as HTMLElement;
+    const startSurface = startPopover.shadowRoot?.querySelector(
+      '.swc-Popover'
+    ) as HTMLElement;
+    const endSurface = endPopover.shadowRoot?.querySelector(
+      '.swc-Popover'
+    ) as HTMLElement;
+
+    await step('resolves the shared 200ms duration and exit easing', () => {
+      const style = getComputedStyle(anchoredSurface);
+      const durations = style.transitionDuration
+        .split(',')
+        .map((entry) => entry.trim());
+      expect(
+        durations,
+        'every transitioned property uses the shared 200ms duration'
+      ).toEqual(['0.2s', '0.2s', '0.2s', '0.2s']);
+      expect(
+        style.transitionTimingFunction,
+        'closed surface uses ease-in for opacity and transform'
+      ).toBe(
+        'cubic-bezier(0.5, 0, 1, 1), cubic-bezier(0.5, 0, 1, 1), ease, ease'
+      );
+    });
+
+    await step('uses ease entrance easing when open and anchored', async () => {
+      anchoredPopover.open = true;
+      await waitFor(() =>
+        expect(anchoredPopover.hasAttribute('actual-placement')).toBe(true)
+      );
+      expect(
+        getComputedStyle(anchoredSurface).transitionTimingFunction,
+        'open anchored surface uses ease'
+      ).toBe('ease');
+      anchoredPopover.open = false;
+      await anchoredPopover.updateComplete;
+    });
+
+    await step(
+      'applies directional slide offsets for start and end placements',
+      async () => {
+        const expectedDistance = parseFloat(
+          getComputedStyle(startPopover).getPropertyValue(
+            '--_swc-anchored-overlay-animation-distance'
+          )
+        );
+        expect(
+          expectedDistance,
+          'shared slide distance is positive'
+        ).toBeGreaterThan(0);
+
+        // Open without an anchor so each surface has a layout box (display != none)
+        // while staying pre-anchored (no `actual-placement`), exposing the slide offset.
+        startPopover.open = true;
+        await startPopover.updateComplete;
+        expect(
+          new DOMMatrix(getComputedStyle(startSurface).transform).m41,
+          'start placement in LTR starts shifted +distance along X toward the trigger'
+        ).toBe(expectedDistance);
+        startPopover.open = false;
+        await startPopover.updateComplete;
+
+        endPopover.open = true;
+        await endPopover.updateComplete;
+        expect(
+          new DOMMatrix(getComputedStyle(endSurface).transform).m41,
+          'end placement in LTR starts shifted -distance along X toward the trigger'
+        ).toBe(-expectedDistance);
+        endPopover.open = false;
+        await endPopover.updateComplete;
+      }
+    );
+  },
+};
