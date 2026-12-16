@@ -61,8 +61,8 @@ This doc defines what each value means, when the tags change, and who changes th
 | --- | --- | --- |
 | `experimental` | Usable in products, but the API, styling, or behavior can still change in a minor release. Pin versions and read the changelog before upgrading. | Experimental |
 | `stable` | The public API is settled. Breaking changes happen only in a major release, and only after a deprecation period. | None |
-| `deprecated` | Still works, but has a named replacement or is planned for removal. Don't adopt it in new work. It's removed only in a later major release. | Deprecated |
-| `internal` | A building block for other SWC components. It isn't part of the public API and can change or disappear in any release. Don't use it directly. | Internal |
+| `deprecated` | Still works, but has a named replacement or is planned for removal. Do not adopt it in new work. It's removed only in a later major release. | Deprecated |
+| `internal` | A building block for other SWC components. It isn't part of the public API and can change or disappear in any release. Do not use it directly. | Internal |
 
 A component's status is independent of the package version. Gen2 publishes as `2.0.0-beta.N` and stays in changesets' persistent pre-release mode (see [Gen2's pre-release versioning](15_changelog-strategy.md#gen2s-pre-release-versioning)), but an individual component can still be `stable` once it meets the criteria below.
 
@@ -141,14 +141,14 @@ A `stable` component never goes back to `experimental`. If its API needs a break
 
 ### When to set it
 
-- **New component:** Add `@since next` in the PR that adds the component. Don't guess the version number. Gen2 versions come from the Version PR (see [Planned release (Version PR)](06_releasing-swc.md#planned-release-version-pr)), so the author can't know which `2.0.0-beta.N` will ship the component.
+- **New component:** Add `@since next` in the PR that adds the component. Do not guess the version number. Gen2 versions come from the Version PR (see [Planned release (Version PR)](06_releasing-swc.md#planned-release-version-pr)), so the author can't know which `2.0.0-beta.N` will ship the component.
 - **At release:** The release-stamping automation tracked in SWC-2558 replaces `next` with the version that publishes the component. Until that automation exists, `next` stays in place and the docs keep the "Since" badge hidden.
 
 ### When to change it
 
 Never, once the component is released. Renames, status changes, and new features don't change `@since`. It always points at the component's first release.
 
-`@since` applies to the component class only. Don't add it to individual properties, attributes, slots, or events.
+`@since` applies to the component class only. Do not add it to individual properties, attributes, slots, or events.
 
 ### Icons
 

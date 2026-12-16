@@ -24,8 +24,6 @@
 /* ── Component wrapper ─────────────────────────────────── */
 
 .swc-Tab {
-  --_swc-tab-text-color: var(--swc-tab-text-color, token("neutral-subdued-content-color-default"));
-
   display: flex;
   position: relative;
   gap: token("base-gap-medium");
@@ -33,7 +31,7 @@
   justify-content: center;
   block-size: var(--swc-tab-height, token("tab-item-height-medium"));
   padding-block: var(--swc-tab-padding-block, token("base-padding-vertical-medium")) var(--swc-tab-padding-block-end, token("list-item-padding-vertical-spacious"));
-  color: var(--_swc-tab-text-color);
+  color: var(--swc-tab-text-color, token("neutral-subdued-content-color-default"));
   overflow: clip;
   user-select: none;
 }
