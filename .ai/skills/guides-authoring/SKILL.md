@@ -104,7 +104,7 @@ Exceptions:
 
 ## Voice
 
-These add to the `content-authoring` skill, [`documentation-standards`](../documentation-standards/SKILL.md), and `.ai/rules/text-formatting.md`; they don't replace them. Where they disagree on wording, `content-authoring` wins.
+These add to the [`content-authoring`](../content-authoring/SKILL.md) skill, [`documentation-standards`](../documentation-standards/SKILL.md), and `.ai/rules/text-formatting.md`; they don't replace them. Where they disagree on wording, `content-authoring` wins.
 
 - **Second person, present tense:** "Import the stylesheet." Active and passive voice are both fine, but active sounds more directive, so prefer it for directions.
 - **No minimizers or filler:** cut "just", "simply", "basically", "easy", "quick", "obviously", and "it's worth noting."

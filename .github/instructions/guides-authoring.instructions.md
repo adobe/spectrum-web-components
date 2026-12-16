@@ -20,4 +20,4 @@ Every guide page follows these rules:
 7. **Troubleshoot as symptom, cause, and fix.** Title each item with what the reader sees.
 8. **End with one next step.** The last section is `## Next step` with one link. Section entry pages may end with a `## Choose your path` table instead, and reference pages with no next action, such as Changelog, may omit it.
 
-Mechanics such as sentence case, no em dashes, `<kbd>`, and callouts follow `.ai/rules/text-formatting.md`. Voice and wording follow the `content-authoring` rule and skill, which win where the two disagree. Never hard-wrap prose.
+Mechanics such as sentence case, no em dashes, `<kbd>`, and callouts follow `.ai/rules/text-formatting.md`. Voice and wording follow the [`content-authoring`](../skills/content-authoring/SKILL.md) skill. If this rule and `content-authoring` disagree on wording, `content-authoring` wins. Never hard-wrap prose.
