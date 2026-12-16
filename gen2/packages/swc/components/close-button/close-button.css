@@ -21,8 +21,6 @@
 }
 
 .swc-CloseButton {
-  --_swc-close-button-border-width: token("border-width-200");
-
   -webkit-tap-highlight-color: transparent;
   display: flex;
   position: relative;
@@ -36,10 +34,9 @@
   background-color: var(--swc-close-button-background-color-default, transparent);
   border-color: transparent;
   border-style: solid;
-  border-width: var(--_swc-close-button-border-width);
+  border-width: token("border-width-200");
   border-radius: var(--swc-close-button-border-radius, token("corner-radius-full"));
   overflow: visible;
-  cursor: pointer;
   user-select: none;
   outline: 0 solid transparent;
   transition-timing-function: token("animation-ease-in-out");
@@ -62,8 +59,7 @@
 .swc-CloseButton:active {
   color: var(--swc-close-button-icon-color-down, token("neutral-content-color-down"));
   background-color: var(--swc-close-button-background-color-down, token("gray-100"));
-  transform: perspective(var(--swc-close-button-size, token("component-height-100"))) translate3d(0, 0, token("component-size-difference-down"));
-  will-change: transform;
+  transform: perspective(var(--swc-close-button-size, token("component-height-100"))) translateZ(token("component-size-difference-down"));
 }
 
 .swc-CloseButton:disabled:is(*, :hover) {
@@ -118,4 +114,10 @@
   --swc-close-button-icon-color-down: token("transparent-static-black-1000");
   --swc-close-button-icon-color-focus: token("transparent-static-black-1000");
   --swc-close-button-icon-color-hover: token("transparent-static-black-1000");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swc-CloseButton {
+    transition-duration: 0ms;
+  }
 }

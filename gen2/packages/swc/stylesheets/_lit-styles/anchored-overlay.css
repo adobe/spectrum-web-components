@@ -20,6 +20,7 @@
  * lives on `:host` and animates via `@starting-style`) share only the
  * `--_swc-anchored-overlay-*` timing and distance custom properties below. */
 :host {
+  /* stylelint-disable swc/no-private-property-on-host -- host-popover components (`<swc-tooltip>`) animate :host itself, so the shared timing must be set there. */
   --_swc-anchored-overlay-animation-distance: token("spacing-75");
 
   /* TODO: replace with tokens once Spectrum 2 defines motion tokens. 200ms and
@@ -28,6 +29,7 @@
   --_swc-anchored-overlay-animation-duration: 200ms;
   --_swc-anchored-overlay-enter-easing: ease;
   --_swc-anchored-overlay-exit-easing: token("animation-ease-in");
+  /* stylelint-enable swc/no-private-property-on-host */
 }
 
 /* Fade and slide on open/close. PlacementController owns the resting position
@@ -95,6 +97,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swc-AnchoredOverlay {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
