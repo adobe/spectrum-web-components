@@ -57,6 +57,6 @@
 
 /* Slotted icons stay in the light DOM; without this, clicks hit the slotted
    node and bubble on the host instead of the disabled inner <button>. */
-:host([disabled]) slot[name="icon"]::slotted(*) {
+:host([disabled]) ::slotted([slot="icon"]) {
   pointer-events: none;
 }

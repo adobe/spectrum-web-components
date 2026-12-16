@@ -17,6 +17,7 @@ import { MenuBase } from '@adobe/spectrum-wc-core/components/menu';
 import { MenuSeparator } from '../menu-separator/MenuSeparator.js';
 import { MenuItem } from './MenuItem.js';
 
+import anchoredOverlayStyles from '../../stylesheets/_lit-styles/anchored-overlay.css';
 import styles from './menu.css';
 
 /**
@@ -54,7 +55,7 @@ export class Menu extends MenuBase {
   public static override readonly dependencies = [MenuItem, MenuSeparator];
 
   public static override get styles(): CSSResultArray {
-    return [styles];
+    return [anchoredOverlayStyles, styles];
   }
 
   // Plain querySelector, not a cached @query, so it resolves fresh each read.
@@ -65,7 +66,7 @@ export class Menu extends MenuBase {
   protected override render(): TemplateResult {
     return html`
       <div
-        class="swc-Menu"
+        class="swc-Menu swc-AnchoredOverlay"
         popover="auto"
         role="menu"
         @beforetoggle=${this._onBeforeToggle}

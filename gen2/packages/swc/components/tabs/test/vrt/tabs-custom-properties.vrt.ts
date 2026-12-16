@@ -49,7 +49,10 @@ export default meta;
 // so there's nothing to verify coverage for there.
 
 const TABS_CUSTOM_PROPERTY_CASES: readonly CustomPropertyCase<`--swc-tabs-${string}`>[] =
-  [{ property: '--swc-tabs-indicator-color', value: 'magenta' }];
+  [
+    { property: '--swc-tabs-gap', value: '0px' },
+    { property: '--swc-tabs-indicator-color', value: 'magenta' },
+  ];
 
 const renderTabsCase = (_testCase: CustomPropertyCase, style?: string) => html`
   <swc-tabs
