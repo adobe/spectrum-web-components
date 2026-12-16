@@ -9,6 +9,7 @@
 **/.tmp
 **/playwright-report
 **/test-results
+gen2/test/playwright-a11y/report
 **/task
 **/tokens.css
 

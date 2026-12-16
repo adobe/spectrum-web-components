@@ -24,15 +24,19 @@
     - [Managing specificity with `:where()`](#managing-specificity-with-where)
 - [Variant implementation patterns](#variant-implementation-patterns)
 - [State implementation patterns](#state-implementation-patterns)
+    - [Disabled state selectors](#disabled-state-selectors)
+    - [Pressed state depth](#pressed-state-depth)
 - [Size variant patterns](#size-variant-patterns)
 - [Modifier overrides on inner elements](#modifier-overrides-on-inner-elements)
 - [Animation and transition patterns](#animation-and-transition-patterns)
+    - [Reduced motion](#reduced-motion)
 - [Forced colors requirements](#forced-colors-requirements)
 - [Managing Specificity](#managing-specificity)
+    - [`!important` on slotted content](#important-on-slotted-content)
     - [Shadow DOM Specificity and Custom Property Inheritance](#shadow-dom-specificity-and-custom-property-inheritance)
     - [Using Cascade Layers (`@layer`)](#using-cascade-layers-layer)
 - [Component Specs vs. Component Styles](#component-specs-vs-component-styles)
-    - [Vertical spacing tokens: `component-padding-vertical-*` vs `component-top-to-text-*`](#vertical-spacing-tokens-component-padding-vertical--vs-component-top-to-text-)
+    - [Vertical spacing tokens: `base-padding-vertical-*` vs `component-top-to-text-*`](#vertical-spacing-tokens-base-padding-vertical--vs-component-top-to-text-)
 - [Color Themes](#color-themes)
     - [Modifying Non-Color Properties](#modifying-non-color-properties)
 - [Closing Note for Contributors](#closing-note-for-contributors)
@@ -60,6 +64,8 @@ The following are high-level guidelines for the CSS creation for components.
 
 ## Rule Order
 
+_Partly enforced by [`swc/component-rule-order`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
 Follow this outline for ordering rulesets within component stylesheets. This will provide consistency across component stylesheets, as well as help mitigate common specificity issues.
 
 1. *If applicable*: `@layer` , `@keyframes`
@@ -81,10 +87,12 @@ Follow this outline for ordering rulesets within component stylesheets. This wil
         - generally ordered from lower-specificity simple selectors to compound selectors as part of specificity management
         - `.swc-ComponentName--variant` - used for variants excluded from custom property exposure
         - `:host([variant="value"])` - used for variants that should maintain custom property exposure
-    - states: `:host([aria-expanded])` , `:host:focus-visible` , etc.
+    - states: `:host([aria-expanded])` , `:host(:focus-visible)` , etc.
         - states should be attached to `:host/:host()` unless the WC expresses the state on internal elements
         - include within variant styles if needed for specificity reasons
-    - `::slotted()` and `slot` styles
+    - `::slotted()` styles
+        - Never style a `slot` element directly. Use `::slotted()`, or a wrapper element when you need a box or text styles for bare text nodes. See [anti-pattern 14](05_anti-patterns.md#14-styling-the-slot-element).
+    - other media queries, such as `@media (prefers-reduced-motion: reduce)` (see [Reduced motion](#reduced-motion))
     - `@media (forced-colors: active)`
         - **First ensure that the styles are actually necessary**. Do not include styles if the browser defaults achieve visibility of critical component parts and states.
         - If needed, this media query should *always* be at the end of the stylesheet to take priority over other styles.
@@ -125,12 +133,12 @@ For the full list and annotated examples, see the [property order quick referenc
 ```css
 .swc-Badge {
   display: inline-flex;
-  gap: var(--swc-badge-gap, token("text-to-visual-100"));
+  gap: var(--swc-badge-gap, token("base-gap-medium"));
   align-items: center;
   min-block-size: var(--swc-badge-height, token("component-height-100"));
   padding-block: calc(/* ... */);
   padding-inline: calc(/* ... */);
-  color: var(--swc-badge-label-icon-color, token("white"));
+  color: var(--swc-badge-label-icon-color, token("transparent-static-white-1000"));
   background: var(--swc-badge-background-color, token("neutral-subdued-background-color-default"));
   border: var(--_swc-badge-border-width) solid var(--swc-badge-border-color, transparent);
   border-radius: var(--swc-badge-corner-radius, token("corner-radius-medium-size-medium"));
@@ -197,31 +205,34 @@ Use comments to explain non-obvious choices. Keep them short and use sentence ca
 
 **Section banner format**:
 
-Use banner comments to label distinct sections in longer stylesheets. The label is ALL CAPS. Add a rationale line only when the section's purpose or constraints are non-obvious — omit it when the label is self-explanatory.
+_Enforced by [`swc/section-banner`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
+Use banner comments to label distinct sections in longer stylesheets. There are two forms.
+
+By default, use a single line with a sentence-case label:
 
 ```css
-/* ─────────────────────────────────────────────────────────────────────────────
-   SECTION LABEL
-   Optional rationale for non-obvious constraints or decisions in this section.
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── Sizes ─────────────────────────────────────────── */
 ```
 
-```css
-/* ─────────────────────────────────────────────────────────────────────────────
-   VARIANTS
-   ───────────────────────────────────────────────────────────────────────────── */
+When a section needs a rationale because its purpose or constraints aren't obvious, use the multi-line form. The label is ALL CAPS, followed by at least one rationale line:
 
+```css
 /* ─────────────────────────────────────────────────────────────────────────────
    BASE TOOLTIP
    Defaulted to "top" placement (tooltip appears above trigger, tip points down ▽).
    ───────────────────────────────────────────────────────────────────────────── */
 ```
 
+A multi-line banner with only a label should be the single-line form instead.
+
 ## Selector patterns
 
 Choose the right selector based on whether you need custom property exposure and how the component expresses state.
 
 ### When to use `:host`
+
+_Partly enforced by [`swc/no-condition-after-host`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
 
 Use `:host` only for layout participation. Do not put visual styles here.
 
@@ -358,33 +369,108 @@ States reflect user interaction or component condition. Attach them to `:host` w
 | State    | Selector                                  | Example             |
 | -------- | ----------------------------------------- | ------------------- |
 | Expanded | `:host([aria-expanded])`                  | Accordion, dropdown |
-| Disabled | `:host([disabled])` or `:host(:disabled)` | Form controls       |
-| Focus    | `:host:focus-visible`                     | Keyboard focus ring |
+| Disabled | See [Disabled state selectors](#disabled-state-selectors) | Form controls |
+| Focus    | `:host(:focus-visible)`                   | Keyboard focus ring |
 | Invalid  | `:host([invalid])`                        | Form validation     |
 
-**Why**: States on `:host` let consumers style `swc-badge[disabled]` or `swc-badge:focus-visible`. If the state lives on an internal element, target that element directly.
+**Why**: States on `:host` let consumers style `swc-badge[disabled]` or `swc-badge:focus-visible`. Conditions always go inside the `:host()` parentheses; `:host:focus-visible` never matches. If the state lives on an internal element, target that element directly.
 
 **Prefer native pseudo-classes**: when the browser exposes a pseudo-class that maps to the same state, use it instead of the attribute selector. `:host(:popover-open)` is correct for a component using `popover="auto"`; `:host(:disabled)` is correct where the host element carries the disabled state natively. The pseudo-class reflects actual browser state rather than a synced property.
 
-**Note**: Badge and Status Light are non-interactive, so they do not define focus or disabled states. See interactive components (e.g. Button) for examples.
+### Disabled state selectors
 
-**Derived states are not on `:host`**: If a state is computed from slot content (e.g. icon-only), it is not a consumer-settable attribute and must not appear in the state table above. Express it as a class modifier on the internal element via `classMap`. See [When to use classes vs attributes](#when-to-use-classes-vs-attributes).
+How a component reaches its disabled state decides the selector. Use the one that matches where the state actually lives:
 
-**`:host:has()` cross-browser compatibility**: Avoid `:host:has(.some-internal-selector)`. This selector pattern has inconsistent behavior in shadow DOM across Safari and Firefox — the browser must evaluate `:has()` relative to a shadow host boundary, which is not yet uniformly supported. Move the `:has()` to the internal wrapper instead:
+| Where the state lives | Selector | Example |
+| --- | --- | --- |
+| A `disabled` attribute reflected on the host | `:host([disabled])` | Avatar, Tab |
+| The host stays focusable and exposes `aria-disabled` | `:host([aria-disabled="true"])` | Radio |
+| A form-associated host, including disabling from an ancestor `fieldset` | `:host(:state(disabled))` | Text Field |
+| A native control inside the shadow root | `.swc-Component-control:disabled` | Close Button, Infield Button |
+
+- Match the selector to the state the component sets, not to the attribute a consumer happens to write. A host that reflects `disabled` but is also disabled by a `fieldset` needs `:state(disabled)`, since the attribute isn't added in that case.
+- Use one form per component where possible. When a component needs two (for example, a host attribute and its internal native button), keep them on the same rule so they can't drift.
+- Disabled rules come after the other states, so they win by rule order rather than specificity.
+
+**Interactive example from [Radio](../../../gen2/packages/swc/components/radio-group/radio.css)** — when a property changes across native states on an internal element, expose one property per state, read each on its state selector, and override the set from variants. Properties that never vary by variant, such as the focus outline, are set directly on the state selector:
 
 ```css
-/* ❌ Avoid — :has() relative to :host is unreliable across browsers */
-:host:has(.swc-Component-header:hover) {
-  --_swc-component-bg: token("transparent-black-100");
+.swc-Radio-button {
+  border: token("border-width-200") solid var(--swc-radio-border-color-default, token("neutral-content-color-default"));
 }
 
-/* ✅ Use — :has() on the internal wrapper works consistently */
-.swc-Component:has(.swc-Component-header:hover) {
-  --_swc-component-bg: token("transparent-black-100");
+:host([emphasized][checked]) {
+  --swc-radio-border-color-default: token("accent-content-color-default");
+  --swc-radio-border-color-hover: token("accent-content-color-hover");
+  --swc-radio-border-color-down: token("accent-content-color-down");
+  --swc-radio-border-color-focus: token("accent-content-color-key-focus");
+}
+
+:host(:hover) .swc-Radio-button {
+  border-color: var(--swc-radio-border-color-hover, token("neutral-content-color-hover"));
+}
+
+:host(:active) .swc-Radio-button {
+  border-color: var(--swc-radio-border-color-down, token("neutral-content-color-down"));
+}
+
+:host(:focus-visible) .swc-Radio-button {
+  border-color: var(--swc-radio-border-color-focus, token("neutral-content-color-key-focus"));
+  outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
+  outline-offset: token("focus-ring-gap");
+}
+
+:host([aria-disabled="true"]) .swc-Radio-button {
+  border-color: var(--swc-radio-border-color-disabled, token("disabled-content-color"));
 }
 ```
 
-Custom properties set on the internal wrapper still cascade correctly to its descendants, so the behavior is identical.
+See [state-specific custom properties](02_custom-properties.md#selector-conventions) for the rule.
+
+**Derived states are not on `:host`**: If a state is computed from slot content (e.g. icon-only), it is not a consumer-settable attribute and must not appear in the state table above. Express it as a class modifier on the internal element via `classMap`. See [When to use classes vs attributes](#when-to-use-classes-vs-attributes).
+
+**`:has()` and shadow DOM**: `:has()` only sees the elements in the tree it's evaluated in, so where you put it depends on what you're checking.
+
+- **Internal elements:** put `:has()` on the internal wrapper. `:host` can't see into its own shadow tree.
+
+  ```css
+  .swc-Component:has(.swc-Component-header:hover) {
+    --_swc-component-bg: token("transparent-static-black-150");
+  }
+  ```
+
+- **Slotted content:** use `:host(:has([slot="name"]))`, which checks the host's light DOM children. Chromium doesn't yet support `:has()` inside `:host()`, so repeat the rule in an `@scope` block, where `:scope` matches the host:
+
+  ```css
+  :host(:has([slot="preview"])) .swc-Card {
+    --_swc-card-media-contains: preview;
+  }
+
+  /* Chromium :host(:has()) support */
+  @scope {
+    :scope:has([slot="preview"]) .swc-Card {
+      --_swc-card-media-contains: preview;
+    }
+  }
+  ```
+
+  Card uses this pattern.
+
+### Pressed state depth
+
+Spectrum 2 controls recede slightly when pressed. Apply the transform on the element that draws the control, in its `:active` state:
+
+```css
+:host(:active) .swc-MenuItem {
+  transform: perspective(var(--_swc-menu-item-min-block-size)) translateZ(token("component-size-difference-down"));
+}
+```
+
+- **Perspective:** use the control's block size, so the depth looks the same at every size. For small controls that don't track a component height, such as the radio button or a checkbox box, use `token("component-size-minimum-perspective-down")`, as Spectrum CSS does.
+- **Depth:** always `token("component-size-difference-down")`, applied with `translateZ()`.
+- **When not to apply it:** skip the transform when the control is disabled or read-only, since it signals that the press will act.
+- **Exposure:** set the transform directly in the `:active` rule. Expose it as `--swc-[component]-down-state-transform` only when the component itself overrides it, as Button and Action Button do to remove it while pending. Infield Button also exposes it, kept for compatibility.
+- **Reduced motion:** the transform changes instantly, so it needs no reduced-motion override. Only its transition does (see [Reduced motion](#reduced-motion)).
 
 ## Size variant patterns
 
@@ -394,9 +480,9 @@ Size variants (s, m, l, xl) use `:host([size="..."])` and update custom properti
 
 ```css
 :host([size="s"]) {
-  --swc-status-light-padding-block: token("component-padding-vertical-75");
-  --swc-status-light-top-to-dot: token("status-light-top-to-dot-small");
-  --swc-status-light-text-to-visual: token("status-light-text-to-visual-75");
+  --swc-status-light-padding-block: token("base-padding-vertical-small");
+  --swc-status-light-top-to-dot: token("base-padding-vertical-small");
+  --swc-status-light-text-to-visual: token("base-gap-small");
   --swc-status-light-height: token("component-height-75");
   --swc-status-light-dot-size: token("status-light-dot-size-small");
   --swc-status-light-font-size: token("font-size-75");
@@ -414,13 +500,13 @@ For **derived state modifiers** (computed in the component class, not consumer-s
 
 ```css
 /* ❌ Compound selector re-asserts individual properties */
-.swc-Button--iconOnly slot[name="icon"]::slotted(*) {
+.swc-Button--iconOnly ::slotted([slot="icon"]) {
   margin-block-start: 0;
   margin-inline-start: 0;
 }
 
 /* ✅ Override the custom properties the element already reads */
-.swc-Button--iconOnly slot[name="icon"]::slotted(*) {
+.swc-Button--iconOnly ::slotted([slot="icon"]) {
   --swc-button-edge-to-visual: 0;
 }
 ```
@@ -469,6 +555,33 @@ Use `@keyframes` at the top of the file. Apply animations via custom properties 
 
 **Transitions**: Prefer design tokens for duration and easing. Use `transition` in the Transitions/Animations category of the property order.
 
+### Reduced motion
+
+_Enforced by [`swc/reduced-motion`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
+A component with motion needs a `@media (prefers-reduced-motion: reduce)` block. Motion means:
+
+- transitioning or animating position, size, or transforms (`transform`, `translate`, `rotate`, `scale`, `inset`, sizes, margins, padding, border widths, or `all`)
+- any repeating animation, whatever it changes, since a looping color or opacity change can blink or flash
+- smooth scrolling
+
+A one-time color, opacity, shadow, or outline transition, such as a hover state, doesn't need the block. Every element that moves needs its own entry in the block, including pseudo-elements and secondary parts such as a chevron. Target the element's base class: the entry then covers its states and variants too. Place the block after the other rules and before the forced-colors query.
+
+Reduced motion is a user preference and doesn't cover flashing. Content must never flash more than three times in one second ([WCAG 2.3.1](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)), whatever the setting. Check any repeating animation, especially loading and progress states, against that limit.
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .swc-MenuItem {
+    transition-duration: 0ms;
+  }
+}
+```
+
+- **Transitions:** set `transition-duration: 0ms` on each element that moves. The state still changes, just without the motion. It overrides only the timing, so it stays correct if the base rule's `transition-property` changes later.
+- **Animations that show progress or activity** (an indeterminate progress bar or circle, a spinner): don't remove them, since they tell the user something is happening. Slow them down instead, for example `animation-duration: 15s` with `animation-timing-function: linear`, as Progress Circle does.
+- **Decorative animations** (a glow, a shimmer): remove them with `animation: none`.
+- **Smooth scrolling:** set `scroll-behavior: auto`.
+
 ## Forced colors requirements
 
 Forced colors mode (Windows High Contrast, etc.) replaces colors with system values. Only add styles when browser defaults are not enough.
@@ -476,6 +589,7 @@ Forced colors mode (Windows High Contrast, etc.) replaces colors with system val
 **Rules**:
 
 1. **Check first**: Do not add forced-colors styles if the browser already makes the component visible. Semantic HTML elements (`<button>`, `<input>`, `<a>`, etc.) receive correct system colors automatically in forced-colors mode — `ButtonText`, `Highlight` on focus, `GrayText` when disabled — without any CSS override. Only non-semantic elements (e.g. a decorative `<div>` or a `<span>` using `background-color` as a visual indicator) need explicit overrides because the browser cannot infer their role.
+    - **Don't restate the defaults.** Forced colors replace author colors with the browser's own system colors, so `color: CanvasText`, `border-color: CanvasText`, or `ButtonBorder` on a native button usually change nothing. Override only to keep meaning the browser can't infer, such as a disabled or pending state the browser doesn't know about, a shape drawn with `background-color`, or a background that needs to be opaque: forced colors keep a background's transparency.
 2. **Place last**: Put `@media (forced-colors: active)` at the end of the stylesheet so it overrides other styles.
 3. **Use internal selectors**: Target `.swc-ComponentName` or internal elements, not `:host`. This prevents accidental consumer overrides from breaking accessibility.
 4. **Reuse custom properties**: Override component custom properties (e.g. `--swc-status-light-content-color`) so the rest of the stylesheet still works.
@@ -500,6 +614,8 @@ Forced colors mode (Windows High Contrast, etc.) replaces colors with system val
 **Note**: Badge does not need forced-colors overrides because its default styles remain visible. Only add them when needed.
 
 ## Managing Specificity
+
+_Partly enforced by [`swc/compound-class-where`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
 
 Most components are scoped enough that following the prescribed rule order will avoid specificity clashes. However, in some cases such as compounded variants or variants plus states, selectors can still start to bump up specificity.
 
@@ -547,6 +663,27 @@ Occasionally, specificity bumping *is* necessary, but carefully evaluate the ord
 
 - use of pseudo-classes and pseudo-elements (ex. `.spectrum-Button:hover`) are an acceptable bump to specificity, and should be applied outside of `:where()`
 - compound attribute selectors in `:host()` are permissable, and most often should not use `:where()` as their computed value will be treated differently, as described next
+
+### `!important` on slotted content
+
+_Enforced by [`swc/important-only-on-slotted`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
+
+Don't use `!important` to win specificity battles. The one accepted use is resetting slotted elements that the component styles itself, such as a heading slot.
+
+Styles from the light DOM beat `::slotted()` for normal declarations, so a consumer's global `h2 { margin: … }` overrides the component's reset. For `!important` declarations the order flips and the shadow root wins:
+
+```css
+/* NOTE: !important wins over light DOM styles on the slotted heading. A class opts out. */
+::slotted([slot="heading"]:not([class])) {
+  margin: 0 !important;
+  font: inherit !important;
+  color: inherit !important;
+}
+```
+
+- Limit it to resets and to the typography the component owns for that slot.
+- Add `:not([class])`, so a consumer who adds a class to the slotted element can style it themselves.
+- Leave a `NOTE:` comment saying why, as Accordion Item, Illustrated Message, Tooltip, and the card template do.
 
 ### Shadow DOM Specificity and Custom Property Inheritance
 
@@ -679,18 +816,18 @@ For example:
 
 The ultimate intent here is to prioritize working with the grain of CSS layout models.
 
-### Vertical spacing tokens: `component-padding-vertical-*` vs `component-top-to-text-*`
+### Vertical spacing tokens: `base-padding-vertical-*` vs `component-top-to-text-*`
 
 When setting block padding on a component, choose the token family based on the design intent and which generation of Spectrum the component targets.
 
 | Token family | Generation | Intent |
 | --- | --- | --- |
-| `component-padding-vertical-{scale}` | S2 (gen2) | True block padding; produces visually centered text with Adobe Clean VF |
+| `base-padding-vertical-{size}` | S2 (gen2) | True block padding; produces visually centered text with Adobe Clean VF. Formerly `component-padding-vertical-{scale}` |
 | `component-top-to-text-{scale}` / `component-bottom-to-text-{scale}` | S1 / legacy S2 | Offset values that compensated for glyph positioning in the old typeface |
 
-The distinction exists because Adobe Clean VF improved glyph positioning within the text box. In S1 and early S2 Spectrum CSS, `component-top-to-text-*` and `component-bottom-to-text-*` were offset values applied to balance out the extra space above/below glyphs and achieve visual centering. With the improved typeface, that offset is no longer needed — `component-padding-vertical-*` represents the actual design intent.
+The distinction exists because Adobe Clean VF improved glyph positioning within the text box. In S1 and early S2 Spectrum CSS, `component-top-to-text-*` and `component-bottom-to-text-*` were offset values applied to balance out the extra space above/below glyphs and achieve visual centering. With the improved typeface, that offset is no longer needed — `base-padding-vertical-*` represents the actual design intent.
 
-**Rule**: Use `component-padding-vertical-*` in gen2 components. If you encounter `component-top-to-text-*` or `component-bottom-to-text-*` in a source file being migrated, replace them with `component-padding-vertical-*` at the same scale index — do not carry the offset tokens forward.
+**Rule**: Use `base-padding-vertical-*` in gen2 components. If you encounter `component-top-to-text-*`, `component-bottom-to-text-*`, or `component-padding-vertical-*` in a source file being migrated, replace them with the `base-padding-vertical-*` token at the same size (`75` → `small`, `100` → `medium`, `200` → `large`, `300` → `extra-large`) — do not carry the offset tokens forward. `yarn tokens:fix` applies this mapping automatically.
 
 ## Color Themes
 

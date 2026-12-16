@@ -22,7 +22,9 @@ Transformations are derived from BEM conventions with no per-component mapping r
 | `:host([truncate])`                                  | `.swc-[Component]--truncate` (boolean attr → attr name as modifier)                 |
 | `:host([variant="secondary"][fill-style="outline"])` | `.swc-[Component]--secondary.swc-[Component]--outline` (compound → chained classes) |
 | `:host([variant="primary"]) .swc-[Component]-label`  | `.swc-[Component]--primary .swc-[Component]-label`                                  |
-| `slot[name="icon"]::slotted(*)`                      | `.swc-[Component]-icon` (slot name → BEM element)                                   |
+| `::slotted([slot="icon"])`                           | `.swc-[Component]-icon` (slot name → BEM element)                                   |
+| `::slotted(swc-avatar[slot="icon"])`                 | `.swc-[Component]-icon` (the tag is dropped; one element per slot)                  |
+| `slot[name="icon"]::slotted(*)`                      | `.swc-[Component]-icon` (older form, still supported)                               |
 
 The modifier value comes from:
 

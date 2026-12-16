@@ -1,5 +1,5 @@
 ---
-description: Authoring guide for the per-unit MDX docs page for gen2 components, internal components, patterns, and controllers. Covers section content, accessible examples, and 1st-gen comparison notes. Story prose lives in MDX, not in JSDoc above story exports.
+description: Authoring guide for the per-unit MDX docs page for gen2 components, internal components, patterns, and controllers. Covers section content, accessible examples, and checking 1st-gen for missing content. Story prose lives in MDX, not in JSDoc above story exports.
 globs: gen2/packages/swc/components/*/*.mdx,gen2/packages/swc/patterns/*/*/*.mdx,gen2/packages/core/controllers/*/*.mdx
 alwaysApply: false
 ---
@@ -12,7 +12,7 @@ Authoring guide for the per-unit MDX file that powers each Storybook Docs page. 
 
 **See also**: `.ai/rules/stories-format.md` for the stories file (`.stories.ts`) structure and conventions.
 
-This rule holds the constraints that apply whenever you edit a per-unit MDX docs page, excluding any `migration-guide.mdx`. The full procedure (documentation structure, the Helpers section, section patterns, 1st-gen to gen2 comparison, verification and accuracy, and general guidelines) lives in the `stories-documentation` skill at `.ai/skills/stories-documentation/SKILL.md`. Load it when you write or review a docs page, and always follow its **Verification and accuracy** steps before you document an attribute, slot, event, or ARIA behavior.
+This rule holds the constraints that apply whenever you edit a per-unit MDX docs page, excluding any `migration-guide.mdx`. The full procedure (documentation structure, the Helpers section, section patterns, checking 1st-gen for missing content, verification and accuracy, and general guidelines) lives in the `stories-documentation` skill at `.ai/skills/stories-documentation/SKILL.md`. Load it when you write or review a docs page, and always follow its **Verification and accuracy** steps before you document an attribute, slot, event, or ARIA behavior.
 
 ## When to apply
 
@@ -134,9 +134,9 @@ Examples:
 
 ### Single-story sections
 
-When a section has only one story, and that story's rendered name is identical to the `## Section` heading (e.g., a single `States` story named `States`), omit the `### Title` subheading. Author the prose directly under `## Section`, with the `<Canvas>` reference immediately below it. A `## States` heading followed immediately by a `### States` subheading is redundant; collapse it to one heading. (`button.mdx`, `color-handle.mdx`.)
+When a section has only one story, and that story's rendered name is identical to the `## Section` heading (for example, a single `States` story named `States`), omit the `### Title` subheading. Author the prose directly under `## Section`, with the `<Canvas>` reference immediately below it. A `## States` heading followed immediately by a `### States` subheading is redundant; collapse it to one heading. (`button.mdx`, `color-handle.mdx`.)
 
-If a single-story section's rendered name _differs_ from the `## Section` heading (e.g., a `## Behaviors` section whose only story renders as "Toggle behavior"), keep the `### Title` subheading. It's adding real information there, not repeating the section title.
+If a single-story section's rendered name _differs_ from the `## Section` heading (for example, a `## Behaviors` section whose only story renders as "Toggle behavior"), keep the `### Title` subheading. It's adding real information there, not repeating the section title.
 
 ### Untagged stories do not appear
 
@@ -191,7 +191,7 @@ When creating or updating documentation:
 ### Cross-checks
 
 - [ ] **Checked 1st-gen README.md for missing content or differences**
-- [ ] **Documented 1st-gen differences where apparent (new/changed/removed features)**
+- [ ] **No 1st-gen differences or migration notes on the page; record them in the consumer migration guide**
 - [ ] **Verified against component implementation** (no hallucinations)
 - [ ] All slots verified in component source
 - [ ] All properties verified with `@property` decorators
