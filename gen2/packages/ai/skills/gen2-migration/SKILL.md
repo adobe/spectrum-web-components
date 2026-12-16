@@ -105,6 +105,8 @@ Load the Spectrum 2 font. Pick the method that matches the app (Adobe Fonts, CDN
 
 Done when the app requests Adobe Clean Spectrum VF.
 
+**Review gate:** stop and wait for the user to confirm before you start phase 5.
+
 ## Phase 5 of 8: Replace components one at a time
 
 Repeat for each `sp-*` element that has a migration guide:
@@ -124,12 +126,13 @@ Repeat for each `sp-*` element that has a migration guide:
 4. Run the checks from [phase 7](#phase-7-of-8-validate-your-app).
 5. When the last `<sp-*>` use of that component is gone, remove its `@spectrum-web-components/<name>` package.
 
+**Review gate:** after each component, summarize the changes and wait for the user to confirm before you start the next one.
+
 Done when every `sp-*` element with a guide is replaced and validation passes.
 
 ## Phase 6 of 8: Migrate styling
 
-1. Review each `--mod-*` override against the component's CSS mapping table. `--mod-*` and `--spectrum-*` become `--swc-*`, but the API isn't one-to-one, so keep only overrides the app still needs.
-2. Move `<sp-theme>` attributes to the root element: `color` and `scale` become `swc-theme` classes, and `lang` and `dir` become standard HTML attributes.
+Review each `--mod-*` override against the component's CSS mapping table. `--mod-*` and `--spectrum-*` become `--swc-*`, but the API isn't one-to-one, so keep only overrides the app still needs.
 
 For details, read [Component styles](references/guides/customization-component-styles.md).
 
@@ -146,7 +149,9 @@ Done when the type-check, tests, and build pass.
 
 ## Phase 8 of 8: Decommission Gen1, only when ready
 
-Skip this phase while any `sp-*` element remains, and report why. Confirm with the user before you remove packages.
+Skip this phase while any `sp-*` element remains, and report why.
+
+**Review gate:** stop and wait for the user to confirm before you remove any package.
 
 1. Remove the remaining `@spectrum-web-components/*` packages from `package.json`.
 2. Remove `<sp-theme>` and its `@spectrum-web-components/theme/*` imports.
