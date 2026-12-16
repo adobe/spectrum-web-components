@@ -16,27 +16,27 @@
   display: block;
   max-inline-size: 100%;
   block-size: auto;
-  border-radius: var(--swc-corner-radius-medium-default);
+  border-radius: token("corner-radius-medium-default");
 }
 
 .swc-SpectrumContent .swc-SpectrumContent-icon {
-  inline-size: var(--swc-spacing-800);
-  block-size: var(--swc-spacing-800);
+  inline-size: token("spacing-800");
+  block-size: token("spacing-800");
   border-radius: 0;
 }
 
 .swc-SpectrumContent hr {
-  margin-block: var(--swc-spacing-600);
+  margin-block: token("spacing-600");
   border: none;
-  border-block-start: var(--swc-border-width-100) solid var(--swc-gray-200);
+  border-block-start: token("border-width-100") solid token("gray-200");
 }
 
 .swc-SpectrumContent-notice {
-  padding: var(--swc-spacing-300) var(--swc-spacing-400);
-  margin-block-end: var(--swc-spacing-400);
-  background-color: var(--swc-informative-subtle-background-color-default);
-  border-inline-start: var(--swc-border-width-400) solid var(--swc-informative-visual-color);
-  border-radius: var(--swc-corner-radius-small-default);
+  padding: token("spacing-300") token("spacing-400");
+  margin-block-end: token("spacing-400");
+  background-color: token("informative-subtle-background-color-default");
+  border-inline-start: token("border-width-400") solid token("informative-visual-color");
+  border-radius: token("corner-radius-small-default");
 }
 
 .swc-SpectrumContent-notice p {
@@ -46,24 +46,24 @@
 .swc-SpectrumContent-columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--swc-spacing-400);
-  margin-block: var(--swc-spacing-300);
+  gap: token("spacing-400");
+  margin-block: token("spacing-300");
 }
 
 .swc-SpectrumContent-columns--gap-xl {
-  gap: var(--swc-spacing-700);
+  gap: token("spacing-700");
 }
 
 .swc-SpectrumContent-usage {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: var(--swc-spacing-400);
-  margin-block: var(--swc-spacing-500);
+  gap: token("spacing-400");
+  margin-block: token("spacing-500");
 }
 
 .swc-SpectrumContent-examples {
   display: grid;
-  gap: var(--swc-spacing-300);
+  gap: token("spacing-300");
 }
 
 .swc-SpectrumContent-example {
@@ -72,20 +72,20 @@
 
 .swc-SpectrumContent-example figcaption {
   display: flex;
-  gap: var(--swc-spacing-75);
+  gap: token("spacing-75");
   align-items: center;
-  padding-block-start: var(--swc-spacing-100);
-  margin-block-start: var(--swc-spacing-100);
-  font-weight: var(--swc-bold-font-weight);
-  border-block-start: var(--swc-border-width-400) solid var(--swc-gray-300);
+  padding-block-start: token("spacing-100");
+  margin-block-start: token("spacing-100");
+  font-weight: token("bold-font-weight");
+  border-block-start: token("border-width-400") solid token("gray-300");
 }
 
 .swc-SpectrumContent-example--do figcaption {
-  border-block-start-color: var(--swc-positive-visual-color);
+  border-block-start-color: token("positive-visual-color");
 }
 
 .swc-SpectrumContent-example--dont figcaption {
-  border-block-start-color: var(--swc-negative-visual-color);
+  border-block-start-color: token("negative-visual-color");
 }
 
 @media (forced-colors: active) {
