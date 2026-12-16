@@ -39,7 +39,7 @@ If any test fails, the artifacts will not be generated, allowing you to investig
 
 When bumping the `@adobe/spectrum-tokens` version, some tokens may have been removed entirely (no rename mapping). The `diff:versions` script identifies these before you bump so you can curate `custom/deleted.json` before the new token data is generated.
 
-> ⚠️ **Important:** Follow all six steps below in order. Running only `yarn tokens:update` will silently skip deleted-token curation and leave broken `token()` references in migrated CSS.
+> ⚠️ **Important:** Follow all seven steps below in order. Running only `yarn tokens:update` will silently skip deleted-token curation and leave broken `token()` references in migrated CSS.
 
 ### Step 1: run the diff
 
