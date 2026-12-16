@@ -13,7 +13,7 @@
  */
 
 /**
- * Spike: emits a tiered reference of Spectrum color tokens for the Storybook
+ * Emits a tiered reference of Spectrum color tokens for the Storybook
  * "Design tokens / Color" guide.
  *
  * The `--outputType data` mode of `swc-tokens` produces a flat map with no
@@ -21,7 +21,7 @@
  * `@adobe/spectrum-tokens/src/*.json` directly. The `swc-tokens` package API
  * is unchanged.
  *
- * Usage: node scripts/spike-token-reference.js [--out <path>]
+ * Usage: node scripts/generate-token-reference.js [--out <path>]
  */
 
 import { readdir, readFile, writeFile } from 'node:fs/promises';
