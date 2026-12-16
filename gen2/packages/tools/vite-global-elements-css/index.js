@@ -168,17 +168,28 @@ function buildModifier(attrName, value) {
 }
 
 /**
- * Transforms `slot[name="X"]::slotted(*)` occurrences to `.block-X`.
+ * Transforms slotted-element selectors to `.block-X`. Both forms select the
+ * elements assigned to the named slot:
+ *   slot[name="X"]::slotted(*)        → .block-X
+ *   ::slotted([slot="X"])              → .block-X
+ *   ::slotted(tag[slot="X"])           → .block-X
+ * The global markup uses one `.block-X` element per slot, so a tag inside
+ * `::slotted()` is dropped, matching how the `*` in the first form is dropped.
  *
  * @param {string} fragment - Selector fragment to transform.
  * @param {string} block - BEM block class name.
  * @returns {string} The transformed fragment.
  */
 function transformSlotted(fragment, block) {
-  return fragment.replace(
-    /slot\[name="([^"]+)"\]::slotted\([^)]*\)/g,
-    (_, name) => `.${block}-${name}`
-  );
+  return fragment
+    .replace(
+      /slot\[name="([^"]+)"\]::slotted\([^)]*\)/g,
+      (_, name) => `.${block}-${name}`
+    )
+    .replace(
+      /::slotted\([\w-]*\[slot="([^"]+)"\]\)/g,
+      (_, name) => `.${block}-${name}`
+    );
 }
 
 /**

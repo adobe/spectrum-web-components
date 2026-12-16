@@ -1,0 +1,102 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+/* Shared open/close motion for anchored overlay surfaces.
+ *
+ * Internal top-layer surfaces (`<div popover>` or `<dialog>`, such as
+ * `<swc-menu>` and `<swc-popover>`) opt in to the full fade-and-slide rules by
+ * adding the `.swc-AnchoredOverlay` class.
+ *
+ * Host-popover components (such as `<swc-tooltip>`, whose `popover="manual"`
+ * lives on `:host` and animates via `@starting-style`) share only the
+ * `--_swc-anchored-overlay-*` timing and distance custom properties below. */
+:host {
+  /* stylelint-disable swc/no-private-property-on-host -- host-popover components (`<swc-tooltip>`) animate :host itself, so the shared timing must be set there. */
+  --_swc-anchored-overlay-animation-distance: token("spacing-75");
+
+  /* TODO: replace with tokens once Spectrum 2 defines motion tokens. 200ms and
+   * `ease` entrance match React Spectrum S2's Popover and Tooltip;
+   * `animation-duration-200` is 160ms. */
+  --_swc-anchored-overlay-animation-duration: 200ms;
+  --_swc-anchored-overlay-enter-easing: ease;
+  --_swc-anchored-overlay-exit-easing: token("animation-ease-in");
+  /* stylelint-enable swc/no-private-property-on-host */
+}
+
+/* Fade and slide on open/close. PlacementController owns the resting position
+ * via `translate`; the entry/exit slide uses `transform` (which composes with
+ * `translate`), starting offset toward the trigger and animating to `none`
+ * once anchored.
+ *
+ * The closed state's timing governs the exit. Easing in, as React Spectrum
+ * does, holds the surface a moment before it fades. */
+.swc-AnchoredOverlay {
+  opacity: 0;
+  transition:
+    opacity var(--_swc-anchored-overlay-animation-duration) var(--_swc-anchored-overlay-exit-easing),
+    transform var(--_swc-anchored-overlay-animation-duration) var(--_swc-anchored-overlay-exit-easing),
+    overlay var(--_swc-anchored-overlay-animation-duration) allow-discrete,
+    display var(--_swc-anchored-overlay-animation-duration) allow-discrete;
+}
+
+/* Entry/exit slide offset by requested side (reflected `placement`, known
+ * immediately, unlike the async `actual-placement`). `left`/`right` are
+ * physical; `start`/`end` resolve against writing direction via `:dir()`. */
+:host([placement^="top"]) .swc-AnchoredOverlay {
+  transform: translateY(var(--_swc-anchored-overlay-animation-distance));
+}
+
+:host([placement^="bottom"]) .swc-AnchoredOverlay {
+  transform: translateY(calc(-1 * var(--_swc-anchored-overlay-animation-distance)));
+}
+
+:host([placement^="left"]) .swc-AnchoredOverlay {
+  transform: translateX(var(--_swc-anchored-overlay-animation-distance));
+}
+
+:host([placement^="right"]) .swc-AnchoredOverlay {
+  transform: translateX(calc(-1 * var(--_swc-anchored-overlay-animation-distance)));
+}
+
+:host([placement^="start"]:dir(ltr)) .swc-AnchoredOverlay,
+:host([placement^="end"]:dir(rtl)) .swc-AnchoredOverlay {
+  transform: translateX(var(--_swc-anchored-overlay-animation-distance));
+}
+
+:host([placement^="start"]:dir(rtl)) .swc-AnchoredOverlay,
+:host([placement^="end"]:dir(ltr)) .swc-AnchoredOverlay {
+  transform: translateX(calc(-1 * var(--_swc-anchored-overlay-animation-distance)));
+}
+
+/* Shown state: open and anchored. Gated on `actual-placement` (async, set once
+ * the first position lands) so the surface does not fade in at its 0,0 origin
+ * and jump to the trigger mid-transition. `:popover-open` matches a `<div
+ * popover>` surface; `[open]` matches a modal `<dialog>`. */
+:host([actual-placement]) .swc-AnchoredOverlay:popover-open,
+:host([actual-placement]) .swc-AnchoredOverlay[open] {
+  opacity: 1;
+  transform: none;
+  transition-timing-function: var(--_swc-anchored-overlay-enter-easing);
+}
+
+@starting-style {
+  :host([actual-placement]) .swc-AnchoredOverlay:popover-open,
+  :host([actual-placement]) .swc-AnchoredOverlay[open] {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swc-AnchoredOverlay {
+    transition-duration: 0ms;
+  }
+}

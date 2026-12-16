@@ -2929,3 +2929,53 @@ export const ItemRestingFillTest: Story = {
     });
   },
 };
+
+export const SharedOverlayMotionTest: Story = {
+  render: () => html`
+    <div style="padding: 80px;">
+      <swc-button id="motion-menu-trigger">Edit</swc-button>
+      <swc-menu for="motion-menu-trigger">${defaultItems}</swc-menu>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const surface = menu.shadowRoot?.querySelector('.swc-Menu') as HTMLElement;
+
+    await step(
+      'applies the shared overlay class, 200ms duration, and exit easing',
+      () => {
+        expect(
+          surface.classList.contains('swc-AnchoredOverlay'),
+          'menu surface opts into .swc-AnchoredOverlay'
+        ).toBe(true);
+        const style = getComputedStyle(surface);
+        const durations = style.transitionDuration
+          .split(',')
+          .map((entry) => entry.trim());
+        expect(
+          durations,
+          'every transitioned property uses the shared 200ms duration'
+        ).toEqual(['0.2s', '0.2s', '0.2s', '0.2s']);
+        expect(
+          style.transitionTimingFunction,
+          'closed surface uses ease-in for opacity and transform'
+        ).toBe(
+          'cubic-bezier(0.5, 0, 1, 1), cubic-bezier(0.5, 0, 1, 1), ease, ease'
+        );
+      }
+    );
+
+    await step('uses ease entrance easing when open and anchored', async () => {
+      menu.open = true;
+      await waitFor(() =>
+        expect(menu.hasAttribute('actual-placement')).toBe(true)
+      );
+      expect(
+        getComputedStyle(surface).transitionTimingFunction,
+        'open anchored surface uses ease'
+      ).toBe('ease');
+      menu.open = false;
+      await menu.updateComplete;
+    });
+  },
+};
