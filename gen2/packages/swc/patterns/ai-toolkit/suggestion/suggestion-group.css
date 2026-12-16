@@ -34,13 +34,15 @@
   display: none;
 }
 
-.swc-SuggestionGroup-title ::slotted(*) {
-  margin: 0;
-  font-family: token("sans-serif-font");
-  font-size: token("font-size-200");
-  font-weight: token("bold-font-weight");
-  line-height: token("line-height-font-size-200");
-  color: token("gray-900");
+/* NOTE: !important wins over light DOM styles on the slotted heading, such as
+   a global `h3` rule. A class on the heading opts out of the reset. */
+.swc-SuggestionGroup-title ::slotted(:not([class])) {
+  margin: 0 !important;
+  font-family: token("sans-serif-font") !important;
+  font-size: token("font-size-200") !important;
+  font-weight: token("bold-font-weight") !important;
+  line-height: token("line-height-font-size-200") !important;
+  color: token("gray-900") !important;
 }
 
 .swc-SuggestionGroup-items {
