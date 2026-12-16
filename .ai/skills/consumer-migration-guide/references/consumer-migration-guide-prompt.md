@@ -2,7 +2,7 @@
 
 # Spectrum consumer migration guide prompt
 
-For the **[COMPONENT_NAME]** component, create or retrofit one consumer-facing migration guide at `gen2/packages/swc/components/[component-name]/migration-guide.mdx`. Copy the skeleton in [`template.md`](template.md).
+For the **<Component name>** component, create or retrofit one consumer-facing migration guide at `gen2/packages/swc/components/<component-name>/migration-guide.mdx`. Copy the skeleton in [`template.md`](template.md).
 
 The guide is for application developers upgrading their code from Spectrum 1 to Spectrum 2. Every section answers one question: what do you change in your product code?
 
@@ -18,8 +18,8 @@ Exclude shadow DOM, internal class renames, private `--_swc-*` properties, non-p
 
 Verify every claim before you write it:
 
-- `1st-gen/packages/[component-name]/README.md` and the public `sp-*.ts` element files
-- `gen2/packages/swc/components/[component-name]/` and `gen2/packages/core/components/[component-name]/`, including stories, tests, CSS, and `@cssprop` JSDoc
+- `1st-gen/packages/<component-name>/README.md` and the public `sp-*.ts` element files
+- `gen2/packages/swc/components/<component-name>/` and `gen2/packages/core/components/<component-name>/`, including stories, tests, CSS, and `@cssprop` JSDoc
 
 If the source doesn't confirm a claim, omit it.
 
@@ -38,9 +38,9 @@ Start every guide with this header:
 ```mdx
 import { Meta } from '@storybook/addon-docs/blocks';
 
-<Meta title="[Component name]/Migration guide" />
+<Meta title="<Component name>/Migration guide" />
 
-# [Component name] migration guide
+# <Component name> migration guide
 ```
 
 - Use sentence case for the component name, such as `Badge` or `Action button`, and for every heading.
@@ -56,16 +56,7 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 ## Required sections
 
-Use exactly this H2 order. Omit an optional section that has no entries.
-
-1. `# [Component name] migration guide`, an outcome sentence, and the lead list
-2. `## Review breaking changes`
-3. `## Update your code`
-4. `## Update style overrides` (optional)
-5. `## Check accessibility` (optional)
-6. `## Adopt new features` (optional)
-7. `## Troubleshooting` (optional)
-8. `## Next step`
+Follow the section order and rules in [`template.md`](template.md#section-rules). Omit an optional section that has no entries.
 
 Do not add `Installation`, `Overview`, `What changed`, `Checklist`, `Testing`, `References`, `Unchanged`, or `---` separators.
 
@@ -75,7 +66,7 @@ Do not add `Installation`, `Overview`, `What changed`, `Checklist`, `Testing`, `
 
 Write one sentence that names what the reader has done when they finish. Name the change most likely to break their app, such as a changed default. Then add the lead list:
 
-- **For:** application developers using `<sp-[component]>`
+- **For:** application developers using `<sp-<component>>`
 - **Time:** a measured estimate for one component, such as "about 10 minutes per component"
 - **Journey:** Migrate from Gen1, phase 5 of 8
 - **Before you start:** finish phases 1 to 4 of Migrate from Gen1, linked as `/docs/resources-migrate-from-gen1--docs`
@@ -108,12 +99,12 @@ Include this section only when Spectrum 1 exposed style overrides, such as `--mo
 - When the prefix changed, open with this callout. It's the only callout in the section.
 
   ```mdx
-  > ⚠️ **Important:** `--mod-[component]-*` overrides don't apply to `<swc-[component]>`. Replace each one with its `--swc-[component]-*` equivalent.
+  > ⚠️ **Important:** `--mod-<component>-*` overrides don't apply to `<swc-<component>>`. Replace each one with its `--swc-<component>-*` equivalent.
   ```
 
 - Add a `Spectrum 1 property | Spectrum 2 property` table. Write `No replacement` when none exists, and add a short reason only when the reader needs it.
 - Verify every Spectrum 2 name in the gen2 CSS and `@cssprop` JSDoc.
-- End with one sentence that links to the component docs page for the full API table and warns against styling internal classes, `--_swc-[component]-*` properties, or shadow DOM.
+- End with one sentence that links to the component docs page for the full API table and warns against styling internal classes, `--_swc-<component>-*` properties, or shadow DOM.
 
 Do not copy the full custom property list; the docs page's API table renders it from the custom elements manifest.
 

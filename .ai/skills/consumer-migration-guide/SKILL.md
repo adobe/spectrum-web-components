@@ -17,9 +17,9 @@ For maintainer-facing implementation analysis, use the migration-analysis skills
 
 ## How to invoke
 
-- "Create a consumer migration guide for [component]"
-- "Retrofit the [component] migration guide to the template"
-- "Document how consumers migrate [component] from Spectrum 1 to Spectrum 2"
+- "Create a consumer migration guide for `<component>`"
+- "Retrofit the `<component>` migration guide to the template"
+- "Document how consumers migrate `<component>` from Spectrum 1 to Spectrum 2"
 
 ## Standard
 
@@ -38,29 +38,20 @@ Rules 1 (page-type comment) and 3 (`You should see` checks) don't apply. Mechani
 
 ## Output
 
-- One `.mdx` file per component at `gen2/packages/swc/components/[component-name]/migration-guide.mdx`. It ships with the component source, so never put it in `CONTRIBUTOR-DOCS/`.
+- One `.mdx` file per component at `gen2/packages/swc/components/<component-name>/migration-guide.mdx`. It ships with the component source, so never put it in `CONTRIBUTOR-DOCS/`.
 - Copy the skeleton in [`references/template.md`](references/template.md). It also has a worked example built from the badge guide.
-- `<Meta title="[Component name]/Migration guide" />`. Do not prefix it with `Components/`, because the Storybook `titlePrefix` adds it. The page renders at `Components/[Component name]/Migration guide`.
+- `<Meta title="<Component name>/Migration guide" />`. Do not prefix it with `Components/`, because the Storybook `titlePrefix` adds it. The page renders at `Components/<Component name>/Migration guide`.
 - Do not add `CONTRIBUTOR-DOCS` breadcrumbs, TOC markers, or links. Those docs are maintainer-facing.
 
 ## Section order
 
-Use these H2s in this order. Omit an optional section when it has no entries; never write filler.
-
-1. `# [Component name] migration guide`, then one outcome sentence and the lead list.
-2. `## Review breaking changes`: one table with `What changed | Before | After | Action` columns.
-3. `## Update your code`: one fenced `html` block with `<!-- Before -->` and `<!-- After -->`.
-4. `## Update style overrides` (optional): a property mapping table.
-5. `## Check accessibility` (optional): consumer actions that the code block can't show.
-6. `## Adopt new features` (optional): a table of additions, linked to the component docs page.
-7. `## Troubleshooting` (optional): a `Symptom | Cause | Fix` table.
-8. `## Next step`: one sentence with one link.
+The section order and the rules for each section live in [`references/template.md`](references/template.md#section-rules), the single source. Omit an optional section when it has no entries; never write filler.
 
 Do not add `Installation`, `Overview`, `What changed`, `Checklist`, `Testing`, `References`, `Unchanged`, or `---` separators.
 
 ## Step 0: Read the migration plan first
 
-Read `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-plan.md`. Find every documentation-checklist item flagged "deferred to consumer migration guide." Those are the primary input for the summary table and the code block. If the plan is absent, derive the breaking changes from the 1st-gen and gen2 source and tell the user.
+Read `CONTRIBUTOR-DOCS/03_project-planning/03_components/<component>/migration-plan.md`. Find every documentation-checklist item flagged "deferred to consumer migration guide." Those are the primary input for the summary table and the code block. If the plan is absent, derive the breaking changes from the 1st-gen and gen2 source and tell the user.
 
 **Scope the guide to what shipped.** Plan categories (Must-ship, Additive, Deferred) reflect intent, not final state. The gen2 source is the only authority: include a feature only if it exists in the source, however the plan categorized it.
 
@@ -70,14 +61,14 @@ Derive these from the component name; do not grep for them.
 
 |                    | Spectrum 1                                               | Spectrum 2                                                     |
 | ------------------ | -------------------------------------------------------- | -------------------------------------------------------------- |
-| Tag                | `sp-[component]`                                         | `swc-[component]`                                              |
-| Side-effect import | `@spectrum-web-components/[component]/sp-[component].js` | `@adobe/spectrum-wc/components/[component]/swc-[component].js` |
+| Tag                | `sp-<component>`                                         | `swc-<component>`                                              |
+| Side-effect import | `@spectrum-web-components/<component>/sp-<component>.js` | `@adobe/spectrum-wc/components/<component>/swc-<component>.js` |
 
 ## Required source inputs
 
 - **Migration plan:** primary source for which breaking changes to cover (see Step 0).
-- **Spectrum 1:** `1st-gen/packages/[component-name]/README.md`, public `sp-*.ts` element files, and stories or tests when needed.
-- **Spectrum 2:** `gen2/packages/swc/components/[component-name]/` and `gen2/packages/core/components/[component-name]/`, including stories, tests, CSS, and `@cssprop` JSDoc.
+- **Spectrum 1:** `1st-gen/packages/<component-name>/README.md`, public `sp-*.ts` element files, and stories or tests when needed.
+- **Spectrum 2:** `gen2/packages/swc/components/<component-name>/` and `gen2/packages/core/components/<component-name>/`, including stories, tests, CSS, and `@cssprop` JSDoc.
 - **Related docs:** `rendering-and-styling-migration-analysis.md` and `component-accessibility-specification.md`, for context only.
 
 ## Scope: public API only

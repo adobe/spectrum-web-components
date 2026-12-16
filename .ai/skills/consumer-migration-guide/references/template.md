@@ -2,7 +2,7 @@
 
 # Migration guide template
 
-Copy the skeleton, replace every `<placeholder>`, and delete optional sections that have no entries. Keep the section order. The worked example after the skeleton shows each section filled in for badge.
+Copy the skeleton, replace every `<placeholder>`, and delete optional sections that have no entries. Keep the section order in [Section rules](#section-rules), the single source for it. The worked example after the skeleton shows each section filled in for badge.
 
 ## Skeleton
 
@@ -82,6 +82,8 @@ Return to [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs) and repla
 
 ## Section rules
 
+This table is the single definition of the section order and each section's rules. Other docs link here instead of repeating it.
+
 | Section                 | Required | Rules                                                                                                                         |
 | ----------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Lead                    | Yes      | One outcome sentence, then **For**, **Time**, **Journey**, and **Before you start**. No preamble and no installation steps.   |
@@ -109,13 +111,13 @@ Replace `<sp-badge>` with `<swc-badge>` and set `variant` on every badge, becaus
 
 ## Review breaking changes
 
-| What changed      | Before                                       | After                                              | Action                                                                   |
-| ----------------- | -------------------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------ |
-| Tag               | `<sp-badge>`                                 | `<swc-badge>`                                      | Rename the tag                                                           |
-| Import path       | `@spectrum-web-components/badge/sp-badge.js` | `@adobe/spectrum-wc/components/badge/swc-badge.js` | Update the import                                                        |
-| Default `variant` | `informative`                                | `neutral`                                          | Set `variant` on every badge                                             |
-| Icon-only badges  | No accessible name required                  | `role="img"` and `aria-label` required             | Add both attributes                                                      |
-| Custom properties | `--mod-badge-*`                              | `--swc-badge-*`                                    | Replace overrides; see [Update style overrides](#update-style-overrides) |
+| What changed      | Before                                       | After                                              | Action                                                    |
+| ----------------- | -------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- |
+| Tag               | `<sp-badge>`                                 | `<swc-badge>`                                      | Rename the tag                                            |
+| Import path       | `@spectrum-web-components/badge/sp-badge.js` | `@adobe/spectrum-wc/components/badge/swc-badge.js` | Update the import                                         |
+| Default `variant` | `informative`                                | `neutral`                                          | Set `variant` on every badge                              |
+| Icon-only badges  | No accessible name required                  | `role="img"` and `aria-label` required             | Add both attributes                                       |
+| Custom properties | `--mod-badge-*`                              | `--swc-badge-*`                                    | Replace each override with its `--swc-badge-*` equivalent |
 
 ## Update your code
 
@@ -148,7 +150,6 @@ Replace `<sp-badge>` with `<swc-badge>` and set `variant` on every badge, becaus
 | Symptom                              | Cause                                      | Fix                         |
 | ------------------------------------ | ------------------------------------------ | --------------------------- |
 | A badge renders gray instead of blue | The default `variant` changed to `neutral` | Add `variant="informative"` |
-| A dev-mode warning names `variant`   | The badge has no `variant` attribute       | Set `variant` explicitly    |
 
 ## Next step
 

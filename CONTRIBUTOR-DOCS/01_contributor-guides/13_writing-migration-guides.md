@@ -38,10 +38,10 @@ You don't need to wait until the component is feature-complete. Update the guide
 Each migration guide lives alongside the component it documents:
 
 ```
-gen2/packages/swc/components/[component-name]/migration-guide.mdx
+gen2/packages/swc/components/<component-name>/migration-guide.mdx
 ```
 
-The file is MDX. Storybook's config picks it up automatically and renders it at `Components / [Component name] / Migration guide`.
+The file is MDX. Storybook's config picks it up automatically and renders it at `Components / <Component name> / Migration guide`.
 
 ## Document structure
 
@@ -51,15 +51,7 @@ Every migration guide follows one template, built on the scannable guides standa
 .ai/skills/consumer-migration-guide/references/template.md
 ```
 
-Every guide has these sections, in this order:
-
-| Section                      | Required | Contents                                                               |
-| ---------------------------- | -------- | ---------------------------------------------------------------------- |
-| H1 and lead                  | Yes      | Outcome sentence, **For**, **Time**, **Journey**, **Before you start** |
-| `## Review breaking changes` | Yes      | One summary table; its Action column is the checklist                  |
-| `## Update your code`        | Yes      | One before-and-after `html` block                                      |
-| Four optional sections       | No       | Style overrides, accessibility, new features, and troubleshooting      |
-| `## Next step`               | Yes      | One link back to Migrate from Gen1                                     |
+The section order and the rules for each section are defined once, in the [template's section rules](../../.ai/skills/consumer-migration-guide/references/template.md#section-rules). Optional sections are style overrides, accessibility, new features, and troubleshooting.
 
 Do not include installation steps, a checklist, the full custom property list, inline-styled callouts, `### Unchanged` sub-sections, links to `CONTRIBUTOR-DOCS/`, or test-update instructions. The journey page owns installation, and the component docs page owns the custom property list.
 
@@ -68,7 +60,7 @@ Do not include installation steps, a checklist, the full custom property list, i
 Use the `consumer-migration-guide` skill to write a new guide or to retrofit an existing one:
 
 ```
-/consumer-migration-guide [component-name]
+/consumer-migration-guide <component-name>
 ```
 
 The agent will:
@@ -82,13 +74,13 @@ The agent will:
 
 ## Checklist
 
-- [ ] File is at `gen2/packages/swc/components/[component]/migration-guide.mdx`
+- [ ] File is at `gen2/packages/swc/components/<component>/migration-guide.mdx`
 - [ ] Starts with the correct MDX header (`import { Meta }` + `<Meta title="...">`)
 - [ ] The lead has an outcome sentence, **For**, **Time**, **Journey**, and **Before you start**
 - [ ] `## Review breaking changes` comes first, and every Action cell starts with a verb
 - [ ] `## Update your code` has exactly one before-and-after code block
 - [ ] Style overrides map Spectrum 1 properties to `--swc-*` properties verified against the Spectrum 2 source
-- [ ] All claims are verified against `1st-gen/packages/[component]/` and `gen2/packages/swc/components/[component]/`
+- [ ] All claims are verified against `1st-gen/packages/<component>/` and `gen2/packages/swc/components/<component>/`
 - [ ] The page ends with `## Next step` and one link
 
 ## Examples
