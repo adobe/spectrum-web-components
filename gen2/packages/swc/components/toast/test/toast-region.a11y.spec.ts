@@ -23,9 +23,7 @@ test('the toast region exposes a counted region with a single named toast', asyn
   await expect(region).toMatchAriaSnapshot(`
     - region "1 notification.":
       - alertdialog:
-        - alert:
-          - img "Success"
-          - text: File saved
+        - alert: Success File saved
         - button "Close"
   `);
 });
@@ -187,9 +185,7 @@ test('the stack exposes one named toast; the layers behind it are not in the acc
   await expect(region).toMatchAriaSnapshot(`
     - region "3 notifications.":
       - alertdialog:
-        - alert:
-          - img "Success"
-          - text: File saved (3)
+        - alert: Success File saved (3)
         - button "Show all"
         - button "Close"
   `);
@@ -211,17 +207,13 @@ test('the expanded view is a modal dialog that lists every toast and only the fr
   await expect(dialog).toMatchAriaSnapshot(`
     - dialog "3 notifications.":
       - alertdialog:
-        - alert:
-          - img "Success"
-          - text: File saved (3)
+        - alert: Success File saved (3)
         - button "Close"
       - alertdialog:
-        - img "Success"
-        - text: File saved (2)
+        - text: Success File saved (2)
         - button "Close"
       - alertdialog:
-        - img "Success"
-        - text: File saved
+        - text: Success File saved
         - button "Close"
       - button "Clear all"
       - button "Collapse"
