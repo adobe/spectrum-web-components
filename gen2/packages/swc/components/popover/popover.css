@@ -10,14 +10,14 @@
  * governing permissions and limitations under the License.
  */
 
-* {
-  box-sizing: border-box;
-}
-
 /* The host stays in the light DOM and owns no layout; the internal element
  * (a `<div popover="auto">` or a `<dialog>`) enters the top layer when opened. */
 :host {
   display: contents;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 /* The internal surface: a `<div popover>` in default mode, a `<dialog>` in modal
@@ -30,9 +30,6 @@
    * offset (a CSS margin can't shift the surface on every side), keeping the gap
    * in sync with the tip. */
   --_swc-popover-tip-height: token("popover-tip-height");
-
-  /* Distance the surface slides from the trigger on open/close. */
-  --_swc-popover-animation-distance: token("spacing-75");
 
   position: absolute;
   inset: auto;
@@ -60,21 +57,10 @@
   overscroll-behavior: contain;
   outline: none;
 
-  /* Fade and slide on open/close. The PlacementController owns the resting
-   * position via `translate`; the entry/exit slide uses `transform` (composes
-   * with `translate`), starting offset toward the trigger (per `placement` below)
-   * and animating to none once anchored. */
-  opacity: 0;
-
   /* Elevated drop shadow. With the arrow shown (default), `filter: drop-shadow`
    * is used so the arrow casts a matching shadow; the three layers mirror the
    * `--swc-drop-shadow-elevated` token (ambient, transition, key). */
   filter: drop-shadow(0 4px 12px token("drop-shadow-ambient-color")) drop-shadow(0 2px 6px token("drop-shadow-transition-color")) drop-shadow(0 0 2px token("drop-shadow-elevated-key-color"));
-  transition:
-    opacity token("animation-duration-200") token("animation-ease-out"),
-    transform token("animation-duration-200") token("animation-ease-out"),
-    overlay token("animation-duration-200") allow-discrete,
-    display token("animation-duration-200") allow-discrete;
 }
 
 /* No arrow: use the rectangular `box-shadow` form of the elevated token, which
@@ -95,45 +81,6 @@
 
 :host([size="l"]) .swc-Popover {
   inline-size: 576px;
-}
-
-/* Entry/exit slide offset by requested side (reflected `placement`, known
- * immediately, unlike the async `actual-placement`). The surface starts shifted
- * toward the trigger; the anchored open state below animates it to none. Prefix
- * selectors cover the aligned variants (e.g. `top-start` starts with `top`). The
- * logical inline sides slide along the inline axis and resolve against the writing
- * direction with `:dir()`: `start` is the left in LTR (slides from the right) and
- * the right in RTL, and `end` is the mirror. Ordered after the `size`/`hide-arrow`
- * rules so the `:dir()` selectors do not descend in specificity. */
-:host([placement^="top"]) .swc-Popover {
-  transform: translateY(var(--_swc-popover-animation-distance));
-}
-
-:host([placement^="bottom"]) .swc-Popover {
-  transform: translateY(calc(-1 * var(--_swc-popover-animation-distance)));
-}
-
-:host([placement^="start"]:dir(ltr)) .swc-Popover,
-:host([placement^="end"]:dir(rtl)) .swc-Popover {
-  transform: translateX(var(--_swc-popover-animation-distance));
-}
-
-:host([placement^="start"]:dir(rtl)) .swc-Popover,
-:host([placement^="end"]:dir(ltr)) .swc-Popover {
-  transform: translateX(calc(-1 * var(--_swc-popover-animation-distance)));
-}
-
-/* Shown state: open and anchored. Positioning is async, so the fade is gated on
- * `actual-placement` (set once the first placement lands); otherwise the surface
- * would fade in at its 0,0 origin and jump to the trigger mid-transition. The
- * attribute is added post-render, so this is an ordinary attribute-driven
- * transition (no `@starting-style`). `:popover-open` is the default `<div>`,
- * `[open]` the modal `<dialog>`. Ordered after the lower-specificity rules above
- * for `no-descending-specificity`. */
-:host([actual-placement]) .swc-Popover:popover-open,
-:host([actual-placement]) .swc-Popover[open] {
-  opacity: 1;
-  transform: none;
 }
 
 /* The padded content wrapper. Padding lives here (not on `.swc-Popover`) so a
@@ -170,9 +117,7 @@
   background-color: transparent;
 }
 
-/* ──────────────────────────
- *    TIP
- * ────────────────────────── */
+/* ── Tip ─────────────────────────────────────────── */
 
 /* The tip is a square rotated 45° to read as a triangle (a rotated square's
  * visible width is its side × √2, so the side is the tip width ÷ √2). The `arrow`
@@ -231,24 +176,4 @@
   left: calc(var(--_swc-popover-tip-size) / -2);
   border-top: none;
   border-right: none;
-}
-
-/* ──────────────────────────
- *    MEDIA QUERIES
- * ────────────────────────── */
-
-@media (prefers-reduced-motion: reduce) {
-  .swc-Popover {
-    transition: none;
-  }
-}
-
-@media (forced-colors: active) {
-  .swc-Popover {
-    border-color: CanvasText;
-  }
-
-  .swc-Popover-tip {
-    border-color: CanvasText;
-  }
 }

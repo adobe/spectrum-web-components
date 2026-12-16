@@ -13,6 +13,7 @@
 import { html, nothing } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
+import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
 
 import type { CustomPropertyCase } from '../../../../.storybook/helpers/index.js';
@@ -43,15 +44,16 @@ export default meta;
 // drops one would be a breaking change. One row per property: a reference
 // message next to the same message with that one property overridden to an
 // obviously different value, so a real difference confirms the override
-// still works. `heading`/`description`/`containerInlineSize` let a case
-// customize content only where the default short copy wouldn't make the
-// override's effect visible (e.g. line-height needs wrapped text to show a
-// difference).
+// still works. `heading`/`description`/`containerInlineSize`/`actions` let a
+// case customize content only where the default copy wouldn't make the
+// override's effect visible (e.g. line-height needs wrapped text, and the
+// content-to-actions gap needs an action).
 type IllustratedMessagePropertyCase =
   CustomPropertyCase<`--swc-illustrated-message-${string}`> & {
     heading?: string;
     description?: string;
     containerInlineSize?: string;
+    actions?: boolean;
   };
 
 const DEFAULT_HEADING = 'Illustrated message title';
@@ -100,6 +102,11 @@ const ILLUSTRATED_MESSAGE_PROPERTY_CASES: readonly IllustratedMessagePropertyCas
         'A description long enough to wrap across two lines so the line-height change is visible.',
       containerInlineSize: '160px',
     },
+    {
+      property: '--swc-illustrated-message-content-to-actions',
+      value: '10px',
+      actions: true,
+    },
   ];
 
 const renderPropertyCase = (
@@ -107,6 +114,7 @@ const renderPropertyCase = (
     heading = DEFAULT_HEADING,
     description = DEFAULT_DESCRIPTION,
     containerInlineSize,
+    actions = false,
   }: IllustratedMessagePropertyCase,
   style?: string
 ) => {
@@ -115,6 +123,13 @@ const renderPropertyCase = (
       ${illustration()}
       <h2 slot="heading">${heading}</h2>
       <span slot="description">${description}</span>
+      ${actions
+        ? html`
+            <swc-button slot="actions" variant="accent">
+              Browse files
+            </swc-button>
+          `
+        : nothing}
     </swc-illustrated-message>
   `;
   return containerInlineSize
