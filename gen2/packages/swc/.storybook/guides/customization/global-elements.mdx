@@ -171,7 +171,7 @@ Use action button styling on `<a>` or `<button>` elements. Classes use BEM-style
 
 > ⚠️ **Important:** Action-button-styled links don't support disabled or pending states. Use a `<button>` when you need them.
 
-### Base
+### Action button base
 
 {/* prettier-ignore */}
 <a href="#" class="swc-ActionButton">As link</a>
@@ -183,7 +183,7 @@ Use action button styling on `<a>` or `<button>` elements. Classes use BEM-style
 <button type="button" class="swc-ActionButton">As button</button>
 ```
 
-### Quiet
+### Action button quiet
 
 {/* prettier-ignore */}
 <a href="#" class="swc-ActionButton swc-ActionButton--quiet">As link (quiet)</a>
@@ -197,7 +197,7 @@ Use action button styling on `<a>` or `<button>` elements. Classes use BEM-style
 </button>
 ```
 
-### Disabled
+### Action button disabled
 
 | Attribute              | Use when                                                                                                     |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -218,7 +218,9 @@ Use action button styling on `<a>` or `<button>` elements. Classes use BEM-style
 </button>
 ```
 
-### Icons
+On a native `<button>`, `aria-disabled="true"` doesn't prevent clicks, so your click handler still runs. Guard the handler yourself, or use the `swc-action-button` component, which handles disabled state for you.
+
+### Action button icons
 
 {/* prettier-ignore */}
 <button type="button" class="swc-ActionButton swc-ActionButton--hasIcon">

@@ -16,6 +16,8 @@ Change the app background color, and keep the SWC stylesheet working when you re
 
 ## Set the app background color
 
+This step is optional. Skip it to keep the default background.
+
 1. Add a rule after the `swc.css` import that sets `--swc-application-background`.
 
    ```css
@@ -44,6 +46,7 @@ Skip this section unless your build reprocesses `swc.css` with PostCSS Preset En
        'logical-properties-and-values': false,
        'is-pseudo-class': false,
        'cascade-layers': false,
+       'dir-pseudo-class': false,
      },
    });
    ```
