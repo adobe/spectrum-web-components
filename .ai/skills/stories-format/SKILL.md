@@ -128,6 +128,16 @@ Only wire `argTypes.<prop>.options` when you need something the type does not ex
 
 If a control or default is missing, treat it as a manifest bug rather than a story problem. Run `yarn analyze` and read the summary: `cem.config.js` names every property whose type it could not expand into a select, and `CEM_VERBOSE=1 yarn analyze` lists the raw type-parser bails behind it.
 
+### Custom renderers and controls
+
+Generated args and controls describe the API; they do not prove that a renderer forwards those values.
+
+- Trace each exposed arg into the rendered component or operation, including manually authored markup and queue-driven examples.
+- Exercise the default renderer and each custom renderer with non-default values, then clear and reset the controls. Verify the resulting component or operation, not only the **Controls** panel.
+- Disable inherited controls that have no effect in a story, and hide their table entries when they do not describe that example.
+- Reuse a small rendering helper when multiple renderers forward the same bindings. A helper is not required for every story.
+- When fixing a broken binding, add focused regression coverage that exercises the actual story renderer, not a separately reconstructed fixture.
+
 ### Internal attributes: hide them from Controls
 
 If a component manages an **internal DOM attribute directly** via `setAttribute`/`removeAttribute` (a CSS-only state attribute that is **not** a declared `@property` and not part of the public API, such as Tooltip's `actual-placement`), and the manifest lists it, hide its row so a Controls value can't overwrite the state the component works out:

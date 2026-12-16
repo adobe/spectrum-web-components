@@ -15,6 +15,7 @@
 - [Static properties](#static-properties)
 - [Reactive properties with @property()](#reactive-properties-with-property)
 - [Default reactive property (Lit default)](#default-reactive-property-lit-default)
+- [Attribute removal and default values](#attribute-removal-and-default-values)
 - [Custom getter and setter](#custom-getter-and-setter)
 - [Backing fields](#backing-fields)
 
@@ -145,6 +146,25 @@ public indeterminate = false;
 @property({ type: Number })
 public progress = 0;
 ```
+
+## Attribute removal and default values
+
+A field initializer supplies the initial property value. It does not by itself guarantee that removing the corresponding attribute restores that value. With Lit's default string converter, attribute removal sets the property to `null`.
+
+Use `useDefault: true` when restoring the initial value on attribute removal is the intended contract and the property does not need to reflect its initial value:
+
+```ts
+@property({ type: String, reflect: true, useDefault: true })
+public label = 'Notification';
+```
+
+In this example, `label` starts as `'Notification'` without adding a `label` attribute. Setting `label="Saved"` changes the property to `'Saved'`. Removing that attribute restores `'Notification'`.
+
+`useDefault` also suppresses initial reflection when `reflect: true`. Later property changes can still reflect. Check attribute-based CSS selectors and the intended initial markup before choosing it; do not add it to every defaulted property. See [Lit's property options](https://lit.dev/docs/components/properties/#property-options).
+
+For a default-restoration contract, test the initial default, a custom attribute value, and attribute removal on the **same instance**, awaiting updates between changes. Also verify the intended initial reflection. An empty attribute (`label=""`), a removed attribute, and direct property assignment to `undefined` are distinct operations. Document and test each supported operation rather than treating them as interchangeable resets.
+
+The [attribute converters in Debug and validation](17_debug-validation.md#reusable-validation-helpers) address related but distinct requirements. `stringAttribute(whenRemoved)` and `numberAttribute(whenRemoved)` supply an explicit removal value without suppressing initial reflection. `numberAttribute` also preserves invalid numeric attribute text for validation. `useDefault` retains the initial property value and changes initial reflection; it does not replace numeric parsing or validation. Preserve the existing converter contract unless an API change is intended, and verify removal and reflection behavior rather than replacing converters with `useDefault` across components.
 
 ## Custom getter and setter
 

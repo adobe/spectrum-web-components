@@ -61,6 +61,9 @@ import { property } from 'lit/decorators.js';
 | `type` | `Function` | `String` | How to convert the attribute value |
 | `reflect` | `boolean` | `false` | Whether to reflect the property back to the attribute |
 | `attribute` | `string \| false` | derived from name | Custom attribute name, or `false` to disable |
+| `useDefault` | `boolean` | `false` | Restore the initial value on attribute removal and suppress initial reflection |
+
+Use `useDefault` only when those removal and reflection semantics match the property's contract. See [Attribute removal and default values](05_property-patterns.md#attribute-removal-and-default-values) for an example, same-instance checks, and how this differs from attribute converters.
 
 **Example — simple property with reflection (Badge.ts):**
 

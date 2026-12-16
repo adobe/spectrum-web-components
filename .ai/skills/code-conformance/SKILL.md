@@ -55,7 +55,8 @@ Reference: [Linting tools](../../../CONTRIBUTOR-DOCS/02_style-guide/03_linting-t
 **What to check:**
 
 - File organization matches the documented section order
-- Class structure follows the prescribed ordering: decorators, properties, lifecycle, render
+- Class members follow the documented sections: base classes use `API TO OVERRIDE`, `SHARED API`, and `IMPLEMENTATION`; concrete classes use `API OVERRIDES`, `API ADDITIONS` when needed, and `RENDERING & STYLING`
+- Within each section, members follow public → protected → private ordering, including public static getters such as `styles`. Static members stay in their relevant section, not in an "all statics first" group. Follow the documented getter/setter backing-field grouping
 - Registration follows [Element registration](../../../CONTRIBUTOR-DOCS/02_style-guide/02_typescript/01_file-organization.md#element-registration): the concrete class declares `tagName`, `dependencies` lists every SWC element it renders or requires, no component module imports another component's `swc-*.js` file, and `swc-<tag>.ts` only calls `Component.define()`
 - Properties use the correct decorator patterns and reflect values
 - Methods follow visibility and naming conventions
@@ -103,6 +104,7 @@ Reference: [Linting tools](../../../CONTRIBUTOR-DOCS/02_style-guide/03_linting-t
 
 - Describe/it block naming follows the documented naming conventions
 - Assertions use the prescribed utilities and matchers, not raw DOM assertions where a helper exists
+- Component hosts are acquired with `getComponent<ActualComponentType>()` or `getComponents<ActualComponentType>()` from `@swc-test-helpers/dom`, not structural casts that approximate component APIs. Ordinary queries remain valid for internal and native DOM. Initial readiness does not replace waits for later updates or transitions
 - No patterns from the flaky-tests guide are present
 - Test isolation is correct: no shared mutable state between tests
 - Coverage is meaningful — each test would catch a real regression if the behavior changed
@@ -123,6 +125,7 @@ Reference: [Linting tools](../../../CONTRIBUTOR-DOCS/02_style-guide/03_linting-t
 - No story-level JSDoc comments above any `export const` — only the meta-level JSDoc remains
 - No `section-order` parameter; no `description-only` tag
 - `flexLayout: 'row-wrap'` is used for multi-item stories
+- Exposed controls reach the rendered component or operation in the default renderer and every custom renderer, including manual markup and queue-driven demos. Verify non-default values and clear/reset behavior; disable ineffective inherited controls. Broken-binding regression tests exercise the actual story renderer. See [Custom renderers and controls](../stories-format/SKILL.md#custom-renderers-and-controls)
 - Internal DOM attributes the component writes itself via `setAttribute` (not declared `@property`, e.g. Tooltip's `actual-placement`) are declared in `argTypes` with `{ table: { disable: true }, control: false }`; otherwise the Storybook helper's attribute observer round-trips them through `args` and re-applies stale values via its `spread` directive, clobbering the component's own state
 - All examples use accessible, meaningful content: no placeholder text, no missing labels
 - Image assets use checked-in local assets rather than third-party services
