@@ -233,6 +233,12 @@ export const CustomRangeClampTest: Story = {
         await progressBar.updateComplete;
         expect(getFillEl(progressBar).style.inlineSize).toBe('50%');
         expect(roleEl.getAttribute('aria-valuetext')).toBe('50%');
+
+        // Restore finite decimal bounds so post-play axe checks don't flag
+        // scientific notation (e.g. "1.7976931348623157e+308") in ARIA attrs.
+        progressBar.minValue = 0;
+        progressBar.maxValue = 10;
+        await progressBar.updateComplete;
       }
     );
   },
