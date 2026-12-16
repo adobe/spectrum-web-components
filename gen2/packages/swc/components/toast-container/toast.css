@@ -20,12 +20,12 @@
   transition: display token("animation-duration-100") allow-discrete;
 }
 
-:host(:not([open])) {
-  display: none;
-}
-
 * {
   box-sizing: border-box;
+}
+
+:host(:not([open])) {
+  display: none;
 }
 
 .swc-Toast {

@@ -12,17 +12,19 @@
 
 import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
 import {
   SWC_TOAST_ACTION_EVENT,
   ToastBase,
 } from '@adobe/spectrum-wc-core/components/toast-container/index.js';
+import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
+import { Icon_CheckmarkCircle } from '@adobe/spectrum-wc-icons/CheckmarkCircle.js';
+import { Icon_InfoCircle } from '@adobe/spectrum-wc-icons/InfoCircle.js';
 
-import '@adobe/spectrum-wc-icons/swc-icon-alert-triangle.js';
-import '@adobe/spectrum-wc-icons/swc-icon-checkmark-circle.js';
-import '@adobe/spectrum-wc-icons/swc-icon-info-circle.js';
-import '../button/swc-button.js';
-import '../close-button/swc-close-button.js';
+import { Button } from '../button/Button.js';
+import { CloseButton } from '../close-button/CloseButton.js';
+import { Icon } from '../icon/Icon.js';
 
 import styles from './toast.css';
 
@@ -41,6 +43,9 @@ import styles from './toast.css';
  * @fires swc-toast-action - Dispatched when the optional action button is activated.
  */
 export class Toast extends ToastBase {
+  public static override readonly tagName = 'swc-toast';
+  public static override readonly dependencies = [Button, CloseButton, Icon];
+
   public static override get styles(): CSSResultArray {
     return [styles];
   }
@@ -102,27 +107,33 @@ export class Toast extends ToastBase {
     switch (this.variant) {
       case 'info':
         return html`
-          <swc-icon-info-circle
+          <swc-icon
             class="swc-Toast-icon"
             size="m"
             accessible-label=${ifDefined(accessibleLabel)}
-          ></swc-icon-info-circle>
+          >
+            ${unsafeSVG(Icon_InfoCircle())}
+          </swc-icon>
         `;
       case 'positive':
         return html`
-          <swc-icon-checkmark-circle
+          <swc-icon
             class="swc-Toast-icon"
             size="m"
             accessible-label=${ifDefined(accessibleLabel)}
-          ></swc-icon-checkmark-circle>
+          >
+            ${unsafeSVG(Icon_CheckmarkCircle())}
+          </swc-icon>
         `;
       case 'negative':
         return html`
-          <swc-icon-alert-triangle
+          <swc-icon
             class="swc-Toast-icon"
             size="m"
             accessible-label=${ifDefined(accessibleLabel)}
-          ></swc-icon-alert-triangle>
+          >
+            ${unsafeSVG(Icon_AlertTriangle())}
+          </swc-icon>
         `;
       default:
         return nothing;
