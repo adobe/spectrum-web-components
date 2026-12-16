@@ -173,7 +173,7 @@ background: var(--mod-badge-background-color-default, var(--swc-badge-background
 or:
 
 ```css
-min-block-size: var(--swc-mod-badge-height, token("component-height-100"));
+min-block-size: var(--swc-mod-badge-height, token("base-height-medium"));
 ```
 
 ### Why This Happens
@@ -200,7 +200,7 @@ min-block-size: var(--swc-mod-badge-height, token("component-height-100"));
 
 ```css
 .swc-Badge {
-  min-block-size: var(--swc-badge-height, token("component-height-100"));
+  min-block-size: var(--swc-badge-height, token("base-height-medium"));
   border-radius: var(
     --swc-badge-corner-radius,
     token("corner-radius-medium-size-medium")
@@ -245,7 +245,7 @@ classMap({
 
 ```css
 :host([size="l"]) {
-  --swc-badge-height: token("component-height-200");
+  --swc-badge-height: token("base-height-large");
 }
 ```
 
@@ -329,7 +329,7 @@ Badge size, variant, subtle, and outline states are all expressed via `:host()` 
 
 ```css
 :host([size="l"][variant="primary"]) {
-  --swc-badge-height: token("component-height-200");
+  --swc-badge-height: token("base-height-large");
 }
 ```
 
@@ -479,7 +479,7 @@ After migration, Badge relies solely on `.swc-Badge` and attributes.
 
 | Before                                                  | After                                                    |
 | ------------------------------------------------------- | -------------------------------------------------------- |
-| `var(--mod-badge-height, var(--spectrum-badge-height))` | `var(--swc-badge-height, token("component-height-100"))` |
+| `var(--mod-badge-height, var(--spectrum-badge-height))` | `var(--swc-badge-height, token("base-height-medium"))` |
 
 ## 9. Nesting compound pseudo-classes on `:host()` via CSS nesting
 
@@ -640,7 +640,7 @@ Menu Item, Radio, and Conversation Turn use this pattern. Never reset an outline
 
 ```css
 .swc-StatusLight {
-  min-block-size: var(--swc-status-light-height, token("component-height-100"));
+  min-block-size: var(--swc-status-light-height, token("base-height-medium"));
   padding-block: token("base-padding-horizontal-medium");
 }
 ```

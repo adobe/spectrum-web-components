@@ -117,6 +117,96 @@ describe('fixContent', () => {
     ]);
   });
 
+  it('keeps single quotes when normalizeQuotes is false', () => {
+    const { result } = fixContent(
+      "margin: token('old-spacing'); padding: token('removed-with-replacement');",
+      RENAMED,
+      DELETED,
+      {},
+      { normalizeQuotes: false }
+    );
+    expect(result).toBe(
+      "margin: token('spacing-300'); padding: token('replacement-token');"
+    );
+  });
+
+  it('renames generated custom property references and overrides', () => {
+    const { result, replacements } = fixContent(
+      '--swc-action-button-icon-size: var(--swc-old-spacing); --swc-old-spacing: 4px;',
+      RENAMED,
+      {}
+    );
+    expect(result).toBe(
+      '--swc-action-button-icon-size: var(--swc-spacing-300); --swc-spacing-300: 4px;'
+    );
+    expect(replacements).toEqual([
+      {
+        kind: 'renamed',
+        from: 'old-spacing',
+        to: 'spacing-300',
+        form: 'custom-property',
+      },
+      {
+        kind: 'renamed',
+        from: 'old-spacing',
+        to: 'spacing-300',
+        form: 'custom-property',
+      },
+    ]);
+  });
+
+  it('only matches complete custom property names', () => {
+    const css =
+      'a { inline-size: var(--swc-old-spacing-large); --x: var(--mod-swc-old-spacing); }';
+    const { result, replacements } = fixContent(css, RENAMED, {});
+    expect(result).toBe(css);
+    expect(replacements).toHaveLength(0);
+  });
+
+  it('replaces custom properties with a curated replacement and reports the rest', () => {
+    const { result, replacements } = fixContent(
+      'a: var(--swc-removed-with-replacement); b: var(--swc-removed-no-replacement); c: var(--swc-zero-value-token);',
+      {},
+      DELETED,
+      { 'removed-no-replacement': 'No token needed.' }
+    );
+    expect(result).toBe(
+      'a: var(--swc-replacement-token); b: var(--swc-removed-no-replacement); c: var(--swc-zero-value-token);'
+    );
+    expect(replacements).toEqual([
+      {
+        kind: 'replaced',
+        from: 'removed-with-replacement',
+        to: 'replacement-token',
+        form: 'custom-property',
+      },
+      {
+        kind: 'review',
+        from: 'removed-no-replacement',
+        comment: 'No token needed.',
+        form: 'custom-property',
+      },
+      { kind: 'review', from: 'zero-value-token', form: 'custom-property' },
+    ]);
+  });
+
+  it('reports instead of annotating when annotate is false', () => {
+    const md = 'Use `token("removed-no-replacement")` here.';
+    const { result, replacements } = fixContent(
+      md,
+      {},
+      DELETED,
+      {},
+      {
+        annotate: false,
+      }
+    );
+    expect(result).toBe(md);
+    expect(replacements).toEqual([
+      { kind: 'review', from: 'removed-no-replacement', comment: undefined },
+    ]);
+  });
+
   it('handles multiple token() calls in one string', () => {
     const css = 'padding: token("zero-value-token") token("old-spacing");';
     const { result, replacements } = fixContent(css, RENAMED, DELETED);

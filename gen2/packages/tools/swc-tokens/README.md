@@ -120,7 +120,16 @@ node scripts/fix-token-refs.js --dry-run   # preview first
 node scripts/fix-token-refs.js             # apply
 ```
 
-This handles renamed tokens, zero-value tokens, and deleted tokens with curated replacements. Deleted tokens with no known replacement are flagged with an inline `/* TODO */` comment, which includes Spectrum's deprecation comment when one exists. Review those manually.
+This handles renamed tokens, zero-value tokens, and deleted tokens with curated replacements, in both `token("…")` calls and generated custom property references such as `var(--swc-old-name)` or an override like `--swc-old-name: 4px`.
+
+By default it scans CSS, TS, JS, MDX and Markdown across `gen2/` (including stories and Storybook docs), `CONTRIBUTOR-DOCS/`, `.ai/` and the tool READMEs. It skips tool source and tests, gitignored build output, and the generated `tokens.css` and `typography.css`.
+
+Deleted tokens with no known replacement are handled differently depending on where they appear:
+
+- In CSS `token()` calls, they're flagged with an inline `/* TODO */` comment that includes Spectrum's deprecation comment when one exists.
+- In other file types, and in custom property references, they're left unchanged and listed under "References left as-is" in the output.
+
+Review both manually. If the script changes any `.ai/` sources, run `yarn ai:sync` afterward.
 
 ### Step 7: verify
 

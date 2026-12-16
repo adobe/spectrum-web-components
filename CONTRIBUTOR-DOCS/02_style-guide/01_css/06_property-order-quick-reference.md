@@ -71,7 +71,7 @@ From [badge.css](../../../gen2/packages/swc/components/badge/badge.css):
   gap: var(--swc-badge-gap, token("base-gap-medium"));
   align-items: center;
   /* Dimensions */
-  min-block-size: var(--swc-badge-height, token("component-height-100"));
+  min-block-size: var(--swc-badge-height, token("base-height-medium"));
   /* Spacing */
   padding-block: calc(var(--_swc-badge-padding-block) - var(--_swc-badge-border-width));
   padding-inline-start: calc(var(--_swc-badge-padding-inline-start) - var(--_swc-badge-border-width));
@@ -95,7 +95,7 @@ From [status-light.css](../../../gen2/packages/swc/components/status-light/statu
 ```css
 .swc-StatusLight::before {
   /* Custom properties */
-  --_swc-status-light-dot-size: var(--swc-status-light-dot-size, token("status-light-dot-size-medium"));
+  --_swc-status-light-dot-size: var(--swc-status-light-dot-size, token("ui-icon-medium"));
   /* Flex/Grid */
   flex-grow: 0;
   flex-shrink: 0;

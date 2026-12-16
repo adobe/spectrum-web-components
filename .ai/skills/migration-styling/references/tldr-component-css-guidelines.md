@@ -26,7 +26,7 @@
 .swc-Badge {
   --_swc-badge-border-width: token('border-width-200');
 
-  min-block-size: var(--swc-badge-height, token('component-height-100'));
+  min-block-size: var(--swc-badge-height, token('base-height-medium'));
   background: var(
     --swc-badge-background-color,
     token('accent-background-color-default')
@@ -34,7 +34,7 @@
 }
 
 :host([size='s']) {
-  --swc-badge-height: token('component-height-75');
+  --swc-badge-height: token('base-height-small');
 }
 
 :host([variant='positive']) {
