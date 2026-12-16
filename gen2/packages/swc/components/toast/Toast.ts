@@ -30,6 +30,7 @@ import { CloseButton } from '../close-button/CloseButton.js';
 import { Icon } from '../icon/Icon.js';
 import { UiIcon } from '../ui-icons/UiIcon.js';
 
+import visuallyHiddenStyles from '../../stylesheets/_lit-styles/visually-hidden.css';
 import styles from './toast.css';
 
 /**
@@ -60,15 +61,15 @@ export class Toast extends ToastBase {
   ];
 
   public static override get styles(): CSSResultArray {
-    return [styles];
+    return [visuallyHiddenStyles, styles];
   }
 
   protected override get internalElement(): HTMLElement | null {
     return this.shadowRoot?.querySelector('.swc-Toast') ?? null;
   }
 
-  protected override get variantIcon(): Element | null {
-    return this.shadowRoot?.querySelector('.swc-Toast-icon') ?? null;
+  protected override get statusLabelElement(): Element | null {
+    return this.shadowRoot?.querySelector('.swc-Toast-statusLabel') ?? null;
   }
 
   protected override render(): TemplateResult {
@@ -149,38 +150,45 @@ export class Toast extends ToastBase {
     );
   };
 
+  // Chrome and Edge with VoiceOver speak a labeled image's label twice inside a live region,
+  // while text is spoken once, so the icon is decorative and the status label is hidden text.
   private renderIcon(): TemplateResult | typeof nothing {
-    const accessibleLabel = this.variantIconLabel || undefined;
+    const label = this.variantIconLabel;
+    const statusLabel = label
+      ? html`
+          <span class="swc-Toast-statusLabel swc-VisuallyHidden">${label}</span>
+        `
+      : nothing;
     switch (this.variant) {
       case 'info':
         return html`
           <swc-icon
             class="swc-Toast-icon"
             size="m"
-            accessible-label=${ifDefined(accessibleLabel)}
           >
             ${unsafeSVG(Icon_InfoCircle())}
           </swc-icon>
+          ${statusLabel}
         `;
       case 'positive':
         return html`
           <swc-icon
             class="swc-Toast-icon"
             size="m"
-            accessible-label=${ifDefined(accessibleLabel)}
           >
             ${unsafeSVG(Icon_CheckmarkCircle())}
           </swc-icon>
+          ${statusLabel}
         `;
       case 'negative':
         return html`
           <swc-icon
             class="swc-Toast-icon"
             size="m"
-            accessible-label=${ifDefined(accessibleLabel)}
           >
             ${unsafeSVG(Icon_AlertTriangle())}
           </swc-icon>
+          ${statusLabel}
         `;
       default:
         return nothing;

@@ -37,7 +37,7 @@ test.describe('Toast - ARIA Snapshots', () => {
     `);
   });
 
-  // Playwright computes names without ElementInternals, so snapshots show a labeled-icon host unnamed.
+  // Playwright computes names without ElementInternals, so snapshots show a host with a status label unnamed.
   // The host's real name, which assistive technology reads, is checked from Chrome's accessibility tree below.
   test('action renders a named button between the message and close', async ({
     page,
@@ -49,15 +49,13 @@ test.describe('Toast - ARIA Snapshots', () => {
     );
     await expect(root).toMatchAriaSnapshot(`
       - alertdialog:
-        - alert:
-          - img "Information"
-          - text: File archived
+        - alert: Information File archived
         - button "Undo"
         - button "Close"
     `);
   });
 
-  test('icon-label overrides the default icon label', async ({ page }) => {
+  test('icon-label overrides the default status label', async ({ page }) => {
     const root = await gotoStory(
       page,
       'components-toast-region--toast-playground',
@@ -73,9 +71,7 @@ test.describe('Toast - ARIA Snapshots', () => {
     });
     await expect(root).toMatchAriaSnapshot(`
       - alertdialog:
-        - alert:
-          - img "Nouvelle version"
-          - text: File saved
+        - alert: Nouvelle version File saved
         - button "Close"
     `);
   });
@@ -103,7 +99,7 @@ test.describe('Toast - ARIA Snapshots', () => {
     `);
   });
 
-  // Focusing the host reads its name, so read Chrome's accessibility tree to check the icon's label leads it.
+  // Focusing the host reads its name, so read Chrome's accessibility tree to check the status label leads it.
   const hostNames = async (page: Page): Promise<(string | undefined)[]> => {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Accessibility.enable');
@@ -113,7 +109,7 @@ test.describe('Toast - ARIA Snapshots', () => {
       .map((node) => node.name?.value);
   };
 
-  test('the icon label leads the host name for each variant', async ({
+  test('the status label leads the host name for each variant', async ({
     page,
   }) => {
     await gotoStory(
@@ -169,19 +165,13 @@ test.describe('Toast - ARIA Snapshots', () => {
         - alert: Draft moved to archive
         - button "Close"
       - alertdialog:
-        - alert:
-          - img "Information"
-          - text: A new version is available
+        - alert: Information A new version is available
         - button "Close"
       - alertdialog:
-        - alert:
-          - img "Success"
-          - text: File saved
+        - alert: Success File saved
         - button "Close"
       - alertdialog:
-        - alert:
-          - img "Error"
-          - text: File could not be saved
+        - alert: Error File could not be saved
         - button "Close"
     `);
   });
