@@ -126,13 +126,13 @@ Do not include "Migration note:", "replaces legacy X", or "1st-gen vs gen2" cont
 Do not write "when to use" guidance without a verified source. Limit descriptions to:
 
 - What values are valid
-- What constraints exist between attributes (e.g., `outline` is only supported with `primary` and `secondary`)
+- What constraints exist between attributes (for example, `outline` is only supported with `primary` and `secondary`)
 - What the component does technically (behavior, ARIA semantics, timing)
 
 ```typescript
 // ❌ Bad — invented guidance
 // Small (s): Compact areas, inline actions, or dense UIs
-// Primary: Default neutral family for most actions (e.g., Save, Done, Next)
+// Primary: Default neutral family for most actions (for example, Save, Done, Next)
 
 // ✅ Good — verifiable facts
 // Buttons come in four sizes: small (s), medium (m), large (l), and extra-large (xl). Medium is the default.
@@ -152,7 +152,7 @@ Em dashes, Jira ticket references, and filler closing sentences are prohibited b
 
 The `staticColorsDemo` decorator (`gen2/packages/swc/.storybook/decorators/static-colors-demo.ts`) applies backgrounds using `> *:first-child` (dark, for `static-color="white"`) and `> *:last-child` (light, for `static-color="black"`). It expects **exactly two direct children** — one per color.
 
-If a component supports both `static-color` values **and** multiple fill styles (e.g., fill + outline), render each color group inside its own wrapper `<div>` so the decorator sees two children, not four:
+If a component supports both `static-color` values **and** multiple fill styles (for example, fill + outline), render each color group inside its own wrapper `<div>` so the decorator sees two children, not four:
 
 ```typescript
 // ✅ Correct — two direct children, each color group in its own div

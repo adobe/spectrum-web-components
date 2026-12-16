@@ -43,8 +43,6 @@
 
 .swc-ProgressCircle {
   --_swc-progress-circle-size: var(--swc-progress-circle-size, token("progress-circle-size-medium"));
-  --_swc-progress-circle-track-border-color: var(--swc-progress-circle-track-border-color, token("track-color"));
-  --_swc-progress-circle-fill-border-color: var(--swc-progress-circle-fill-border-color, token("accent-content-color-default"));
   --_swc-progress-circle-thickness: var(--swc-progress-circle-thickness, token("progress-circle-thickness-medium"));
 
   display: block;
@@ -64,12 +62,12 @@
 }
 
 .swc-ProgressCircle-track {
-  stroke: var(--_swc-progress-circle-track-border-color);
+  stroke: var(--swc-progress-circle-track-border-color, token("track-color"));
   stroke-width: var(--_swc-progress-circle-thickness);
 }
 
 .swc-ProgressCircle-fill {
-  stroke: var(--_swc-progress-circle-fill-border-color);
+  stroke: var(--swc-progress-circle-fill-border-color, token("accent-content-color-default"));
   stroke-width: var(--_swc-progress-circle-thickness);
   transform: rotate(-90deg);
   transform-origin: center;

@@ -14,6 +14,7 @@ import stylelintOrder from 'stylelint-order';
 import stylelintDeclarationStrictValue from 'stylelint-declaration-strict-value';
 import swcHeader from '@spectrum-web-components/stylelint-header-plugin';
 import propertyGroups from './linters/stylelint-property-order.js';
+import swcComponentRules from './linters/stylelint-swc-component-plugin.js';
 
 const HEADER = `/**
  * Copyright ${new Date().getFullYear()} Adobe. All rights reserved.
@@ -30,7 +31,12 @@ const HEADER = `/**
 /** @type {import('stylelint').Config} */
 export default {
   extends: ['stylelint-config-standard'],
-  plugins: [swcHeader, stylelintOrder, stylelintDeclarationStrictValue],
+  plugins: [
+    swcHeader,
+    stylelintOrder,
+    stylelintDeclarationStrictValue,
+    ...swcComponentRules,
+  ],
   rules: {
     'custom-property-pattern': [
       '^_?([a-z][a-z0-9]*)(-[a-z0-9]+)*(?:--(sizeM|sizeL|compact))?$',
@@ -105,7 +111,39 @@ export default {
             ],
             message:
               "Use a design token (CSS custom property or token() function) instead of hardcoded value for '${property}'",
-            severity: 'warning',
+          },
+        ],
+      },
+    },
+    {
+      files: [
+        'gen2/packages/swc/components/**/*.css',
+        'gen2/packages/swc/patterns/**/*.css',
+        'gen2/packages/swc/stylesheets/_lit-styles/*.css',
+      ],
+      rules: {
+        'swc/valid-token': true,
+        'swc/no-spectrum-css-artifacts': true,
+        'swc/no-private-property-on-host': true,
+        'swc/component-rule-order': true,
+        'swc/no-slot-styles': true,
+        'swc/section-banner': true,
+        'swc/no-size-suffixed-property': true,
+        'swc/no-focus-outline-removal': true,
+        'swc/important-only-on-slotted': true,
+        'swc/reduced-motion': true,
+        'swc/no-condition-after-host': true,
+        'swc/no-nested-host-pseudo': true,
+        'swc/slotted-box-sizing': true,
+        'swc/compound-class-where': true,
+        'swc/size-variant-sets-custom-properties': true,
+        'swc/exposed-property-on-host': true,
+        'swc/no-single-use-private-property': true,
+        'declaration-property-value-disallowed-list': [
+          { cursor: ['pointer'] },
+          {
+            message:
+              "Don't set cursor: pointer. gen2 components rely on the browser default cursor.",
           },
         ],
       },

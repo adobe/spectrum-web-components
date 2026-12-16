@@ -18,11 +18,3 @@
 :host([aria-hidden="true"]) {
   display: none;
 }
-
-/* ── High contrast ─────────────────────────────────────── */
-
-@media (forced-colors: active) {
-  :host {
-    color: CanvasText;
-  }
-}

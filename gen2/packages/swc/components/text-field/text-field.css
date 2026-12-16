@@ -77,13 +77,11 @@
 }
 
 /* ── Prefix ───────────────────────────────────────── */
-slot[name="prefix"] {
-  grid-area: prefix;
-}
-
-slot[name="prefix"]::slotted(*) {
+::slotted([slot="prefix"]) {
   --swc-icon-inline-size: 1lh;
   --swc-icon-block-size: 1lh;
+
+  grid-area: prefix;
 
   /* Center regardless of the slotted element's own `align-self` (e.g. avatar). */
   align-self: center;
@@ -166,7 +164,7 @@ slot[name="prefix"]::slotted(*) {
   color: token("disabled-content-color");
 }
 
-:host(:state(disabled)) slot[name="prefix"]::slotted(*) {
+:host(:state(disabled)) ::slotted([slot="prefix"]) {
   color: token("disabled-content-color");
 }
 
@@ -229,7 +227,7 @@ slot[name="prefix"]::slotted(*) {
 
   :host(:state(disabled)) .swc-TextField-input,
   :host(:state(disabled)) .swc-TextField-input::placeholder,
-  :host(:state(disabled)) slot[name="prefix"]::slotted(*) {
+  :host(:state(disabled)) ::slotted([slot="prefix"]) {
     color: GrayText;
   }
 
