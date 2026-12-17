@@ -104,6 +104,7 @@ export abstract class RadioBase extends SpectrumElement {
 
   protected readonly internals = this.attachInternals();
 
+  /** @internal */
   protected readonly press = new PressController(this, this.internals, {
     keys: [' '],
     isDisabled: () => this.effectiveDisabled,

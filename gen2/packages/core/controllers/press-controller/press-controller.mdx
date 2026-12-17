@@ -53,19 +53,21 @@ Presses are suppressed while the host is disabled (checked via `options.isDisabl
 
 ## Behaviors
 
-### Default activation keys
+### Default keys
 
-By default, unmodified `Enter` and `Space` keydowns targeting the host enter `:state(pressed)` and clear on the matching `keyup`, `Meta` `keyup` (for macOS Command-chord releases), host `blur`, owning `window` `blur`, or disconnect.
+By default, unmodified <kbd>Enter</kbd> and <kbd>Space</kbd> keydowns targeting the host enter `:state(pressed)` and clear on the matching `keyup`, <kbd>Meta</kbd> `keyup` (for macOS Command-chord releases), host `blur`, owning `window` `blur`, or disconnect.
 
-<Canvas of={Stories.Overview} />
+<Canvas of={Stories.DefaultKeys} />
 
-### Custom activation keys
+### Custom keys
 
-Pass `keys` to restrict which keys enter `:state(pressed)`—for example, `keys: [' ']` for radio buttons, where `Space` selects and `Enter` does not.
+Pass `keys` to restrict which keys enter `:state(pressed)`—for example, `keys: [' ']` for radio buttons, where <kbd>Space</kbd> selects and <kbd>Enter</kbd> does not.
 
 <Canvas of={Stories.CustomKeys} />
 
 ## Accessibility
+
+<Canvas of={Stories.Accessibility} />
 
 ### Features
 

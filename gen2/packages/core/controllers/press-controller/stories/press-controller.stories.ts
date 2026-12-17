@@ -63,17 +63,9 @@ export const Overview: Story = {
   tags: ['overview'],
 };
 
-// ──────────────────────────────
-//    BEHAVIORS STORIES
-// ──────────────────────────────
-
-export const CustomKeys: Story = {
-  render: () => html`
-    <demo-space-only-press-host></demo-space-only-press-host>
-  `,
-  tags: ['behaviors'],
-};
-CustomKeys.storyName = 'Custom keys';
+// ──────────────────────────
+//    STATES STORIES
+// ──────────────────────────
 
 export const Disabled: Story = {
   render: () => html`
@@ -83,4 +75,29 @@ export const Disabled: Story = {
     ></demo-press-host>
   `,
   tags: ['states'],
+};
+
+// ──────────────────────────────
+//    BEHAVIORS STORIES
+// ──────────────────────────────
+
+export const DefaultKeys: Story = {
+  tags: ['behaviors'],
+};
+DefaultKeys.storyName = 'Default keys';
+
+export const CustomKeys: Story = {
+  render: () => html`
+    <demo-space-only-press-host></demo-space-only-press-host>
+  `,
+  tags: ['behaviors'],
+};
+CustomKeys.storyName = 'Custom keys';
+
+// ──────────────────────────────
+//    ACCESSIBILITY STORIES
+// ──────────────────────────────
+
+export const Accessibility: Story = {
+  tags: ['a11y'],
 };

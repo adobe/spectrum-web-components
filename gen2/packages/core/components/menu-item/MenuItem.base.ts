@@ -103,6 +103,7 @@ export abstract class MenuItemBase extends SizedMixin(SpectrumElement, {
    */
   protected readonly internals = this.attachInternals();
 
+  /** @internal */
   protected readonly press = new PressController(this, this.internals);
 
   @query('slot[name="label"]')

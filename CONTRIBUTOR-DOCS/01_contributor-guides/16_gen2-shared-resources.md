@@ -48,6 +48,7 @@ Index of shared, reusable resources in gen2: controllers, mixins, utilities, and
 | `LiveSelectionController` | Coordinates single/multiple selection across event-dispatching children | `accordion` |
 | `PageScrollLockController` | Reference-counted page scroll lock for stacked blocking surfaces | `popover` |
 | `TriggerPressController` | Click-to-toggle for a trigger of a native light-dismissible surface, without the surface reopening on the click that closed it | `popover` |
+| `PressController` | Tracks keyboard pressed state on host-focused custom elements via `ElementInternals.states` (`:state(pressed)`) | `radio` (in `radio-group`), `menu-item` |
 | `PendingController` | Delayed busy-state activation, size freeze, pending accessible name | `button`, `action-button` (via `PendingMixin`) |
 | `LanguageResolutionController` | Resolves locale (from `<html lang>`, `navigator.language`, or a language-provider event) for formatting. See [Controller composition](../02_style-guide/02_typescript/14_controller-composition.md#languageresolutioncontroller) | `progress-circle`; also `progress-bar`, `meter` (via `LinearProgressMixin`) |
 | `ColorController` | `colorjs.io` conversion wrapper | none |
