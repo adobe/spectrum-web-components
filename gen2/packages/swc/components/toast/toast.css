@@ -109,6 +109,17 @@
 .swc-Toast-showAll {
   --swc-action-button-icon-size: token("ui-icon-medium");
 
+  /*
+   * Full white for 4.5:1 contrast on the info, positive, and negative backgrounds; the
+   * action button's static-white default (80% white) falls short.
+   * @todo Remove once swc-action-button's static-white content colors match the fix
+   * made for swc-button and swc-close-button (#6846).
+   */
+  --swc-action-button-content-color-default: token("transparent-static-white-1000");
+  --swc-action-button-content-color-hover: token("transparent-static-white-1000");
+  --swc-action-button-content-color-down: token("transparent-static-white-1000");
+  --swc-action-button-content-color-focus: token("transparent-static-white-1000");
+
   margin-inline-start: var(--_swc-toast-show-all-offset);
 }
 
