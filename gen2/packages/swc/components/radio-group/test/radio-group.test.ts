@@ -2480,6 +2480,15 @@ export const KeyboardPressedStateTest: Story = {
           enabled.checked,
           'modified Space does not select the radio'
         ).toBe(false);
+
+        // Modifier released before Space (Ctrl+Space keydown, then unmodified
+        // Space keyup) must also not select the radio.
+        enabled.dispatchEvent(keyEvent('keydown', ' ', { ctrlKey: true }));
+        enabled.dispatchEvent(keyEvent('keyup', ' '));
+        expect(
+          enabled.checked,
+          'Space keyup after modified keydown does not select the radio'
+        ).toBe(false);
       }
     );
 

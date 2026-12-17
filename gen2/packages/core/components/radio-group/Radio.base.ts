@@ -143,15 +143,11 @@ export abstract class RadioBase extends SpectrumElement {
     }
   };
 
-  // Activate on keyup, matching native radio behavior.
+  // Activate on keyup only if an unmodified Space keydown armed this radio's
+  // press, matching native radio behavior and ignoring orphan or modified
+  // Space shortcuts (including when the modifier is released before Space).
   private readonly handleKeyup = (event: KeyboardEvent): void => {
-    if (
-      event.key === ' ' &&
-      !event.altKey &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      !event.shiftKey
-    ) {
+    if (event.key === ' ' && this.press.pressed) {
       this.handleActivate();
     }
   };
