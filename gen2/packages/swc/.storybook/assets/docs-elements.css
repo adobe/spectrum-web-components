@@ -25,7 +25,7 @@
 .swc-DocsTable {
   margin-block: token("spacing-300");
   border: token("border-width-100") solid token("gray-300");
-  border-radius: token("corner-radius-500");
+  border-radius: token("corner-radius-300");
   overflow-x: auto;
 
   &:focus-visible {
@@ -34,18 +34,20 @@
   }
 }
 
-/* The wrapper class outranks the docs-wide row striping in preview-head.html. */
 .swc-DocsTable .swc-DocsTable-table {
   inline-size: 100%;
   margin: 0;
   font-size: token("body-size-s");
   line-height: token("line-height-200");
+  background: token("gray-25");
   border-collapse: collapse;
 
   & th,
   & td {
-    padding-block: token("spacing-200");
-    padding-inline: token("table-item-padding-regular");
+    box-sizing: border-box;
+    block-size: token("table-row-height-medium");
+    padding-block: token("spacing-100");
+    padding-inline: token("spacing-300");
     vertical-align: top;
     color: token("neutral-content-color-default");
     text-align: start;
@@ -53,9 +55,17 @@
   }
 
   & th {
+    block-size: token("component-height-100");
+    padding-block: token("spacing-75");
     font-weight: token("bold-font-weight");
+    vertical-align: middle;
     white-space: nowrap;
-    background: token("background-layer-1-color");
+    background: token("gray-75");
+  }
+
+  & code {
+    font-size: token("code-size-xs");
+    overflow-wrap: break-word;
   }
 
   & tr {
@@ -65,6 +75,10 @@
 
   & tbody tr {
     border-block-start: token("table-border-divider-width") solid token("gray-300");
+  }
+
+  & small {
+    color: token("neutral-subdued-content-color-default");
   }
 }
 

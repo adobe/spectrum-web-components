@@ -26,6 +26,7 @@ import type {
 import React from 'react';
 
 import manifest from '../../dist/custom-elements.json' with { type: 'json' };
+import { DocsTable, DocsTableHeaderCell } from './DocsElements.js';
 
 // ────────────────────────────
 //   CEM helpers
@@ -55,19 +56,6 @@ function findComponent(
 function isField(member: ClassMember): member is MemberWithReflects {
   return member.kind === 'field';
 }
-
-// ────────────────────────────
-//   Shared
-// ────────────────────────────
-
-const scrollStyle: React.CSSProperties = {
-  overflowX: 'auto',
-  width: '100%',
-};
-
-const tableStyle: React.CSSProperties = {
-  width: '100%',
-};
 
 // ────────────────────────────
 //   Sub-tables
@@ -163,86 +151,82 @@ function PropertiesTable({
       <HeaderMdx as={sectionHeadingAs} id={sectionId('properties', tagName)}>
         Properties
       </HeaderMdx>
-      <div style={scrollStyle}>
-        <table
-          style={tableStyle}
-          className="swc-ApiTable swc-Body swc-Body--sizeM"
-        >
-          <thead>
-            <tr>
-              <th>Property</th>
-              <th>Attribute</th>
-              <th>Type</th>
-              <th>Default</th>
-              <th style={{ minWidth: 300 }}>Description</th>
-            </tr>
-          </thead>
-          <tbody>
-            {props.map((prop) => {
-              const attr = attrByField.get(prop.name);
-              const argType = getArgTypeForMember(
-                argTypes,
-                prop.name,
-                attr?.name
-              );
+      <DocsTable
+        className="swc-ApiTable"
+        aria-label={tagName ? `${tagName} Properties` : 'Properties'}
+      >
+        <thead>
+          <tr>
+            <DocsTableHeaderCell>Property</DocsTableHeaderCell>
+            <DocsTableHeaderCell>Attribute</DocsTableHeaderCell>
+            <DocsTableHeaderCell>Type</DocsTableHeaderCell>
+            <DocsTableHeaderCell>Default</DocsTableHeaderCell>
+            <DocsTableHeaderCell style={{ minWidth: 240 }}>
+              Description
+            </DocsTableHeaderCell>
+          </tr>
+        </thead>
+        <tbody>
+          {props.map((prop) => {
+            const attr = attrByField.get(prop.name);
+            const argType = getArgTypeForMember(
+              argTypes,
+              prop.name,
+              attr?.name
+            );
 
-              // Prefer expanded options from argTypes, then the expanded CEM type, then
-              // the CEM type text.
-              const typeName = argType?.options
-                ? argType.options.map((o) => `'${o}'`).join(' | ')
-                : (prop.parsedType?.text ?? prop.type?.text ?? '');
+            // Prefer expanded options from argTypes, then the expanded CEM type, then
+            // the CEM type text.
+            const typeName = argType?.options
+              ? argType.options.map((o) => `'${o}'`).join(' | ')
+              : (prop.parsedType?.text ?? prop.type?.text ?? '');
 
-              return (
-                <tr key={prop.name}>
-                  <td>
+            return (
+              <tr key={prop.name}>
+                <td>
+                  <code className="swc-Code swc-Code--sizeS">{prop.name}</code>
+                </td>
+                <td>
+                  {attr ? (
+                    <>
+                      <code className="swc-Code swc-Code--sizeS">
+                        {attr.name}
+                      </code>
+                      {prop.reflects && (
+                        <small
+                          className="swc-Detail swc-Detail--sizeS"
+                          style={{ marginLeft: 4 }}
+                        >
+                          (reflects)
+                        </small>
+                      )}
+                    </>
+                  ) : (
+                    '-'
+                  )}
+                </td>
+                <td>
+                  {typeName && (
+                    <code className="swc-Code swc-Code--sizeS">{typeName}</code>
+                  )}
+                </td>
+                <td>
+                  {prop.default != null ? (
                     <code className="swc-Code swc-Code--sizeS">
-                      {prop.name}
+                      {prop.default}
                     </code>
-                  </td>
-                  <td>
-                    {attr ? (
-                      <>
-                        <code className="swc-Code swc-Code--sizeS">
-                          {attr.name}
-                        </code>
-                        {prop.reflects && (
-                          <small
-                            className="swc-Detail swc-Detail--sizeS"
-                            style={{ marginLeft: 4 }}
-                          >
-                            (reflects)
-                          </small>
-                        )}
-                      </>
-                    ) : (
-                      '-'
-                    )}
-                  </td>
-                  <td>
-                    {typeName && (
-                      <code className="swc-Code swc-Code--sizeS">
-                        {typeName}
-                      </code>
-                    )}
-                  </td>
-                  <td>
-                    {prop.default != null ? (
-                      <code className="swc-Code swc-Code--sizeS">
-                        {prop.default}
-                      </code>
-                    ) : (
-                      '-'
-                    )}
-                  </td>
-                  <td>
-                    <Description text={prop.description} />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                  ) : (
+                    '-'
+                  )}
+                </td>
+                <td>
+                  <Description text={prop.description} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </DocsTable>
     </>
   );
 }
@@ -264,33 +248,31 @@ function SlotsTable({
       <HeaderMdx as={sectionHeadingAs} id={sectionId('slots', tagName)}>
         Slots
       </HeaderMdx>
-      <div style={scrollStyle}>
-        <table
-          style={tableStyle}
-          className="swc-ApiTable swc-Body swc-Body--sizeM"
-        >
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Description</th>
+      <DocsTable
+        className="swc-ApiTable"
+        aria-label={tagName ? `${tagName} Slots` : 'Slots'}
+      >
+        <thead>
+          <tr>
+            <DocsTableHeaderCell>Name</DocsTableHeaderCell>
+            <DocsTableHeaderCell>Description</DocsTableHeaderCell>
+          </tr>
+        </thead>
+        <tbody>
+          {slots.map((slot) => (
+            <tr key={slot.name || 'default'}>
+              <td>
+                <code className="swc-Code swc-Code--sizeS">
+                  {slot.name || '(default)'}
+                </code>
+              </td>
+              <td>
+                <Description text={slot.description} />
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {slots.map((slot) => (
-              <tr key={slot.name || 'default'}>
-                <td>
-                  <code className="swc-Code swc-Code--sizeS">
-                    {slot.name || '(default)'}
-                  </code>
-                </td>
-                <td>
-                  <Description text={slot.description} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </DocsTable>
     </>
   );
 }
@@ -313,31 +295,29 @@ function EventsTable({
       <HeaderMdx as={sectionHeadingAs} id={sectionId('events', tagName)}>
         Events
       </HeaderMdx>
-      <div style={scrollStyle}>
-        <table
-          style={tableStyle}
-          className="swc-ApiTable swc-Body swc-Body--sizeM"
-        >
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Description</th>
+      <DocsTable
+        className="swc-ApiTable"
+        aria-label={tagName ? `${tagName} Events` : 'Events'}
+      >
+        <thead>
+          <tr>
+            <DocsTableHeaderCell>Name</DocsTableHeaderCell>
+            <DocsTableHeaderCell>Description</DocsTableHeaderCell>
+          </tr>
+        </thead>
+        <tbody>
+          {events.map((event) => (
+            <tr key={event.name}>
+              <td>
+                <code className="swc-Code swc-Code--sizeS">{event.name}</code>
+              </td>
+              <td>
+                <Description text={event.description} />
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {events.map((event) => (
-              <tr key={event.name}>
-                <td>
-                  <code className="swc-Code swc-Code--sizeS">{event.name}</code>
-                </td>
-                <td>
-                  <Description text={event.description} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </DocsTable>
     </>
   );
 }
@@ -362,41 +342,41 @@ function CssPropsTable({
       >
         CSS Custom Properties
       </HeaderMdx>
-      <div style={scrollStyle}>
-        <table
-          style={tableStyle}
-          className="swc-ApiTable swc-Body swc-Body--sizeM"
-        >
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Default</th>
-              <th>Description</th>
+      <DocsTable
+        className="swc-ApiTable"
+        aria-label={
+          tagName ? `${tagName} CSS custom properties` : 'CSS custom properties'
+        }
+      >
+        <thead>
+          <tr>
+            <DocsTableHeaderCell>Name</DocsTableHeaderCell>
+            <DocsTableHeaderCell>Default</DocsTableHeaderCell>
+            <DocsTableHeaderCell>Description</DocsTableHeaderCell>
+          </tr>
+        </thead>
+        <tbody>
+          {cssProps.map((prop) => (
+            <tr key={prop.name}>
+              <td>
+                <code className="swc-Code swc-Code--sizeS">{prop.name}</code>
+              </td>
+              <td>
+                {prop.default != null ? (
+                  <code className="swc-Code swc-Code--sizeS">
+                    {prop.default}
+                  </code>
+                ) : (
+                  '-'
+                )}
+              </td>
+              <td>
+                <Description text={prop.description} />
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {cssProps.map((prop) => (
-              <tr key={prop.name}>
-                <td>
-                  <code className="swc-Code swc-Code--sizeS">{prop.name}</code>
-                </td>
-                <td>
-                  {prop.default != null ? (
-                    <code className="swc-Code swc-Code--sizeS">
-                      {prop.default}
-                    </code>
-                  ) : (
-                    '-'
-                  )}
-                </td>
-                <td>
-                  <Description text={prop.description} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </DocsTable>
     </>
   );
 }
@@ -418,31 +398,29 @@ function CssPartsTable({
       <HeaderMdx as={sectionHeadingAs} id={sectionId('css-parts', tagName)}>
         CSS Parts
       </HeaderMdx>
-      <div style={scrollStyle}>
-        <table
-          style={tableStyle}
-          className="swc-ApiTable swc-Body swc-Body--sizeM"
-        >
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Description</th>
+      <DocsTable
+        className="swc-ApiTable"
+        aria-label={tagName ? `${tagName} CSS parts` : 'CSS parts'}
+      >
+        <thead>
+          <tr>
+            <DocsTableHeaderCell>Name</DocsTableHeaderCell>
+            <DocsTableHeaderCell>Description</DocsTableHeaderCell>
+          </tr>
+        </thead>
+        <tbody>
+          {cssParts.map((part) => (
+            <tr key={part.name}>
+              <td>
+                <code className="swc-Code swc-Code--sizeS">{part.name}</code>
+              </td>
+              <td>
+                <Description text={part.description} />
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {cssParts.map((part) => (
-              <tr key={part.name}>
-                <td>
-                  <code className="swc-Code swc-Code--sizeS">{part.name}</code>
-                </td>
-                <td>
-                  <Description text={part.description} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </DocsTable>
     </>
   );
 }
