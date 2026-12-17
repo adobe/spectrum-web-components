@@ -40,14 +40,26 @@ Spectrum form fields set their labelling relationship through `ElementInternals`
 
 ## What a safe exclusion looks like
 
-When you believe an axe-core violation on these components is a false positive, your test exclusion should meet every condition below.
+When you believe an axe-core violation on these components is a false positive, run the full scan and filter out only that known exception. Avoid `context.exclude` for this purpose, because it skips every rule on the element and its descendants. Match both the rule ID and the target selector:
 
-| Condition                                                                                                             | Why                                                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| It's confirmed against the linked upstream issue.                                                                     | Assumptions hide real failures, so re-test after any axe-core upgrade before you keep an old exclusion.                                |
-| It's scoped to the rule, such as `context.exclude` with `@axe-core/playwright` or a `rules` override with `jest-axe`. | A blanket rule disable hides real failures elsewhere.                                                                                  |
-| A comment next to it links the upstream axe-core issue.                                                               | You revisit it on each upgrade, and remove it once the issue ships a fix you've verified by re-running the test without the exclusion. |
-| Manual assistive technology testing confirms the field's exposure, particularly in Firefox.                           | Firefox handles `ElementInternals` ARIA less consistently than Chromium and Safari.                                                    |
+```js
+const violations = results.violations.filter(
+  (v) =>
+    !(
+      v.id === 'label' &&
+      v.nodes.every((n) => n.target.join(' ') === 'swc-textfield')
+    )
+);
+```
+
+Your exception should meet every condition below.
+
+| Condition                                                                                   | Why                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| It's confirmed against the linked upstream issue.                                           | Assumptions hide real failures, so re-test after any axe-core upgrade before you keep an old exclusion.                                                    |
+| It filters on both the rule ID and the target selector, not the whole element.              | A context exclusion skips every rule on the excluded element and its descendants, which can hide real failures. A rule-wide disable hides them everywhere. |
+| A comment next to it links the upstream axe-core issue.                                     | You revisit it on each upgrade, and remove it once the issue ships a fix you've verified by re-running the test without the exclusion.                     |
+| Manual assistive technology testing confirms the field's exposure, particularly in Firefox. | Firefox handles `ElementInternals` ARIA less consistently than Chromium and Safari.                                                                        |
 
 ## Next step
 

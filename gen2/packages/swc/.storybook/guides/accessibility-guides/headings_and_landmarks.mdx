@@ -67,13 +67,13 @@ To name a section with its heading, add `aria-labelledby` to the sectioning elem
 
 Components often compose with content you provide in light DOM, so you own the landmarks, headings, and labels around them.
 
-| Where the heading or region comes from | What to do                                                                                                                                      |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Your page shell                        | Use native landmark wrappers, such as `main` and `nav`, where you control the markup.                                                           |
-| A slotted heading                      | Slot a real `h1` to `h6` element in light DOM where the component's API allows.                                                                 |
-| A heading rendered in shadow DOM       | Set the component's `heading-level` attribute or matching property, which overrides its default level, so the rendered level fits your outline. |
+| Where the heading or region comes from | What to do                                                                                                                                            |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Your page shell                        | Use native landmark wrappers, such as `main` and `nav`, where you control the markup.                                                                 |
+| A slotted heading                      | Slot a real `h1` to `h6` element in light DOM where the component's API allows.                                                                       |
+| A heading rendered in shadow DOM       | On `swc-accordion`, set the `level` attribute (`<swc-accordion level="2">`) so every item header renders at that heading level and fits your outline. |
 
-Slot or shadow heading behavior and the exact `heading-level` or `level` API differ by component, so check each component's docs. Whichever source a heading comes from, choose levels that match the page hierarchy.
+Only `swc-accordion` takes a `level` attribute. Other components take a slotted heading, so check each component's docs for its heading slot. Whichever source a heading comes from, choose levels that match the page hierarchy.
 
 | Pattern            | What works                                                                                                                    |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
