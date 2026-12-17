@@ -43,9 +43,7 @@
   box-sizing: border-box;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   BASE BUTTON
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── Base button ─────────────────────────────────── */
 
 .swc-AiButton {
   /* Medium size. The size rules below override these. */
@@ -56,7 +54,6 @@
   --_swc-ai-button-line-height: token("line-height-font-size-100");
   --_swc-ai-button-icon-size: token("workflow-icon-medium");
   --_swc-ai-button-glow-hover-block-size: 9px;
-  --_swc-ai-button-glow-hover-inset-inline: token("spacing-200");
   --_swc-ai-button-icon-only-glow-inset-inline: 10px;
   --_swc-ai-button-icon-only-glow-hover-block-size: 22px;
   --_swc-ai-button-icon-only-glow-hover-inset-inline: token("spacing-85");
@@ -165,7 +162,7 @@
 }
 
 .swc-AiButton:active {
-  transform: perspective(var(--_swc-ai-button-min-block-size)) translate3d(0, 0, token("component-size-difference-down"));
+  transform: perspective(var(--_swc-ai-button-min-block-size)) translateZ(token("component-size-difference-down"));
 }
 
 /* The disabled design drops the tints, glow, and overlay, and dims the
@@ -289,7 +286,8 @@
 
 /* The built-in icon, or an element slotted in its place, fills the icon box. */
 .swc-AiButton-icon svg,
-slot[name="icon"]::slotted(*) {
+::slotted([slot="icon"]) {
+  box-sizing: border-box;
   display: block;
   flex-shrink: 0;
   inline-size: 100%;
@@ -297,7 +295,7 @@ slot[name="icon"]::slotted(*) {
   fill: currentcolor;
 }
 
-:host([disabled]) slot[name="icon"]::slotted(*) {
+:host([disabled]) ::slotted([slot="icon"]) {
   pointer-events: none;
 }
 
@@ -372,7 +370,7 @@ slot[name="icon"]::slotted(*) {
 @media (prefers-reduced-motion: reduce) {
   .swc-AiButton,
   .swc-AiButton-glow::after {
-    transition: none;
+    transition-duration: 0ms;
   }
 }
 
