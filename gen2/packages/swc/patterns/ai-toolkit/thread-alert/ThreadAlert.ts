@@ -14,7 +14,7 @@ import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
 import { Icon } from '@adobe/spectrum-wc/components/icon/Icon.js';
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 import { Icon_AlertDiamond } from '@adobe/spectrum-wc-icons/AlertDiamond.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 import { Icon_CheckmarkCircle } from '@adobe/spectrum-wc-icons/CheckmarkCircle.js';

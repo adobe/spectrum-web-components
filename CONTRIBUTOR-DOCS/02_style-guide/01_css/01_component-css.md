@@ -135,7 +135,7 @@ For the full list and annotated examples, see the [property order quick referenc
   display: inline-flex;
   gap: var(--swc-badge-gap, token("base-gap-medium"));
   align-items: center;
-  min-block-size: var(--swc-badge-height, token("component-height-100"));
+  min-block-size: var(--swc-badge-height, token("base-height-medium"));
   padding-block: calc(/* ... */);
   padding-inline: calc(/* ... */);
   color: var(--swc-badge-label-icon-color, token("transparent-static-white-1000"));
@@ -483,8 +483,8 @@ Size variants (s, m, l, xl) use `:host([size="..."])` and update custom properti
   --swc-status-light-padding-block: token("base-padding-vertical-small");
   --swc-status-light-top-to-dot: token("base-padding-vertical-small");
   --swc-status-light-text-to-visual: token("base-gap-small");
-  --swc-status-light-height: token("component-height-75");
-  --swc-status-light-dot-size: token("status-light-dot-size-small");
+  --swc-status-light-height: token("base-height-small");
+  --swc-status-light-dot-size: token("ui-icon-extra-small");
   --swc-status-light-font-size: token("font-size-75");
   --swc-status-light-line-height: token("line-height-font-size-75");
 }

@@ -15,11 +15,11 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
 import type { Menu } from '@adobe/spectrum-wc/components/menu/Menu.js';
-import { MENU_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu';
+import { MENU_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
-import '@adobe/spectrum-wc/components/menu/swc-menu-item.js';
+import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 import '@adobe/spectrum-wc/components/menu-separator/swc-menu-separator.js';
 
 import {
@@ -31,7 +31,7 @@ import {
 // Metadata
 
 const meta: Meta = {
-  title: 'Menu/Menu separator VRT',
+  title: 'Menu/Menu separator/Menu separator VRT',
   component: 'swc-menu-separator',
   tags: ['dev'],
 };
