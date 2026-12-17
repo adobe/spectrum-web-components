@@ -94,6 +94,9 @@ export class Toast extends ToastBase {
             class="swc-Toast-body"
             role=${ifDefined(this.announces ? 'alert' : undefined)}
             aria-atomic=${ifDefined(this.announces ? 'true' : undefined)}
+            aria-hidden=${ifDefined(
+              this.gridCell && !this.announces ? 'true' : undefined
+            )}
           >
             ${this.contentRevealed
               ? html`

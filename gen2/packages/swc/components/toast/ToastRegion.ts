@@ -74,6 +74,7 @@ export class ToastRegion extends ToastRegionBase {
 
   // The toast elements to render, by queue key, in queue order.
   private _toasts = new Map<string, Toast>();
+  private readonly _expandedArrivals = new Set<Toast>();
   private _shownKey?: string;
 
   protected override willUpdate(changes: PropertyValues): void {
@@ -85,18 +86,34 @@ export class ToastRegion extends ToastRegionBase {
     const toasts = new Map<string, Toast>();
     for (const entry of shown) {
       // Only the front toast announces. The others in the expanded list were announced when they were in front.
-      toasts.set(
-        entry.key,
-        this._toasts.get(entry.key) ?? this.createToast(entry, entry === front)
-      );
+      const existing = this._toasts.get(entry.key);
+      const toast = existing ?? this.createToast(entry, entry === front);
+      if (this.expanded && entry === front && !existing) {
+        this._expandedArrivals.add(toast);
+      }
+      toasts.set(entry.key, toast);
     }
     this._toasts = toasts;
+    if (!this.expanded) {
+      this._expandedArrivals.clear();
+    }
     for (const [key, toast] of toasts) {
       // A toast pushed back from the front stops being a live region. The reverse is never done:
       // giving an existing toast `role="alert"` can make screen readers announce it again.
-      if (key !== front?.key && toast.announces) {
+      // Expanding also silences the front toast, which already announced in the stack.
+      // Later arrivals retain their alert until another toast replaces them at the front.
+      const announced =
+        key !== front?.key ||
+        (this.expanded && !this._expandedArrivals.has(toast));
+      if (announced && toast.announces) {
         toast.announces = false;
         toast.requestUpdate();
+      }
+      toast.gridCell = this.expanded;
+      if (!this.expanded) {
+        toast.tabIndex = 0;
+      } else if (!toast.hasAttribute('tabindex')) {
+        toast.tabIndex = -1;
       }
       toast.showAllLabel =
         !this.expanded && key === front?.key && entries.length > 1
@@ -104,6 +121,15 @@ export class ToastRegion extends ToastRegionBase {
           : undefined;
       // The list opens away from the anchored edge.
       toast.showAllDirection = this.placement.startsWith('top') ? 'down' : 'up';
+    }
+    // The front toast takes over if the grid's Tab stop leaves the list.
+    const cells = [...toasts.values()];
+    if (
+      this.expanded &&
+      cells.length > 0 &&
+      !cells.some((toast) => toast.tabIndex === 0)
+    ) {
+      cells[0].tabIndex = 0;
     }
   }
 
@@ -151,6 +177,35 @@ export class ToastRegion extends ToastRegionBase {
     toast.append(message);
     return toast;
   }
+
+  // Focus on a toast or its buttons makes that toast the grid's Tab stop.
+  private readonly handleGridFocusIn = (event: FocusEvent): void => {
+    const cells = [...this._toasts.values()];
+    const focused = event.target as Toast;
+    if (!cells.includes(focused)) {
+      return;
+    }
+    for (const toast of cells) {
+      toast.tabIndex = toast === focused ? 0 : -1;
+    }
+  };
+
+  // Only toast hosts handle arrows; their buttons keep their own keyboard behavior.
+  private readonly handleGridKeyDown = (event: KeyboardEvent): void => {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+      return;
+    }
+    const cells = [...this._toasts.values()];
+    const index = cells.indexOf(event.composedPath()[0] as Toast);
+    if (index === -1) {
+      return;
+    }
+    event.preventDefault();
+    const towardFront =
+      (event.key === 'ArrowDown') !== this.placement.startsWith('top');
+    const step = towardFront ? -1 : 1;
+    cells[(index + step + cells.length) % cells.length].focus();
+  };
 
   private renderCollapsed(): TemplateResult {
     const layers = this.layerEntries.slice(0, VISIBLE_LAYER_COUNT);
@@ -206,6 +261,7 @@ export class ToastRegion extends ToastRegionBase {
           [`swc-ToastRegion--${this.placement}`]: true,
           ['swc-ToastRegion--expanded']: true,
         })}
+        role="alertdialog"
         aria-label=${this.getRegionLabel(ToastQueue.entries.length)}
         @cancel=${this.handleCancel}
         @close=${this.handleDialogClose}
@@ -217,11 +273,18 @@ export class ToastRegion extends ToastRegionBase {
         @swc-after-close=${this.handleAfterClose}
         @swc-toast-action=${this.handleAction}
       >
-        <div class="swc-ToastRegion-list">
+        <div
+          class="swc-ToastRegion-list"
+          role="grid"
+          @focusin=${this.handleGridFocusIn}
+          @keydown=${this.handleGridKeyDown}
+        >
           ${repeat(
             this._toasts,
             ([key]) => key,
-            ([, toast]) => toast
+            ([, toast]) => html`
+              <div class="swc-ToastRegion-row" role="row">${toast}</div>
+            `
           )}
         </div>
         <div class="swc-ToastRegion-controls">
