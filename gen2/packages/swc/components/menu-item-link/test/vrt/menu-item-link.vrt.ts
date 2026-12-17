@@ -30,7 +30,7 @@ import {
 } from '../../../../.storybook/helpers/index.js';
 
 const meta: Meta = {
-  title: 'Menu/Menu item link/VRT',
+  title: 'Menu/Menu item link/Menu item link VRT',
   component: 'swc-menu-item-link',
   tags: ['dev'],
 };
