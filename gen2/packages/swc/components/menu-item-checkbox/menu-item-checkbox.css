@@ -18,7 +18,7 @@
 
   inline-size: var(--_swc-menu-item-selection-size);
   block-size: var(--_swc-menu-item-selection-size);
-  color: var(--swc-menu-item-checkbox-checkmark-color, token("gray-25"));
+  color: token("gray-25");
   background-color: transparent;
   border: token("border-width-200") solid var(--swc-menu-item-checkbox-border-color-default, token("neutral-content-color-default"));
   border-radius: var(--swc-menu-item-checkbox-corner-radius, token("corner-radius-small-size-medium"));

@@ -11,7 +11,7 @@ import * as MenuItemCheckboxStories from './stories/menu-item-checkbox.stories';
 
 A menu item checkbox consists of:
 
-- **Checkbox indicator**: a decorative S2 checkbox box rendered in the `selection` grid area (`aria-hidden="true"`).
+- **Checkbox indicator**: a decorative S2 checkbox box.
 - **Label**: the row's text, slotted into the required `label` slot. It supplies the accessible name.
 - **Visual**: an optional leading icon or `swc-thumbnail`, slotted into `visual`.
 - **Description**: optional supporting text below the label, slotted into `description`.
@@ -49,9 +49,9 @@ The `<swc-menu-item-checkbox>` element implements the following accessibility fe
 
 #### ARIA implementation
 
-1. **ARIA role**: sets a fixed `role="menuitemcheckbox"` on the host; never swaps roles or nests a second interactive control.
-2. **Checked state**: reflects `checked` to `aria-checked="true"` or `"false"` (never `mixed`, `aria-selected`, or `aria-pressed`).
-3. **Accessible name and description**: taken from `label` (`ariaLabelledByElements`) and `description` + `secondary` (`ariaDescribedByElements`) via `ElementInternals`.
+1. **ARIA role**: exposes `role="menuitemcheckbox"`.
+2. **Checked state**: reflects `checked` to `aria-checked="true"` or `"false"`.
+3. **Accessible name and description**: derives the accessible name from the `label` slot and the accessible description from the `description` and `secondary` slots.
 4. **Disabled state**: `disabled` maps to `aria-disabled="true"`, keeping the row focusable in the menu's roving tabindex.
 
 #### Keyboard
@@ -62,7 +62,7 @@ The `<swc-menu-item-checkbox>` element implements the following accessibility fe
 2. <kbd>Enter</kbd> toggles `checked`, dispatches `change`, closes the menu, and
    returns focus to the trigger.
 3. Arrow keys, <kbd>Home</kbd>, and <kbd>End</kbd> move focus without changing checked state; reopening a menu with checked items focuses the first enabled checked row and scrolls it into view within the menu surface.
-4. <kbd>Escape</kbd> dismisses the menu without clearing checked states.
+4. <kbd>Esc</kbd> dismisses the menu without clearing checked states.
 
 <Canvas of={MenuItemCheckboxStories.Accessibility} />
 
