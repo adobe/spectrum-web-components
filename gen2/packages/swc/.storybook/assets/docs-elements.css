@@ -45,7 +45,7 @@
   & th,
   & td {
     box-sizing: border-box;
-    block-size: token("table-row-height-medium");
+    block-size: token("base-height-large");
     padding-block: token("spacing-100");
     padding-inline: token("spacing-300");
     vertical-align: top;
@@ -55,7 +55,7 @@
   }
 
   & th {
-    block-size: token("component-height-100");
+    block-size: token("base-height-medium");
     padding-block: token("spacing-75");
     font-weight: token("bold-font-weight");
     vertical-align: middle;
