@@ -16,7 +16,7 @@
 
 @layer swc-global-elements {.swc-ActionButton {
   --_swc-action-button-border-width: token("border-width-100");
-  --_swc-action-button-min-block-size: var(--swc-action-button-min-block-size, token("component-height-100"));
+  --_swc-action-button-min-block-size: var(--swc-action-button-min-block-size, token("base-height-medium"));
   --_swc-action-button-border-radius: var(--swc-action-button-border-radius, token("corner-radius-medium-size-medium"));
 
   -webkit-tap-highlight-color: transparent;
@@ -119,7 +119,7 @@
 }
 
 .swc-ActionButton--sizeXs {
-  --swc-action-button-min-block-size: token("component-height-50");
+  --swc-action-button-min-block-size: token("base-height-extra-small");
   --swc-action-button-font-size: token("font-size-50");
   --swc-action-button-gap: token("base-gap-extra-small");
   --swc-action-button-edge-to-text: token("base-padding-horizontal-extra-small");
@@ -130,7 +130,7 @@
 }
 
 .swc-ActionButton--sizeS {
-  --swc-action-button-min-block-size: token("component-height-75");
+  --swc-action-button-min-block-size: token("base-height-small");
   --swc-action-button-font-size: token("font-size-75");
   --swc-action-button-gap: token("base-gap-small");
   --swc-action-button-edge-to-text: token("base-padding-horizontal-small");
@@ -141,7 +141,7 @@
 }
 
 .swc-ActionButton--sizeL {
-  --swc-action-button-min-block-size: token("component-height-200");
+  --swc-action-button-min-block-size: token("base-height-large");
   --swc-action-button-font-size: token("font-size-200");
   --swc-action-button-gap: token("base-gap-large");
   --swc-action-button-edge-to-text: token("base-padding-horizontal-large");
@@ -152,7 +152,7 @@
 }
 
 .swc-ActionButton--sizeXl {
-  --swc-action-button-min-block-size: token("component-height-300");
+  --swc-action-button-min-block-size: token("base-height-extra-large");
   --swc-action-button-font-size: token("font-size-300");
   --swc-action-button-gap: token("base-gap-extra-large");
   --swc-action-button-edge-to-text: token("base-padding-horizontal-extra-large");
