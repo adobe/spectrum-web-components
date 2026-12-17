@@ -34,7 +34,7 @@ A single dense row of every permutation is hard to scan in a Chromatic diff. Use
 
 ## Story shape
 
-- `<component>.vrt.ts`: permutations for size, variant, state, anatomy, static-color, wrapping, and truncation.
+- `<component>.vrt.ts`: permutations for size, variant, state, anatomy, static-color, wrapping, and truncation. Condense stories to minimize Chromatic snapshot count: pack light sizes, dark, and RTL onto one `Permutations` story, light and dark interactive states onto one `States` story, and keep `ForcedColors` (`Forced colors`) separate rather than exporting separate `LightLtr` / `DarkLtr` / `LightRtl` stories.
 - `*-global-styles.vrt.ts`: plain global class coverage for `<a>` / `<button>` or equivalent elements.
 - `*-custom-properties.vrt.ts`: one reference/override row per public custom property.
 - `*-layout.vrt.ts`: one `LayoutContexts` story built with `layoutContexts()`, checking the host box in flex and grid parents. See the guide's [Layout contexts](../../../CONTRIBUTOR-DOCS/02_style-guide/04_testing/04_visual-regresssion-testing.md#layout-contexts) section.

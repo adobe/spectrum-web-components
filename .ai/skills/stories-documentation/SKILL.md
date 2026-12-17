@@ -767,6 +767,7 @@ Voice, tone, mechanics, and requirement levels come from the [`content-authoring
 - **Show, don't tell** - Include visual examples for every concept
 - **Consolidate variations** - Combine related options into single stories for easier comparison
 - **Think multi-audience** - Balance designer needs (visual) with developer needs (technical)
+- **Keep MDX consumer-facing** - Describe observable behavior, slots, attributes, and ARIA roles/states without leaking internal shadow-DOM structure or IDL wiring (such as "shadow root", "shadow-internal `<a>`", `ariaLabelledByElements`, `ariaDescribedByElements`, or internal roving-`tabindex` mechanics)
 
 ### Component linking
 
@@ -800,7 +801,7 @@ For interactive labels, use an [action button](../?path=/docs/components-action-
 
 ### Code examples
 
-- **Use realistic content** - Avoid placeholder text, use meaningful labels
+- **Use realistic content** - Avoid placeholder text, use meaningful labels, and keep optional slot content natural for the context (do not add redundant or awkward secondary text like `Docs` next to `Documentation` just to fill every slot in a story)
 - **Always be accessible** - Include required labels, ARIA attributes
 - **Show complete patterns** - Do not abbreviate important details
 - **Use consistent formatting** - Follow project style guidelines
