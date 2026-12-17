@@ -11,4 +11,3 @@
  */
 
 export * from './menu/Menu.js';
-export * from './menu/MenuItem.js';
