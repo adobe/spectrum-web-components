@@ -1,0 +1,97 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="CLI" />
+
+# CLI
+
+Use the `spectrum-wc` CLI (`@adobe/spectrum-wc-cli`) to look up component APIs, resolve exact registering imports, lint templates, look up Gen 1 to Gen 2 migration mappings, and configure editor and agent files. Requires Node.js 24+.
+
+## Running the CLI
+
+During this preview, run the CLI directly from a checkout of the SWC repository (the `spectrum-wc` executable name avoids colliding with `@swc/cli`):
+
+```bash
+node gen2/packages/ai/cli/bin/spectrum-wc.js --help
+```
+
+Once `@adobe/spectrum-wc-cli` is published or linked on your `PATH`, use `spectrum-wc <command>` (or `npx @adobe/spectrum-wc-cli <command>`). The examples below use `spectrum-wc`.
+
+## Look up APIs, tokens, and icons
+
+Search components by name or intent, inspect a full API record, or find Spectrum 2 tokens and icons:
+
+```bash
+spectrum-wc api.search "status"
+spectrum-wc api.get swc-button --format json
+spectrum-wc api.tokens.list accent
+spectrum-wc api.icons.list checkmark
+```
+
+## Resolve registering imports
+
+Pipe markup or pass a file path to get the exact `swc-<tag>.js` side-effect imports and base stylesheet needed to render those elements:
+
+```bash
+printf '<swc-button>Save</swc-button><swc-badge>New</swc-badge>' \
+  | spectrum-wc api.imports.get --stdin
+```
+
+## Validate templates and files
+
+Lint individual files, directories, or globs against all 22 static SWC rules:
+
+```bash
+spectrum-wc api.validate 'src/**/*.{html,ts,tsx,css}'
+```
+
+Pass `--format json` for machine-readable output (`{ status, message, result }`) in CI scripts or agent loops. Validation errors exit with status `1`.
+
+## Set up a project for editors and agents
+
+`project.setup` detects npm, Yarn, or pnpm, merges into existing configuration files without overwriting unrelated settings, and never runs a package manager. Preview changes first with `--dry-run`:
+
+```bash
+spectrum-wc project.setup ./my-app --dry-run
+spectrum-wc project.setup ./my-app
+spectrum-wc project.validate ./my-app
+```
+
+| File                                                    | What it configures                                             |
+| ------------------------------------------------------- | -------------------------------------------------------------- |
+| `.mcp.json`                                             | Registers the `spectrum-wc` MCP server for Claude Code         |
+| `.cursor/mcp.json`                                      | Registers the `spectrum-wc` MCP server for Cursor              |
+| `.codex/config.toml`                                    | Registers the `spectrum-wc` MCP server for Codex               |
+| `.vscode/settings.json`, `.vscode/swc-custom-data.json` | Adds `swc-*` tag and attribute completion in VS Code           |
+| `.agents/skills/`, `.claude/skills/`                    | Copies the `spectrum-wc` and `migrate-swc-gen1-to-gen2` skills |
+
+## Command reference
+
+| Task                                         | Command                                                              |
+| -------------------------------------------- | -------------------------------------------------------------------- |
+| List all Gen 2 components                    | `spectrum-wc api.list`                                               |
+| Search components by intent                  | `spectrum-wc api.search <query>`                                     |
+| Inspect one component API                    | `spectrum-wc api.get <tag>`                                          |
+| Search `--swc-*` design tokens               | `spectrum-wc api.tokens.list [query]`                                |
+| Search workflow icons and imports            | `spectrum-wc api.icons.list [query]`                                 |
+| Resolve exact registering imports            | `spectrum-wc api.imports.get <file \| --stdin>`                      |
+| Lint HTML, Lit, JSX, CSS, and Markdown       | `spectrum-wc api.validate <paths...>`                                |
+| Find and inspect accessible examples         | `spectrum-wc examples.list <query>`, `spectrum-wc examples.get <id>` |
+| Look up Gen 1 to Gen 2 migration mappings    | `spectrum-wc migrate.component sp-button`                            |
+| Configure MCP, skills, and VS Code metadata  | `spectrum-wc project.setup [dir]`                                    |
+| Verify project setup and theme configuration | `spectrum-wc project.validate [dir]`                                 |
+| Scaffold a starter in an empty folder        | `spectrum-wc project.create vite-ts ./my-app`                        |
+| Start the stdio MCP server                   | `spectrum-wc mcp`                                                    |
+
+## Troubleshooting
+
+| Symptom                                                  | Cause                                                        | Fix                                                                       |
+| -------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `command not found: spectrum-wc`                         | Package isn't published or linked during preview             | Run `node gen2/packages/ai/cli/bin/spectrum-wc.js` from your SWC checkout |
+| `api.get` returns bootstrap metadata with few components | The `@adobe/spectrum-wc` build output is missing             | Run `yarn workspace @adobe/spectrum-wc build` first                       |
+| Validation output shows `limited: true`                  | The sibling `@adobe/spectrum-wc-lint` package couldn't load  | Run from a full checkout that includes `gen2/packages/ai/lint`            |
+| `project.setup` stops with a JSON error                  | An existing config file contains comments or trailing commas | Switch the file to valid JSON and re-run setup                            |
+| Syntax error on startup                                  | Node.js version is older than 24                             | Upgrade to Node.js 24 or later                                            |
+
+## Related
+
+- [MCP](/docs/ai-and-tooling-mcp--docs): expose these same 14 commands as MCP tools for coding agents.

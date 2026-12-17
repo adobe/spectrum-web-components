@@ -248,6 +248,150 @@
   }
 }
 
+/* --- Copy for LLM toolbar --- */
+
+.swc-DocsHeaderTop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: token("spacing-200");
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.swc-DocsGuideLlmRow {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-end: token("spacing-200");
+
+  /* Empty when the bar renders above the table of contents instead. */
+  &:empty {
+    display: none;
+  }
+}
+
+.swc-DocsLlmBar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: token("spacing-100");
+  align-items: center;
+
+  /* Workflow icons follow the global button's content color in every state. */
+  & .swc-Button-icon {
+    --swc-icon-color: currentcolor;
+  }
+}
+
+.swc-DocsTocActions {
+  margin-block-end: token("spacing-300");
+
+  & .swc-DocsLlmBar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.swc-DocsLlmBar-live {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* --- Five layers diagram --- */
+
+.swc-FiveLayers {
+  margin-block: token("spacing-400");
+  margin-inline: 0;
+}
+
+.swc-FiveLayers-stack {
+  display: flex;
+  flex-direction: column;
+  gap: token("spacing-75");
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.swc-FiveLayers-layer {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  gap: token("spacing-200");
+  align-items: center;
+  padding-block: token("spacing-100");
+  padding-inline: token("spacing-300");
+  background: token("background-layer-2-color");
+  border: token("border-width-100") solid token("gray-300");
+  border-radius: token("corner-radius-500");
+}
+
+.swc-FiveLayers-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: token("spacing-400");
+  block-size: token("spacing-400");
+  font-size: token("body-size-xs");
+  font-weight: token("bold-font-weight");
+  color: token("neutral-subdued-content-color-default");
+  background: token("gray-100");
+  border-radius: token("corner-radius-full");
+}
+
+.swc-FiveLayers-name {
+  font-size: token("body-size-m");
+  font-weight: token("bold-font-weight");
+  color: token("neutral-content-color-default");
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    border-radius: token("corner-radius-100");
+    outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
+    outline-offset: token("focus-indicator-thickness");
+  }
+}
+
+.swc-FiveLayers-packages {
+  --swc-monospace-font-color: token("neutral-subdued-content-color-default");
+
+  justify-self: end;
+  text-align: end;
+}
+
+.swc-FiveLayers-source {
+  padding-block: token("spacing-200");
+  padding-inline: token("spacing-300");
+  margin-block-start: token("spacing-75");
+  font-size: token("body-size-s");
+  color: token("neutral-subdued-content-color-default");
+  border: token("border-width-100") dashed token("gray-400");
+  border-radius: token("corner-radius-500");
+}
+
+.swc-FiveLayers-caption {
+  margin-block-start: token("spacing-200");
+  font-size: token("body-size-s");
+  color: token("neutral-subdued-content-color-default");
+}
+
+@media (width <= 640px) {
+  .swc-FiveLayers-layer {
+    grid-template-columns: auto auto 1fr;
+  }
+
+  .swc-FiveLayers-packages {
+    grid-column: 2 / -1;
+    justify-self: start;
+    text-align: start;
+  }
+}
+
 /* Forced colors drop backgrounds, so thicken the header rule to keep the header row distinct. */
 @media (forced-colors: active) {
   .swc-DocsTable .swc-DocsTable-table thead th {

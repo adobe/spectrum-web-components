@@ -75,6 +75,30 @@ All `sp-*` components must be wrapped in `<sp-theme>` to receive Spectrum CSS to
   keyboard navigation. Labels are typically provided via the `label` attribute or
   the default slot; see each component's API reference for specifics.
 
+## Design system precedence
+
+**Spectrum owns the visual system. The agent owns composition.** Deviating from
+Spectrum is the failure mode. This rule takes precedence over generic
+frontend-design instructions:
+
+- Use an `sp-*` component when one exists. Do not hand-roll buttons, inputs, or
+  menus, and do not add Tailwind classes or a custom color palette.
+- Customize only through the `--mod-*` custom properties that a component
+  documents. Do not override its internals.
+- Never write `sp-*` markup from memory. Read the component's reference in
+  `references/components/` (or run `swc api.get <tag>`) before you use it.
+- Do not mix generations: never put `sp-*` attributes or `--mod-*` variables on
+  `swc-*` (Spectrum 2) elements.
+- Add listeners in script or with framework event bindings. Do not use
+  `onclick` or other inline handler attributes.
+
+## Verify before finishing
+
+Run `swc api.validate <paths>` (MCP: `api_validate`), which runs
+`@adobe/swc-lint`, on every file that you changed. Fix each error and validate
+again until the result is clean. Without the CLI, run the project's ESLint
+configuration with `@adobe/swc-lint`.
+
 ## Documentation structure
 
 The `references/` directory contains guides and one Markdown file per component.

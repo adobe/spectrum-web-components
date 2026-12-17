@@ -13,6 +13,7 @@ export * from './ApiTable.js';
 export * from './DocsElements.js';
 export * from './DocsFooter.js';
 export * from './DocsHeader.js';
+export * from './FiveLayersDiagram.js';
 export * from './GettingStarted.js';
 export * from './OverviewStory.js';
 export * from './SpectrumDocs.js';

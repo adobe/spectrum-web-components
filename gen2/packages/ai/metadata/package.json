@@ -1,0 +1,45 @@
+{
+  "name": "@adobe/spectrum-wc-metadata",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "author": "Adobe",
+  "homepage": "https://spectrum-web-components.adobe.com/",
+  "repository": {
+    "directory": "gen2/packages/ai/metadata",
+    "type": "git",
+    "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./search": "./src/search.js",
+    "./service": "./src/service.js",
+    "./vscode": "./src/vscode-custom-data.js"
+  },
+  "files": [
+    "src/",
+    "dist/",
+    "README.md"
+  ],
+  "scripts": {
+    "generate": "node src/generate.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "design-system",
+    "spectrum",
+    "adobe",
+    "adobe-spectrum",
+    "web components",
+    "web-components",
+    "lit-element",
+    "lit-html"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

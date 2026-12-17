@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "postToolUse": [
+      {
+        "bash": "node ./node_modules/@adobe/swc-hooks/src/post-edit-validate.js --format copilot",
+        "cwd": ".",
+        "matcher": "edit|create|apply_patch",
+        "powershell": "node .\\node_modules\\@adobe\\swc-hooks\\src\\post-edit-validate.js --format copilot",
+        "timeoutSec": 30,
+        "type": "command"
+      }
+    ]
+  },
+  "version": 1
+}

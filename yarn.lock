@@ -189,6 +189,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@adobe/spectrum-wc-cli@workspace:gen2/packages/ai/cli":
+  version: 0.0.0-use.local
+  resolution: "@adobe/spectrum-wc-cli@workspace:gen2/packages/ai/cli"
+  dependencies:
+    "@adobe/spectrum-wc-lint": "npm:0.1.0"
+    "@adobe/spectrum-wc-mcp-apps": "npm:0.1.0"
+    "@adobe/spectrum-wc-metadata": "npm:0.1.0"
+  bin:
+    spectrum-wc: ./bin/spectrum-wc.js
+  languageName: unknown
+  linkType: soft
+
 "@adobe/spectrum-wc-core@npm:2.0.0-beta.8, @adobe/spectrum-wc-core@workspace:gen2/packages/core":
   version: 0.0.0-use.local
   resolution: "@adobe/spectrum-wc-core@workspace:gen2/packages/core"
@@ -203,6 +215,25 @@ __metadata:
     typescript: "npm:5.9.2"
     vite: "npm:8.0.8"
     vite-plugin-dts: "npm:4.5.4"
+  languageName: unknown
+  linkType: soft
+
+"@adobe/spectrum-wc-design@workspace:gen2/packages/ai/design":
+  version: 0.0.0-use.local
+  resolution: "@adobe/spectrum-wc-design@workspace:gen2/packages/ai/design"
+  languageName: unknown
+  linkType: soft
+
+"@adobe/spectrum-wc-hooks@workspace:gen2/packages/ai/hooks":
+  version: 0.0.0-use.local
+  resolution: "@adobe/spectrum-wc-hooks@workspace:gen2/packages/ai/hooks"
+  peerDependencies:
+    "@adobe/spectrum-wc-lint": "*"
+  peerDependenciesMeta:
+    "@adobe/spectrum-wc-lint":
+      optional: true
+  bin:
+    swc-post-edit-validate: src/post-edit-validate.js
   languageName: unknown
   linkType: soft
 
@@ -229,6 +260,44 @@ __metadata:
     vite: "npm:8.0.8"
     vite-plugin-dts: "npm:4.5.4"
     vite-plugin-lit-css: "npm:2.2.2"
+  languageName: unknown
+  linkType: soft
+
+"@adobe/spectrum-wc-lint@npm:0.1.0, @adobe/spectrum-wc-lint@workspace:gen2/packages/ai/lint":
+  version: 0.0.0-use.local
+  resolution: "@adobe/spectrum-wc-lint@workspace:gen2/packages/ai/lint"
+  dependencies:
+    espree: "npm:^10.0.0"
+    parse5: "npm:^6.0.1 || ^7.0.0"
+    postcss: "npm:8.5.9"
+  peerDependencies:
+    "@typescript-eslint/typescript-estree": ">=6"
+    eslint: ">=9"
+  peerDependenciesMeta:
+    "@typescript-eslint/typescript-estree":
+      optional: true
+    eslint:
+      optional: true
+  languageName: unknown
+  linkType: soft
+
+"@adobe/spectrum-wc-mcp-apps@npm:0.1.0, @adobe/spectrum-wc-mcp-apps@workspace:gen2/packages/ai/mcp-apps":
+  version: 0.0.0-use.local
+  resolution: "@adobe/spectrum-wc-mcp-apps@workspace:gen2/packages/ai/mcp-apps"
+  dependencies:
+    parse5: "npm:^6.0.1 || ^7.0.0"
+  languageName: unknown
+  linkType: soft
+
+"@adobe/spectrum-wc-metadata@npm:0.1.0, @adobe/spectrum-wc-metadata@workspace:gen2/packages/ai/metadata":
+  version: 0.0.0-use.local
+  resolution: "@adobe/spectrum-wc-metadata@workspace:gen2/packages/ai/metadata"
+  languageName: unknown
+  linkType: soft
+
+"@adobe/spectrum-wc-storybook-mcp@workspace:gen2/packages/ai/storybook-mcp":
+  version: 0.0.0-use.local
+  resolution: "@adobe/spectrum-wc-storybook-mcp@workspace:gen2/packages/ai/storybook-mcp"
   languageName: unknown
   linkType: soft
 
@@ -16080,7 +16149,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"espree@npm:^10.0.1, espree@npm:^10.4.0, espree@npm:^9.6.1 || ^10.3.0, espree@npm:^9.6.1 || ^10.4.0":
+"espree@npm:^10.0.0, espree@npm:^10.0.1, espree@npm:^10.4.0, espree@npm:^9.6.1 || ^10.3.0, espree@npm:^9.6.1 || ^10.4.0":
   version: 10.4.0
   resolution: "espree@npm:10.4.0"
   dependencies:
@@ -24468,7 +24537,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"parse5@npm:^7.0.0, parse5@npm:^7.1.2, parse5@npm:^7.3.0":
+"parse5@npm:^6.0.1 || ^7.0.0, parse5@npm:^7.0.0, parse5@npm:^7.1.2, parse5@npm:^7.3.0":
   version: 7.3.0
   resolution: "parse5@npm:7.3.0"
   dependencies:

@@ -38,6 +38,27 @@ This skill covers the Spectrum 1 → Spectrum 2 migration only. Do **not** perfo
 major framework upgrades (e.g. React version bumps) as part of this migration;
 note them as recommended follow-ups in the final report instead.
 
+## Operating rules (anti-drift)
+
+**Spectrum 2 owns the visual system. The agent owns composition.** Deviating
+from Spectrum 2 is the failure mode:
+
+- Never write `swc-*` markup from memory. Get the exact mapping from
+  `swc migrate.component <sp-tag>` or the component's migration guide, and
+  confirm the Spectrum 2 API with `swc api.get <swc-tag>`.
+- Do not carry Spectrum 1 visual overrides forward as custom CSS. Map each
+  `--mod-*` override to its documented `--swc-*` property, or drop it and
+  report it.
+- Never put `--mod-*` or `--spectrum-*` variables, or `sp-*` attributes, on
+  `swc-*` elements.
+- Put `swc-theme` classes on the application root or a section container,
+  never on individual `swc-*` elements.
+- Import the registering entry `swc-<name>.js`. Importing `index.js` does not
+  register the custom element.
+- Do not add Tailwind classes, custom palettes, or hand-rolled controls to
+  replace a component that has no Gen 2 equivalent yet. Keep the `sp-*`
+  element instead.
+
 ## Step 1 — Read the overarching migration guide
 
 Before starting, read [Migrate from Gen1](references/guides/migrate-from-gen1.md).
@@ -107,9 +128,13 @@ self-hosted setup instructions.
 
 For each component to migrate:
 
-1. Open the component's migration guide from `references/components/` (e.g.
-   `references/components/badge.md`). It lists renamed attributes, removed
-   features, new additions, and a CSS custom property mapping table.
+1. Run `swc migrate.component <sp-tag>` (MCP: `migrate_component`), for example
+   `swc migrate.component sp-badge`. It returns the Gen 2 tag and import, the
+   attribute and slot changes, removed features, and the `--mod-*` to `--swc-*`
+   mapping. Without the CLI, open the component's migration guide from
+   `references/components/` (e.g. `references/components/badge.md`). It lists
+   renamed attributes, removed features, new additions, and a CSS custom
+   property mapping table.
 2. Update the import:
 
    ```ts
@@ -123,14 +148,33 @@ For each component to migrate:
 3. Rename the tag (`<sp-badge>` → `<swc-badge>`) and apply attribute renames.
 4. Replace `--mod-badge-*` CSS overrides with `--swc-badge-*` equivalents.
    See [Component styles](references/guides/customization-component-styles.md).
+5. Run `swc api.imports.get <file>` (MCP: `api_imports_get`) to confirm the
+   exact registering imports for the new markup.
+6. Run `swc api.validate <file>` (MCP: `api_validate`) before you move to the
+   next component.
 
 The tag prefix always changes from `sp-` to `swc-` across all components.
 
 ## Step 8 — Validate
 
-1. Type-check: `tsc --noEmit`
-2. Run tests covering the migrated components.
-3. Run the build and verify output.
+1. Run `swc api.validate <paths>` (MCP: `api_validate`) on every changed file.
+   It runs `@adobe/swc-lint` and reports unknown tags, attributes, and slots,
+   `--mod-*` and `--spectrum-*` overrides on `swc-*` elements, and missing
+   accessible labels.
+2. Lint with the `@adobe/swc-lint` migration preset to find what is left. It
+   flags remaining `sp-*` tags, `--mod-*` variables, Spectrum 1 CSS imports, and
+   `@spectrum-web-components/*` packages that have a Gen 2 replacement:
+
+   ```js
+   // eslint.config.js
+   import swc from '@adobe/swc-lint';
+
+   export default [swc.configs.migration];
+   ```
+
+3. Type-check: `tsc --noEmit`
+4. Run tests covering the migrated components.
+5. Run the build and verify output.
 
 Fix all failures before declaring the migration complete.
 

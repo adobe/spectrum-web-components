@@ -39,7 +39,8 @@
     "test:watch": "yarn workspace @adobe/spectrum-wc test:watch"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "packages/ai/*"
   ],
   "devDependencies": {
     "@changesets/changelog-github": "0.5.1",

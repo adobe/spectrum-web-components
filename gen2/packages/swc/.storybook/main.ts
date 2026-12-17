@@ -111,6 +111,11 @@ const GUIDES = [
     titlePrefix: 'Learn about SWC',
   },
   {
+    directory: 'ai-and-tooling',
+    files: '*.mdx',
+    titlePrefix: 'AI and tooling',
+  },
+  {
     directory: 'guides',
     files: '**/!(*documentation).mdx',
     titlePrefix: 'Guides',
@@ -388,6 +393,8 @@ const config: StorybookConfig = {
       order: [
         'Learn about SWC',
         ['Overview', 'Get started', 'Gen1 vs Gen2'],
+        'AI and tooling',
+        ['Overview', 'CLI', 'MCP', 'Skills', 'Lint', 'DESIGN.md'],
         'Resources',
         [
           'Support and compatibility',
@@ -611,6 +618,23 @@ const config: StorybookConfig = {
         ],
         'Guides',
         [
+          'Integrations',
+          [
+            'Overview',
+            'React',
+            'Next.js',
+            'Angular',
+            'Vue',
+            'Nuxt',
+            'Svelte',
+            'Preact',
+            'SolidJS',
+            'Lit and TypeScript',
+            'Static sites and server templates',
+            'CDN and import maps',
+            'Custom elements and editors',
+            'MCP Apps',
+          ],
           'Accessibility',
           [
             'Overview',
@@ -654,6 +678,8 @@ const config: StorybookConfig = {
             'Changelog strategy',
             'Gen2 shared resources',
             'Component status and since',
+            'Agent harness',
+            'Agent tooling',
           ],
           'Style guide',
           [

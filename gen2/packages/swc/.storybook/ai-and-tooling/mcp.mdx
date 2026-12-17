@@ -1,0 +1,111 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="MCP" />
+
+# MCP server
+
+Connect Claude Code, GitHub Copilot, Cursor, or Codex to the `spectrum-wc` Model Context Protocol (MCP) server for direct access to all 14 SWC tools, 4 workflow prompts, and 3 sandboxed MCP Apps previews. Requires Node.js 24+.
+
+> ⚠️ **Preview note:** `@adobe/spectrum-wc-cli` is currently a workspace package in this repository and is not published to npm yet. Point your client at `gen2/packages/ai/cli/bin/spectrum-wc.js` in a local checkout.
+
+## Client configuration
+
+The server runs locally over stdio via `spectrum-wc mcp`. Add it to your client's config file:
+
+| Client                    | Config file          | Server key                  |
+| ------------------------- | -------------------- | --------------------------- |
+| Claude Code               | `.mcp.json`          | `mcpServers.spectrum-wc`    |
+| Cursor                    | `.cursor/mcp.json`   | `mcpServers.spectrum-wc`    |
+| GitHub Copilot in VS Code | `.vscode/mcp.json`   | `servers.spectrum-wc`       |
+| Codex                     | `.codex/config.toml` | `[mcp_servers.spectrum-wc]` |
+
+### Claude Code and Cursor
+
+```json
+{
+  "mcpServers": {
+    "spectrum-wc": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/spectrum-web-components/gen2/packages/ai/cli/bin/spectrum-wc.js",
+        "mcp"
+      ]
+    }
+  }
+}
+```
+
+### GitHub Copilot in VS Code
+
+```json
+{
+  "servers": {
+    "spectrum-wc": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "/absolute/path/to/spectrum-web-components/gen2/packages/ai/cli/bin/spectrum-wc.js",
+        "mcp"
+      ]
+    }
+  }
+}
+```
+
+### Codex
+
+```toml
+[mcp_servers.spectrum-wc]
+command = "node"
+args = ["/absolute/path/to/spectrum-web-components/gen2/packages/ai/cli/bin/spectrum-wc.js", "mcp"]
+```
+
+Restart or reload MCP servers in your client, then approve `spectrum-wc` if prompted. Or run `spectrum-wc project.setup` to generate `.mcp.json`, `.cursor/mcp.json`, and `.codex/config.toml` automatically.
+
+### One-line install (after npm publish)
+
+Once `@adobe/spectrum-wc-cli` is published, register the server with one command:
+
+| Client          | Command                                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------- |
+| Claude Code CLI | `claude mcp add spectrum-wc -- npx -y @adobe/spectrum-wc-cli@latest mcp`                                      |
+| VS Code CLI     | `code --add-mcp '{"name":"spectrum-wc","command":"npx","args":["-y","@adobe/spectrum-wc-cli@latest","mcp"]}'` |
+| Gemini CLI      | `gemini mcp add spectrum-wc npx -y @adobe/spectrum-wc-cli@latest mcp`                                         |
+
+## Tools
+
+Each MCP tool maps 1:1 to a [CLI](/docs/ai-and-tooling-cli--docs) command, using underscores instead of dots (for example, `api_imports_get` calls `spectrum-wc api.imports.get`). Every tool declares explicit read-only vs. mutating MCP annotations, and write tools (`project_setup`, `project_create`) stay scoped to the workspace root.
+
+Try it right away in chat:
+
+- _"Use `api_get` to look up `swc-button`."_
+- _"Run `api_validate` on `<swc-button variant="cta">Go</swc-button>`."_
+
+## Workflow prompts
+
+Type `/swc-` in any MCP client that supports prompts:
+
+| Prompt          | What it guides the agent to do                                              |
+| --------------- | --------------------------------------------------------------------------- |
+| `/swc-artifact` | Build a single-file, zero-build Spectrum 2 prototype                        |
+| `/swc-create`   | Add `@adobe/spectrum-wc` to a new or existing app                           |
+| `/swc-doctor`   | Diagnose unstyled components, missing theme classes, fonts, or broken setup |
+| `/swc-migrate`  | Migrate `sp-*` elements and `@spectrum-web-components/*` packages to Gen 2  |
+
+## Interactive previews (MCP Apps)
+
+`examples_get`, `examples_render`, `api_tokens_list`, and `api_icons_list` return interactive MCP Apps previews (component preview stage with light/dark theme toggle, token explorer, and icon picker) in clients that support MCP Apps. Previews sanitize markup and render inside a sandboxed iframe. See [MCP Apps](/docs/guides-integrations-mcp-apps--docs) for details.
+
+## Troubleshooting
+
+| Symptom                                             | Cause                                   | Fix                                                                 |
+| --------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------- |
+| Client doesn't list `spectrum-wc`                   | Relative path or invalid JSON in config | Use an absolute path, remove JSON comments, and reload MCP servers  |
+| `npx` can't find `@adobe/spectrum-wc-cli`           | Package isn't published during preview  | Use the local `node .../bin/spectrum-wc.js` configuration above     |
+| Server exits immediately on startup                 | Node.js version is older than 24        | Upgrade to Node.js 24 or later                                      |
+| Tools return bootstrap metadata with few components | Build output is missing in the checkout | Run `yarn workspace @adobe/spectrum-wc build`                       |
+| Previews render as plain text instead of a stage    | Client doesn't support MCP Apps yet     | Use the returned HTML snippet directly, or open in an MCP Apps host |
+
+## Related
+
+- [Skills](/docs/ai-and-tooling-skills--docs): pair the MCP server with the `spectrum-wc` skill and post-edit validation hooks.

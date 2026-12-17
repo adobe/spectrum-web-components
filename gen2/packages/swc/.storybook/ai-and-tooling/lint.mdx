@@ -1,0 +1,131 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Lint" />
+
+# Lint rules
+
+`@adobe/spectrum-wc-lint` validates HTML, Lit, JSX/TSX, CSS, Markdown, and `package.json` against the live Spectrum 2 custom elements manifest and design tokens. It powers ESLint, `spectrum-wc api.validate`, the `api_validate` MCP tool, and post-edit hooks.
+
+## Supported sources
+
+| Source                           | What it parses                                                                   |
+| -------------------------------- | -------------------------------------------------------------------------------- |
+| HTML (`.html`, `.htm`)           | Full documents and fragments, including `<style>` blocks and `style` attributes  |
+| Lit `html` and `css` templates   | ESLint AST or raw JS/TS source; dynamic `${...}` expressions are skipped cleanly |
+| JSX and TSX                      | `swc-*` and `sp-*` elements plus React wrappers such as `<SwcButton>`            |
+| CSS (`.css`)                     | Custom properties, background gradients, and `display` on `swc-*` selectors      |
+| Markdown and MDX (`.md`, `.mdx`) | Fenced `html`, `xml`, `js`, `jsx`, `ts`, `tsx`, and `css` code blocks            |
+| `package.json`                   | Deprecated `@spectrum-web-components/*` dependencies                             |
+
+Every rule walks the full nested DOM tree so issues inside wrappers like `<swc-card>` are caught reliably.
+
+## ESLint flat config
+
+Works with ESLint 9+. Each preset configures JS/JSX rules and attaches the `swc/templates` processor for HTML, CSS, Markdown, MDX, and `package.json`. During this preview, import from `gen2/packages/ai/lint/src/index.js` in a checkout.
+
+```js
+// eslint.config.js
+import swc from '@adobe/spectrum-wc-lint';
+
+export default [...swc.configs.recommended];
+```
+
+| Preset        | Best for                              | Severities                                                                                    |
+| ------------- | ------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `recommended` | Most Spectrum 2 apps                  | Errors for invalid markup and a11y; warnings for styling drift; Gen 1 migration rules off     |
+| `strict`      | CI gates and agent validation loops   | Every Spectrum 2 rule is an error; Gen 1 migration rules off                                  |
+| `migration`   | Apps upgrading from `sp-*` to `swc-*` | Same as `recommended`, plus warnings for `sp-*` tags and `@spectrum-web-components/*` imports |
+
+Optional ESLint settings: `settings.swc.cemPath`, `settings.swc.tokensDir`, and `settings.swc.rootDir`.
+
+## Programmatic validator API
+
+Import from `@adobe/spectrum-wc-lint/validate` for JSON diagnostics in scripts, CI, or custom agent loops:
+
+```js
+import {
+  validateTemplate,
+  validatePaths,
+  applyFixes,
+} from '@adobe/spectrum-wc-lint/validate';
+
+const result = validateTemplate('<swc-btn variant="blue">Go</swc-btn>', {
+  lang: 'html',
+  preset: 'strict',
+});
+
+const fixed = applyFixes(source, result.diagnostics, {
+  includeSuggestions: true,
+});
+
+const report = await validatePaths(['src', 'docs/**/*.md'], {
+  preset: 'migration',
+});
+```
+
+`lang` accepts `html`, `lit`, `js`, `jsx`, `ts`, `tsx`, `css`, `markdown`, `mdx`, or `json`. `validatePaths` skips `node_modules` and `.git` automatically.
+
+## Rules (22)
+
+Severities are listed as `recommended` / `strict` / `migration`.
+
+### Component API
+
+| Rule                       | Catches                                                                         | Severity              |
+| -------------------------- | ------------------------------------------------------------------------------- | --------------------- |
+| `no-unknown-tags`          | Invented `swc-*` tags, suggesting the closest real tag                          | error / error / error |
+| `no-misprefixed-tags`      | `<spectrum-button>`, `<s2-button>`, and `sp-*` tags in Spectrum 2 templates     | error / error / error |
+| `required-attributes`      | Missing required attributes, such as `tab-id` on `<swc-tab>`                    | error / error / error |
+| `valid-attribute-values`   | Values outside the manifest union, and `disabled="false"` on boolean attributes | error / error / error |
+| `no-restricted-attributes` | Attributes not in the manifest or global HTML, ARIA, or `data-*` attributes     | warn / error / warn   |
+| `no-deprecated`            | Deprecated elements, attributes, and values (autofixes `variant="cta"`)         | warn / error / warn   |
+
+### Composition
+
+| Rule                           | Catches                                                                  | Severity              |
+| ------------------------------ | ------------------------------------------------------------------------ | --------------------- |
+| `valid-slot-names`             | `slot` values not declared by the parent component                       | error / error / error |
+| `valid-slot-children`          | Children that a named slot doesn't accept                                | error / error / error |
+| `no-invalid-parent-elements`   | Child elements placed outside their required parent (`<swc-tab>`, etc.)  | error / error / error |
+| `no-missing-slotted-elements`  | Empty required slots, such as the `label` slot of `<swc-accordion-item>` | error / error / error |
+| `no-excessive-primary-actions` | More than `max` (default `2`) accent buttons in one template             | warn / error / warn   |
+
+### Accessibility and interaction
+
+| Rule                             | Catches                                                                                       | Severity              |
+| -------------------------------- | --------------------------------------------------------------------------------------------- | --------------------- |
+| `accessible-component`           | Missing accessible names on icon-only buttons, close buttons, avatars, meters, tabs, and more | error / error / error |
+| `no-nested-interactive-elements` | Interactive controls inside interactive controls (for example `<swc-button>` inside `<a>`)    | error / error / error |
+| `no-inline-event-handlers`       | `onclick` and other inline DOM event handler attributes                                       | error / error / error |
+
+### Styling
+
+| Rule                             | Catches                                                                             | Severity              |
+| -------------------------------- | ----------------------------------------------------------------------------------- | --------------------- |
+| `no-unknown-css-variable`        | `--swc-*` properties that aren't declared component properties or Spectrum 2 tokens | warn / error / warn   |
+| `no-mod-css-var-on-gen2`         | Spectrum 1 `--mod-*` and `--spectrum-*` variables used on `swc-*` elements          | error / error / error |
+| `no-tailwind-classes`            | Tailwind utility classes applied directly to `swc-*` hosts                          | warn / error / warn   |
+| `no-custom-background-gradients` | Custom background gradients overriding Spectrum 2 surfaces                          | warn / error / warn   |
+| `no-display-override`            | `display` overrides on `swc-*` hosts (`display: none` is allowed)                   | warn / error / warn   |
+| `no-per-component-theme-class`   | `swc-theme` classes placed on individual components instead of an app root          | warn / error / warn   |
+
+### Migration
+
+| Rule                     | Catches                                                                    | Severity         |
+| ------------------------ | -------------------------------------------------------------------------- | ---------------- |
+| `no-deprecated-sp-tags`  | Spectrum 1 `sp-*` tags that have a Gen 2 replacement                       | off / off / warn |
+| `no-deprecated-packages` | `@spectrum-web-components/*` dependencies replaced by `@adobe/spectrum-wc` | off / off / warn |
+
+## Metadata resolution order
+
+Component, icon, and token descriptors load from the first available source:
+
+1. Explicit `settings.swc.cemPath` or `cemPath` validator option
+2. `SWC_LINT_CEM_PATH` environment variable
+3. `@adobe/spectrum-wc/customElements` resolved from `rootDir`
+4. Workspace build output at `gen2/packages/swc/dist`
+5. Bundled fallback `src/descriptors/snapshot.json`
+
+## Related
+
+- [CLI](/docs/ai-and-tooling-cli--docs): run these same rules from a terminal with `spectrum-wc api.validate`.

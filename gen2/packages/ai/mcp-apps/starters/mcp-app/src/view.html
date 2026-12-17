@@ -1,0 +1,301 @@
+<!doctype html>
+<!--
+Copyright 2026 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+-->
+<html lang="en" class="swc-theme swc-theme--light swc-theme--sizeM">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spectrum 2 Service Monitor MCP App</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/dist/swc.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/dist/typography.css"
+    />
+    <style>
+      :root {
+        --swc-sans-font-family-stack:
+          adobe-clean-spectrum-vf, 'Adobe Clean Spectrum VF', adobe-clean,
+          'Adobe Clean', 'Source Sans Pro', -apple-system, BlinkMacSystemFont,
+          'Segoe UI', Roboto, Ubuntu, 'Trebuchet MS', 'Lucida Grande',
+          sans-serif;
+      }
+
+      body {
+        margin: 0;
+        padding: var(--swc-spacing-300, 16px);
+        font-family: var(--swc-sans-font-family-stack);
+        background-color: var(--swc-background-base-color, rgb(255 255 255));
+        color: var(--swc-neutral-content-color-default, rgb(41 41 41));
+      }
+
+      .app-root {
+        display: flex;
+        flex-direction: column;
+        gap: var(--swc-spacing-200, 12px);
+        max-inline-size: var(--swc-mcp-max-width, 720px);
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--swc-spacing-100, 8px);
+      }
+
+      .card-content {
+        display: flex;
+        flex-direction: column;
+        gap: var(--swc-spacing-200, 12px);
+        padding: var(--swc-spacing-300, 16px);
+      }
+
+      .status-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--swc-spacing-200, 12px);
+      }
+    </style>
+    <script type="module">
+      import 'https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/components/badge/swc-badge.js/+esm';
+      import 'https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/components/button-group/swc-button-group.js/+esm';
+      import 'https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/components/button/swc-button.js/+esm';
+      import 'https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/components/card/swc-card.js/+esm';
+      import 'https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/components/divider/swc-divider.js/+esm';
+      import 'https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/components/meter/swc-meter.js/+esm';
+      import 'https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc@2.0.0-beta.7/components/status-light/swc-status-light.js/+esm';
+    </script>
+  </head>
+  <body>
+    <main class="app-root" id="app-root">
+      <div class="toolbar">
+        <strong>Spectrum 2 MCP App Starter</strong>
+        <swc-button-group>
+          <swc-button
+            data-theme="light"
+            size="s"
+            variant="secondary"
+            fill-style="outline"
+          >
+            Light
+          </swc-button>
+          <swc-button
+            data-theme="dark"
+            size="s"
+            variant="secondary"
+            fill-style="outline"
+          >
+            Dark
+          </swc-button>
+          <swc-button
+            data-theme="adaptive"
+            size="s"
+            variant="secondary"
+            fill-style="outline"
+          >
+            Adaptive
+          </swc-button>
+        </swc-button-group>
+      </div>
+
+      <swc-card>
+        <div class="card-content">
+          <div class="status-row">
+            <strong id="env-heading">Environment: production</strong>
+            <swc-badge id="status-badge" variant="positive">Healthy</swc-badge>
+          </div>
+          <swc-status-light id="status-summary" variant="positive">
+            All 16 Spectrum edge workers serving requests normally.
+          </swc-status-light>
+          <swc-divider size="s"></swc-divider>
+          <swc-meter
+            id="cpu-meter"
+            label="CPU utilization"
+            value="62"
+          ></swc-meter>
+          <swc-meter
+            id="mem-meter"
+            label="Memory utilization"
+            value="54"
+          ></swc-meter>
+          <swc-button-group>
+            <swc-button id="btn-prod" variant="accent" size="s">
+              Inspect production
+            </swc-button>
+            <swc-button
+              id="btn-staging"
+              variant="secondary"
+              fill-style="outline"
+              size="s"
+            >
+              Inspect staging
+            </swc-button>
+          </swc-button-group>
+        </div>
+      </swc-card>
+    </main>
+
+    <script type="module">
+      const hostWindow = window.parent !== window ? window.parent : null;
+      let trustedOrigin = null;
+      let nextId = 1;
+      const initId = 'init-' + nextId++;
+
+      function isSafeOrigin(origin) {
+        if (typeof origin !== 'string' || !origin) {
+          return false;
+        }
+        if (trustedOrigin && origin !== trustedOrigin) {
+          return false;
+        }
+        if (origin === 'null') {
+          return true;
+        }
+        return /^(https?|vscode-webview|app|claude|cursor):/i.test(origin);
+      }
+
+      function sendMessage(payload) {
+        if (!hostWindow) {
+          return;
+        }
+        hostWindow.postMessage(payload, trustedOrigin || '*');
+      }
+
+      function applySnapshot(snapshot) {
+        if (!snapshot || typeof snapshot !== 'object') {
+          return;
+        }
+        document.getElementById('env-heading').textContent =
+          'Environment: ' + (snapshot.environment || 'production');
+        const badge = document.getElementById('status-badge');
+        badge.textContent = snapshot.status || 'Healthy';
+        badge.setAttribute('variant', snapshot.statusVariant || 'positive');
+
+        const summary = document.getElementById('status-summary');
+        summary.textContent = snapshot.summary || '';
+        summary.setAttribute('variant', snapshot.statusVariant || 'positive');
+
+        if (typeof snapshot.cpuPercent === 'number') {
+          document
+            .getElementById('cpu-meter')
+            .setAttribute('value', String(snapshot.cpuPercent));
+        }
+        if (typeof snapshot.memoryPercent === 'number') {
+          document
+            .getElementById('mem-meter')
+            .setAttribute('value', String(snapshot.memoryPercent));
+        }
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.source !== hostWindow || !isSafeOrigin(event.origin)) {
+          return;
+        }
+        const msg = event.data;
+        if (!msg || msg.jsonrpc !== '2.0') {
+          return;
+        }
+        if (!trustedOrigin && event.origin !== 'null') {
+          trustedOrigin = event.origin;
+        }
+        if (msg.id === initId) {
+          const dims = msg.result?.hostContext?.containerDimensions;
+          if (dims?.maxWidth) {
+            document.documentElement.style.setProperty(
+              '--swc-mcp-max-width',
+              dims.maxWidth + 'px'
+            );
+          }
+          sendMessage({
+            jsonrpc: '2.0',
+            method: 'ui/notifications/initialized',
+            params: {},
+          });
+          return;
+        }
+        if (msg.method === 'ui/notifications/tool-result') {
+          applySnapshot(
+            msg.params?.structuredContent ||
+              msg.params?.result?.structuredContent
+          );
+        } else if (msg.result?.structuredContent) {
+          applySnapshot(msg.result.structuredContent);
+        }
+      });
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => {
+          sendMessage({
+            jsonrpc: '2.0',
+            method: 'ui/notifications/size-change',
+            params: {
+              width: Math.ceil(document.documentElement.scrollWidth),
+              height: Math.ceil(document.documentElement.scrollHeight),
+            },
+          });
+        }).observe(document.documentElement);
+      }
+
+      document.querySelectorAll('[data-theme]').forEach((button) => {
+        button.addEventListener('click', () => {
+          const root = document.documentElement;
+          root.classList.remove(
+            'swc-theme--light',
+            'swc-theme--dark',
+            'swc-theme--adaptive'
+          );
+          root.classList.add('swc-theme--' + button.dataset.theme);
+        });
+      });
+
+      document.getElementById('btn-prod').addEventListener('click', () => {
+        sendMessage({
+          jsonrpc: '2.0',
+          id: 'call-' + nextId++,
+          method: 'tools/call',
+          params: {
+            name: 'get_cluster_health',
+            arguments: { environment: 'production' },
+          },
+        });
+      });
+
+      document.getElementById('btn-staging').addEventListener('click', () => {
+        sendMessage({
+          jsonrpc: '2.0',
+          id: 'call-' + nextId++,
+          method: 'tools/call',
+          params: {
+            name: 'get_cluster_health',
+            arguments: { environment: 'staging' },
+          },
+        });
+      });
+
+      sendMessage({
+        jsonrpc: '2.0',
+        id: initId,
+        method: 'ui/initialize',
+        params: {
+          protocolVersion: '2025-06-18',
+          protocol: 'io.modelcontextprotocol/ui',
+          appInfo: { name: 'swc-mcp-app-starter', version: '0.1.0' },
+          appCapabilities: {},
+        },
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "name": "@adobe/spectrum-wc-storybook-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Storybook 11-compatible manifest generator and self-hosted MCP HTTP handler for Spectrum Web Components",
+  "license": "Apache-2.0",
+  "author": "Adobe",
+  "homepage": "https://spectrum-web-components.adobe.com/",
+  "repository": {
+    "directory": "gen2/packages/ai/storybook-mcp",
+    "type": "git",
+    "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/handler.js",
+    "./generate": "./src/generate-manifests.js"
+  },
+  "main": "./src/handler.js",
+  "files": [
+    "src/"
+  ],
+  "scripts": {
+    "generate": "node src/generate-manifests.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "design-system",
+    "spectrum",
+    "adobe",
+    "adobe-spectrum",
+    "web components",
+    "web-components",
+    "lit-element",
+    "lit-html"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

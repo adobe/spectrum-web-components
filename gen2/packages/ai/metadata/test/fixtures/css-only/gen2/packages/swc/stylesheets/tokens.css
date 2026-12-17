@@ -1,0 +1,4 @@
+/* Copyright 2026 Adobe. Licensed under the Apache License, Version 2.0. */
+:root {
+  --swc-test-color: light-dark(white, black);
+}

@@ -1,0 +1,120 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Skills" />
+
+# Agent skills and hooks
+
+Install SWC agent skills so coding assistants follow Spectrum 2 conventions out of the box, and add post-edit hooks to lint every change automatically.
+
+## Available skills
+
+| Skill                      | Best for                                                                   |
+| -------------------------- | -------------------------------------------------------------------------- |
+| `spectrum-wc`              | Building UI with Spectrum 2 (`swc-*`) and `@adobe/spectrum-wc`             |
+| `migrate-swc-gen1-to-gen2` | Upgrading Spectrum 1 (`sp-*` / `@spectrum-web-components/*`) to Spectrum 2 |
+| `spectrum-web-components`  | Maintaining existing Spectrum 1 (`sp-*`) applications                      |
+
+Each skill bundles a `SKILL.md` playbook plus a `references/` folder (including `choosing-components.md` with an intent tree and Gen 2 component availability boundaries).
+
+## Install skills
+
+### From the documentation site
+
+Reads the `.well-known/agent-skills/index.json` discovery endpoint and installs the skills you choose into your coding agent:
+
+```bash
+npx skills add https://spectrum-web-components.adobe.com
+```
+
+### Version-locked from npm (`node_modules`)
+
+`@adobe/spectrum-wc` ships the Gen 2 and migration skills inside `dist/skills/` so your agent's instructions always match the exact version installed in your project:
+
+```bash
+npx skills add ./node_modules/@adobe/spectrum-wc/dist/skills/spectrum-wc
+npx skills add ./node_modules/@adobe/spectrum-wc/dist/skills/migrate-swc-gen1-to-gen2
+```
+
+### Via the CLI
+
+To install skills alongside MCP and VS Code configs in one step:
+
+```bash
+spectrum-wc project.setup
+```
+
+## Post-edit validation hooks
+
+Post-edit hooks run `@adobe/spectrum-wc-lint` automatically whenever an agent creates or edits a file containing `swc-*`, `sp-*`, or `--swc-*` code, feeding diagnostics straight back to the agent in the same turn. Unrelated files are skipped with zero overhead.
+
+During this preview, `@adobe/spectrum-wc-lint` is a workspace package. Set `SWC_HOOK_LINT_MODULE` to the absolute path of `gen2/packages/ai/lint/src/validator.js` in your checkout when testing hooks locally.
+
+### Claude Code
+
+Merge into `.claude/settings.json` (team) or `.claude/settings.local.json` (personal):
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR:-.}/node_modules/@adobe/spectrum-wc-hooks/src/post-edit-validate.js\" --format claude",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### GitHub Copilot CLI and cloud agent
+
+Save as `.github/hooks/swc-validate.json`:
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "matcher": "edit|create|apply_patch",
+        "bash": "node ./node_modules/@adobe/spectrum-wc-hooks/src/post-edit-validate.js --format copilot",
+        "powershell": "node .\\node_modules\\@adobe\\spectrum-wc-hooks\\src\\post-edit-validate.js --format copilot",
+        "cwd": ".",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}
+```
+
+### Cursor
+
+Cursor hooks don't stream stdout back into the agent turn, so copy `configs/cursor-rule.mdc` from `@adobe/spectrum-wc-hooks` to `.cursor/rules/swc-validate.mdc` to instruct Cursor to run the validator after edits.
+
+### Other agents and CI
+
+Run the standalone validator directly on any list of files (exits `0` when clean, `1` on lint errors, `2` on setup error):
+
+```bash
+npx swc-post-edit-validate src/index.html src/app.ts
+```
+
+## Troubleshooting
+
+| Symptom                                       | Cause                                                               | Fix                                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Hook runs twice in Copilot CLI                | Copilot CLI reads both `.claude/settings.json` and `.github/hooks/` | Keep one config, or move the Claude hook to `.claude/settings.local.json`            |
+| Hook prints a note to stderr and skips checks | `@adobe/spectrum-wc-lint` couldn't be resolved                      | Install `@adobe/spectrum-wc-lint` or set `SWC_HOOK_LINT_MODULE`                      |
+| Hook fails in Copilot cloud agent             | Sandbox doesn't have `node_modules` installed                       | Install dependencies in `copilot-setup-steps.yml`                                    |
+| `npx skills add` finds no skills              | Network blocks `.well-known/agent-skills/index.json`                | Install from `./node_modules/@adobe/spectrum-wc/dist/skills/` or run `project.setup` |
+
+## Related
+
+- [Lint](/docs/ai-and-tooling-lint--docs): full list of the 22 checks that the hooks run.

@@ -34,6 +34,8 @@
     - [Changelog strategy](01_contributor-guides/15_changelog-strategy.md)
     - [gen2 shared resources quick reference](01_contributor-guides/16_gen2-shared-resources.md)
     - [Component status and since tags](01_contributor-guides/17_component-status-and-since.md)
+    - [Agent harness engineering](01_contributor-guides/agent-harness.md)
+    - [Agent tooling](01_contributor-guides/agent-tooling.md)
 - [Style guide](02_style-guide/README.md)
     - [gen2 CSS](02_style-guide/01_css/README.md)
     - [gen2 TypeScript](02_style-guide/02_typescript/README.md)

@@ -41,11 +41,12 @@
   "scripts": {
     "analyze": "cem analyze --config cem.config.js",
     "analyze:watch": "cem analyze --config cem.config.js --watch",
-    "build": "vite build && yarn analyze",
+    "build": "vite build && yarn analyze && yarn generate:skills",
     "clean": "rimraf dist",
     "dev": "vite build --watch",
     "dev:core": "yarn workspace @adobe/spectrum-wc-core dev",
     "generate:contributor-docs": "node .storybook/scripts/generate-contributor-docs.mjs",
+    "generate:skills": "node ../../../scripts/generate-agent-skills.mjs",
     "generate:ui-icons": "node components/ui-icons/scripts/generate-ui-icons.mjs && prettier --write \"components/ui-icons/icon-set.ts\" \"components/ui-icons/icon-set/*.ts\"",
     "storybook": "node .storybook/scripts/prepare-storybook.mjs && storybook dev -p 6006",
     "storybook:build": "yarn generate:contributor-docs && yarn analyze && storybook build",
