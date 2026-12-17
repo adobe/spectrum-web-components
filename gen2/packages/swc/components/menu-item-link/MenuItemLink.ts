@@ -11,12 +11,16 @@
  */
 
 import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
-import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
 import { MenuItemLinkBase } from '@adobe/spectrum-wc-core/components/menu-item-link/MenuItemLink.base.js';
 import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller.js';
 
+import {
+  MENU_ITEM_DESCRIPTION_SELECTOR,
+  MENU_ITEM_THUMBNAIL_SELECTOR,
+  renderMenuItemContent,
+} from '../menu-item/menu-item-template.js';
 import { UiIcon } from '../ui-icons/UiIcon.js';
 
 import visuallyHiddenStyles from '../../stylesheets/_lit-styles/visually-hidden.css';
@@ -85,13 +89,9 @@ export class MenuItemLink extends MenuItemLinkBase {
     return [visuallyHiddenStyles, itemStyles, linkStyles];
   }
 
-  private static readonly THUMBNAIL_SELECTOR = 'swc-thumbnail[slot="visual"]';
-
-  private static readonly DESCRIPTION_SELECTOR = '[slot="description"]';
-
   private readonly slotPresence = new SlotPresenceController(this, [
-    MenuItemLink.THUMBNAIL_SELECTOR,
-    MenuItemLink.DESCRIPTION_SELECTOR,
+    MENU_ITEM_THUMBNAIL_SELECTOR,
+    MENU_ITEM_DESCRIPTION_SELECTOR,
   ]);
 
   // Plain querySelector, not a cached @query, so it resolves fresh each read.
@@ -120,27 +120,15 @@ export class MenuItemLink extends MenuItemLinkBase {
         aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
         aria-current=${ifDefined(this.current ? 'page' : undefined)}
       >
-        <div
-          class=${classMap({
-            'swc-MenuItem-content': true,
-            'swc-MenuItem-content--hasThumbnail': this.slotPresence.getPresence(
-              MenuItemLink.THUMBNAIL_SELECTOR
-            ),
-            'swc-MenuItem-content--hasDescription':
-              this.slotPresence.getPresence(MenuItemLink.DESCRIPTION_SELECTOR),
-          })}
-        >
-          <slot name="visual"></slot>
-          <slot name="label" @slotchange=${this.handleTextSlotChange}></slot>
-          <slot
-            name="description"
-            @slotchange=${this.handleTextSlotChange}
-          ></slot>
-          <slot
-            name="secondary"
-            @slotchange=${this.handleTextSlotChange}
-          ></slot>
-        </div>
+        ${renderMenuItemContent({
+          hasThumbnail: this.slotPresence.getPresence(
+            MENU_ITEM_THUMBNAIL_SELECTOR
+          ),
+          hasDescription: this.slotPresence.getPresence(
+            MENU_ITEM_DESCRIPTION_SELECTOR
+          ),
+          onTextSlotChange: () => this.handleTextSlotChange(),
+        })}
         ${showLinkOut
           ? html`
               <span class="swc-MenuItemLink-decorator" aria-hidden="true">

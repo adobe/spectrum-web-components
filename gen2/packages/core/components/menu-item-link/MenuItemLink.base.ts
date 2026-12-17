@@ -18,6 +18,11 @@ import { SizedMixin } from '@adobe/spectrum-wc-core/mixins.js';
 import { validateRequiredSlot } from '@adobe/spectrum-wc-core/utils.js';
 
 import {
+  blockClickWhenDisabled,
+  getMenuItemLabelText,
+  resolveMenuItemTextSlots,
+} from '../menu-item/MenuItem.base.js';
+import {
   MENU_ITEM_VALID_SIZES,
   type MenuItemSize,
 } from '../menu-item/MenuItem.types.js';
@@ -179,13 +184,7 @@ export abstract class MenuItemLinkBase extends SizedMixin(SpectrumElement, {
    * typeahead matching.
    */
   public get labelText(): string {
-    return (
-      this.labelSlot
-        ?.assignedElements({ flatten: true })
-        .map((el) => el.textContent?.trim() ?? '')
-        .filter((text) => text !== '')
-        .join(' ') ?? ''
-    );
+    return getMenuItemLabelText(this.labelSlot);
   }
 
   // ──────────────────────
@@ -245,11 +244,7 @@ export abstract class MenuItemLinkBase extends SizedMixin(SpectrumElement, {
   };
 
   private readonly handleClickCapture = (event: Event): void => {
-    if (!this.disabled) {
-      return;
-    }
-    event.preventDefault();
-    event.stopImmediatePropagation();
+    blockClickWhenDisabled(event, this.disabled);
   };
 
   protected override firstUpdated(changedProperties: PropertyValues): void {
@@ -271,18 +266,20 @@ export abstract class MenuItemLinkBase extends SizedMixin(SpectrumElement, {
    * hidden new-tab hint.
    */
   protected syncAnchorAria(): void {
-    const label = this.labelSlot?.assignedElements({ flatten: true }) ?? [];
-    const descriptionNodes =
-      this.descriptionSlot?.assignedElements({ flatten: true }) ?? [];
-    const secondaryNodes =
-      this.secondarySlot?.assignedElements({ flatten: true }) ?? [];
-    const newTabHint =
+    const { label, description: slotDescription } = resolveMenuItemTextSlots({
+      label: this.labelSlot,
+      description: this.descriptionSlot,
+      secondary: this.secondarySlot,
+    });
+    const hasAuthoredDescription =
+      (this.descriptionSlot?.assignedElements({ flatten: true }).length ?? 0) >
+      0;
+    const description =
       this.target === '_blank' &&
-      descriptionNodes.length === 0 &&
+      !hasAuthoredDescription &&
       this.newTabHintElement
-        ? [this.newTabHintElement]
-        : [];
-    const description = [...descriptionNodes, ...newTabHint, ...secondaryNodes];
+        ? [this.newTabHintElement, ...slotDescription]
+        : slotDescription;
     const anchor = this.anchorElement as
       | (HTMLAnchorElement & ARIAElementReferences)
       | undefined;
