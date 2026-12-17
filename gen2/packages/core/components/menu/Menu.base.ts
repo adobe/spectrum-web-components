@@ -340,15 +340,21 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     for (const row of this.querySelectorAll<HTMLElement>(
       MENU_ITEM_SCOPE_SELECTOR
     )) {
-      if (
-        (row.localName.includes('-') && !row.matches(':defined')) ||
-        isRowHostHidden(row)
-      ) {
+      if (row.localName.includes('-') && !row.matches(':defined')) {
         continue;
       }
       if ('focusElement' in row) {
         const target = (row as { focusElement?: HTMLElement | null })
           .focusElement;
+        if (isRowHostHidden(row)) {
+          // Demote excluded delegated targets (including native anchors whose
+          // default tabIndex is 0) so revealing the host cannot leave two tab
+          // stops.
+          if (target && target.tabIndex === 0) {
+            target.setAttribute('tabindex', '-1');
+          }
+          continue;
+        }
         if (target) {
           this._itemHosts.set(target, row);
           items.push(target);

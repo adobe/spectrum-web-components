@@ -144,6 +144,10 @@
 
 /* ── States ──────────────────────────────────────── */
 
+:host([hidden]) {
+  display: none;
+}
+
 /* The pointer gets the colour fade back; the keyboard does not, so a row it
  * moves to is painted on the frame the key lands. */
 :host([pointer-focus]) .swc-MenuItem {

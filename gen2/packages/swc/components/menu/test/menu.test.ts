@@ -1687,6 +1687,14 @@ export const CheckedFirstFocusAndScrollTest: Story = {
             'focus skips hidden checked row 1 and lands on visible checked row 35'
           ).toBe(rows[35])
         );
+        expect(
+          getComputedStyle(rows[1]).display,
+          'hidden row is not rendered'
+        ).toBe('none');
+        expect(
+          rows[1].tabIndex,
+          'hidden row is demoted out of the tab order'
+        ).toBe(-1);
 
         await waitFor(() => {
           const surfaceRect = surface.getBoundingClientRect();
@@ -1745,9 +1753,9 @@ export const HiddenDelegatingRowSkippedTest: Story = {
 
         await waitFor(() => {
           expect(
-            anchors[0].getAttribute('tabindex'),
-            'hidden delegating row does not take the active tab stop'
-          ).not.toBe('0');
+            anchors[0].tabIndex,
+            'hidden delegating row anchor is demoted out of the tab order'
+          ).toBe(-1);
           expect(
             anchors[1].getAttribute('tabindex'),
             'first visible delegating row holds tabindex=0'
