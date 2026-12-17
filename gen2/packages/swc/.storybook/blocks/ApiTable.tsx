@@ -88,7 +88,7 @@ function Description({ text }: { text?: string }) {
       options={{
         forceInline: true,
         overrides: {
-          code: { props: { className: 'swc-Code swc-Code--sizeS' } },
+          code: { props: { className: 'swc-Code' } },
         },
       }}
     >
@@ -161,7 +161,7 @@ function PropertiesTable({
             <DocsTableHeaderCell>Attribute</DocsTableHeaderCell>
             <DocsTableHeaderCell>Type</DocsTableHeaderCell>
             <DocsTableHeaderCell>Default</DocsTableHeaderCell>
-            <DocsTableHeaderCell style={{ minWidth: 240 }}>
+            <DocsTableHeaderCell className="swc-ApiTable-description">
               Description
             </DocsTableHeaderCell>
           </tr>
@@ -184,19 +184,14 @@ function PropertiesTable({
             return (
               <tr key={prop.name}>
                 <td>
-                  <code className="swc-Code swc-Code--sizeS">{prop.name}</code>
+                  <code className="swc-Code">{prop.name}</code>
                 </td>
                 <td>
                   {attr ? (
                     <>
-                      <code className="swc-Code swc-Code--sizeS">
-                        {attr.name}
-                      </code>
+                      <code className="swc-Code">{attr.name}</code>
                       {prop.reflects && (
-                        <small
-                          className="swc-Detail swc-Detail--sizeS"
-                          style={{ marginLeft: 4 }}
-                        >
+                        <small className="swc-Detail swc-Detail--sizeS swc-ApiTable-reflects">
                           (reflects)
                         </small>
                       )}
@@ -206,15 +201,11 @@ function PropertiesTable({
                   )}
                 </td>
                 <td>
-                  {typeName && (
-                    <code className="swc-Code swc-Code--sizeS">{typeName}</code>
-                  )}
+                  {typeName && <code className="swc-Code">{typeName}</code>}
                 </td>
                 <td>
                   {prop.default != null ? (
-                    <code className="swc-Code swc-Code--sizeS">
-                      {prop.default}
-                    </code>
+                    <code className="swc-Code">{prop.default}</code>
                   ) : (
                     '-'
                   )}
@@ -262,9 +253,7 @@ function SlotsTable({
           {slots.map((slot) => (
             <tr key={slot.name || 'default'}>
               <td>
-                <code className="swc-Code swc-Code--sizeS">
-                  {slot.name || '(default)'}
-                </code>
+                <code className="swc-Code">{slot.name || '(default)'}</code>
               </td>
               <td>
                 <Description text={slot.description} />
@@ -309,7 +298,7 @@ function EventsTable({
           {events.map((event) => (
             <tr key={event.name}>
               <td>
-                <code className="swc-Code swc-Code--sizeS">{event.name}</code>
+                <code className="swc-Code">{event.name}</code>
               </td>
               <td>
                 <Description text={event.description} />
@@ -359,13 +348,11 @@ function CssPropsTable({
           {cssProps.map((prop) => (
             <tr key={prop.name}>
               <td>
-                <code className="swc-Code swc-Code--sizeS">{prop.name}</code>
+                <code className="swc-Code">{prop.name}</code>
               </td>
               <td>
                 {prop.default != null ? (
-                  <code className="swc-Code swc-Code--sizeS">
-                    {prop.default}
-                  </code>
+                  <code className="swc-Code">{prop.default}</code>
                 ) : (
                   '-'
                 )}
@@ -412,7 +399,7 @@ function CssPartsTable({
           {cssParts.map((part) => (
             <tr key={part.name}>
               <td>
-                <code className="swc-Code swc-Code--sizeS">{part.name}</code>
+                <code className="swc-Code">{part.name}</code>
               </td>
               <td>
                 <Description text={part.description} />

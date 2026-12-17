@@ -82,6 +82,14 @@
   }
 }
 
+.swc-ApiTable-description {
+  min-inline-size: 240px;
+}
+
+.swc-ApiTable-reflects {
+  margin-inline-start: token("spacing-75");
+}
+
 /* --- Callout --- */
 
 .swc-DocsCallout {
