@@ -78,6 +78,7 @@ You should see focus move to links and buttons, not only text fields, when you p
 1. Load the page and press <kbd>Tab</kbd> once. On an app page, confirm that a skip link appears.
 2. Press <kbd>Enter</kbd> on the skip link, and confirm that focus moves to the main content.
 3. Keep pressing <kbd>Tab</kbd>. Confirm that focus reaches every button, link, form control, and custom widget, and that disabled elements are skipped or clearly marked as disabled.
+   - In some components, <kbd>Tab</kbd> moves focus into the component, and then arrow keys move focus within it for selection or paging. This is called "roving tabindex," and it's expected. It's a valid alternative to <kbd>Tab</kbd> alone.
 4. At every stop, confirm that focus is visible and follows the visual layout, usually left to right and top to bottom.
 5. Press <kbd>Shift</kbd> + <kbd>Tab</kbd> back through the page, and confirm that focus never gets stuck in one section.
 
