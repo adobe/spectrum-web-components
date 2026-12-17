@@ -132,14 +132,26 @@ export abstract class RadioBase extends SpectrumElement {
 
   // Space scrolls the page on keydown; there is no native input to prevent it.
   private readonly handleKeydown = (event: KeyboardEvent): void => {
-    if (event.key === ' ') {
+    if (
+      event.key === ' ' &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey
+    ) {
       event.preventDefault();
     }
   };
 
   // Activate on keyup, matching native radio behavior.
   private readonly handleKeyup = (event: KeyboardEvent): void => {
-    if (event.key === ' ') {
+    if (
+      event.key === ' ' &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey
+    ) {
       this.handleActivate();
     }
   };

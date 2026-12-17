@@ -177,6 +177,25 @@ export const ModifiedAndRepeatPressTest: Story = {
       expect(host.matches(':state(pressed)')).toBe(false);
     });
 
+    await step(
+      'pressing or releasing a second activation key while Space is held does not prematurely release',
+      () => {
+        host.dispatchEvent(keyEvent('keydown', ' '));
+        expect(host.press.pressed).toBe(true);
+
+        host.dispatchEvent(keyEvent('keydown', 'Enter'));
+        host.dispatchEvent(keyEvent('keyup', 'Enter'));
+        expect(
+          host.press.pressed,
+          'releasing Enter does not clear a Space press'
+        ).toBe(true);
+
+        host.dispatchEvent(keyEvent('keyup', ' '));
+        expect(host.press.pressed).toBe(false);
+        expect(host.matches(':state(pressed)')).toBe(false);
+      }
+    );
+
     host.remove();
   },
 };

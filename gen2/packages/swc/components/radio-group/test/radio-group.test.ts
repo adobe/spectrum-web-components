@@ -2463,10 +2463,25 @@ export const KeyboardPressedStateTest: Story = {
       }
     );
 
-    await step('Enter does not trigger pressed state on a radio', () => {
-      enabled.dispatchEvent(keyEvent('keydown', 'Enter'));
-      expect(enabled.matches(':state(pressed)')).toBe(false);
-    });
+    await step(
+      'Enter and modified Space do not trigger pressed state on a radio',
+      async () => {
+        group.selected = '';
+        await group.updateComplete;
+        await enabled.updateComplete;
+
+        enabled.dispatchEvent(keyEvent('keydown', 'Enter'));
+        expect(enabled.matches(':state(pressed)')).toBe(false);
+
+        enabled.dispatchEvent(keyEvent('keydown', ' ', { shiftKey: true }));
+        expect(enabled.matches(':state(pressed)')).toBe(false);
+        enabled.dispatchEvent(keyEvent('keyup', ' ', { shiftKey: true }));
+        expect(
+          enabled.checked,
+          'modified Space does not select the radio'
+        ).toBe(false);
+      }
+    );
 
     await step('blur clears :state(pressed) mid-press', () => {
       enabled.focus();
