@@ -262,6 +262,11 @@
   display: flex;
   justify-content: flex-end;
   margin-block-end: token("spacing-200");
+
+  /* Empty when the bar renders above the table of contents instead. */
+  &:empty {
+    display: none;
+  }
 }
 
 .swc-DocsLlmBar {
@@ -273,6 +278,15 @@
   /* Workflow icons follow the global button's content color in every state. */
   & .swc-Button-icon {
     --swc-icon-color: currentcolor;
+  }
+}
+
+.swc-DocsTocActions {
+  margin-block-end: token("spacing-300");
+
+  & .swc-DocsLlmBar {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 

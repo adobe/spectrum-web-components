@@ -11,6 +11,7 @@
  */
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
 import '@adobe/spectrum-wc-icons/swc-icon-checkmark.js';
@@ -137,6 +138,66 @@ function extractPageMarkdownFallback(): string {
   return lines.join('\n').trim() + '\n';
 }
 
+// Storybook hides the table of contents below this width (addon-docs `Aside`).
+const TOC_HIDDEN_QUERY = '(max-width: 768px)';
+
+/**
+ * Returns a container at the top of the docs table of contents, or `null` when
+ * the page has no visible table of contents, so callers can render inline.
+ */
+function useTocSlot(): HTMLElement | null {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia(TOC_HIDDEN_QUERY);
+    let host: HTMLElement | null = null;
+    let observer: MutationObserver | null = null;
+
+    const detach = () => {
+      observer?.disconnect();
+      observer = null;
+      host?.remove();
+      host = null;
+      setSlot(null);
+    };
+
+    const attach = () => {
+      const nav = document.querySelector('.sbdocs-toc--custom nav');
+      if (!nav) {
+        return false;
+      }
+      host = document.createElement('div');
+      host.className = 'swc-DocsTocActions';
+      nav.prepend(host);
+      setSlot(host);
+      return true;
+    };
+
+    const sync = () => {
+      detach();
+      if (media.matches || attach()) {
+        return;
+      }
+      observer = new MutationObserver(() => {
+        if (attach()) {
+          observer?.disconnect();
+          observer = null;
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    };
+
+    sync();
+    media.addEventListener('change', sync);
+    return () => {
+      media.removeEventListener('change', sync);
+      detach();
+    };
+  }, []);
+
+  return slot;
+}
+
 export interface CopyForLlmProps {
   /** Path to the static Markdown mirror, for example `/reference/swc-button.md`. */
   markdownPath: string;
@@ -145,8 +206,8 @@ export interface CopyForLlmProps {
 }
 
 /**
- * Toolbar rendered at the top of docs pages with a "Copy for LLM" button and a
- * direct "View Markdown" link, mirroring React Spectrum S2's LLM ergonomics.
+ * "Copy for LLM" button and "View Markdown" link. Renders above the table of
+ * contents when one is visible, and inline where it's placed otherwise.
  */
 export const CopyForLlm = ({ markdownPath, label }: CopyForLlmProps) => {
   const [status, setStatus] = useState<'idle' | 'copying' | 'copied' | 'error'>(
@@ -204,10 +265,12 @@ export const CopyForLlm = ({ markdownPath, label }: CopyForLlmProps) => {
         ? 'Copy failed'
         : 'Copy for LLM';
 
+  const tocSlot = useTocSlot();
+
   const buttonClass =
     'swc-Button swc-Button--secondary swc-Button--outline swc-Button--sizeS swc-Button--hasIcon sb-unstyled';
 
-  return (
+  const bar = (
     <div
       className="swc-DocsLlmBar sb-unstyled"
       role="group"
@@ -242,4 +305,6 @@ export const CopyForLlm = ({ markdownPath, label }: CopyForLlmProps) => {
       </span>
     </div>
   );
+
+  return tocSlot ? createPortal(bar, tocSlot) : bar;
 };
