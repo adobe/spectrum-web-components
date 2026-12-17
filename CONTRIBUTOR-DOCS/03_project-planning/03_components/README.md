@@ -36,6 +36,8 @@
     - [Alert Banner migration roadmap](alert-banner/rendering-and-styling-migration-analysis.md)
 - Asset
     - [Asset component plan](asset/component-plan.md)
+- Asset Card
+    - [Asset card component accessibility specification](asset-card/component-accessibility-specification.md)
 - Avatar
     - [Avatar component accessibility specification](avatar/component-accessibility-specification.md)
     - [Avatar — gen2 Migration Plan](avatar/migration-plan.md)

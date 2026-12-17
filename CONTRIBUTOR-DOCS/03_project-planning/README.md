@@ -31,6 +31,7 @@
     - Action Menu
     - Alert Banner
     - Asset
+    - Asset Card
     - Avatar
     - Badge
     - Button
