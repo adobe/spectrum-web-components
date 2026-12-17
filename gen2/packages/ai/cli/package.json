@@ -4,35 +4,29 @@
   "private": true,
   "description": "One Spectrum Web Components tool registry for humans and MCP agents.",
   "license": "Apache-2.0",
-  "type": "module",
-  "exports": "./src/core/registry.js",
-  "bin": {
-    "spectrum-wc": "./bin/spectrum-wc.js"
-  },
-  "scripts": {
-    "test": "node --test test/*.test.js"
-  },
-  "engines": {
-    "node": ">=24"
-  },
   "author": "Adobe",
   "homepage": "https://spectrum-web-components.adobe.com/",
-  "bugs": {
-    "url": "https://github.com/adobe/spectrum-web-components/issues"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
   "repository": {
     "directory": "gen2/packages/ai/cli",
     "type": "git",
     "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
+  "type": "module",
+  "exports": "./src/core/registry.js",
+  "bin": {
+    "spectrum-wc": "./bin/spectrum-wc.js"
   },
   "files": [
     "bin/",
     "src/",
     "README.md"
   ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
   "dependencies": {
     "@adobe/spectrum-wc-lint": "0.1.0",
     "@adobe/spectrum-wc-mcp-apps": "0.1.0",
@@ -47,5 +41,11 @@
     "web-components",
     "lit-element",
     "lit-html"
-  ]
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

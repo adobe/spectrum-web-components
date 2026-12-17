@@ -3,6 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "license": "Apache-2.0",
+  "author": "Adobe",
+  "homepage": "https://spectrum-web-components.adobe.com/",
+  "repository": {
+    "directory": "gen2/packages/ai/metadata",
+    "type": "git",
+    "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -10,28 +20,15 @@
     "./service": "./src/service.js",
     "./vscode": "./src/vscode-custom-data.js"
   },
-  "scripts": {
-    "generate": "node src/generate.js",
-    "test": "node --test test/*.test.js"
-  },
-  "author": "Adobe",
-  "homepage": "https://spectrum-web-components.adobe.com/",
-  "bugs": {
-    "url": "https://github.com/adobe/spectrum-web-components/issues"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "repository": {
-    "directory": "gen2/packages/ai/metadata",
-    "type": "git",
-    "url": "https://github.com/adobe/spectrum-web-components.git"
-  },
   "files": [
     "src/",
     "dist/",
     "README.md"
   ],
+  "scripts": {
+    "generate": "node src/generate.js",
+    "test": "node --test test/*.test.js"
+  },
   "keywords": [
     "design-system",
     "spectrum",
@@ -41,5 +38,8 @@
     "web-components",
     "lit-element",
     "lit-html"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

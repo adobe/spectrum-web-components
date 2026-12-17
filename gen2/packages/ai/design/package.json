@@ -21,21 +21,15 @@
     "./context-docs": "./src/context-docs.js",
     "./design-md": "./src/design-md.js"
   },
+  "files": [
+    "src/",
+    "dist/"
+  ],
   "scripts": {
     "build": "node src/build.js",
     "sync:root": "node src/build.js --sync-root",
     "test": "node --test test/*.test.js"
   },
-  "engines": {
-    "node": ">=24.22.1"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "files": [
-    "src/",
-    "dist/"
-  ],
   "keywords": [
     "design-system",
     "spectrum",
@@ -45,5 +39,11 @@
     "web-components",
     "lit-element",
     "lit-html"
-  ]
+  ],
+  "engines": {
+    "node": ">=24.22.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

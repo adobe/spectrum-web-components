@@ -4,6 +4,16 @@
   "private": true,
   "description": "ESLint 9+ plugin and programmatic validator that keep human and AI-generated Spectrum Web Components markup on-system.",
   "license": "Apache-2.0",
+  "author": "Adobe",
+  "homepage": "https://spectrum-web-components.adobe.com/",
+  "repository": {
+    "directory": "gen2/packages/ai/lint",
+    "type": "git",
+    "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
   "type": "module",
   "exports": {
     ".": "./src/index.js",
@@ -37,22 +47,6 @@
       "optional": true
     }
   },
-  "engines": {
-    "node": ">=20"
-  },
-  "author": "Adobe",
-  "homepage": "https://spectrum-web-components.adobe.com/",
-  "bugs": {
-    "url": "https://github.com/adobe/spectrum-web-components/issues"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
-  "repository": {
-    "directory": "gen2/packages/ai/lint",
-    "type": "git",
-    "url": "https://github.com/adobe/spectrum-web-components.git"
-  },
   "keywords": [
     "design-system",
     "spectrum",
@@ -62,5 +56,11 @@
     "web-components",
     "lit-element",
     "lit-html"
-  ]
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

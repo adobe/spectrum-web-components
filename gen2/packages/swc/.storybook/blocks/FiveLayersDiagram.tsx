@@ -82,14 +82,16 @@ export const FiveLayersDiagram = () => (
             { variant: layer.badgeVariant, subtle: true, size: 's' },
             layer.badge
           )}
-          <code className="swc-FiveLayers-packages swc-Code swc-Code--sizeXS sb-unstyled">{layer.packages}</code>
+          <code className="swc-FiveLayers-packages swc-Code swc-Code--sizeXS sb-unstyled">
+            {layer.packages}
+          </code>
         </li>
       ))}
     </ol>
     <div className="swc-FiveLayers-source">
       Component source and{' '}
-      <code className="swc-Code swc-Code--sizeS sb-unstyled">--swc-*</code> tokens, compiled into the
-      custom elements manifest
+      <code className="swc-Code swc-Code--sizeS sb-unstyled">--swc-*</code>{' '}
+      tokens, compiled into the custom elements manifest
     </div>
     <figcaption className="swc-FiveLayers-caption">
       Each layer reads only the layer below it, so a rule fix in one place
