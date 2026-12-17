@@ -121,6 +121,8 @@
     - [Menu item link component accessibility specification](menu-item-link/component-accessibility-specification.md)
 - Menu Item Radio
     - [Menu item radio component accessibility specification](menu-item-radio/component-accessibility-specification.md)
+- Menu Section
+    - [Menu section migration plan](menu-section/migration-plan.md)
 - Menu Separator
     - [Menu separator component accessibility specification](menu-separator/component-accessibility-specification.md)
     - [Menu separator migration plan](menu-separator/migration-plan.md)

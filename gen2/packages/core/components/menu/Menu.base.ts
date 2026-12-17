@@ -37,10 +37,12 @@ import {
 } from '@adobe/spectrum-wc-core/utils.js';
 
 import { isMenuActivationKey } from '../menu-item/MenuItem.base.js';
+import { MENU_SECTION_SLOTCHANGE_EVENT } from '../menu-section/MenuSection.base.js';
 import {
   MENU_ALLOWED_CHILDREN,
   MENU_ITEM_TAGS,
   MENU_PLACEMENTS,
+  MENU_SECTION_TAG,
   MENU_VALID_SIZES,
   type MenuActivationInput,
   type MenuPlacement,
@@ -139,10 +141,24 @@ export const shouldCloseOnActivate = (
   return true;
 };
 
-const MENU_ITEM_SELECTOR = MENU_ITEM_TAGS.join(', ');
-const MENU_ITEM_SCOPE_SELECTOR = MENU_ITEM_TAGS.map(
+const MENU_SIZE_TARGET_SELECTOR = [...MENU_ITEM_TAGS, MENU_SECTION_TAG].join(
+  ', '
+);
+const MENU_DIRECT_ITEM_SCOPE_SELECTOR = MENU_ITEM_TAGS.map(
   (tag) => `:scope > ${tag}`
 ).join(', ');
+const MENU_ITEM_SCOPE_SELECTOR = MENU_ITEM_TAGS.flatMap((tag) => [
+  `:scope > ${tag}`,
+  `:scope > ${MENU_SECTION_TAG} > ${tag}`,
+]).join(', ');
+
+const isSectionHidden = (section: HTMLElement): boolean => {
+  if (section.hidden || section.inert) {
+    return true;
+  }
+  const style = getComputedStyle(section);
+  return style.display === 'none' || style.visibility === 'hidden';
+};
 
 // Checks host-level visibility for delegating rows: a shadow-internal
 // `focusElement` (such as `<a role="menuitem">`) keeps `display: block` even
@@ -312,7 +328,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     {
       attribute: 'size',
       getValue: () => this.resolvedSize,
-      selector: MENU_ITEM_SELECTOR,
+      selector: MENU_SIZE_TARGET_SELECTOR,
     }
   );
 
@@ -327,19 +343,33 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     return typeof labelText === 'string' ? labelText : '';
   }
 
-  // Direct menu row children only this phase; `swc-menu-group` joins once it
-  // exists (Phase B). Rows that delegate semantic focus to a shadow-internal
-  // element expose it via `focusElement` (and must place `role`,
-  // `aria-disabled`, and `aria-checked` on that target) so roving tabindex and
-  // DOM focus land on the real `menuitem`. Un-upgraded custom elements and
-  // delegating rows whose host is hidden/inert or whose `focusElement` has not
-  // rendered yet are omitted so roving tabindex never stamps `tabindex` onto a
-  // non-menuitem host or an unreachable target.
+  // Direct menu rows and rows inside visible direct `swc-menu-section`
+  // children, returned in document order. Hidden sections are filtered once
+  // per section per call before mapping to delegated `focusElement` targets.
   private getMenuItems(): HTMLElement[] {
+    const hiddenSections = new Map<HTMLElement, boolean>();
     const items: HTMLElement[] = [];
     for (const row of this.querySelectorAll<HTMLElement>(
       MENU_ITEM_SCOPE_SELECTOR
     )) {
+      const parent = row.parentElement;
+      if (parent?.localName === MENU_SECTION_TAG) {
+        let sectionHidden = hiddenSections.get(parent);
+        if (sectionHidden === undefined) {
+          sectionHidden = isSectionHidden(parent);
+          hiddenSections.set(parent, sectionHidden);
+        }
+        if (sectionHidden) {
+          if ('focusElement' in row) {
+            const target = (row as { focusElement?: HTMLElement | null })
+              .focusElement;
+            if (target && target.tabIndex === 0) {
+              target.setAttribute('tabindex', '-1');
+            }
+          }
+          continue;
+        }
+      }
       if (row.localName.includes('-') && !row.matches(':defined')) {
         continue;
       }
@@ -460,8 +490,8 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this._typeaheadTimer = setTimeout(() => {
       this._typeaheadPrefix = '';
     }, TYPEAHEAD_TIMEOUT_MS);
-    // Hiding or revealing a row fires no slotchange, so the cached rows can be
-    // stale by now.
+    // Hiding or revealing a row or section fires no slotchange, so the cached
+    // rows can be stale by now.
     this.focusNavigation.refresh();
     // Disabled rows are skipped during the search, not after it, so one never
     // blocks a later row answering to the same prefix. React Spectrum resolves
@@ -715,12 +745,21 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this._interactiveElement?.focus({ preventScroll: true });
   };
 
+  private readonly handleSectionSlotChange = (event: Event): void => {
+    event.stopPropagation();
+    this.focusNavigation.refresh();
+  };
+
   // Wired once for the connected lifetime; the handlers no-op when closed.
   public override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('click', this.handleItemActivate);
     this.addEventListener('focusin', this.handleFocusIn);
     this.addEventListener('pointermove', this.handleItemPointerMove);
+    this.addEventListener(
+      MENU_SECTION_SLOTCHANGE_EVENT,
+      this.handleSectionSlotChange
+    );
   }
 
   // Clears aria-controls/expanded/haspopup from a previously-wired trigger.
@@ -904,7 +943,9 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     );
     warnIfMixedSelection(
       this,
-      Array.from(this.querySelectorAll<HTMLElement>(MENU_ITEM_SCOPE_SELECTOR)),
+      Array.from(
+        this.querySelectorAll<HTMLElement>(MENU_DIRECT_ITEM_SCOPE_SELECTOR)
+      ),
       DOCS_URL
     );
     this.focusNavigation.refresh();
@@ -1111,6 +1152,10 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this.removeEventListener('focusin', this.handleFocusIn);
     this.stopObservingRowVisibility();
     this.removeEventListener('pointermove', this.handleItemPointerMove);
+    this.removeEventListener(
+      MENU_SECTION_SLOTCHANGE_EVENT,
+      this.handleSectionSlotChange
+    );
     this.releaseActivationKeyNow();
     this.clearTypeahead();
     this.clearActivationInput();

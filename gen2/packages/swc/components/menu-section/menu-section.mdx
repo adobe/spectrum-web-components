@@ -1,0 +1,58 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks';
+
+import * as MenuSectionStories from './stories/menu-section.stories';
+
+<Meta of={MenuSectionStories} />
+
+<DocsHeader />
+
+## Anatomy
+
+A menu section consists of:
+
+- **Label**: an optional section heading, slotted into `label`. It supplies the accessible name for the `role="group"` host.
+- **Description**: optional supporting text below the heading, slotted into `description`. It supplies the accessible description.
+- **Default slot**: menu item rows (such as `swc-menu-item`). Do not slot nested sections or `swc-menu-separator` elements inside a section.
+
+<Canvas of={MenuSectionStories.Anatomy} />
+
+## Options
+
+### Sizes
+
+`size` accepts `s`, `m`, `l`, and `xl` (default `m`). Set it on the owning `swc-menu`, which propagates its resolved size to each `swc-menu-section` and down to every slotted row.
+
+<Canvas of={MenuSectionStories.Sizes} />
+
+### Multiple sections
+
+Place `<swc-menu-separator>` between `<swc-menu-section>` containers as a direct child of `<swc-menu>` to organize distinct groups of actions or selection kinds within one menu.
+
+<Canvas of={MenuSectionStories.MultipleSections} />
+
+## Accessibility
+
+### Features
+
+The `<swc-menu-section>` element implements the following accessibility features:
+
+#### ARIA implementation
+
+1. **ARIA role**: sets a fixed `role="group"` on the host so it groups rows directly under the parent `role="menu"` surface.
+2. **Accessible name and description**: wires `label` (`ariaLabelledByElements`) and `description` (`ariaDescribedByElements`) via `ElementInternals`, with `role="presentation"` wrappers in shadow DOM so headers are never exposed as menu items.
+3. **Headerless sections**: sections without a visible `label` slot must provide `aria-label` or `aria-labelledby`. An unnamed section warns in development.
+
+#### Keyboard
+
+`<swc-menu-section>` does not own keyboard navigation or roving tabindex. Arrow keys, <kbd>Home</kbd>, <kbd>End</kbd>, and typeahead are owned by the parent `<swc-menu>` and traverse across section boundaries without stopping on headers.
+
+<Canvas of={MenuSectionStories.Accessibility} />
+
+### Best practices
+
+- Always provide a `label` slot or an `aria-label` / `aria-labelledby` attribute.
+- Place `<swc-menu-separator>` between sections as a direct child of `<swc-menu>`, never inside `<swc-menu-section>`.
+- Do not nest one `<swc-menu-section>` inside another.
+
+<DocsFooter />
