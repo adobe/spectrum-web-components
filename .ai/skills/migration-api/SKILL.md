@@ -66,4 +66,9 @@ Before implementing anything:
 
 Then follow **[Phase 3: API Migration](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#phase-3-api-migration)** in the washing machine workflow doc — it covers what to do, what to check, common problems, and the quality gate for this phase.
 
+Core-vs-SWC coupling guardrails:
+
+- Never couple a core `*.base.ts` class to SWC CSS class names via `@query('.swc-...')`. Expose a `protected get <element>(): HTMLElement | null { return null; }` getter in core and override it with a shadow-DOM query in the SWC subclass (matching `MenuBase.surfaceElement` and `MenuItemLinkBase.newTabHintElement`).
+- When a parent base class integrates with delegating child rows (for example a row whose semantic focus target is a shadow-internal `<a>`), use duck-typed properties (`'focusElement' in row`), `!row.matches(':defined')` to skip un-upgraded custom elements, and a `WeakMap<HTMLElement, HTMLElement>` host map instead of hardcoding tag names or unwrapping arbitrary outer shadow roots.
+
 If implementation needs to deviate from the migration plan, follow [`migration-plan-contract`](../migration-prep/references/migration-plan-contract.md).
