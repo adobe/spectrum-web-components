@@ -111,12 +111,17 @@ export function createApi(context) {
 
   async function validate(input) {
     const lint = await context.importModule('../../lint/src/validator.js');
+    const cwd = input.cwd ?? process.cwd();
     const options = {
       lang: input.lang ?? 'html',
       preset: input.preset ?? 'recommended',
-      cwd: input.cwd ?? process.cwd(),
+      cwd,
+      rootDir: cwd,
     };
     const reports = [];
+    let filesScanned = 0;
+    const skipped = [];
+    let truncated = false;
     if (input.template !== undefined) {
       reports.push(
         lint?.validateTemplate
@@ -128,7 +133,11 @@ export function createApi(context) {
         return failure('Supply paths or a template (--stdin from the CLI).');
       }
       if (lint?.validatePaths) {
-        reports.push(await lint.validatePaths(input.paths, options));
+        const report = await lint.validatePaths(input.paths, options);
+        reports.push(report);
+        filesScanned = report.summary?.files ?? 0;
+        skipped.push(...(report.summary?.skipped ?? []));
+        truncated = report.summary?.truncated ?? false;
       } else {
         for (const pattern of input.paths) {
           let matched = false;
@@ -142,6 +151,15 @@ export function createApi(context) {
               ? await sourceFiles(full)
               : [full];
             for (const source of files) {
+              if (
+                !/\.(?:html|[cm]?js|jsx|tsx?|css|vue|svelte|md|mdx|markdown)$/.test(
+                  source
+                ) &&
+                path.basename(source) !== 'package.json'
+              ) {
+                continue;
+              }
+              filesScanned++;
               const report = await fallbackValidation(
                 await readFile(source, 'utf8'),
                 {
@@ -158,12 +176,8 @@ export function createApi(context) {
               });
             }
           }
-          if (!matched) {
-            reports.push({
-              diagnostics: [
-                { severity: 'error', message: `No files matched: ${pattern}` },
-              ],
-            });
+          if (!matched && !/[*?[\]{}]/.test(pattern)) {
+            skipped.push(pattern);
           }
         }
       }
@@ -188,7 +202,21 @@ export function createApi(context) {
       errorCount,
       engine: lint ? 'swc-lint' : 'cem-fallback',
       limited: !lint,
+      filesScanned,
+      skipped,
+      truncated,
     };
+    if (
+      input.template === undefined &&
+      (skipped.length > 0 || filesScanned === 0)
+    ) {
+      const message = skipped.length
+        ? `Path not found or skipped: ${skipped.join(', ')}`
+        : `No supported files matched: ${input.paths.join(', ')}`;
+      result.diagnostics.push({ severity: 'error', message });
+      result.errorCount++;
+      return failure(message, result);
+    }
     return errorCount
       ? failure(`${errorCount} validation error(s).`, result)
       : complete(
@@ -233,14 +261,16 @@ export function createApi(context) {
         ? failure(`Unknown components: ${missing.join(', ')}`, result)
         : complete(result);
     },
-    async tokens({ query = '' }) {
+    async tokens({ query = '', category }) {
       const { tokens } = await context.catalog();
       const entries = Array.isArray(tokens)
         ? tokens
         : Object.entries(tokens).map(([name, value]) => ({ name, value }));
       return complete({
-        tokens: entries.filter((item) =>
-          JSON.stringify(item).toLowerCase().includes(query.toLowerCase())
+        tokens: entries.filter(
+          (item) =>
+            (category === undefined || item.category === category) &&
+            JSON.stringify(item).toLowerCase().includes(query.toLowerCase())
         ),
       });
     },

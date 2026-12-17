@@ -1,5 +1,5 @@
 {
-  "name": "@adobe/swc-cli",
+  "name": "@adobe/spectrum-wc-cli",
   "version": "0.1.0",
   "private": true,
   "description": "One Spectrum Web Components tool registry for humans and MCP agents.",
@@ -7,7 +7,7 @@
   "type": "module",
   "exports": "./src/core/registry.js",
   "bin": {
-    "swc": "./bin/swc.js"
+    "spectrum-wc": "./bin/spectrum-wc.js"
   },
   "scripts": {
     "test": "node --test test/*.test.js"

@@ -522,8 +522,8 @@ describe(
       assert.match(toolkitTxt, /AI Toolkit Pattern Context/);
       assert.match(toolkitTxt, /## swc-prompt-field/);
       assert.match(toolkitTxt, /## swc-conversation-thread/);
-      assert.match(toolkitTxt, /## swc-tool-call/);
-      assert.match(toolkitTxt, /## swc-permission-request/);
+      assert.match(toolkitTxt, /## swc-response-status/);
+      assert.match(toolkitTxt, /## swc-message-sources/);
     });
 
     test('choosing-components.md is bundled in spectrum-wc skill with Gen 2 boundaries', () => {

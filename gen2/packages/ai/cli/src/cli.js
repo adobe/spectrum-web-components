@@ -24,10 +24,10 @@ const usage = (tool) =>
 
 function help(registry, tool) {
   if (!tool) {
-    return `Spectrum Web Components 0.1.0\n\nUsage: swc <command> [options]\n\nCommands:\n${registry.tools.map((item) => `  ${usage(item)}\n    ${item.description}`).join('\n')}\n  mcp\n    Start the MCP JSON-RPC stdio server.\n\nOptions:\n  --help, -h\n  --version, -v\n  --format markdown|json (default: markdown)\n\nRun swc <command> --help for command options.\n`;
+    return `Spectrum Web Components 0.1.0\n\nUsage: spectrum-wc <command> [options]\n\nCommands:\n${registry.tools.map((item) => `  ${usage(item)}\n    ${item.description}`).join('\n')}\n  mcp\n    Start the MCP JSON-RPC stdio server.\n\nOptions:\n  --help, -h\n  --version, -v\n  --format markdown|json (default: markdown)\n\nRun spectrum-wc <command> --help for command options.\n`;
   }
   const positional = new Set((tool.cliArgs ?? []).map((arg) => arg.name));
-  return `Usage: swc ${usage(tool)} [options]\n\n${tool.description}\n\n${Object.entries(
+  return `Usage: spectrum-wc ${usage(tool)} [options]\n\n${tool.description}\n\n${Object.entries(
     tool.inputSchema.properties
   )
     .filter(([name]) => !positional.has(name))
@@ -53,18 +53,18 @@ export async function runCli(args = process.argv.slice(2)) {
   if (args[0] === 'mcp') {
     if (args[1] === '--help' || args[1] === '-h') {
       process.stdout.write(
-        'Usage: swc mcp\n\nRun an MCP server over standard input/output.\n'
+        'Usage: spectrum-wc mcp\n\nRun an MCP server over standard input/output.\n'
       );
     } else if (args.length > 1) {
-      throw new Error('swc mcp does not accept additional arguments.');
+      throw new Error('spectrum-wc mcp does not accept additional arguments.');
     } else {
-      startServer({ registry });
+      startServer();
     }
     return;
   }
   const tool = registry.tools.find((item) => item.cliName === args[0]);
   if (!tool) {
-    throw new Error(`Unknown command: ${args[0]}. Run swc --help.`);
+    throw new Error(`Unknown command: ${args[0]}. Run spectrum-wc --help.`);
   }
   const options = {
     help: { type: 'boolean', short: 'h' },

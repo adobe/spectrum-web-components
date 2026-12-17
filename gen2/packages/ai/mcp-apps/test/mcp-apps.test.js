@@ -17,6 +17,7 @@ import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Script } from 'node:vm';
 
+import { createDispatcher } from '../../cli/src/mcp/server.js';
 import {
   ARTIFACT_SHELL_TEMPLATE as ARTIFACT_TEMPLATE_SUBPATH,
   createArtifactHtml as createArtifactHtmlSubpath,
@@ -27,15 +28,22 @@ import {
   createArtifactHtml,
   createClientBridgeScript,
   createMcpAppBridge,
+  extractToolPayload,
   getMcpAppResource,
   getMcpAppUriForTool,
   isSafeHostOrigin,
+  isSafePreviewUrl,
   MCP_APP_MIME_TYPE,
   MCP_APP_PROTOCOL,
   MCP_APP_RESOURCES,
   renderMcpAppResource,
+  sanitizePreviewHtml,
   SWC_DEFAULT_VERSION,
 } from '../src/index.js';
+import {
+  buildPreviewFrameDocument,
+  pickPreviewHtml,
+} from '../src/views/example-preview.js';
 import {
   handleMcpRequest,
   STARTER_MIME_TYPE,
@@ -131,7 +139,24 @@ function createMockIframeEnv({ referrer = '' } = {}) {
   };
 }
 
-describe('@adobe/swc-mcp-apps registry and views', () => {
+/**
+ * Read and decode the `srcdoc` attribute of the sandboxed preview frame.
+ *
+ * @param {string} html - Rendered example-preview document.
+ * @returns {string} Decoded frame document.
+ */
+function readPreviewSrcdoc(html) {
+  const match = /<iframe\b[^>]*\bsrcdoc="([^"]*)"/.exec(html);
+  assert.ok(match, 'expected a preview iframe with srcdoc');
+  return match[1]
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+describe('@adobe/spectrum-wc-mcp-apps registry and views', () => {
   it('registers all 3 ui://swc/* resources with text/html;profile=mcp-app and tool mappings', () => {
     assert.equal(MCP_APP_RESOURCES.length, 3);
 
@@ -442,7 +467,358 @@ describe('MCP Apps client bridge (io.modelcontextprotocol/ui)', () => {
   });
 });
 
-describe('Zero-build CDN artifact shell (@adobe/swc-mcp-apps/artifact)', () => {
+describe('Example preview sanitizer and sandbox isolation', () => {
+  it('neutralizes script URLs, event handlers, and executable elements', () => {
+    const vectors = [
+      '<a href=javascript:alert(1)>unquoted</a>',
+      '<a href="&#x6a;avascript:alert(1)">hex entity</a>',
+      '<a href="&#106;&#97;vascript:alert(1)">decimal entity</a>',
+      '<a href="java\tscript:alert(1)">tab</a>',
+      '<a href="java&#x09;script:alert(1)">encoded tab</a>',
+      '<a href=" \u0001javascript:alert(1)">control char</a>',
+      '<a href="JaVaScRiPt&colon;alert(1)">named entity</a>',
+      '<a href="vbscript:msgbox(1)">vb</a>',
+      '<a href="data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==">data html</a>',
+      '<img src="data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=" alt="svg data">',
+      '<svg onload=alert(1)><circle r="4"></circle></svg>',
+      '<img src=x onerror=alert(1)>',
+      '<svg><a xlink:href="javascript:alert(1)"><text>x</text></a></svg>',
+      '<svg><foreignObject><img src=x onerror=alert(1)></foreignObject></svg>',
+      '<svg><animate attributeName="href" to="javascript:alert(1)"></animate></svg>',
+      '<svg><use href="data:image/svg+xml,evil#x"></use></svg>',
+      '<math><mtext><img src=x onerror=alert(1)></mtext></math>',
+      '<iframe src="data:text/html,<script>alert(1)</script>"></iframe>',
+      '<iframe srcdoc="<script>alert(1)</script>"></iframe>',
+      '<form action="javascript:alert(1)"><button formaction="javascript:alert(1)">go</button></form>',
+      '<style>body { background: red; }</style>',
+      '<link rel="stylesheet" href="https://evil.example/x.css">',
+      '<base href="https://evil.example/">',
+      '<meta http-equiv="refresh" content="0;url=javascript:alert(1)">',
+      '<noscript><img src=x onerror=alert(1)></noscript>',
+      '<template><script>alert(1)</script></template>',
+      '<object data="javascript:alert(1)"></object><embed src="javascript:alert(1)">',
+      '<!-- <img src=x onerror=alert(1)> -->',
+      '<script>alert(1)</script>',
+      '<div style="background: url(javascript:alert(1))">style</div>',
+    ];
+    const forbidden =
+      /<script|javascript|vbscript|onerror|onload|srcdoc|formaction|xlink|data:text\/html|svg\+xml|<iframe|<style|<form|<math|<foreignobject|<animate|<use|<link|<base|<meta|<noscript|<template|<object|<embed|<!--/i;
+
+    for (const vector of vectors) {
+      const output = sanitizePreviewHtml(vector);
+      assert.doesNotMatch(output, forbidden, `${vector} -> ${output}`);
+    }
+
+    assert.equal(
+      sanitizePreviewHtml('<a href=javascript:alert(1)>x</a>'),
+      '<a href="#">x</a>'
+    );
+    assert.equal(
+      sanitizePreviewHtml('<a href="&#x6a;avascript:alert(1)">x</a>'),
+      '<a href="#">x</a>'
+    );
+    assert.equal(
+      sanitizePreviewHtml('<a href="&#106;&#97;vascript:alert(1)">x</a>'),
+      '<a href="#">x</a>'
+    );
+    assert.equal(
+      sanitizePreviewHtml('<a href="java\tscript:alert(1)">x</a>'),
+      '<a href="#">x</a>'
+    );
+    assert.equal(
+      sanitizePreviewHtml('<svg onload=alert(1)><circle r="4"></circle></svg>'),
+      '<svg><circle r="4"></circle></svg>'
+    );
+    assert.equal(
+      sanitizePreviewHtml('<img src=x onerror=alert(1)>'),
+      '<img src="x">'
+    );
+  });
+
+  it('keeps legitimate Spectrum 2 markup, safe URLs, and inline SVG', () => {
+    const preserved = [
+      '<swc-button variant="accent">Save</swc-button>',
+      '<a href="https://adobe.com">Adobe</a>',
+      '<a href="mailto:team@example.com">Mail</a>',
+      '<a href="#details">Details</a>',
+      '<a href="./docs/index.html">Docs</a>',
+      '<img src="data:image/png;base64,iVBORw0KGgo=" alt="Dot">',
+      '<svg viewBox="0 0 20 20"><path d="M0 0h20"></path></svg>',
+      '<div style="display: flex; gap: var(--swc-spacing-100);"><swc-badge variant="positive">Ready</swc-badge></div>',
+    ];
+    for (const markup of preserved) {
+      assert.equal(sanitizePreviewHtml(markup), markup);
+    }
+    assert.equal(
+      sanitizePreviewHtml(
+        '<custom-wrapper><swc-badge>Hi</swc-badge></custom-wrapper>'
+      ),
+      '<swc-badge>Hi</swc-badge>'
+    );
+  });
+
+  it('applies the URL scheme policy after decoding and stripping control characters', () => {
+    for (const url of [
+      '',
+      '/a',
+      './a',
+      '../a',
+      '#a',
+      'images/a.png',
+      'http://adobe.com',
+      'https://adobe.com',
+      'mailto:a@b.c',
+      'data:image/png;base64,AAAA',
+      'data:image/jpeg;base64,AAAA',
+      'data:image/gif;base64,AAAA',
+      'data:image/webp;base64,AAAA',
+    ]) {
+      assert.equal(isSafePreviewUrl(url), true, url);
+    }
+    for (const url of [
+      'javascript:alert(1)',
+      ' JAVASCRIPT:alert(1)',
+      'java\nscript:alert(1)',
+      '\u0000javascript:alert(1)',
+      'vbscript:msgbox(1)',
+      'data:text/html,<b>x</b>',
+      'data:image/svg+xml;base64,AAAA',
+      'data:image/png,raw',
+      'file:///etc/passwd',
+    ]) {
+      assert.equal(isSafePreviewUrl(url), false, url);
+    }
+  });
+
+  it('renders preview markup only inside a sandboxed iframe without allow-same-origin', () => {
+    const html = renderMcpAppResource('ui://swc/example-preview', {
+      theme: 'dark',
+      scale: 'large',
+      html: '<swc-button variant="accent">Deploy</swc-button><img src=x onerror=alert(1)>',
+    });
+
+    assert.match(
+      html,
+      /<iframe\b[^>]*\bid="preview-frame"[^>]*\bsandbox="allow-scripts"/
+    );
+    assert.ok(!html.includes('allow-same-origin'));
+    assert.ok(
+      !html.includes('<swc-button'),
+      'preview markup must not render in the bridge document'
+    );
+
+    const frameDoc = readPreviewSrcdoc(html);
+    assert.ok(frameDoc.includes('swc-theme--dark swc-theme--sizeL'));
+    assert.ok(
+      frameDoc.includes(
+        '<div id="stage" class="swc-frame-stage"><swc-button variant="accent">Deploy</swc-button><img src="x"></div>'
+      )
+    );
+    assert.ok(!frameDoc.includes('onerror'));
+    assert.ok(
+      frameDoc.includes(
+        `/@adobe/spectrum-wc@${SWC_DEFAULT_VERSION}/components/button/swc-button.js/+esm`
+      )
+    );
+  });
+
+  it('builds frame documents for each theme and scale with a compilable runtime', () => {
+    for (const theme of ['light', 'dark', 'adaptive']) {
+      for (const scale of ['medium', 'large']) {
+        const doc = buildPreviewFrameDocument({
+          html: '<swc-badge>Ready</swc-badge>',
+          theme,
+          scale,
+          css: '.x { color: red; }',
+          cdnUrls: [
+            'https://cdn.jsdelivr.net/npm/@adobe/spectrum-wc/x.js/+esm',
+            'javascript:alert(1)',
+          ],
+        });
+        const scaleClass =
+          scale === 'large' ? 'swc-theme--sizeL' : 'swc-theme--sizeM';
+        assert.ok(
+          doc.includes(`class="swc-theme swc-theme--${theme} ${scaleClass}"`)
+        );
+        assert.ok(!doc.includes('javascript:'));
+        const runtime = /<script type="module">([\s\S]*?)<\/script>/.exec(doc);
+        assert.ok(runtime);
+        assert.doesNotThrow(() => new Script(runtime[1]));
+      }
+    }
+    assert.ok(
+      buildPreviewFrameDocument({ theme: 'neon' }).includes('swc-theme--light')
+    );
+  });
+
+  it('accepts html, template, bodyHtml, and example payload shapes', () => {
+    assert.equal(pickPreviewHtml({ html: '<p>a</p>' }), '<p>a</p>');
+    assert.equal(pickPreviewHtml({ template: '<p>b</p>' }), '<p>b</p>');
+    assert.equal(pickPreviewHtml({ bodyHtml: '<p>c</p>' }), '<p>c</p>');
+    assert.equal(
+      pickPreviewHtml({ example: { html: '<p>d</p>' } }),
+      '<p>d</p>'
+    );
+    assert.equal(
+      pickPreviewHtml({ example: { template: '<p>e</p>' } }),
+      '<p>e</p>'
+    );
+    assert.equal(
+      pickPreviewHtml({ html: '  ', template: '<p>f</p>' }),
+      '<p>f</p>'
+    );
+    assert.equal(pickPreviewHtml({}), null);
+
+    const html = renderMcpAppResource('ui://swc/example-preview', {
+      template: '<swc-badge variant="positive">Live</swc-badge>',
+    });
+    assert.ok(
+      readPreviewSrcdoc(html).includes(
+        '<swc-badge variant="positive">Live</swc-badge>'
+      )
+    );
+  });
+});
+
+describe('SWC MCP server dispatcher to MCP App bridge', () => {
+  it('unwraps { status, result } envelopes in every payload location', () => {
+    const envelope = {
+      status: 'complete',
+      result: { tokens: [{ name: 'a' }] },
+    };
+    const expected = { tokens: [{ name: 'a' }] };
+    assert.deepEqual(
+      extractToolPayload({ structuredContent: envelope }),
+      expected
+    );
+    assert.deepEqual(
+      extractToolPayload({ result: { structuredContent: envelope } }),
+      expected
+    );
+    assert.deepEqual(extractToolPayload(envelope), expected);
+    assert.deepEqual(
+      extractToolPayload({
+        content: [{ type: 'text', text: JSON.stringify(envelope) }],
+      }),
+      expected
+    );
+    assert.deepEqual(
+      extractToolPayload({
+        structuredContent: { status: 'error', message: 'x' },
+      }),
+      { status: 'error', message: 'x' }
+    );
+  });
+
+  it('hydrates real examples_render, api_tokens_list, and api_icons_list results', async () => {
+    const dispatch = createDispatcher();
+    const init = await dispatch({
+      jsonrpc: '2.0',
+      id: 0,
+      method: 'initialize',
+      params: {
+        protocolVersion: '2025-06-18',
+        capabilities: {},
+        clientInfo: { name: 'mcp-apps-test', version: '0.0.0' },
+      },
+    });
+    assert.ok(init.result);
+
+    let nextId = 1;
+    const callTool = async (name, args) => {
+      const reply = await dispatch({
+        jsonrpc: '2.0',
+        id: nextId++,
+        method: 'tools/call',
+        params: { name, arguments: args },
+      });
+      assert.equal(reply.error, undefined, JSON.stringify(reply.error));
+      assert.equal(reply.result.structuredContent.status, 'complete');
+      assert.equal(typeof reply.result.structuredContent.result, 'object');
+      return reply.result;
+    };
+
+    const template = '<swc-button variant="accent">Save</swc-button>';
+    const renderResult = await callTool('examples_render', { template });
+    for (const source of [renderResult, renderResult.structuredContent]) {
+      const payload = extractToolPayload(source);
+      assert.equal(payload.template, template);
+      assert.equal(pickPreviewHtml(payload), template);
+      assert.equal(sanitizePreviewHtml(pickPreviewHtml(payload)), template);
+    }
+    const previewHtml = renderMcpAppResource(
+      'ui://swc/example-preview',
+      extractToolPayload(renderResult)
+    );
+    assert.ok(
+      readPreviewSrcdoc(previewHtml).includes(
+        `<div id="stage" class="swc-frame-stage">${template}</div>`
+      )
+    );
+
+    const tokensResult = await callTool('api_tokens_list', { query: 'gray' });
+    const tokensPayload = extractToolPayload(tokensResult.structuredContent);
+    assert.ok(Array.isArray(tokensPayload.tokens));
+    assert.ok(tokensPayload.tokens.length > 0);
+    assert.ok(
+      tokensPayload.tokens.every((token) => token.name.startsWith('--swc-'))
+    );
+
+    const iconsResult = await callTool('api_icons_list', { query: 'add' });
+    const iconsPayload = extractToolPayload(iconsResult.structuredContent);
+    assert.ok(Array.isArray(iconsPayload.icons));
+    assert.ok(iconsPayload.icons.length > 0);
+    assert.ok(
+      iconsPayload.icons.every((icon) => /^swc-(ui-)?icon/.test(icon.tagName))
+    );
+
+    // The same real results arrive unwrapped through the iframe bridge.
+    const env = createMockIframeEnv({ referrer: 'https://host.example/chat' });
+    const received = [];
+    const bridge = createMcpAppBridge({
+      windowObj: env.windowObj,
+      documentObj: env.documentObj,
+      ResizeObserverClass: env.windowObj.ResizeObserver,
+      onToolResult(payload) {
+        received.push(payload);
+      },
+    });
+    env.dispatchMessage({
+      origin: 'https://host.example',
+      data: {
+        jsonrpc: '2.0',
+        method: 'ui/notifications/tool-result',
+        params: renderResult,
+      },
+    });
+    assert.equal(received[0].template, template);
+
+    const pendingIcons = bridge.callTool('api_icons_list', { query: 'add' });
+    const request = env.hostOutbox.at(-1).payload;
+    assert.deepEqual(request.params.arguments, { query: 'add' });
+    env.dispatchMessage({
+      origin: 'https://host.example',
+      data: { jsonrpc: '2.0', id: request.id, result: iconsResult },
+    });
+    assert.deepEqual(await pendingIcons, iconsPayload);
+    bridge.destroy();
+  });
+
+  it('sends only arguments the real list tools accept', () => {
+    const tokensHtml = renderMcpAppResource('ui://swc/tokens-explorer');
+    const iconsHtml = renderMcpAppResource('ui://swc/icons-browser');
+    assert.match(
+      tokensHtml,
+      /callTool\('api_tokens_list', \{\s*query: STATE\.query,\s*\}\)/
+    );
+    assert.match(
+      iconsHtml,
+      /callTool\('api_icons_list', \{\s*query: STATE\.query,\s*\}\)/
+    );
+  });
+});
+
+describe('Zero-build CDN artifact shell (@adobe/spectrum-wc-mcp-apps/artifact)', () => {
   it('re-exports createArtifactHtml and ARTIFACT_SHELL_TEMPLATE from both root and ./artifact', () => {
     assert.equal(createArtifactHtml, createArtifactHtmlSubpath);
     assert.equal(ARTIFACT_SHELL_TEMPLATE, ARTIFACT_TEMPLATE_SUBPATH);
@@ -661,6 +1037,9 @@ describe('Official SWC MCP App starter (starters/mcp-app)', () => {
 
     const initReply = JSON.parse(stdoutLine);
     assert.equal(initReply.id, 99);
-    assert.equal(initReply.result.serverInfo.name, 'swc-mcp-app-starter');
+    assert.equal(
+      initReply.result.serverInfo.name,
+      'spectrum-wc-mcp-app-starter'
+    );
   });
 });

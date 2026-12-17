@@ -10,6 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
+import * as parse5 from 'parse5';
+
 import {
   resolveSwcImports,
   SWC_DEFAULT_VERSION,
@@ -121,18 +123,22 @@ const EXAMPLE_PREVIEW_CSS = `
 
 .swc-preview-stage {
   width: 100%;
-  min-block-size: 168px;
-  padding: var(--swc-spacing-400);
-  background-color: var(--swc-background-base-color);
-  color: var(--swc-neutral-content-color-default);
-  border: var(--swc-border-width-100) solid var(--swc-gray-200);
-  border-radius: var(--swc-corner-radius-500);
-  box-shadow: var(--swc-drop-shadow-emphasized);
-  transition: max-width 180ms ease, padding 150ms ease;
+  transition: max-width 180ms ease;
 }
 
 .swc-preview-stage[data-viewport="mobile"] {
   max-width: 390px;
+}
+
+.swc-preview-frame {
+  display: block;
+  inline-size: 100%;
+  block-size: 240px;
+  min-block-size: 168px;
+  border: var(--swc-border-width-100) solid var(--swc-gray-200);
+  border-radius: var(--swc-corner-radius-500);
+  background-color: var(--swc-background-base-color);
+  box-shadow: var(--swc-drop-shadow-emphasized);
 }
 
 .swc-source-panel {
@@ -170,8 +176,28 @@ const EXAMPLE_PREVIEW_CSS = `
   word-break: break-word;
 }
 
+`;
+
+/**
+ * Styles for the sandboxed preview frame document. Includes progressive
+ * Spectrum 2 fallback styles that apply before the CDN custom element upgrade.
+ */
+const PREVIEW_FRAME_CSS = `
+html,
+body {
+  margin: 0;
+  background-color: var(--swc-background-base-color);
+  color: var(--swc-neutral-content-color-default);
+}
+
+.swc-frame-stage {
+  box-sizing: border-box;
+  min-block-size: 168px;
+  padding: var(--swc-spacing-400);
+}
+
 /* Progressive Spectrum 2 fallback styles before custom element CDN upgrade */
-.swc-preview-stage swc-button:not(:defined) {
+.swc-frame-stage swc-button:not(:defined) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -184,27 +210,27 @@ const EXAMPLE_PREVIEW_CSS = `
   border: var(--swc-border-width-200) solid transparent;
 }
 
-.swc-preview-stage swc-button[variant="accent"]:not(:defined) {
+.swc-frame-stage swc-button[variant="accent"]:not(:defined) {
   background-color: var(--swc-accent-background-color-default);
   color: rgb(255 255 255);
 }
 
-.swc-preview-stage swc-button[fill-style="outline"]:not(:defined) {
+.swc-frame-stage swc-button[fill-style="outline"]:not(:defined) {
   background-color: transparent;
   border-color: var(--swc-gray-800);
 }
 
-.swc-preview-stage swc-button[treatment="quiet"]:not(:defined) {
+.swc-frame-stage swc-button[treatment="quiet"]:not(:defined) {
   background-color: transparent;
 }
 
-.swc-preview-stage swc-button-group:not(:defined) {
+.swc-frame-stage swc-button-group:not(:defined) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--swc-spacing-100);
 }
 
-.swc-preview-stage swc-badge:not(:defined) {
+.swc-frame-stage swc-badge:not(:defined) {
   display: inline-flex;
   align-items: center;
   padding: 2px var(--swc-spacing-100);
@@ -215,29 +241,29 @@ const EXAMPLE_PREVIEW_CSS = `
   color: rgb(255 255 255);
 }
 
-.swc-preview-stage swc-badge[variant="positive"]:not(:defined) {
+.swc-frame-stage swc-badge[variant="positive"]:not(:defined) {
   background-color: var(--swc-positive-background-color-default);
 }
 
-.swc-preview-stage swc-badge[variant="negative"]:not(:defined) {
+.swc-frame-stage swc-badge[variant="negative"]:not(:defined) {
   background-color: var(--swc-negative-background-color-default);
 }
 
-.swc-preview-stage swc-card:not(:defined) {
+.swc-frame-stage swc-card:not(:defined) {
   display: block;
   background-color: var(--swc-background-layer-2-color);
   border: var(--swc-border-width-100) solid var(--swc-gray-200);
   border-radius: var(--swc-corner-radius-700);
 }
 
-.swc-preview-stage swc-status-light:not(:defined) {
+.swc-frame-stage swc-status-light:not(:defined) {
   display: inline-flex;
   align-items: center;
   gap: var(--swc-spacing-100);
   font-size: var(--swc-font-size-100);
 }
 
-.swc-preview-stage swc-status-light:not(:defined)::before {
+.swc-frame-stage swc-status-light:not(:defined)::before {
   content: "";
   inline-size: 8px;
   block-size: 8px;
@@ -245,20 +271,20 @@ const EXAMPLE_PREVIEW_CSS = `
   background-color: var(--swc-positive-background-color-default);
 }
 
-.swc-preview-stage swc-divider:not(:defined) {
+.swc-frame-stage swc-divider:not(:defined) {
   display: block;
   block-size: 1px;
   background-color: var(--swc-gray-200);
 }
 
-.swc-preview-stage swc-meter:not(:defined) {
+.swc-frame-stage swc-meter:not(:defined) {
   display: block;
   padding: var(--swc-spacing-75) 0;
   font-size: var(--swc-font-size-75);
   color: var(--swc-neutral-subdued-content-color-default);
 }
 
-.swc-preview-stage swc-meter:not(:defined)::before {
+.swc-frame-stage swc-meter:not(:defined)::before {
   content: attr(label) " (" attr(value) "%)";
   display: block;
   margin-block-end: var(--swc-spacing-75);
@@ -266,7 +292,7 @@ const EXAMPLE_PREVIEW_CSS = `
   color: var(--swc-gray-800);
 }
 
-.swc-preview-stage swc-meter:not(:defined)::after {
+.swc-frame-stage swc-meter:not(:defined)::after {
   content: "";
   display: block;
   block-size: 6px;
@@ -278,7 +304,7 @@ const EXAMPLE_PREVIEW_CSS = `
   );
 }
 
-.swc-preview-stage swc-system-message:not(:defined) {
+.swc-frame-stage swc-system-message:not(:defined) {
   display: block;
   padding: var(--swc-spacing-200);
   background-color: var(--swc-blue-200);
@@ -286,13 +312,13 @@ const EXAMPLE_PREVIEW_CSS = `
   font-size: var(--swc-font-size-100);
 }
 
-.swc-preview-stage swc-suggestion-group:not(:defined) {
+.swc-frame-stage swc-suggestion-group:not(:defined) {
   display: flex;
   flex-wrap: wrap;
   gap: var(--swc-spacing-100);
 }
 
-.swc-preview-stage swc-suggestion-item:not(:defined) {
+.swc-frame-stage swc-suggestion-item:not(:defined) {
   display: inline-flex;
   padding: var(--swc-spacing-75) var(--swc-spacing-200);
   border: var(--swc-border-width-100) solid var(--swc-gray-300);
@@ -300,7 +326,7 @@ const EXAMPLE_PREVIEW_CSS = `
   font-size: var(--swc-font-size-75);
 }
 
-.swc-preview-stage swc-prompt-field:not(:defined)::before {
+.swc-frame-stage swc-prompt-field:not(:defined)::before {
   content: attr(placeholder);
   display: block;
   padding: var(--swc-spacing-200) var(--swc-spacing-300);
@@ -312,8 +338,331 @@ const EXAMPLE_PREVIEW_CSS = `
 `;
 
 /**
- * Strip executable elements and inline event handlers from untrusted HTML
- * before rendering inside the server-rendered preview stage.
+ * Allowlist-based policy for untrusted preview markup. Shared by the
+ * server-side `parse5` sanitizer and the in-browser DOM sanitizer.
+ */
+export const PREVIEW_SANITIZE_POLICY = Object.freeze({
+  droppedElements: Object.freeze([
+    'animate',
+    'animatemotion',
+    'animatetransform',
+    'applet',
+    'base',
+    'embed',
+    'foreignobject',
+    'form',
+    'frame',
+    'frameset',
+    'iframe',
+    'image',
+    'link',
+    'math',
+    'meta',
+    'noembed',
+    'noframes',
+    'noscript',
+    'object',
+    'plaintext',
+    'portal',
+    'script',
+    'set',
+    'style',
+    'template',
+    'use',
+    'xmp',
+  ]),
+  allowedElements: Object.freeze([
+    // HTML
+    'a',
+    'abbr',
+    'article',
+    'aside',
+    'audio',
+    'b',
+    'bdi',
+    'bdo',
+    'blockquote',
+    'br',
+    'button',
+    'caption',
+    'cite',
+    'code',
+    'col',
+    'colgroup',
+    'data',
+    'dd',
+    'del',
+    'details',
+    'dfn',
+    'div',
+    'dl',
+    'dt',
+    'em',
+    'fieldset',
+    'figcaption',
+    'figure',
+    'footer',
+    'h1',
+    'h2',
+    'h3',
+    'h4',
+    'h5',
+    'h6',
+    'header',
+    'hgroup',
+    'hr',
+    'i',
+    'img',
+    'input',
+    'ins',
+    'kbd',
+    'label',
+    'legend',
+    'li',
+    'main',
+    'mark',
+    'menu',
+    'meter',
+    'nav',
+    'ol',
+    'optgroup',
+    'option',
+    'output',
+    'p',
+    'picture',
+    'pre',
+    'progress',
+    'q',
+    'rp',
+    'rt',
+    'ruby',
+    's',
+    'samp',
+    'section',
+    'select',
+    'slot',
+    'small',
+    'source',
+    'span',
+    'strong',
+    'sub',
+    'summary',
+    'sup',
+    'table',
+    'tbody',
+    'td',
+    'textarea',
+    'tfoot',
+    'th',
+    'thead',
+    'time',
+    'tr',
+    'track',
+    'u',
+    'ul',
+    'var',
+    'video',
+    'wbr',
+    // Inline SVG primitives
+    'circle',
+    'clippath',
+    'defs',
+    'desc',
+    'ellipse',
+    'g',
+    'line',
+    'lineargradient',
+    'mask',
+    'path',
+    'polygon',
+    'polyline',
+    'radialgradient',
+    'rect',
+    'stop',
+    'svg',
+    'symbol',
+    'text',
+    'title',
+    'tspan',
+  ]),
+  urlAttributes: Object.freeze([
+    'action',
+    'background',
+    'cite',
+    'href',
+    'longdesc',
+    'poster',
+    'src',
+  ]),
+  blockedAttributes: Object.freeze([
+    'formaction',
+    'imagesrcset',
+    'ping',
+    'srcdoc',
+    'srcset',
+  ]),
+});
+
+/**
+ * Check whether a URL-bearing attribute value is safe inside the preview.
+ * Allows relative URLs, `http:`, `https:`, `mailto:`, and base64 raster
+ * `data:image/(png|jpeg|gif|webp)` URLs. Rejects every other scheme, including
+ * `javascript:`, `vbscript:`, `data:text/html`, and `data:image/svg+xml`.
+ *
+ * Self-contained so it can be serialized into the client runtime.
+ *
+ * @param {unknown} value - Decoded attribute value.
+ * @returns {boolean} True when the URL is allowed.
+ */
+export function isSafePreviewUrl(value) {
+  // Browsers ignore ASCII whitespace and control characters inside schemes.
+  const normalized = String(value ?? '')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u0020\u007f-\u009f]/g, '')
+    .toLowerCase();
+  if (normalized === '' || /^(#|\/|\.\/|\.\.\/|\?)/.test(normalized)) {
+    return true;
+  }
+  const schemeMatch = /^([a-z][a-z0-9+.-]*):/.exec(normalized);
+  if (!schemeMatch) {
+    return true;
+  }
+  const scheme = schemeMatch[1];
+  if (scheme === 'http' || scheme === 'https' || scheme === 'mailto') {
+    return true;
+  }
+  if (scheme === 'data') {
+    return /^data:image\/(png|jpeg|gif|webp);base64,[a-z0-9+/=]*$/.test(
+      normalized
+    );
+  }
+  return false;
+}
+
+/**
+ * Check whether an element may be kept in sanitized preview markup.
+ *
+ * Self-contained so it can be serialized into the client runtime.
+ *
+ * @param {string} tagName - Lowercase tag name.
+ * @param {object} policy - `PREVIEW_SANITIZE_POLICY`-shaped policy.
+ * @returns {boolean} True when the element is allowed.
+ */
+export function isAllowedPreviewElement(tagName, policy) {
+  return (
+    policy.allowedElements.includes(tagName) || /^swc-[a-z0-9-]+$/.test(tagName)
+  );
+}
+
+/**
+ * Resolve the sanitized value of one attribute.
+ *
+ * Self-contained apart from `isSafePreviewUrl`, which the client runtime
+ * defines in the same scope.
+ *
+ * @param {string} name - Qualified attribute name (for example `xlink:href`).
+ * @param {string} value - Decoded attribute value.
+ * @param {object} policy - `PREVIEW_SANITIZE_POLICY`-shaped policy.
+ * @returns {string | null} Value to keep, or `null` to drop the attribute.
+ */
+export function resolvePreviewAttribute(name, value, policy) {
+  const attrName = String(name).toLowerCase();
+  if (
+    !/^[a-z_][a-z0-9_.:-]*$/.test(attrName) ||
+    attrName.startsWith('on') ||
+    attrName.startsWith('xlink:') ||
+    policy.blockedAttributes.includes(attrName)
+  ) {
+    return null;
+  }
+  if (
+    attrName === 'style' &&
+    /expression\s*\(|javascript:|behavior\s*:|-moz-binding/i.test(value)
+  ) {
+    return null;
+  }
+  if (policy.urlAttributes.includes(attrName) && !isSafePreviewUrl(value)) {
+    return '#';
+  }
+  return value;
+}
+
+/**
+ * Pick the preview markup from a tool input or unwrapped tool result payload.
+ *
+ * Self-contained so it can be serialized into the client runtime.
+ *
+ * @param {unknown} payload - Tool input, tool result, or render data.
+ * @returns {string | null} Markup, or `null` when the payload has none.
+ */
+export function pickPreviewHtml(payload) {
+  if (!payload || typeof payload !== 'object') {
+    return null;
+  }
+  const example =
+    payload.example && typeof payload.example === 'object'
+      ? payload.example
+      : {};
+  const candidates = [
+    payload.html,
+    payload.template,
+    payload.bodyHtml,
+    example.html,
+    example.template,
+  ];
+  const match = candidates.find(
+    (candidate) => typeof candidate === 'string' && candidate.trim().length > 0
+  );
+  return match ?? null;
+}
+
+function sanitizePreviewTree(parentNode) {
+  const keptChildren = [];
+  for (const child of parentNode.childNodes ?? []) {
+    if (child.nodeName === '#text') {
+      keptChildren.push(child);
+      continue;
+    }
+    if (typeof child.tagName !== 'string') {
+      // Comments and doctypes are dropped.
+      continue;
+    }
+    const tagName = child.tagName.toLowerCase();
+    if (PREVIEW_SANITIZE_POLICY.droppedElements.includes(tagName)) {
+      continue;
+    }
+    sanitizePreviewTree(child);
+    if (!isAllowedPreviewElement(tagName, PREVIEW_SANITIZE_POLICY)) {
+      for (const grandchild of child.childNodes) {
+        grandchild.parentNode = parentNode;
+        keptChildren.push(grandchild);
+      }
+      continue;
+    }
+    child.attrs = (child.attrs ?? []).flatMap((attr) => {
+      const qualifiedName = attr.prefix
+        ? `${attr.prefix}:${attr.name}`
+        : attr.name;
+      const nextValue = resolvePreviewAttribute(
+        qualifiedName,
+        attr.value,
+        PREVIEW_SANITIZE_POLICY
+      );
+      return nextValue === null ? [] : [{ ...attr, value: nextValue }];
+    });
+    keptChildren.push(child);
+  }
+  parentNode.childNodes = keptChildren;
+}
+
+/**
+ * Sanitize untrusted preview markup with a real HTML parser (`parse5`).
+ *
+ * Keeps only allowlisted HTML, `swc-*` custom elements, and inline SVG
+ * primitives. Drops executable and raw-text elements with their content,
+ * unwraps other unknown elements, strips `on*`, `srcdoc`, `formaction`, and
+ * `xlink:*` attributes, and replaces unsafe URLs with `#`. Character references
+ * are decoded by the parser before URL checks.
  *
  * @param {string} rawHtml - HTML markup to sanitize.
  * @returns {string} Sanitized HTML markup.
@@ -322,34 +671,76 @@ export function sanitizePreviewHtml(rawHtml) {
   if (!rawHtml || typeof rawHtml !== 'string') {
     return '';
   }
-  return rawHtml
-    .replace(/<(script|iframe|object|embed|base|meta)\b[\s\S]*?<\/\1>/gi, '')
-    .replace(/<(script|iframe|object|embed|base|meta)\b[^>]*\/?>/gi, '')
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-    .replace(
-      /\s(href|src|action)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi,
-      ' $1=$2#$2'
-    )
-    .trim();
+  const fragment = parse5.parseFragment(rawHtml);
+  sanitizePreviewTree(fragment);
+  return parse5.serialize(fragment).trim();
 }
 
 /**
- * Format npm ESM import statements for `<swc-*>` elements used in an example.
+ * Build the document loaded into the sandboxed preview `<iframe>` via
+ * `srcdoc`. The frame has its own Spectrum 2 theme root, so theme and scale
+ * changes rebuild this document instead of touching the bridge document.
  *
- * @param {string} html - Example HTML markup.
- * @returns {string} Copy-ready ESM import block.
+ * Self-contained so it can be serialized into the client runtime.
+ *
+ * @param {object} options - Frame options.
+ * @param {string} [options.html] - Sanitized preview markup.
+ * @param {string} [options.theme] - `light`, `dark`, or `adaptive`.
+ * @param {string} [options.scale] - `medium` or `large`.
+ * @param {string} [options.css] - Trusted stylesheet for the frame.
+ * @param {string[]} [options.cdnUrls] - `https:` ESM URLs that register `<swc-*>` elements.
+ * @returns {string} Complete HTML document for `srcdoc`.
  */
-function buildImportBlock(html) {
-  const { specifiers } = resolveSwcImports({ bodyHtml: html });
-  const lines = ["import '@adobe/spectrum-wc/swc.css';"];
-  for (const specifier of specifiers) {
-    lines.push(`import '${specifier}';`);
-  }
-  return lines.join('\n');
+export function buildPreviewFrameDocument({
+  html = '',
+  theme = 'light',
+  scale = 'medium',
+  css = '',
+  cdnUrls = [],
+} = {}) {
+  const themeName = theme === 'dark' || theme === 'adaptive' ? theme : 'light';
+  const scaleClass =
+    scale === 'large' ? 'swc-theme--sizeL' : 'swc-theme--sizeM';
+  const closeScript = '</' + 'script>';
+  const safeCss = String(css).replace(/<\/style/gi, '<\\/style');
+  const safeUrls = (Array.isArray(cdnUrls) ? cdnUrls : []).filter(
+    (url) => typeof url === 'string' && /^https:\/\/[^\s"'<>]+$/.test(url)
+  );
+  const urlsJson = JSON.stringify(safeUrls).replace(/</g, '\\u003c');
+  const runtime = [
+    'const urls = ' + urlsJson + ';',
+    'for (const url of urls) { import(url).catch(() => {}); }',
+    "const stage = document.getElementById('stage');",
+    'const report = () => parent.postMessage(',
+    "  { type: 'swc-preview-size', height: Math.ceil(stage.getBoundingClientRect().height) },",
+    "  '*'",
+    ');',
+    "if (typeof ResizeObserver === 'function') { new ResizeObserver(report).observe(stage); }",
+    "addEventListener('load', report);",
+    'report();',
+  ].join('\n');
+  return (
+    '<!doctype html><html lang="en" class="swc-theme swc-theme--' +
+    themeName +
+    ' ' +
+    scaleClass +
+    '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>' +
+    safeCss +
+    '</style></head><body><div id="stage" class="swc-frame-stage">' +
+    html +
+    '</div><script type="module">' +
+    runtime +
+    closeScript +
+    '</body></html>'
+  );
 }
 
 /**
  * Render the self-contained `ui://swc/example-preview` MCP App HTML document.
+ *
+ * Untrusted preview markup renders inside `<iframe sandbox="allow-scripts">`
+ * without `allow-same-origin`, so it cannot reach the MCP Apps bridge or the
+ * host message channel.
  *
  * @param {object} [data] - Initial example or custom HTML payload.
  * @returns {string} Complete HTML document (`text/html;profile=mcp-app`).
@@ -364,12 +755,7 @@ export function renderExamplePreviewApp(data = {}) {
       ? data.examples
       : DEFAULT_SWC_EXAMPLES;
 
-  const customHtml =
-    typeof data.html === 'string' && data.html.trim().length > 0
-      ? data.html
-      : typeof data.bodyHtml === 'string' && data.bodyHtml.trim().length > 0
-        ? data.bodyHtml
-        : null;
+  const customHtml = pickPreviewHtml(data);
 
   const selectedPreset =
     examples.find((item) => item.id === data.exampleId) ?? examples[0];
@@ -387,7 +773,16 @@ export function renderExamplePreviewApp(data = {}) {
     (customHtml
       ? 'Live agent-authored Spectrum 2 Web Components preview.'
       : (selectedPreset?.summary ?? ''));
-  const initialImports = buildImportBlock(initialHtml);
+  const version = data.version ?? SWC_DEFAULT_VERSION;
+  const { specifiers, cdnUrls } = resolveSwcImports({
+    bodyHtml: initialHtml,
+    version,
+  });
+  const initialImports = [
+    "import '@adobe/spectrum-wc/swc.css';",
+    ...specifiers.map((specifier) => `import '${specifier}';`),
+  ].join('\n');
+  const frameCss = `${SHARED_SWC_APP_CSS}\n${PREVIEW_FRAME_CSS}`;
 
   const initialPayload = {
     examples,
@@ -395,10 +790,23 @@ export function renderExamplePreviewApp(data = {}) {
     title: initialTitle,
     summary: initialSummary,
     html: initialHtml,
-    version: data.version ?? SWC_DEFAULT_VERSION,
+    theme: activeTheme,
+    scale: activeScale,
+    cdnUrls,
+    frameCss,
+    policy: PREVIEW_SANITIZE_POLICY,
+    version,
     cdnBase: SWC_JSDELIVR_BASE,
     tagSubpaths: SWC_TAG_SUBPATHS,
   };
+
+  const initialFrameDocument = buildPreviewFrameDocument({
+    html: initialHtml,
+    theme: activeTheme,
+    scale: activeScale,
+    css: frameCss,
+    cdnUrls,
+  });
 
   const headerHtml = renderAppHeader({
     title: 'SWC Example Preview',
@@ -460,10 +868,19 @@ export function renderExamplePreviewApp(data = {}) {
       <div class="swc-stage-shell">
         <section
           id="preview-stage"
-          class="swc-preview-stage swc-theme swc-theme--${activeTheme} ${scaleClass}"
+          class="swc-preview-stage"
           data-viewport="${activeScale === 'large' ? 'mobile' : 'desktop'}"
           aria-label="Live Spectrum 2 component preview stage"
-        >${initialHtml}</section>
+        >
+          <iframe
+            id="preview-frame"
+            class="swc-preview-frame"
+            title="Live Spectrum 2 component preview"
+            sandbox="allow-scripts"
+            referrerpolicy="no-referrer"
+            srcdoc="${escapeHtml(initialFrameDocument)}"
+          ></iframe>
+        </section>
       </div>
 
       <section id="source-panel" class="swc-source-panel" aria-label="HTML source and ESM imports viewer">
@@ -501,9 +918,14 @@ export function renderExamplePreviewApp(data = {}) {
       ${SHARED_TOOLBAR_RUNTIME_JS}
 
       const STATE = ${safeJsonForScript(initialPayload)};
-      const loadedCdnUrls = new Set();
+      const isSafePreviewUrl = ${isSafePreviewUrl.toString()};
+      const isAllowedPreviewElement = ${isAllowedPreviewElement.toString()};
+      const resolvePreviewAttribute = ${resolvePreviewAttribute.toString()};
+      const pickPreviewHtml = ${pickPreviewHtml.toString()};
+      const buildPreviewFrameDocument = ${buildPreviewFrameDocument.toString()};
 
       const stageEl = document.getElementById('preview-stage');
+      const frameEl = document.getElementById('preview-frame');
       const selectEl = document.getElementById('example-select');
       const subtitleEl = document.querySelector('.swc-mcp-subtitle');
       const sourcePanelEl = document.getElementById('source-panel');
@@ -512,25 +934,44 @@ export function renderExamplePreviewApp(data = {}) {
       const importsViewerEl = document.getElementById('imports-source-viewer');
       const tagsCountEl = document.getElementById('detected-tags-count');
 
+      function sanitizeClientTree(parentNode) {
+        for (const child of [...parentNode.childNodes]) {
+          if (child.nodeType === Node.TEXT_NODE) {
+            continue;
+          }
+          if (child.nodeType !== Node.ELEMENT_NODE) {
+            child.remove();
+            continue;
+          }
+          const tagName = child.localName.toLowerCase();
+          if (STATE.policy.droppedElements.includes(tagName)) {
+            child.remove();
+            continue;
+          }
+          sanitizeClientTree(child);
+          if (!isAllowedPreviewElement(tagName, STATE.policy)) {
+            child.replaceWith(...child.childNodes);
+            continue;
+          }
+          for (const attr of [...child.attributes]) {
+            const nextValue = resolvePreviewAttribute(
+              attr.name,
+              attr.value,
+              STATE.policy
+            );
+            if (nextValue === null) {
+              child.removeAttributeNode(attr);
+            } else if (nextValue !== attr.value) {
+              attr.value = nextValue;
+            }
+          }
+        }
+      }
+
       function sanitizeClientHtml(raw) {
         const template = document.createElement('template');
         template.innerHTML = String(raw || '');
-        template.content
-          .querySelectorAll('script, iframe, object, embed, base, meta')
-          .forEach((node) => node.remove());
-        template.content.querySelectorAll('*').forEach((el) => {
-          for (const attr of [...el.attributes]) {
-            const attrName = attr.name.toLowerCase();
-            if (attrName.startsWith('on')) {
-              el.removeAttribute(attr.name);
-            } else if (
-              (attrName === 'href' || attrName === 'src' || attrName === 'action') &&
-              /^\\s*javascript:/i.test(attr.value)
-            ) {
-              el.setAttribute(attr.name, '#');
-            }
-          }
-        });
+        sanitizeClientTree(template.content);
         return template.innerHTML.trim();
       }
 
@@ -580,53 +1021,67 @@ export function renderExamplePreviewApp(data = {}) {
         };
       }
 
-      function upgradeSwcElements(cdnUrls) {
-        for (const url of cdnUrls) {
-          if (loadedCdnUrls.has(url)) {
-            continue;
-          }
-          loadedCdnUrls.add(url);
-          import(url).catch(() => {
-            /* Strict CSP or offline mode: fallback CSS remains active */
-          });
-        }
-      }
-
-      function renderHtmlSnippet(rawHtml, summaryText) {
-        const safeHtml = sanitizeClientHtml(rawHtml);
-        STATE.html = safeHtml;
-        stageEl.innerHTML = safeHtml;
-        htmlViewerEl.textContent = safeHtml;
-
+      function updateSourceViews(safeHtml) {
         const { tags, importText, cdnUrls } = computeImports(safeHtml);
+        STATE.cdnUrls = cdnUrls;
+        htmlViewerEl.textContent = safeHtml;
         importsViewerEl.textContent = importText;
         tagsCountEl.textContent =
           tags.length === 1
             ? '1 <swc-*> element'
             : tags.length + ' <swc-*> elements';
+      }
 
+      function renderFrame() {
+        frameEl.srcdoc = buildPreviewFrameDocument({
+          html: STATE.html,
+          theme: STATE.theme,
+          scale: STATE.scale,
+          css: STATE.frameCss,
+          cdnUrls: STATE.cdnUrls,
+        });
+      }
+
+      function renderHtmlSnippet(rawHtml, summaryText) {
+        STATE.html = sanitizeClientHtml(rawHtml);
+        updateSourceViews(STATE.html);
         if (summaryText && subtitleEl) {
           subtitleEl.textContent = summaryText;
         }
-
-        upgradeSwcElements(cdnUrls);
+        renderFrame();
       }
+
+      window.addEventListener('message', (event) => {
+        if (event.source !== frameEl.contentWindow) {
+          return;
+        }
+        const message = event.data;
+        if (!message || message.type !== 'swc-preview-size') {
+          return;
+        }
+        const height = Number(message.height);
+        if (!Number.isFinite(height)) {
+          return;
+        }
+        frameEl.style.height =
+          Math.min(Math.max(Math.ceil(height) + 2, 168), 2000) + 'px';
+      });
 
       const shell = createSwcShellController({
         onThemeChange(nextTheme) {
-          stageEl.classList.remove(
-            'swc-theme--light',
-            'swc-theme--dark',
-            'swc-theme--adaptive'
-          );
-          stageEl.classList.add('swc-theme--' + nextTheme);
+          if (STATE.theme === nextTheme) {
+            return;
+          }
+          STATE.theme = nextTheme;
+          renderFrame();
         },
         onScaleChange(nextScale) {
-          stageEl.classList.remove('swc-theme--sizeM', 'swc-theme--sizeL');
-          stageEl.classList.add(
-            nextScale === 'large' ? 'swc-theme--sizeL' : 'swc-theme--sizeM'
-          );
           stageEl.dataset.viewport = nextScale === 'large' ? 'mobile' : 'desktop';
+          if (STATE.scale === nextScale) {
+            return;
+          }
+          STATE.scale = nextScale;
+          renderFrame();
         },
       });
 
@@ -637,8 +1092,9 @@ export function renderExamplePreviewApp(data = {}) {
           }
         },
         onToolInput(input) {
-          if (input && typeof input.html === 'string') {
-            renderHtmlSnippet(input.html, input.title || 'Live agent preview');
+          const inputHtml = pickPreviewHtml(input);
+          if (inputHtml !== null) {
+            renderHtmlSnippet(inputHtml, input.title || 'Live agent preview');
           } else if (input && typeof input.id === 'string') {
             const preset = STATE.examples.find((ex) => ex.id === input.id);
             if (preset) {
@@ -657,13 +1113,15 @@ export function renderExamplePreviewApp(data = {}) {
           if (!payload || typeof payload !== 'object') {
             return;
           }
-          const nextHtml =
-            payload.html || payload.bodyHtml || payload.example?.html;
-          if (typeof nextHtml === 'string') {
+          const nextHtml = pickPreviewHtml(payload);
+          if (nextHtml !== null) {
             renderHtmlSnippet(
               nextHtml,
               payload.summary || payload.example?.summary || payload.title
             );
+          }
+          if (typeof payload.theme === 'string') {
+            shell.applyTheme(payload.theme);
           }
         },
       });
@@ -677,8 +1135,12 @@ export function renderExamplePreviewApp(data = {}) {
         if (bridge.isEmbedded() && chosenId !== '__custom__') {
           try {
             const result = await bridge.callTool('examples_get', { id: chosenId });
-            if (result && typeof result.html === 'string') {
-              renderHtmlSnippet(result.html, result.summary || result.title);
+            const resultHtml = pickPreviewHtml(result);
+            if (resultHtml !== null) {
+              renderHtmlSnippet(
+                resultHtml,
+                result.summary || result.example?.summary || result.title
+              );
             }
           } catch {
             /* Keep local preset when host tool is unavailable */
@@ -714,7 +1176,7 @@ export function renderExamplePreviewApp(data = {}) {
         shell.copyText(importsViewerEl.textContent, 'Copied SWC ESM imports');
       });
 
-      renderHtmlSnippet(STATE.html, STATE.summary);
+      updateSourceViews(STATE.html);
     </script>
   </body>
 </html>`;

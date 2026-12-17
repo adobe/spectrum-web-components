@@ -70,7 +70,7 @@ export function handleMcpRequest(message) {
         result: {
           protocolVersion: '2025-06-18',
           serverInfo: {
-            name: 'swc-mcp-app-starter',
+            name: 'spectrum-wc-mcp-app-starter',
             version: '0.1.0',
           },
           capabilities: {

@@ -1,5 +1,5 @@
 {
-  "name": "@adobe/swc-lint",
+  "name": "@adobe/spectrum-wc-lint",
   "version": "0.1.0",
   "private": true,
   "description": "ESLint 9+ plugin and programmatic validator that keep human and AI-generated Spectrum Web Components markup on-system.",
@@ -11,10 +11,13 @@
     "./validate": "./src/validator.js"
   },
   "files": [
+    "NOTICE.md",
+    "README.md",
     "src/"
   ],
   "scripts": {
     "snapshot": "node scripts/build-snapshot.js",
+    "snapshot:check": "node scripts/build-snapshot.js --check",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

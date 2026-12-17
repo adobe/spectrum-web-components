@@ -73,7 +73,7 @@
   "scripts": {
     "analyze": "cem analyze --config cem.config.js",
     "analyze:watch": "cem analyze --config cem.config.js --watch",
-    "build": "vite build && yarn analyze",
+    "build": "vite build && yarn analyze && yarn generate:skills",
     "clean": "rimraf dist",
     "dev": "vite build --watch",
     "dev:core": "yarn workspace @adobe/spectrum-wc-core dev",

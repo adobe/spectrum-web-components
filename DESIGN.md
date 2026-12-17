@@ -462,10 +462,10 @@ Spectrum 2 communicates depth through purposeful surface contrast and restrained
 
 ## Components and composition
 
-`@adobe/spectrum-wc` currently ships **34 core custom elements** and **17 AI Toolkit pattern elements** (plus CSS utilities for `.swc-Link`, typography, and `global-elements.css`), paired with **417 workflow icons** in `@adobe/spectrum-wc-icons` and **10 optical UI icons** in `<swc-ui-icon>`.
+`@adobe/spectrum-wc` currently ships **34 core custom elements** and **15 AI Toolkit pattern elements** (plus CSS utilities for `.swc-Link`, typography, and `global-elements.css`), paired with **417 workflow icons** in `@adobe/spectrum-wc-icons` and **10 optical UI icons** in `<swc-ui-icon>`.
 
 - **Core components**: `<swc-accordion>`, `<swc-accordion-item>`, `<swc-action-button>`, `<swc-action-group>`, `<swc-asset>`, `<swc-avatar>`, `<swc-badge>`, `<swc-button>`, `<swc-button-group>`, `<swc-card>`, `<swc-close-button>`, `<swc-color-handle>`, `<swc-color-loupe>`, `<swc-divider>`, `<swc-dropzone>`, `<swc-icon>`, `<swc-illustrated-message>`, `<swc-infield-button>`, `<swc-menu>`, `<swc-menu-item>`, `<swc-meter>`, `<swc-popover>`, `<swc-progress-bar>`, `<swc-progress-circle>`, `<swc-radio>`, `<swc-radio-group>`, `<swc-status-light>`, `<swc-tab>`, `<swc-tab-panel>`, `<swc-tabs>`, `<swc-text-field>`, `<swc-thumbnail>`, `<swc-tooltip>`, `<swc-ui-icon>`
-- **AI Toolkit patterns**: `<swc-ai-button>`, `<swc-conversation-thread>`, `<swc-conversation-turn>`, `<swc-message-feedback>`, `<swc-message-sources>`, `<swc-permission-request>`, `<swc-pixel-loader>`, `<swc-prompt-field>`, `<swc-response-status>`, `<swc-response-status-step>`, `<swc-suggestion-group>`, `<swc-suggestion-item>`, `<swc-system-message>`, `<swc-thread-alert>`, `<swc-tool-call>`, `<swc-upload-attachment>`, `<swc-user-message>`
+- **AI Toolkit patterns**: `<swc-ai-button>`, `<swc-conversation-thread>`, `<swc-conversation-turn>`, `<swc-message-feedback>`, `<swc-message-sources>`, `<swc-pixel-loader>`, `<swc-prompt-field>`, `<swc-response-status>`, `<swc-response-status-step>`, `<swc-suggestion-group>`, `<swc-suggestion-item>`, `<swc-system-message>`, `<swc-thread-alert>`, `<swc-upload-attachment>`, `<swc-user-message>`
 
 ### Registration and composition rules
 

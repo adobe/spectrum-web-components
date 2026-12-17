@@ -1,5 +1,5 @@
 {
-  "name": "@adobe/swc-design",
+  "name": "@adobe/spectrum-wc-design",
   "version": "0.1.0",
   "private": true,
   "description": "Build-generated DESIGN.md and portable context documentation for Spectrum 2 Web Components.",

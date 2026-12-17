@@ -47,6 +47,7 @@ export function createExamples(api, context) {
     return complete({
       resourceUri: 'ui://swc/example-preview',
       template,
+      html: template,
       theme,
       className: `swc-theme swc-theme--${theme}`,
       imports: imports.result.imports,

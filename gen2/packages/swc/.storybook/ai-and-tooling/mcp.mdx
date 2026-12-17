@@ -14,51 +14,36 @@ Give Claude Code, GitHub Copilot, Cursor, or Codex direct access to the 14 SWC t
 
 ## Choose your setup
 
-| If you                                                     | Use                                                                               |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Want one-click editor deep links or client CLI commands    | [Install with one click or a client CLI](#install-with-one-click-or-a-client-cli) |
-| Run the server from a checkout of the SWC repository       | [Configure a client manually](#configure-a-client-manually)                       |
-| Have `@adobe/swc-cli` available from your package registry | [Configure clients with project setup](#configure-clients-with-project-setup)     |
+> ⚠️ **Important:** During this Garage Week preview, `@adobe/spectrum-wc-cli` is a private workspace package and is not published to npm yet. Run the MCP server from a local checkout of `adobe/spectrum-web-components` using the manual configuration below.
 
-## Install with one click or a client CLI
-
-Use these links and commands once `@adobe/swc-cli` is available from your package registry. During the local preview, use [Configure a client manually](#configure-a-client-manually) with the checkout path instead.
-
-| Client                   | Install action                                                                                                                                                                                              |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cursor                   | [Add SWC MCP to Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=Spectrum%20Web%20Components&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsIkBhZG9iZS9zd2MtY2xpQGxhdGVzdCIsIm1jcCJdfQ%3D%3D)    |
-| VS Code (GitHub Copilot) | [Add SWC MCP to VS Code](vscode:mcp/install?%7B%22name%22%3A%22Spectrum%20Web%20Components%22%2C%22command%22%3A%22npx%22%2C%22args%22%3A%5B%22-y%22%2C%22%40adobe%2Fswc-cli%40latest%22%2C%22mcp%22%5D%7D) |
-| Claude Code CLI          | `claude mcp add swc -- npx -y @adobe/swc-cli@latest mcp`                                                                                                                                                    |
-| VS Code CLI              | `code --add-mcp '{"name":"swc","command":"npx","args":["-y","@adobe/swc-cli@latest","mcp"]}'`                                                                                                               |
-| Gemini CLI               | `gemini mcp add swc npx -y @adobe/swc-cli@latest mcp`                                                                                                                                                       |
-
-1. Select a deep link from the table, or run the command for your client in a terminal.
-2. Confirm the install prompt in your editor or CLI.
-
-You should see `swc` or **Spectrum Web Components** registered with 14 tools in your client's MCP server list.
+| If you                                                                   | Use                                                                                 |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Run the server from a checkout of the SWC repository (available now)     | [Configure a client manually](#configure-a-client-manually)                         |
+| Have `@adobe/spectrum-wc-cli` available from an internal or npm registry | [Configure clients with project setup](#configure-clients-with-project-setup)       |
+| Want client CLI commands once `@adobe/spectrum-wc-cli` is published      | [Install with a client CLI after publish](#install-with-a-client-cli-after-publish) |
 
 ## Configure a client manually
 
-The server is the `swc mcp` command. It talks JSON-RPC over standard input and output, so every client starts it as a local process.
+The server is the `spectrum-wc mcp` command. It talks JSON-RPC over standard input and output, so every client starts it as a local process.
 
-| Client                    | Configuration file   | Server key          |
-| ------------------------- | -------------------- | ------------------- |
-| Claude Code               | `.mcp.json`          | `mcpServers.swc`    |
-| Cursor                    | `.cursor/mcp.json`   | `mcpServers.swc`    |
-| GitHub Copilot in VS Code | `.vscode/mcp.json`   | `servers.swc`       |
-| Codex                     | `.codex/config.toml` | `[mcp_servers.swc]` |
+| Client                    | Configuration file   | Server key                  |
+| ------------------------- | -------------------- | --------------------------- |
+| Claude Code               | `.mcp.json`          | `mcpServers.spectrum-wc`    |
+| Cursor                    | `.cursor/mcp.json`   | `mcpServers.spectrum-wc`    |
+| GitHub Copilot in VS Code | `.vscode/mcp.json`   | `servers.spectrum-wc`       |
+| Codex                     | `.codex/config.toml` | `[mcp_servers.spectrum-wc]` |
 
-1. Copy the absolute path to `gen2/packages/ai/cli/bin/swc.js` in your checkout.
+1. Copy the absolute path to `gen2/packages/ai/cli/bin/spectrum-wc.js` in your checkout.
 2. Open the configuration file for your client in your project folder.
-3. Add the `swc` server with the absolute path. For Claude Code and Cursor, use this JSON.
+3. Add the `spectrum-wc` server with the absolute path. For Claude Code and Cursor, use this JSON.
 
    ```json
    {
      "mcpServers": {
-       "swc": {
+       "spectrum-wc": {
          "command": "node",
          "args": [
-           "/absolute/path/to/spectrum-web-components/gen2/packages/ai/cli/bin/swc.js",
+           "/absolute/path/to/spectrum-web-components/gen2/packages/ai/cli/bin/spectrum-wc.js",
            "mcp"
          ]
        }
@@ -69,30 +54,43 @@ The server is the `swc mcp` command. It talks JSON-RPC over standard input and o
    For GitHub Copilot in VS Code, use `servers` as the top-level key and add `"type": "stdio"` to the server. For Codex, use this TOML.
 
    ```toml
-   [mcp_servers.swc]
+   [mcp_servers.spectrum-wc]
    command = "node"
-   args = ["/absolute/path/to/spectrum-web-components/gen2/packages/ai/cli/bin/swc.js", "mcp"]
+   args = ["/absolute/path/to/spectrum-web-components/gen2/packages/ai/cli/bin/spectrum-wc.js", "mcp"]
    ```
 
 4. Restart the client, or reload its MCP servers.
-5. Approve the `swc` server if the client asks.
+5. Approve the `spectrum-wc` server if the client asks.
 
-You should see `swc` in the client's list of MCP servers, with 14 tools.
+You should see `spectrum-wc` in the client's list of MCP servers, with 14 tools and explicit read/write tool annotations.
 
 ## Configure clients with project setup
 
 1. Run setup in your project folder.
 
    ```bash
-   swc project.setup
+   spectrum-wc project.setup
    ```
 
 2. Open the project in your MCP client.
-3. Approve the `swc` server if the client asks.
+3. Approve the `spectrum-wc` server if the client asks.
 
-You should see `swc` in the MCP server list of Claude Code, Cursor, or Codex.
+You should see `spectrum-wc` in the MCP server list of Claude Code, Cursor, or Codex.
 
-> ⚠️ **Important:** Setup configures the server to start through `npx`, `yarn dlx`, or `pnpm dlx`, which needs a published `@adobe/swc-cli`. During the preview, use [Configure a client manually](#configure-a-client-manually) instead.
+## Install with a client CLI after publish
+
+Once `@adobe/spectrum-wc-cli` is published to npm, teams can register the MCP server with one client command instead of editing JSON files:
+
+| Client          | Command                                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------------------- |
+| Claude Code CLI | `claude mcp add spectrum-wc -- npx -y @adobe/spectrum-wc-cli@latest mcp`                                      |
+| VS Code CLI     | `code --add-mcp '{"name":"spectrum-wc","command":"npx","args":["-y","@adobe/spectrum-wc-cli@latest","mcp"]}'` |
+| Gemini CLI      | `gemini mcp add spectrum-wc npx -y @adobe/spectrum-wc-cli@latest mcp`                                         |
+
+1. Run the command for your client in a terminal.
+2. Confirm the install prompt in your editor or CLI.
+
+You should see `spectrum-wc` registered with 14 tools in your client's MCP server list.
 
 ## Check the tools
 

@@ -14,24 +14,20 @@ import assert from 'node:assert/strict';
 import {
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
-import { fileURLToPath } from 'node:url';
 
 import { generateManifests } from '../src/generate-manifests.js';
 import {
   createStorybookMcpHandler,
   createSwcStorybookMcpHandler,
 } from '../src/handler.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PACKAGE_ROOT = path.resolve(__dirname, '..');
-const MANIFESTS_DIR = path.join(PACKAGE_ROOT, 'dist/manifests');
-const V1_FIXTURE_DIR = path.join(PACKAGE_ROOT, 'dist/test-v1-fixture');
 
 /**
  * Send a JSON-RPC 2.0 `POST /mcp` `Request` to an MCP handler and parse its JSON response.
@@ -55,25 +51,33 @@ async function postMcp(handler, payload) {
   return { response, body };
 }
 
-describe('@adobe/swc-storybook-mcp', () => {
+describe('@adobe/spectrum-wc-storybook-mcp', () => {
+  let tempRootDir;
+  let manifestsDir;
+  let v1FixtureDir;
   let generated;
   let handler;
 
   before(async () => {
-    generated = generateManifests({ outDir: MANIFESTS_DIR });
+    tempRootDir = mkdtempSync(
+      path.join(os.tmpdir(), 'swc-storybook-mcp-test-')
+    );
+    manifestsDir = path.join(tempRootDir, 'manifests');
+    v1FixtureDir = path.join(tempRootDir, 'test-v1-fixture');
+    generated = generateManifests({ outDir: manifestsDir });
     handler = await createSwcStorybookMcpHandler({
-      manifestsDir: MANIFESTS_DIR,
+      manifestsDir,
     });
   });
 
   after(() => {
-    if (existsSync(V1_FIXTURE_DIR)) {
-      rmSync(V1_FIXTURE_DIR, { recursive: true, force: true });
+    if (tempRootDir && existsSync(tempRootDir)) {
+      rmSync(tempRootDir, { recursive: true, force: true });
     }
   });
 
   describe('generateManifests (Storybook 11 manifest emitter)', () => {
-    it('writes valid components.json and docs.json files to dist/manifests', () => {
+    it('writes valid components.json and docs.json files to the target directory', () => {
       assert.ok(existsSync(generated.componentsPath));
       assert.ok(existsSync(generated.docsPath));
 
@@ -84,6 +88,7 @@ describe('@adobe/swc-storybook-mcp', () => {
 
       assert.equal(diskComponents.v, 0);
       assert.equal(diskComponents.meta.docgen, 'custom-elements-manifest');
+      assert.equal('durationMs' in diskComponents.meta, false);
       assert.equal(diskDocs.v, 0);
       assert.ok(
         Object.keys(diskComponents.components).length >= 35,
@@ -93,6 +98,30 @@ describe('@adobe/swc-storybook-mcp', () => {
         Object.keys(diskDocs.docs).length >= 60,
         'Expected at least 60 public guides and component docs'
       );
+    });
+
+    it('emits byte-for-byte identical components.json and docs.json across runs', () => {
+      const dirA = mkdtempSync(
+        path.join(os.tmpdir(), 'swc-storybook-mcp-test-')
+      );
+      const dirB = mkdtempSync(
+        path.join(os.tmpdir(), 'swc-storybook-mcp-test-')
+      );
+      try {
+        const runA = generateManifests({ outDir: dirA });
+        const runB = generateManifests({ outDir: dirB });
+
+        const componentsA = readFileSync(runA.componentsPath, 'utf8');
+        const componentsB = readFileSync(runB.componentsPath, 'utf8');
+        const docsA = readFileSync(runA.docsPath, 'utf8');
+        const docsB = readFileSync(runB.docsPath, 'utf8');
+
+        assert.equal(componentsA, componentsB);
+        assert.equal(docsA, docsB);
+      } finally {
+        rmSync(dirA, { recursive: true, force: true });
+        rmSync(dirB, { recursive: true, force: true });
+      }
     });
 
     it('excludes .internal, .vrt.ts, .test.ts, core, and contributor-docs entries', () => {
@@ -239,7 +268,10 @@ describe('@adobe/swc-storybook-mcp', () => {
       assert.equal(body.jsonrpc, '2.0');
       assert.equal(body.id, 1);
       assert.equal(body.result.protocolVersion, '2025-06-18');
-      assert.equal(body.result.serverInfo.name, '@adobe/swc-storybook-mcp');
+      assert.equal(
+        body.result.serverInfo.name,
+        '@adobe/spectrum-wc-storybook-mcp'
+      );
       assert.ok(body.result.instructions.includes('docs-list'));
 
       const notif = await postMcp(handler, {
@@ -419,9 +451,9 @@ describe('@adobe/swc-storybook-mcp', () => {
     });
 
     it('resolves native Storybook 11 v1 $ref split manifests without handler changes', async () => {
-      mkdirSync(path.join(V1_FIXTURE_DIR, 'snapshots'), { recursive: true });
+      mkdirSync(path.join(v1FixtureDir, 'snapshots'), { recursive: true });
       writeFileSync(
-        path.join(V1_FIXTURE_DIR, 'snapshots/badge.json'),
+        path.join(v1FixtureDir, 'snapshots/badge.json'),
         JSON.stringify({
           components: {
             'components-badge': {
@@ -445,7 +477,7 @@ describe('@adobe/swc-storybook-mcp', () => {
         'utf8'
       );
       writeFileSync(
-        path.join(V1_FIXTURE_DIR, 'components.json'),
+        path.join(v1FixtureDir, 'components.json'),
         JSON.stringify({
           v: 1,
           components: {
@@ -465,7 +497,7 @@ describe('@adobe/swc-storybook-mcp', () => {
         'utf8'
       );
       writeFileSync(
-        path.join(V1_FIXTURE_DIR, 'docs.json'),
+        path.join(v1FixtureDir, 'docs.json'),
         JSON.stringify({
           v: 1,
           docs: {
@@ -484,7 +516,7 @@ describe('@adobe/swc-storybook-mcp', () => {
       );
 
       const v1Handler = createSwcStorybookMcpHandler({
-        manifestsDir: V1_FIXTURE_DIR,
+        manifestsDir: v1FixtureDir,
       });
 
       const showComp = await postMcp(v1Handler, {

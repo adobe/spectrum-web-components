@@ -9,7 +9,14 @@
  * limitations under the License.
  */
 
-import { lstat, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import {
+  lstat,
+  mkdir,
+  readdir,
+  readFile,
+  realpath,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 
@@ -81,15 +88,35 @@ async function manager(cwd) {
 
 function serverConfig(packageManager) {
   if (packageManager === 'yarn') {
-    return { command: 'yarn', args: ['dlx', '@adobe/swc-cli', 'mcp'] };
+    return { command: 'yarn', args: ['dlx', '@adobe/spectrum-wc-cli', 'mcp'] };
   }
   if (packageManager === 'pnpm') {
-    return { command: 'pnpm', args: ['dlx', '@adobe/swc-cli', 'mcp'] };
+    return { command: 'pnpm', args: ['dlx', '@adobe/spectrum-wc-cli', 'mcp'] };
   }
   return {
     command: 'npx',
-    args: ['--yes', '--package', '@adobe/swc-cli', 'swc', 'mcp'],
+    args: [
+      '--yes',
+      '--package',
+      '@adobe/spectrum-wc-cli',
+      'spectrum-wc',
+      'mcp',
+    ],
   };
+}
+
+async function canonicalPath(target) {
+  try {
+    return await realpath(target);
+  } catch (error) {
+    if (error.code !== 'ENOENT') {
+      throw error;
+    }
+    return path.join(
+      await canonicalPath(path.dirname(target)),
+      path.basename(target)
+    );
+  }
 }
 
 async function safePath(root, relative) {
@@ -161,9 +188,39 @@ function upsertCodex(text, server) {
   );
 }
 
-export function createProject(context) {
+export function createProject(context, options = {}) {
+  const allowedRoots =
+    options.allowedRoots ??
+    (process.env.SWC_MCP_ALLOWED_ROOTS
+      ? process.env.SWC_MCP_ALLOWED_ROOTS.split(path.delimiter)
+      : options.mcp
+        ? [process.cwd()]
+        : undefined);
+
+  async function assertAllowedRoot(target) {
+    if (allowedRoots === undefined) {
+      return;
+    }
+    const canonicalTarget = await canonicalPath(target);
+    for (const root of allowedRoots) {
+      const relative = path.relative(
+        await canonicalPath(path.resolve(root)),
+        canonicalTarget
+      );
+      if (
+        relative !== '..' &&
+        !relative.startsWith(`..${path.sep}`) &&
+        !path.isAbsolute(relative)
+      ) {
+        return;
+      }
+    }
+    throw new Error(`Path is outside allowed workspace roots: ${target}`);
+  }
+
   async function setup({ cwd = process.cwd(), dryRun = false }) {
     cwd = path.resolve(cwd);
+    await assertAllowedRoot(cwd);
     const packageManager = await manager(cwd);
     const server = serverConfig(packageManager);
     const files = [];
@@ -345,7 +402,7 @@ export function createProject(context) {
     const result = { cwd, checks, legacy };
     return checks.some((item) => !item.pass && item.severity === 'error')
       ? failure(
-          'Project needs attention. Run swc project.setup, then address the failed checks.',
+          'Project needs attention. Run spectrum-wc project.setup, then address the failed checks.',
           result
         )
       : complete(result, 'Project is ready.');
@@ -353,6 +410,7 @@ export function createProject(context) {
 
   async function create({ template, targetDir = 'swc-app' }) {
     const target = path.resolve(targetDir);
+    await assertAllowedRoot(target);
     const existing = await lstat(target).catch((error) => {
       if (error.code !== 'ENOENT') {
         throw error;

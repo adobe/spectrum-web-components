@@ -111,7 +111,17 @@ export function defineTool(definition) {
       'A tool requires a snake_case name, a CLI name, and a handler.'
     );
   }
-  return Object.freeze({ outputSchema, ...definition });
+  const write = ['project_setup', 'project_create'].includes(definition.name);
+  return Object.freeze({
+    outputSchema,
+    ...definition,
+    annotations: {
+      readOnlyHint: !write,
+      destructiveHint: false,
+      idempotentHint: definition.name !== 'project_create',
+      openWorldHint: false,
+    },
+  });
 }
 
 export function defineService({ name, tools }) {
@@ -123,7 +133,7 @@ export function createRegistry(options = {}) {
   const context = createContext(options);
   const api = createApi(context);
   const examples = createExamples(api, context);
-  const project = createProject(context);
+  const project = createProject(context, options);
   const services = [
     defineService({
       name: 'api',
@@ -167,7 +177,12 @@ export function createRegistry(options = {}) {
           cliName: 'api.tokens.list',
           description:
             'List and search Spectrum design tokens and public custom properties.',
-          inputSchema: object({ query }),
+          inputSchema: object({
+            query,
+            category: text(
+              'Optional token category filter (e.g. color, spacing, typography, radius, elevation).'
+            ),
+          }),
           cliArgs: [{ name: 'query' }],
           uiResourceUri: 'ui://swc/tokens-explorer',
           handler: api.tokens,

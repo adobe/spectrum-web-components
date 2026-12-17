@@ -1,4 +1,4 @@
-# `@adobe/swc-mcp-apps`
+# `@adobe/spectrum-wc-mcp-apps`
 
 Interactive inline MCP Apps (`ui://swc/*`, `io.modelcontextprotocol/ui`) and a zero-build jsDelivr CDN artifact shell for Spectrum Web Components Gen 2 (`@adobe/spectrum-wc`).
 
@@ -15,7 +15,10 @@ Interactive inline MCP Apps (`ui://swc/*`, `io.modelcontextprotocol/ui`) and a z
 ### Render an MCP App HTML resource
 
 ```js
-import { MCP_APP_RESOURCES, renderMcpAppResource } from '@adobe/swc-mcp-apps';
+import {
+  MCP_APP_RESOURCES,
+  renderMcpAppResource,
+} from '@adobe/spectrum-wc-mcp-apps';
 
 const html = renderMcpAppResource('ui://swc/example-preview', {
   theme: 'dark',
@@ -23,10 +26,16 @@ const html = renderMcpAppResource('ui://swc/example-preview', {
 });
 ```
 
+### Preview isolation
+
+`ui://swc/example-preview` treats preview markup as untrusted. `sanitizePreviewHtml()` parses it with `parse5` and keeps only allowlisted HTML, `<swc-*>` elements, and inline SVG primitives. It removes `on*`, `srcdoc`, `formaction`, and `xlink:*` attributes, and it replaces URLs that are not relative, `http:`, `https:`, `mailto:`, or base64 raster `data:image/*` with `#`. The view then renders the result in `<iframe sandbox="allow-scripts">` without `allow-same-origin`, so preview content can't reach the MCP Apps bridge or the host message channel.
+
+Views accept the SWC MCP server envelope (`{ status, result }`). `extractToolPayload()` unwraps it, so `examples_render` (`template`), `api_tokens_list` (`tokens`), and `api_icons_list` (`icons`) results hydrate directly.
+
 ### Generate a zero-build CDN artifact
 
 ```js
-import { createArtifactHtml } from '@adobe/swc-mcp-apps/artifact';
+import { createArtifactHtml } from '@adobe/spectrum-wc-mcp-apps/artifact';
 
 const artifactHtml = createArtifactHtml({
   title: 'Release status',

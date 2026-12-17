@@ -16,7 +16,7 @@ import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
 import '@adobe/spectrum-wc-icons/swc-icon-checkmark.js';
 import '@adobe/spectrum-wc-icons/swc-icon-open-in.js';
 
-/** Maps a Storybook guide docs ID to its static `/reference/guides/<slug>.md` path. */
+/** Maps a Storybook guide docs ID to its static `./reference/guides/<slug>.md` path. */
 export function resolveGuideMarkdownPath(
   storyId: string | undefined
 ): string | null {
@@ -25,28 +25,28 @@ export function resolveGuideMarkdownPath(
   }
   const base = storyId.slice(0, -'--docs'.length);
   if (base.startsWith('learn-about-swc-')) {
-    return `/reference/guides/${base.slice('learn-about-swc-'.length)}.md`;
+    return `./reference/guides/${base.slice('learn-about-swc-'.length)}.md`;
   }
   if (base.startsWith('guides-')) {
-    return `/reference/guides/${base.slice('guides-'.length)}.md`;
+    return `./reference/guides/${base.slice('guides-'.length)}.md`;
   }
   if (base.startsWith('resources-')) {
-    return `/reference/guides/${base.slice('resources-'.length)}.md`;
+    return `./reference/guides/${base.slice('resources-'.length)}.md`;
   }
   if (base.startsWith('ai-and-tooling-')) {
-    return `/reference/guides/${base}.md`;
+    return `./reference/guides/${base}.md`;
   }
   return null;
 }
 
-/** Resolves a component tag name (for example `swc-button`) to `/reference/<tag>.md`. */
+/** Resolves a component tag name (for example `swc-button`) to `./reference/<tag>.md`. */
 export function resolveComponentMarkdownPath(
   tagName: string | undefined
 ): string | null {
   if (!tagName || !tagName.startsWith('swc-')) {
     return null;
   }
-  return `/reference/${tagName}.md`;
+  return `./reference/${tagName}.md`;
 }
 
 /**
@@ -97,9 +97,7 @@ function extractPageMarkdownFallback(): string {
       items.forEach((li, index) => {
         const text = li.textContent?.trim();
         if (text) {
-          lines.push(
-            `${tag === 'ol' ? `${index + 1}.` : '-'} ${text}`
-          );
+          lines.push(`${tag === 'ol' ? `${index + 1}.` : '-'} ${text}`);
         }
       });
       if (items.length > 0) {
@@ -110,7 +108,10 @@ function extractPageMarkdownFallback(): string {
     if (tag === 'table') {
       const rows = [...node.querySelectorAll('tr')].map((tr) =>
         [...tr.children].map((cell) =>
-          (cell.textContent ?? '').replace(/\s+/g, ' ').trim().replace(/\|/g, '\\|')
+          (cell.textContent ?? '')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .replace(/\|/g, '\\|')
         )
       );
       if (rows.length > 0 && rows[0].length > 0) {

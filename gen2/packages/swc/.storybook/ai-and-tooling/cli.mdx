@@ -14,12 +14,12 @@ Look up component APIs, resolve registering imports, validate markup, and config
 
 ## Choose how to run the CLI
 
-| If you                                   | Run                                              |
-| ---------------------------------------- | ------------------------------------------------ |
-| Work in a checkout of the SWC repository | `node gen2/packages/ai/cli/bin/swc.js <command>` |
-| Have the `swc` executable on your path   | `swc <command>`                                  |
+| If you                                    | Run                                                      |
+| ----------------------------------------- | -------------------------------------------------------- |
+| Work in a checkout of the SWC repository  | `node gen2/packages/ai/cli/bin/spectrum-wc.js <command>` |
+| Have the `spectrum-wc` bin on your `PATH` | `spectrum-wc <command>`                                  |
 
-The steps below use `swc`. Replace it with the `node` command when you run the CLI from a checkout.
+The steps below use `spectrum-wc` (chosen to avoid colliding with `@swc/cli`, the Speedy Web Compiler). Replace it with the `node` command when you run the CLI from a checkout.
 
 ## Check that the CLI runs
 
@@ -27,7 +27,7 @@ The steps below use `swc`. Replace it with the `node` command when you run the C
 2. Print the list of commands.
 
    ```bash
-   node gen2/packages/ai/cli/bin/swc.js --help
+   node gen2/packages/ai/cli/bin/spectrum-wc.js --help
    ```
 
 You should see `Spectrum Web Components 0.1.0` and 14 commands, from `api.list` to `project.create`.

@@ -79,6 +79,66 @@ export function isSafeHostOrigin(origin, policy = {}) {
 }
 
 /**
+ * Extract the tool payload from a `ui/notifications/tool-result` params object
+ * or a `tools/call` result. Prefers `structuredContent`, falls back to JSON in
+ * a text content block, and unwraps the SWC MCP server dispatcher envelope
+ * (`{ status, message?, result }`) so views receive `result` directly.
+ *
+ * Self-contained so it can be serialized into the client runtime.
+ *
+ * @param {unknown} params - Notification params or tool call result.
+ * @returns {object} Tool payload.
+ */
+export function extractToolPayload(params) {
+  const unwrapEnvelope = (payload) => {
+    if (
+      payload &&
+      typeof payload === 'object' &&
+      !Array.isArray(payload) &&
+      typeof payload.status === 'string' &&
+      payload.result &&
+      typeof payload.result === 'object' &&
+      !Array.isArray(payload.result)
+    ) {
+      return payload.result;
+    }
+    return payload;
+  };
+
+  if (!params || typeof params !== 'object') {
+    return {};
+  }
+  if (
+    params.structuredContent &&
+    typeof params.structuredContent === 'object'
+  ) {
+    return unwrapEnvelope(params.structuredContent);
+  }
+  if (params.result && typeof params.result === 'object') {
+    if (
+      params.result.structuredContent &&
+      typeof params.result.structuredContent === 'object'
+    ) {
+      return unwrapEnvelope(params.result.structuredContent);
+    }
+    return unwrapEnvelope(params.result);
+  }
+  if (Array.isArray(params.content)) {
+    const textEntry = params.content.find(
+      (item) => item && item.type === 'text' && typeof item.text === 'string'
+    );
+    if (textEntry) {
+      try {
+        return unwrapEnvelope(JSON.parse(textEntry.text));
+      } catch {
+        return { text: textEntry.text };
+      }
+    }
+  }
+  return params;
+}
+
+/**
  * Instantiate the client-side `io.modelcontextprotocol/ui` iframe bridge.
  *
  * Designed to run both inside browser iframes and under Node unit tests via
@@ -102,7 +162,7 @@ export function isSafeHostOrigin(origin, policy = {}) {
  */
 export function createMcpAppBridge(options = {}) {
   const {
-    appName = '@adobe/swc-mcp-apps',
+    appName = '@adobe/spectrum-wc-mcp-apps',
     appVersion = '0.1.0',
     allowedOrigins = [],
     allowOpaqueOrigin = false,
@@ -205,40 +265,6 @@ export function createMcpAppBridge(options = {}) {
         appShell.style.maxWidth = maxWidthPx;
       }
     }
-  }
-
-  function extractToolPayload(params) {
-    if (!params || typeof params !== 'object') {
-      return {};
-    }
-    if (
-      params.structuredContent &&
-      typeof params.structuredContent === 'object'
-    ) {
-      return params.structuredContent;
-    }
-    if (params.result && typeof params.result === 'object') {
-      if (
-        params.result.structuredContent &&
-        typeof params.result.structuredContent === 'object'
-      ) {
-        return params.result.structuredContent;
-      }
-      return params.result;
-    }
-    if (Array.isArray(params.content)) {
-      const textEntry = params.content.find(
-        (item) => item && item.type === 'text' && typeof item.text === 'string'
-      );
-      if (textEntry) {
-        try {
-          return JSON.parse(textEntry.text);
-        } catch {
-          return { text: textEntry.text };
-        }
-      }
-    }
-    return params;
   }
 
   function reportSize(width, height) {
@@ -475,6 +501,7 @@ export function createClientBridgeScript(defaults = {}) {
     `  const MCP_APP_PROTOCOL = ${JSON.stringify(MCP_APP_PROTOCOL)};`,
     `  const DEFAULT_OPTIONS = ${serializedDefaults};`,
     `  const isSafeHostOrigin = ${isSafeHostOrigin.toString()};`,
+    `  const extractToolPayload = ${extractToolPayload.toString()};`,
     `  const createMcpAppBridge = ${createMcpAppBridge.toString()};`,
     '  window.__createSwcMcpBridge = (overrides = {}) =>',
     '    createMcpAppBridge({',

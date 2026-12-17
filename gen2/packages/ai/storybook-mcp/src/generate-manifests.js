@@ -1505,7 +1505,6 @@ function parseMdxFile({
  * @returns {{ componentsManifest: object, docsManifest: object, componentsPath: string, docsPath: string }} Generated manifest payloads and file paths.
  */
 export function generateManifests(options = {}) {
-  const startedAt = Date.now();
   const repoRoot = path.resolve(options.repoRoot ?? DEFAULT_REPO_ROOT);
   const outDir = path.resolve(options.outDir ?? DEFAULT_OUT_DIR);
   const swcDir = path.join(repoRoot, 'gen2/packages/swc');
@@ -1622,13 +1621,11 @@ export function generateManifests(options = {}) {
     }
   }
 
-  const durationMs = Date.now() - startedAt;
   const componentsManifest = {
     v: 0,
     components,
     meta: {
       docgen: 'custom-elements-manifest',
-      durationMs,
     },
   };
 
@@ -1696,7 +1693,7 @@ if (isMainModule) {
   );
   const docsCount = Object.keys(result.docsManifest.docs).length;
   process.stdout.write(
-    `[@adobe/swc-storybook-mcp] Generated ${componentCount} components (${storyCount} stories) -> ${result.componentsPath}\n` +
-      `[@adobe/swc-storybook-mcp] Generated ${docsCount} docs entries -> ${result.docsPath}\n`
+    `[@adobe/spectrum-wc-storybook-mcp] Generated ${componentCount} components (${storyCount} stories) -> ${result.componentsPath}\n` +
+      `[@adobe/spectrum-wc-storybook-mcp] Generated ${docsCount} docs entries -> ${result.docsPath}\n`
   );
 }

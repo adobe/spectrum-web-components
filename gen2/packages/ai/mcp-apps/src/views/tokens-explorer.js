@@ -720,6 +720,37 @@ export function renderTokensExplorerApp(data = {}) {
           .join('');
       }
 
+      function inferTokenCategory(name) {
+        if (/spacing/.test(name)) {
+          return 'spacing';
+        }
+        if (/font|line-height|letter-spacing/.test(name)) {
+          return 'typography';
+        }
+        if (/radius/.test(name)) {
+          return 'radius';
+        }
+        if (/shadow|elevation/.test(name)) {
+          return 'elevation';
+        }
+        if (/color|-(gray|blue|red|orange|yellow|green|seafoam|cyan|indigo|purple|fuchsia|magenta|celery|chartreuse|pink|turquoise|brown|cinnamon|silver)-[0-9]+$/.test(name)) {
+          return 'color';
+        }
+        return 'other';
+      }
+
+      function applyHostTokens(payload) {
+        if (!payload || !Array.isArray(payload.tokens) || payload.tokens.length === 0) {
+          return;
+        }
+        STATE.tokens = payload.tokens
+          .filter((token) => token && typeof token.name === 'string')
+          .map((token) =>
+            token.category ? token : { ...token, category: inferTokenCategory(token.name) }
+          );
+        renderFilteredTokens();
+      }
+
       const shell = createSwcShellController();
 
       const bridge = window.__createSwcMcpBridge({
@@ -748,10 +779,7 @@ export function renderTokensExplorerApp(data = {}) {
           renderFilteredTokens();
         },
         onToolResult(payload) {
-          if (payload && Array.isArray(payload.tokens) && payload.tokens.length > 0) {
-            STATE.tokens = payload.tokens;
-            renderFilteredTokens();
-          }
+          applyHostTokens(payload);
         },
       });
 
@@ -762,14 +790,11 @@ export function renderTokensExplorerApp(data = {}) {
         clearTimeout(searchDebounce);
         searchDebounce = setTimeout(async () => {
           try {
+            // api_tokens_list only accepts query; category filters locally.
             const result = await bridge.callTool('api_tokens_list', {
               query: STATE.query,
-              category: STATE.category === 'all' ? undefined : STATE.category,
             });
-            if (result && Array.isArray(result.tokens) && result.tokens.length > 0) {
-              STATE.tokens = result.tokens;
-              renderFilteredTokens();
-            }
+            applyHostTokens(result);
           } catch {
             /* Keep embedded Spectrum 2 token catalog */
           }

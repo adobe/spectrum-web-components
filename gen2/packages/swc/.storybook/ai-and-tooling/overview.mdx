@@ -18,13 +18,13 @@ The harness works like a policy compiler. Component source and design tokens are
 
 ## The five layers
 
-| Layer               | Packages and files                                                  | What it does                                                                                        | Who reads it                                     |
-| ------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| 1. Metadata         | `@adobe/swc-metadata`, `@adobe/swc-design`, `DESIGN.md`, `llms.txt` | Records components, tokens, icons, examples, and migration data from the custom elements manifest   | Every other layer, and agents that fetch context |
-| 2. Static lint      | `@adobe/swc-lint`                                                   | Checks markup, CSS, and dependencies against that metadata with 22 deterministic rules              | ESLint, CI, the CLI, and hooks                   |
-| 3. CLI              | `@adobe/swc-cli` (the `swc` executable)                             | Runs 14 commands for lookup, imports, validation, migration, and project setup                      | People, scripts, and agents with a shell         |
-| 4. MCP and MCP Apps | `swc mcp`, `@adobe/swc-mcp-apps`                                    | Exposes the same 14 tools, 4 prompts, and 3 interactive previews through the Model Context Protocol | MCP clients such as Claude Code and Cursor       |
-| 5. Skills and hooks | `spectrum-wc` skill, `@adobe/swc-hooks`                             | Teaches the authoring workflow, then validates each agent edit                                      | Coding agents during a task                      |
+| Layer               | Packages and files                                                                  | What it does                                                                                        | Who reads it                                     |
+| ------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| 1. Metadata         | `@adobe/spectrum-wc-metadata`, `@adobe/spectrum-wc-design`, `DESIGN.md`, `llms.txt` | Records components, tokens, icons, examples, and migration data from the custom elements manifest   | Every other layer, and agents that fetch context |
+| 2. Static lint      | `@adobe/spectrum-wc-lint`                                                           | Checks markup, CSS, and dependencies against that metadata with 22 deterministic rules              | ESLint, CI, the CLI, and hooks                   |
+| 3. CLI              | `@adobe/spectrum-wc-cli` (the `spectrum-wc` executable)                             | Runs 14 commands for lookup, imports, validation, migration, and project setup                      | People, scripts, and agents with a shell         |
+| 4. MCP and MCP Apps | `spectrum-wc mcp`, `@adobe/spectrum-wc-mcp-apps`                                    | Exposes the same 14 tools, 4 prompts, and 3 interactive previews through the Model Context Protocol | MCP clients such as Claude Code and Cursor       |
+| 5. Skills and hooks | `spectrum-wc` skill, `@adobe/spectrum-wc-hooks`                                     | Teaches the authoring workflow, then validates each agent edit                                      | Coding agents during a task                      |
 
 ## How the layers connect
 
@@ -67,7 +67,7 @@ The post-edit hook makes step 4 automatic. After each edit, it sends lint diagno
 
 ## Preview status
 
-During the preview, `@adobe/swc-cli`, `@adobe/swc-lint`, `@adobe/swc-metadata`, `@adobe/swc-design`, and `@adobe/swc-mcp-apps` are private packages in the SWC repository. Run them from a checkout, for example with `node gen2/packages/ai/cli/bin/swc.js`. The pages in this section show the `swc` executable name that the CLI package declares.
+During this preview, `@adobe/spectrum-wc-cli`, `@adobe/spectrum-wc-lint`, `@adobe/spectrum-wc-metadata`, `@adobe/spectrum-wc-design`, `@adobe/spectrum-wc-hooks`, and `@adobe/spectrum-wc-mcp-apps` are private packages in the SWC repository. Run them from a checkout with `node gen2/packages/ai/cli/bin/spectrum-wc.js`. The `spectrum-wc` executable name avoids colliding with `@swc/cli` (the Speedy Web Compiler).
 
 ## Choose your path
 

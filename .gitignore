@@ -136,6 +136,7 @@ test/*
 # gen2 build artifacts
 gen2/test/helpers/dist/
 gen2/packages/*/dist/
+gen2/packages/ai/*/dist/
 gen2/packages/*/custom-elements.json
 gen2/packages/*/storybook-static*
 gen2/packages/swc/.storybook/contributor-docs/

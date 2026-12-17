@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_MANIFESTS_DIR = path.resolve(__dirname, '../dist/manifests');
 
-const SERVER_NAME = '@adobe/swc-storybook-mcp';
+const SERVER_NAME = '@adobe/spectrum-wc-storybook-mcp';
 const SERVER_VERSION = '0.1.0';
 const DEFAULT_PROTOCOL_VERSION = '2025-06-18';
 const SUPPORTED_PROTOCOL_VERSIONS = new Set([

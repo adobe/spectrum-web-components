@@ -11,15 +11,16 @@
  */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import os from 'node:os';
 import { join } from 'node:path';
-import { describe, it } from 'node:test';
+import { after, describe, it } from 'node:test';
 import YAML from 'yaml';
 
 import {
   buildDesignFrontMatter,
   buildDesignPackage,
-  DEFAULT_PACKAGE_DIR,
   DEFAULT_ROOT_DIR,
   generateContextDocs,
   generateDesignMd,
@@ -45,7 +46,14 @@ function splitFrontMatter(markdown) {
   };
 }
 
-describe('@adobe/swc-design', async () => {
+describe('@adobe/spectrum-wc-design', async () => {
+  const tempOutDir = mkdtempSync(join(os.tmpdir(), 'swc-design-test-'));
+  after(() => {
+    if (existsSync(tempOutDir)) {
+      rmSync(tempOutDir, { recursive: true, force: true });
+    }
+  });
+
   const sources = await loadDesignSources({ rootDir: DEFAULT_ROOT_DIR });
   const freshDesignMd = await generateDesignMd({
     rootDir: DEFAULT_ROOT_DIR,
@@ -54,6 +62,11 @@ describe('@adobe/swc-design', async () => {
   const freshContextDocs = await generateContextDocs({
     rootDir: DEFAULT_ROOT_DIR,
     sources,
+  });
+  await buildDesignPackage({
+    rootDir: DEFAULT_ROOT_DIR,
+    outDir: tempOutDir,
+    syncRoot: false,
   });
   const { yamlText, body } = splitFrontMatter(freshDesignMd);
 
@@ -75,10 +88,10 @@ describe('@adobe/swc-design', async () => {
     assert.deepEqual(parsed, buildDesignFrontMatter(sources));
   });
 
-  it('keeps repo-root DESIGN.md and dist/DESIGN.md in sync with live tokens (zero drift)', async () => {
-    const [rootDesignMd, distDesignMd] = await Promise.all([
+  it('keeps repo-root DESIGN.md in sync with freshly generated live token output (zero drift)', async () => {
+    const [rootDesignMd, generatedDesignMd] = await Promise.all([
       readFile(join(DEFAULT_ROOT_DIR, 'DESIGN.md'), 'utf8'),
-      readFile(join(DEFAULT_PACKAGE_DIR, 'dist/DESIGN.md'), 'utf8'),
+      readFile(join(tempOutDir, 'DESIGN.md'), 'utf8'),
     ]);
 
     assert.equal(
@@ -87,9 +100,9 @@ describe('@adobe/swc-design', async () => {
       'Repo-root DESIGN.md drifted from live token output. Run `node gen2/packages/ai/design/src/build.js --sync-root`.'
     );
     assert.equal(
-      distDesignMd,
-      freshDesignMd,
-      'dist/DESIGN.md drifted from live token output. Run `node gen2/packages/ai/design/src/build.js --sync-root`.'
+      rootDesignMd,
+      generatedDesignMd,
+      'Repo-root DESIGN.md drifted from buildDesignPackage output. Run `node gen2/packages/ai/design/src/build.js --sync-root`.'
     );
   });
 
@@ -193,11 +206,12 @@ describe('@adobe/swc-design', async () => {
     );
   });
 
-  it('generates non-empty, drift-free dist/context/*.md files with valid live tokens', async () => {
+  it('generates non-empty, drift-free context/*.md files in a temp directory with valid live tokens', async () => {
     const expectedFiles = ['tokens.md', 'icons.md', 'patterns.md', 'cdn.md'];
 
     for (const filename of expectedFiles) {
-      const diskPath = join(DEFAULT_PACKAGE_DIR, 'dist/context', filename);
+      const diskPath = join(tempOutDir, 'context', filename);
+      assert.ok(existsSync(diskPath), `Expected generated ${diskPath}`);
       const diskContent = await readFile(diskPath, 'utf8');
 
       assert.ok(
@@ -207,11 +221,11 @@ describe('@adobe/swc-design', async () => {
       assert.equal(
         diskContent,
         freshContextDocs[filename],
-        `dist/context/${filename} drifted from generator output`
+        `context/${filename} drifted from generator output`
       );
       assert.ok(
         !diskContent.includes('\u2014'),
-        `dist/context/${filename} must not contain em dashes`
+        `context/${filename} must not contain em dashes`
       );
     }
 
@@ -261,12 +275,13 @@ describe('@adobe/swc-design', async () => {
   });
 
   it('supports isolated output directories in buildDesignPackage and rejects missing tokens', async () => {
-    const tempParent = join(DEFAULT_PACKAGE_DIR, 'dist');
-    const tempOutDir = await mkdtemp(join(tempParent, '.test-out-'));
+    const isolatedOutDir = mkdtempSync(
+      join(os.tmpdir(), 'swc-design-isolated-')
+    );
     try {
       const result = await buildDesignPackage({
         rootDir: DEFAULT_ROOT_DIR,
-        outDir: tempOutDir,
+        outDir: isolatedOutDir,
         syncRoot: false,
       });
       assert.equal(result.rootDesignMdPath, null);
@@ -274,7 +289,7 @@ describe('@adobe/swc-design', async () => {
       const written = await readFile(result.designMdPath, 'utf8');
       assert.equal(written, freshDesignMd);
     } finally {
-      await rm(tempOutDir, { recursive: true, force: true });
+      rmSync(isolatedOutDir, { recursive: true, force: true });
     }
 
     assert.throws(

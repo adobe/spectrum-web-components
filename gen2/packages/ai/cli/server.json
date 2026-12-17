@@ -4,14 +4,14 @@
   "_meta": {
     "io.modelcontextprotocol.registry/publisher-provided": {
       "args": ["mcp"],
-      "command": "swc"
+      "command": "spectrum-wc"
     }
   },
   "description": "Spectrum Web Components APIs, lint, migration, project setup, and MCP Apps previews.",
   "name": "io.github.adobe/spectrum-web-components",
   "packages": [
     {
-      "identifier": "@adobe/swc-cli",
+      "identifier": "@adobe/spectrum-wc-cli",
       "packageArguments": [{ "type": "positional", "value": "mcp" }],
       "registryType": "npm",
       "runtimeHint": "npx",

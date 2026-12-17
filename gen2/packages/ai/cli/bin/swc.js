@@ -18,6 +18,6 @@ import { runCli } from '../src/cli.js';
 try {
   await runCli();
 } catch (error) {
-  process.stderr.write(`swc: ${error.message}\n`);
+  process.stderr.write(`spectrum-wc: ${error.message}\n`);
   process.exitCode = 1;
 }

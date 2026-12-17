@@ -53,7 +53,7 @@ const prompts = [
   },
 ];
 
-export function createDispatcher(registry = createRegistry()) {
+export function createDispatcher(registry = createRegistry({ mcp: true })) {
   let initialized = false;
   return async function dispatch(request) {
     const validId =
@@ -115,9 +115,9 @@ export function createDispatcher(registry = createRegistry()) {
               },
             },
           },
-          serverInfo: { name: '@adobe/swc-cli', version: '0.1.0' },
+          serverInfo: { name: '@adobe/spectrum-wc-cli', version: '0.1.0' },
           instructions:
-            'Spectrum tools share the human swc CLI registry. Use api_get and api_imports_get instead of guessing APIs or import paths. project_setup and project_create write files; use dryRun where available.',
+            'Spectrum tools share the human spectrum-wc CLI registry. Use api_get and api_imports_get instead of guessing APIs or import paths. project_setup and project_create write files within allowed workspace roots; use dryRun where available.',
         });
       }
       if (request.method === 'ping') {
@@ -141,12 +141,14 @@ export function createDispatcher(registry = createRegistry()) {
                 description,
                 inputSchema,
                 outputSchema,
+                annotations,
                 uiResourceUri,
               }) => ({
                 name,
                 description,
                 inputSchema,
                 outputSchema,
+                annotations,
                 ...(uiResourceUri
                   ? { _meta: { ui: { resourceUri: uiResourceUri } } }
                   : {}),
@@ -228,7 +230,8 @@ export function createDispatcher(registry = createRegistry()) {
 
 /** NDJSON is the default stdio transport; legacy framed clients get framed replies. */
 export function startServer({
-  registry = createRegistry(),
+  allowedRoots,
+  registry = createRegistry({ mcp: true, allowedRoots }),
   input = process.stdin,
   output = process.stdout,
 } = {}) {

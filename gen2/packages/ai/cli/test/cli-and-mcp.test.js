@@ -20,6 +20,7 @@ import {
   readFile,
   rm,
   rmdir,
+  symlink,
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
@@ -29,7 +30,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const bin = path.join(root, 'bin/swc.js');
+const bin = path.join(root, 'bin/spectrum-wc.js');
 const scratch = path.join(root, 'test/.work');
 const expectedTools = [
   'api_list',
@@ -184,6 +185,124 @@ test('lint sibling exports are used when present', async () => {
   assert.match(JSON.stringify(result), /Sibling lint diagnostic/);
 });
 
+for (const fallback of [false, true]) {
+  const engine = fallback ? 'fallback' : 'swc-lint';
+  test(`${engine} validates HTML relative to cwd and reports the unknown tag`, async (t) => {
+    const cwd = await fixture(t);
+    await writeFile(
+      path.join(cwd, 'invalid.html'),
+      '<swc-review-unknown></swc-review-unknown>'
+    );
+    const service = await registry(
+      fallback ? { optionalImport: async () => null } : {}
+    );
+    const output = await service.callTool('api_validate', {
+      cwd,
+      paths: ['invalid.html'],
+    });
+    assert.equal(output.status, 'error', JSON.stringify(output));
+    assert.match(
+      JSON.stringify(output.result.diagnostics),
+      /swc-review-unknown/
+    );
+    assert.equal(output.result.filesScanned, 1);
+    assert.deepEqual(output.result.skipped, []);
+    assert.equal(output.result.truncated, false);
+  });
+
+  test(`${engine} rejects missing paths and selections with no supported files`, async (t) => {
+    const cwd = await fixture(t);
+    await writeFile(path.join(cwd, 'valid.html'), '<div>Valid</div>');
+    await writeFile(path.join(cwd, 'unsupported.txt'), 'Not a template');
+    await mkdir(path.join(cwd, 'empty'));
+    const service = await registry(
+      fallback ? { optionalImport: async () => null } : {}
+    );
+    for (const paths of [
+      ['missing.html'],
+      ['missing-*.html'],
+      ['unsupported.txt'],
+      ['empty'],
+      ['valid.html', 'missing.html'],
+    ]) {
+      const output = await service.callTool('api_validate', { cwd, paths });
+      assert.equal(output.status, 'error', JSON.stringify(output));
+      assert.match(output.message, /Path not found|No supported files matched/);
+      assert.doesNotMatch(output.message, /Validation passed/);
+      assert.ok(output.result.diagnostics.length);
+      if (paths.includes('missing.html')) {
+        assert.deepEqual(output.result.skipped, ['missing.html']);
+      }
+    }
+  });
+}
+
+test('lint adapters receive rootDir and retain scan summary metadata', async (t) => {
+  const cwd = await fixture(t);
+  const calls = [];
+  const service = await registry({
+    optionalImport: async (specifier) =>
+      specifier.includes('lint/')
+        ? {
+            validateTemplate: (_, options) => {
+              calls.push(options);
+              return { diagnostics: [] };
+            },
+            validatePaths: (_, options) => {
+              calls.push(options);
+              return {
+                results: [],
+                summary: { files: 2, skipped: [], truncated: true },
+              };
+            },
+          }
+        : null,
+  });
+  await service.callTool('api_validate', { cwd, template: '<div></div>' });
+  const output = await service.callTool('api_validate', {
+    cwd,
+    paths: ['*.html'],
+  });
+  assert.equal(output.status, 'complete');
+  assert.equal(output.result.filesScanned, 2);
+  assert.deepEqual(output.result.skipped, []);
+  assert.equal(output.result.truncated, true);
+  assert.equal(calls.length, 2);
+  for (const options of calls) {
+    assert.equal(options.cwd, cwd);
+    assert.equal(options.rootDir, cwd);
+  }
+});
+
+test('tokens accept category filters and combine them with a query', async () => {
+  const tokens = [
+    { name: '--swc-blue', value: '#00f', category: 'color' },
+    { name: '--swc-red', value: '#f00', category: 'color' },
+    { name: '--swc-spacing', value: '8px', category: 'spacing' },
+  ];
+  const service = await registry({
+    optionalImport: async (specifier) =>
+      specifier.includes('metadata/')
+        ? { loadMetadata: async () => ({ tokens }) }
+        : null,
+  });
+  const colors = await service.callTool('api_tokens_list', {
+    category: 'color',
+  });
+  assert.equal(colors.status, 'complete');
+  assert.deepEqual(colors.result.tokens, tokens.slice(0, 2));
+  const blue = await service.callTool('api_tokens_list', {
+    category: 'color',
+    query: 'blue',
+  });
+  assert.deepEqual(blue.result.tokens, [tokens[0]]);
+  const empty = await service.callTool('api_tokens_list', {
+    category: 'spacing',
+    query: 'blue',
+  });
+  assert.deepEqual(empty.result.tokens, []);
+});
+
 test('metadata siblings supply canonical registering paths, examples and search', async () => {
   let searched = false;
   const component = {
@@ -232,10 +351,12 @@ test('metadata siblings supply canonical registering paths, examples and search'
     JSON.stringify(await service.callTool('examples_list', {})),
     /sibling-example/
   );
-  assert.equal(
-    (await service.callTool('examples_get', { id: 'sibling-example' })).status,
-    'complete'
-  );
+  const example = await service.callTool('examples_get', {
+    id: 'sibling-example',
+  });
+  assert.equal(example.status, 'complete');
+  assert.equal(example.result.html, '<swc-sibling-item/>');
+  assert.equal(example.result.template, example.result.html);
 });
 
 test('an installed but unbuilt metadata sibling falls back to the CEM', async () => {
@@ -274,6 +395,12 @@ test('examples render validates and prepares a themed UI resource payload', asyn
   assert.equal(output.status, 'complete');
   assert.equal(output.result.resourceUri, 'ui://swc/example-preview');
   assert.equal(output.result.theme, 'dark');
+  assert.equal(output.result.html, '<swc-button>Save</swc-button>');
+  assert.equal(output.result.template, output.result.html);
+  const example = await service.callTool('examples_get', { id: 'button' });
+  assert.equal(example.status, 'complete');
+  assert.equal(typeof example.result.html, 'string');
+  assert.equal(example.result.template, example.result.html);
   assert.ok(
     output.result.imports.includes("import '@adobe/spectrum-wc/swc.css';")
   );
@@ -322,6 +449,10 @@ test('project setup dry run writes nothing and real setup merges user configs id
   );
   assert.equal(config.mcpServers.other.command, 'other');
   assert.deepEqual(config.mcpServers.swc.args.slice(-1), ['mcp']);
+  assert.deepEqual(config.mcpServers.swc, {
+    command: 'yarn',
+    args: ['dlx', '@adobe/spectrum-wc-cli', 'mcp'],
+  });
   assert.match(
     await readFile(path.join(cwd, '.codex/config.toml'), 'utf8'),
     /\[mcp_servers.swc\]/
@@ -424,7 +555,6 @@ test('registry validates inputs before handlers run', async () => {
 });
 
 test('setup preserves malformed configs and refuses symbolic-link writes', async (t) => {
-  const { symlink } = await import('node:fs/promises');
   const cwd = await fixture(t);
   const outside = await fixture(t);
   const service = await registry();
@@ -452,6 +582,7 @@ test('CLI exposes help/version, JSON, markdown, file and stdin inputs, and error
     spawnSync(process.execPath, [bin, ...args], { encoding: 'utf8', input });
   const help = run(['--help']);
   assert.equal(help.status, 0, help.stderr);
+  assert.match(help.stdout, /Usage: spectrum-wc /);
   for (const tool of (await registry()).tools) {
     assert.ok(help.stdout.includes(tool.cliName), tool.cliName);
   }
@@ -476,13 +607,33 @@ test('CLI exposes help/version, JSON, markdown, file and stdin inputs, and error
     1
   );
   assert.equal(run(['api.validate', file, '--format', 'json']).status, 0);
+  await writeFile(
+    path.join(cwd, 'invalid.html'),
+    '<swc-cli-unknown></swc-cli-unknown>'
+  );
+  const invalid = run([
+    'api.validate',
+    'invalid.html',
+    '--cwd',
+    cwd,
+    '--format',
+    'json',
+  ]);
+  assert.equal(invalid.status, 1, invalid.stderr);
+  const validation = JSON.parse(invalid.stdout);
+  assert.equal(validation.result.filesScanned, 1);
+  assert.match(
+    JSON.stringify(validation.result.diagnostics),
+    /swc-cli-unknown/
+  );
   assert.equal(run(['api.get']).status, 1);
   assert.equal(run(['no-such-command']).status, 1);
 });
 
-function mcpClient(t, framed = false) {
+function mcpClient(t, framed = false, options = {}) {
   const child = spawn(process.execPath, [bin, 'mcp'], {
     stdio: ['pipe', 'pipe', 'pipe'],
+    ...options,
   });
   let buffer = Buffer.alloc(0);
   let nextId = 0;
@@ -587,6 +738,7 @@ for (const framed of [false, true]) {
       clientInfo: { name: 'test', version: '1' },
     });
     assert.equal(initialized.result.protocolVersion, '2025-06-18');
+    assert.equal(initialized.result.serverInfo.name, '@adobe/spectrum-wc-cli');
     for (const capability of ['tools', 'prompts', 'resources']) {
       assert.ok(initialized.result.capabilities[capability]);
     }
@@ -597,6 +749,15 @@ for (const framed of [false, true]) {
     assert.deepEqual((await client.request('ping')).result, {});
     const tools = (await client.request('tools/list')).result.tools;
     assert.equal(tools.length, 14);
+    for (const tool of tools) {
+      const write = ['project_setup', 'project_create'].includes(tool.name);
+      assert.deepEqual(tool.annotations, {
+        readOnlyHint: !write,
+        destructiveHint: false,
+        idempotentHint: tool.name !== 'project_create',
+        openWorldHint: false,
+      });
+    }
     for (const name of [
       'examples_get',
       'examples_render',
@@ -668,6 +829,108 @@ for (const framed of [false, true]) {
   });
 }
 
+test('MCP project writes honor explicit roots and reject traversal and symlink escapes', async (t) => {
+  const { createDispatcher } = await import('../src/mcp/server.js');
+  const cwd = await fixture(t);
+  const outside = await fixture(t);
+  const allowed = path.join(cwd, 'allowed');
+  const sibling = path.join(cwd, 'allowed-sibling');
+  await mkdir(allowed);
+  await mkdir(sibling);
+  await symlink(outside, path.join(allowed, 'escape'));
+  const dispatch = createDispatcher(
+    await registry({ allowedRoots: [allowed] })
+  );
+  await dispatch({
+    jsonrpc: '2.0',
+    id: 1,
+    method: 'initialize',
+    params: {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'test', version: '1' },
+    },
+  });
+  for (const target of [
+    outside,
+    path.join(allowed, '..', 'allowed-sibling'),
+    path.join(allowed, 'escape', 'nested'),
+  ]) {
+    for (const [name, args] of [
+      ['project_setup', { cwd: target }],
+      ['project_create', { template: 'vite-ts', targetDir: target }],
+    ]) {
+      const response = await dispatch({
+        jsonrpc: '2.0',
+        id: 2,
+        method: 'tools/call',
+        params: { name, arguments: args },
+      });
+      assert.equal(response.result.isError, true, JSON.stringify(response));
+      assert.match(
+        response.result.structuredContent.message,
+        /outside allowed workspace roots/i
+      );
+    }
+  }
+  assert.deepEqual(await readdir(outside), []);
+  assert.deepEqual(await readdir(sibling), []);
+  const service = await registry({ allowedRoots: [allowed] });
+  assert.equal(
+    (await service.callTool('project_setup', { cwd: allowed, dryRun: true }))
+      .status,
+    'complete'
+  );
+  const created = await service.callTool('project_create', {
+    template: 'vite-ts',
+    targetDir: path.join(allowed, 'nested', 'starter'),
+  });
+  assert.equal(created.status, 'complete', JSON.stringify(created));
+});
+
+for (const configured of [false, true]) {
+  test(`MCP scopes writes to ${configured ? 'environment roots' : 'its working directory by default'}`, async (t) => {
+    const cwd = await fixture(t);
+    const allowed = await fixture(t);
+    const client = mcpClient(t, false, {
+      cwd,
+      env: {
+        ...process.env,
+        SWC_MCP_ALLOWED_ROOTS: configured ? allowed : '',
+      },
+    });
+    await client.request('initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'test', version: '1' },
+    });
+    const outside = configured ? cwd : allowed;
+    for (const [name, args] of [
+      ['project_setup', { cwd: outside }],
+      [
+        'project_create',
+        { template: 'lit', targetDir: path.join(outside, 'starter') },
+      ],
+    ]) {
+      const response = await client.request('tools/call', {
+        name,
+        arguments: args,
+      });
+      assert.equal(response.result.isError, true, JSON.stringify(response));
+      assert.match(
+        response.result.structuredContent.message,
+        /outside allowed workspace roots/i
+      );
+    }
+    assert.deepEqual(await readdir(outside), []);
+    const response = await client.request('tools/call', {
+      name: 'project_setup',
+      arguments: { cwd: configured ? allowed : cwd, dryRun: true },
+    });
+    assert.equal(response.result.isError, false, JSON.stringify(response));
+  });
+}
+
 test('fallback MCP App previews tool-result HTML in a non-executing sandbox', async () => {
   const { runInNewContext } = await import('node:vm');
   const { createContext, renderAppResource } =
@@ -735,7 +998,21 @@ test('registry manifest invokes the package binary once, followed by mcp', async
     manifest.packages[0].packageArguments.map((arg) => arg.value),
     ['mcp']
   );
-  assert.equal(pkg.bin.swc, './bin/swc.js');
+  assert.equal(pkg.name, '@adobe/spectrum-wc-cli');
+  assert.deepEqual(pkg.bin, { 'spectrum-wc': './bin/spectrum-wc.js' });
+  assert.deepEqual(
+    manifest._meta['io.modelcontextprotocol.registry/publisher-provided'],
+    { args: ['mcp'], command: 'spectrum-wc' }
+  );
+  for (const executable of ['spectrum-wc.js', 'swc.js']) {
+    const result = spawnSync(
+      process.execPath,
+      [path.join(root, 'bin', executable), '--help'],
+      { encoding: 'utf8' }
+    );
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Usage: spectrum-wc /);
+  }
 });
 
 test('metadata migrations supply component-specific renames without inventing mappings', async () => {

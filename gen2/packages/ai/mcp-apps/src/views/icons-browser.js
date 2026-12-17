@@ -692,6 +692,20 @@ export function renderIconsBrowserApp(data = {}) {
           .join('');
       }
 
+      function applyHostIcons(payload) {
+        if (!payload || !Array.isArray(payload.icons) || payload.icons.length === 0) {
+          return;
+        }
+        STATE.icons = payload.icons
+          .filter((icon) => icon && typeof icon.name === 'string')
+          .map((icon) => ({
+            ...icon,
+            kind: icon.kind || (icon.set === 'ui' ? 'ui' : 'workflow'),
+            tag: icon.tag || icon.tagName || 'swc-icon-' + icon.name,
+          }));
+        renderIcons();
+      }
+
       const shell = createSwcShellController();
 
       const bridge = window.__createSwcMcpBridge({
@@ -723,10 +737,7 @@ export function renderIconsBrowserApp(data = {}) {
           renderIcons();
         },
         onToolResult(payload) {
-          if (payload && Array.isArray(payload.icons) && payload.icons.length > 0) {
-            STATE.icons = payload.icons;
-            renderIcons();
-          }
+          applyHostIcons(payload);
         },
       });
 
@@ -737,14 +748,11 @@ export function renderIconsBrowserApp(data = {}) {
         clearTimeout(searchDebounce);
         searchDebounce = setTimeout(async () => {
           try {
+            // api_icons_list only accepts query; the icon set filters locally.
             const result = await bridge.callTool('api_icons_list', {
               query: STATE.query,
-              set: STATE.set === 'all' ? undefined : STATE.set,
             });
-            if (result && Array.isArray(result.icons) && result.icons.length > 0) {
-              STATE.icons = result.icons;
-              renderIcons();
-            }
+            applyHostIcons(result);
           } catch {
             /* Keep built-in Spectrum 2 icon set */
           }

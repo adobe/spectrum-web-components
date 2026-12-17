@@ -11,13 +11,18 @@
  */
 
 /**
- * Regenerates `src/descriptors/snapshot.json`, the fallback used when no
- * custom elements manifest is available (for example before
+ * Regenerates or checks `src/descriptors/snapshot.json`, the fallback used when
+ * no custom elements manifest is available (for example before
  * `gen2/packages/swc` is built). Run after building the swc package:
  *
  *   yarn workspace @adobe/spectrum-wc build
  *   yarn workspace @adobe/spectrum-wc-icons build
  *   node scripts/build-snapshot.js
+ *
+ * Pass `--check` to verify that `src/descriptors/snapshot.json` matches the
+ * live build without modifying the file:
+ *
+ *   node scripts/build-snapshot.js --check
  */
 
 import fs from 'node:fs';
@@ -30,6 +35,7 @@ import {
   readTokens,
 } from '../src/descriptors/from-cem.js';
 
+const checkOnly = process.argv.includes('--check');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const swcRoot = path.resolve(here, '../../../swc');
 const cemPath = path.join(swcRoot, 'dist/custom-elements.json');
@@ -55,7 +61,11 @@ const snapshot = {
   tokens: [...readTokens([path.join(swcRoot, 'stylesheets')])].sort(),
 };
 
-const output = path.resolve(here, '../src/descriptors/snapshot.json');
+const outFlagIndex = process.argv.indexOf('--output');
+const output =
+  outFlagIndex !== -1 && process.argv[outFlagIndex + 1]
+    ? path.resolve(process.argv[outFlagIndex + 1])
+    : path.resolve(here, '../src/descriptors/snapshot.json');
 // Sorted keys and two-space indentation match the repository's JSON lint and Prettier rules.
 const sortKeys = (_key, value) =>
   value && typeof value === 'object' && !Array.isArray(value)
@@ -71,7 +81,39 @@ try {
 } catch {
   // Prettier is optional; the lint-staged hook formats the file on commit.
 }
+const relOutput = path.relative(process.cwd(), output);
+const countsSummary = `${Object.keys(snapshot.cem.components).length} components, ${snapshot.icons.tags.length} icons, ${snapshot.tokens.length} tokens`;
+
+if (checkOnly) {
+  if (!fs.existsSync(output)) {
+    console.error(
+      `Snapshot missing: ${relOutput}. Run \`node gen2/packages/ai/lint/scripts/build-snapshot.js\` to generate it.`
+    );
+    process.exit(1);
+  }
+  const current = fs.readFileSync(output, 'utf8');
+  if (current === text) {
+    console.log(`Snapshot up to date (${relOutput}): ${countsSummary}.`);
+    process.exit(0);
+  }
+  const currentLines = current.split('\n');
+  const expectedLines = text.split('\n');
+  const maxLines = Math.max(currentLines.length, expectedLines.length);
+  let firstDiffLine = 1;
+  for (let i = 0; i < maxLines; i += 1) {
+    if (currentLines[i] !== expectedLines[i]) {
+      firstDiffLine = i + 1;
+      break;
+    }
+  }
+  console.error(
+    `Snapshot out of date: ${relOutput} differs at line ${firstDiffLine} ` +
+      `(current: ${JSON.stringify(currentLines[firstDiffLine - 1] ?? '<EOF>')}, ` +
+      `expected: ${JSON.stringify(expectedLines[firstDiffLine - 1] ?? '<EOF>')}). ` +
+      'Run `node gen2/packages/ai/lint/scripts/build-snapshot.js` to refresh it.'
+  );
+  process.exit(1);
+}
+
 fs.writeFileSync(output, text);
-console.log(
-  `Wrote ${path.relative(process.cwd(), output)}: ${Object.keys(snapshot.cem.components).length} components, ${snapshot.icons.tags.length} icons, ${snapshot.tokens.length} tokens.`
-);
+console.log(`Wrote ${relOutput}: ${countsSummary}.`);

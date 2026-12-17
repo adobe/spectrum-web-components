@@ -23,6 +23,7 @@ import {
 import {
   createClientBridgeScript,
   createMcpAppBridge,
+  extractToolPayload,
   isSafeHostOrigin,
   MCP_APP_MIME_TYPE,
   MCP_APP_PROTOCOL,
@@ -30,6 +31,7 @@ import {
 import {
   DEFAULT_SWC_EXAMPLES,
   EXAMPLE_PREVIEW_URI,
+  isSafePreviewUrl,
   renderExamplePreviewApp,
   sanitizePreviewHtml,
 } from './views/example-preview.js';
@@ -139,9 +141,11 @@ export {
   DEFAULT_SWC_TOKENS,
   EXAMPLE_PREVIEW_URI,
   extractSwcTags,
+  extractToolPayload,
   ICON_PREVIEW_SIZES,
   ICONS_BROWSER_URI,
   isSafeHostOrigin,
+  isSafePreviewUrl,
   MCP_APP_MIME_TYPE,
   MCP_APP_PROTOCOL,
   renderExamplePreviewApp,

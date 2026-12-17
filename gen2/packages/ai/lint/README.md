@@ -1,4 +1,4 @@
-# @adobe/swc-lint
+# @adobe/spectrum-wc-lint
 
 Deterministic guardrails for Spectrum Web Components markup written by people and AI agents. One rule set runs in two places:
 
@@ -24,7 +24,7 @@ Every rule walks the full element tree, so problems inside wrappers such as `<sp
 
 ```js
 // eslint.config.js
-import swc from '@adobe/swc-lint';
+import swc from '@adobe/spectrum-wc-lint';
 
 export default [
   ...swc.configs.recommended, // or strict, or migration
@@ -42,7 +42,7 @@ import {
   validateTemplate,
   validatePaths,
   applyFixes,
-} from '@adobe/swc-lint/validate';
+} from '@adobe/spectrum-wc-lint/validate';
 
 const result = validateTemplate('<swc-btn variant="blue">Go</swc-btn>', {
   lang: 'html', // html, lit, js, jsx, ts, tsx, css, markdown, mdx, json
@@ -97,10 +97,14 @@ Severity per preset: recommended / strict / migration.
 
 Descriptors load from, in order: `cemPath`, `SWC_LINT_CEM_PATH`, `@adobe/spectrum-wc/customElements` resolved from `rootDir`, the sibling `gen2/packages/swc/dist` build, then the bundled `src/descriptors/snapshot.json`. Icons and tokens follow the same pattern.
 
-To cover a new component, add its accessibility and composition rules to `src/descriptors/overlay.js`; no rule code changes are needed. After building `gen2/packages/swc` and `gen2/packages/icons`, refresh the snapshot with `node gen2/packages/ai/lint/scripts/build-snapshot.js`.
+To cover a new component, add its accessibility and composition rules to `src/descriptors/overlay.js`; no rule code changes are needed. After building `gen2/packages/swc` and `gen2/packages/icons`, refresh the snapshot with `node gen2/packages/ai/lint/scripts/build-snapshot.js` (or verify zero drift with `node gen2/packages/ai/lint/scripts/build-snapshot.js --check`).
 
 ## Tests
 
 ```sh
 node --test gen2/packages/ai/lint/test/*.test.js
 ```
+
+## Attribution
+
+This package credits [`Rajdeepc/eslint-plugin-spectrum-wc`](https://github.com/Rajdeepc/eslint-plugin-spectrum-wc) (`Apache-2.0`, Adobe) as the original inspiration and starter architecture for its descriptor-driven Lit and JSX rules. See [`NOTICE.md`](./NOTICE.md) for license and attribution details.

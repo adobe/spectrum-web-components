@@ -1,7 +1,8 @@
 {
-  "name": "@adobe/swc-hooks",
+  "name": "@adobe/spectrum-wc-hooks",
   "version": "0.1.0",
-  "description": "Drop-in post-edit hooks that validate Spectrum Web Components markup with @adobe/swc-lint after each coding-agent edit.",
+  "private": true,
+  "description": "Drop-in post-edit hooks that validate Spectrum Web Components markup with @adobe/spectrum-wc-lint after each coding-agent edit.",
   "license": "Apache-2.0",
   "author": "Adobe",
   "homepage": "https://spectrum-web-components.adobe.com/",
@@ -30,10 +31,10 @@
     "test": "node --test test/*.test.js"
   },
   "peerDependencies": {
-    "@adobe/swc-lint": "*"
+    "@adobe/spectrum-wc-lint": "*"
   },
   "peerDependenciesMeta": {
-    "@adobe/swc-lint": {
+    "@adobe/spectrum-wc-lint": {
       "optional": true
     }
   },
