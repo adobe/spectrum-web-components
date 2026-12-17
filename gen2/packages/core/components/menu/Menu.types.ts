@@ -53,7 +53,7 @@ export const MENU_PLACEMENTS = [
  * (`swc-menu-item-checkbox`, `swc-menu-item-radio`, `swc-menu-item-link`)
  * append here as they land.
  */
-export const MENU_ITEM_TAGS = ['swc-menu-item'] as const;
+export const MENU_ITEM_TAGS = ['swc-menu-item', 'swc-menu-item-link'] as const;
 
 /**
  * Tag names `swc-menu` accepts in its default slot this phase. `swc-menu-group`
