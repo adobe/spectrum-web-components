@@ -2,15 +2,9 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Integrations/React" />
 
-{/* page-type: how-to */}
-
 # Use SWC in React
 
 Render Spectrum 2 custom elements in React with typed JSX and working event handlers.
-
-- **For:** React application developers
-- **Time:** About 20 minutes
-- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and an existing [React application](https://react.dev/learn)
 
 ## Choose your React version
 
@@ -61,8 +55,6 @@ Complete the shared JSX declarations, then follow the section for your React ver
 
 2. Extend the declarations when you introduce another element or component-specific prop.
 
-You should see TypeScript accept both custom tags without an `IntrinsicElements` error.
-
 ## Render with React 19
 
 1. Import the registering modules in `src/Composer.tsx`.
@@ -103,8 +95,6 @@ You should see TypeScript accept both custom tags without an `IntrinsicElements`
 Use `className` on React HTML elements. On custom elements, `class` sets the attribute across React versions; React 19 also supports the element's `className` property.
 
 Replace the sample legal text with approved product copy before shipping.
-
-You should see the submitted prompt appear in the output when you activate the prompt field's send control.
 
 ## Connect with React 18
 
@@ -164,14 +154,12 @@ Existing `@swc-react/*` wrappers remain Gen 1 components backed by `sp-*` elemen
 
 Keep the Gen 1 theme and dependencies until their consumers migrate. Follow [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs) for coexistence.
 
-You should see changes to `draft` update the field and submissions update the output without duplicate listeners.
-
 ## Validate JSX usage
 
-1. Enable the recommended configuration from `@adobe/swc-lint` in your existing ESLint configuration.
+1. Enable the recommended configuration from `@adobe/spectrum-wc-lint` in your existing ESLint configuration.
 
    ```js
-   import swc from '@adobe/swc-lint';
+   import swc from '@adobe/spectrum-wc-lint';
 
    export default [...swc.configs.recommended];
    ```
@@ -185,8 +173,6 @@ You should see changes to `draft` update the field and submissions update the ou
 The plugin recognizes `<swc-button>` and PascalCase wrappers such as `<SwcButton>`. Recognition does not create a wrapper or verify its implementation; TSX also needs your TypeScript ESLint parser configuration.
 
 The lint package is a workspace prototype; see [Lint](/docs/ai-and-tooling-lint--docs) for availability and configuration.
-
-You should see lint complete without SWC errors for the valid example.
 
 ## Troubleshooting
 

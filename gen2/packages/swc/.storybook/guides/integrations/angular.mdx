@@ -2,17 +2,11 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Integrations/Angular" />
 
-{/* page-type: how-to */}
-
 # Use SWC in Angular
 
 Render Spectrum 2 custom elements in Angular standalone components with property and event bindings.
 
-- **For:** Angular application developers
-- **Time:** About 15 minutes across 3 steps
-- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and an existing [Angular application](https://angular.dev/installation)
-
-## Step 1: Load the stylesheet and theme
+## Load the stylesheet and theme
 
 1. Import the base stylesheet in `src/styles.css`.
 
@@ -36,9 +30,7 @@ To list global styles in `angular.json` instead, add the package path to the bui
 }
 ```
 
-You should see the `swc-theme` classes on the `<html>` element in your browser's developer tools.
-
-## Step 2: Allow and register custom elements
+## Allow and register custom elements
 
 1. Add `CUSTOM_ELEMENTS_SCHEMA` to the `schemas` of your standalone component in `src/app/project-form.component.ts`.
 
@@ -65,9 +57,7 @@ Without the schema, the compiler reports `NG8001: 'swc-text-field' is not a know
 
 Registering modules also add `HTMLElementTagNameMap` entries, so DOM queries return SWC classes. See [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs) for editor metadata.
 
-You should see `customElements.get('swc-button')` return a class in the browser console.
-
-## Step 3: Bind properties and events
+## Bind properties and events
 
 1. Add the state and handlers to the component class.
 
@@ -117,8 +107,6 @@ You should see `customElements.get('swc-button')` return a class in the browser 
 | `(event)`         | Attach a DOM event listener   | `(click)="save()"`    |
 
 The `input` event fires during edits. Bind `(change)` instead to act only when the user commits a value, such as on blur.
-
-You should see **Save** enable after you type a name, and the **Ready** badge appear after you select **Save**.
 
 ## Troubleshooting
 

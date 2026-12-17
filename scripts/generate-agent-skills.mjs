@@ -319,6 +319,7 @@ export function stripMdx(content, { mdxPath = null, examples = null } = {}) {
       // by buildApiSection, both from the same stories.ts / CEM sources).
       .replace(/^<DocsHeader\s*\/>\s*\n?/gm, '')
       .replace(/^<DocsFooter\s*\/>\s*\n?/gm, '')
+      .replace(/^<FiveLayersDiagram\s*\/>\s*\n?/gm, '')
       // Replace Storybook-only Canvas examples with the story's rendered
       // HTML (see renderStoryExamples), or drop them when none is available.
       // [\s\S]*? spans multi-line <Canvas> whose props contain `>` (e.g. an

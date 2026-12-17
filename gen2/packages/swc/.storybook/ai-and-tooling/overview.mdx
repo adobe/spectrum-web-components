@@ -1,80 +1,62 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
-<Meta title="Overview" />
+import { FiveLayersDiagram } from '../blocks/FiveLayersDiagram.js';
 
-{/* page-type: explanation */}
+<Meta title="Overview" />
 
 # AI and tooling overview
 
-Understand how the Spectrum Web Components (SWC) agent harness turns Spectrum 2 rules into facts, checks, and tools that coding agents can use.
-
-- **For:** application developers and teams who use AI coding agents with `@adobe/spectrum-wc`
+Spectrum Web Components (SWC) ships a deterministic agent harness that turns Spectrum 2 components, tokens, and authoring rules into machine-readable facts, static checks, and runnable tools.
 
 ## Why a harness instead of a longer prompt
 
-A prompt states intent, but it can't prove the result. Agents that write `swc-*` markup from memory invent tags, guess attribute values, and copy Spectrum 1 conventions. The SWC harness gives the agent version-matched facts, and it rejects invalid output with a diagnostic that the agent can act on.
+A prompt states intent, but it can't verify the output. Coding agents that write `swc-*` markup from memory invent tags, guess attribute values, and mix Spectrum 1 conventions into Spectrum 2 code. The SWC harness gives agents version-matched facts and catches invalid code with actionable diagnostics before it lands.
 
-The harness works like a policy compiler. Component source and design tokens are the input. Each layer compiles it for a different reader: a JSON snapshot, a lint rule, a command, a tool call, or a workflow.
+The harness works like a policy compiler: component source and Spectrum 2 design tokens are the single input, and each layer compiles that truth for a different surface.
 
 ## The five layers
 
-| Layer               | Packages and files                                                                  | What it does                                                                                        | Who reads it                                     |
-| ------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| 1. Metadata         | `@adobe/spectrum-wc-metadata`, `@adobe/spectrum-wc-design`, `DESIGN.md`, `llms.txt` | Records components, tokens, icons, examples, and migration data from the custom elements manifest   | Every other layer, and agents that fetch context |
-| 2. Static lint      | `@adobe/spectrum-wc-lint`                                                           | Checks markup, CSS, and dependencies against that metadata with 22 deterministic rules              | ESLint, CI, the CLI, and hooks                   |
-| 3. CLI              | `@adobe/spectrum-wc-cli` (the `spectrum-wc` executable)                             | Runs 14 commands for lookup, imports, validation, migration, and project setup                      | People, scripts, and agents with a shell         |
-| 4. MCP and MCP Apps | `spectrum-wc mcp`, `@adobe/spectrum-wc-mcp-apps`                                    | Exposes the same 14 tools, 4 prompts, and 3 interactive previews through the Model Context Protocol | MCP clients such as Claude Code and Cursor       |
-| 5. Skills and hooks | `spectrum-wc` skill, `@adobe/spectrum-wc-hooks`                                     | Teaches the authoring workflow, then validates each agent edit                                      | Coding agents during a task                      |
+<FiveLayersDiagram />
 
-## How the layers connect
+| Layer               | Packages and files                                                                  | What it does                                                                                       | Who reads it                                     |
+| ------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| 1. Metadata         | `@adobe/spectrum-wc-metadata`, `@adobe/spectrum-wc-design`, `DESIGN.md`, `llms.txt` | Compiles components, tokens, icons, examples, and migration data from the custom elements manifest | Every layer above, plus context-fetching agents  |
+| 2. Static lint      | `@adobe/spectrum-wc-lint`                                                           | Checks HTML, Lit, JSX, CSS, and Markdown against that metadata with 22 deterministic rules         | ESLint, CI, the CLI, and post-edit hooks         |
+| 3. CLI              | `@adobe/spectrum-wc-cli` (`spectrum-wc`)                                            | Runs 14 commands for lookup, imports, validation, migration, and project setup                     | Developers, scripts, and agents with shell tools |
+| 4. MCP and MCP Apps | `spectrum-wc mcp`, `@adobe/spectrum-wc-mcp-apps`                                    | Exposes the same 14 tools, 4 prompts, and 3 sandboxed live previews over Model Context Protocol    | Claude Code, GitHub Copilot, Cursor, Codex       |
+| 5. Skills and hooks | `spectrum-wc` skill, `@adobe/spectrum-wc-hooks`                                     | Teaches the 4-step authoring workflow and automatically validates every agent edit                 | Coding agents during a task                      |
 
-```text
-Component source and --swc-* tokens
-                |
-   Custom elements manifest (CEM)
-                |
-@adobe/swc-metadata + @adobe/swc-design   1. Metadata
-                |
-         @adobe/swc-lint                  2. Static lint
-                |
-   @adobe/swc-cli: swc <command>          3. CLI
-                |
-  swc mcp + @adobe/swc-mcp-apps           4. MCP and MCP Apps
-                |
-spectrum-wc skill + @adobe/swc-hooks      5. Skills and hooks
-```
-
-Dependencies flow in one direction. Each layer reads the layer below it and doesn't keep a second copy of the rules. For example, `swc api.validate`, the `api_validate` MCP tool, and the post-edit hook all call `@adobe/swc-lint`, so one rule fix reaches every surface.
+Dependencies flow strictly upward. Each layer reads only the layer beneath it and never keeps a second copy of the rules. For example, `spectrum-wc api.validate`, the `api_validate` MCP tool, and the post-edit hook all run `@adobe/spectrum-wc-lint`, so a single rule fix reaches every surface.
 
 ## The closed authoring loop
 
-The `spectrum-wc` skill tells the agent to follow four steps for every change to `swc-*` markup. The CLI and the MCP server expose the same operation for each step.
+The `spectrum-wc` skill guides coding agents through four steps whenever they create or edit `swc-*` markup. Both the CLI and the MCP server expose the exact same operation at every step.
 
-| Step | Agent action                         | CLI command                  | MCP tool          |
-| ---- | ------------------------------------ | ---------------------------- | ----------------- |
-| 1    | Search patterns and examples         | `swc examples.list <query>`  | `examples_list`   |
-| 2    | Look up the component API and tokens | `swc api.get <tag>`          | `api_get`         |
-| 3    | Resolve the registering imports      | `swc api.imports.get <file>` | `api_imports_get` |
-| 4    | Validate, fix, and validate again    | `swc api.validate <paths>`   | `api_validate`    |
+| Step | Agent action                         | CLI command                          | MCP tool          |
+| ---- | ------------------------------------ | ------------------------------------ | ----------------- |
+| 1    | Search patterns and examples         | `spectrum-wc examples.list <query>`  | `examples_list`   |
+| 2    | Look up the component API and tokens | `spectrum-wc api.get <tag>`          | `api_get`         |
+| 3    | Resolve exact registering imports    | `spectrum-wc api.imports.get <file>` | `api_imports_get` |
+| 4    | Validate, fix, and validate again    | `spectrum-wc api.validate <paths>`   | `api_validate`    |
 
-The post-edit hook makes step 4 automatic. After each edit, it sends lint diagnostics back to the agent in the same turn, so the agent fixes them before it continues.
+With the post-edit hook enabled, step 4 happens automatically: after each file edit, diagnostics flow straight back to the agent in the same turn so it fixes issues immediately.
 
-## What the harness doesn't do
+## Boundaries
 
-- **Review:** passing lint doesn't prove accessibility. Test with a keyboard and a screen reader before you ship.
-- **Permissions:** MCP tools and hooks run with the permissions that your agent host grants. The harness doesn't approve file writes or installs.
-- **Installs:** `swc project.setup` writes configuration files only. It doesn't run a package manager.
+- **Accessibility review:** static lint catches common markup mistakes (such as missing labels on icon-only buttons), but it doesn't replace keyboard and screen reader testing.
+- **Permissions:** MCP tools and hooks run with whatever permissions your agent client grants. The harness never approves file writes or package installs on its own.
+- **Package installs:** `spectrum-wc project.setup` writes configuration files only and never runs a package manager.
 
 ## Preview status
 
-During this preview, `@adobe/spectrum-wc-cli`, `@adobe/spectrum-wc-lint`, `@adobe/spectrum-wc-metadata`, `@adobe/spectrum-wc-design`, `@adobe/spectrum-wc-hooks`, and `@adobe/spectrum-wc-mcp-apps` are private packages in the SWC repository. Run them from a checkout with `node gen2/packages/ai/cli/bin/spectrum-wc.js`. The `spectrum-wc` executable name avoids colliding with `@swc/cli` (the Speedy Web Compiler).
+During this preview, the tooling packages live as workspace packages in this repository. You can run the CLI directly from a checkout with `node gen2/packages/ai/cli/bin/spectrum-wc.js`. The `spectrum-wc` binary name avoids colliding with `@swc/cli` (the Speedy Web Compiler).
 
-## Choose your path
+## Explore the tooling
 
-| If you want to                                        | Start with                                        |
-| ----------------------------------------------------- | ------------------------------------------------- |
-| Look up APIs and validate markup from a terminal      | [CLI](/docs/ai-and-tooling-cli--docs)             |
-| Connect Claude Code, GitHub Copilot, Cursor, or Codex | [MCP](/docs/ai-and-tooling-mcp--docs)             |
-| Install the agent skills and post-edit hooks          | [Skills](/docs/ai-and-tooling-skills--docs)       |
-| Add SWC rules to ESLint, CI, or an agent loop         | [Lint](/docs/ai-and-tooling-lint--docs)           |
-| Give an agent the Spectrum 2 tokens and design rules  | [DESIGN.md](/docs/ai-and-tooling-design-md--docs) |
+| Goal                                                   | Page                                              |
+| ------------------------------------------------------ | ------------------------------------------------- |
+| Look up APIs, imports, and lint markup from a terminal | [CLI](/docs/ai-and-tooling-cli--docs)             |
+| Connect Claude Code, GitHub Copilot, Cursor, or Codex  | [MCP](/docs/ai-and-tooling-mcp--docs)             |
+| Install agent skills and post-edit validation hooks    | [Skills](/docs/ai-and-tooling-skills--docs)       |
+| Add the 22 static lint rules to ESLint or CI           | [Lint](/docs/ai-and-tooling-lint--docs)           |
+| Give agents Spectrum 2 tokens and `llms.txt` context   | [DESIGN.md](/docs/ai-and-tooling-design-md--docs) |

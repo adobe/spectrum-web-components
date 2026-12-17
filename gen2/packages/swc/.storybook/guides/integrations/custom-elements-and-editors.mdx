@@ -2,14 +2,9 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Integrations/Custom elements and editors" />
 
-{/* page-type: reference */}
-
 # Custom elements and editor metadata
 
 Find the metadata entry points that describe SWC elements, power editor completions, and connect Storybook documentation to agents.
-
-- **For:** Application developers and tooling authors
-- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs)
 
 ## Package entry points
 
@@ -39,7 +34,7 @@ Expanded `parsedType` preserves values behind aliases such as size or variant un
 
 ## Generated VS Code custom data
 
-`@adobe/swc-metadata` generates HTML and CSS custom data from the CEM and related repository sources. The package is a private workspace prototype, not a required application runtime dependency.
+`@adobe/spectrum-wc-metadata` generates HTML and CSS custom data from the CEM and related repository sources. The package is a private workspace prototype, not a required application runtime dependency.
 
 | Output                              | Contents                                                                                            | VS Code setting   |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------- |
@@ -57,7 +52,7 @@ Example settings after copying the generated files into your project's `.vscode`
 }
 ```
 
-`swc project.setup` currently writes `.vscode/swc-custom-data.json` and merges its path into `html.customData`. That CLI-generated HTML snapshot contains tags and attribute descriptions; it does not configure CSS custom data automatically.
+`spectrum-wc project.setup` currently writes `.vscode/swc-custom-data.json` and merges its path into `html.customData`. That CLI-generated HTML snapshot contains tags and attribute descriptions; it does not configure CSS custom data automatically.
 
 The full metadata generator includes richer attribute values and CSS properties. Its programmatic `generateVscodeCustomData()` result contains separate `html` and `css` objects.
 
@@ -74,7 +69,7 @@ The repository extension is distributed locally as a VSIX under `gen2/packages/t
 
 ## Storybook 11 manifest bridge
 
-`@adobe/swc-storybook-mcp` is a private prototype that generates Storybook 11-compatible manifests and exposes a self-hosted MCP HTTP handler. This compatibility bridge does not mean the SWC site already runs Storybook 11.
+`@adobe/spectrum-wc-storybook-mcp` is a private workspace prototype that generates Storybook 11-compatible component and docs manifests and exposes a self-hosted MCP HTTP handler.
 
 | Surface           | Metadata or behavior                                                                                     |
 | ----------------- | -------------------------------------------------------------------------------------------------------- |

@@ -2,26 +2,20 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Integrations/MCP Apps" />
 
-{/* page-type: how-to */}
-
 # Build an MCP Apps view with SWC
 
 Render an interactive Spectrum 2 view inside a compatible Model Context Protocol (MCP) host's iframe.
 
-- **For:** MCP tool authors and AI application developers
-- **Time:** About 30 minutes across 4 steps
-- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs), [CLI access](/docs/ai-and-tooling-cli--docs), and an [MCP Apps-compatible host](https://modelcontextprotocol.io/docs/extensions/apps)
-
 ## Choose your starting point
 
-| Starting point                                          | Result                                                            | Remaining work                                                                   |
-| ------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `swc project.create mcp-app`                            | Vite and TypeScript browser view with an initialization handshake | Provide the MCP server, UI resource, asset delivery, and hardened host messaging |
-| `@adobe/swc-mcp-apps/starters/mcp-app/` in the checkout | Node.js stdio server and standalone SWC view                      | Adapt the example tool and review host security requirements                     |
+| Starting point                                                  | Result                                                            | Remaining work                                                                   |
+| --------------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `spectrum-wc project.create mcp-app`                            | Vite and TypeScript browser view with an initialization handshake | Provide the MCP server, UI resource, asset delivery, and hardened host messaging |
+| `@adobe/spectrum-wc-mcp-apps/starters/mcp-app/` in the checkout | Node.js stdio server and standalone SWC view                      | Adapt the example tool and review host security requirements                     |
 
-`@adobe/swc-mcp-apps` is a private workspace prototype. Its bundled starter directory is a checkout path, not an exported JavaScript subpath.
+`@adobe/spectrum-wc-mcp-apps` is a private workspace prototype. Its bundled starter directory is a checkout path, not an exported JavaScript subpath.
 
-## Step 1: Create the browser view
+## Create the browser view
 
 1. Scaffold a view in an empty destination.
 
@@ -53,9 +47,7 @@ Render an interactive Spectrum 2 view inside a compatible Model Context Protocol
 
 The starter already imports the button and shared stylesheet. Keep its module script in `index.html`; native custom elements need no React or Vue adapter.
 
-You should see the generated view contain a status light and refresh button.
-
-## Step 2: Connect the tool and UI resource
+## Connect the tool and UI resource
 
 1. Add the resource URI to the tool definition returned by your MCP server.
 
@@ -103,9 +95,7 @@ The extension identifier is `io.modelcontextprotocol/ui`. Configure support thro
 
 For a complete stdio implementation, use the bundled `starters/mcp-app/src/server.js` as the server reference.
 
-You should see your server list the tool and resource with matching URIs.
-
-## Step 3: Handle host messages and sizing
+## Handle host messages and sizing
 
 1. Replace the generated starter's minimal message handler with a validated MCP Apps bridge.
 
@@ -185,11 +175,9 @@ You should see your server list the tool and resource with matching URIs.
 
 `sendMessage` represents your initialized bridge, not an SWC component API. Validate message source, origin, and payloads; do not copy a wildcard-target starter into production unchanged.
 
-The `@adobe/swc-mcp-apps` package also provides `MCP_APP_RESOURCES` and `renderMcpAppResource()` for its preview, token explorer, and icon browser.
+The `@adobe/spectrum-wc-mcp-apps` package also provides `MCP_APP_RESOURCES` and `renderMcpAppResource()` for its preview, token explorer, and icon browser.
 
-You should see the host resize the view as its content changes and update controls after tool results arrive.
-
-## Step 4: Verify the embedded app
+## Verify the embedded app
 
 1. Build the browser view.
 
@@ -204,8 +192,6 @@ You should see the host resize the view as its content changes and update contro
 4. Test the refresh action through your host bridge.
 
 The bundled server reference runs with `node src/server.js` from its starter directory. Its paired view provides a complete service-monitor example.
-
-You should see the UI render inline, receive tool results, and remain usable within the host's dimensions.
 
 ## Troubleshooting
 

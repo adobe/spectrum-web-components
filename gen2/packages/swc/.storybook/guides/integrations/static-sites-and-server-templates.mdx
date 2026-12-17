@@ -2,15 +2,9 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Integrations/Static sites and server templates" />
 
-{/* page-type: how-to */}
-
 # Use SWC in static sites and server templates
 
 Render Spectrum 2 custom elements in generated pages and server templates, including fragments inserted by HTMX.
-
-- **For:** Eleventy, Hugo, Go, and Sphinx site developers
-- **Time:** about 20 minutes for one approach
-- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs)
 
 Complete the shared asset setup, then follow your framework's section. Use pinned CDN assets or your existing Vite pipeline for self-hosted bundles.
 
@@ -53,8 +47,6 @@ Choose action 1 for CDN delivery, or actions 2 and 3 for an existing Vite pipeli
 
 Do not load both delivery methods.
 
-You should see one reusable asset partial for your chosen framework.
-
 ## Render with Eleventy
 
 1. Create `_includes/base.njk` as your shared layout.
@@ -94,8 +86,6 @@ You should see one reusable asset partial for your chosen framework.
 
 Use your configured includes directory if your project does not use `_includes`. Keep `content | safe` limited to trusted, generated page content.
 
-You should see a styled “Ready” badge and a “Save” button on the generated home page.
-
 ## Render with Hugo
 
 1. Add the asset partial to your shared `layouts/_default/baseof.html` layout.
@@ -130,8 +120,6 @@ You should see a styled “Ready” badge and a “Save” button on the generat
    ```
 
 Keep component markup in templates to avoid Markdown renderers stripping raw HTML.
-
-You should see the styled badge and button inside your Hugo layout.
 
 ## Render Go templates with HTMX
 
@@ -200,8 +188,6 @@ Registered custom elements upgrade automatically when HTMX inserts new matching 
 
 Keep dynamic values escaped by `html/template`; do not convert untrusted content to `template.HTML`.
 
-You should see **Check status** replace “Not checked” with a styled “Ready” badge without a full-page reload.
-
 ## Render with Sphinx and MyST
 
 1. Include `_templates` in `templates_path` within your Sphinx `conf.py`.
@@ -236,8 +222,6 @@ You should see **Check status** replace “Not checked” with a styled “Ready
 Run the build from the directory containing `conf.py`. Your Sphinx configuration must allow raw HTML.
 
 The template extension preserves your existing theme while adding assets and root theme classes.
-
-You should see the styled badge and button when opening the generated page through your documentation server.
 
 ## Troubleshooting
 

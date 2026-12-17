@@ -2,13 +2,9 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Build with AI" />
 
-{/* page-type: explanation */}
-
 # Build with AI
 
 Use Spectrum Web Components (SWC) as a deterministic UI agent harness so AI coding tools produce valid, accessible Spectrum 2 interfaces on the first try.
-
-- **For:** application developers and teams using AI coding assistants with `@adobe/spectrum-wc` or `@spectrum-web-components/*`
 
 ## Why an agent harness matters
 
@@ -18,10 +14,10 @@ Static documentation alone leaves coding agents guessing tag names, attribute va
 
 | Capability                                      | What it gives your agent                                                                                                                                      | Documentation                                     |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| **CLI (`@adobe/swc-cli`)**                      | 14 terminal commands for API lookup, token and icon search, exact registering imports, template linting, migration, and project setup                         | [CLI](/docs/ai-and-tooling-cli--docs)             |
-| **MCP server (`swc mcp`)**                      | Direct Model Context Protocol access to all 14 CLI tools, 4 workflow prompts, and interactive MCP Apps inline previews                                        | [MCP](/docs/ai-and-tooling-mcp--docs)             |
+| **CLI (`@adobe/spectrum-wc-cli`)**              | 14 terminal commands for API lookup, token and icon search, exact registering imports, template linting, migration, and project setup                         | [CLI](/docs/ai-and-tooling-cli--docs)             |
+| **MCP server (`spectrum-wc mcp`)**              | Direct Model Context Protocol access to all 14 CLI tools, 4 workflow prompts, and interactive MCP Apps inline previews                                        | [MCP](/docs/ai-and-tooling-mcp--docs)             |
 | **Agent skills & hooks**                        | Installable `spectrum-wc`, `spectrum-web-components`, and `migrate-swc-gen1-to-gen2` skills plus post-edit auto-validation hooks                              | [Skills](/docs/ai-and-tooling-skills--docs)       |
-| **Consumer linter (`@adobe/swc-lint`)**         | 22 static rules across HTML, Lit, JSX/TSX, CSS, Markdown, and `package.json` catching hallucinations, `--mod-*` leaks, Tailwind drift, and accessibility gaps | [Lint](/docs/ai-and-tooling-lint--docs)           |
+| **Consumer linter (`@adobe/spectrum-wc-lint`)** | 22 static rules across HTML, Lit, JSX/TSX, CSS, Markdown, and `package.json` catching hallucinations, `--mod-*` leaks, Tailwind drift, and accessibility gaps | [Lint](/docs/ai-and-tooling-lint--docs)           |
 | **Portable context (`DESIGN.md` & `llms.txt`)** | Token-synced `DESIGN.md`, distilled `llms.txt` and `llms-full.txt`, static Markdown guides, and per-component API references                                  | [DESIGN.md](/docs/ai-and-tooling-design-md--docs) |
 
 ## Install the agent skills
@@ -46,12 +42,12 @@ AI tools that fetch web pages at runtime can read these generated Markdown endpo
 
 Every component and guide page also includes a **Copy for LLM** button and **View Markdown** link at the top of the page. For Spectrum 1 (`sp-*`), use the [Gen 1 `llms.txt`](https://opensource.adobe.com/spectrum-web-components/llms.txt).
 
-## Choose your path
+## Explore further
 
-| If you are…                                            | Start with                                                        |
+| Goal                                                   | Page                                                              |
 | ------------------------------------------------------ | ----------------------------------------------------------------- |
-| Exploring how SWC's AI harness fits together           | [AI and tooling overview](/docs/ai-and-tooling-overview--docs)    |
-| Connecting Claude Code, Copilot, Cursor, or Codex      | [MCP](/docs/ai-and-tooling-mcp--docs)                             |
-| Adding deterministic lint checks to CI and agent loops | [Lint](/docs/ai-and-tooling-lint--docs)                           |
-| Installing skills and post-edit auto-validation hooks  | [Skills](/docs/ai-and-tooling-skills--docs)                       |
-| Integrating SWC with React, Lit, CDN, or MCP Apps      | [Integrations overview](/docs/guides-integrations-overview--docs) |
+| See how the five layers of the AI harness fit together | [AI and tooling overview](/docs/ai-and-tooling-overview--docs)    |
+| Connect Claude Code, Copilot, Cursor, or Codex         | [MCP](/docs/ai-and-tooling-mcp--docs)                             |
+| Add deterministic lint checks to CI and agent loops    | [Lint](/docs/ai-and-tooling-lint--docs)                           |
+| Install skills and post-edit auto-validation hooks     | [Skills](/docs/ai-and-tooling-skills--docs)                       |
+| Integrate SWC with React, Lit, CDN, or MCP Apps        | [Integrations overview](/docs/guides-integrations-overview--docs) |

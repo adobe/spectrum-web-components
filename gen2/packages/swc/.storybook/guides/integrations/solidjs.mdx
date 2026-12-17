@@ -2,19 +2,13 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Integrations/SolidJS" />
 
-{/* page-type: how-to */}
-
 # Use SWC in SolidJS
 
 Render typed Spectrum 2 custom elements in SolidJS with native attributes, reactive DOM properties, and custom-event listeners.
 
-- **For:** SolidJS application developers
-- **Time:** about 20 minutes across 5 steps
-- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and a [Vite application using the `solid-ts` template](https://vite.dev/guide/#scaffolding-your-first-vite-project)
-
 Use native `swc-*` tags directly in Solid JSX; no wrapper package is required.
 
-## Step 1: Install the package
+## Install the package
 
 1. Install SWC in your Solid application.
 
@@ -22,9 +16,7 @@ Use native `swc-*` tags directly in Solid JSX; no wrapper package is required.
    npm install @adobe/spectrum-wc
    ```
 
-You should see `@adobe/spectrum-wc` in your application's dependencies.
-
-## Step 2: Load styles and registering modules
+## Load styles and registering modules
 
 1. Update `src/index.tsx` to import the stylesheet and the elements used below.
 
@@ -47,9 +39,7 @@ You should see `@adobe/spectrum-wc` in your application's dependencies.
 
 Register elements before Solid creates them so their DOM properties exist when bindings initialize.
 
-You should see registering imports before `render()` and both theme classes on the document root.
-
-## Step 3: Declare JSX element types
+## Declare JSX element types
 
 1. Create `src/swc.d.ts` to extend `JSX.IntrinsicElements` from `solid-js`.
 
@@ -88,9 +78,7 @@ You should see registering imports before `render()` and both theme classes on t
 
 Declare component-specific attributes and prefixed bindings explicitly. These type-only imports do not replace the registering modules.
 
-You should see TypeScript accept the custom tags, `prop:disabled`, and the custom submit event.
-
-## Step 4: Bind attributes, properties, and events
+## Bind attributes, properties, and events
 
 1. Replace `src/App.tsx` with this component.
 
@@ -131,9 +119,7 @@ Use native attribute names such as `class`, `variant`, `size`, and `accessible-l
 
 Replace the sample legal notice with approved product copy before shipping.
 
-You should see typed bindings for native attributes, the button's `disabled` property, and the prompt field's custom event.
-
-## Step 5: Check reactive updates
+## Check reactive updates
 
 1. Build the application to check TypeScript and bundle resolution.
 
@@ -149,8 +135,6 @@ You should see typed bindings for native attributes, the button's `disabled` pro
 
 3. Activate **Save** in the browser.
 4. Submit a prompt through the prompt field.
-
-You should see “Saved” disable the button, then the submitted prompt update the status and enable the button again.
 
 ## Troubleshooting
 

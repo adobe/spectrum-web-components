@@ -2,15 +2,9 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Integrations/Svelte" />
 
-{/* page-type: how-to */}
-
 # Use SWC in Svelte
 
 Render Spectrum 2 custom elements in Svelte 5 components with property bindings, event attributes, and typed templates.
-
-- **For:** Svelte and SvelteKit application developers
-- **Time:** About 20 minutes across 4 steps
-- **Before you start:** [Get started](/docs/learn-about-swc-get-started--docs) and an existing [Svelte 5 application](https://svelte.dev/docs/svelte/getting-started)
 
 Choose the files for your setup before you start.
 
@@ -19,7 +13,7 @@ Choose the files for your setup before you start.
 | Svelte with Vite   | `src/main.ts`               | `index.html`   | Static imports in the component |
 | SvelteKit with SSR | `src/routes/+layout.svelte` | `src/app.html` | Dynamic imports in `onMount`    |
 
-## Step 1: Load the stylesheet and theme
+## Load the stylesheet and theme
 
 1. Import the base stylesheet in the stylesheet file for your setup.
 
@@ -37,9 +31,7 @@ Choose the files for your setup before you start.
 
 In SvelteKit, put the stylesheet import inside the `<script>` block of `+layout.svelte`. [Theme and scales](/docs/guides-customization-theme-and-scales--docs) lists the other color scheme classes.
 
-You should see the `swc-theme` classes on the `<html>` element in your browser's developer tools.
-
-## Step 2: Register the elements
+## Register the elements
 
 ### Register in Svelte with Vite
 
@@ -78,9 +70,7 @@ You should see the `swc-theme` classes on the `<html>` element in your browser's
 
 Registering modules read `window` and call `customElements.define`, which do not exist during server rendering. `onMount` runs only in the browser, so server HTML keeps plain `swc-*` tags until the modules load.
 
-You should see `customElements.get('swc-button')` return a class in the browser console.
-
-## Step 3: Bind properties and events
+## Bind properties and events
 
 1. Add the component state to the `<script>` block of `src/ProjectForm.svelte`.
 
@@ -124,9 +114,7 @@ You should see `customElements.get('swc-button')` return a class in the browser 
 
 Svelte checks custom elements as static elements, so it warns about the click handler. `swc-button` renders a native button with keyboard support, so the `svelte-ignore` comment is safe on that element.
 
-You should see **Save** enable after you type a name, and the **Ready** badge appear after you select **Save**.
-
-## Step 4: Type the custom elements
+## Type the custom elements
 
 1. Add `src/swc-elements.d.ts` to the files that your TypeScript configuration includes.
 
@@ -159,8 +147,6 @@ Svelte accepts any attribute on unknown custom elements; the declaration adds ch
 
 Registering modules already add `HTMLElementTagNameMap` entries for DOM queries. See [Custom elements and editors](/docs/guides-integrations-custom-elements-and-editors--docs) for editor metadata.
 
-You should see `svelte-check` reject `variant="blue"` on `<swc-button>` and accept the component from step 3.
-
 ## Troubleshooting
 
 | Symptom                                                          | Cause                                            | Fix                                                        |
@@ -168,7 +154,7 @@ You should see `svelte-check` reject `variant="blue"` on `<swc-button>` and acce
 | SvelteKit server rendering fails with `window is not defined`    | A registering module runs on the server          | Move the import into `onMount` as a dynamic `import()`     |
 | An element renders as plain text                                 | Its registering module is not imported           | Import its `swc-*.js` module                               |
 | A control stays disabled                                         | A static `disabled="false"` attribute is present | Bind `disabled={false}` or a boolean state value           |
-| Svelte warns `a11y_click_events_have_key_events` on `swc-button` | Svelte checks custom elements as static elements | Add the `svelte-ignore` comment from step 3                |
+| Svelte warns `a11y_click_events_have_key_events` on `swc-button` | Svelte checks custom elements as static elements | Add the `svelte-ignore` comment shown above                |
 | `svelte-check` rejects a bound property                          | `SvelteHTMLElements` omits that property         | Add the property name to the `Pick` in `swc-elements.d.ts` |
 
 ## Next step
