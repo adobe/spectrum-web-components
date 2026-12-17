@@ -1283,6 +1283,12 @@ export const ShadowRootScopeTest: Story = {
 };
 
 export const ForIdNotFoundWarningTest: Story = {
+  parameters: {
+    expectedWarnings: ['SWC-IDREF-UNRESOLVED'],
+    invariants: {
+      disable: { 'INV-IDREF': 'Tests a for ID that resolves to nothing.' },
+    },
+  },
   render: () => html`
     <swc-tooltip for="does-not-exist" placement="top">Tooltip</swc-tooltip>
   `,
@@ -1498,6 +1504,7 @@ export const ActualPlacementBeforeShowTest: Story = {
 // both directions; a regression to `popover="auto"` on Tooltip fails them.
 
 export const CoexistsTooltipOpenedOverPopoverTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <button id="tt-coexist-popover-trigger">Open popover</button>
     <swc-popover for="tt-coexist-popover-trigger">Popover content</swc-popover>
@@ -1549,6 +1556,7 @@ export const CoexistsTooltipOpenedOverPopoverTest: Story = {
 };
 
 export const CoexistsPopoverOpenedOverTooltipTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <button id="tt-coexist2-popover-trigger">Open popover</button>
     <swc-popover for="tt-coexist2-popover-trigger">Popover content</swc-popover>
@@ -1595,6 +1603,7 @@ export const CoexistsPopoverOpenedOverTooltipTest: Story = {
 // so hovering it must show the tooltip without collapsing the popover it sits
 // in. With popover="manual" the tooltip never joins the popover's auto group.
 export const CoexistsTooltipInsidePopoverTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <button id="tt-inside-popover-trigger">Open popover</button>
     <swc-popover for="tt-inside-popover-trigger">
@@ -1643,6 +1652,7 @@ export const CoexistsTooltipInsidePopoverTest: Story = {
 // gate, `stopPropagation()`). Synthetic Escape can't drive the popover's native
 // dismiss, so the second-Escape leg lives in tooltip.a11y.spec.ts.
 export const EscapeClosesTopmostTooltipTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <button id="tt-esc-order-popover-trigger">Open popover</button>
     <swc-popover for="tt-esc-order-popover-trigger">

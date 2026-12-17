@@ -127,12 +127,14 @@ export class CloseButton extends ButtonBase {
 
   protected override update(changedProperties: PropertyValues): void {
     super.update(changedProperties);
-    if (typeof this.staticColor !== 'undefined') {
-      validateEnum(this, {
-        property: 'staticColor',
-        valid: BUTTON_STATIC_COLORS,
-        url: docsUrl('components-close-button'),
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      if (this.staticColor != null) {
+        validateEnum(this, {
+          property: 'staticColor',
+          valid: BUTTON_STATIC_COLORS,
+          url: docsUrl('components-close-button'),
+        });
+      }
     }
   }
 }

@@ -616,6 +616,7 @@ export const PendingBehaviorTest: Story = {
 };
 
 export const DynamicLabelBehaviorTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-action-button>
       <swc-icon-edit slot="icon"></swc-icon-edit>
@@ -778,6 +779,7 @@ export const AccessibilityTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const IconOnlyMissingLabelWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-action-button>
       <swc-icon-edit slot="icon"></swc-icon-edit>
@@ -812,6 +814,7 @@ export const IconOnlyMissingLabelWarningTest: Story = {
 };
 
 export const PendingAndDisabledWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ATTRIBUTE-CONFLICT'] },
   render: () => html`
     <swc-action-button pending disabled>Format</swc-action-button>
   `,

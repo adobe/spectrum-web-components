@@ -759,6 +759,12 @@
       "development": "./dist/utils/deep-contains.dev.js",
       "import": "./dist/utils/deep-contains.js"
     },
+    "./utils/dev-invariants.js": {
+      "source": "./utils/dev-invariants.ts",
+      "types": "./dist/utils/dev-invariants.d.ts",
+      "development": "./dist/utils/dev-invariants.dev.js",
+      "import": "./dist/utils/dev-invariants.js"
+    },
     "./utils/dev-validation.js": {
       "source": "./utils/dev-validation.ts",
       "types": "./dist/utils/dev-validation.d.ts",
@@ -830,6 +836,12 @@
       "types": "./dist/utils/unique-id.d.ts",
       "development": "./dist/utils/unique-id.dev.js",
       "import": "./dist/utils/unique-id.js"
+    },
+    "./utils/warning-codes.js": {
+      "source": "./utils/warning-codes.ts",
+      "types": "./dist/utils/warning-codes.d.ts",
+      "development": "./dist/utils/warning-codes.dev.js",
+      "import": "./dist/utils/warning-codes.js"
     }
   },
   "files": [

@@ -126,6 +126,7 @@ export const StaticColorsTest: Story = {
 };
 
 export const LabelClearingTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-progress-circle
       progress="50"
@@ -254,6 +255,9 @@ export const AttributeRemovalResetsTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const LightDomChildrenDoNotSetLabelTest: Story = {
+  parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING', 'SWC-DEPRECATED'],
+  },
   render: () => html`
     <swc-progress-circle>Loading data</swc-progress-circle>
   `,
@@ -289,6 +293,7 @@ export const LightDomChildrenDoNotSetLabelTest: Story = {
 };
 
 export const LightDomWithLabelDeprecationOnlyTest: Story = {
+  parameters: { expectedWarnings: ['SWC-DEPRECATED'] },
   render: () => html`
     <swc-progress-circle label="Uploading" progress="5">
       Ignored slot content
@@ -368,6 +373,7 @@ export const ProgressValuesTest: Story = {
 };
 
 export const ProgressClampTest: Story = {
+  parameters: { expectedWarnings: ['SWC-VALUE-OUT-OF-RANGE'] },
   render: () => html`
     <swc-progress-circle
       progress="150"
@@ -631,6 +637,7 @@ export const NotFocusableTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const AccessibilityWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-progress-circle></swc-progress-circle>
   `,

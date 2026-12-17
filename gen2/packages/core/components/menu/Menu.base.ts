@@ -493,13 +493,15 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       triggerElement: this.triggerElement,
     });
 
-    warnIf(
-      this,
-      !trigger && Boolean(this.for),
-      `<${this.localName}> for="${this.for}" did not resolve to an element in the current tree root. Check that the referenced id exists in the same document tree root.`,
-      DOCS_URL,
-      { level: 'high' }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        !trigger && Boolean(this.for),
+        `<${this.localName}> for="${this.for}" did not resolve to an element in the current tree root. Check that the referenced id exists in the same document tree root.`,
+        DOCS_URL,
+        { level: 'high', code: 'SWC-IDREF-UNRESOLVED', subject: 'for' }
+      );
+    }
 
     const target = interactiveElement as
       | (HTMLElement & ARIAControlsElements)
@@ -616,13 +618,15 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
    * this to the default `<slot>`'s `slotchange` event in the SWC render().
    */
   protected handleDefaultSlotChange(event: Event): void {
-    validateAllowedChildren(
-      this,
-      event.target as HTMLSlotElement,
-      MENU_ALLOWED_CHILDREN,
-      'default',
-      DOCS_URL
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      validateAllowedChildren(
+        this,
+        event.target as HTMLSlotElement,
+        MENU_ALLOWED_CHILDREN,
+        'default',
+        DOCS_URL
+      );
+    }
     this.focusNavigation.refresh();
     this._sizePropagation.propagate();
   }
@@ -639,10 +643,19 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       try {
         surface.showPopover();
         shown = true;
-      } catch {
+      } catch (error) {
         // `showPopover()` throws when the surface is disconnected or already
         // open as a modal; skip the open side effects below.
         shown = false;
+        if (process.env.NODE_ENV !== 'production') {
+          warnIf(
+            this,
+            true,
+            `<${this.localName}> could not open its surface: showPopover() threw "${String(error)}". The menu is not shown.`,
+            DOCS_URL,
+            { level: 'high', code: 'SWC-SHOW-FAILED', subject: 'showPopover' }
+          );
+        }
       }
     }
     if (!shown) {
@@ -740,12 +753,14 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   protected override updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
 
-    if (changedProperties.has('placement')) {
-      validateEnum(this, {
-        property: 'placement',
-        valid: MENU_PLACEMENTS,
-        url: DOCS_URL,
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      if (changedProperties.has('placement')) {
+        validateEnum(this, {
+          property: 'placement',
+          valid: MENU_PLACEMENTS,
+          url: DOCS_URL,
+        });
+      }
     }
 
     if (

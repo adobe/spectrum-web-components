@@ -96,13 +96,15 @@ export class MessageFeedback extends SpectrumElement {
   }
 
   protected override update(changedProperties: PropertyValues<this>): void {
-    // `status` is optional; unset means no feedback is selected.
-    if (this.status) {
-      validateEnum(this, {
-        property: 'status',
-        valid: MESSAGE_FEEDBACK_STATUSES,
-        url: docsUrl('patterns-ai-toolkit-message-feedback'),
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      // `status` is optional; unset means no feedback is selected.
+      if (this.status) {
+        validateEnum(this, {
+          property: 'status',
+          valid: MESSAGE_FEEDBACK_STATUSES,
+          url: docsUrl('patterns-ai-toolkit-message-feedback'),
+        });
+      }
     }
     super.update(changedProperties);
   }

@@ -26,9 +26,10 @@
  * - attw (`--profile esm-only`): TypeScript resolves types for each entry;
  * - CSS: every shipped `.css` file parses with Lightning CSS, and every
  *   `@import` in it resolves to a shipped file;
- * - dev code: no shipped JavaScript references `process.env`; core's
- *   production files contain no dev-mode warning text, and its `*.dev.js`
- *   files (the `development` export condition) do;
+ * - dev code: no shipped JavaScript references `process.env`; the
+ *   production files of core and swc contain no dev-mode warning text and no
+ *   warning codes (`SWC-...`), and their `*.dev.js` files (the `development`
+ *   export condition) do;
  * - browser smoke test: the tarballs are installed into a fixture with
  *   `npm install` (no aliases), every exported JavaScript entry is imported in
  *   Chromium through an import map built from the packages' `exports` maps,
@@ -80,16 +81,33 @@ const workDir = join(repoRoot, 'node_modules/.cache/swc-package-check');
 const attwBin = join(repoRoot, 'node_modules/.bin/attw');
 
 /**
- * Text that only dev-mode code contains: the dev-mode notice and the messages
- * built by the `utils/dev-validation.ts` helpers. Production files must not
- * contain any of it; the development build must contain all of it.
+ * Text that only dev-mode code contains, per package: the dev-mode notice and
+ * the messages built by the `utils/dev-validation.ts` helpers in core, and
+ * messages that swc components pass to the helpers. Production files must
+ * not contain any of it; the development build must contain all of it.
  */
-const DEV_ONLY_TEXT = [
-  'Spectrum Web Components is in dev mode',
-  'to be one of: ',
-  'requires content in the',
-  'slot received a <',
-];
+const DEV_ONLY_TEXT = {
+  '@adobe/spectrum-wc-core': [
+    'Spectrum Web Components is in dev mode',
+    'to be one of: ',
+    'requires content in the',
+    'slot received a <',
+    'requires an accessible name',
+  ],
+  '@adobe/spectrum-wc': [
+    'only supports "fill-style=outline"',
+    'requires an accessible name describing the upload purpose',
+  ],
+};
+
+const DEV_MODE_NOTICE = DEV_ONLY_TEXT['@adobe/spectrum-wc-core'][0];
+
+/**
+ * A dev-mode warning code, such as `SWC-ENUM-INVALID`. Every warning call
+ * passes one, so a production file that contains a code still ships a
+ * warning call site.
+ */
+const WARNING_CODE = /\bSWC-[A-Z]+(?:-[A-Z]+)+\b/;
 
 const PROD_CONDITIONS = ['browser', 'import', 'default'];
 const DEV_CONDITIONS = ['development', ...PROD_CONDITIONS];
@@ -385,8 +403,10 @@ function checkCss({ name, root, files }, packed) {
 
 function checkDevCode(entries) {
   const problems = [];
-  const devText = new Set();
   for (const { name, root, files } of entries) {
+    const devOnlyText = DEV_ONLY_TEXT[name];
+    const devText = new Set();
+    let devCodes = 0;
     for (const path of files.filter((file) => file.endsWith('.js'))) {
       const code = readFileSync(join(root, path), 'utf-8');
       if (/\bprocess\s*\.\s*env\b/.test(code)) {
@@ -394,14 +414,23 @@ function checkDevCode(entries) {
           `${name}: ${path} references process.env, which throws "process is not defined" in browsers without a bundler.`
         );
       }
-      if (name !== '@adobe/spectrum-wc-core') {
+      if (!devOnlyText) {
         continue;
       }
-      for (const text of DEV_ONLY_TEXT) {
+      const isDev = path.endsWith('.dev.js');
+      const warningCode = code.match(WARNING_CODE)?.[0];
+      if (warningCode && isDev) {
+        devCodes += 1;
+      } else if (warningCode) {
+        problems.push(
+          `${name}: production file ${path} contains the warning code "${warningCode}". Wrap the warning call in \`if (process.env.NODE_ENV !== 'production')\`.`
+        );
+      }
+      for (const text of devOnlyText) {
         if (!code.includes(text)) {
           continue;
         }
-        if (path.endsWith('.dev.js')) {
+        if (isDev) {
           devText.add(text);
         } else {
           problems.push(
@@ -410,11 +439,19 @@ function checkDevCode(entries) {
         }
       }
     }
-  }
-  for (const text of DEV_ONLY_TEXT) {
-    if (!devText.has(text)) {
+    if (!devOnlyText) {
+      continue;
+    }
+    for (const text of devOnlyText) {
+      if (!devText.has(text)) {
+        problems.push(
+          `${name}: no *.dev.js file contains "${text}", so the development build lost its dev-mode warnings.`
+        );
+      }
+    }
+    if (devCodes === 0) {
       problems.push(
-        `@adobe/spectrum-wc-core: no *.dev.js file contains "${text}", so the development build lost its dev-mode warnings.`
+        `${name}: no *.dev.js file contains a warning code, so the development build lost its dev-mode warnings.`
       );
     }
   }
@@ -803,7 +840,7 @@ async function checkInstalledFixture(packed) {
     'production'
   );
   problems.push(...prod.problems.map((problem) => `production: ${problem}`));
-  if (prod.messages.some((message) => message.includes(DEV_ONLY_TEXT[0]))) {
+  if (prod.messages.some((message) => message.includes(DEV_MODE_NOTICE))) {
     problems.push('production: the dev-mode notice was logged.');
   }
 
@@ -815,7 +852,7 @@ async function checkInstalledFixture(packed) {
     'development'
   );
   problems.push(...dev.problems.map((problem) => `development: ${problem}`));
-  if (!dev.messages.some((message) => message.includes(DEV_ONLY_TEXT[0]))) {
+  if (!dev.messages.some((message) => message.includes(DEV_MODE_NOTICE))) {
     problems.push(
       'development: the dev-mode notice was not logged, so the `development` condition did not load the dev build.'
     );

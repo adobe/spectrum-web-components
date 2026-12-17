@@ -10,6 +10,16 @@
  * governing permissions and limitations under the License.
  */
 
+import type { SWCWarningCode } from './warning-codes.js';
+
+export type { SWCWarningCode } from './warning-codes.js';
+
+/**
+ * Options for `warnIf()`: the `window.__swc.warn` options plus a required,
+ * stable warning `code`.
+ */
+export type DevWarningOptions = SWCWarningOptions & { code: SWCWarningCode };
+
 /**
  * The single place "warn in development" lives: the `DEBUG` gate plus the
  * `window.__swc.warn` call. Every public helper below computes its own
@@ -20,7 +30,11 @@
  * `process.env.NODE_ENV === 'production'` guard. That guard must stay in each
  * public helper so a bundler can dead-code-eliminate the message construction
  * inside that function for production builds; centralizing it here would leave
- * each caller's message-building in the production bundle.
+ * each caller's message-building in the production bundle. For the same
+ * reason, every call site wraps its helper calls in
+ * `if (process.env.NODE_ENV !== 'production') { ... }`, so the message text
+ * and warning codes it passes are removed from production builds too
+ * (`swc/require-dev-guard` enforces this).
  *
  * @param element - The component instance the warning is attributed to.
  * @param message - The warning message.
@@ -93,7 +107,8 @@ function attributeNameOf(element: HTMLElement, property: string): string {
 /**
  * Warns when the value of an enum-like property is not one of `valid`. Covers
  * union-type/enum property validation (e.g. `variant`, `size`), including
- * numeric enums such as a numeric `size` or heading `level`.
+ * numeric enums such as a numeric `size` or heading `level`. The warning code
+ * is `SWC-ENUM-INVALID`.
  *
  * `property` must be a public property of `element`, and every entry in
  * `valid` must be a value of that property's type, so a typo in the property
@@ -126,7 +141,7 @@ export function validateEnum<E extends HTMLElement, K extends keyof E & string>(
     value?: unknown;
     valid: readonly E[K][];
     url: string;
-    options?: SWCWarningOptions;
+    options?: Omit<SWCWarningOptions, 'code'>;
   }
 ): void {
   if (process.env.NODE_ENV === 'production') {
@@ -142,7 +157,12 @@ export function validateEnum<E extends HTMLElement, K extends keyof E & string>(
     element,
     `<${element.localName}> expects "${attribute}" to be one of: ${valid.join(', ')}. Received "${value}".`,
     url,
-    { issues: [`${attribute}="${value}"`], ...options }
+    {
+      issues: [`${attribute}="${value}"`],
+      code: 'SWC-ENUM-INVALID',
+      subject: `${attribute}=${String(value)}`,
+      ...options,
+    }
   );
 }
 
@@ -152,18 +172,24 @@ export function validateEnum<E extends HTMLElement, K extends keyof E & string>(
  * exclusive/no-effect property combinations, and any component-specific
  * quirk that doesn't fit the other helpers here.
  *
+ * Pick the `code` from `SWCWarningCode` that names the class of problem. When
+ * one element can raise the same code for more than one reason, set
+ * `subject` (for example the attribute name) so the warnings don't collapse
+ * into one.
+ *
  * @param element - The component instance the warning is attributed to.
  * @param condition - Warn when this is true.
  * @param message - The warning message.
  * @param url - Documentation URL for the component.
- * @param options - Passed through to `window.__swc.warn`.
+ * @param options - The warning `code`, plus options passed through to
+ *   `window.__swc.warn`.
  */
 export function warnIf(
   element: HTMLElement,
   condition: boolean,
   message: string,
   url: string,
-  options?: SWCWarningOptions
+  options: DevWarningOptions
 ): void {
   if (process.env.NODE_ENV === 'production') {
     return;
@@ -176,6 +202,7 @@ export function warnIf(
 
 /**
  * Warns when a slot has no assigned nodes. Covers required-slot validation.
+ * The warning code is `SWC-SLOT-REQUIRED`.
  *
  * @param element - The component instance the warning is attributed to.
  * @param slot - The slot element to check (`null`/`undefined` counts as empty).
@@ -188,7 +215,7 @@ export function validateRequiredSlot(
   slot: HTMLSlotElement | null | undefined,
   slotName: string,
   url: string,
-  options?: SWCWarningOptions
+  options?: Omit<SWCWarningOptions, 'code'>
 ): void {
   if (process.env.NODE_ENV === 'production') {
     return;
@@ -201,14 +228,15 @@ export function validateRequiredSlot(
     element,
     `<${element.localName}> requires content in the "${slotName}" slot.`,
     url,
-    options
+    { code: 'SWC-SLOT-REQUIRED', subject: slotName, ...options }
   );
 }
 
 /**
  * Warns for each assigned element in `slot` whose tag name is not in
  * `allowedTagNames`. Covers allowed-children slot validation (e.g. a heading
- * slot that only accepts `<h2>`-`<h6>`).
+ * slot that only accepts `<h2>`-`<h6>`). The warning code is
+ * `SWC-SLOT-CHILD-NOT-ALLOWED`.
  *
  * @param element - The component instance the warning is attributed to.
  * @param slot - The slot element to check.
@@ -223,7 +251,7 @@ export function validateAllowedChildren(
   allowedTagNames: readonly string[],
   slotName: string,
   url: string,
-  options?: SWCWarningOptions
+  options?: Omit<SWCWarningOptions, 'code'>
 ): void {
   if (process.env.NODE_ENV === 'production') {
     return;
@@ -241,9 +269,46 @@ export function validateAllowedChildren(
         url,
         {
           issues: [`${slotName} slot: <${el.tagName.toLowerCase()}>`],
+          code: 'SWC-SLOT-CHILD-NOT-ALLOWED',
+          subject: `${slotName}:${el.tagName.toLowerCase()}`,
           ...options,
         }
       );
     }
   }
+}
+
+/**
+ * Warns when `value` is a number that isn't finite (`NaN` or an infinity), so
+ * a computation that went wrong at a numeric boundary shows up in development
+ * instead of as a silently broken layout. Only warns; the caller keeps its
+ * own handling of the value. The warning code is `SWC-VALUE-NOT-FINITE`.
+ *
+ * @param element - The component instance the warning is attributed to.
+ * @param name - The name of the value, for the message, such as `"value"`.
+ * @param value - The number to check.
+ * @param url - Documentation URL for the component.
+ */
+export function validateFinite(
+  element: HTMLElement,
+  name: string,
+  value: number,
+  url: string
+): void {
+  if (process.env.NODE_ENV === 'production') {
+    return;
+  }
+  if (Number.isFinite(value)) {
+    return;
+  }
+  emitWarning(
+    element,
+    `<${element.localName}> computed a non-finite "${name}": ${value}.`,
+    url,
+    {
+      code: 'SWC-VALUE-NOT-FINITE',
+      subject: name,
+      issues: [`${name}=${value}`],
+    }
+  );
 }

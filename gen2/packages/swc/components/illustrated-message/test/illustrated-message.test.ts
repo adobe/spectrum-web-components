@@ -726,6 +726,7 @@ export const InvalidOrientationWarningTest: Story = {
 };
 
 export const HeadingSlotInvalidElementWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-SLOT-CHILD-NOT-ALLOWED'] },
   render: () => html`
     <swc-illustrated-message>
       <div slot="heading">Not a heading</div>

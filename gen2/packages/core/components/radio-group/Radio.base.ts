@@ -143,13 +143,15 @@ export abstract class RadioBase extends SpectrumElement {
       // `FocusgroupNavigationController`, which assigns 0/-1 directly.
       this.tabIndex = -1;
     }
-    warnIf(
-      this,
-      this.parentElement?.localName !== 'swc-radio-group',
-      `<${this.localName}> is not supported as a standalone control; it must be used inside a <swc-radio-group>.`,
-      DOCS_URL,
-      { type: 'api' }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        this.parentElement?.localName !== 'swc-radio-group',
+        `<${this.localName}> is not supported as a standalone control; it must be used inside a <swc-radio-group>.`,
+        DOCS_URL,
+        { type: 'api', code: 'SWC-PARENT-REQUIRED' }
+      );
+    }
   }
 
   protected override updated(changedProperties: PropertyValues): void {

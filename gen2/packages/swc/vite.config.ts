@@ -23,6 +23,18 @@ import { defaultClientConditions, defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 import litCss from 'vite-plugin-lit-css';
 
+// `yarn build` runs two library builds into `dist/`. `SWC_LIB_BUILD=production`
+// replaces `process.env.NODE_ENV` with "production", so dev-mode warning calls
+// and their messages are removed and the output never references `process`.
+// `SWC_LIB_BUILD=development` then writes `*.dev.js` files that keep them, and
+// the `development` export condition selects them. Storybook and Vitest load
+// this config without the variable and keep `process.env.NODE_ENV` as is.
+const libBuild = process.env.SWC_LIB_BUILD as
+  | 'production'
+  | 'development'
+  | undefined;
+const devSuffix = libBuild === 'development' ? '.dev' : '';
+
 const postcssPlugins = [
   postcssToken({ prefix: 'swc' }),
   autoprefixer(),
@@ -77,14 +89,24 @@ function processStylesheets(): Plugin {
   };
 }
 
+// The development build only adds `*.dev.js` files; the stylesheets,
+// declarations, and global element CSS come from the production build.
+const productionOnly = <T>(plugin: T): T[] =>
+  libBuild === 'development' ? [] : [plugin];
+
 export default defineConfig({
+  ...(libBuild
+    ? { define: { 'process.env.NODE_ENV': JSON.stringify(libBuild) } }
+    : {}),
   plugins: [
-    globalElementCSS({
-      elements: [
-        { component: 'button', textElements: ['label'] },
-        { component: 'action-button', textElements: ['label'] },
-      ],
-    }),
+    ...productionOnly(
+      globalElementCSS({
+        elements: [
+          { component: 'button', textElements: ['label'] },
+          { component: 'action-button', textElements: ['label'] },
+        ],
+      })
+    ),
     litCss({
       exclude: [
         './stylesheets/*.css',
@@ -94,26 +116,28 @@ export default defineConfig({
         './.storybook/**/*.css',
       ],
     }),
-    processStylesheets(),
-    dts({
-      // Only the published entry folders; not Storybook, tests, or config.
-      include: [
-        'components/**/*.ts',
-        'patterns/**/*.ts',
-        'registry/**/*.ts',
-        // Declares the `*.css` modules; not emitted.
-        'vite-env.d.ts',
-      ],
-      exclude: [
-        '**/*.test.ts',
-        '**/*.spec.ts',
-        '**/*.stories.ts',
-        '**/*.vrt.ts',
-        '**/stories/**',
-        '**/test/**',
-      ],
-      outDir: 'dist',
-    }),
+    ...productionOnly(processStylesheets()),
+    ...productionOnly(
+      dts({
+        // Only the published entry folders; not Storybook, tests, or config.
+        include: [
+          'components/**/*.ts',
+          'patterns/**/*.ts',
+          'registry/**/*.ts',
+          // Declares the `*.css` modules; not emitted.
+          'vite-env.d.ts',
+        ],
+        exclude: [
+          '**/*.test.ts',
+          '**/*.spec.ts',
+          '**/*.stories.ts',
+          '**/*.vrt.ts',
+          '**/stories/**',
+          '**/test/**',
+        ],
+        outDir: 'dist',
+      })
+    ),
   ],
   // Storybook's `staticDirs: ['../public', ...]` (.storybook/main.ts) already copies
   // this package's public/ directory into the Storybook build output. Vite's own
@@ -171,15 +195,16 @@ export default defineConfig({
         // same-named `.ts` module (which would yield `<name>2.js`).
         entryFileNames: ({ facadeModuleId }) =>
           facadeModuleId?.split('?')[0].endsWith('.css')
-            ? '[name].css.js'
-            : '[name].js',
-        chunkFileNames: '[name].js',
+            ? `[name].css${devSuffix}.js`
+            : `[name]${devSuffix}.js`,
+        chunkFileNames: `[name]${devSuffix}.js`,
       },
     },
     target: 'es2018',
     cssMinify: 'esbuild',
     sourcemap: true,
-    emptyOutDir: true,
+    // The development build runs second and adds to the production output.
+    emptyOutDir: libBuild !== 'development',
     outDir: 'dist',
   },
   resolve: {

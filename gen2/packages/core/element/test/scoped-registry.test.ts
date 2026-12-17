@@ -96,6 +96,7 @@ class ScopedParent extends SpectrumElement {
 // ──────────────────────────────────────────────────────────────
 
 export const DefineElementTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ELEMENT-REDEFINED'] },
   play: async ({ step }) => {
     await step('defining the same constructor again is a no-op', () => {
       const tag = uniqueTag('same');

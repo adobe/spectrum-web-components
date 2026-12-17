@@ -130,16 +130,18 @@ export abstract class ButtonGroupBase extends SizedMixin(SpectrumElement, {
 
   protected override update(changedProperties: PropertyValues): void {
     const constructor = constructorOf(this, ButtonGroupBase);
-    validateEnum(this, {
-      property: 'orientation',
-      valid: constructor.ORIENTATIONS,
-      url: docsUrl('components-button-group'),
-    });
-    validateEnum(this, {
-      property: 'align',
-      valid: constructor.ALIGNMENTS,
-      url: docsUrl('components-button-group'),
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      validateEnum(this, {
+        property: 'orientation',
+        valid: constructor.ORIENTATIONS,
+        url: docsUrl('components-button-group'),
+      });
+      validateEnum(this, {
+        property: 'align',
+        valid: constructor.ALIGNMENTS,
+        url: docsUrl('components-button-group'),
+      });
+    }
     super.update(changedProperties);
   }
 

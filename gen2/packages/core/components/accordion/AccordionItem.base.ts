@@ -262,13 +262,15 @@ export abstract class AccordionItemBase extends SpectrumElement {
   }
 
   protected override update(changedProperties: PropertyValues): void {
-    // `size` is optional; unset means the chevron renders its default.
-    if (this.size) {
-      validateEnum(this, {
-        property: 'size',
-        valid: ACCORDION_VALID_SIZES,
-        url: docsUrl('components-accordion'),
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      // `size` is optional; unset means the chevron renders its default.
+      if (this.size) {
+        validateEnum(this, {
+          property: 'size',
+          valid: ACCORDION_VALID_SIZES,
+          url: docsUrl('components-accordion'),
+        });
+      }
     }
     super.update(changedProperties);
   }

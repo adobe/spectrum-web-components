@@ -124,6 +124,7 @@ export const PropertyMutationTest: Story = {
 };
 
 export const AccessibleLabelMutationTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-close-button accessible-label="Close"></swc-close-button>
   `,
@@ -171,6 +172,7 @@ export const AccessibleLabelMutationTest: Story = {
 };
 
 export const LightDomTextIgnoredTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-close-button>Dismiss</swc-close-button>
   `,
@@ -195,6 +197,7 @@ export const LightDomTextIgnoredTest: Story = {
 };
 
 export const InvalidSizeTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-close-button size="XL" accessible-label="Close"></swc-close-button>
@@ -438,6 +441,7 @@ export const InvalidStaticColorWarningTest: Story = {
 };
 
 export const MissingAccessibleLabelWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-close-button></swc-close-button>
   `,

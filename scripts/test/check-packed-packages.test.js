@@ -29,8 +29,10 @@ const pkg = {
 };
 const badge = [
   'dist/components/badge/index.js',
+  'dist/components/badge/index.dev.js',
   'dist/components/badge/index.d.ts',
   'dist/components/badge/swc-badge.js',
+  'dist/components/badge/swc-badge.dev.js',
   'dist/components/badge/swc-badge.d.ts',
 ];
 

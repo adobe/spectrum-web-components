@@ -291,6 +291,7 @@ export const DirectionalIconMirrorsWithInheritedRtlTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const UnknownIconTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <swc-ui-icon icon=${'not-an-icon' as UiIconName}></swc-ui-icon>
   `,

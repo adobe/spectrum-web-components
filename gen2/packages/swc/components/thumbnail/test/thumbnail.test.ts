@@ -582,6 +582,7 @@ export const DecorativeAltFallbackTest: Story = {
 };
 
 export const DecorativeToggleRemovesAppliedAltTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-thumbnail decorative><img src="a.png" /></swc-thumbnail>
   `,
