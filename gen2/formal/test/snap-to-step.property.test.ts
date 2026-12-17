@@ -13,7 +13,7 @@
 /**
  * Property tests for the `snapToStep` kernel. The Z3 proof of the same
  * contract over exact integer and real arithmetic is in
- * `snap-to-step.z3.test.ts`; these properties check the shipped
+ * `kernels.z3.test.ts`; these properties check the shipped
  * floating-point implementation.
  */
 
@@ -52,6 +52,23 @@ const integerRange: fc.Arbitrary<StepRange> = fc
     fc.integer({ min: 1, max: 12 })
   )
   .map(([min, width, step]) => ({ min, max: min + width, step }));
+
+/**
+ * Ranges whose `max` sits a hair below a grid point, where the grid tolerance
+ * decides, with steps from tiny to huge.
+ */
+const edgeRange: fc.Arbitrary<StepRange> = fc
+  .tuple(
+    fc.integer({ min: -1000, max: 1000 }),
+    fc.integer({ min: 1, max: 1000 }),
+    fc.constantFrom(1e-12, 1e-9, 0.001, 1, 1e9, 1e12),
+    fc.constantFrom(0, 1e-12, 1e-10, 1e-9, 1e-6)
+  )
+  .map(([minSteps, steps, step, gap]) => {
+    const min = minSteps * step;
+    return { min, max: min + (steps - gap) * step, step };
+  })
+  .filter(({ min, max }) => Number.isFinite(max) && min <= max);
 
 const value = fc.oneof(
   fc.double({ min: -2e6, max: 2e6, noNaN: true }),
@@ -97,9 +114,12 @@ const isOnGrid = (out: number, range: StepRange): boolean => {
 };
 
 describe('snapToStep', () => {
-  for (const [name, range] of [
-    ['decimal ranges', decimalRange],
-    ['integer ranges', integerRange],
+  for (const [name, range, checkNearest] of [
+    ['decimal ranges', decimalRange, true],
+    ['integer ranges', integerRange, true],
+    // Within the grid tolerance of `max`, "nearest" can't be judged in
+    // floating point; the other properties still hold.
+    ['edge ranges', edgeRange, false],
   ] as const) {
     describe(name, () => {
       it('stays in [min, max]', () => {
@@ -141,7 +161,11 @@ describe('snapToStep', () => {
         );
       });
 
-      it('returns the nearest in-range grid point, ties up', () => {
+      it('returns the nearest in-range grid point, ties up', (t) => {
+        if (!checkNearest) {
+          t.skip('not judged within the grid tolerance of max');
+          return;
+        }
         fc.assert(
           fc.property(withValues(range, 1), ([r, [x]]) => {
             const out = snapToStep(x, r);
@@ -187,6 +211,23 @@ describe('snapToStep', () => {
   it('never exceeds max: the last grid point at or below max wins', () => {
     assert.equal(snapToStep(10, { min: 1, max: 10, step: 2 }), 9);
     assert.equal(snapToStep(9.9, { min: 0, max: 10, step: 4 }), 8);
+  });
+
+  it('stays on the grid when max is a hair below a grid point', () => {
+    assert.equal(
+      snapToStep(0.9999999999, { min: 0, max: 0.9999999999, step: 1 }),
+      0
+    );
+    assert.equal(
+      snapToStep(999_999_999, { min: 0, max: 999_999_999, step: 1e9 }),
+      0
+    );
+  });
+
+  it('returns the clamped value when the grid is finer than a double', () => {
+    const range = { min: 0, max: 1, step: Number.MIN_VALUE };
+    assert.equal(snapToStep(0.5, range), 0.5);
+    assert.equal(snapToStep(2, range), 1);
   });
 
   it('passes NaN through and clamps infinities', () => {

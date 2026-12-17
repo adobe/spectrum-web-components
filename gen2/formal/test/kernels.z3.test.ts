@@ -203,6 +203,56 @@ describe('snapToStep over reals (Z3)', () => {
     assert.equal(result, 'unsat');
   });
 
+  // The implementation adds RATIO_EPSILON to both grid indexes, for the
+  // rounding error of `(value - min) / step`, and steps back when that puts
+  // the last grid point above `max`. In unit space (the map above), with any
+  // tolerance in [0, 1/2), range and grid still hold. The nearest,
+  // idempotent, and monotonic proofs below use exact arithmetic (tolerance
+  // 0); the property tests check them on the floats.
+  describe('with the implementation tolerance, in unit space', () => {
+    const model = (stepBack: boolean) => {
+      const [max, x, eps] = ['max', 'x', 'eps'].map((name) =>
+        ctx.Real.const(name)
+      );
+      const pre = ctx.And(max.ge(0), eps.ge(0), eps.lt(ctx.Real.val('1/2')));
+      const c = clamp(x, ctx.Real.val(0), max);
+      const nearestIndex = ctx.ToInt(c.add(ctx.Real.val('1/2')).add(eps));
+      const firstLastIndex = ctx.ToInt(max.add(eps));
+      const lastIndex = stepBack
+        ? ctx.If(
+            ctx.ToReal(firstLastIndex).gt(max),
+            firstLastIndex.sub(1),
+            firstLastIndex
+          )
+        : firstLastIndex;
+      const overflows = ctx.ToReal(nearestIndex).gt(max);
+      const index = ctx.If(overflows, lastIndex, nearestIndex);
+      const out = ctx.ToReal(index) as Arith;
+      const splits = [
+        [overflows, ctx.Not(overflows)],
+        [
+          ctx.ToReal(firstLastIndex).gt(max),
+          ctx.Not(ctx.ToReal(firstLastIndex).gt(max)),
+        ],
+      ];
+      return { max, pre, out, splits };
+    };
+
+    // `out` is an integer by construction (`ToReal` of an index), which is
+    // the grid in unit space; the proofs check the range.
+    it('range holds', async () => {
+      const { max, pre, out, splits } = model(true);
+      await proveByCases([pre, out.lt(0)], splits);
+      await proveByCases([pre, out.gt(max)], splits);
+    });
+
+    it('without the step back, the result can exceed max', async () => {
+      const { max, pre, out } = model(false);
+      const { result } = await check(pre, out.gt(max));
+      assert.equal(result, 'sat');
+    });
+  });
+
   describe('in unit space (min = 0, step = 1)', () => {
     // Z3 gives up (`unknown`) on these as single queries, because the two
     // branches of the kernel mix floor terms. Each proof splits on the branch
