@@ -73,6 +73,8 @@ const isRowDisabled = (row: HTMLElement): boolean =>
  * Classifies a menu row by its selection role (`menuitem`, `menuitemcheckbox`,
  * or `menuitemradio`), with pre-upgrade tag fallbacks so plain command and
  * link rows share one kind and never trigger a mixed-selection warning.
+ *
+ * @internal Shared by `MenuBase` and `MenuSectionBase`.
  */
 export const selectionKindForRow = (row: HTMLElement): MenuSelectionKind => {
   const role = row.getAttribute('role');
@@ -95,6 +97,8 @@ export const selectionKindForRow = (row: HTMLElement): MenuSelectionKind => {
  * Warns in dev mode when a container mixes incompatible menu item selection
  * kinds (`menuitem`, `menuitemcheckbox`, `menuitemradio`). Shared by
  * `MenuBase` and `MenuSectionBase`.
+ *
+ * @internal Shared by `MenuBase` and `MenuSectionBase`.
  */
 export const warnIfMixedSelection = (
   host: HTMLElement,
@@ -118,6 +122,8 @@ export const warnIfMixedSelection = (
  * Decides whether activating `row` via `input` should close the owning menu.
  * Enter always closes; Space keeps selectable rows open; pointer clicks keep
  * checkbox rows open and close command and radio rows.
+ *
+ * @internal Shared across menu row activation paths.
  */
 export const shouldCloseOnActivate = (
   row: HTMLElement,
@@ -137,6 +143,18 @@ const MENU_ITEM_SELECTOR = MENU_ITEM_TAGS.join(', ');
 const MENU_ITEM_SCOPE_SELECTOR = MENU_ITEM_TAGS.map(
   (tag) => `:scope > ${tag}`
 ).join(', ');
+
+// Checks host-level visibility for delegating rows: a shadow-internal
+// `focusElement` (such as `<a role="menuitem">`) keeps `display: block` even
+// when its shadow host is hidden or inert, which would otherwise fool
+// `FocusgroupNavigationController`'s eligibility check.
+const isRowHostHidden = (row: HTMLElement): boolean => {
+  if (row.hidden || row.inert || row.closest('[hidden], [inert]') !== null) {
+    return true;
+  }
+  const style = getComputedStyle(row);
+  return style.display === 'none' || style.visibility === 'hidden';
+};
 
 /**
  * How long typed characters keep accumulating into one typeahead search. Long
@@ -311,16 +329,21 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
 
   // Direct menu row children only this phase; `swc-menu-group` joins once it
   // exists (Phase B). Rows that delegate semantic focus to a shadow-internal
-  // element expose it via `focusElement` so roving tabindex and DOM focus land
-  // on the real `menuitem`. Un-upgraded custom elements and delegating rows
-  // whose `focusElement` has not rendered yet are omitted so roving tabindex
-  // never stamps `tabindex` onto a non-menuitem host.
+  // element expose it via `focusElement` (and must place `role`,
+  // `aria-disabled`, and `aria-checked` on that target) so roving tabindex and
+  // DOM focus land on the real `menuitem`. Un-upgraded custom elements and
+  // delegating rows whose host is hidden/inert or whose `focusElement` has not
+  // rendered yet are omitted so roving tabindex never stamps `tabindex` onto a
+  // non-menuitem host or an unreachable target.
   private getMenuItems(): HTMLElement[] {
     const items: HTMLElement[] = [];
     for (const row of this.querySelectorAll<HTMLElement>(
       MENU_ITEM_SCOPE_SELECTOR
     )) {
-      if (row.localName.includes('-') && !row.matches(':defined')) {
+      if (
+        (row.localName.includes('-') && !row.matches(':defined')) ||
+        isRowHostHidden(row)
+      ) {
         continue;
       }
       if ('focusElement' in row) {
@@ -666,6 +689,10 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this._trigger = trigger;
   }
 
+  // Row focused on open that still needs a scroll check once placement writes
+  // `--swc-placement-available-height` and constrains the surface's block size.
+  private _pendingInitialScrollRow: HTMLElement | null = null;
+
   private startPlacement(): void {
     const surface = this.surfaceElement;
     if (!this._trigger || !surface) {
@@ -680,6 +707,11 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       offset: 8,
       onPlacementChange: (resolvedPlacement) => {
         this.setAttribute('actual-placement', physicalSide(resolvedPlacement));
+        if (this._pendingInitialScrollRow) {
+          const row = this._pendingInitialScrollRow;
+          this._pendingInitialScrollRow = null;
+          this.scrollRowIntoSurface(row);
+        }
       },
     };
     this.placementController.start(this._trigger, surface, options);
@@ -814,28 +846,37 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     // Without a trigger the surface never gets `actual-placement` and stays
     // invisible (menu.css gates opacity on it); don't focus into that.
     if (this._hasCompletedFirstUpdate && this._trigger) {
-      // Prefer the first enabled checked row when one exists (matching React
-      // Spectrum's selectable menu behavior), otherwise fall back to the first
-      // enabled row, or the first row when every row is disabled.
+      // Prefer the first eligible enabled checked row when one exists (matching
+      // React Spectrum's selectable menu behavior), otherwise fall back to the
+      // first eligible enabled row, or the first eligible row when every row is
+      // disabled. Checking `setActiveItem()` per candidate skips hidden rows so
+      // a hidden checked row cannot defeat a later visible checked row.
       this.focusNavigation.refresh();
       const rows = this.getMenuItems();
-      const firstItem =
-        rows.find(
+      const pickActive = (
+        predicate: (row: HTMLElement) => boolean
+      ): HTMLElement | null => {
+        for (const row of rows) {
+          if (predicate(row) && this.focusNavigation.setActiveItem(row)) {
+            return row;
+          }
+        }
+        return null;
+      };
+      const active =
+        pickActive(
           (row) =>
             !isRowDisabled(row) && row.getAttribute('aria-checked') === 'true'
         ) ??
-        rows.find((row) => !isRowDisabled(row)) ??
-        rows[0];
-      const active =
-        (firstItem &&
-          this.focusNavigation.setActiveItem(firstItem) &&
-          firstItem) ||
+        pickActive((row) => !isRowDisabled(row)) ??
+        pickActive(() => true) ??
         this.focusNavigation.getActiveItem();
       if (active) {
+        this._pendingInitialScrollRow = active;
         // Deferred past the click handler, which would otherwise refocus the
         // trigger. `preventScroll` keeps the outer page from jumping; scroll
         // only the menu surface itself so a checked item below the fold is
-        // visible when focused.
+        // visible when focused, and re-run once placement settles.
         queueMicrotask(() => {
           active.focus({ preventScroll: true });
           this.scrollRowIntoSurface(active);
@@ -898,6 +939,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this.clearPointerFocus();
     this.clearTypeahead();
     this.clearActivationInput();
+    this._pendingInitialScrollRow = null;
     if (restoreFocusToTrigger) {
       this._interactiveElement?.focus({ preventScroll: true });
     }
@@ -966,5 +1008,6 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this.releaseActivationKeyNow();
     this.clearTypeahead();
     this.clearActivationInput();
+    this._pendingInitialScrollRow = null;
   }
 }
