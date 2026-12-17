@@ -20,6 +20,7 @@
     - [Available commands](#available-commands)
     - [From the command line](#from-the-command-line)
     - [Linting a specific directory](#linting-a-specific-directory)
+    - [Custom property exposure report](#custom-property-exposure-report)
     - [Pre-commit hooks](#pre-commit-hooks)
 - [IDE setup](#ide-setup)
     - [VS Code / Cursor](#vs-code--cursor)
@@ -32,6 +33,7 @@
     - [Import sorting](#import-sorting)
     - [CSS property ordering](#css-property-ordering)
     - [Design tokens (gen2 only)](#design-tokens-gen2-only)
+    - [Stylelint rules for gen2 CSS](#stylelint-rules-for-gen2-css)
     - [Accessibility (lit-a11y)](#accessibility-lit-a11y)
 - [Disabling rules](#disabling-rules)
     - [ESLint](#eslint)
@@ -98,6 +100,7 @@ Run the custom rule tests with `yarn test:linters` or `yarn workspace @spectrum-
 | `stylelint-order`                                  | Logical order property ordering         |
 | `stylelint-declaration-strict-value`               | Design token enforcement (gen2 only) |
 | `@spectrum-web-components/stylelint-header-plugin` | Custom header comment rule              |
+| `linters/stylelint-swc-component-plugin.js`        | gen2 style guide rules (see below)      |
 
 ## Running linters
 
@@ -160,6 +163,10 @@ For generation-wide linting without a path, you can also use:
 
 - `yarn lint:1st-gen` — Runs all linters on `1st-gen` only
 - `yarn lint:gen2` — Runs all linters on `gen2` only
+
+### Custom property exposure report
+
+Some custom property guidance needs judgment, so Stylelint doesn't enforce it. For review, `yarn css:exposure gen2/packages/swc/components/[component]` flags items worth a second look, such as an exposed property the component never changes or one only set on internal elements, then lists each exposed and private custom property with where it's set and read. Add `--summary` to print only the flags. A flag is a prompt to check the [custom properties guide](01_css/02_custom-properties.md), not an error.
 
 ### Pre-commit hooks
 
@@ -245,7 +252,35 @@ In gen2 CSS files, use design tokens (CSS custom properties) instead of hardcode
 - `fill`, `stroke`
 - `font-family`, `font-size`, `font-weight`, `line-height`
 
-This is enforced as a warning by `stylelint-declaration-strict-value`.
+This is enforced as an error by `stylelint-declaration-strict-value`.
+
+### Stylelint rules for gen2 CSS
+
+[`stylelint-swc-component-plugin.js`](../../linters/stylelint-swc-component-plugin.js) checks the parts of the [CSS style guide](01_css/README.md) that can be verified mechanically. The rules apply to component, pattern, and `_lit-styles` stylesheets, and all report errors. Each message links to the guidance it enforces.
+
+| Rule | Checks |
+| --- | --- |
+| `swc/valid-token` | `token()` names exist; names the replacement for renamed tokens |
+| `swc/no-spectrum-css-artifacts` | No `--mod-*`, `--spectrum-*`, `--highcontrast-*`, or `.spectrum-*` |
+| `swc/no-private-property-on-host` | `--_swc-*` properties aren't declared on `:host` |
+| `swc/component-rule-order` | `:host` first, the `*` reset next, forced colors last |
+| `swc/section-banner` | Section banners use the single-line or multi-line form |
+| `swc/no-slot-styles` | No rule styles a `slot` element |
+| `swc/no-size-suffixed-property` | No size-specific custom property names |
+| `swc/no-focus-outline-removal` | No `outline: none` on `:focus` |
+| `swc/important-only-on-slotted` | `!important` only in `::slotted()` resets |
+| `swc/reduced-motion` | Every element with movement or a repeating animation is stopped in the reduced-motion block, which uses `transition-duration: 0ms` |
+| `swc/no-condition-after-host` | Conditions go inside `:host()`, not after it |
+| `swc/no-nested-host-pseudo` | No `&:pseudo` nested directly in a `:host()` rule |
+| `swc/slotted-box-sizing` | Sized `::slotted()` rules set `box-sizing` |
+| `swc/compound-class-where` | Chained classes on one element use `:where()` |
+| `swc/size-variant-sets-custom-properties` | `:host([size])` and `:host([variant])` rules set custom properties, not visual properties |
+| `swc/exposed-property-on-host` | A component's own exposed properties are set from `:host()`, not on internal elements, so consumer overrides win |
+| `swc/no-single-use-private-property` | No private property that only passes along one value read once, outside `calc()` |
+
+`yarn format:styles` and the pre-commit hook fix three of these automatically: `swc/reduced-motion` replaces `transition: none` with `transition-duration: 0ms`, `swc/compound-class-where` wraps extra classes in `:where()`, and `swc/section-banner` rewrites a malformed banner as a single-line banner. A banner label's case still needs a person, since a fixer can't tell an acronym from an ALL CAPS label. `yarn tokens:fix` updates renamed and deleted tokens for `swc/valid-token`. The other rules need a manual fix; each message says what to change.
+
+The plugin also disallows `cursor: pointer`. When a rule flags a deliberate exception, disable it for those lines with a reason, as described in [Disabling rules](#stylelint).
 
 ### Accessibility (lit-a11y)
 

@@ -13,7 +13,7 @@
 // Core entry points when no `coreExports` option is given: folder barrels, one
 // level of `controllers/` or `directives/` barrels, and component files.
 const CORE_ENTRY_SHAPE =
-  /^((element|mixins|utils|controllers|directives)|(controllers|directives)\/[a-z0-9-]+|components\/[a-z0-9-]+\/[A-Za-z0-9.-]+)\.js$/;
+  /^((element|mixins|types|utils|controllers|directives)|(controllers|directives)\/[a-z0-9-]+|components\/[a-z0-9-]+\/[A-Za-z0-9.-]+)\.js$/;
 
 /**
  * Returns whether the text a pattern key's `*` matched is valid, as in Node:

@@ -24,20 +24,24 @@ One guaranteed path for a first-time reader. No choices and no alternatives.
 <One sentence: what the reader has working at the end.>
 
 - **For:** <audience>
-- **Time:** about <N> minutes across <M> steps
+- **Time:** about <N> minutes across <M> phases
 - **Before you start:** <linked prerequisites; omit if none>
 
-## Step 1: <Verb phrase>
+## Phase 1: <Verb phrase>
 
-<Up to one sentence on what this step does.>
+<Up to one sentence on what this phase does.>
 
-```bash
-<command>
-```
+1. <Action>
+
+   ```bash
+   <command>
+   ```
+
+2. <Action>
 
 You should see <observable result>.
 
-## Step 2: <Verb phrase>
+## Phase 2: <Verb phrase>
 
 ...
 
@@ -70,7 +74,7 @@ A known task for a reader who already has the basics. State any branch, such as 
 - **For:** <audience>
 - **Time:** about <N> minutes
 - **Before you start:** <linked prerequisites; omit if none>
-- **Journey:** <name>, step <N> of <M> (multi-page journeys only)
+- **Journey:** <name>, phase <N> of <M> (multi-page journeys only)
 
 ## Choose your approach (optional)
 

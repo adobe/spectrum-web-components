@@ -26,6 +26,7 @@ const coreExports = [
   'directives/pending-spinner.js',
   'element.js',
   'mixins.js',
+  'types.js',
   'utils.js',
 ];
 
@@ -56,6 +57,7 @@ test('allows published entry points', () => {
     '@adobe/spectrum-wc/swc.css',
     '@adobe/spectrum-wc/customElements',
     '@adobe/spectrum-wc-core/mixins.js',
+    '@adobe/spectrum-wc-core/types.js',
     '@adobe/spectrum-wc-core/components/badge/Badge.base.js',
     '@adobe/spectrum-wc-core/components/badge/Badge.types.js',
     '@adobe/spectrum-wc-core/components/color-handle/color-contrast.js',
@@ -98,6 +100,8 @@ test('reports each invalid specifier once', () => {
     '@adobe/spectrum-wc-core/element/index.js': 'coreEntry',
     '@adobe/spectrum-wc-core/mixins/sized-mixin.js': 'coreEntry',
     '@adobe/spectrum-wc-core/Mixins.js': 'coreEntry',
+    '@adobe/spectrum-wc-core/types': 'coreEntry',
+    '@adobe/spectrum-wc-core/types/index.js': 'coreEntry',
     '@adobe/spectrum-wc-core/controllers/not-exported.js': 'coreEntry',
     '@adobe/spectrum-wc-core/components/badge': 'coreEntry',
     '@adobe/spectrum-wc-core/components/badge.js': 'coreComponentFile',
@@ -181,5 +185,15 @@ test('falls back to the entry-point shape without coreExports', () => {
       settings
     ),
     ['coreEntry']
+  );
+});
+
+test('allows the types barrel without coreExports', () => {
+  assert.deepEqual(
+    messageIds(
+      `import type * as CoreTypes from '@adobe/spectrum-wc-core/types.js';`,
+      { typescript: true, options: {} }
+    ),
+    []
   );
 });
