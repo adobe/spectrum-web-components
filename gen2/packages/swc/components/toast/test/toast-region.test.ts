@@ -1872,10 +1872,17 @@ export const ExpandTriggersTest: Story = {
           ).toEqual(['Newer', 'Only']);
           expect(
             toasts.every(
-              (toast) => toast.getAttribute('role') === 'alertdialog'
+              (toast) =>
+                toast.getAttribute('role') === 'gridcell' &&
+                !toast.hasAttribute('aria-modal') &&
+                toast.parentElement?.getAttribute('role') === 'row'
             ),
-            'every toast is an alertdialog'
+            'every toast is a gridcell in a row'
           ).toBe(true);
+          expect(
+            getDialog(container)!.getAttribute('role'),
+            'expanded view role'
+          ).toBe('alertdialog');
           expect(toasts[0], 'front toast element is kept').toBe(front);
           expect(getActiveElement(document), 'focus').toBe(front);
           expect(showAllOf(front), 'Show all while expanded').toBeNull();
@@ -1886,6 +1893,13 @@ export const ExpandTriggersTest: Story = {
         controlOf(container, 'Collapse').click();
         await waitForExpanded(container, false);
         expect(renderedToasts(container).length, 'rendered toasts').toBe(1);
+        const front = await getFront(container);
+        expect(front.getAttribute('role'), 'collapsed role').toBe(
+          'alertdialog'
+        );
+        expect(front.getAttribute('aria-modal'), 'collapsed aria-modal').toBe(
+          'false'
+        );
       });
 
       await step('clicking the stack expands it', async () => {
@@ -2085,22 +2099,27 @@ export const ExpandedFocusTest: Story = {
       });
 
       await step(
-        'Tab moves through each toast, then the controls',
+        'Tab moves from the grid Tab stop into its toast, then the controls',
         async () => {
           front.focus();
           const order = [describe(getActiveElement(document))];
-          for (let press = 0; press < 5; press++) {
+          for (let press = 0; press < 3; press++) {
             await userEvent.keyboard('{Tab}');
             order.push(describe(getActiveElement(document)));
           }
           expect(order, 'Tab order').toEqual([
             'toast 0',
             'close 0',
-            'toast 1',
-            'close 1',
             'Clear all',
             'Collapse',
           ]);
+          for (let press = 0; press < 3; press++) {
+            await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+          }
+          expect(
+            describe(getActiveElement(document)),
+            'Shift+Tab back to the grid'
+          ).toBe('toast 0');
         }
       );
 
@@ -2138,6 +2157,91 @@ export const ExpandedFocusTest: Story = {
   },
 };
 
+export const ExpandedGridKeyboardTest: Story = {
+  play: async ({ canvasElement, step }) => {
+    ToastQueue.clear();
+    const container = await getComponent<ToastRegion>(
+      canvasElement,
+      'swc-toast-region'
+    );
+    const tabStops = (): number[] =>
+      renderedToasts(container).map((toast) => toast.tabIndex);
+    const press = async (key: string): Promise<string | undefined> => {
+      await userEvent.keyboard(`{${key}}`);
+      return (
+        (getActiveElement(document) as HTMLElement | null)?.textContent ??
+        undefined
+      );
+    };
+    try {
+      const front = await addQueue(container, ['A', 'B', 'C']);
+      showAllOf(front)!.click();
+      await waitForExpanded(container, true);
+
+      await step('only the focused toast is a Tab stop', async () => {
+        await waitFor(() => expect(getActiveElement(document)).toBe(front));
+        expect(tabStops(), 'tabindex').toEqual([0, -1, -1]);
+      });
+
+      await step(
+        'at the bottom, Up moves away from the front toast and both keys wrap',
+        async () => {
+          expect(await press('ArrowUp'), 'Up').toBe('B');
+          expect(tabStops(), 'tabindex after Up').toEqual([-1, 0, -1]);
+          expect(await press('ArrowUp'), 'Up').toBe('C');
+          expect(await press('ArrowUp'), 'Up wraps').toBe('A');
+          expect(await press('ArrowDown'), 'Down wraps').toBe('C');
+        }
+      );
+
+      await step('arrow keys on a toast button do nothing', async () => {
+        const [, , oldest] = renderedToasts(container);
+        closeButtonOf(oldest).focus();
+        await userEvent.keyboard('{ArrowUp}');
+        expect(
+          deepContains(closeButtonOf(oldest), getActiveElement(document)),
+          'focus stays on the close button'
+        ).toBe(true);
+        expect(tabStops(), 'its toast is the Tab stop').toEqual([-1, -1, 0]);
+      });
+
+      await step(
+        'at the top, Down moves away from the front toast',
+        async () => {
+          container.placement = 'top';
+          await container.updateComplete;
+          renderedToasts(container)[0].focus();
+          expect(await press('ArrowDown'), 'Down').toBe('B');
+        }
+      );
+
+      await step(
+        'the front toast becomes the Tab stop when the Tab stop leaves',
+        async () => {
+          controlOf(container, 'Collapse').focus();
+          const [, middle] = renderedToasts(container);
+          expect(middle.tabIndex, 'middle is the Tab stop').toBe(0);
+          ToastQueue.close(
+            ToastQueue.entries.find((entry) => entry.message === 'B')!.key
+          );
+          await waitFor(() =>
+            expect(renderedToasts(container).length, 'rendered toasts').toBe(2)
+          );
+          expect(tabStops(), 'tabindex').toEqual([0, -1]);
+        }
+      );
+
+      await step('collapsing makes the front toast a Tab stop', async () => {
+        controlOf(container, 'Collapse').click();
+        await waitForExpanded(container, false);
+        expect(tabStops(), 'tabindex').toEqual([0]);
+      });
+    } finally {
+      ToastQueue.clear();
+    }
+  },
+};
+
 export const ExpandedAnnouncementTest: Story = {
   play: async ({ canvasElement, step }) => {
     ToastQueue.clear();
@@ -2157,9 +2261,7 @@ export const ExpandedAnnouncementTest: Story = {
         async () => {
           const [, ...behind] = renderedToasts(container);
           await Promise.all(behind.map((toast) => toast.updateComplete));
-          expect(liveRegionOf(front).getAttribute('role'), 'front').toBe(
-            'alert'
-          );
+          expect(liveRegionOf(front).hasAttribute('role'), 'front').toBe(false);
           for (const toast of behind) {
             expect(
               liveRegionOf(toast).hasAttribute('role'),

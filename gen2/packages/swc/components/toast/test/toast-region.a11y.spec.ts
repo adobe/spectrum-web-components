@@ -193,7 +193,7 @@ test('the stack exposes one named toast; the layers behind it are not in the acc
   await expect(page.locator('.swc-ToastRegion-layer')).toHaveCount(2);
 });
 
-test('the expanded view is a modal dialog that lists every toast and only the front one is a live region', async ({
+test('the expanded view is an alertdialog that lists every toast as a named grid cell and none is a live region', async ({
   page,
 }) => {
   await gotoStory(page, 'components-toast-region--overview', 'swc-button');
@@ -202,22 +202,25 @@ test('the expanded view is a modal dialog that lists every toast and only the fr
   await add.click();
   await add.click();
   await page.getByRole('button', { name: 'Show all' }).click();
-  const dialog = page.getByRole('dialog', { name: '3 notifications.' });
-  // Toasts shown only in the list have no alert, so expanding does not announce them again.
+  const dialog = page.getByRole('alertdialog', { name: '3 notifications.' });
+  // Every toast was already announced, so none is an alert. Each cell's name reads its
+  // message, so the message itself is hidden and only the close button remains.
   await expect(dialog).toMatchAriaSnapshot(`
-    - dialog "3 notifications.":
-      - alertdialog:
-        - alert: Success File saved (3)
-        - button "Close"
-      - alertdialog:
-        - text: Success File saved (2)
-        - button "Close"
-      - alertdialog:
-        - text: Success File saved
-        - button "Close"
+    - alertdialog "3 notifications.":
+      - grid:
+        - row:
+          - gridcell:
+            - button "Close"
+        - row:
+          - gridcell:
+            - button "Close"
+        - row:
+          - gridcell:
+            - button "Close"
       - button "Clear all"
       - button "Collapse"
   `);
+  await expect(dialog.getByRole('alert')).toHaveCount(0);
   await expect(page.getByRole('region')).toHaveCount(0);
 });
 

@@ -130,6 +130,20 @@ export abstract class ToastBase extends SpectrumElement {
    */
   public announces = true;
 
+  /**
+   * @internal
+   *
+   * Whether the toast is a cell in the expanded list's grid. The region sets
+   * it while expanded, so the toast is a `gridcell` instead of an
+   * `alertdialog` and screen readers do not repeat a dialog role per toast.
+   * A cell that no longer announces also hides its icon and message, which
+   * its name already reads, so they are not read twice.
+   *
+   * @todo SWC-2654: After the experiment, consider replacing `gridCell` and `announces` with one internal state (for example collapsed, listed, or arriving), since together they set the role, the alert, and the hidden text.
+   */
+  @property({ attribute: false })
+  public gridCell = false;
+
   // ──────────────────────
   //     IMPLEMENTATION
   // ──────────────────────
@@ -184,8 +198,7 @@ export abstract class ToastBase extends SpectrumElement {
 
   public override connectedCallback(): void {
     super.connectedCallback();
-    this.setAttribute('role', 'alertdialog');
-    this.setAttribute('aria-modal', 'false');
+    this.applyRole();
     // Text changes count too, because the aria-label fallback copies the message text.
     this._contentObserver.observe(this, {
       childList: true,
@@ -279,8 +292,15 @@ export abstract class ToastBase extends SpectrumElement {
       valid: TOAST_VARIANTS,
       url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-toast-region--docs',
     });
+    if (changedProperties.has('gridCell')) {
+      this.applyRole();
+    }
     if (!this.hasUpdated || changedProperties.has('open')) {
-      this.setAttribute('tabindex', '0');
+      // The expanded region roves tabindex across its toasts, so a value it set is kept.
+      // @todo SWC-2654: After the experiment, consider a region-set internal property for the Tab stop, like `gridCell`, so tabindex has one owner.
+      if (!this.hasAttribute('tabindex')) {
+        this.setAttribute('tabindex', '0');
+      }
       if (this.open) {
         this.removeAttribute('aria-hidden');
       } else {
@@ -334,6 +354,16 @@ export abstract class ToastBase extends SpectrumElement {
       },
       { skipWhenHidden: true }
     );
+  }
+
+  private applyRole(): void {
+    if (this.gridCell) {
+      this.setAttribute('role', 'gridcell');
+      this.removeAttribute('aria-modal');
+    } else {
+      this.setAttribute('role', 'alertdialog');
+      this.setAttribute('aria-modal', 'false');
+    }
   }
 
   /**

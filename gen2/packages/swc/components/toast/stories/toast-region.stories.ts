@@ -42,6 +42,8 @@ type ToastRegionArgs = ToastQueueOptions & {
   'show-all-label'?: string;
   'collapse-label'?: string;
   'clear-all-label'?: string;
+  // TEMPORARY accessibility experiment; remove with the region property.
+  'new-toast-announcement'?: 'alert' | 'alertdialog' | 'live' | 'announcer';
 };
 
 type ToastPlaygroundArgs = ToastRegionArgs & { open?: boolean };
@@ -127,6 +129,13 @@ const meta: Meta<ToastRegionArgs> = {
     },
     onAction: hiddenControl,
     onClose: hiddenControl,
+    'new-toast-announcement': {
+      control: 'select',
+      options: ['alert', 'alertdialog', 'live', 'announcer'],
+      description:
+        'TEMPORARY accessibility experiment. How a toast added while the stack is expanded is announced: `alert` (grid cell with an inner alert), `alertdialog` (the new toast is an alertdialog), `live` (the grid is `aria-live="assertive"`), or `announcer` (only the new message goes in a separate, visually hidden live region). With nothing selected, the region uses `alert`.',
+      table: { category: 'experiment' },
+    },
   },
   parameters: {
     layout: 'padded',
@@ -170,6 +179,7 @@ const renderRegion = (args: ToastRegionArgs) => html`
     show-all-label=${ifDefined(args['show-all-label'] || undefined)}
     collapse-label=${ifDefined(args['collapse-label'] || undefined)}
     clear-all-label=${ifDefined(args['clear-all-label'] || undefined)}
+    new-toast-announcement=${ifDefined(args['new-toast-announcement'])}
   ></swc-toast-region>
 `;
 
