@@ -14,7 +14,7 @@ import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
-import { resolveTrigger } from '../index.js';
+import { resolveTrigger } from '../../utils.js';
 
 export default {
   title: 'Utils/Resolve trigger/Tests',

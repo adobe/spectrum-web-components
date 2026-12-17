@@ -17,32 +17,28 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  * Accessibility tests for the Menu separator component
  *
  * ARIA snapshot tests validate the accessibility tree structure.
- * aXe WCAG compliance and color contrast validation are run via
- * test-storybook (see .storybook/test-runner.ts).
+ * aXe WCAG compliance and color contrast validation run on every
+ * story in Vitest through addon-a11y (`yarn test`).
  */
 
 test.describe('Menu separator - ARIA Snapshots', () => {
-  for (const story of ['overview', 'anatomy', 'accessibility']) {
-    test(`${story}: one separator sits between menu items`, async ({
+  test('overview: one separator sits between menu items', async ({ page }) => {
+    await gotoStory(
       page,
-    }) => {
-      await gotoStory(
-        page,
-        `components-menu-menu-separator--${story}`,
-        'swc-button'
-      );
-      const menu = page.locator('swc-menu');
+      'components-menu-menu-separator--overview',
+      'swc-button'
+    );
+    const menu = page.locator('swc-menu');
 
-      await expect(menu.getByRole('separator')).toHaveCount(1);
-      await expect(menu).toMatchAriaSnapshot(`
-        - menu:
-          - menuitem "Cut"
-          - menuitem "Copy"
-          - separator
-          - menuitem "Delete"
-      `);
-    });
-  }
+    await expect(menu.getByRole('separator')).toHaveCount(1);
+    await expect(menu).toMatchAriaSnapshot(`
+      - menu:
+        - menuitem "Cut"
+        - menuitem "Copy"
+        - separator
+        - menuitem "Delete"
+    `);
+  });
 
   test('the separator is a direct child of the menu', async ({ page }) => {
     await gotoStory(

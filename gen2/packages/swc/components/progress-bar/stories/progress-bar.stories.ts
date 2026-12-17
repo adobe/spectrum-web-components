@@ -20,7 +20,7 @@ import {
   type LinearProgressLabelPosition,
   type LinearProgressSize,
   type LinearProgressStaticColor,
-} from '@adobe/spectrum-wc-core/mixins/index.js';
+} from '@adobe/spectrum-wc-core/mixins.js';
 
 import '@adobe/spectrum-wc/components/progress-bar/swc-progress-bar.js';
 

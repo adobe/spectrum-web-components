@@ -38,7 +38,7 @@
 /* Radio has no bounding box, so there is no block padding; the control is
    centered on the label's first line instead. */
 .swc-Radio-button {
-  --_swc-radio-control-size: var(--swc-radio-control-size, token("radio-button-control-size-medium"));
+  --_swc-radio-control-size: var(--swc-radio-control-size, token("control-size-medium"));
 
   inline-size: var(--_swc-radio-control-size);
   block-size: var(--_swc-radio-control-size);
@@ -75,21 +75,21 @@
 /* ── Size ─────────────────────────────────────────── */
 
 :host([size="s"]) {
-  --swc-radio-control-size: token("radio-button-control-size-small");
+  --swc-radio-control-size: token("control-size-small");
   --swc-radio-text-to-control: token("form-item-gap-small");
   --swc-radio-font-size: token("font-size-75");
   --swc-radio-description-font-size: token("font-size-50");
 }
 
 :host([size="l"]) {
-  --swc-radio-control-size: token("radio-button-control-size-large");
+  --swc-radio-control-size: token("control-size-large");
   --swc-radio-text-to-control: token("form-item-gap-large");
   --swc-radio-font-size: token("font-size-200");
   --swc-radio-description-font-size: token("font-size-100");
 }
 
 :host([size="xl"]) {
-  --swc-radio-control-size: token("radio-button-control-size-extra-large");
+  --swc-radio-control-size: token("control-size-extra-large");
   --swc-radio-text-to-control: token("form-item-gap-extra-large");
   --swc-radio-font-size: token("font-size-300");
   --swc-radio-description-font-size: token("font-size-200");

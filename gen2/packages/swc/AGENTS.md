@@ -7,10 +7,10 @@
 ```text
 swc/
 ├── components/        # One folder per component
+│   ├── badge.ts       # Barrel: class and type re-exports; does not register the element
 │   └── badge/
 │       ├── Badge.ts       # Concrete class — extends core base, adds render() and CSS
 │       ├── badge.css      # Component styles (token-based)
-│       ├── index.ts       # Re-exports the class
 │       ├── swc-badge.ts   # Registers <swc-badge> and its dependencies
 │       ├── stories/
 │       └── test/
@@ -20,6 +20,8 @@ swc/
 ```
 
 Use [Badge](./components/badge/) as the reference implementation.
+
+The package uses wildcard subpath exports for class barrels, direct class files (for subclassing), and `swc-*.js` registration modules. Every import path ends in `.js`: use `@adobe/spectrum-wc/components/badge.js` for the barrel and `@adobe/spectrum-wc/components/badge/swc-badge.js` to register the element. Barrels are sibling `<name>.ts` files, not `<name>/index.ts`. The export map blocks CSS modules (`*.css.js`). Internal helper modules, such as `card/card-template.js`, may still resolve through these wildcards, but they are not supported import paths. The package root has no export.
 
 ## Element registration
 

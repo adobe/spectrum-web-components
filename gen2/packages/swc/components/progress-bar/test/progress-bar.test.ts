@@ -19,7 +19,7 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect, waitFor } from 'storybook/test';
 
-import { ProgressBar } from '@adobe/spectrum-wc/progress-bar';
+import { ProgressBar } from '@adobe/spectrum-wc/components/progress-bar.js';
 
 import '@adobe/spectrum-wc/components/progress-bar/swc-progress-bar.js';
 
