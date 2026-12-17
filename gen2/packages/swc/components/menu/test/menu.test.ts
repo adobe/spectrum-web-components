@@ -21,6 +21,11 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { Menu } from '@adobe/spectrum-wc/components/menu.js';
 import {
+  selectionKindForRow,
+  shouldCloseOnActivate,
+  warnIfMixedSelection,
+} from '@adobe/spectrum-wc-core/components/menu/Menu.base.js';
+import {
   MENU_PLACEMENTS,
   MENU_VALID_SIZES,
 } from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
@@ -1537,6 +1542,106 @@ export const SharedOverlayMotionTest: Story = {
       ).toBe('ease');
       menu.open = false;
       await menu.updateComplete;
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Shared selection and activation helpers
+// ──────────────────────────────────────────────────────────────
+
+export const SharedMenuSelectionHelpersTest: Story = {
+  render: () => html`
+    <div></div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const host = canvasElement.querySelector('div') as HTMLElement;
+    const makeRow = (tag: string, role?: string): HTMLElement => {
+      const el = document.createElement(tag);
+      if (role) {
+        el.setAttribute('role', role);
+      }
+      return el;
+    };
+
+    await step(
+      'selectionKindForRow classifies by role and tag fallback',
+      () => {
+        expect(selectionKindForRow(makeRow('swc-menu-item', 'menuitem'))).toBe(
+          'menuitem'
+        );
+        expect(
+          selectionKindForRow(makeRow('swc-menu-item-link', 'menuitem'))
+        ).toBe('menuitem');
+        expect(selectionKindForRow(makeRow('swc-menu-item-link'))).toBe(
+          'menuitem'
+        );
+        expect(
+          selectionKindForRow(
+            makeRow('swc-menu-item-checkbox', 'menuitemcheckbox')
+          )
+        ).toBe('menuitemcheckbox');
+        expect(selectionKindForRow(makeRow('swc-menu-item-checkbox'))).toBe(
+          'menuitemcheckbox'
+        );
+        expect(
+          selectionKindForRow(makeRow('swc-menu-item-radio', 'menuitemradio'))
+        ).toBe('menuitemradio');
+        expect(selectionKindForRow(makeRow('swc-menu-item-radio'))).toBe(
+          'menuitemradio'
+        );
+      }
+    );
+
+    await step(
+      'warnIfMixedSelection stays quiet for compatible rows and warns on mixed roles',
+      () =>
+        withWarningSpy(async (warnCalls) => {
+          warnIfMixedSelection(
+            host,
+            [
+              makeRow('swc-menu-item', 'menuitem'),
+              makeRow('swc-menu-item-link', 'menuitem'),
+            ],
+            'https://example.com'
+          );
+          expect(
+            warnCalls.length,
+            'command and link rows share menuitem role'
+          ).toBe(0);
+
+          warnIfMixedSelection(
+            host,
+            [
+              makeRow('swc-menu-item', 'menuitem'),
+              makeRow('swc-menu-item-checkbox', 'menuitemcheckbox'),
+            ],
+            'https://example.com'
+          );
+          expect(
+            warnCalls.length,
+            'mixing menuitem and menuitemcheckbox warns'
+          ).toBe(1);
+          expect(String(warnCalls[0][1])).toContain('mixed menu item');
+        })
+    );
+
+    await step('shouldCloseOnActivate applies per-role dismissal rules', () => {
+      const command = makeRow('swc-menu-item', 'menuitem');
+      const checkbox = makeRow('swc-menu-item-checkbox', 'menuitemcheckbox');
+      const radio = makeRow('swc-menu-item-radio', 'menuitemradio');
+
+      expect(shouldCloseOnActivate(command, 'enter')).toBe(true);
+      expect(shouldCloseOnActivate(command, 'space')).toBe(true);
+      expect(shouldCloseOnActivate(command, 'pointer')).toBe(true);
+
+      expect(shouldCloseOnActivate(checkbox, 'enter')).toBe(true);
+      expect(shouldCloseOnActivate(checkbox, 'space')).toBe(false);
+      expect(shouldCloseOnActivate(checkbox, 'pointer')).toBe(false);
+
+      expect(shouldCloseOnActivate(radio, 'enter')).toBe(true);
+      expect(shouldCloseOnActivate(radio, 'space')).toBe(false);
+      expect(shouldCloseOnActivate(radio, 'pointer')).toBe(true);
     });
   },
 };

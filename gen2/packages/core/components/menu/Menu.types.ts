@@ -49,11 +49,18 @@ export const MENU_PLACEMENTS = [
 ] as const satisfies readonly Placement[];
 
 /**
+ * Menu row tag names recognized by `swc-menu`. Additional row components
+ * (`swc-menu-item-checkbox`, `swc-menu-item-radio`, `swc-menu-item-link`)
+ * append here as they land.
+ */
+export const MENU_ITEM_TAGS = ['swc-menu-item'] as const;
+
+/**
  * Tag names `swc-menu` accepts in its default slot this phase. `swc-menu-group`
  * joins in a later migration phase.
  */
 export const MENU_ALLOWED_CHILDREN = [
-  'swc-menu-item',
+  ...MENU_ITEM_TAGS,
   'swc-menu-separator',
 ] as const;
 
@@ -63,3 +70,8 @@ export const MENU_ALLOWED_CHILDREN = [
 
 export type MenuSize = (typeof MENU_VALID_SIZES)[number];
 export type MenuPlacement = (typeof MENU_PLACEMENTS)[number];
+export type MenuSelectionKind =
+  | 'menuitem'
+  | 'menuitemcheckbox'
+  | 'menuitemradio';
+export type MenuActivationInput = 'enter' | 'space' | 'pointer';

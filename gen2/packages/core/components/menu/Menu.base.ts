@@ -25,6 +25,7 @@ import { SizedMixin } from '@adobe/spectrum-wc-core/mixins.js';
 import {
   deepContains,
   getActiveElement,
+  isDebug,
   physicalSide,
   registerDismissible,
   resolveTrigger,
@@ -38,9 +39,12 @@ import {
 import { isMenuActivationKey } from '../menu-item/MenuItem.base.js';
 import {
   MENU_ALLOWED_CHILDREN,
+  MENU_ITEM_TAGS,
   MENU_PLACEMENTS,
   MENU_VALID_SIZES,
+  type MenuActivationInput,
   type MenuPlacement,
+  type MenuSelectionKind,
   type MenuSize,
 } from './Menu.types.js';
 
@@ -60,17 +64,79 @@ const DOCS_URL =
   'https://spectrum-web-components.adobe.com/?path=/docs/components-menu--docs';
 
 // Read off the attribute, not a `disabled` property: rows stay in the roving
-// set via `aria-disabled`, and the menu never requires the `swc-menu-item`
-// class to be loaded to read one.
+// set via `aria-disabled`, and the menu never requires the row class to be
+// loaded to read one.
 const isRowDisabled = (row: HTMLElement): boolean =>
   row.getAttribute('aria-disabled') === 'true';
 
-// Typeahead matches the row's name, which lives in its `label` slot. Duck-typed
-// like `isRowDisabled`, so the menu still never requires the row class.
-const rowLabelText = (row: HTMLElement): string => {
-  const { labelText } = row as { labelText?: unknown };
-  return typeof labelText === 'string' ? labelText : '';
+/**
+ * Classifies a menu row by its selection role (`menuitem`, `menuitemcheckbox`,
+ * or `menuitemradio`), with pre-upgrade tag fallbacks so plain command and
+ * link rows share one kind and never trigger a mixed-selection warning.
+ */
+export const selectionKindForRow = (row: HTMLElement): MenuSelectionKind => {
+  const role = row.getAttribute('role');
+  if (role === 'menuitemcheckbox' || role === 'menuitemradio') {
+    return role;
+  }
+  if (role === 'menuitem') {
+    return 'menuitem';
+  }
+  if (row.localName === 'swc-menu-item-checkbox') {
+    return 'menuitemcheckbox';
+  }
+  if (row.localName === 'swc-menu-item-radio') {
+    return 'menuitemradio';
+  }
+  return 'menuitem';
 };
+
+/**
+ * Warns in dev mode when a container mixes incompatible menu item selection
+ * kinds (`menuitem`, `menuitemcheckbox`, `menuitemradio`). Shared by
+ * `MenuBase` and `MenuSectionBase`.
+ */
+export const warnIfMixedSelection = (
+  host: HTMLElement,
+  rows: readonly HTMLElement[],
+  docsUrl: string
+): void => {
+  if (!isDebug()) {
+    return;
+  }
+  const selectionKinds = new Set(rows.map((el) => selectionKindForRow(el)));
+  warnIf(
+    host,
+    selectionKinds.size > 1,
+    `<${host.localName}> contains mixed menu item selection types (${[...selectionKinds].join(', ')}). Group different selection types in separate <swc-menu-section> elements.`,
+    docsUrl,
+    { level: 'low' }
+  );
+};
+
+/**
+ * Decides whether activating `row` via `input` should close the owning menu.
+ * Enter always closes; Space keeps selectable rows open; pointer clicks keep
+ * checkbox rows open and close command and radio rows.
+ */
+export const shouldCloseOnActivate = (
+  row: HTMLElement,
+  input: MenuActivationInput
+): boolean => {
+  const kind = selectionKindForRow(row);
+  if (kind === 'menuitemcheckbox') {
+    return input === 'enter';
+  }
+  if (kind === 'menuitemradio') {
+    return input !== 'space';
+  }
+  return true;
+};
+
+const MENU_ITEM_SELECTOR = MENU_ITEM_TAGS.join(', ');
+const MENU_ITEM_SCOPE_SELECTOR = MENU_ITEM_TAGS.map(
+  (tag) => `:scope > ${tag}`
+).join(', ');
 
 /**
  * How long typed characters keep accumulating into one typeahead search. Long
@@ -189,13 +255,18 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     return null;
   }
 
+  // Maps each roving focus target (such as a delegating row's shadow-internal
+  // `focusElement`) back to its slotted row host element. Rebuilt on
+  // `getMenuItems()`.
+  private readonly _itemHosts = new WeakMap<HTMLElement, HTMLElement>();
+
   // Roving-tabindex/arrow-key navigation. `wrap: true` overrides the
   // controller's toolbar-oriented default to match menu-button convention.
   private readonly focusNavigation = new FocusgroupNavigationController(this, {
     direction: 'vertical',
     wrap: true,
     getItems: () => this.getMenuItems(),
-    getTypeaheadLabel: rowLabelText,
+    getTypeaheadLabel: (row) => this.rowLabelText(row),
   });
 
   // Suppresses the open/close effect in updated() when `open` is being
@@ -223,16 +294,48 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     {
       attribute: 'size',
       getValue: () => this.resolvedSize,
-      selector: 'swc-menu-item',
+      selector: MENU_ITEM_SELECTOR,
     }
   );
 
-  // Direct `swc-menu-item` children only this phase; `swc-menu-group` joins
-  // once it exists (Phase B).
+  private hostForItem(item: HTMLElement): HTMLElement {
+    return this._itemHosts.get(item) ?? item;
+  }
+
+  // Typeahead matches the row's name, which lives in its `label` slot.
+  // Duck-typed like `isRowDisabled`, so the menu never requires the row class.
+  private rowLabelText(row: HTMLElement): string {
+    const { labelText } = this.hostForItem(row) as { labelText?: unknown };
+    return typeof labelText === 'string' ? labelText : '';
+  }
+
+  // Direct menu row children only this phase; `swc-menu-group` joins once it
+  // exists (Phase B). Rows that delegate semantic focus to a shadow-internal
+  // element expose it via `focusElement` so roving tabindex and DOM focus land
+  // on the real `menuitem`. Un-upgraded custom elements and delegating rows
+  // whose `focusElement` has not rendered yet are omitted so roving tabindex
+  // never stamps `tabindex` onto a non-menuitem host.
   private getMenuItems(): HTMLElement[] {
-    return Array.from(
-      this.querySelectorAll<HTMLElement>(':scope > swc-menu-item')
-    );
+    const items: HTMLElement[] = [];
+    for (const row of this.querySelectorAll<HTMLElement>(
+      MENU_ITEM_SCOPE_SELECTOR
+    )) {
+      if (row.localName.includes('-') && !row.matches(':defined')) {
+        continue;
+      }
+      if ('focusElement' in row) {
+        const target = (row as { focusElement?: HTMLElement | null })
+          .focusElement;
+        if (target) {
+          this._itemHosts.set(target, row);
+          items.push(target);
+        }
+      } else {
+        this._itemHosts.set(row, row);
+        items.push(row);
+      }
+    }
+    return items;
   }
 
   // `deepContains` crosses shadow boundaries, so focus inside a slotted
@@ -278,16 +381,29 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       return;
     }
     if (isMenuActivationKey(event)) {
-      // Claim the key only. The row activates on this same keydown and closes
-      // the menu through its own click, so keyboard and pointer share one
-      // path: activate, then close. Closing here instead would close first and
-      // activate afterwards.
-      event.preventDefault();
-      // Closing restores focus to the trigger, so the auto-repeats and the
-      // keyup of this same press land on a button that would treat them as its
-      // own activation and reopen the menu. The press is held off until the
-      // key that began it is released. Capture on `document`, because by then
-      // neither this menu nor the row is in the event's path.
+      const disabled = isRowDisabled(item);
+      // Claim the key only. Command and selectable rows activate on this same
+      // keydown and close the menu through their own click, so keyboard and
+      // pointer share one path: activate, then close. For enabled native links,
+      // Enter uses native anchor activation and must not be prevented; Space
+      // still prevents page scroll.
+      if (item.localName !== 'a' || disabled || event.key === ' ') {
+        event.preventDefault();
+      }
+      if (event.repeat || disabled) {
+        return;
+      }
+      this._activationInput = event.key === 'Enter' ? 'enter' : 'space';
+      // Macrotask, not microtask: on trusted input the browser drains
+      // microtasks between event listeners, which would clear this before
+      // `MenuItemBase.handleKeyDown` dispatches its synchronous click.
+      clearTimeout(this._activationInputTimer);
+      this._activationInputTimer = setTimeout(() => {
+        this._activationInput = null;
+      });
+      // Always arm the held-key guard for enabled activation keys, even on
+      // Space: if a consumer `change` handler closes the menu, focus returns
+      // to the trigger and the trailing keyup must not reopen the menu.
       this._activationKeyHeld = true;
       this._activationKey = event.key;
       document.addEventListener('keyup', this.releaseActivationKey, {
@@ -405,7 +521,8 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     // it unmarked and unhighlighted: the pointer is on it either way. Skipped
     // when it is already the marked row, because this runs on every movement
     // and the attribute reflects to a reactive property.
-    if (this._pointerFocusedItem !== item) {
+    const host = this.hostForItem(item);
+    if (this._pointerFocusedItem !== host) {
       this.setPointerFocus(item);
     }
     if (item === getActiveElement()) {
@@ -416,18 +533,19 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     item.focus({ preventScroll: true });
   };
 
-  // The row whose focus ring is suppressed because the pointer, not the
+  // The row host whose focus ring is suppressed because the pointer, not the
   // keyboard, put focus there. Tracked so it can be cleared again; reading it
   // back off the DOM would miss a row that has since been removed.
   private _pointerFocusedItem: HTMLElement | null = null;
 
-  // Marks the row the pointer focused. The flag lives on the row because the
-  // ring is drawn inside its shadow tree, where this menu's own state is not
-  // reachable from CSS.
+  // Marks the row host the pointer focused. The flag lives on the row host
+  // because the ring is drawn inside its shadow tree, where this menu's own
+  // state is not reachable from CSS.
   private setPointerFocus(item: HTMLElement): void {
     this.clearPointerFocus();
-    item.toggleAttribute('pointer-focus', true);
-    this._pointerFocusedItem = item;
+    const host = this.hostForItem(item);
+    host.toggleAttribute('pointer-focus', true);
+    this._pointerFocusedItem = host;
   }
 
   private clearPointerFocus(): void {
@@ -435,14 +553,29 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this._pointerFocusedItem = null;
   }
 
-  // Closes the menu when a slotted row is clicked; no submenus/selection to
-  // special-case yet, so any click on an enabled roving-tabindex item counts.
+  // Tracks the keyboard key that triggered the synchronous synthetic click on
+  // a row, so `handleItemActivate` can distinguish Enter, Space, and pointer
+  // clicks through one `shouldCloseOnActivate` policy.
+  private _activationInput: 'enter' | 'space' | null = null;
+
+  private _activationInputTimer?: ReturnType<typeof setTimeout>;
+
+  private clearActivationInput(): void {
+    clearTimeout(this._activationInputTimer);
+    this._activationInput = null;
+  }
+
   private readonly handleItemActivate = (event: MouseEvent): void => {
     if (!this.open) {
       return;
     }
     const item = this.menuItemFromEvent(event);
+    const input: MenuActivationInput = this._activationInput ?? 'pointer';
+    this.clearActivationInput();
     if (!item || isRowDisabled(item)) {
+      return;
+    }
+    if (!shouldCloseOnActivate(item, input)) {
       return;
     }
     this.open = false;
@@ -612,8 +745,10 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   }
 
   /**
-   * Validates that only `swc-menu-item` and `swc-menu-separator` elements are slotted this phase. Wire
-   * this to the default `<slot>`'s `slotchange` event in the SWC render().
+   * Validates that only allowed menu elements are slotted this phase, and warns
+   * in dev mode when different item selection kinds are mixed as direct
+   * siblings without `<swc-menu-section>`. Wire this to the default `<slot>`'s
+   * `slotchange` event in the SWC render().
    */
   protected handleDefaultSlotChange(event: Event): void {
     validateAllowedChildren(
@@ -623,8 +758,30 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       'default',
       DOCS_URL
     );
+    warnIfMixedSelection(
+      this,
+      Array.from(this.querySelectorAll<HTMLElement>(MENU_ITEM_SCOPE_SELECTOR)),
+      DOCS_URL
+    );
     this.focusNavigation.refresh();
     this._sizePropagation.propagate();
+  }
+
+  // Scrolls `row` into view within the menu's own scrollport without scrolling
+  // the outer document (unlike `scrollIntoView()`). Needed when opening a long
+  // menu focuses a checked item below the fold with `focus({ preventScroll })`.
+  private scrollRowIntoSurface(row: HTMLElement): void {
+    const surface = this.surfaceElement;
+    if (!surface || surface.scrollHeight <= surface.clientHeight) {
+      return;
+    }
+    const surfaceRect = surface.getBoundingClientRect();
+    const rowRect = row.getBoundingClientRect();
+    if (rowRect.top < surfaceRect.top) {
+      surface.scrollTop -= surfaceRect.top - rowRect.top;
+    } else if (rowRect.bottom > surfaceRect.bottom) {
+      surface.scrollTop += rowRect.bottom - surfaceRect.bottom;
+    }
   }
 
   // Enters the top layer; the rest of the open side effects only run once
@@ -657,13 +814,18 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     // Without a trigger the surface never gets `actual-placement` and stays
     // invisible (menu.css gates opacity on it); don't focus into that.
     if (this._hasCompletedFirstUpdate && this._trigger) {
-      // Forces the first enabled row active rather than trusting the
-      // controller's own memory-preferring refresh(); every normal open lands
-      // there, matching React Spectrum. A menu of only disabled rows falls back
-      // to the first, so the keyboard still has somewhere to start.
+      // Prefer the first enabled checked row when one exists (matching React
+      // Spectrum's selectable menu behavior), otherwise fall back to the first
+      // enabled row, or the first row when every row is disabled.
       this.focusNavigation.refresh();
       const rows = this.getMenuItems();
-      const firstItem = rows.find((row) => !isRowDisabled(row)) ?? rows[0];
+      const firstItem =
+        rows.find(
+          (row) =>
+            !isRowDisabled(row) && row.getAttribute('aria-checked') === 'true'
+        ) ??
+        rows.find((row) => !isRowDisabled(row)) ??
+        rows[0];
       const active =
         (firstItem &&
           this.focusNavigation.setActiveItem(firstItem) &&
@@ -671,8 +833,13 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
         this.focusNavigation.getActiveItem();
       if (active) {
         // Deferred past the click handler, which would otherwise refocus the
-        // trigger. `preventScroll`: the real position lands asynchronously.
-        queueMicrotask(() => active.focus({ preventScroll: true }));
+        // trigger. `preventScroll` keeps the outer page from jumping; scroll
+        // only the menu surface itself so a checked item below the fold is
+        // visible when focused.
+        queueMicrotask(() => {
+          active.focus({ preventScroll: true });
+          this.scrollRowIntoSurface(active);
+        });
       }
     }
   }
@@ -730,6 +897,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     // the ring on the next open.
     this.clearPointerFocus();
     this.clearTypeahead();
+    this.clearActivationInput();
     if (restoreFocusToTrigger) {
       this._interactiveElement?.focus({ preventScroll: true });
     }
@@ -797,5 +965,6 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this.removeEventListener('pointermove', this.handleItemPointerMove);
     this.releaseActivationKeyNow();
     this.clearTypeahead();
+    this.clearActivationInput();
   }
 }

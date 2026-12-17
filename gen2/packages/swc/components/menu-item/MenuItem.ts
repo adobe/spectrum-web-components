@@ -10,11 +10,16 @@
  * governing permissions and limitations under the License.
  */
 
-import { CSSResultArray, html, TemplateResult } from 'lit';
-import { classMap } from 'lit/directives/class-map.js';
+import { CSSResultArray, TemplateResult } from 'lit';
 
 import { MenuItemBase } from '@adobe/spectrum-wc-core/components/menu-item/MenuItem.base.js';
 import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller.js';
+
+import {
+  MENU_ITEM_DESCRIPTION_SELECTOR,
+  MENU_ITEM_THUMBNAIL_SELECTOR,
+  renderMenuItemRow,
+} from './menu-item-template.js';
 
 import styles from './menu-item.css';
 
@@ -72,42 +77,18 @@ export class MenuItem extends MenuItemBase {
     return [styles];
   }
 
-  // Matched by tag as well as slot, since a thumbnail needs different layout
-  // from an icon in the same slot.
-  private static readonly THUMBNAIL_SELECTOR = 'swc-thumbnail[slot="visual"]';
-
-  private static readonly DESCRIPTION_SELECTOR = '[slot="description"]';
-
   private readonly slotPresence = new SlotPresenceController(this, [
-    MenuItem.THUMBNAIL_SELECTOR,
-    MenuItem.DESCRIPTION_SELECTOR,
+    MENU_ITEM_THUMBNAIL_SELECTOR,
+    MENU_ITEM_DESCRIPTION_SELECTOR,
   ]);
 
   protected override render(): TemplateResult {
-    return html`
-      <div class="swc-MenuItem">
-        <div
-          class=${classMap({
-            'swc-MenuItem-content': true,
-            'swc-MenuItem-content--hasThumbnail': this.slotPresence.getPresence(
-              MenuItem.THUMBNAIL_SELECTOR
-            ),
-            'swc-MenuItem-content--hasDescription':
-              this.slotPresence.getPresence(MenuItem.DESCRIPTION_SELECTOR),
-          })}
-        >
-          <slot name="visual"></slot>
-          <slot name="label" @slotchange=${this.handleTextSlotChange}></slot>
-          <slot
-            name="description"
-            @slotchange=${this.handleTextSlotChange}
-          ></slot>
-          <slot
-            name="secondary"
-            @slotchange=${this.handleTextSlotChange}
-          ></slot>
-        </div>
-      </div>
-    `;
+    return renderMenuItemRow({
+      hasThumbnail: this.slotPresence.getPresence(MENU_ITEM_THUMBNAIL_SELECTOR),
+      hasDescription: this.slotPresence.getPresence(
+        MENU_ITEM_DESCRIPTION_SELECTOR
+      ),
+      onTextSlotChange: this.handleTextSlotChange,
+    });
   }
 }
