@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { supportsScopedRegistries } from '@adobe/spectrum-wc-core/element/index.js';
+import { supportsScopedRegistries } from '@adobe/spectrum-wc-core/element.js';
 
 /**
  * Helpers for apps that render Spectrum Web Components from a scoped custom
@@ -19,7 +19,7 @@ import { supportsScopedRegistries } from '@adobe/spectrum-wc-core/element/index.
 export {
   ScopedRenderMixin,
   supportsScopedRegistries,
-} from '@adobe/spectrum-wc-core/element/index.js';
+} from '@adobe/spectrum-wc-core/element.js';
 
 let registry: CustomElementRegistry | undefined;
 

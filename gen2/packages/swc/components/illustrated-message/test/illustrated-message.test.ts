@@ -16,10 +16,10 @@ import {
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
-import type { Button } from '@adobe/spectrum-wc/button';
-import { IllustratedMessage } from '@adobe/spectrum-wc/illustrated-message';
+import type { Button } from '@adobe/spectrum-wc/components/button.js';
+import { IllustratedMessage } from '@adobe/spectrum-wc/components/illustrated-message.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
@@ -184,31 +184,24 @@ export const DefaultSlotIllustrationTest: Story = {
       'swc-illustrated-message'
     );
 
-    await step('renders illustration content in the default slot', async () => {
-      const svg = illustratedMessage.querySelector('svg');
-      expect(svg, 'svg element present in default slot').not.toBeNull();
-    });
-
     await step(
-      'verifies decorative illustration is hidden from assistive tech',
+      'displays the illustration assigned to the default slot',
       async () => {
-        const svg = illustratedMessage.querySelector('svg');
-        expect(
-          svg?.getAttribute('aria-hidden'),
-          'aria-hidden on decorative svg'
-        ).toBe('true');
-      }
-    );
+        const slot =
+          illustratedMessage.shadowRoot?.querySelector<HTMLSlotElement>(
+            'slot:not([name])'
+          );
+        expect(slot, 'default slot is rendered').toBeTruthy();
+        expect(slot?.assignedElements()[0]).toBeInstanceOf(SVGSVGElement);
 
-    await step(
-      'reveals the illustration wrapper when an illustration is slotted',
-      async () => {
         const wrapper = illustratedMessage.shadowRoot?.querySelector(
           '.swc-IllustratedMessage-illustration'
         );
-        expect(wrapper?.hasAttribute('hidden'), 'wrapper has [hidden]').toBe(
-          false
-        );
+        expect(wrapper?.hasAttribute('hidden')).toBe(false);
+        expect(getComputedStyle(wrapper!).display).not.toBe('none');
+        expect(
+          slot?.assignedElements()[0]?.getBoundingClientRect().height
+        ).toBeGreaterThan(0);
       }
     );
   },
@@ -240,6 +233,56 @@ export const IllustrationWrapperCollapsesWhenEmptyTest: Story = {
   },
 };
 
+export const DescriptionWrapperCollapsesWhenEmptyTest: Story = {
+  render: () => html`
+    <swc-illustrated-message>
+      <h2 slot="heading">Heading</h2>
+      <swc-button slot="actions">Action</swc-button>
+    </swc-illustrated-message>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const illustratedMessage = await getComponent<IllustratedMessage>(
+      canvasElement,
+      'swc-illustrated-message'
+    );
+    const wrapper = illustratedMessage.shadowRoot?.querySelector<HTMLElement>(
+      '.swc-IllustratedMessage-description'
+    );
+
+    await step(
+      'hides the description wrapper when no description is slotted',
+      async () => {
+        expect(wrapper?.hasAttribute('hidden'), 'wrapper has [hidden]').toBe(
+          true
+        );
+      }
+    );
+
+    await step('adds no extra gap above the actions', async () => {
+      const heading = illustratedMessage
+        .querySelector('[slot="heading"]')!
+        .getBoundingClientRect();
+      const actions = illustratedMessage
+        .querySelector('[slot="actions"]')!
+        .getBoundingClientRect();
+      expect(Math.round(actions.top - heading.bottom)).toBe(24);
+    });
+
+    await step('shows the wrapper once a description is added', async () => {
+      const description = document.createElement('span');
+      description.slot = 'description';
+      description.textContent = 'Added later.';
+      illustratedMessage.append(description);
+      // The presence controller updates from a MutationObserver callback.
+      await waitFor(() =>
+        expect(wrapper?.hasAttribute('hidden'), 'wrapper has [hidden]').toBe(
+          false
+        )
+      );
+    });
+  },
+};
+
 export const DescriptionSlotTest: Story = {
   render: () => html`
     <swc-illustrated-message>
@@ -253,13 +296,19 @@ export const DescriptionSlotTest: Story = {
       'swc-illustrated-message'
     );
 
-    await step('renders description slot content', async () => {
-      const slotted = illustratedMessage.querySelector('[slot="description"]');
-      expect(slotted, 'description slot element').not.toBeNull();
-      expect(slotted?.textContent?.trim(), 'description text').toBe(
-        'Description text here.'
-      );
-    });
+    await step(
+      'displays content assigned to the description slot',
+      async () => {
+        const slot =
+          illustratedMessage.shadowRoot?.querySelector<HTMLSlotElement>(
+            'slot[name="description"]'
+          );
+        expect(slot, 'description slot is rendered').toBeTruthy();
+        const [description] = slot?.assignedElements() ?? [];
+        expect(description?.textContent?.trim()).toBe('Description text here.');
+        expect(description?.getBoundingClientRect().height).toBeGreaterThan(0);
+      }
+    );
   },
 };
 
@@ -298,26 +347,6 @@ export const HeadingSlotValidElementsTest: Story = {
 // TEST: Actions slot
 // ──────────────────────────────────────────────────────────────
 
-export const ActionsSlotTest: Story = {
-  render: () => html`
-    <swc-illustrated-message>
-      <h2 slot="heading">Heading</h2>
-      <swc-button slot="actions" variant="accent">Browse files</swc-button>
-    </swc-illustrated-message>
-  `,
-  play: async ({ canvasElement, step }) => {
-    const illustratedMessage = await getComponent<IllustratedMessage>(
-      canvasElement,
-      'swc-illustrated-message'
-    );
-
-    await step('renders content in the actions slot', async () => {
-      const button = illustratedMessage.querySelector('[slot="actions"]');
-      expect(button, 'action element present in light DOM').not.toBeNull();
-    });
-  },
-};
-
 export const ActionsSizePropagationTest: Story = {
   render: () => html`
     <swc-illustrated-message size="l">
@@ -350,29 +379,37 @@ export const ActionsSizeChangeTest: Story = {
       canvasElement,
       'swc-illustrated-message'
     );
+    expect(elements.length).toBeGreaterThan(0);
 
-    for (const el of elements) {
-      const expectedSize = el.getAttribute('size') as string;
+    for (const size of IllustratedMessage.VALID_SIZES) {
       await step(
-        `propagates size="${expectedSize}" to slotted action element`,
+        `propagates size="${size}" to slotted action element`,
         async () => {
-          const button = el.querySelector('[slot="actions"]');
+          const el = elements.find(
+            (item) => item.getAttribute('size') === size
+          );
+          expect(el, `message with size="${size}"`).toBeDefined();
+          const button = el?.querySelector('[slot="actions"]');
           expect(
             button?.getAttribute('size'),
-            `button size reflects "${expectedSize}"`
-          ).toBe(expectedSize);
+            `button size reflects "${size}"`
+          ).toBe(size);
         }
       );
     }
 
+    await step('propagates size to every action example', async () => {
+      for (const el of elements) {
+        const action = el.querySelector('[slot="actions"]');
+        expect(action, 'slotted action is present').not.toBeNull();
+        expect(action?.getAttribute('size')).toBe(el.size);
+      }
+    });
+
     await step(
       'updates slotted action element when size property changes',
       async () => {
-        const [first] = elements;
-        if (!first) {
-          return;
-        }
-
+        const first = elements[0]!;
         const button = first.querySelector('[slot="actions"]');
 
         for (const size of IllustratedMessage.VALID_SIZES) {

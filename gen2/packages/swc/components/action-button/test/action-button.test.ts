@@ -20,11 +20,11 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect, waitFor } from 'storybook/test';
 
-import { ActionButton } from '@adobe/spectrum-wc/action-button';
+import { ActionButton } from '@adobe/spectrum-wc/components/action-button.js';
 import {
   ACTION_BUTTON_STATIC_COLORS,
   ACTION_BUTTON_VALID_SIZES,
-} from '@adobe/spectrum-wc-core/components/action-button';
+} from '@adobe/spectrum-wc-core/components/action-button/ActionButton.types.js';
 
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 
