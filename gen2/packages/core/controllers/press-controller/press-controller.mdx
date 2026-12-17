@@ -26,7 +26,7 @@ Browsers only apply `:active` during keyboard activation (`Space` / `Enter`) for
 ```typescript
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import { PressController } from '@adobe/spectrum-wc-core/controllers/press-controller/index.js';
+import { PressController } from '@adobe/spectrum-wc-core/controllers/press-controller.js';
 
 class MyItem extends LitElement {
   @property({ type: Boolean, reflect: true }) disabled = false;

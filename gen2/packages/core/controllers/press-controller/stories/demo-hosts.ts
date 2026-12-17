@@ -13,7 +13,7 @@
 import { css, html, LitElement, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import { PressController } from '../index.js';
+import { PressController } from '../../press-controller.js';
 
 const sharedStyles = css`
   :host {
