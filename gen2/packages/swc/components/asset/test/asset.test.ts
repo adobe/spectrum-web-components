@@ -14,11 +14,11 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
-import { Asset } from '@adobe/spectrum-wc/asset';
+import { Asset } from '@adobe/spectrum-wc/components/asset.js';
 import {
   ASSET_BACKGROUND_VALUES,
   ASSET_FIT_VALUES,
-} from '@adobe/spectrum-wc-core/components/asset';
+} from '@adobe/spectrum-wc-core/components/asset/Asset.types.js';
 
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 
@@ -827,20 +827,28 @@ export const LoadStateCachedImageTimingGuaranteeTest: Story = {
         const asset = document.createElement('swc-asset') as Asset;
         asset.appendChild(preloaded);
 
+        let loadCount = 0;
         const loadFired = new Promise<void>((resolve) => {
-          asset.addEventListener('swc-asset-load', () => resolve(), {
-            once: true,
+          asset.addEventListener('swc-asset-load', () => {
+            loadCount++;
+            resolve();
           });
         });
 
         canvasElement.querySelector('div')?.appendChild(asset);
         await asset.updateComplete;
         await loadFired;
+        asset.requestUpdate();
+        await asset.updateComplete;
+        await new Promise<void>((resolve) =>
+          requestAnimationFrame(() => resolve())
+        );
 
         expect(
           asset.loadState,
           'loadState resolves to loaded for the pre-loaded image'
         ).toBe('loaded');
+        expect(loadCount, 'cached image dispatches one load event').toBe(1);
       }
     );
   },

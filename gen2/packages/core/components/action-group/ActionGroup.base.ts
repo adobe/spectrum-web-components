@@ -13,13 +13,13 @@
 import { PropertyValues } from 'lit';
 import { property, queryAssignedElements } from 'lit/decorators.js';
 
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
+import { SizedMixin } from '@adobe/spectrum-wc-core/mixins.js';
 import {
   resolveEnum,
   stringAttribute,
   validateEnum,
-} from '@adobe/spectrum-wc-core/utils/index.js';
+} from '@adobe/spectrum-wc-core/utils.js';
 
 import {
   ACTION_GROUP_ORIENTATIONS,

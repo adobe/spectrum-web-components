@@ -16,7 +16,7 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
-import { Popover } from '@adobe/spectrum-wc/popover';
+import { Popover } from '@adobe/spectrum-wc/components/popover.js';
 
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';

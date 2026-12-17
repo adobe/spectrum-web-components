@@ -85,7 +85,7 @@ export default {
 ### Basic Token Replacement
 
 ```css
-color: token('black');
+color: token('transparent-static-black-1000');
 ```
 
 ⬇
@@ -138,13 +138,13 @@ background: light-dark(
 ### Nested and Fallback Usage
 
 ```css
-min-height: var(--swc-button-height, token('component-height-100'));
+min-height: var(--swc-button-height, token('base-height-medium'));
 ```
 
 ⬇
 
 ```css
-min-height: var(--swc-button-height, var(--swc-component-height-100));
+min-height: var(--swc-button-height, var(--swc-base-height-medium));
 ```
 
 ## Error Handling

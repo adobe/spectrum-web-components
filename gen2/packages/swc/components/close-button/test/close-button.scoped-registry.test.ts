@@ -14,10 +14,10 @@ import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
-import { CloseButton } from '@adobe/spectrum-wc/components/close-button';
-import { UiIcon } from '@adobe/spectrum-wc/components/ui-icons';
+import { CloseButton } from '@adobe/spectrum-wc/components/close-button.js';
+import { UiIcon } from '@adobe/spectrum-wc/components/ui-icons.js';
 import { getRegistry } from '@adobe/spectrum-wc/registry';
-import { supportsScopedRegistries } from '@adobe/spectrum-wc-core/element/index.js';
+import { supportsScopedRegistries } from '@adobe/spectrum-wc-core/element.js';
 
 export default {
   title: 'Close button/Scoped registry tests',
