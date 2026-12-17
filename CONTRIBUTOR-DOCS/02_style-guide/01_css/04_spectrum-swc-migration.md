@@ -78,7 +78,7 @@ background: var(--mod-badge-background-color-default, var(--spectrum-badge-backg
 #### After (SWC)
 
 ```css
-min-block-size: var(--swc-badge-height, token("component-height-100"));
+min-block-size: var(--swc-badge-height, token("base-height-medium"));
 border-radius: var(
   --swc-badge-corner-radius,
   token("corner-radius-medium-size-medium")
@@ -106,7 +106,7 @@ Badge clearly distinguishes between **exposed customization** and **internal imp
 
 ```css
 :host([size="s"]) {
-  --swc-badge-height: token("component-height-75");
+  --swc-badge-height: token("base-height-small");
   --swc-badge-font-size: token("font-size-75");
 }
 ```

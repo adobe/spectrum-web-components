@@ -29,8 +29,11 @@ import { MutationController } from '@lit-labs/observers/mutation-controller.js';
 
 import { Icon } from '@adobe/spectrum-wc/components/icon/Icon.js';
 import { UiIcon } from '@adobe/spectrum-wc/components/ui-icons/UiIcon.js';
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { stringAttribute, validateEnum } from '@adobe/spectrum-wc-core/utils';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
+import {
+  stringAttribute,
+  validateEnum,
+} from '@adobe/spectrum-wc-core/utils.js';
 
 import { uniqueId } from '../../../utils/id.js';
 import {
@@ -40,7 +43,7 @@ import {
   type PixelLoaderPresetName,
 } from '../pixel-loader/data.js';
 import { PixelLoader } from '../pixel-loader/PixelLoader.js';
-import { CheckCircleIcon } from '../utils/icons/index.js';
+import { CheckCircleIcon } from '../utils/icons.js';
 import {
   RESPONSE_STATUS_STEP_STATUSES,
   ResponseStatusStep,

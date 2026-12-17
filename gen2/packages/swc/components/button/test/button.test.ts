@@ -20,13 +20,13 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect, waitFor } from 'storybook/test';
 
-import { Button } from '@adobe/spectrum-wc/button';
+import { Button } from '@adobe/spectrum-wc/components/button.js';
 import {
   BUTTON_FILL_STYLES,
   BUTTON_STATIC_COLORS,
   BUTTON_VALID_SIZES,
   BUTTON_VARIANTS,
-} from '@adobe/spectrum-wc-core/components/button';
+} from '@adobe/spectrum-wc-core/components/button/Button.types.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc-icons/swc-icon-add.js';

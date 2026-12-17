@@ -106,7 +106,7 @@
 /* ── Orientation: horizontal ─────────────────────────────────────────────── */
 
 :host([orientation="horizontal"]) {
-  --swc-illustrated-message-max-inline-size: token("illustrated-message-horizontal-maximum-width");
+  --swc-illustrated-message-max-inline-size: token("container-maximum-width-2x-large");
 }
 
 :host([orientation="horizontal"]) .swc-IllustratedMessage {

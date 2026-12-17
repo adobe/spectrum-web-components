@@ -13,12 +13,9 @@
 import { PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller/index.js';
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import {
-  resolveEnum,
-  validateEnum,
-} from '@adobe/spectrum-wc-core/utils/index.js';
+import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
+import { resolveEnum, validateEnum } from '@adobe/spectrum-wc-core/utils.js';
 
 import {
   ACCORDION_DEFAULT_HEADING_LEVEL,

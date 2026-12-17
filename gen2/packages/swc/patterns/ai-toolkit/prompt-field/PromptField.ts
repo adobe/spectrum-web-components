@@ -34,8 +34,8 @@ import { Icon } from '@adobe/spectrum-wc/components/icon/Icon.js';
 import {
   DragAndDropController,
   FocusgroupNavigationController,
-} from '@adobe/spectrum-wc-core/controllers/index.js';
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+} from '@adobe/spectrum-wc-core/controllers.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 import {
   deepContains,
   focusableSelector,
@@ -44,17 +44,17 @@ import {
   resolveEnum,
   stringAttribute,
   validateEnum,
-} from '@adobe/spectrum-wc-core/utils/index.js';
+} from '@adobe/spectrum-wc-core/utils.js';
 import { Icon_ChevronLeft } from '@adobe/spectrum-wc-icons/ChevronLeft.js';
 import { Icon_ChevronRight } from '@adobe/spectrum-wc-icons/ChevronRight.js';
 
 import type {
   PixelLoaderIconName,
   PixelLoaderPresetName,
-} from '../pixel-loader/index.js';
-import { PIXEL_LOADER_PRESET_NAMES } from '../pixel-loader/index.js';
+} from '../pixel-loader.js';
+import { PIXEL_LOADER_PRESET_NAMES } from '../pixel-loader.js';
 import { PixelLoader } from '../pixel-loader/PixelLoader.js';
-import { ChevronUpIcon, PlusIcon, StopIcon } from '../utils/icons/index.js';
+import { ChevronUpIcon, PlusIcon, StopIcon } from '../utils/icons.js';
 
 import styles from './prompt-field.css';
 

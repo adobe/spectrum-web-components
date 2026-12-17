@@ -12,7 +12,7 @@
 import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-import { TabsBase } from '@adobe/spectrum-wc-core/components/tabs';
+import { TabsBase } from '@adobe/spectrum-wc-core/components/tabs/Tabs.base.js';
 
 import { Tab } from './Tab.js';
 import { TabPanel } from './TabPanel.js';
