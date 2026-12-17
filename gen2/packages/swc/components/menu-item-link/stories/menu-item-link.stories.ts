@@ -129,7 +129,6 @@ export const Anatomy: Story = {
           <swc-icon-copy slot="visual"></swc-icon-copy>
           <span slot="label">Documentation</span>
           <span slot="description">Read the Spectrum 2 guide</span>
-          <span slot="secondary">Docs</span>
         </swc-menu-item-link>
       `,
       { open: true }
@@ -163,7 +162,6 @@ export const Content: Story = {
         <swc-menu-item-link href="#docs">
           <swc-icon-copy slot="visual"></swc-icon-copy>
           <span slot="label">Documentation</span>
-          <span slot="secondary">Docs</span>
         </swc-menu-item-link>
         <swc-menu-item-link
           href="https://adobe.com"

@@ -9,13 +9,13 @@ import * as MenuItemLinkStories from './stories/menu-item-link.stories';
 
 ## Anatomy
 
-A menu item link renders a real `<a role="menuitem">` inside its shadow root and consists of:
+A menu item link consists of:
 
-- **Label**: the row's text, slotted into the required `label` slot. It supplies the anchor's accessible name.
+- **Label**: the row's text, slotted into the required `label` slot. It supplies the accessible name.
 - **Visual**: an optional leading icon or `swc-thumbnail`, slotted into `visual`.
 - **Description**: optional supporting text below the label, slotted into `description`.
 - **Secondary**: optional trailing text, slotted into `secondary`.
-- **External-link indicator**: when `target="_blank"`, a decorative `link-out` UI icon renders automatically in the trailing decorator area unless `hide-link-out-icon` is set.
+- **External-link indicator**: when `target="_blank"`, a decorative `link-out` icon renders automatically at the trailing edge unless `hide-link-out-icon` is set.
 
 <Canvas of={MenuItemLinkStories.Anatomy} />
 
@@ -49,9 +49,9 @@ The `<swc-menu-item-link>` element implements the [WAI-ARIA APG navigation menu 
 
 #### ARIA implementation
 
-1. **One `menuitem` role on the anchor**: `role="menuitem"`, roving `tabindex`, `aria-disabled`, and `aria-current="page"` live directly on the shadow-internal `<a>`, with no competing host role or extra tab stop.
-2. **Accessible name and description**: wired onto the internal `<a>` via `ariaLabelledByElements` (`label`) and `ariaDescribedByElements` (`description`, or `"Opens in a new tab"` for `target="_blank"`, followed by `secondary`).
-3. **Decorative indicator**: the trailing `link-out` icon carries `aria-hidden="true"` to prevent duplicate icon announcements.
+1. **ARIA role**: exposes a single `menuitem` role on the underlying link, with `aria-disabled="true"` when disabled and `aria-current="page"` when `current` is set.
+2. **Accessible name and description**: taken from the `label` slot and described by the `description` slot (or `"Opens in a new tab"` for `target="_blank"` when no `description` is slotted), followed by `secondary`.
+3. **Decorative indicator**: the trailing `link-out` icon is hidden from assistive technology to prevent duplicate announcements.
 
 #### Keyboard
 

@@ -10,12 +10,12 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { MenuItemLink } from '@adobe/spectrum-wc/components/menu-item-link.js';
-import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu-item/MenuItem.types.js';
+import { MENU_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
@@ -43,9 +43,11 @@ const meta: Meta = {
 
 export default meta;
 
-const COLUMN_WIDTH = 300;
+const COLUMN_WIDTH = 340;
 const COLUMN_GAP = 24;
-const BLOCK_HEIGHT = 420;
+const SIZE_ROW_GAP = 320;
+const SIZE_BLOCK_HEIGHT = 960;
+const SINGLE_BLOCK_HEIGHT = 500;
 const SQUARE_SRC = './images/avatar-preview.png';
 
 const menuForcedColorsVrtParameters = {
@@ -55,102 +57,152 @@ const menuForcedColorsVrtParameters = {
 
 const openUncappedMenusForVrt = createOpenPlay({ uncapped: true });
 
-const renderSizeMenu = (
-  size: (typeof MENU_ITEM_VALID_SIZES)[number],
-  prefix: string
-) => html`
-  <div
-    style="inline-size: ${COLUMN_WIDTH}px; min-block-size: ${BLOCK_HEIGHT}px;"
+interface LinkRowOptions {
+  label: string;
+  href?: string;
+  target?: string;
+  rel?: string;
+  current?: boolean;
+  disabled?: boolean;
+  hideLinkOutIcon?: boolean;
+  visual?: 'none' | 'icon' | 'thumbnail';
+  description?: string;
+  secondary?: string;
+  forceState?: ForcedPseudoState;
+}
+
+const linkRow = ({
+  label,
+  href = 'https://adobe.com',
+  target,
+  rel,
+  current = false,
+  disabled = false,
+  hideLinkOutIcon = false,
+  visual = 'none',
+  description,
+  secondary,
+  forceState,
+}: LinkRowOptions) => html`
+  <swc-menu-item-link
+    href=${href}
+    target=${ifDefined(target)}
+    rel=${ifDefined(rel)}
+    ?current=${current}
+    ?disabled=${disabled}
+    ?hide-link-out-icon=${hideLinkOutIcon}
+    data-force-state=${ifDefined(forceState)}
   >
-    <swc-button id="${prefix}-size-${size}">size=${size}</swc-button>
-    <swc-menu for="${prefix}-size-${size}" size=${size}>
-      <swc-menu-item-link href="#docs" current>
-        <span slot="label">Documentation (current)</span>
-      </swc-menu-item-link>
-      <swc-menu-item-link
-        href="https://adobe.com"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        <swc-icon-copy slot="visual"></swc-icon-copy>
-        <span slot="label">Adobe</span>
-        <span slot="description">Opens in a new tab</span>
-      </swc-menu-item-link>
-      <swc-menu-item-link
-        href="https://spectrum.adobe.com"
-        target="_blank"
-        rel="noopener noreferrer"
-        hide-link-out-icon
-      >
-        <swc-thumbnail slot="visual">
-          <img src=${SQUARE_SRC} alt="" />
-        </swc-thumbnail>
-        <span slot="label">Spectrum</span>
-        <span slot="secondary">S2</span>
-      </swc-menu-item-link>
-      <swc-menu-item-link href="https://adobe.com" target="_blank" disabled>
-        <span slot="label">Disabled external link</span>
-        <span slot="description">Unavailable destination</span>
-      </swc-menu-item-link>
+    ${visual === 'icon'
+      ? html`
+          <swc-icon-copy slot="visual"></swc-icon-copy>
+        `
+      : visual === 'thumbnail'
+        ? html`
+            <swc-thumbnail slot="visual">
+              <img src=${SQUARE_SRC} alt="" />
+            </swc-thumbnail>
+          `
+        : nothing}
+    <span slot="label">${label}</span>
+    ${description
+      ? html`
+          <span slot="description">${description}</span>
+        `
+      : nothing}
+    ${secondary
+      ? html`
+          <span slot="secondary">${secondary}</span>
+        `
+      : nothing}
+  </swc-menu-item-link>
+`;
+
+const SHAPE_ROWS: readonly LinkRowOptions[] = [
+  { label: 'Documentation (current)', href: '#docs', current: true },
+  {
+    label: 'Adobe',
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    visual: 'icon',
+    description: 'Opens in a new tab',
+  },
+  {
+    label: 'Spectrum',
+    href: 'https://spectrum.adobe.com',
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    hideLinkOutIcon: true,
+    visual: 'thumbnail',
+    secondary: 'S2',
+  },
+  {
+    label: 'Disabled external link',
+    target: '_blank',
+    disabled: true,
+    description: 'Unavailable destination',
+  },
+];
+
+const STATE_ROWS: readonly LinkRowOptions[] = [
+  { label: 'Default', target: '_blank', description: 'External destination' },
+  {
+    label: 'Hover',
+    target: '_blank',
+    description: 'External destination',
+    forceState: 'hover',
+  },
+  {
+    label: 'Keyboard focus',
+    target: '_blank',
+    description: 'External destination',
+    forceState: 'focus-visible',
+  },
+  {
+    label: 'Active / down',
+    target: '_blank',
+    description: 'External destination',
+    forceState: 'active',
+  },
+  {
+    label: 'Disabled',
+    target: '_blank',
+    description: 'External destination',
+    disabled: true,
+  },
+  {
+    label: 'Disabled focus',
+    target: '_blank',
+    description: 'External destination',
+    disabled: true,
+    forceState: 'focus-visible',
+  },
+];
+
+const menuColumn = (
+  id: string,
+  label: string,
+  rows: readonly LinkRowOptions[],
+  size = 'm'
+) => html`
+  <div style="inline-size: ${COLUMN_WIDTH}px;">
+    <swc-button id=${id}>${label}</swc-button>
+    <swc-menu for=${id} size=${size} placement="bottom-start">
+      ${rows.map((row) => linkRow(row))}
     </swc-menu>
   </div>
 `;
 
-const renderStatesMenu = (prefix: string) => {
-  const states: readonly {
-    label: string;
-    state?: ForcedPseudoState;
-    disabled?: boolean;
-  }[] = [
-    { label: 'Default' },
-    { label: 'Hover', state: 'hover' },
-    { label: 'Keyboard focus', state: 'focus-visible' },
-    { label: 'Active / down', state: 'active' },
-    { label: 'Disabled', disabled: true },
-    { label: 'Disabled focus', state: 'focus-visible', disabled: true },
-  ];
-
-  return html`
-    <div
-      style="inline-size: ${COLUMN_WIDTH}px; min-block-size: ${BLOCK_HEIGHT}px;"
-    >
-      <swc-button id="${prefix}-states">Interactive states</swc-button>
-      <swc-menu for="${prefix}-states">
-        ${states.map(
-          ({ label, state, disabled }) => html`
-            <swc-menu-item-link
-              href="https://adobe.com"
-              target="_blank"
-              ?disabled=${Boolean(disabled)}
-              data-force-state=${ifDefined(state)}
-            >
-              <span slot="label">${label}</span>
-              <span slot="description">External destination</span>
-            </swc-menu-item-link>
-          `
-        )}
-      </swc-menu>
-    </div>
-  `;
-};
-
-const permutationsContent = (prefix: string) =>
-  vrtPage(html`
-    <div style="display: flex; flex-wrap: wrap; gap: ${COLUMN_GAP}px;">
-      ${MENU_ITEM_VALID_SIZES.map((size) => renderSizeMenu(size, prefix))}
-      ${renderStatesMenu(prefix)}
-    </div>
-  `);
-
-const openAndForceStates: NonNullable<Story['play']> = async (context) => {
-  await openUncappedMenusForVrt(context);
+const forceRowStates: NonNullable<Story['play']> = async ({
+  canvasElement,
+}) => {
   const items = [
-    ...context.canvasElement.querySelectorAll<MenuItemLink>(
+    ...canvasElement.querySelectorAll<MenuItemLink>(
       'swc-menu-item-link[data-force-state]'
     ),
   ];
   await Promise.all(items.map((item) => item.updateComplete));
-  items.forEach((item) => {
+  for (const item of items) {
     const state = item.dataset.forceState as ForcedPseudoState;
     if (state === 'focus-visible') {
       if (item.focusElement) {
@@ -162,29 +214,104 @@ const openAndForceStates: NonNullable<Story['play']> = async (context) => {
         item.setAttribute('pointer-focus', '');
       }
     }
-  });
+  }
 };
 
-export const LightLtr: Story = {
-  render: () => theme(permutationsContent('light-ltr'), 'light', 'ltr'),
-  parameters: menuVrtParameters,
-  play: openAndForceStates,
+const openMenusAndForceStates: NonNullable<Story['play']> = async (context) => {
+  await openUncappedMenusForVrt(context);
+  await forceRowStates(context);
 };
 
-export const DarkLtr: Story = {
-  render: () => theme(permutationsContent('dark-ltr'), 'dark', 'ltr'),
+export const Permutations: Story = {
+  render: () =>
+    vrtPage(html`
+      <div
+        style="display: flex; gap: ${COLUMN_GAP}px; align-items: flex-start;"
+      >
+        <div style="display: grid; min-block-size: ${SIZE_BLOCK_HEIGHT}px;">
+          ${theme(
+            html`
+              <div
+                style="display: flex; flex-direction: column; gap: ${SIZE_ROW_GAP}px;"
+              >
+                <div style="display: flex; gap: ${COLUMN_GAP}px;">
+                  ${MENU_VALID_SIZES.slice(0, 2).map((size) =>
+                    menuColumn(`link-perm-${size}`, size, SHAPE_ROWS, size)
+                  )}
+                </div>
+                <div style="display: flex; gap: ${COLUMN_GAP}px;">
+                  ${MENU_VALID_SIZES.slice(2).map((size) =>
+                    menuColumn(`link-perm-${size}`, size, SHAPE_ROWS, size)
+                  )}
+                </div>
+              </div>
+            `,
+            'light',
+            'ltr'
+          )}
+        </div>
+        <div
+          style="display: flex; flex-direction: column; gap: ${COLUMN_GAP}px;"
+        >
+          <div style="display: grid; min-block-size: ${SINGLE_BLOCK_HEIGHT}px;">
+            ${theme(
+              menuColumn('link-perm-dark', 'm, dark', SHAPE_ROWS),
+              'dark',
+              'ltr'
+            )}
+          </div>
+          <div style="display: grid; min-block-size: ${SINGLE_BLOCK_HEIGHT}px;">
+            ${theme(
+              menuColumn('link-perm-rtl', 'm, RTL', SHAPE_ROWS),
+              'light',
+              'rtl'
+            )}
+          </div>
+        </div>
+      </div>
+    `),
   parameters: menuVrtParameters,
-  play: openAndForceStates,
+  play: openUncappedMenusForVrt,
 };
 
-export const LightRtl: Story = {
-  render: () => theme(permutationsContent('light-rtl'), 'light', 'rtl'),
+export const States: Story = {
+  render: () =>
+    vrtPage(html`
+      <div
+        style="display: flex; gap: ${COLUMN_GAP}px; align-items: flex-start;"
+      >
+        <div style="display: grid; min-block-size: ${SINGLE_BLOCK_HEIGHT}px;">
+          ${theme(
+            menuColumn('link-states-light', 'm, light', STATE_ROWS),
+            'light',
+            'ltr'
+          )}
+        </div>
+        <div style="display: grid; min-block-size: ${SINGLE_BLOCK_HEIGHT}px;">
+          ${theme(
+            menuColumn('link-states-dark', 'm, dark', STATE_ROWS),
+            'dark',
+            'ltr'
+          )}
+        </div>
+      </div>
+    `),
   parameters: menuVrtParameters,
-  play: openAndForceStates,
+  play: openMenusAndForceStates,
 };
 
 export const ForcedColors: Story = {
-  render: () => theme(permutationsContent('forced-colors'), 'light', 'ltr'),
+  render: () =>
+    vrtPage(html`
+      <div style="display: grid; min-block-size: ${SINGLE_BLOCK_HEIGHT}px;">
+        ${theme(
+          menuColumn('link-forced', 'Forced colors', STATE_ROWS),
+          'light',
+          'ltr'
+        )}
+      </div>
+    `),
   parameters: menuForcedColorsVrtParameters,
-  play: openAndForceStates,
+  play: openMenusAndForceStates,
 };
+ForcedColors.storyName = 'Forced colors';
