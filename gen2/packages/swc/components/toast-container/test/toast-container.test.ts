@@ -14,14 +14,12 @@ import { expect, fn, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 
-import {
-  ToastQueue,
-  type ToastQueueItem,
-} from '@adobe/spectrum-wc-core/components/toast-container/index.js';
+import type { ToastQueueItem } from '@adobe/spectrum-wc-core/components/toast-container/ToastContainer.types.js';
+import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast-container/ToastQueue.js';
 import {
   deepContains,
   getActiveElement,
-} from '@adobe/spectrum-wc-core/utils/index.js';
+} from '@adobe/spectrum-wc-core/utils.js';
 
 import '../swc-toast-container.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';

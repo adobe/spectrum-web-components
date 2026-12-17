@@ -14,15 +14,17 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
-import type { ButtonVariant } from '@adobe/spectrum-wc-core/components/button';
+import type { ButtonVariant } from '@adobe/spectrum-wc-core/components/button/Button.types.js';
+import {
+  TOAST_VARIANTS,
+  type ToastVariant,
+} from '@adobe/spectrum-wc-core/components/toast-container/Toast.types.js';
 import {
   TOAST_CONTAINER_PLACEMENTS,
-  TOAST_VARIANTS,
   type ToastContainerPlacement,
-  ToastQueue,
   type ToastQueueOptions,
-  type ToastVariant,
-} from '@adobe/spectrum-wc-core/components/toast-container/index.js';
+} from '@adobe/spectrum-wc-core/components/toast-container/ToastContainer.types.js';
+import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast-container/ToastQueue.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/toast-container/swc-toast.js';

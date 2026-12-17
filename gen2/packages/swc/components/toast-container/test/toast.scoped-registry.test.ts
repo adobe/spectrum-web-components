@@ -14,8 +14,8 @@ import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
-import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast-container/index.js';
-import { supportsScopedRegistries } from '@adobe/spectrum-wc-core/element/index.js';
+import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast-container/ToastQueue.js';
+import { supportsScopedRegistries } from '@adobe/spectrum-wc-core/element.js';
 
 import { Button } from '../../button/Button.js';
 import { CloseButton } from '../../close-button/CloseButton.js';

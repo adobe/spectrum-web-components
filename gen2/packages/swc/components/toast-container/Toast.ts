@@ -14,10 +14,8 @@ import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
-import {
-  SWC_TOAST_ACTION_EVENT,
-  ToastBase,
-} from '@adobe/spectrum-wc-core/components/toast-container/index.js';
+import { ToastBase } from '@adobe/spectrum-wc-core/components/toast-container/Toast.base.js';
+import { SWC_TOAST_ACTION_EVENT } from '@adobe/spectrum-wc-core/components/toast-container/Toast.types.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 import { Icon_CheckmarkCircle } from '@adobe/spectrum-wc-icons/CheckmarkCircle.js';
 import { Icon_InfoCircle } from '@adobe/spectrum-wc-icons/InfoCircle.js';

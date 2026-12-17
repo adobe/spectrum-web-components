@@ -19,10 +19,8 @@ import {
 import { classMap } from 'lit/directives/class-map.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
-import {
-  ToastContainerBase,
-  ToastQueue,
-} from '@adobe/spectrum-wc-core/components/toast-container/index.js';
+import { ToastContainerBase } from '@adobe/spectrum-wc-core/components/toast-container/ToastContainer.base.js';
+import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast-container/ToastQueue.js';
 
 import { uniqueId } from '../../utils/id.js';
 import { Toast } from './Toast.js';
