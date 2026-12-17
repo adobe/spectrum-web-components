@@ -29,6 +29,9 @@ entries:
       - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#scope-and-component-boundaries
         rel: relates-to
         note: Shared planning context for composing Asset Card from swc-card rather than a dedicated swc-asset-card. The newer screenshots govern this extraction; the shared family plan is not rewritten or treated as current implementation evidence here.
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/asset-card/component-accessibility-specification.md
+        rel: relates-to
+        note: Accessibility context, unresolved decisions, evidence limits, and legacy Jira availability for this composition. Requirements and verification expectations remain in this DSDS.
 
     sections:
       - kind: guidelines
@@ -272,7 +275,7 @@ entries:
         evidenceLimits:
           - The screenshots were read directly, but exact visual measurements, colors, and runtime output were not independently verified. Screenshot URNs identify the supplied chat evidence and are not resolvable repository files or download links.
           - The Figma API panel describes design properties and defaults. It does not establish matching SWC API declarations, imports, source paths, or lifecycle versions. The variant matrix explicitly does not verify runtime behavior.
-          - No standalone Asset Card accessibility specification, migration plan, or rendering/styling analysis was found. The shared Card family plan is contextual evidence, not authorization to extract or reconcile the entire Card family.
+          - The companion Asset Card accessibility context records unresolved decisions and missing evidence. No standalone Asset Card migration plan or rendering/styling analysis was found; shared Card planning remains contextual evidence, not authorization to reconcile the entire family.
           - Individual token names, aliases, numeric values, and some small nested-instance preference labels cannot be reliably transcribed from the supplied resolution. Only the readable inventory summary and overlay constraints are captured.
           - The screenshots show source-link labels for Storybook SWC Card, GitHub SWC Card, Storybook Asset, and GitHub SWC Asset, but not their URLs. Those labels do not establish that the linked sources were inspected.
           - The red metadata/actions panel repeats the green panel's guidance and example rather than a distinct prohibited example. No inverse rule is inferred from its red styling.
