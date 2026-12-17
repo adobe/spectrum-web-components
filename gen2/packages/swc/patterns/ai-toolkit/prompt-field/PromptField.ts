@@ -36,14 +36,14 @@ import {
   FocusgroupNavigationController,
 } from '@adobe/spectrum-wc-core/controllers/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
   deepContains,
+  docsUrl,
   focusableSelector,
   getActiveElement,
   isDebug,
   isFocusVisibleInTree,
-  resolveEnum,
-  stringAttribute,
   validateEnum,
   warnIf,
 } from '@adobe/spectrum-wc-core/utils/index.js';
@@ -54,7 +54,10 @@ import type {
   PixelLoaderIconName,
   PixelLoaderPresetName,
 } from '../pixel-loader/index.js';
-import { PIXEL_LOADER_PRESET_NAMES } from '../pixel-loader/index.js';
+import {
+  PIXEL_LOADER_ICON_NAMES,
+  PIXEL_LOADER_PRESET_NAMES,
+} from '../pixel-loader/index.js';
 import { PixelLoader } from '../pixel-loader/PixelLoader.js';
 import { ChevronUpIcon, PlusIcon, StopIcon } from '../utils/icons/index.js';
 
@@ -68,10 +71,17 @@ export interface PromptFieldSubmitDetail {
 const DEFAULT_LOADER_ICON: PixelLoaderIconName = 'aiLogo';
 
 /** Docs URL attributed to dev-mode validation warnings. */
-const DOCS_URL =
-  'https://spectrum-web-components.adobe.com/?path=/docs/patterns-ai-toolkit-prompt-field--docs';
+const DOCS_URL = docsUrl('patterns-ai-toolkit-prompt-field');
 
 const PROMPT_FIELD_SIZES = ['s', 'm'] as const;
+
+export const PROMPT_FIELD_VARIANTS = [
+  'subtle',
+  'balanced',
+  'prominent',
+] as const;
+
+export type PromptFieldVariant = (typeof PROMPT_FIELD_VARIANTS)[number];
 
 const isFileDrag = (event: DragEvent): boolean => {
   const dataTransfer = event.dataTransfer;
@@ -120,9 +130,18 @@ const SUPPORTS_FIELD_SIZING =
  * @cssprop --swc-prompt-field-attachment-media-block-size - Block size of `type="media"` attachment tiles. Defaults to 68px.
  * @cssprop --swc-prompt-field-attachment-media-min-block-size - Minimum block size of `type="media"` attachment tiles. Defaults to 68px.
  * @since 2.0.0-beta.3
+ *
+ * @attribute {ElementSize} size - Size of the prompt field. An invalid value is kept as set, warns in dev mode, and renders the default (`m`).
  */
-export class PromptField extends SpectrumElement {
+export class PromptField extends SizedMixin(SpectrumElement, {
+  validSizes: PROMPT_FIELD_SIZES,
+  defaultSize: 'm',
+}) {
   public static override readonly tagName = 'swc-prompt-field';
+
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-prompt-field';
+
   public static override readonly dependencies = [
     Icon,
     ActionButton,
@@ -157,22 +176,15 @@ export class PromptField extends SpectrumElement {
 
   /** Visual intensity of the AI brand treatment. */
   @property({ type: String, reflect: true })
-  public variant: 'subtle' | 'balanced' | 'prominent' = 'balanced';
+  public variant: PromptFieldVariant = 'balanced';
 
   /**
    * Size of the prompt field. An invalid value is kept as set, warns in dev
    * mode, and renders the default (`m`).
+   *
+   * @default m
    */
-  @property({ type: String, reflect: true, converter: stringAttribute('m') })
-  public size: 's' | 'm' = 'm';
-
-  /**
-   * The size passed to the field's action buttons: `size` when valid,
-   * otherwise the default.
-   */
-  private get _resolvedSize(): 's' | 'm' {
-    return resolveEnum(this.size, PROMPT_FIELD_SIZES, 'm');
-  }
+  declare public size: (typeof PROMPT_FIELD_SIZES)[number];
 
   /** Status loader artwork: a single icon name (static), or a preset name (`cc`, `dc`, `exp`, `analyze`, `mega`) that cycles a themed sequence. Routed to the loader's icon/preset in `_renderStatusIcon`. */
   @property({ type: String, reflect: true })
@@ -372,9 +384,13 @@ export class PromptField extends SpectrumElement {
 
   protected override update(changedProperties: PropertyValues<this>): void {
     validateEnum(this, {
-      prop: 'size',
-      value: this.size,
-      valid: PROMPT_FIELD_SIZES,
+      property: 'variant',
+      valid: PROMPT_FIELD_VARIANTS,
+      url: DOCS_URL,
+    });
+    validateEnum(this, {
+      property: 'loader',
+      valid: [...PIXEL_LOADER_ICON_NAMES, ...PIXEL_LOADER_PRESET_NAMES],
       url: DOCS_URL,
     });
     super.update(changedProperties);
@@ -1522,7 +1538,7 @@ export class PromptField extends SpectrumElement {
           'swc-PromptField-send': !generating,
           'swc-PromptField-stop': generating,
         })}
-        size=${this._resolvedSize}
+        size=${this.resolvedSize}
         ?disabled=${this.disabled && !generating}
         aria-disabled=${ifDefined(
           !generating && !this.disabled && !this._isPopulated
@@ -1622,7 +1638,7 @@ export class PromptField extends SpectrumElement {
                     <swc-action-button
                       quiet
                       class="swc-PromptField-upload"
-                      size=${this._resolvedSize}
+                      size=${this.resolvedSize}
                       accessible-label=${this.uploadAccessibleLabel}
                       ?disabled=${this.disabled}
                       @click=${this._handleUploadClick}

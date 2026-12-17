@@ -18,6 +18,7 @@ import {
   renderFieldLabel,
   type RenderFieldLabelResult,
 } from '../directives/render-label/index.js';
+import type { FieldNecessityIndicator } from '../types/form-field.js';
 import { componentDocsHref, isDebug, warnIf } from '../utils/index.js';
 
 type Constructor<T = Record<string, unknown>> = {
@@ -72,7 +73,7 @@ export interface LabellingInterface {
     forId: string | undefined,
     options?: {
       required?: boolean;
-      necessityIndicator?: 'icon' | 'label';
+      necessityIndicator?: FieldNecessityIndicator;
       necessityIndicatorText?: NecessityIndicatorText;
       necessityIcon?: TemplateResult;
     }
@@ -132,7 +133,7 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
 
     /** @internal Docs URL for dev warnings, derived from the tag name. */
     protected get docsHref(): string {
-      return componentDocsHref(this.localName);
+      return componentDocsHref(this);
     }
 
     /** @internal Resolves `accessibleLabelledby` ids against the host's root; unresolved ids are dropped (and warned in dev). */
@@ -165,7 +166,7 @@ export function LabellingMixin<T extends Constructor<ReactiveElement>>(
       forId: string | undefined,
       options: {
         required?: boolean;
-        necessityIndicator?: 'icon' | 'label';
+        necessityIndicator?: FieldNecessityIndicator;
         necessityIndicatorText?: NecessityIndicatorText;
         necessityIcon?: TemplateResult;
       } = {}

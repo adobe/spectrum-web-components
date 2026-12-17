@@ -13,6 +13,7 @@ import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { IconBase } from '@adobe/spectrum-wc-core/components/icon';
+import { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils/index.js';
 
 import { UI_ICONS, UiIconName } from './icon-set/index.js';
 import { resolveUiIconArt } from './ui-icons.types.js';
@@ -20,6 +21,8 @@ import { resolveUiIconArt } from './ui-icons.types.js';
 import iconBaseStyles from '../../stylesheets/_lit-styles/icon-base.css';
 import uiIconDirectionStyles from './ui-icon-direction.css';
 import uiIconSizeStyles from './ui-icon-sizes.css';
+
+const UI_ICON_NAMES = Object.keys(UI_ICONS) as UiIconName[];
 
 /**
  * Renders a Spectrum UI icon (chevrons, checkmarks, arrows, and other control
@@ -41,6 +44,9 @@ import uiIconSizeStyles from './ui-icon-sizes.css';
 export class UiIcon extends IconBase {
   public static override readonly tagName = 'swc-ui-icon';
 
+  /** @internal */
+  static override readonly docsSlug = 'components-ui-icons';
+
   /**
    * The logical UI icon to render, matching a key in the icon-set registry (for
    * example `chevron` or `corner-triangle`). Reflected so RTL mirroring can key off
@@ -56,10 +62,13 @@ export class UiIcon extends IconBase {
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     super.willUpdate(changed);
-    if (changed.has('icon') && this.icon && !UI_ICONS[this.icon]) {
-      console.warn(
-        `<swc-ui-icon>: unknown icon "${this.icon}"; nothing will render.`
-      );
+    // An unknown icon renders nothing.
+    if (changed.has('icon') && this.icon) {
+      validateEnum(this, {
+        property: 'icon',
+        valid: UI_ICON_NAMES,
+        url: docsUrl('components-ui-icons'),
+      });
     }
   }
 

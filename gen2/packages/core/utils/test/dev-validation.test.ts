@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, ReactiveElement } from 'lit';
 import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
@@ -50,6 +50,27 @@ async function withWarningSpy(
   }
 }
 
+// A reactive element whose properties `validateEnum` can check, including one
+// with an explicit `attribute` option and one without.
+class EnumHost extends ReactiveElement {
+  static override properties = {
+    variant: {},
+    size: { type: Number },
+    fillStyle: { attribute: 'fill-style' },
+    labelPosition: {},
+  };
+  declare variant: string;
+  declare size: number;
+  declare fillStyle: string;
+  declare labelPosition: string;
+}
+const ENUM_HOST_TAG = 'dev-validation-enum-host';
+if (!customElements.get(ENUM_HOST_TAG)) {
+  customElements.define(ENUM_HOST_TAG, EnumHost);
+}
+const enumHost = (values: Partial<EnumHost>): EnumHost =>
+  Object.assign(document.createElement(ENUM_HOST_TAG) as EnumHost, values);
+
 export default {
   title: 'Utils/Dev validation/Tests',
   tags: ['!autodocs', 'dev'],
@@ -62,10 +83,9 @@ export const DevValidationTest: Story = {
   play: async ({ step }) => {
     await step('validateEnum warns for an invalid value', () =>
       withWarningSpy((warnCalls) => {
-        const el = document.createElement('div');
+        const el = enumHost({ variant: 'bogus' });
         validateEnum(el, {
-          prop: 'variant',
-          value: 'bogus',
+          property: 'variant',
           valid: ['positive', 'negative'],
           url: URL,
         });
@@ -76,10 +96,9 @@ export const DevValidationTest: Story = {
 
     await step('validateEnum does not warn for a valid value', () =>
       withWarningSpy((warnCalls) => {
-        const el = document.createElement('div');
+        const el = enumHost({ variant: 'positive' });
         validateEnum(el, {
-          prop: 'variant',
-          value: 'positive',
+          property: 'variant',
           valid: ['positive', 'negative'],
           url: URL,
         });
@@ -89,21 +108,55 @@ export const DevValidationTest: Story = {
 
     await step('validateEnum validates numeric enums', () =>
       withWarningSpy((warnCalls) => {
-        const el = document.createElement('div');
+        const el = enumHost({ size: 100 });
         validateEnum(el, {
-          prop: 'size',
-          value: 100,
+          property: 'size',
           valid: [100, 200],
           url: URL,
         });
         expect(warnCalls.length).toBe(0);
+        el.size = 999;
         validateEnum(el, {
-          prop: 'size',
-          value: 999,
+          property: 'size',
           valid: [100, 200],
           url: URL,
         });
         expect(String(warnCalls[0]?.[1] || '')).toContain('Received "999"');
+      })
+    );
+
+    await step('validateEnum checks an explicit value over the property', () =>
+      withWarningSpy((warnCalls) => {
+        const el = enumHost({ size: 100 });
+        validateEnum(el, {
+          property: 'size',
+          value: '999',
+          valid: [100, 200],
+          url: URL,
+        });
+        expect(String(warnCalls[0]?.[1] || '')).toContain('Received "999"');
+      })
+    );
+
+    await step('validateEnum names the attribute Lit derives', () =>
+      withWarningSpy((warnCalls) => {
+        const el = enumHost({ fillStyle: 'bogus', labelPosition: 'bogus' });
+        validateEnum(el, {
+          property: 'fillStyle',
+          valid: ['fill', 'outline'],
+          url: URL,
+        });
+        validateEnum(el, {
+          property: 'labelPosition',
+          valid: ['top', 'side'],
+          url: URL,
+        });
+        expect(String(warnCalls[0]?.[1])).toContain('expects "fill-style"');
+        expect(warnCalls[0]?.[3]).toMatchObject({
+          issues: ['fill-style="bogus"'],
+        });
+        // Without an `attribute` option, Lit lowercases the property name.
+        expect(String(warnCalls[1]?.[1])).toContain('expects "labelposition"');
       })
     );
 
@@ -201,10 +254,9 @@ export const DevValidationTest: Story = {
     await step('no helper warns when DEBUG is off', () =>
       withWarningSpy(
         (warnCalls) => {
-          const el = document.createElement('div');
+          const el = enumHost({ variant: 'bogus' });
           validateEnum(el, {
-            prop: 'variant',
-            value: 'bogus',
+            property: 'variant',
             valid: ['positive'],
             url: URL,
           });
@@ -246,7 +298,7 @@ export const DevValidationTest: Story = {
       // @ts-expect-error - simulate an environment where __swc was never created
       window.__swc = undefined;
       try {
-        const el = document.createElement('div');
+        const el = enumHost({ variant: 'bogus' });
         const host = document.createElement('div');
         const shadow = host.attachShadow({ mode: 'open' });
         const slot = document.createElement('slot');
@@ -257,8 +309,7 @@ export const DevValidationTest: Story = {
         host.append(p);
         expect(() => {
           validateEnum(el, {
-            prop: 'variant',
-            value: 'bogus',
+            property: 'variant',
             valid: ['positive'],
             url: URL,
           });
@@ -339,10 +390,9 @@ export const DevValidationTest: Story = {
 
     await step('validateEnum forwards issues and merges caller options', () =>
       withWarningSpy((warnCalls) => {
-        const el = document.createElement('div');
+        const el = enumHost({ variant: 'bogus' });
         validateEnum(el, {
-          prop: 'variant',
-          value: 'bogus',
+          property: 'variant',
           valid: ['positive', 'negative'],
           url: URL,
           options: { type: 'accessibility', level: 'high' },

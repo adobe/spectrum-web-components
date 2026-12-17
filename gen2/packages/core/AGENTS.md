@@ -2,19 +2,19 @@
 
 `@adobe/spectrum-wc-core` is the gen2 behavior layer: abstract base classes, mixins, controllers, utilities, directives, and types. Only gen2 uses it. gen1 has its own copies, so a fix here doesn't fix gen1.
 
-Core is internal, not public API. `@adobe/spectrum-wc` and `@adobe/spectrum-wc-icons` consume it, so keep its `exports` correct and complete, but don't document its subpaths for consumers. It may become a first-party package later.
+Core is internal, not public API. `@adobe/spectrum-wc` and `@adobe/spectrum-wc-icons` consume it, so keep its `exports` correct and complete (they're generated: run `yarn validate:exports --write` after adding a module), but don't document its subpaths for consumers. It may become a first-party package later.
 
 ## Structure
 
 ```text
 core/
 ├── element/       # SpectrumElement, defineElement, scoped registry helpers, version tracking
-├── mixins/        # DisabledMixin, FieldDescriptionMixin, LabellingMixin, LinearProgressMixin, PendingMixin, SizedMixin
+├── mixins/        # FieldDescriptionMixin, LabellingMixin, LinearProgressMixin, PendingMixin, SizedMixin
 ├── controllers/   # One folder per controller (FieldAssociationController, PlacementController, SlotPresenceController, …), plus language-resolution.ts
-├── utils/         # Pure helpers: dev validation (validateEnum, warnIf), getLabelFromSlot, focus and dismissal helpers, …
+├── utils/         # Pure helpers: dev validation (validateEnum, warnIf), docsUrl, uniqueId, constructorOf, focus and dismissal helpers, …
 ├── directives/    # Shared render helpers: pending-spinner, render-field-description, render-label
-├── types/         # Shared types, such as FieldStatus
-├── tools/         # Build-time helpers, not built or published (icons/: shared icon generator helpers)
+├── types/         # Shared types, such as FieldStatus and the form-field label values
+├── tools/         # Build-time helpers, not built or published (entries.js: build entries and generated exports; icons/: icon generator helpers)
 └── components/    # One folder per component
     └── badge/
         ├── Badge.base.ts    # Abstract base class: behavior and validation, no render()

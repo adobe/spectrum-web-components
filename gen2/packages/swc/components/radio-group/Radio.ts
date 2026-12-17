@@ -46,6 +46,9 @@ import styles from './radio.css';
 export class Radio extends RadioBase {
   public static override readonly tagName = 'swc-radio';
 
+  /** @internal */
+  static override readonly docsSlug = 'components-radio-group';
+
   public static override get styles(): CSSResultArray {
     return [styles];
   }

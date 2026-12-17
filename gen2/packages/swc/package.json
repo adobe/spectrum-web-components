@@ -68,11 +68,6 @@
       "source": "./registry/index.ts",
       "types": "./dist/registry/index.d.ts",
       "import": "./dist/registry/index.js"
-    },
-    "./utils/*": {
-      "source": "./utils/*.ts",
-      "types": "./dist/utils/*.d.ts",
-      "import": "./dist/utils/*.js"
     }
   },
   "files": [
@@ -100,7 +95,7 @@
     "test:a11y:headed": "playwright test --headed",
     "test:a11y:ui": "playwright test --ui",
     "test:browser": "yarn analyze && vitest --project storybook --browser.headless=false",
-    "test:cem": "node --test cem.config.test.js",
+    "test:cem": "node --test cem.config.test.js scripts/test/*.test.js",
     "test:coverage": "yarn analyze && vitest --coverage --project storybook",
     "test:storybook": "test-storybook",
     "test:ui": "yarn analyze && vitest --ui --project storybook",

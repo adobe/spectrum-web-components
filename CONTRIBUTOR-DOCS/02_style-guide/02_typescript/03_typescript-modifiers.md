@@ -38,8 +38,9 @@ This guide explains the TypeScript modifier keywords used in gen2 components. Ea
 **Example from Badge.base.ts:**
 
 ```ts
-// ✅ Good: VARIANTS is the same for all Badge instances
-static readonly VARIANTS_COLOR: readonly string[];
+// ✅ Good — VARIANTS is the same for all Badge instances
+static readonly VARIANTS_COLOR: readonly BadgeColorVariant[] =
+  BADGE_VARIANTS_COLOR;
 ```
 
 **Example from Badge.ts:**
@@ -52,8 +53,8 @@ public static override get styles(): CSSResultArray {
 ```
 
 ```ts
-// ❌ Bad: variant values do not belong on each instance
-readonly VARIANTS_COLOR: readonly string[];
+// ❌ Bad — variant values do not belong on each instance
+readonly VARIANTS_COLOR: readonly BadgeColorVariant[] = BADGE_VARIANTS_COLOR;
 ```
 
 ## readonly
@@ -67,16 +68,16 @@ readonly VARIANTS_COLOR: readonly string[];
 **Example from Badge.base.ts:**
 
 ```ts
-// ✅ Good, this array should never be reassigned
-static readonly VARIANTS: readonly string[];
+// ✅ Good — this array should never be reassigned
+static readonly VARIANTS: readonly BadgeVariant[] = BADGE_VARIANTS;
 ```
 
 ```ts
-// ❌ Bad: missing readonly allows accidental reassignment
-static VARIANTS: readonly string[];
+// ❌ Bad — missing readonly allows accidental reassignment
+static VARIANTS: readonly BadgeVariant[] = BADGE_VARIANTS;
 ```
 
-Note that `readonly` on the property prevents reassignment of the reference, while `readonly string[]` in the type prevents mutation of the array contents. Use both for constant arrays.
+Note that `readonly` on the property prevents reassignment of the reference, while `readonly BadgeVariant[]` in the type prevents mutation of the array contents. Use both for constant arrays.
 
 ## abstract
 
@@ -103,7 +104,7 @@ export abstract class BadgeBase extends SizedMixin(...) {
 protected abstract renderIcon(variant: string): TemplateResult;
 ```
 
-Abstract methods are rare in gen2. Most base classes use the `API TO OVERRIDE` pattern with concrete default values instead.
+Abstract methods are rare in gen2. Most base classes declare initialized statics and properties with default values in `SHARED API` instead.
 
 ## override
 

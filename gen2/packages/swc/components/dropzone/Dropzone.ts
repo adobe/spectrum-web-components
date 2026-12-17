@@ -14,7 +14,7 @@ import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { DropzoneBase } from '@adobe/spectrum-wc-core/components/dropzone';
-import { isDebug, warnIf } from '@adobe/spectrum-wc-core/utils';
+import { docsUrl, isDebug, warnIf } from '@adobe/spectrum-wc-core/utils';
 
 import visuallyHiddenStyles from '../../stylesheets/_lit-styles/visually-hidden.css';
 import styles from './dropzone.css';
@@ -60,6 +60,9 @@ import styles from './dropzone.css';
  */
 export class Dropzone extends DropzoneBase {
   public static override readonly tagName = 'swc-dropzone';
+
+  /** @internal */
+  static override readonly docsSlug = 'components-drop-zone';
 
   // ───────────────────
   //     API ADDITIONS
@@ -180,7 +183,7 @@ export class Dropzone extends DropzoneBase {
       this,
       true,
       `<${this.localName}> requires an accessible name describing the upload purpose.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-drop-zone--docs',
+      docsUrl('components-drop-zone'),
       {
         type: 'accessibility',
         issues: [

@@ -141,7 +141,7 @@ export function FieldDescriptionMixin<T extends Constructor<ReactiveElement>>(
 
     /** @internal Docs URL for dev warnings, derived from the tag name. */
     protected get docsHref(): string {
-      return componentDocsHref(this.localName);
+      return componentDocsHref(this);
     }
 
     /**

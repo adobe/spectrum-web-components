@@ -21,7 +21,9 @@ import {
 } from '@adobe/spectrum-wc-core/controllers/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
+  constructorOf,
   deepContains,
+  docsUrl,
   getActiveElement,
   isTopDismissible,
   physicalSide,
@@ -329,19 +331,17 @@ export abstract class PopoverBase extends SpectrumElement {
   protected override update(changedProperties: PropertyValues): void {
     // Validate against the static so subclasses that narrow the placement set
     // (the proxy pattern) get their own valid values checked at runtime.
-    const constructor = this.constructor as typeof PopoverBase;
+    const constructor = constructorOf(this, PopoverBase);
     validateEnum(this, {
-      prop: 'placement',
-      value: this.placement,
+      property: 'placement',
       valid: constructor.VALID_PLACEMENTS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-popover--docs',
+      url: docsUrl('components-popover'),
     });
     if (this.size !== undefined) {
       validateEnum(this, {
-        prop: 'size',
-        value: this.size,
+        property: 'size',
         valid: constructor.VALID_SIZES,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-popover--docs',
+        url: docsUrl('components-popover'),
       });
     }
     super.update(changedProperties);
@@ -414,7 +414,7 @@ export abstract class PopoverBase extends SpectrumElement {
       this,
       !trigger && Boolean(this.for),
       `<${this.localName}> for="${this.for}" did not resolve to an element in the current tree root. Check that the referenced id exists in the same document tree root.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-popover--docs',
+      docsUrl('components-popover'),
       { level: 'high' }
     );
 
@@ -541,7 +541,7 @@ export abstract class PopoverBase extends SpectrumElement {
       this,
       !this.accessibleLabel.trim(),
       `<${this.localName}> must have an "accessible-label" attribute to name the dialog for assistive technology.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-popover--docs',
+      docsUrl('components-popover'),
       { issues: ['accessible-label'] }
     );
     // Enter the top layer first; only register listeners, the dismissible stack,

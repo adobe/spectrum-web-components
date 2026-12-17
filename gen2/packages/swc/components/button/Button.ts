@@ -21,11 +21,12 @@ import {
   BUTTON_VARIANTS,
   ButtonBase,
   type ButtonFillStyle,
+  type ButtonSize,
   type ButtonStaticColor,
   type ButtonVariant,
 } from '@adobe/spectrum-wc-core/components/button';
 import { PendingMixin } from '@adobe/spectrum-wc-core/mixins';
-import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils';
+import { docsUrl, validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils';
 
 import pendingSpinnerStyles from '../../stylesheets/_lit-styles/pending-spinner.css';
 import styles from './button.css';
@@ -80,6 +81,13 @@ import baseStyles from './button-base.css';
  */
 export class Button extends PendingMixin(ButtonBase) {
   public static override readonly tagName = 'swc-button';
+
+  /**
+   * The size of the button.
+   *
+   * @default m
+   */
+  declare public size: ButtonSize;
 
   // ───────────────────
   //     API ADDITIONS
@@ -162,23 +170,20 @@ export class Button extends PendingMixin(ButtonBase) {
 
   protected override update(changedProperties: PropertyValues): void {
     validateEnum(this, {
-      prop: 'variant',
-      value: this.variant,
+      property: 'variant',
       valid: BUTTON_VARIANTS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-button--docs',
+      url: docsUrl('components-button'),
     });
     validateEnum(this, {
-      prop: 'fill-style',
-      value: this.fillStyle,
+      property: 'fillStyle',
       valid: BUTTON_FILL_STYLES,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-button--docs',
+      url: docsUrl('components-button'),
     });
     if (this.staticColor) {
       validateEnum(this, {
-        prop: 'static-color',
-        value: this.staticColor,
+        property: 'staticColor',
         valid: BUTTON_STATIC_COLORS,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-button--docs',
+        url: docsUrl('components-button'),
       });
     }
     warnIf(
@@ -186,7 +191,7 @@ export class Button extends PendingMixin(ButtonBase) {
       this.fillStyle === 'outline' &&
         (this.variant === 'accent' || this.variant === 'negative'),
       `<${this.localName}> element only supports "fill-style=outline" with the "primary" and "secondary" variants.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-button--docs',
+      docsUrl('components-button'),
       { issues: ['primary', 'secondary'] }
     );
     warnIf(
@@ -194,7 +199,7 @@ export class Button extends PendingMixin(ButtonBase) {
       Boolean(this.staticColor) &&
         (this.variant === 'accent' || this.variant === 'negative'),
       `<${this.localName}> element only supports "static-color" with the "primary" and "secondary" variants.`,
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-button--docs',
+      docsUrl('components-button'),
       { issues: ['primary', 'secondary'] }
     );
     super.update(changedProperties);

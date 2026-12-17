@@ -18,7 +18,6 @@
     - [SizedMixin options](#sizedmixin-options)
 - [Available mixins](#available-mixins)
     - [SizedMixin](#sizedmixin)
-    - [DisabledMixin](#disabledmixin)
     - [PendingMixin](#pendingmixin)
     - [LinearProgressMixin](#linearprogressmixin)
 - [Writing a new mixin](#writing-a-new-mixin)
@@ -171,7 +170,7 @@ SizedMixin(SpectrumElement, {
 })
 ```
 
-`DisabledMixin`, `PendingMixin`, and `LinearProgressMixin` take no options object; they're configured entirely through the properties they add.
+`PendingMixin` and `LinearProgressMixin` take no options object; they're configured entirely through the properties they add.
 
 ## Available mixins
 
@@ -193,18 +192,6 @@ An invalid size, including a different letter case such as `"M"`, is kept on the
 - `update()` lifecycle override (validates `size` and sets the default size attribute)
 
 **Interface:** `SizedElementInterface` (`{ size: ElementSize; readonly resolvedSize: ElementSize }`)
-
-### DisabledMixin
-
-Adds a reactive `disabled` property. Sets `aria-disabled` on the host (not the native `disabled` attribute), manages tabindex removal/restoration, and blurs the element if it's focused when disabled becomes `true`. See [Focus management](../../01_contributor-guides/14_focus-management.md#disabledmixin).
-
-**File:** `core/mixins/disabled-mixin.ts`
-
-**Adds to the class:**
-
-- `disabled` property (boolean, reflected)
-
-**Interface:** `DisabledInterface` (`{ disabled: boolean }`)
 
 ### PendingMixin
 

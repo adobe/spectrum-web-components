@@ -186,7 +186,7 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
      * `components-progress-bar--docs`).
      */
     protected get docsHref(): string {
-      return componentDocsHref(this.localName);
+      return componentDocsHref(this);
     }
 
     /**
@@ -311,8 +311,7 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
       }
 
       validateEnum(this, {
-        prop: 'label-position',
-        value: this.labelPosition,
+        property: 'labelPosition',
         valid: LINEAR_PROGRESS_LABEL_POSITIONS,
         url: this.docsHref,
       });
@@ -320,8 +319,7 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
       // `static-color` is optional; unset means the default colors.
       if (this.staticColor != null) {
         validateEnum(this, {
-          prop: 'static-color',
-          value: this.staticColor,
+          property: 'staticColor',
           valid: LINEAR_PROGRESS_STATIC_COLORS,
           url: this.docsHref,
         });

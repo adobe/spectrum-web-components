@@ -12,6 +12,8 @@
 
 import { html, nothing, type TemplateResult } from 'lit';
 
+import type { FieldNecessityIndicator } from '../../../types/form-field.js';
+
 /** Return type of {@link renderFieldLabel}: the label template, or `nothing`. */
 export type RenderFieldLabelResult = TemplateResult | typeof nothing;
 
@@ -45,7 +47,7 @@ export interface RenderFieldLabelOptions {
    * How necessity is marked. `'icon'` (default) shows `necessityIcon` only when
    * required; `'label'` appends consumer-provided text, marking both states.
    */
-  necessityIndicator?: 'icon' | 'label';
+  necessityIndicator?: FieldNecessityIndicator;
 
   /** Copy for the required and optional text in `'label'` mode. */
   necessityIndicatorText?: NecessityIndicatorText;

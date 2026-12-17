@@ -16,7 +16,10 @@ import { property } from 'lit/decorators.js';
 import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller/index.js';
 import { SlotTextController } from '@adobe/spectrum-wc-core/controllers/slot-text-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
+import {
+  type ElementSize,
+  SizedMixin,
+} from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
   componentDocsHref,
   warnIf,
@@ -35,8 +38,14 @@ import { BUTTON_VALID_SIZES, type ButtonSize } from './Button.types.js';
  * the `swc-button` visual surface.
  *
  * @attribute {ElementSize} size - The size of the button.
+ *
+ * @template TSize - The sizes the concrete button accepts. Pass it with the
+ * matching `static VALID_SIZES` when a button supports a different set, such
+ * as `ButtonBase<ActionButtonSize>`, which adds `xs`.
  */
-export abstract class ButtonBase extends SizedMixin(SpectrumElement, {
+export abstract class ButtonBase<
+  TSize extends ElementSize = ButtonSize,
+> extends SizedMixin(SpectrumElement, {
   validSizes: BUTTON_VALID_SIZES,
 }) {
   static override shadowRootOptions: ShadowRootInit = {
@@ -53,7 +62,7 @@ export abstract class ButtonBase extends SizedMixin(SpectrumElement, {
    *
    * @default m
    */
-  declare public size: ButtonSize;
+  declare public size: TSize;
 
   /**
    * Whether the button is disabled. Removes focusability and prevents
@@ -103,7 +112,7 @@ export abstract class ButtonBase extends SizedMixin(SpectrumElement, {
 
   /** @internal Docs URL for dev warnings, derived from the tag name. */
   protected get docsHref(): string {
-    return componentDocsHref(this.localName);
+    return componentDocsHref(this);
   }
 
   /**

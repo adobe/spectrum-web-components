@@ -68,6 +68,9 @@ import styles from './menu-item.css';
 export class MenuItem extends MenuItemBase {
   public static override readonly tagName = 'swc-menu-item';
 
+  /** @internal */
+  static override readonly docsSlug = 'components-menu';
+
   public static override get styles(): CSSResultArray {
     return [styles];
   }

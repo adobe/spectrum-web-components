@@ -14,8 +14,7 @@ import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { property, queryAssignedElements } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-
-import { uniqueId } from '../../../utils/id.js';
+import { uniqueId } from '@adobe/spectrum-wc-core/utils';
 
 import styles from './suggestion-group.css';
 
@@ -44,6 +43,9 @@ import styles from './suggestion-group.css';
  */
 export class SuggestionGroup extends SpectrumElement {
   public static override readonly tagName = 'swc-suggestion-group';
+
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-suggestion-group';
 
   /**
    * Accessible name override for the host `role="group"`. When set, it takes

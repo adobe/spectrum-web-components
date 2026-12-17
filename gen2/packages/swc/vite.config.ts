@@ -101,12 +101,10 @@ export default defineConfig({
         'components/**/*.ts',
         'patterns/**/*.ts',
         'registry/**/*.ts',
-        'utils/**/*.ts',
         // Declares the `*.css` modules; not emitted.
         'vite-env.d.ts',
       ],
       exclude: [
-        'utils/test-setup.ts',
         '**/*.test.ts',
         '**/*.spec.ts',
         '**/*.stories.ts',

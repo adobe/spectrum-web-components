@@ -142,7 +142,7 @@ export function PendingMixin<
         this,
         this.pending && hasDisabled,
         `<${this.localName}> should not set both "pending" and "disabled" simultaneously. Use "pending" to keep the element focusable while unavailable, or "disabled" to fully remove it from the tab order.`,
-        componentDocsHref(this.localName),
+        componentDocsHref(this),
         { issues: ['pending + disabled'] }
       );
     }

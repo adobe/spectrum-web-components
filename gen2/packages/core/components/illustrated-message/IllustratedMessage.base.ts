@@ -16,6 +16,7 @@ import { property } from 'lit/decorators.js';
 import { SlotTextController } from '@adobe/spectrum-wc-core/controllers/slot-text-controller/index.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
+  docsUrl,
   resolveEnum,
   validateAllowedChildren,
   validateEnum,
@@ -42,9 +43,9 @@ import {
  * @slot actions - Optional action controls displayed below the description, typically a button or button group. Receives `size` automatically from the illustrated message.
  */
 export abstract class IllustratedMessageBase extends SpectrumElement {
-  // ─────────────────────────
-  //     API TO OVERRIDE
-  // ─────────────────────────
+  // ──────────────────
+  //     SHARED API
+  // ──────────────────
 
   /**
    * @internal
@@ -57,10 +58,6 @@ export abstract class IllustratedMessageBase extends SpectrumElement {
    */
   static readonly VALID_ORIENTATIONS: readonly IllustratedMessageOrientation[] =
     ILLUSTRATED_MESSAGE_VALID_ORIENTATIONS;
-
-  // ──────────────────
-  //     SHARED API
-  // ──────────────────
 
   /**
    * The size of the message
@@ -115,19 +112,17 @@ export abstract class IllustratedMessageBase extends SpectrumElement {
   protected override update(changedProperties: PropertyValues): void {
     if (changedProperties.has('size')) {
       validateEnum(this, {
-        prop: 'size',
-        value: this.size,
+        property: 'size',
         valid: ILLUSTRATED_MESSAGE_VALID_SIZES,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-illustrated-message--docs',
+        url: docsUrl('components-illustrated-message'),
       });
     }
 
     if (changedProperties.has('orientation')) {
       validateEnum(this, {
-        prop: 'orientation',
-        value: this.orientation,
+        property: 'orientation',
         valid: ILLUSTRATED_MESSAGE_VALID_ORIENTATIONS,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-illustrated-message--docs',
+        url: docsUrl('components-illustrated-message'),
       });
     }
 
@@ -149,8 +144,7 @@ export abstract class IllustratedMessageBase extends SpectrumElement {
    */
   protected handleHeadingSlotChange(event: Event): void {
     const slot = event.target as HTMLSlotElement;
-    const url =
-      'https://spectrum-web-components.adobe.com/?path=/docs/components-illustrated-message--docs';
+    const url = docsUrl('components-illustrated-message');
     validateAllowedChildren(
       this,
       slot,

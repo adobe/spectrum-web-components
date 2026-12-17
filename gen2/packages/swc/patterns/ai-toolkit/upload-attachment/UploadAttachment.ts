@@ -24,12 +24,27 @@ import { ActionButton } from '@adobe/spectrum-wc/components/action-button/Action
 import { Card } from '@adobe/spectrum-wc/components/card/Card.js';
 import { ProgressCircle } from '@adobe/spectrum-wc/components/progress-circle/ProgressCircle.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { getLabelFromSlot } from '@adobe/spectrum-wc-core/utils/index.js';
+import {
+  docsUrl,
+  getLabelFromSlot,
+  validateEnum,
+} from '@adobe/spectrum-wc-core/utils/index.js';
 
 import { CrossIcon } from '../utils/icons/index.js';
 
 import visuallyHiddenStyles from '../../../stylesheets/_lit-styles/visually-hidden.css';
 import styles from './upload-attachment.css';
+
+export const UPLOAD_ATTACHMENT_TYPES = ['card', 'media'] as const;
+
+export type UploadAttachmentType = (typeof UPLOAD_ATTACHMENT_TYPES)[number];
+
+export const UPLOAD_ATTACHMENT_SIZES = ['m', 'l'] as const;
+
+export type UploadAttachmentSize = (typeof UPLOAD_ATTACHMENT_SIZES)[number];
+
+/** Docs URL attributed to dev-mode validation warnings. */
+const DOCS_URL = docsUrl('patterns-ai-toolkit-upload-attachment');
 
 /**
  * Shared upload attachment primitive with card and media types.
@@ -71,6 +86,10 @@ import styles from './upload-attachment.css';
  */
 export class UploadAttachment extends SpectrumElement {
   public static override readonly tagName = 'swc-upload-attachment';
+
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-upload-attachment';
+
   public static override readonly dependencies = [
     ActionButton,
     Card,
@@ -79,11 +98,11 @@ export class UploadAttachment extends SpectrumElement {
 
   /** Visual treatment type for this attachment. */
   @property({ type: String, reflect: true })
-  public type: 'card' | 'media' = 'card';
+  public type: UploadAttachmentType = 'card';
 
   /** Tile size for `type="media"` (64px `m`, 96px `l`). Has no effect on `type="card"`. */
   @property({ type: String, reflect: true })
-  public size: 'm' | 'l' = 'm';
+  public size: UploadAttachmentSize = 'm';
 
   /** When `true`, show a dismiss affordance and emit `swc-upload-attachment-dismiss` on click. */
   @property({ type: Boolean, reflect: true })
@@ -162,6 +181,20 @@ export class UploadAttachment extends SpectrumElement {
     // strip reordering tiles) re-arms the delay instead of leaving the
     // progress circle stuck hidden; see `_syncProgressVisibility`.
     this._wasLoading = false;
+  }
+
+  protected override update(changed: PropertyValues<this>): void {
+    validateEnum(this, {
+      property: 'type',
+      valid: UPLOAD_ATTACHMENT_TYPES,
+      url: DOCS_URL,
+    });
+    validateEnum(this, {
+      property: 'size',
+      valid: UPLOAD_ATTACHMENT_SIZES,
+      url: DOCS_URL,
+    });
+    super.update(changed);
   }
 
   protected override willUpdate(_changed: PropertyValues<this>): void {

@@ -16,6 +16,7 @@ import { property } from 'lit/decorators.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
 import {
+  docsUrl,
   resolveEnum,
   stringAttribute,
   validateEnum,
@@ -198,10 +199,9 @@ export abstract class DropzoneBase extends SizedMixin(SpectrumElement, {
 
   protected override update(changes: PropertyValues): void {
     validateEnum(this, {
-      prop: 'drop-effect',
-      value: this.dropEffect,
+      property: 'dropEffect',
       valid: DROP_EFFECTS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-drop-zone--docs',
+      url: docsUrl('components-drop-zone'),
     });
     super.update(changes);
   }
