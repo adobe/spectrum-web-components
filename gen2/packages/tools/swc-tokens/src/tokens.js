@@ -941,5 +941,4 @@ export const __test__ = {
   extractDeprecatedComments,
   deriveZeroValueEntries,
   removeActiveTokensFromDeleted,
-  lookupToken,
 };

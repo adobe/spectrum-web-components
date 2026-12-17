@@ -15,10 +15,10 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-import { Menu } from '@adobe/spectrum-wc/menu';
-import { MenuItem } from '@adobe/spectrum-wc/menu-item';
-import { MENU_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu';
-import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu-item';
+import { Menu } from '@adobe/spectrum-wc/components/menu.js';
+import { MenuItem } from '@adobe/spectrum-wc/components/menu-item.js';
+import { MENU_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
+import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu-item/MenuItem.types.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';

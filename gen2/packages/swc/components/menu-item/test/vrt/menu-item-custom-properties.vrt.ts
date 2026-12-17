@@ -14,7 +14,7 @@ import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
-import { MenuItem } from '@adobe/spectrum-wc/menu-item';
+import { MenuItem } from '@adobe/spectrum-wc/components/menu-item.js';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';

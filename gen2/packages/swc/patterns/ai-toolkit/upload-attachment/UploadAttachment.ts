@@ -23,10 +23,10 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { ActionButton } from '@adobe/spectrum-wc/components/action-button/ActionButton.js';
 import { Card } from '@adobe/spectrum-wc/components/card/Card.js';
 import { ProgressCircle } from '@adobe/spectrum-wc/components/progress-circle/ProgressCircle.js';
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { getLabelFromSlot } from '@adobe/spectrum-wc-core/utils/index.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
+import { getLabelFromSlot } from '@adobe/spectrum-wc-core/utils.js';
 
-import { CrossIcon } from '../utils/icons/index.js';
+import { CrossIcon } from '../utils/icons.js';
 
 import visuallyHiddenStyles from '../../../stylesheets/_lit-styles/visually-hidden.css';
 import styles from './upload-attachment.css';

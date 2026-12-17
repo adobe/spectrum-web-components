@@ -13,7 +13,7 @@
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
-import { MENU_PLACEMENTS } from '@adobe/spectrum-wc-core/components/menu';
+import { MENU_PLACEMENTS } from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';

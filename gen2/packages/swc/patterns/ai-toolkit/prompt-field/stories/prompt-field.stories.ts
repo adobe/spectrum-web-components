@@ -27,7 +27,7 @@ import {
   revokeAttachment,
   revokeAttachments,
   type UploadAttachmentData,
-} from '../../upload-attachment/index.js';
+} from '../../upload-attachment.js';
 
 // ────────────────
 //    METADATA

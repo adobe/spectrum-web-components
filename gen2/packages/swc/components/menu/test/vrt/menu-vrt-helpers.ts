@@ -14,7 +14,7 @@ import { html, nothing } from 'lit';
 import type { StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
-import { Menu } from '@adobe/spectrum-wc/menu';
+import { Menu } from '@adobe/spectrum-wc/components/menu.js';
 
 import { vrtParameters } from '../../../../.storybook/helpers/index.js';
 

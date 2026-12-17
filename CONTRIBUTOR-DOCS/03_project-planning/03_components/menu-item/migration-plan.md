@@ -190,7 +190,7 @@ Row chrome belongs here, not in `swc-menu`: in `spectrum-css`, `.spectrum-Menu` 
 - [x] `MenuItem.types.ts` with `MENU_ITEM_VALID_SIZES` and `MenuItemSize`
 - [x] `MenuItemBase` with `size`, `disabled`, and `role="menuitem"` on the host
 - [x] Resolve [Q20](#blockers-and-open-questions) before settling the `disabled` implementation
-- [x] `index.ts` exports and `core/package.json` subpath exports from `components/menu-item`
+- [x] Direct core exports from `components/menu-item/*.js` and the SWC sibling barrel `components/menu-item.ts`
 
 ### CSS
 
