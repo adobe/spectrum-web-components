@@ -18,6 +18,8 @@ import { MenuItemLink } from '@adobe/spectrum-wc/components/menu-item-link.js';
 import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu-item/MenuItem.types.js';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
+import '@adobe/spectrum-wc/components/button/swc-button.js';
+import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item-link/swc-menu-item-link.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 
@@ -26,8 +28,12 @@ import {
   forcedColorsVrtParameters,
   forcePseudoState,
   theme,
-  vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import {
+  createOpenPlay,
+  menuVrtParameters,
+  vrtPage,
+} from '../../../menu/test/vrt/menu-vrt-helpers.js';
 
 const meta: Meta = {
   title: 'Menu/Menu item link/Menu item link VRT',
@@ -37,53 +43,60 @@ const meta: Meta = {
 
 export default meta;
 
-const ROW_INLINE_SIZE = 300;
+const COLUMN_WIDTH = 300;
+const COLUMN_GAP = 24;
+const BLOCK_HEIGHT = 420;
 const SQUARE_SRC = './images/avatar-preview.png';
 
-const renderLinkRows = (size: (typeof MENU_ITEM_VALID_SIZES)[number]) => html`
+const menuForcedColorsVrtParameters = {
+  ...menuVrtParameters,
+  chromatic: forcedColorsVrtParameters.chromatic,
+};
+
+const openUncappedMenusForVrt = createOpenPlay({ uncapped: true });
+
+const renderSizeMenu = (
+  size: (typeof MENU_ITEM_VALID_SIZES)[number],
+  prefix: string
+) => html`
   <div
-    style="display: flex; flex-direction: column; gap: 4px; inline-size: ${ROW_INLINE_SIZE}px;"
+    style="inline-size: ${COLUMN_WIDTH}px; min-block-size: ${BLOCK_HEIGHT}px;"
   >
-    <span class="swc-Detail swc-Detail--sizeM">size=${size}</span>
-    <swc-menu-item-link size=${size} href="#docs" current>
-      <span slot="label">Documentation (current)</span>
-    </swc-menu-item-link>
-    <swc-menu-item-link
-      size=${size}
-      href="https://adobe.com"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <swc-icon-copy slot="visual"></swc-icon-copy>
-      <span slot="label">Adobe</span>
-      <span slot="description">Opens in a new tab</span>
-    </swc-menu-item-link>
-    <swc-menu-item-link
-      size=${size}
-      href="https://spectrum.adobe.com"
-      target="_blank"
-      rel="noopener noreferrer"
-      hide-link-out-icon
-    >
-      <swc-thumbnail slot="visual">
-        <img src=${SQUARE_SRC} alt="" />
-      </swc-thumbnail>
-      <span slot="label">Spectrum</span>
-      <span slot="secondary">S2</span>
-    </swc-menu-item-link>
-    <swc-menu-item-link
-      size=${size}
-      href="https://adobe.com"
-      target="_blank"
-      disabled
-    >
-      <span slot="label">Disabled external link</span>
-      <span slot="description">Unavailable destination</span>
-    </swc-menu-item-link>
+    <swc-button id="${prefix}-size-${size}">size=${size}</swc-button>
+    <swc-menu for="${prefix}-size-${size}" size=${size}>
+      <swc-menu-item-link href="#docs" current>
+        <span slot="label">Documentation (current)</span>
+      </swc-menu-item-link>
+      <swc-menu-item-link
+        href="https://adobe.com"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <swc-icon-copy slot="visual"></swc-icon-copy>
+        <span slot="label">Adobe</span>
+        <span slot="description">Opens in a new tab</span>
+      </swc-menu-item-link>
+      <swc-menu-item-link
+        href="https://spectrum.adobe.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        hide-link-out-icon
+      >
+        <swc-thumbnail slot="visual">
+          <img src=${SQUARE_SRC} alt="" />
+        </swc-thumbnail>
+        <span slot="label">Spectrum</span>
+        <span slot="secondary">S2</span>
+      </swc-menu-item-link>
+      <swc-menu-item-link href="https://adobe.com" target="_blank" disabled>
+        <span slot="label">Disabled external link</span>
+        <span slot="description">Unavailable destination</span>
+      </swc-menu-item-link>
+    </swc-menu>
   </div>
 `;
 
-const statesSection = () => {
+const renderStatesMenu = (prefix: string) => {
   const states: readonly {
     label: string;
     state?: ForcedPseudoState;
@@ -99,40 +112,40 @@ const statesSection = () => {
 
   return html`
     <div
-      style="display: flex; flex-direction: column; gap: 8px; inline-size: ${ROW_INLINE_SIZE}px;"
+      style="inline-size: ${COLUMN_WIDTH}px; min-block-size: ${BLOCK_HEIGHT}px;"
     >
-      <span class="swc-Detail swc-Detail--sizeM">Interactive states</span>
-      ${states.map(
-        ({ label, state, disabled }) => html`
-          <swc-menu-item-link
-            href="https://adobe.com"
-            target="_blank"
-            ?disabled=${Boolean(disabled)}
-            data-force-state=${ifDefined(state)}
-          >
-            <span slot="label">${label}</span>
-            <span slot="description">External destination</span>
-          </swc-menu-item-link>
-        `
-      )}
+      <swc-button id="${prefix}-states">Interactive states</swc-button>
+      <swc-menu for="${prefix}-states">
+        ${states.map(
+          ({ label, state, disabled }) => html`
+            <swc-menu-item-link
+              href="https://adobe.com"
+              target="_blank"
+              ?disabled=${Boolean(disabled)}
+              data-force-state=${ifDefined(state)}
+            >
+              <span slot="label">${label}</span>
+              <span slot="description">External destination</span>
+            </swc-menu-item-link>
+          `
+        )}
+      </swc-menu>
     </div>
   `;
 };
 
-const permutationsContent = () => html`
-  <div
-    style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;"
-  >
-    ${MENU_ITEM_VALID_SIZES.map((size) => renderLinkRows(size))}
-    ${statesSection()}
-  </div>
-`;
+const permutationsContent = (prefix: string) =>
+  vrtPage(html`
+    <div style="display: flex; flex-wrap: wrap; gap: ${COLUMN_GAP}px;">
+      ${MENU_ITEM_VALID_SIZES.map((size) => renderSizeMenu(size, prefix))}
+      ${renderStatesMenu(prefix)}
+    </div>
+  `);
 
-const applyForcedStates: NonNullable<Story['play']> = async ({
-  canvasElement,
-}) => {
+const openAndForceStates: NonNullable<Story['play']> = async (context) => {
+  await openUncappedMenusForVrt(context);
   const items = [
-    ...canvasElement.querySelectorAll<MenuItemLink>(
+    ...context.canvasElement.querySelectorAll<MenuItemLink>(
       'swc-menu-item-link[data-force-state]'
     ),
   ];
@@ -153,25 +166,25 @@ const applyForcedStates: NonNullable<Story['play']> = async ({
 };
 
 export const LightLtr: Story = {
-  render: () => theme(permutationsContent(), 'light', 'ltr'),
-  parameters: vrtParameters,
-  play: applyForcedStates,
+  render: () => theme(permutationsContent('light-ltr'), 'light', 'ltr'),
+  parameters: menuVrtParameters,
+  play: openAndForceStates,
 };
 
 export const DarkLtr: Story = {
-  render: () => theme(permutationsContent(), 'dark', 'ltr'),
-  parameters: vrtParameters,
-  play: applyForcedStates,
+  render: () => theme(permutationsContent('dark-ltr'), 'dark', 'ltr'),
+  parameters: menuVrtParameters,
+  play: openAndForceStates,
 };
 
 export const LightRtl: Story = {
-  render: () => theme(permutationsContent(), 'light', 'rtl'),
-  parameters: vrtParameters,
-  play: applyForcedStates,
+  render: () => theme(permutationsContent('light-rtl'), 'light', 'rtl'),
+  parameters: menuVrtParameters,
+  play: openAndForceStates,
 };
 
 export const ForcedColors: Story = {
-  render: () => theme(permutationsContent(), 'light', 'ltr'),
-  parameters: forcedColorsVrtParameters,
-  play: applyForcedStates,
+  render: () => theme(permutationsContent('forced-colors'), 'light', 'ltr'),
+  parameters: menuForcedColorsVrtParameters,
+  play: openAndForceStates,
 };
