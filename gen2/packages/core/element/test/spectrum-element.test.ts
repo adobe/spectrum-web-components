@@ -270,6 +270,7 @@ export const InstallDevModeTest: Story = {
 
         expect(window.__swc.warn).not.toBe(firstGenWarn);
         expect(window.__swc.ignoreWarningTypes.accessibility).toBe(true);
+        // eslint-disable-next-line swc/no-legacy-spectrum-names -- a gen1 element that shares window.__swc
         const element = document.createElement('sp-badge');
         window.__swc.warn(
           element,

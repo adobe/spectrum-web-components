@@ -86,6 +86,8 @@ export abstract class AccordionBase extends SizedMixin(SpectrumElement, {
 
   /**
    * Size applied to all items. Defaults to `m`.
+   *
+   * @default m
    */
   declare public size: AccordionSize;
 
