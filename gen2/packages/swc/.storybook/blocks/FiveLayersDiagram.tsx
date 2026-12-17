@@ -21,14 +21,15 @@ interface LayerSpec {
   summary: string;
   readers: string;
   href: string;
-  topLight: string;
-  topDark: string;
-  leftEdge: string;
-  rightEdge: string;
-  stroke: string;
+  gradStart: string;
+  gradEnd: string;
+  edgeLeft: string;
+  edgeRight: string;
   accent: string;
-  badgeLight: string;
-  badgeDark: string;
+  badgeBgLight: string;
+  badgeTextLight: string;
+  badgeBgDark: string;
+  badgeTextDark: string;
   glyph: 'spark' | 'plug' | 'terminal' | 'shield' | 'layers';
 }
 
@@ -42,14 +43,15 @@ const LAYERS: LayerSpec[] = [
     summary: 'Teaches the authoring workflow, then validates every agent edit.',
     readers: 'Coding agents during a task',
     href: '?path=/docs/ai-and-tooling-skills--docs',
-    topLight: '#FDF2FA',
-    topDark: '#3A1934',
-    leftEdge: '#A91F93',
-    rightEdge: '#D83BC0',
-    stroke: '#C82CB0',
-    accent: '#C027A8',
-    badgeLight: '#A91F93',
-    badgeDark: '#F78CE6',
+    gradStart: '#F03823',
+    gradEnd: '#D9299B',
+    edgeLeft: '#C41D3B',
+    edgeRight: '#EB3B8B',
+    accent: '#D73220',
+    badgeBgLight: '#FFEBE8',
+    badgeTextLight: '#B72818',
+    badgeBgDark: '#571107',
+    badgeTextDark: '#FF9B8E',
     glyph: 'spark',
   },
   {
@@ -61,14 +63,15 @@ const LAYERS: LayerSpec[] = [
     summary: 'Exposes tools, prompts, and sandboxed live previews over MCP.',
     readers: 'Claude Code, Copilot, Cursor, Codex',
     href: '?path=/docs/ai-and-tooling-mcp--docs',
-    topLight: '#F4F1FF',
-    topDark: '#261C45',
-    leftEdge: '#5B2DC2',
-    rightEdge: '#8354F2',
-    stroke: '#7A43E8',
-    accent: '#7A43E8',
-    badgeLight: '#6330D4',
-    badgeDark: '#BFA3FF',
+    gradStart: '#C832E5',
+    gradEnd: '#734BF0',
+    edgeLeft: '#6A30C9',
+    edgeRight: '#A64BF5',
+    accent: '#893DE7',
+    badgeBgLight: '#F3EBFF',
+    badgeTextLight: '#6A27C9',
+    badgeBgDark: '#33145C',
+    badgeTextDark: '#D2B5FF',
     glyph: 'plug',
   },
   {
@@ -77,18 +80,18 @@ const LAYERS: LayerSpec[] = [
     name: 'CLI',
     badge: '14 commands',
     packages: '@adobe/spectrum-wc-cli (spectrum-wc)',
-    summary:
-      'Deterministic commands for lookup, imports, validation, and setup.',
+    summary: 'Deterministic commands for lookup, imports, validation, and setup.',
     readers: 'Developers, CI scripts, and shell agents',
     href: '?path=/docs/ai-and-tooling-cli--docs',
-    topLight: '#EFF4FF',
-    topDark: '#172347',
-    leftEdge: '#2749CE',
-    rightEdge: '#4B72FF',
-    stroke: '#3B63FB',
+    gradStart: '#4B75FF',
+    gradEnd: '#274DEA',
+    edgeLeft: '#1E3FC4',
+    edgeRight: '#4B75FF',
     accent: '#3B63FB',
-    badgeLight: '#284CD8',
-    badgeDark: '#8AA8FF',
+    badgeBgLight: '#E5F0FE',
+    badgeTextLight: '#274DEA',
+    badgeBgDark: '#0C2175',
+    badgeTextDark: '#96B5FF',
     glyph: 'terminal',
   },
   {
@@ -97,18 +100,18 @@ const LAYERS: LayerSpec[] = [
     name: 'Static lint',
     badge: '22 rules',
     packages: '@adobe/spectrum-wc-lint',
-    summary:
-      'Checks HTML, Lit, JSX, and CSS against metadata with zero LLM calls.',
+    summary: 'Checks HTML, Lit, JSX, and CSS against metadata with zero LLM calls.',
     readers: 'ESLint, CI pipelines, CLI, and hooks',
     href: '?path=/docs/ai-and-tooling-lint--docs',
-    topLight: '#ECF8FC',
-    topDark: '#122E3B',
-    leftEdge: '#06668A',
-    rightEdge: '#1593BF',
-    stroke: '#0B83AE',
-    accent: '#0B83AE',
-    badgeLight: '#076E94',
-    badgeDark: '#5ED0F7',
+    gradStart: '#22B2E6',
+    gradEnd: '#007FA8',
+    edgeLeft: '#04698C',
+    edgeRight: '#1CA2D1',
+    accent: '#0082AC',
+    badgeBgLight: '#E0F5FC',
+    badgeTextLight: '#04688A',
+    badgeBgDark: '#053142',
+    badgeTextDark: '#7AD8F7',
     glyph: 'shield',
   },
   {
@@ -117,30 +120,30 @@ const LAYERS: LayerSpec[] = [
     name: 'Metadata',
     badge: 'Single source',
     packages: '@adobe/spectrum-wc-metadata · DESIGN.md · llms.txt',
-    summary:
-      'Compiles components, tokens, icons, examples, and migrations from CEM.',
+    summary: 'Compiles components, tokens, icons, examples, and migrations from CEM.',
     readers: 'Every layer above, plus context-fetching agents',
     href: '?path=/docs/ai-and-tooling-design-md--docs',
-    topLight: '#ECF9F5',
-    topDark: '#103029',
-    leftEdge: '#056A58',
-    rightEdge: '#129880',
-    stroke: '#07826C',
-    accent: '#07826C',
-    badgeLight: '#056E5B',
-    badgeDark: '#4DE0C1',
+    gradStart: '#18B874',
+    gradEnd: '#05834E',
+    edgeLeft: '#036B42',
+    edgeRight: '#11A064',
+    accent: '#05834E',
+    badgeBgLight: '#D7F7E1',
+    badgeTextLight: '#036E45',
+    badgeBgDark: '#003326',
+    badgeTextDark: '#6BE0A8',
     glyph: 'layers',
   },
 ];
 
-/** Builds rounded isometric diamond top face plus left and right extruded 3D edges. */
+/** Builds sleek rounded isometric diamond top face + extruded glass bevels. */
 function buildIsoSlab(
   cx: number,
   cy: number,
   rx: number,
   ry: number,
   h: number,
-  cornerRatio = 0.08
+  cornerRatio = 0.11
 ) {
   const t = cornerRatio;
   const lerp = (x1: number, y1: number, x2: number, y2: number, k: number) => [
@@ -179,7 +182,7 @@ function buildIsoSlab(
     `M ${L[0]} ${L[1]}`,
     `Q ${L[0]} ${L[1] + 2} ${BL2[0]} ${BL2[1]}`,
     `L ${BL1[0]} ${BL1[1]}`,
-    `Q ${B[0]} ${B[1]} ${B[0]} ${B[1]}`,
+    `L ${B[0]} ${B[1]}`,
     `L ${B[0]} ${B[1] + h}`,
     `L ${BL1[0]} ${BL1[1] + h}`,
     `L ${BL2[0]} ${BL2[1] + h}`,
@@ -220,40 +223,39 @@ function renderLayerGlyph(
       return (
         <g transform={`translate(${x}, ${y})`}>
           <path
-            d="M0 -8 L2.2 -2.2 L8 0 L2.2 2.2 L0 8 L-2.2 2.2 L-8 0 L-2.2 -2.2 Z"
+            d="M0 -8 C0.5 -2.5 2.5 -0.5 8 0 C2.5 0.5 0.5 2.5 0 8 C-0.5 2.5 -2.5 0.5 -8 0 C-2.5 -0.5 -0.5 -2.5 0 -8 Z"
             fill={color}
-            opacity="0.9"
           />
         </g>
       );
     case 'plug':
       return (
         <g transform={`translate(${x}, ${y})`} {...common}>
-          <path d="M-4 -6 V-1 M4 -6 V-1" />
-          <path d="M-6 -1 H6 V2 A6 6 0 0 1 -6 2 Z" />
-          <path d="M0 8 V5" />
+          <path d="M-3.5 -6 V-1.5 M3.5 -6 V-1.5" />
+          <path d="M-5.5 -1.5 H5.5 V1.5 A5.5 5.5 0 0 1 -5.5 1.5 Z" />
+          <path d="M0 7.5 V4.5" />
         </g>
       );
     case 'terminal':
       return (
         <g transform={`translate(${x}, ${y})`} {...common}>
-          <path d="M-6 -4 L-1 0 L-6 4" />
-          <path d="M1 4 H7" />
+          <path d="M-5.5 -3.5 L-1 0 L-5.5 3.5" />
+          <path d="M1.5 3.5 H6.5" />
         </g>
       );
     case 'shield':
       return (
         <g transform={`translate(${x}, ${y})`} {...common}>
-          <path d="M0 -8 L7 -5 V0 C7 4.5 3.8 7 0 8.5 C-3.8 7 -7 4.5 -7 0 V-5 Z" />
-          <path d="M-3 0.5 L-0.8 2.8 L3.5 -2" />
+          <path d="M0 -7.5 L6.5 -4.5 V0 C6.5 4.2 3.5 6.8 0 8 C-3.5 6.8 -6.5 4.2 -6.5 0 V-4.5 Z" />
+          <path d="M-2.8 0.5 L-0.7 2.6 L3.2 -1.8" />
         </g>
       );
     case 'layers':
       return (
         <g transform={`translate(${x}, ${y})`} {...common}>
-          <path d="M0 -7 L8 -3 L0 1 L-8 -3 Z" />
-          <path d="M-8 1 L0 5 L8 1" />
-          <path d="M-8 5 L0 9 L8 5" />
+          <path d="M0 -6.5 L7.5 -2.8 L0 0.8 L-7.5 -2.8 Z" />
+          <path d="M-7.5 1.2 L0 4.8 L7.5 1.2" />
+          <path d="M-7.5 5 L0 8.5 L7.5 5" />
         </g>
       );
   }
@@ -263,16 +265,17 @@ export const FiveLayersDiagram = () => {
   const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
   const [activeId, setActiveId] = useState<number | null>(null);
 
-  const selectedLayer = LAYERS.find((layer) => layer.id === activeId) ?? null;
+  const selectedLayer =
+    LAYERS.find((layer) => layer.id === activeId) ?? null;
 
-  const cx = 258;
+  const cx = 252;
   const rx = 160;
   const ry = 44;
-  const slabHeight = 15;
-  const baseY = 76;
+  const slabHeight = 12;
+  const baseY = 74;
   const stepY = 82;
   const foundationY = baseY + LAYERS.length * stepY + 2;
-  const foundation = buildIsoSlab(cx, foundationY, rx + 8, ry + 2, 9, 0.08);
+  const foundation = buildIsoSlab(cx, foundationY, rx + 8, ry + 2, 7, 0.11);
 
   return (
     <figure
@@ -281,10 +284,9 @@ export const FiveLayersDiagram = () => {
     >
       <div className="swc-FiveLayers-header">
         <div>
-          <p className="swc-FiveLayers-eyebrow">Policy compiler architecture</p>
+          <p className="swc-FiveLayers-eyebrow">Spectrum 2 · Agent harness</p>
           <p className="swc-FiveLayers-subtitle">
-            Dependencies flow strictly upward from one source of truth. Select
-            any layer to inspect it.
+            Dependencies flow strictly upward from one source of truth. Select any layer to inspect it.
           </p>
         </div>
         <div
@@ -315,100 +317,143 @@ export const FiveLayersDiagram = () => {
         <div className="swc-FiveLayers-canvas">
           <svg
             className="swc-FiveLayers-svg"
-            viewBox="0 0 920 560"
+            viewBox="0 0 920 558"
             role="img"
             aria-label="3D isometric stack of the five SWC AI harness layers from Metadata at the base up to Skills and hooks at the top"
           >
             <defs>
+              <radialGradient id="swc-fl-glow-top" cx="30%" cy="22%" r="36%">
+                <stop offset="0%" stopColor="#F03823" stopOpacity="0.13" />
+                <stop offset="50%" stopColor="#C832E5" stopOpacity="0.09" />
+                <stop offset="100%" stopColor="#C832E5" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="swc-fl-glow-bot" cx="28%" cy="72%" r="38%">
+                <stop offset="0%" stopColor="#3B63FB" stopOpacity="0.12" />
+                <stop offset="55%" stopColor="#18B874" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="#18B874" stopOpacity="0" />
+              </radialGradient>
+
               <linearGradient
                 id="swc-fl-rail"
                 gradientUnits="userSpaceOnUse"
-                x1="54"
+                x1="46"
                 y1={foundationY}
-                x2="54"
+                x2="46"
                 y2={baseY}
               >
-                <stop offset="0%" stopColor="#07826C" />
-                <stop offset="25%" stopColor="#0B83AE" />
+                <stop offset="0%" stopColor="#05834E" />
+                <stop offset="25%" stopColor="#0082AC" />
                 <stop offset="50%" stopColor="#3B63FB" />
-                <stop offset="75%" stopColor="#7A43E8" />
-                <stop offset="100%" stopColor="#C027A8" />
+                <stop offset="75%" stopColor="#893DE7" />
+                <stop offset="100%" stopColor="#E52B4B" />
               </linearGradient>
+
+              {LAYERS.map((layer) => (
+                <React.Fragment key={`defs-${layer.id}`}>
+                  <linearGradient
+                    id={`swc-fl-rim-${layer.id}`}
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stopColor={layer.gradStart} />
+                    <stop offset="100%" stopColor={layer.gradEnd} />
+                  </linearGradient>
+                  <linearGradient
+                    id={`swc-fl-sheen-${layer.id}`}
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="100%"
+                  >
+                    <stop offset="0%" stopColor={layer.gradStart} stopOpacity="0.22" />
+                    <stop offset="55%" stopColor={layer.gradEnd} stopOpacity="0.06" />
+                    <stop offset="100%" stopColor={layer.gradEnd} stopOpacity="0.16" />
+                  </linearGradient>
+                  <linearGradient
+                    id={`swc-fl-edgeR-${layer.id}`}
+                    x1="0%"
+                    y1="0%"
+                    x2="100%"
+                    y2="0%"
+                  >
+                    <stop offset="0%" stopColor={layer.edgeLeft} />
+                    <stop offset="100%" stopColor={layer.edgeRight} />
+                  </linearGradient>
+                </React.Fragment>
+              ))}
+
               <filter
                 id="swc-fl-shadow"
                 x="-15%"
                 y="-15%"
                 width="130%"
-                height="145%"
+                height="150%"
               >
                 <feDropShadow
                   dx="0"
-                  dy="8"
-                  stdDeviation="6"
-                  floodColor="#0B1220"
-                  floodOpacity="0.14"
+                  dy="9"
+                  stdDeviation="8"
+                  floodColor="#000000"
+                  floodOpacity="0.12"
                 />
               </filter>
             </defs>
 
-            {/* Left one-way dependency rail */}
+            <rect x="0" y="0" width="500" height="558" fill="url(#swc-fl-glow-top)" />
+            <rect x="0" y="0" width="500" height="558" fill="url(#swc-fl-glow-bot)" />
+
             <g className="swc-FiveLayers-rail" aria-hidden="true">
               <line
-                x1="54"
+                x1="46"
                 y1={foundationY - 4}
-                x2="54"
+                x2="46"
                 y2={baseY + 2}
                 stroke="url(#swc-fl-rail)"
-                strokeWidth="2.5"
+                strokeWidth="2"
                 strokeLinecap="round"
               />
               <polygon
-                points={`54,${baseY - 10} 48,${baseY + 3} 60,${baseY + 3}`}
-                fill="#C027A8"
+                points={`46,${baseY - 9} 40.5,${baseY + 3} 51.5,${baseY + 3}`}
+                fill="#E52B4B"
               />
               {[1, 2, 3, 4].map((step) => {
-                const arrowY = baseY + step * stepY - stepY / 2 + 6;
+                const arrowY = baseY + step * stepY - stepY / 2 + 4;
                 return (
                   <path
                     key={step}
-                    d={`M 49 ${arrowY + 4} L 54 ${arrowY - 2} L 59 ${arrowY + 4}`}
+                    d={`M 41.5 ${arrowY + 4} L 46 ${arrowY - 1.5} L 50.5 ${arrowY + 4}`}
                     fill="none"
                     stroke="url(#swc-fl-rail)"
-                    strokeWidth="2"
+                    strokeWidth="1.8"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                 );
               })}
               <text
-                x="34"
+                x="26"
                 y={(baseY + foundationY) / 2}
                 textAnchor="middle"
                 className="swc-FiveLayers-railLabel"
-                transform={`rotate(-90 34 ${(baseY + foundationY) / 2})`}
+                transform={`rotate(-90 26 ${(baseY + foundationY) / 2})`}
               >
                 ONE-WAY COMPILATION · NO DUPLICATE RULES
               </text>
             </g>
 
-            {/* Foundation baseplate: Component source + tokens -> CEM */}
             <g className="swc-FiveLayers-foundation">
-              <path
-                d={foundation.leftEdge}
-                className="swc-FiveLayers-baseEdgeLeft"
-              />
-              <path
-                d={foundation.rightEdge}
-                className="swc-FiveLayers-baseEdgeRight"
-              />
+              <path d={foundation.leftEdge} className="swc-FiveLayers-baseEdgeLeft" />
+              <path d={foundation.rightEdge} className="swc-FiveLayers-baseEdgeRight" />
               <path
                 d={foundation.top}
                 className="swc-FiveLayers-baseTop"
-                strokeDasharray="6 4"
+                strokeDasharray="5 4"
               />
               <text
                 x={cx}
-                y={foundationY + 5}
+                y={foundationY + 4}
                 textAnchor="middle"
                 className="swc-FiveLayers-baseText"
               >
@@ -416,40 +461,38 @@ export const FiveLayersDiagram = () => {
               </text>
               <line
                 x1={cx + rx + 12}
-                y1={foundationY + 2}
-                x2="472"
-                y2={foundationY + 2}
+                y1={foundationY + 1}
+                x2="466"
+                y2={foundationY + 1}
                 className="swc-FiveLayers-leaderMuted"
                 strokeDasharray="4 4"
               />
               <rect
-                x="476"
+                x="472"
                 y={foundationY - 18}
-                width="420"
+                width="428"
                 height="38"
-                rx="10"
+                rx="12"
                 className="swc-FiveLayers-baseCard"
               />
               <text
-                x="492"
+                x="488"
                 y={foundationY + 5}
                 className="swc-FiveLayers-baseCardText"
               >
-                Input: component source, design tokens &amp;
-                custom-elements.json
+                Input: component source, Spectrum 2 tokens &amp; custom-elements.json
               </text>
             </g>
 
-            {/* Render layers bottom-to-top so upper slabs overlap lower ones naturally */}
             {[...LAYERS].reverse().map((layer) => {
-              const stackIndex = 5 - layer.id; // 0 = top (Layer 5), 4 = bottom (Layer 1)
+              const stackIndex = 5 - layer.id;
               const cy = baseY + stackIndex * stepY;
               const isActive = activeId === layer.id;
               const isDimmed = activeId !== null && !isActive;
-              const lift = isActive ? -7 : 0;
-              const slab = buildIsoSlab(cx, cy, rx, ry, slabHeight, 0.09);
-              const innerSlab = buildIsoSlab(cx, cy, rx - 14, ry - 6, 0, 0.08);
-              const cardY = cy - 30;
+              const lift = isActive ? -6 : 0;
+              const slab = buildIsoSlab(cx, cy, rx, ry, slabHeight, 0.11);
+              const innerSlab = buildIsoSlab(cx, cy, rx - 10, ry - 4, 0, 0.1);
+              const cardY = cy - 31;
 
               return (
                 <g
@@ -475,41 +518,45 @@ export const FiveLayersDiagram = () => {
                     }
                   }}
                 >
-                  {/* Animated 3D isometric slab */}
                   <g
                     className="swc-FiveLayers-slab"
                     style={{
                       transform: `translateY(${lift}px)`,
-                      ['--layer-top-light' as string]: layer.topLight,
-                      ['--layer-top-dark' as string]: layer.topDark,
+                      ['--layer-badge-bg-light' as string]: layer.badgeBgLight,
+                      ['--layer-badge-text-light' as string]: layer.badgeTextLight,
+                      ['--layer-badge-bg-dark' as string]: layer.badgeBgDark,
+                      ['--layer-badge-text-dark' as string]: layer.badgeTextDark,
                     }}
                     filter="url(#swc-fl-shadow)"
                   >
-                    <path d={slab.leftEdge} fill={layer.leftEdge} />
-                    <path d={slab.rightEdge} fill={layer.rightEdge} />
+                    <path d={slab.leftEdge} fill={layer.edgeLeft} />
+                    <path
+                      d={slab.rightEdge}
+                      fill={`url(#swc-fl-edgeR-${layer.id})`}
+                    />
+                    <path d={slab.top} className="swc-FiveLayers-slabBase" />
                     <path
                       d={slab.top}
-                      className="swc-FiveLayers-slabTop"
-                      stroke={layer.stroke}
-                      strokeWidth={isActive ? 2.2 : 1.5}
+                      fill={`url(#swc-fl-sheen-${layer.id})`}
+                      stroke={`url(#swc-fl-rim-${layer.id})`}
+                      strokeWidth={isActive ? 2.2 : 1.4}
                     />
                     <path
                       d={innerSlab.top}
                       fill="none"
-                      stroke={layer.stroke}
-                      strokeOpacity="0.22"
-                      strokeWidth="1"
+                      stroke="#FFFFFF"
+                      strokeOpacity="0.32"
+                      strokeWidth="0.9"
                     />
 
-                    {/* Subtle front-face layer number chip on top slab */}
-                    <g transform={`translate(${cx - 88}, ${cy + 1})`}>
+                    <g transform={`translate(${cx - 90}, ${cy})`}>
                       <rect
-                        x="-17"
-                        y="-11"
-                        width="34"
-                        height="22"
-                        rx="11"
-                        fill={layer.accent}
+                        x="-16"
+                        y="-10.5"
+                        width="32"
+                        height="21"
+                        rx="10.5"
+                        fill={`url(#swc-fl-rim-${layer.id})`}
                       />
                       <text
                         x="0"
@@ -521,7 +568,6 @@ export const FiveLayersDiagram = () => {
                       </text>
                     </g>
 
-                    {/* Isometric center label & icon */}
                     {renderLayerGlyph(layer.glyph, cx + 92, cy, layer.accent)}
                     <text
                       x={cx + 2}
@@ -533,69 +579,72 @@ export const FiveLayersDiagram = () => {
                     </text>
                   </g>
 
-                  {/* Connector leader line */}
                   <line
                     x1={cx + rx + 4}
-                    y1={cy + 2 + lift}
-                    x2="472"
-                    y2={cy + 2}
-                    stroke={layer.stroke}
-                    strokeWidth={isActive ? 2.2 : 1.4}
-                    strokeOpacity={isActive ? 1 : 0.65}
+                    y1={cy + 1 + lift}
+                    x2="466"
+                    y2={cy + 1}
+                    stroke={layer.accent}
+                    strokeWidth={isActive ? 2 : 1.25}
+                    strokeOpacity={isActive ? 0.95 : 0.45}
                   />
                   <circle
                     cx={cx + rx + 4}
-                    cy={cy + 2 + lift}
-                    r={isActive ? 4.5 : 3.5}
+                    cy={cy + 1 + lift}
+                    r={isActive ? 4 : 3}
                     fill={layer.accent}
                   />
-                  <circle cx="472" cy={cy + 2} r="3" fill={layer.accent} />
+                  <circle
+                    cx="466"
+                    cy={cy + 1}
+                    r="2.75"
+                    fill={layer.accent}
+                    fillOpacity={isActive ? 1 : 0.65}
+                  />
 
-                  {/* Right-hand callout card */}
                   <g
                     className="swc-FiveLayers-callout"
                     style={{
-                      ['--layer-badge-light' as string]: layer.badgeLight,
-                      ['--layer-badge-dark' as string]: layer.badgeDark,
+                      ['--layer-badge-bg-light' as string]: layer.badgeBgLight,
+                      ['--layer-badge-text-light' as string]: layer.badgeTextLight,
+                      ['--layer-badge-bg-dark' as string]: layer.badgeBgDark,
+                      ['--layer-badge-text-dark' as string]: layer.badgeTextDark,
                     }}
                   >
                     <rect
-                      x="476"
+                      x="472"
                       y={cardY}
-                      width="420"
+                      width="428"
                       height="64"
-                      rx="12"
+                      rx="14"
                       className="swc-FiveLayers-cardBg"
                       stroke={isActive ? layer.accent : undefined}
-                      strokeWidth={isActive ? 2 : 1}
+                      strokeWidth={isActive ? 1.8 : 1}
                     />
-                    <rect
-                      x="476"
-                      y={cardY + 10}
-                      width="4"
-                      height="44"
-                      rx="2"
-                      fill={layer.accent}
+                    <circle
+                      cx="490"
+                      cy={cardY + 17}
+                      r="4.5"
+                      fill={`url(#swc-fl-rim-${layer.id})`}
                     />
                     <text
-                      x="492"
+                      x="503"
                       y={cardY + 21}
                       className="swc-FiveLayers-cardTitle"
                     >
                       {layer.id}. {layer.name}
                     </text>
-                    <g transform={`translate(882, ${cardY + 17})`}>
+                    <g transform={`translate(886, ${cardY + 17})`}>
                       <rect
-                        x="-124"
+                        x="-120"
                         y="-10"
-                        width="124"
+                        width="120"
                         height="20"
-                        rx="10"
-                        fill={layer.accent}
-                        fillOpacity="0.16"
+                        rx="6"
+                        className="swc-FiveLayers-cardBadgeBg"
                       />
                       <text
-                        x="-62"
+                        x="-60"
                         y="3.5"
                         textAnchor="middle"
                         className="swc-FiveLayers-cardBadge"
@@ -604,15 +653,15 @@ export const FiveLayersDiagram = () => {
                       </text>
                     </g>
                     <text
-                      x="492"
-                      y={cardY + 38}
+                      x="488"
+                      y={cardY + 39}
                       className="swc-FiveLayers-cardPkg"
                     >
                       {layer.packages}
                     </text>
                     <text
-                      x="492"
-                      y={cardY + 53}
+                      x="488"
+                      y={cardY + 54}
                       className="swc-FiveLayers-cardDesc"
                     >
                       {layer.summary}
@@ -632,7 +681,15 @@ export const FiveLayersDiagram = () => {
                 <button
                   type="button"
                   className={`swc-FiveLayers-band ${isActive ? 'is-active' : ''}`}
-                  style={{ ['--layer-accent' as string]: layer.accent }}
+                  style={{
+                    ['--layer-accent' as string]: layer.accent,
+                    ['--layer-grad-start' as string]: layer.gradStart,
+                    ['--layer-grad-end' as string]: layer.gradEnd,
+                    ['--layer-badge-bg-light' as string]: layer.badgeBgLight,
+                    ['--layer-badge-text-light' as string]: layer.badgeTextLight,
+                    ['--layer-badge-bg-dark' as string]: layer.badgeBgDark,
+                    ['--layer-badge-text-dark' as string]: layer.badgeTextDark,
+                  }}
                   aria-pressed={isActive}
                   onMouseEnter={() => setActiveId(layer.id)}
                   onMouseLeave={() => setActiveId(null)}
@@ -679,7 +736,9 @@ export const FiveLayersDiagram = () => {
           <>
             <span
               className="swc-FiveLayers-inspectorDot"
-              style={{ background: selectedLayer.accent }}
+              style={{
+                background: `linear-gradient(135deg, ${selectedLayer.gradStart}, ${selectedLayer.gradEnd})`,
+              }}
             />
             <span>
               <strong>

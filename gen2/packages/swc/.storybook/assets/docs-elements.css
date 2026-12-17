@@ -361,9 +361,8 @@
 .swc-FiveLayers-toggle {
   display: inline-flex;
   padding: 3px;
-  background: token("gray-100");
-  border: token("border-width-100") solid token("gray-300");
-  border-radius: token("corner-radius-300");
+  background: token("gray-200");
+  border-radius: token("corner-radius-full");
 }
 
 .swc-FiveLayers-toggleBtn {
@@ -375,13 +374,13 @@
   color: token("neutral-subdued-content-color-default");
   background: transparent;
   border: 0;
-  border-radius: token("corner-radius-200");
+  border-radius: token("corner-radius-full");
   cursor: pointer;
 
   &[aria-pressed="true"] {
     color: token("neutral-content-color-default");
     background: token("background-layer-2-color");
-    box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
   }
 
   &:focus-visible {
@@ -472,8 +471,9 @@
   transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.swc-FiveLayers-slabTop {
-  fill: light-dark(var(--layer-top-light), var(--layer-top-dark));
+.swc-FiveLayers-slabBase {
+  fill: token("background-layer-2-color");
+  fill-opacity: 0.92;
 }
 
 .swc-FiveLayers-slabNum {
@@ -494,10 +494,14 @@
   fill: token("neutral-content-color-default");
 }
 
+.swc-FiveLayers-cardBadgeBg {
+  fill: light-dark(var(--layer-badge-bg-light), var(--layer-badge-bg-dark));
+}
+
 .swc-FiveLayers-cardBadge {
   font-size: token("font-size-50");
   font-weight: token("bold-font-weight");
-  fill: light-dark(var(--layer-badge-light), var(--layer-badge-dark));
+  fill: light-dark(var(--layer-badge-text-light), var(--layer-badge-text-dark));
 }
 
 .swc-FiveLayers-cardPkg {
@@ -529,8 +533,7 @@
   text-align: start;
   background: token("background-layer-2-color");
   border: token("border-width-100") solid token("gray-300");
-  border-inline-start: 4px solid var(--layer-accent);
-  border-radius: token("corner-radius-300");
+  border-radius: token("corner-radius-500");
   cursor: pointer;
 
   &:hover,
@@ -554,8 +557,8 @@
   font-size: token("body-size-xs");
   font-weight: token("bold-font-weight");
   color: token("transparent-static-white-1000");
-  background: var(--layer-accent);
-  border-radius: 999px;
+  background: linear-gradient(135deg, var(--layer-grad-start), var(--layer-grad-end));
+  border-radius: token("corner-radius-full");
 }
 
 .swc-FiveLayers-bandMain {
@@ -576,13 +579,13 @@
 }
 
 .swc-FiveLayers-bandBadge {
-  padding-block: 1px;
+  padding-block: 2px;
   padding-inline: token("spacing-100");
   font-size: token("body-size-xs");
   font-weight: token("bold-font-weight");
-  color: var(--layer-accent);
-  background: color-mix(in srgb, var(--layer-accent) 12%, transparent);
-  border-radius: 999px;
+  color: light-dark(var(--layer-badge-text-light), var(--layer-badge-text-dark));
+  background: light-dark(var(--layer-badge-bg-light), var(--layer-badge-bg-dark));
+  border-radius: token("corner-radius-200");
 }
 
 .swc-FiveLayers-bandPkg {
@@ -653,7 +656,7 @@
 }
 
 @media (forced-colors: active) {
-  .swc-FiveLayers-slabTop,
+  .swc-FiveLayers-slabBase,
   .swc-FiveLayers-cardBg,
   .swc-FiveLayers-baseTop,
   .swc-FiveLayers-baseCard {
