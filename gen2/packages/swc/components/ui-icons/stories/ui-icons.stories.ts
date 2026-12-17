@@ -16,11 +16,11 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   ICON_VALID_SIZES,
   type IconSize,
-} from '@adobe/spectrum-wc-core/components/icon';
+} from '@adobe/spectrum-wc-core/components/icon/Icon.types.js';
 
 import '@adobe/spectrum-wc/components/ui-icons/swc-ui-icon.js';
 
-import { UI_ICONS, type UiIconName } from '../icon-set/index.js';
+import { UI_ICONS, type UiIconName } from '../icon-set.js';
 
 // ────────────────
 //    METADATA
@@ -42,6 +42,7 @@ const meta: Meta = {
   parameters: {
     docs: {
       subtitle: `The Spectrum UI icon set, rendered by the swc-ui-icon element.`,
+      packagePath: 'components/ui-icons',
     },
     missingDesignDocs: true,
   },
