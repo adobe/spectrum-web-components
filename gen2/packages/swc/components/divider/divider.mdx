@@ -37,7 +37,7 @@ The default **horizontal** divider separates vertically stacked content, such as
 
 Use a horizontal divider in block flow or a flex column, and a vertical divider in a flex or grid row, where it fills the row's height automatically. A mismatch still renders, with side effects:
 
-- A horizontal divider in a row keeps its minimum width and pushes its siblings out.
+- A horizontal divider in a row shares the row with its siblings, and can shrink to its `16px` minimum width.
 - A vertical divider in a flex column sits at the start instead of centering.
 
 Other things to know:

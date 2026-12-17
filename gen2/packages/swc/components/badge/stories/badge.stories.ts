@@ -13,7 +13,7 @@
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
-import { Badge } from '@adobe/spectrum-wc/badge';
+import { Badge } from '@adobe/spectrum-wc/components/badge.js';
 import {
   BADGE_VALID_SIZES,
   BADGE_VARIANTS,
@@ -24,7 +24,7 @@ import {
   type BadgeSize,
   FIXED_VALUES,
   type FixedValues,
-} from '@adobe/spectrum-wc-core/components/badge/index.js';
+} from '@adobe/spectrum-wc-core/components/badge/Badge.types.js';
 
 import '@adobe/spectrum-wc/components/badge/swc-badge.js';
 import '@adobe/spectrum-wc-icons/swc-icon-alert-triangle.js';
