@@ -19,12 +19,12 @@ import {
   TOAST_VARIANTS,
   type ToastVariant,
 } from '@adobe/spectrum-wc-core/components/toast/Toast.types.js';
+import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast/ToastQueue.js';
 import {
   TOAST_REGION_PLACEMENTS,
   type ToastQueueOptions,
   type ToastRegionPlacement,
 } from '@adobe/spectrum-wc-core/components/toast/ToastRegion.types.js';
-import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast/ToastQueue.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/toast/swc-toast.js';
