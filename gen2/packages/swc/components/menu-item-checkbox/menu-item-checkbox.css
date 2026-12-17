@@ -1,0 +1,133 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+/* Styles for the checkbox indicator inside `swc-menu-item-checkbox`, layered
+ * on top of `menu-item.css` which owns the row chrome, grid areas, and states. */
+
+.swc-MenuItemCheckbox-box {
+  --_swc-menu-item-selection-size: var(--swc-menu-item-checkbox-size, token("control-size-medium"));
+
+  inline-size: var(--_swc-menu-item-selection-size);
+  block-size: var(--_swc-menu-item-selection-size);
+  color: var(--swc-menu-item-checkbox-checkmark-color, token("gray-25"));
+  background-color: transparent;
+  border: token("border-width-200") solid var(--swc-menu-item-checkbox-border-color-default, token("neutral-content-color-default"));
+  border-radius: var(--swc-menu-item-checkbox-corner-radius, token("corner-radius-small-size-medium"));
+  transition-timing-function: token("animation-ease-in-out");
+  transition-duration: token("animation-duration-100");
+  transition-property: background-color, border-color;
+}
+
+.swc-MenuItemCheckbox-checkmark {
+  --swc-icon-color: currentcolor;
+
+  display: flex;
+}
+
+/* ── Sizes ────────────────────────────────────────── */
+
+:host([size="s"]) {
+  --swc-menu-item-checkbox-size: token("control-size-small");
+  --swc-menu-item-checkbox-corner-radius: token("corner-radius-small-size-small");
+}
+
+:host([size="l"]) {
+  --swc-menu-item-checkbox-size: token("control-size-large");
+  --swc-menu-item-checkbox-corner-radius: token("corner-radius-small-size-large");
+}
+
+:host([size="xl"]) {
+  --swc-menu-item-checkbox-size: token("control-size-extra-large");
+  --swc-menu-item-checkbox-corner-radius: token("corner-radius-small-size-extra-large");
+}
+
+/* ── States ───────────────────────────────────────── */
+
+:host([checked]) .swc-MenuItemCheckbox-box {
+  background-color: var(--swc-menu-item-checkbox-background-color-checked-default, token("neutral-background-color-selected-default"));
+  border-color: transparent;
+}
+
+:host([disabled]) .swc-MenuItemCheckbox-box {
+  border-color: var(--swc-menu-item-checkbox-border-color-disabled, token("disabled-content-color"));
+}
+
+:host([checked][disabled]) .swc-MenuItemCheckbox-box {
+  background-color: var(--swc-menu-item-checkbox-background-color-checked-disabled, token("disabled-content-color"));
+  border-color: transparent;
+}
+
+:host(:hover[pointer-focus]:where(:not([disabled]))) .swc-MenuItemCheckbox-box {
+  border-color: var(--swc-menu-item-checkbox-border-color-hover, token("neutral-content-color-hover"));
+}
+
+:host(:focus-visible:not([disabled]):where(:not([pointer-focus]))) .swc-MenuItemCheckbox-box {
+  border-color: var(--swc-menu-item-checkbox-border-color-focus, token("neutral-content-color-key-focus"));
+}
+
+:host(:active:not([disabled])) .swc-MenuItemCheckbox-box {
+  border-color: var(--swc-menu-item-checkbox-border-color-down, token("neutral-content-color-down"));
+}
+
+:host([checked]:hover[pointer-focus]:where(:not([disabled]))) .swc-MenuItemCheckbox-box {
+  background-color: var(--swc-menu-item-checkbox-background-color-checked-hover, token("neutral-background-color-selected-hover"));
+  border-color: transparent;
+}
+
+:host([checked]:focus-visible:not([disabled]):where(:not([pointer-focus]))) .swc-MenuItemCheckbox-box {
+  background-color: var(--swc-menu-item-checkbox-background-color-checked-focus, token("neutral-background-color-selected-key-focus"));
+  border-color: transparent;
+}
+
+:host([checked]:active:not([disabled])) .swc-MenuItemCheckbox-box {
+  background-color: var(--swc-menu-item-checkbox-background-color-checked-down, token("neutral-background-color-selected-down"));
+  border-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swc-MenuItemCheckbox-box {
+    transition-duration: 0ms;
+  }
+}
+
+@media (forced-colors: active) {
+  .swc-MenuItemCheckbox-box {
+    border-color: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  :host([checked]) .swc-MenuItemCheckbox-box {
+    color: HighlightText;
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
+  :host([disabled]) .swc-MenuItemCheckbox-box {
+    border-color: GrayText;
+  }
+
+  :host([checked][disabled]) .swc-MenuItemCheckbox-box {
+    color: Canvas;
+    background-color: GrayText;
+    border-color: GrayText;
+  }
+
+  :host([pointer-focus]:hover:not([disabled])) .swc-MenuItemCheckbox-box {
+    border-color: HighlightText;
+  }
+
+  :host([checked][pointer-focus]:hover:not([disabled])) .swc-MenuItemCheckbox-box {
+    color: Highlight;
+    background-color: HighlightText;
+    border-color: HighlightText;
+  }
+}

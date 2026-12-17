@@ -117,6 +117,7 @@
     - [Menu item migration plan](menu-item/migration-plan.md)
 - Menu Item Checkbox
     - [Menu item checkbox component accessibility specification](menu-item-checkbox/component-accessibility-specification.md)
+    - [Menu item checkbox migration plan](menu-item-checkbox/migration-plan.md)
 - Menu Item Link
     - [Menu item link component accessibility specification](menu-item-link/component-accessibility-specification.md)
 - Menu Item Radio

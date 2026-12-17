@@ -20,6 +20,12 @@ alwaysApply: false
 
 **Fix proposals must account for all variant states:** A fix that adds a property to size override blocks may break the icon state if that same property is already being set to a different value by a `:has()` rule. Think through the full set of states (no icon, with icon, icon-only) before proposing a change.
 
+**Use single-line CSS section banners (`/* ── Label ──── */`) when there is no rationale:** Stylelint's `swc/section-banner` rule flags multi-line banners without explanatory prose (for example `/* ── ... \n * SIZES \n * ── */`). Even when copying from an older stylesheet like `menu-item.css`, use the single-line form `/* ── Sizes ────────────────────────────────────────── */` unless the banner includes a multi-line rationale.
+
+**Use state-scoped custom properties (`-default`, `-hover`, `-focus`, `-down`, `-disabled`) on internal sub-elements:** Never expose one shared custom property (like `--swc-menu-item-checkbox-border-color`) and override it inside `:host(:hover)` / `:host(:focus-visible)` / `:host(:active)` / `:host([disabled])` — if a consumer overrides that single property on the host, it clobbers every state. Expose per-state properties and consume each directly inside its state rule on the internal element.
+
+**Run Stylelint without cache (or `yarn tokens:fix`) when adding new `token()` calls:** `swc/valid-token` rejects renamed tokens (for example, `checkbox-control-size-*` was renamed to `control-size-*`). Cached `yarn lint:styles` runs can miss token-validator updates, so run `yarn stylelint --no-cache <file>` (or `yarn tokens:fix`) before pushing.
+
 ## CI / build
 
 **Stylelint/prettier rewrites files substantially after commits:** The linter hook may revert manual splits back to shorthands, change default scale tokens, or remove entire CSS patterns. Always re-read the file after a commit before writing memory or validation docs — the on-disk state may differ significantly from what was written.

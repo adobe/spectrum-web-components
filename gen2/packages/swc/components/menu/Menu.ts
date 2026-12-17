@@ -15,6 +15,7 @@ import { CSSResultArray, html, TemplateResult } from 'lit';
 import { MenuBase } from '@adobe/spectrum-wc-core/components/menu/Menu.base.js';
 
 import { MenuItem } from '../menu-item/MenuItem.js';
+import { MenuItemCheckbox } from '../menu-item-checkbox/MenuItemCheckbox.js';
 import { MenuSeparator } from '../menu-separator/MenuSeparator.js';
 
 import anchoredOverlayStyles from '../../stylesheets/_lit-styles/anchored-overlay.css';
@@ -52,7 +53,11 @@ import styles from './menu.css';
  */
 export class Menu extends MenuBase {
   public static override readonly tagName = 'swc-menu';
-  public static override readonly dependencies = [MenuItem, MenuSeparator];
+  public static override readonly dependencies = [
+    MenuItem,
+    MenuItemCheckbox,
+    MenuSeparator,
+  ];
 
   public static override get styles(): CSSResultArray {
     return [anchoredOverlayStyles, styles];
