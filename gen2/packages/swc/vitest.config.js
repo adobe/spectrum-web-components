@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { configDefaults, defineConfig, mergeConfig } from 'vitest/config';
 
+import { replayCommands } from '../../formal/tools/replay-commands.mjs';
 import viteConfig from './vite.config.ts';
 
 const coverageThresholds = JSON.parse(
@@ -99,6 +100,12 @@ export default mergeConfig(
           '**/node_modules/**',
           '**/dist/**',
           '**/*.d.ts',
+          // Pure kernels and reducers that `yarn test:formal` checks with
+          // property tests, Z3 proofs, and oracle comparisons (node:test,
+          // which this run doesn't measure).
+          '**/packages/core/utils/{assert,branded-numbers,range-normalization,snap-to-step}.ts',
+          '**/packages/core/components/popover/popover-lifecycle.ts',
+          '**/packages/core/components/menu/menu-keyboard.machine.ts',
         ],
         // Aggregate thresholds per area, with branches. Values live in
         // coverage-thresholds.json, which `scripts/check-coverage.mjs` also
@@ -180,6 +187,35 @@ export default mergeConfig(
               instances: resolvedBrowserInstances,
             },
             globals: true,
+          },
+        },
+        // Replays the Quint model traces against the real components
+        // (`gen2/formal/replay`). The global setup writes the traces to the
+        // gitignored `gen2/formal/traces` first. Run it with
+        // `yarn test:formal:replay`; see `gen2/formal/README.md`.
+        {
+          extends: true,
+          test: {
+            name: 'formal-replay',
+            dir: path.resolve(dirname, '../../formal/replay'),
+            globalSetup: [
+              path.resolve(dirname, '../../formal/tools/quint.mjs'),
+            ],
+            include: ['**/*.test.ts'],
+            browser: {
+              enabled: true,
+              provider: playwright(
+                browserChannel
+                  ? { launchOptions: { channel: browserChannel } }
+                  : undefined
+              ),
+              headless: true,
+              // Copies: Vitest names each instance object after its project.
+              instances: resolvedBrowserInstances.map((instance) => ({
+                ...instance,
+              })),
+              commands: replayCommands,
+            },
           },
         },
         // Node tests for core logic; see vitest.unit.config.js.

@@ -131,6 +131,10 @@ export const NameSourcePrecedence: Story = {
       exclude: {
         label: ['#labelling-mixin-labelledby-host'],
       },
+      reasons: {
+        label:
+          'axe-core cannot read the ariaLabelledByElements reflection that accessible-labelledby uses, so it reports a missing label that browsers and assistive technology resolve.',
+      },
     },
   },
 };
@@ -182,6 +186,10 @@ export const ConflictingLabelSources: Story = {
           '#labelling-mixin-conflict-labelledby-host',
           '#labelling-mixin-conflict-labelledby-slot-host',
         ],
+      },
+      reasons: {
+        label:
+          'axe-core cannot read the ariaLabelledByElements reflection that accessible-labelledby uses, so it reports a missing label that browsers and assistive technology resolve.',
       },
     },
   },
@@ -284,6 +292,10 @@ export const OtherDevWarnings: Story = {
           '#labelling-mixin-warn-host-aria',
           '#labelling-mixin-warn-unresolved-labelledby',
         ],
+      },
+      reasons: {
+        label:
+          'Each example is unlabelled on purpose to show a LabellingMixin dev-mode warning.',
       },
     },
   },

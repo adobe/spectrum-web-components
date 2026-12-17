@@ -26,5 +26,6 @@ Shared behavior, validation, and types go in the core base class. Rendering, CSS
 
 - [`packages/core/AGENTS.md`](./packages/core/AGENTS.md): base classes, mixins, controllers, types
 - [`packages/swc/AGENTS.md`](./packages/swc/AGENTS.md) — rendering, CSS, stories, tests
+- [`formal/README.md`](./formal/README.md) — property tests, Z3 proofs, and the Quint models of the overlay protocols (`yarn test:formal`)
 - [`1st-gen/AGENTS.md`](../1st-gen/AGENTS.md) — the generation being replaced
 - [Migration workstream docs](../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/README.md)

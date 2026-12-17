@@ -15,6 +15,8 @@ import { property } from 'lit/decorators.js';
 import { LanguageResolutionController } from '../controllers/language-resolution.js';
 import { SlotPresenceController } from '../controllers/slot-presence-controller/index.js';
 import {
+  ClampedNumber,
+  clampNumber,
   clampProgressValue,
   componentDocsHref,
   isDebug,
@@ -67,7 +69,7 @@ export interface LinearProgressInterface {
   staticColor?: LinearProgressStaticColor | undefined;
   readonly sanitizedMin: number;
   readonly sanitizedMax: number;
-  readonly clampedValue: number;
+  readonly clampedValue: ClampedNumber;
   readonly fillPercent: number;
   readonly formattedValue: string;
   readonly hasLabelSlotContent: boolean;
@@ -246,11 +248,9 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
     /**
      * @internal
      */
-    public get clampedValue(): number {
-      return clampProgressValue(
-        this.value,
-        sanitizeProgressRange(this.minValue, this.maxValue)
-      );
+    public get clampedValue(): ClampedNumber {
+      const range = sanitizeProgressRange(this.minValue, this.maxValue);
+      return clampNumber(clampProgressValue(this.value, range), range);
     }
 
     /**

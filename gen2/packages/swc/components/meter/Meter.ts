@@ -82,7 +82,7 @@ export class Meter extends MeterBase {
     const hasDescription = this.hasDescriptionSlotContent;
     const sanitizedMin = this.sanitizedMin;
     const sanitizedMax = this.sanitizedMax;
-    const clampedValue = this.clampedValue;
+    const clampedValue: number = this.clampedValue;
     const fillPercent = this.fillPercent;
     const formattedValue = this.formattedValue;
     const ariaLabelledBy = hasLabel ? this.labelContainerId : undefined;

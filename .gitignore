@@ -186,3 +186,7 @@ gen2/packages/icons/icon-source/*.svg
 # StrykerJS mutation testing (gen2/packages/swc)
 .stryker-tmp/
 gen2/packages/swc/reports/mutation/
+
+# Quint replay traces, written by `yarn formal:traces` and by the
+# formal-replay Vitest project before it runs (gen2/formal/tools/quint.mjs)
+gen2/formal/traces/

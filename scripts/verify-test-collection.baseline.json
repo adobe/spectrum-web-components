@@ -7,6 +7,10 @@
     "files": 12,
     "tests": 81
   },
+  "@adobe/spectrum-wc:formal-replay": {
+    "files": 2,
+    "tests": 5
+  },
   "@adobe/spectrum-wc:storybook": {
     "files": 167,
     "tests": 1518
@@ -28,8 +32,8 @@
     "tests": 5
   },
   "node:test (root)": {
-    "files": 16,
-    "tests": 150
+    "files": 21,
+    "tests": 200
   },
   "swc-vscode-token": {
     "files": 3,
