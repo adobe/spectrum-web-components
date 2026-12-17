@@ -38,6 +38,7 @@ See [Step 7](../07_add-stories-for-gen2-component.md) for structure and examples
 - [ ] All public API has JSDoc; Storybook shows the main use cases.
 - [ ] For components with size/variant: controls change the component in the canvas; if the attribute comes from a mixin, the SWC class declares it (and CEM was regenerated with `yarn workspace @adobe/spectrum-wc analyze`) so the template applies it.
 - [ ] Migration notes exist when the API is not a direct port.
+- [ ] `yarn validate:docs-claims` passes: every tag, attribute, slot, custom property, and import path that the MDX pages name exists.
 
 ## Common problems and solutions
 

@@ -29,7 +29,7 @@
    - `Component.ts`: declares `public static override readonly tagName = 'swc-<tag>'` as its first member. If the component renders other SWC elements in its shadow root or needs child elements to work, it imports their classes and lists them in `static dependencies`.
    - `index.ts`: class re-export only (`export * from './Component.js'`). No registration, no `HTMLElementTagNameMap`.
    - `swc-<tag>.ts`: registration file that declares the `HTMLElementTagNameMap` augmentation and calls `Component.define()`. Use `gen2/packages/swc/components/badge/swc-badge.ts` as the reference.
-3. **Check exports.** The SWC `package.json` exports `./components/*.js` with a wildcard, so `@adobe/spectrum-wc/components/<name>/swc-<tag>.js` resolves without a new entry; don't add one. Core's `package.json` needs an entry for each new module under `gen2/packages/core/`, because SWC imports it through the published package.
+3. **Check exports.** The SWC `package.json` exports `./components/*.js` with a wildcard, so `@adobe/spectrum-wc/components/<name>/swc-<tag>.js` resolves without a new entry; don't add one. Core's `exports` are generated from its folders: after adding a module under `gen2/packages/core/`, run `yarn validate:exports --write` and commit the updated `package.json`. Don't edit core `exports` or add `typesVersions` by hand. SWC imports core through the published package, as `@adobe/spectrum-wc-core/components/<name>` or `@adobe/spectrum-wc-core/components/<name>/index.js`.
 
 See [Element registration](../../../../../02_style-guide/02_typescript/01_file-organization.md#element-registration) for the `tagName` and `dependencies` rules.
 
@@ -41,6 +41,7 @@ See [Step 2](../02_factor-rendering-out-of-1st-gen-component.md) and [Step 3](..
 - [ ] SWC class extends the core base (e.g. `extends BadgeBase`).
 - [ ] SWC class declares `tagName`, and `dependencies` lists every SWC element it renders or requires.
 - [ ] Imports resolve; build passes with minimal or stub implementation.
+- [ ] `yarn validate:exports` and `yarn validate:package-specifiers` pass.
 
 ## Common problems and solutions
 

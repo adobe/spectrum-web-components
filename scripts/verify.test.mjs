@@ -159,6 +159,10 @@ describe('verify: file selection', () => {
       classifyFiles(['gen2/test/helpers/dom/index.ts']).toolSuites,
       ['test-helpers']
     );
+    assert.deepEqual(
+      classifyFiles(['gen2/packages/swc/scripts/api-report.js']).toolSuites,
+      ['cem-plugins']
+    );
   });
 
   test('honors --only and --skip', () => {

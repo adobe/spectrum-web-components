@@ -42,7 +42,7 @@
 - [ ] Phase 5: CSS follows the style guide; tokens and variants work; stylelint passes.
 - [ ] Phase 6: Unit, a11y, and VRT tests pass; coverage is reasonable.
 - [ ] Phase 7: JSDoc, MDX docs page, and stories complete; consumer migration guide if needed.
-- [ ] Phase 8: `yarn type-check:gen2` passes; `yarn verify` passes; Storybook verified; 1st-gen issues closed if fixed; status table regenerated; VRT label set; PR created.
+- [ ] Phase 8: `yarn type-check:gen2` passes; `yarn verify` passes (it includes `yarn validate`); public API changes have `yarn api:update` output and a changeset; Storybook verified; gen1 issues closed if fixed; status table regenerated; VRT label set; PR created.
 
 ## Quality gate
 
