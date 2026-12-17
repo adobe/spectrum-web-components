@@ -36,6 +36,10 @@ export function resolveGuideMarkdownPath(
   if (base.startsWith('ai-and-tooling-')) {
     return `./reference/guides/${base}.md`;
   }
+  // The scoped AI Toolkit bundle is the overview page plus every element API.
+  if (base === 'patterns-ai-toolkit-conversational-pattern-overview') {
+    return './llms-ai-toolkit.txt';
+  }
   return null;
 }
 
@@ -200,6 +204,9 @@ export const CopyForLlm = ({ markdownPath, label }: CopyForLlmProps) => {
         ? 'Copy failed'
         : 'Copy for LLM';
 
+  const buttonClass =
+    'swc-Button swc-Button--secondary swc-Button--outline swc-Button--sizeS swc-Button--hasIcon sb-unstyled';
+
   return (
     <div
       className="swc-DocsLlmBar sb-unstyled"
@@ -208,26 +215,27 @@ export const CopyForLlm = ({ markdownPath, label }: CopyForLlmProps) => {
     >
       <button
         type="button"
-        className="swc-DocsLlmBar-action sb-unstyled"
+        className={buttonClass}
         onClick={handleCopy}
         disabled={status === 'copying'}
       >
         {React.createElement(
           status === 'copied' ? 'swc-icon-checkmark' : 'swc-icon-copy',
-          { className: 'swc-DocsLlmBar-icon' }
+          { class: 'swc-Button-icon', 'aria-hidden': 'true' }
         )}
-        <span>{buttonText}</span>
+        <span className="swc-Button-label">{buttonText}</span>
       </button>
       <a
-        className="swc-DocsLlmBar-action sb-unstyled"
+        className={buttonClass}
         href={markdownPath}
         target="_blank"
         rel="noopener noreferrer"
       >
         {React.createElement('swc-icon-open-in', {
-          className: 'swc-DocsLlmBar-icon',
+          class: 'swc-Button-icon',
+          'aria-hidden': 'true',
         })}
-        <span>View Markdown</span>
+        <span className="swc-Button-label">View Markdown</span>
       </a>
       <span className="swc-DocsLlmBar-live" aria-live="polite">
         {status === 'copied' ? 'Page Markdown copied to clipboard.' : ''}

@@ -269,46 +269,11 @@
   flex-wrap: wrap;
   gap: token("spacing-100");
   align-items: center;
-}
 
-.swc-DocsLlmBar-action {
-  --swc-icon-color: token("neutral-content-color-default");
-
-  display: inline-flex;
-  gap: token("spacing-75");
-  align-items: center;
-  padding-block: token("spacing-75");
-  padding-inline: token("spacing-200");
-  font-family: inherit;
-  font-size: token("body-size-xs");
-  font-weight: token("bold-font-weight");
-  line-height: token("line-height-200");
-  color: token("neutral-content-color-default");
-  text-decoration: none;
-  background: token("background-layer-1-color");
-  border: token("border-width-100") solid token("gray-400");
-  border-radius: token("corner-radius-300");
-  cursor: pointer;
-
-  &:hover {
-    background: token("gray-200");
-    border-color: token("gray-500");
+  /* Workflow icons follow the global button's content color in every state. */
+  & .swc-Button-icon {
+    --swc-icon-color: currentcolor;
   }
-
-  &:focus-visible {
-    outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
-    outline-offset: token("focus-indicator-thickness");
-  }
-
-  &:disabled {
-    cursor: default;
-    opacity: 0.65;
-  }
-}
-
-.swc-DocsLlmBar-icon {
-  inline-size: token("spacing-200");
-  block-size: token("spacing-200");
 }
 
 .swc-DocsLlmBar-live {
@@ -320,358 +285,96 @@
   clip-path: inset(50%);
 }
 
-/* --- Five layers 2D/3D architecture diagram --- */
+/* --- Five layers diagram --- */
 
 .swc-FiveLayers {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  padding: token("spacing-300");
   margin-block: token("spacing-400");
   margin-inline: 0;
-  background: token("background-layer-1-color");
-  border: token("border-width-100") solid token("gray-300");
-  border-radius: token("corner-radius-500");
 }
 
-.swc-FiveLayers-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: token("spacing-200");
-  align-items: center;
-  justify-content: space-between;
-  margin-block-end: token("spacing-200");
-}
-
-.swc-FiveLayers-eyebrow {
-  margin: 0;
-  font-size: token("body-size-xs");
-  font-weight: token("bold-font-weight");
-  color: token("neutral-subdued-content-color-default");
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.swc-FiveLayers-subtitle {
-  margin: token("spacing-50") 0 0;
-  font-size: token("body-size-s");
-  line-height: token("line-height-200");
-  color: token("neutral-content-color-default");
-}
-
-.swc-FiveLayers-toggle {
-  display: inline-flex;
-  padding: 3px;
-  background: token("gray-200");
-  border-radius: token("corner-radius-full");
-}
-
-.swc-FiveLayers-toggleBtn {
-  padding-block: token("spacing-75");
-  padding-inline: token("spacing-200");
-  font-family: inherit;
-  font-size: token("body-size-xs");
-  font-weight: token("bold-font-weight");
-  color: token("neutral-subdued-content-color-default");
-  background: transparent;
-  border: 0;
-  border-radius: token("corner-radius-full");
-  cursor: pointer;
-
-  &[aria-pressed="true"] {
-    color: token("neutral-content-color-default");
-    background: token("background-layer-2-color");
-    box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
-  }
-
-  &:focus-visible {
-    outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
-    outline-offset: 2px;
-  }
-}
-
-.swc-FiveLayers-canvas {
-  inline-size: 100%;
-  overflow-x: auto;
-}
-
-.swc-FiveLayers-svg {
-  display: block;
-  inline-size: 100%;
-  min-inline-size: 620px;
-  block-size: auto;
-  font-family: var(--swc-sans-serif-font-family, system-ui, sans-serif);
-}
-
-.swc-FiveLayers-railLabel {
-  font-size: token("font-size-50");
-  font-weight: token("bold-font-weight");
-  letter-spacing: 0.12em;
-  fill: token("neutral-subdued-content-color-default");
-}
-
-.swc-FiveLayers-baseEdgeLeft {
-  fill: token("gray-300");
-}
-
-.swc-FiveLayers-baseEdgeRight {
-  fill: token("gray-400");
-}
-
-.swc-FiveLayers-baseTop {
-  fill: token("gray-100");
-  stroke: token("gray-500");
-  stroke-width: 1.25;
-}
-
-.swc-FiveLayers-baseText {
-  font-size: token("body-size-xs");
-  font-weight: token("bold-font-weight");
-  fill: token("neutral-subdued-content-color-default");
-}
-
-.swc-FiveLayers-leaderMuted {
-  stroke: token("gray-400");
-  stroke-width: 1.25;
-}
-
-.swc-FiveLayers-baseCard {
-  fill: token("gray-75");
-  stroke: token("gray-300");
-  stroke-width: 1;
-}
-
-.swc-FiveLayers-baseCardText {
-  font-size: token("body-size-xs");
-  font-weight: token("medium-font-weight");
-  fill: token("neutral-subdued-content-color-default");
-}
-
-.swc-FiveLayers-cardBg {
-  fill: token("background-layer-2-color");
-  stroke: token("gray-300");
-  transition: stroke 160ms ease;
-}
-
-.swc-FiveLayers-layer {
-  cursor: pointer;
-  outline: none;
-  transition: opacity 160ms ease;
-
-  &.is-dimmed {
-    opacity: 0.42;
-  }
-
-  &:focus-visible .swc-FiveLayers-cardBg {
-    stroke: token("focus-indicator-color");
-    stroke-width: 2.5;
-  }
-}
-
-.swc-FiveLayers-slab {
-  transition: transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.swc-FiveLayers-slabBase {
-  fill: token("background-layer-2-color");
-  fill-opacity: 0.92;
-}
-
-.swc-FiveLayers-slabNum {
-  font-size: token("font-size-50");
-  font-weight: token("extra-bold-font-weight");
-  fill: token("transparent-static-white-1000");
-}
-
-.swc-FiveLayers-slabTitle {
-  font-size: token("body-size-s");
-  font-weight: token("bold-font-weight");
-  fill: token("neutral-content-color-default");
-}
-
-.swc-FiveLayers-cardTitle {
-  font-size: token("body-size-s");
-  font-weight: token("bold-font-weight");
-  fill: token("neutral-content-color-default");
-}
-
-.swc-FiveLayers-cardBadgeBg {
-  fill: light-dark(var(--layer-badge-bg-light), var(--layer-badge-bg-dark));
-}
-
-.swc-FiveLayers-cardBadge {
-  font-size: token("font-size-50");
-  font-weight: token("bold-font-weight");
-  fill: light-dark(var(--layer-badge-text-light), var(--layer-badge-text-dark));
-}
-
-.swc-FiveLayers-cardPkg {
-  font-family: var(--swc-code-font-family, ui-monospace, monospace);
-  font-size: token("font-size-50");
-  fill: token("neutral-subdued-content-color-default");
-}
-
-.swc-FiveLayers-cardDesc {
-  font-size: token("body-size-xs");
-  fill: token("neutral-content-color-default");
-}
-
-.swc-FiveLayers-stack2d {
+.swc-FiveLayers-stack {
   display: flex;
   flex-direction: column;
   gap: token("spacing-75");
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
-.swc-FiveLayers-band {
-  display: flex;
+.swc-FiveLayers-layer {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
   gap: token("spacing-200");
-  align-items: flex-start;
-  inline-size: 100%;
-  padding-block: token("spacing-200");
-  padding-inline: token("spacing-200");
-  font-family: inherit;
-  color: token("neutral-content-color-default");
-  text-align: start;
+  align-items: center;
+  padding-block: token("spacing-100");
+  padding-inline: token("spacing-300");
   background: token("background-layer-2-color");
   border: token("border-width-100") solid token("gray-300");
   border-radius: token("corner-radius-500");
-  cursor: pointer;
-
-  &:hover,
-  &.is-active {
-    border-color: var(--layer-accent);
-  }
-
-  &:focus-visible {
-    outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
-    outline-offset: 2px;
-  }
 }
 
-.swc-FiveLayers-bandNum {
+.swc-FiveLayers-number {
   display: inline-flex;
-  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  inline-size: 28px;
-  block-size: 28px;
+  inline-size: token("spacing-400");
+  block-size: token("spacing-400");
   font-size: token("body-size-xs");
   font-weight: token("bold-font-weight");
-  color: token("transparent-static-white-1000");
-  background: linear-gradient(135deg, var(--layer-grad-start), var(--layer-grad-end));
+  color: token("neutral-subdued-content-color-default");
+  background: token("gray-100");
   border-radius: token("corner-radius-full");
 }
 
-.swc-FiveLayers-bandMain {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 2px;
-  min-inline-size: 0;
-}
-
-.swc-FiveLayers-bandTop {
-  display: flex;
-  flex-wrap: wrap;
-  gap: token("spacing-100");
-  align-items: center;
-  justify-content: space-between;
-  font-size: token("body-size-s");
-}
-
-.swc-FiveLayers-bandBadge {
-  padding-block: 2px;
-  padding-inline: token("spacing-100");
-  font-size: token("body-size-xs");
+.swc-FiveLayers-name {
+  font-size: token("body-size-m");
   font-weight: token("bold-font-weight");
-  color: light-dark(var(--layer-badge-text-light), var(--layer-badge-text-dark));
-  background: light-dark(var(--layer-badge-bg-light), var(--layer-badge-bg-dark));
-  border-radius: token("corner-radius-200");
-}
-
-.swc-FiveLayers-bandPkg {
-  font-family: var(--swc-code-font-family, ui-monospace, monospace);
-  font-size: token("body-size-xs");
-  color: token("neutral-subdued-content-color-default");
-}
-
-.swc-FiveLayers-bandDesc {
-  font-size: token("body-size-s");
-  line-height: token("line-height-200");
   color: token("neutral-content-color-default");
-}
-
-.swc-FiveLayers-arrow {
-  font-size: token("body-size-s");
-  font-weight: token("bold-font-weight");
-  line-height: token("line-height-100");
-  color: token("neutral-subdued-content-color-default");
-  text-align: center;
-}
-
-.swc-FiveLayers-baseBand {
-  padding-block: token("spacing-100");
-  padding-inline: token("spacing-200");
-  font-size: token("body-size-xs");
-  color: token("neutral-subdued-content-color-default");
-  background: token("gray-75");
-  border: token("border-width-100") dashed token("gray-400");
-  border-radius: token("corner-radius-300");
-}
-
-.swc-FiveLayers-inspector {
-  display: flex;
-  gap: token("spacing-100");
-  align-items: baseline;
-  padding-block-start: token("spacing-200");
-  margin-block-start: token("spacing-200");
-  font-size: token("body-size-s");
-  line-height: token("line-height-200");
-  color: token("neutral-subdued-content-color-default");
-  border-block-start: token("border-width-100") solid token("gray-300");
-}
-
-.swc-FiveLayers-inspectorDot {
-  flex: 0 0 auto;
-  inline-size: 9px;
-  block-size: 9px;
-  border-radius: 999px;
-}
-
-.swc-FiveLayers-inspectorLink {
-  font-weight: token("bold-font-weight");
-  color: token("accent-content-color-default");
   text-decoration: none;
 
   &:hover {
     text-decoration: underline;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .swc-FiveLayers-layer,
-  .swc-FiveLayers-slab,
-  .swc-FiveLayers-cardBg {
-    transition: none;
+  &:focus-visible {
+    border-radius: token("corner-radius-100");
+    outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
+    outline-offset: token("focus-indicator-thickness");
   }
 }
 
-@media (forced-colors: active) {
-  .swc-FiveLayers-slabBase,
-  .swc-FiveLayers-cardBg,
-  .swc-FiveLayers-baseTop,
-  .swc-FiveLayers-baseCard {
-    fill: Canvas;
-    stroke: CanvasText;
+.swc-FiveLayers-packages {
+  --swc-monospace-font-color: token("neutral-subdued-content-color-default");
+
+  justify-self: end;
+  text-align: end;
+}
+
+.swc-FiveLayers-source {
+  padding-block: token("spacing-200");
+  padding-inline: token("spacing-300");
+  margin-block-start: token("spacing-75");
+  font-size: token("body-size-s");
+  color: token("neutral-subdued-content-color-default");
+  border: token("border-width-100") dashed token("gray-400");
+  border-radius: token("corner-radius-500");
+}
+
+.swc-FiveLayers-caption {
+  margin-block-start: token("spacing-200");
+  font-size: token("body-size-s");
+  color: token("neutral-subdued-content-color-default");
+}
+
+@media (width <= 640px) {
+  .swc-FiveLayers-layer {
+    grid-template-columns: auto auto 1fr;
   }
 
-  .swc-FiveLayers-slabTitle,
-  .swc-FiveLayers-cardTitle,
-  .swc-FiveLayers-cardDesc,
-  .swc-FiveLayers-cardPkg,
-  .swc-FiveLayers-baseText,
-  .swc-FiveLayers-baseCardText,
-  .swc-FiveLayers-railLabel {
-    fill: CanvasText;
+  .swc-FiveLayers-packages {
+    grid-column: 2 / -1;
+    justify-self: start;
+    text-align: start;
   }
 }
 
@@ -682,8 +385,7 @@
   }
 
   /* SVG fills keep author colors in forced colors, so use the system text color. */
-  .swc-DocsCallout,
-  .swc-DocsLlmBar-action {
+  .swc-DocsCallout {
     --swc-icon-color: CanvasText;
   }
 }
