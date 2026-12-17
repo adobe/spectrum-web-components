@@ -1,0 +1,75 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks';
+
+import * as MenuItemRadioStories from './stories/menu-item-radio.stories';
+
+<Meta of={MenuItemRadioStories} />
+
+<DocsHeader />
+
+## Anatomy
+
+A menu item radio consists of:
+
+- **Selection indicator**: an accent-colored checkmark rendered when `checked` is `true`, inside a reserved leading gutter so unchecked rows align vertically with checked rows.
+- **Label**: the row's text, slotted into the required `label` slot. It supplies the accessible name.
+- **Visual**: an optional leading icon or `swc-thumbnail`, slotted into `visual`.
+- **Description**: optional supporting text below the label, slotted into `description`.
+- **Secondary**: optional trailing text such as a keyboard shortcut, slotted into `secondary`.
+
+<Canvas of={MenuItemRadioStories.Anatomy} />
+
+## Options
+
+### Sizes
+
+`size` accepts `s`, `m`, `l`, and `xl` (default `m`). Set it on the owning `swc-menu`, which propagates its own resolved size onto every `swc-menu-item-radio` it slots and scales the checkmark indicator to match.
+
+<Canvas of={MenuItemRadioStories.Sizes} />
+
+### Content
+
+A menu item radio supports the same four named slots as `swc-menu-item`: `label` (required), `visual`, `description`, and `secondary`. Naming the label keeps it distinct from the description and gives each part a handle for grid placement in the row layout.
+
+<Canvas of={MenuItemRadioStories.Content} />
+
+## States
+
+Each `<swc-menu-item-radio>` carries a boolean `checked` state reflected to `aria-checked="true"` or `"false"`. Checking an item unchecks any previously checked direct `<swc-menu-item-radio>` sibling and dispatches a non-cancelable `change` event; activating the already-checked item leaves it checked without firing `change`.
+
+A `disabled` item maps to `aria-disabled="true"` rather than removing the row from the tab order, so arrow keys still reach it and assistive technologies announce that the option exists but is unavailable. It does not change selection or close the menu on click, <kbd>Enter</kbd>, or <kbd>Space</kbd>.
+
+<Canvas of={MenuItemRadioStories.States} />
+
+## Accessibility
+
+### Features
+
+The `<swc-menu-item-radio>` element implements several accessibility features:
+
+#### ARIA implementation
+
+1. **ARIA role**: sets a fixed `role="menuitemradio"` on the host so the owning menu's `role="menu"` has the single-selection children it expects.
+2. **Checked state**: reflects `checked` to `aria-checked="true"` or `"false"` (never `"mixed"`, `aria-selected`, or `aria-pressed`). The decorative checkmark indicator carries `aria-hidden="true"` so no duplicate control or glyph name is announced.
+3. **Accessible name and description**: named from the `label` slot and described by the `description` slot followed by `secondary` via `ElementInternals`.
+4. **Disabled state**: `disabled` maps to `aria-disabled="true"`, preserving `aria-checked` and keeping the row focusable per [APG: Focusability of disabled controls](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#focusabilityofdisabledcontrols).
+
+#### Keyboard
+
+1. <kbd>Arrow Up</kbd>, <kbd>Arrow Down</kbd>, <kbd>Home</kbd>, and
+   <kbd>End</kbd> move focus between rows without changing selection.
+2. <kbd>Space</kbd> checks the focused enabled row and keeps the menu open with
+   focus retained on that row.
+3. <kbd>Enter</kbd> and pointer click check the focused enabled row, close the
+   menu, and return focus to the trigger.
+4. Opening a menu focuses the first enabled checked row when one exists, scrolling it into view inside the menu surface if needed.
+
+<Canvas of={MenuItemRadioStories.Accessibility} />
+
+### Best practices
+
+- Use `<swc-menu-item-radio>` for mutually exclusive settings inside a menu, not for form submission. Use a radio group component when you need form participation or arrow-key selection.
+- Do not mix `<swc-menu-item-radio>` with plain `<swc-menu-item>` as direct children of `<swc-menu>` without grouping them; development builds warn when direct siblings mix item selection types.
+- Always slot a `label`, and give any slotted `visual` no accessible name of its own.
+
+<DocsFooter />
