@@ -3,10 +3,10 @@ name: Agent evals
 # Runs the agent evals in `evals/` (see `evals/README.md`).
 #
 # - Graders (every pull request that changes agent instructions or the evals,
-#   and every scheduled or manual run): `node evals/run.mjs --agent none` runs
-#   each case's graders against its reference and a seeded bad solution, so a
-#   grader that passes everything, or a lesson without a test, fails the build.
-#   No secrets.
+#   and every scheduled or manual run): `yarn eval:dry` runs the E6 and E7
+#   graders (`--agent none`) against each case's reference and a seeded bad
+#   solution, so a grader that passes everything, or a lesson without a test,
+#   fails the build. No secrets. Other suites are dry-run manually.
 # - Agent run (weekly and manual only): the GitHub Copilot CLI runs the E6
 #   canary and E7 lesson suites headless. It needs a fine-grained personal
 #   access token with the "Copilot Requests" permission in the
