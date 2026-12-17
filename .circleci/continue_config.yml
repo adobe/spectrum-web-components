@@ -510,6 +510,20 @@ jobs:
       - store_test_results:
           path: /root/project/gen2/packages/swc/test-results
 
+  # Token, global CSS, icon-generator, and test-helper suites run in Node rather
+  # than the Storybook browser project.
+  test-gen2-tools:
+    executor: node
+    steps:
+      - setup-node-dependencies
+      - run:
+          name: Run gen2 tooling tests
+          command: |
+            yarn tokens:test &&
+              yarn workspace @adobe/vite-global-elements-css test &&
+              node --test gen2/packages/icons/scripts/test/generate-workflow-icons.test.mjs &&
+              node --test gen2/test/helpers/test/*.node.test.js
+
   # gen2 coverage — Chromium only, base=main only. It stays in the gen2 workflow
   # (not a separate is_base_main-gated one) so it can attach the shared
   # build-gen2 workspace; workspaces can't cross workflows. On a non-main base
@@ -874,6 +888,7 @@ workflows:
           browser: webkit
           parallelism: 8
           requires: [build-gen2]
+      - test-gen2-tools
       - test-gen2-coverage:
           requires: [build-gen2]
       - test-gen2-a11y:
@@ -888,5 +903,6 @@ workflows:
             - test-gen2-browser-chromium
             - test-gen2-browser-firefox
             - test-gen2-browser-webkit
+            - test-gen2-tools
             - test-gen2-coverage
             - test-gen2-a11y
