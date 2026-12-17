@@ -13,7 +13,7 @@
 :host {
   display: inline-block;
   place-self: start;
-  max-inline-size: min(token("toast-maximum-width"), 90vw);
+  max-inline-size: min(token("banner-maximum-width"), 90vw);
   outline: none;
 
   /* Keeps the host rendered until the exit transition on .swc-Toast finishes. */
@@ -35,7 +35,7 @@
   display: flex;
   gap: token("group-gap-medium");
   align-items: center;
-  min-block-size: token("toast-height");
+  min-block-size: token("banner-height");
   padding-block: token("banner-padding-vertical");
   padding-inline: token("banner-padding-horizontal") token("spacing-100");
   font-size: token("font-size-100");
@@ -73,7 +73,7 @@
   min-inline-size: 0;
 
   /* Centers the first line against the close button regardless of wrapping. */
-  margin-block: calc((token("component-height-100") - 1lh) / 2);
+  margin-block: calc((token("base-height-medium") - 1lh) / 2);
   text-align: start;
 }
 
