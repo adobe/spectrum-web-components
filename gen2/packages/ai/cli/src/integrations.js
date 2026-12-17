@@ -45,6 +45,20 @@ export async function optionalImport(specifier) {
   }
 }
 
+/**
+ * Load a sibling AI package by its published name, then fall back to its
+ * source folder so a repository checkout works without linking.
+ */
+export async function importSibling(
+  importModule,
+  packageSpecifier,
+  sourcePath
+) {
+  return (
+    (await importModule(packageSpecifier)) ?? (await importModule(sourcePath))
+  );
+}
+
 function fromCem(cem, gen = 'gen2') {
   return (cem.modules ?? []).flatMap((module) => {
     if (module.path.startsWith('../')) {
@@ -135,7 +149,11 @@ async function gen1Components() {
 }
 
 async function loadCatalog(importModule) {
-  const sibling = await importModule('../../metadata/src/index.js');
+  const sibling = await importSibling(
+    importModule,
+    '@adobe/spectrum-wc-metadata',
+    '../../metadata/src/index.js'
+  );
   let raw;
   let metadataService;
   if (sibling?.loadMetadata) {
@@ -246,7 +264,11 @@ export const APP_RESOURCES = [
 ].map((resource) => ({ ...resource, mimeType: 'text/html;profile=mcp-app' }));
 
 export async function listAppResources(context) {
-  const sibling = await context.importModule('../../mcp-apps/src/index.js');
+  const sibling = await importSibling(
+    context.importModule,
+    '@adobe/spectrum-wc-mcp-apps',
+    '../../mcp-apps/src/index.js'
+  );
   const resources = sibling?.MCP_APP_RESOURCES;
   return APP_RESOURCES.map((resource) => ({
     ...resource,
@@ -262,7 +284,11 @@ export async function renderAppResource(context, uri) {
   if (!APP_RESOURCES.some((resource) => resource.uri === uri)) {
     throw new Error(`Unknown resource: ${uri}`);
   }
-  const sibling = await context.importModule('../../mcp-apps/src/index.js');
+  const sibling = await importSibling(
+    context.importModule,
+    '@adobe/spectrum-wc-mcp-apps',
+    '../../mcp-apps/src/index.js'
+  );
   if (sibling?.renderMcpAppResource) {
     const rendered = await sibling.renderMcpAppResource(uri);
     const html =

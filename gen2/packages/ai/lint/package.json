@@ -23,7 +23,7 @@
   "dependencies": {
     "espree": "^10.0.0",
     "parse5": "^6.0.1 || ^7.0.0",
-    "postcss": "^8.4.0"
+    "postcss": "8.5.9"
   },
   "peerDependencies": {
     "@typescript-eslint/typescript-estree": ">=6",
@@ -39,5 +39,28 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "author": "Adobe",
+  "homepage": "https://spectrum-web-components.adobe.com/",
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "directory": "gen2/packages/ai/lint",
+    "type": "git",
+    "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "keywords": [
+    "design-system",
+    "spectrum",
+    "adobe",
+    "adobe-spectrum",
+    "web components",
+    "web-components",
+    "lit-element",
+    "lit-html"
+  ]
 }

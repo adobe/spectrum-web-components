@@ -75,6 +75,7 @@
     "1st-gen/tools/*",
     "gen2",
     "gen2/packages/*",
+    "gen2/packages/ai/*",
     "gen2/packages/tools/*",
     "linters/*"
   ],

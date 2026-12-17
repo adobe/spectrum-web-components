@@ -14,5 +14,38 @@
   },
   "engines": {
     "node": ">=24"
-  }
+  },
+  "author": "Adobe",
+  "homepage": "https://spectrum-web-components.adobe.com/",
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "directory": "gen2/packages/ai/cli",
+    "type": "git",
+    "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md"
+  ],
+  "dependencies": {
+    "@adobe/spectrum-wc-lint": "0.1.0",
+    "@adobe/spectrum-wc-mcp-apps": "0.1.0",
+    "@adobe/spectrum-wc-metadata": "0.1.0"
+  },
+  "keywords": [
+    "design-system",
+    "spectrum",
+    "adobe",
+    "adobe-spectrum",
+    "web components",
+    "web-components",
+    "lit-element",
+    "lit-html"
+  ]
 }

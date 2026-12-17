@@ -17,5 +17,30 @@
   },
   "engines": {
     "node": ">=22.12.0"
-  }
+  },
+  "homepage": "https://spectrum-web-components.adobe.com/",
+  "bugs": {
+    "url": "https://github.com/adobe/spectrum-web-components/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "directory": "gen2/packages/ai/storybook-mcp",
+    "type": "git",
+    "url": "https://github.com/adobe/spectrum-web-components.git"
+  },
+  "files": [
+    "src/"
+  ],
+  "keywords": [
+    "design-system",
+    "spectrum",
+    "adobe",
+    "adobe-spectrum",
+    "web components",
+    "web-components",
+    "lit-element",
+    "lit-html"
+  ]
 }

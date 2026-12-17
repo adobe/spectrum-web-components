@@ -14,7 +14,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 import { complete, failure } from '../core/output.js';
-import { readOptional } from '../integrations.js';
+import { importSibling, readOptional } from '../integrations.js';
 import { sourceFiles } from './project.js';
 
 export function extractTags(template) {
@@ -110,7 +110,11 @@ export function createApi(context) {
   }
 
   async function validate(input) {
-    const lint = await context.importModule('../../lint/src/validator.js');
+    const lint = await importSibling(
+      context.importModule,
+      '@adobe/spectrum-wc-lint/validate',
+      '../../lint/src/validator.js'
+    );
     const cwd = input.cwd ?? process.cwd();
     const options = {
       lang: input.lang ?? 'html',
