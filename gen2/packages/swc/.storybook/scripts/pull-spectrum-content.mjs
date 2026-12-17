@@ -396,20 +396,19 @@ async function fetchText(url) {
   return response.text();
 }
 
-async function fetchIndexEntry(path) {
+async function fetchIndex() {
   try {
-    const index = JSON.parse(await fetchText(`${ORIGIN}/query-index.json`));
-    return index.data?.find((entry) => entry.path === path);
+    return JSON.parse(await fetchText(`${ORIGIN}/query-index.json`));
   } catch {
     return undefined;
   }
 }
 
-async function pullPage({ id, path }) {
+async function pullPage({ id, path }, index) {
   const sourceUrl = `${ORIGIN}${path}`;
   const markdown = await fetchText(`${sourceUrl}.md`);
   const { body, references } = extractReferences(markdown);
-  const entry = await fetchIndexEntry(path);
+  const entry = index?.data?.find((item) => item.path === path);
   const page = {
     id,
     title: entry?.title ?? /^# (.+)$/m.exec(body)?.[1] ?? id,
@@ -438,7 +437,10 @@ async function format(source, filepath) {
 
 async function main() {
   await mkdir(OUTPUT_DIR, { recursive: true });
-  const results = await Promise.allSettled(PAGES.map(pullPage));
+  const index = await fetchIndex();
+  const results = await Promise.allSettled(
+    PAGES.map((page) => pullPage(page, index))
+  );
   results.forEach((result, index) => {
     const { id, path } = PAGES[index];
     if (result.status === 'fulfilled') {
