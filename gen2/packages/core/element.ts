@@ -10,4 +10,13 @@
  * governing permissions and limitations under the License.
  */
 
-export * from './element/index.js';
+export { defineElement } from './element/define-element.js';
+export {
+  ScopedRenderMixin,
+  supportsScopedRegistries,
+} from './element/scoped-registry.js';
+export {
+  type DefinableElement,
+  SpectrumElement,
+} from './element/spectrum-element.js';
+export { coreVersion, version } from './element/version.js';

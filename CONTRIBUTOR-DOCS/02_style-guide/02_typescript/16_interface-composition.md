@@ -102,7 +102,7 @@ Key rules:
 - Name the interface with the mixin's purpose plus `Interface` (e.g. `SizedElementInterface`)
 - Include all public properties and methods the mixin adds
 - Export the interface from the same file as the mixin
-- Re-export from the barrel `index.ts`
+- Re-export from the sibling barrel file (for example `core/mixins.ts`)
 
 ## Global type augmentation
 

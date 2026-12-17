@@ -12,7 +12,7 @@
 
 import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 
-import { PopoverBase } from '@adobe/spectrum-wc-core/components/popover';
+import { PopoverBase } from '@adobe/spectrum-wc-core/components/popover/Popover.base.js';
 
 import anchoredOverlayStyles from '../../stylesheets/_lit-styles/anchored-overlay.css';
 import styles from './popover.css';

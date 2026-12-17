@@ -99,7 +99,7 @@ export const GettingStarted = ({ of, tags }: { of?: Of; tags?: string[] }) => {
 Controllers and mixins are not published as separate packages. Import them from the core package:
 
 \`\`\`typescript
-import { ${exportName} } from '@adobe/spectrum-wc-core/${entry}';
+import { ${exportName} } from '@adobe/spectrum-wc-core/${entry}.js';
 \`\`\`
 `}</Markdown>
     );
@@ -157,7 +157,7 @@ ${registrations}
 When apps on one page each need their own version of Spectrum Web Components, define ${tagList} in a scoped registry instead. ${defineSentence} Scoped registries are experimental. To set up an app with one, see [Scoped registries](/docs/guides-scoped-registries--docs).
 
 \`\`\`typescript
-import { ${classList.join(', ')} } from '@adobe/spectrum-wc/${path}';
+import { ${classList.join(', ')} } from '@adobe/spectrum-wc/${path}.js';
 import { getRegistry } from '@adobe/spectrum-wc/registry';
 
 ${scopedDefinitions}

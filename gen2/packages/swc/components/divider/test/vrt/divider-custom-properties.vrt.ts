@@ -46,7 +46,7 @@ type DividerPropertyCase = CustomPropertyCase<
 const DIVIDER_PROPERTY_CASES: readonly DividerPropertyCase[] = [
   { property: '--swc-divider-background-color', value: 'magenta' },
   { property: '--swc-divider-minimum-block-size', value: '40px' },
-  { property: '--swc-divider-minimum-inline-size', value: '40px' },
+  { property: '--swc-divider-minimum-inline-size', value: '100px' },
   { property: '--swc-divider-thickness', value: '20px' },
 ];
 

@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 
 /**
  * A menu separator is a non-interactive line that visually and semantically

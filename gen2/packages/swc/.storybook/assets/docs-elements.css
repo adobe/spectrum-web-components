@@ -23,8 +23,7 @@
 /* --- Table --- */
 
 .swc-DocsTable {
-  margin-block: token("spacing-300");
-  margin-block-end: token("spacing-400");
+  margin-block: token("spacing-300") token("spacing-400");
   border: token("border-width-100") solid token("gray-300");
   border-radius: token("corner-radius-500");
   overflow-x: auto;
