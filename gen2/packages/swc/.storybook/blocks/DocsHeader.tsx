@@ -18,10 +18,7 @@ import {
 } from '@storybook/addon-docs/blocks';
 import React from 'react';
 
-import {
-  CopyForLlm,
-  resolveComponentMarkdownPath,
-} from './CopyForLlm.js';
+import { CopyForLlm, resolveComponentMarkdownPath } from './CopyForLlm.js';
 import { GettingStarted } from './GettingStarted.js';
 import { OverviewStory } from './OverviewStory.js';
 import { StatusBadge } from './StatusBadge.js';
