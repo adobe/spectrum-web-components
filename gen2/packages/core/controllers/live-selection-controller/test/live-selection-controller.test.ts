@@ -57,7 +57,7 @@ async function getItems(
 ): Promise<DemoLiveSelectionItem[]> {
   const items = Array.from(
     canvasElement.querySelectorAll('demo-live-selection-item')
-  ) as DemoLiveSelectionItem[];
+  );
   await Promise.all(items.map((item) => item.updateComplete));
   return items;
 }
@@ -505,9 +505,7 @@ export const DynamicItemAddedTest: Story = {
     await step(
       'a dynamically added item is picked up by getItems and enforces the constraint',
       async () => {
-        const item2 = document.createElement(
-          'demo-live-selection-item'
-        ) as DemoLiveSelectionItem;
+        const item2 = document.createElement('demo-live-selection-item');
         item2.label = 'Item 2';
         group.appendChild(item2);
         await item2.updateComplete;

@@ -329,7 +329,7 @@ export abstract class CardBase extends SizedMixin(SpectrumElement, {
    */
   private static getSmallerSize(size: ElementSize): CardSize {
     const index = CARD_VALID_SIZES.indexOf(size as CardSize);
-    return CARD_VALID_SIZES[Math.max(index - 1, 0)];
+    return CARD_VALID_SIZES[Math.max(index - 1, 0)] ?? CARD_VALID_SIZES[0];
   }
 
   /**

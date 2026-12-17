@@ -31,7 +31,7 @@ export interface PendingControllerHost extends ReactiveElement {
    * omitted, the controller derives a busy label from
    * {@link PendingControllerOptions.resolveAccessibleName}.
    */
-  pendingLabel?: string;
+  pendingLabel?: string | undefined;
 }
 
 /** Configuration options for {@link PendingController}. */

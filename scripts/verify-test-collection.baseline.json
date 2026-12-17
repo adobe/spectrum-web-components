@@ -17,15 +17,15 @@
   },
   "node:test (@adobe/spectrum-wc)": {
     "files": 6,
-    "tests": 49
+    "tests": 50
   },
   "node:test (@adobe/spectrum-wc-icons)": {
     "files": 2,
     "tests": 5
   },
   "node:test (root)": {
-    "files": 13,
-    "tests": 134
+    "files": 15,
+    "tests": 145
   },
   "swc-vscode-token": {
     "files": 3,

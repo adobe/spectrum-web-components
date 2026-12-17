@@ -108,32 +108,32 @@ export abstract class TextFieldBase extends SizedMixin(
    * Regular expression the entire nonempty value must match to pass validation.
    */
   @property({ type: String })
-  public pattern?: string;
+  public pattern?: string | undefined;
 
   /**
    * Suggests a virtual keyboard layout without changing validation.
    */
   @property({ type: String })
-  public inputmode?: string;
+  public inputmode?: string | undefined;
 
   /**
    * Browser autofill hint, such as `email` or `username`.
    */
   @property({ type: String, reflect: true })
-  public autocomplete?: TextFieldAutocomplete;
+  public autocomplete?: TextFieldAutocomplete | undefined;
 
   /**
    * Maximum length for user input, measured in UTF-16 code units.
    */
   @property({ type: Number })
-  public maxlength?: number;
+  public maxlength?: number | undefined;
 
   /**
    * Minimum nonempty input length, measured in UTF-16 code units.
    * Applies to user edits, not programmatically assigned values.
    */
   @property({ type: Number })
-  public minlength?: number;
+  public minlength?: number | undefined;
 
   /**
    * Requires a nonempty value when the field participates in validation.
@@ -151,7 +151,7 @@ export abstract class TextFieldBase extends SizedMixin(
     reflect: true,
     converter: { fromAttribute: (value: string | null) => value ?? undefined },
   })
-  public fieldStatus?: TextFieldStatus;
+  public fieldStatus?: TextFieldStatus | undefined;
 
   /**
    * Position of the visible label relative to the control.

@@ -756,9 +756,9 @@ export const SizesTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders groups in all valid sizes', async () => {
       for (const size of ACTION_GROUP_VALID_SIZES) {
-        const group = canvasElement.querySelector(
+        const group = canvasElement.querySelector<ActionGroup>(
           `swc-action-group[size="${size}"]`
-        ) as ActionGroup | null;
+        );
         expect(group, `group with size="${size}" is rendered`).toBeTruthy();
         await group?.updateComplete;
         expect(group?.size, `group size property is "${size}"`).toBe(size);
@@ -772,9 +772,9 @@ export const OrientationsTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders groups in all valid orientations', async () => {
       for (const orientation of ACTION_GROUP_ORIENTATIONS) {
-        const group = canvasElement.querySelector(
+        const group = canvasElement.querySelector<ActionGroup>(
           `swc-action-group[orientation="${orientation}"]`
-        ) as ActionGroup | null;
+        );
         expect(
           group,
           `group with orientation="${orientation}" is rendered`

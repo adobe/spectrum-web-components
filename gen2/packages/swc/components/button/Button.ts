@@ -115,7 +115,7 @@ export class Button extends PendingMixin(ButtonBase) {
    * Only supported with `primary` and `secondary` variants.
    */
   @property({ type: String, reflect: true, attribute: 'static-color' })
-  public staticColor?: ButtonStaticColor;
+  public staticColor?: ButtonStaticColor | undefined;
 
   /**
    * Whether overflowing text is truncated with an ellipsis rather than

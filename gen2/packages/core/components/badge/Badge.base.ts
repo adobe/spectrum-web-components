@@ -102,7 +102,7 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
    * The fixed position of the badge.
    */
   @property({ type: String, reflect: true })
-  public fixed?: FixedValues;
+  public fixed?: FixedValues | undefined;
 
   /**
    * Whether the badge is subtle.

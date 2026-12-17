@@ -108,7 +108,7 @@ export class PixelLoader extends SpectrumElement {
    * keeping `aiLogo` first and the Adobe letter icons in order.
    */
   @property({ type: String, reflect: true })
-  public preset?: PixelLoaderPresetName;
+  public preset?: PixelLoaderPresetName | undefined;
 
   /** Renders the fully-settled, non-animating appearance. */
   @property({ type: Boolean, reflect: true })
@@ -372,6 +372,9 @@ export class PixelLoader extends SpectrumElement {
       // The preset's first icon (its opening "brand" frame, e.g. `aiLogo`)
       // always leads; only the rest of the sequence shuffles.
       const [first, ...rest] = icons;
+      if (!first) {
+        return icons;
+      }
       const shuffled = this._shuffled(rest);
       if (preset === 'mega') {
         const brandIcons = rest.filter((icon) => icon.startsWith('adobe'));
@@ -379,7 +382,7 @@ export class PixelLoader extends SpectrumElement {
         this._shuffledPresetIcons = [
           first,
           ...shuffled.map((icon) =>
-            icon.startsWith('adobe') ? brandIcons[brandIndex++] : icon
+            icon.startsWith('adobe') ? (brandIcons[brandIndex++] ?? icon) : icon
           ),
         ];
       } else {
@@ -397,14 +400,15 @@ export class PixelLoader extends SpectrumElement {
     const shuffled = [...icons];
     for (let i = shuffled.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      // `i` and `j` are in range.
+      [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
     }
     return shuffled;
   }
 
   /** Cells for a named icon, guarding against an unknown name. */
-  private _cellsForIcon(name: PixelLoaderIconName): Cell[] {
-    return ICONS[name] ?? ICONS.aiLogo;
+  private _cellsForIcon(name: PixelLoaderIconName | undefined): Cell[] {
+    return (name ? ICONS[name] : undefined) ?? ICONS.aiLogo;
   }
 
   /**
@@ -659,7 +663,10 @@ export class PixelLoader extends SpectrumElement {
 
     return html`
       <div class="swc-PixelLoader" role="progressbar" aria-label=${this.label}>
-        ${cells.map((cell, index) => this._renderCell(cell, radii[index]))}
+        ${cells.map((cell, index) =>
+          // `computeCornerRadii` returns one entry per cell.
+          this._renderCell(cell, radii[index]!)
+        )}
       </div>
     `;
   }

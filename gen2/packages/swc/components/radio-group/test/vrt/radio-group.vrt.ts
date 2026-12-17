@@ -53,15 +53,15 @@ type Orientation = 'vertical' | 'horizontal';
 
 type GroupCase = {
   size?: (typeof RADIO_VALID_SIZES)[number];
-  labelPosition?: LabelPosition;
+  labelPosition?: LabelPosition | undefined;
   orientation?: Orientation;
   necessityIndicator?: 'icon' | 'label';
   selected?: boolean | 'express';
   emphasized?: boolean;
-  invalid?: boolean;
+  invalid?: boolean | undefined;
   disabled?: boolean;
   readonly?: boolean;
-  required?: boolean;
+  required?: boolean | undefined;
   description?: string | null;
   errorText?: string | null;
   itemDescription?: string | null;
@@ -69,7 +69,7 @@ type GroupCase = {
   forceState?: ForcedPseudoState;
   secondForceState?: ForcedPseudoState;
   inlineSize?: string;
-  style?: string;
+  style?: string | undefined;
 };
 
 const renderGroup = ({

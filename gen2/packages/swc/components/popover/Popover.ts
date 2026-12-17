@@ -64,7 +64,7 @@ export class Popover extends PopoverBase {
 
   // Memoized arrow clearance; see `arrowHeight`. Cleared on disconnect so a
   // remount (potentially under a different platform scale) recomputes.
-  private _arrowHeight?: number;
+  private _arrowHeight?: number | undefined;
 
   // The arrow clearance lives in this layer's CSS (`--_swc-popover-tip-height`),
   // read here so the base never reaches into the surface styles. The token is

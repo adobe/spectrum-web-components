@@ -16,7 +16,7 @@ import { mkdirSync } from 'fs';
 import { dirname, resolve } from 'path';
 import remarkGfm from 'remark-gfm';
 import { fileURLToPath } from 'url';
-import { mergeConfig } from 'vite';
+import { HmrContext, mergeConfig } from 'vite';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -263,7 +263,7 @@ const config: StorybookConfig = {
       plugins: [
         {
           name: 'css-hmr',
-          handleHotUpdate({ file, modules, server }) {
+          handleHotUpdate({ file, modules, server }: HmrContext) {
             if (!file.endsWith('.css') || file.includes('tokens')) {
               return;
             }
@@ -312,7 +312,6 @@ const config: StorybookConfig = {
   },
   typescript: {
     check: true,
-    reactDocgen: false,
   },
 };
 

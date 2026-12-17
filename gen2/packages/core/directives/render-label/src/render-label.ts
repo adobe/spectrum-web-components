@@ -34,29 +34,29 @@ export interface RenderFieldLabelOptions {
    * with no labelable control (e.g. a radio group); a `<span>` renders instead
    * and the host wires the name via `aria-labelledby`.
    */
-  forId?: string;
+  forId?: string | undefined;
 
   /**
    * Whether the field is required. The icon indicator is decorative; text
    * indicators contribute to the label. The role element retains its own
    * `required` state.
    */
-  required?: boolean;
+  required?: boolean | undefined;
 
   /**
    * How necessity is marked. `'icon'` (default) shows `necessityIcon` only when
    * required; `'label'` appends consumer-provided text, marking both states.
    */
-  necessityIndicator?: FieldNecessityIndicator;
+  necessityIndicator?: FieldNecessityIndicator | undefined;
 
   /** Copy for the required and optional text in `'label'` mode. */
-  necessityIndicatorText?: NecessityIndicatorText;
+  necessityIndicatorText?: NecessityIndicatorText | undefined;
 
   /**
    * The asterisk glyph for `'icon'` mode, supplied by the consumer because this
    * `core` directive can't import a `swc` icon.
    */
-  necessityIcon?: TemplateResult;
+  necessityIcon?: TemplateResult | undefined;
 }
 
 /**

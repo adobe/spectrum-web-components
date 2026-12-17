@@ -1,0 +1,16 @@
+{
+  // Type-checks the TypeScript in the build tools: Vitest configs, tests, and
+  // the VS Code token extension. Nothing is written; the extension builds
+  // with esbuild through `swc-vscode-token/tsconfig.json`.
+  "compilerOptions": {
+    // The token tests import the JavaScript sources; infer their types.
+    "allowJs": true,
+    "lib": ["ES2022"],
+    "noEmit": true,
+    "rootDir": "./",
+    "types": ["node", "vscode"]
+  },
+  "exclude": ["**/node_modules/**", "**/dist/**", "**/out/**"],
+  "extends": "../../tsconfig.json",
+  "include": ["**/*.ts"]
+}

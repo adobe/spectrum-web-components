@@ -130,7 +130,7 @@ export abstract class RadioGroupBase extends SizedMixin(
     reflect: true,
     converter: { fromAttribute: (value: string | null) => value ?? undefined },
   })
-  public fieldStatus?: RadioGroupStatus;
+  public fieldStatus?: RadioGroupStatus | undefined;
 
   /**
    * The form control name submitted with the group's selected value.
@@ -256,7 +256,7 @@ export abstract class RadioGroupBase extends SizedMixin(
   }
 
   /** A browser-restored selection received before the first update. */
-  private pendingRestoredSelection?: string;
+  private pendingRestoredSelection?: string | undefined;
 
   /**
    * @internal Restores the selection the browser saved for back/forward

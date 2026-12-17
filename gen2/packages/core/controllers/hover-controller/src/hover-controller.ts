@@ -81,7 +81,7 @@ function getWarmState(doc: Document, key: symbol): WarmState {
   if (!d[key]) {
     d[key] = { isWarm: false, cooldownTimer: null };
   }
-  return d[key]!;
+  return d[key];
 }
 
 // ─────────────────────────────────────────────────────────────────

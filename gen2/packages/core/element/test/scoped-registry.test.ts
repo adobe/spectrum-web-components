@@ -67,6 +67,12 @@ const mount = async <T extends HTMLElement>(
   return element;
 };
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'scoped-test-child': ScopedChildA;
+  }
+}
+
 class ScopedChildA extends SpectrumElement {
   static override readonly tagName = 'scoped-test-child';
 }

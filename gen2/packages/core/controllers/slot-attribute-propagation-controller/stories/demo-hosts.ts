@@ -11,7 +11,7 @@
  */
 
 import { css, html, LitElement, type TemplateResult } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 
 import { SlotAttributePropagationController } from '../index.js';
 
@@ -49,16 +49,8 @@ const sharedStyles = css`
 export class DemoSlotPropagationDefault extends LitElement {
   static override styles = sharedStyles;
 
-  static override properties = {
-    size: { type: String },
-  };
-
-  declare size: string;
-
-  constructor() {
-    super();
-    this.size = 'm';
-  }
+  @property({ type: String })
+  size: string = 'm';
 
   private readonly _sizePropagation = new SlotAttributePropagationController(
     this,
@@ -108,16 +100,8 @@ export class DemoSlotPropagationNamed extends LitElement {
     }
   `;
 
-  static override properties = {
-    size: { type: String },
-  };
-
-  declare size: string;
-
-  constructor() {
-    super();
-    this.size = 'm';
-  }
+  @property({ type: String })
+  size: string = 'm';
 
   private readonly _sizePropagation = new SlotAttributePropagationController(
     this,
@@ -162,16 +146,8 @@ export class DemoSlotPropagationNamed extends LitElement {
 export class DemoSlotPropagationOptional extends LitElement {
   static override styles = sharedStyles;
 
-  static override properties = {
-    invalid: { type: Boolean },
-  };
-
-  declare invalid: boolean;
-
-  constructor() {
-    super();
-    this.invalid = false;
-  }
+  @property({ type: Boolean })
+  invalid: boolean = false;
 
   private readonly _invalidPropagation = new SlotAttributePropagationController(
     this,
@@ -209,16 +185,8 @@ export class DemoSlotPropagationOptional extends LitElement {
 export class DemoSlotPropagationSelector extends LitElement {
   static override styles = sharedStyles;
 
-  static override properties = {
-    variant: { type: String },
-  };
-
-  declare variant: string;
-
-  constructor() {
-    super();
-    this.variant = 'accent';
-  }
+  @property({ type: String })
+  variant: string = 'accent';
 
   private readonly _variantPropagation = new SlotAttributePropagationController(
     this,

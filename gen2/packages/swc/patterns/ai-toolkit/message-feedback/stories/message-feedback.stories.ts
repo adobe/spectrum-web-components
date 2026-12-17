@@ -126,10 +126,7 @@ export const HandlingEvents: Story = {
       }
       const root = readout.closest('[data-swc-message-feedback-behavior]');
       const feedback = root?.querySelector('swc-message-feedback');
-      if (
-        !(feedback instanceof HTMLElement) ||
-        wiredSwcFeedbackDemos.has(feedback)
-      ) {
+      if (!feedback || wiredSwcFeedbackDemos.has(feedback)) {
         return;
       }
       wiredSwcFeedbackDemos.add(feedback);
@@ -144,7 +141,7 @@ export const HandlingEvents: Story = {
               status: 'positive' | 'negative' | undefined;
             }>
           ).detail;
-          (feedback as HTMLElement & { status?: string }).status = status;
+          feedback.status = status;
           readout.textContent = `Last swc-message-feedback-change: detail.status = "${status}" (mirrored to host .status).`;
         }
       );

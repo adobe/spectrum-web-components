@@ -158,7 +158,7 @@ export class ActionButton extends PendingMixin(ActionButtonBase) {
    * Static color treatment for display over colored or image backgrounds.
    */
   @property({ type: String, reflect: true, attribute: 'static-color' })
-  public staticColor?: ActionButtonStaticColor;
+  public staticColor?: ActionButtonStaticColor | undefined;
 
   // Forwarded to the inner <button> for menu-trigger patterns; stripped from
   // the host after reading to avoid duplicate ARIA state on both elements.
@@ -170,13 +170,14 @@ export class ActionButton extends PendingMixin(ActionButtonBase) {
     | 'listbox'
     | 'tree'
     | 'grid'
-    | 'dialog';
+    | 'dialog'
+    | undefined;
 
   @state()
-  private _ariaExpanded?: 'true' | 'false';
+  private _ariaExpanded?: 'true' | 'false' | undefined;
 
   @state()
-  private _ariaDisabled?: 'true' | 'false';
+  private _ariaDisabled?: 'true' | 'false' | undefined;
 
   // Guard against re-entrant attributeChangedCallback: removeAttribute fires a
   // second callback with value=null; the guard prevents that from clearing the
