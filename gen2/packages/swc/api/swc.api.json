@@ -1,0 +1,3826 @@
+{
+  "swc-accordion": {
+    "attributes": [
+      {
+        "default": "false",
+        "name": "allow-multiple",
+        "property": "allowMultiple",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'regular'",
+        "name": "density",
+        "property": "density",
+        "reflects": true,
+        "type": "'compact' | 'regular' | 'spacious'"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "3",
+        "name": "level",
+        "property": "level",
+        "reflects": true,
+        "type": "3 | 2 | 4 | 5 | 6"
+      },
+      {
+        "default": "false",
+        "name": "quiet",
+        "property": "quiet",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "class": "Accordion",
+    "properties": [
+      {
+        "attribute": "allow-multiple",
+        "default": "false",
+        "name": "allowMultiple",
+        "type": "boolean"
+      },
+      {
+        "attribute": "density",
+        "default": "'regular'",
+        "name": "density",
+        "type": "'compact' | 'regular' | 'spacious'"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "level",
+        "default": "3",
+        "name": "level",
+        "type": "3 | 2 | 4 | 5 | 6"
+      },
+      {
+        "attribute": "quiet",
+        "default": "false",
+        "name": "quiet",
+        "type": "boolean"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-accordion-item": {
+    "attributes": [
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "open",
+        "property": "open",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "name": "size",
+        "property": "size",
+        "reflects": true,
+        "type": "'s' | 'm' | 'l' | 'xl' | undefined"
+      }
+    ],
+    "class": "AccordionItem",
+    "cssProperties": [
+      "--swc-accordion-item-content-padding-inline",
+      "--swc-accordion-item-disclosure-indicator-gap",
+      "--swc-accordion-item-divider-color",
+      "--swc-accordion-item-edge-to-content-area",
+      "--swc-accordion-item-focus-indicator-corner-radius",
+      "--swc-accordion-item-header-corner-radius",
+      "--swc-accordion-item-header-font-size",
+      "--swc-accordion-item-padding-bottom",
+      "--swc-accordion-item-padding-top"
+    ],
+    "events": [
+      { "name": "swc-accordion-item-toggle" },
+      { "name": "swc-after-close" },
+      { "name": "swc-after-open" },
+      { "name": "swc-close" },
+      { "name": "swc-open" }
+    ],
+    "methods": [
+      { "name": "click", "return": "void" },
+      {
+        "name": "focus",
+        "parameters": [
+          { "name": "options", "optional": true, "type": "FocusOptions" }
+        ],
+        "return": "void"
+      }
+    ],
+    "properties": [
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "open",
+        "default": "false",
+        "name": "open",
+        "type": "boolean"
+      },
+      {
+        "attribute": "size",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl' | undefined"
+      }
+    ],
+    "slots": ["", "actions", "label"]
+  },
+  "swc-action-button": {
+    "attributes": [
+      {
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      { "name": "aria-disabled" },
+      { "name": "aria-expanded" },
+      { "name": "aria-haspopup" },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "pending",
+        "property": "pending",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "name": "pending-label",
+        "property": "pendingLabel",
+        "type": "string | undefined"
+      },
+      {
+        "default": "false",
+        "name": "quiet",
+        "property": "quiet",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'xs' | 's' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "name": "static-color",
+        "property": "staticColor",
+        "reflects": true,
+        "type": "'white' | 'black' | undefined"
+      }
+    ],
+    "class": "ActionButton",
+    "cssProperties": [
+      "--swc-action-button-background-color-default",
+      "--swc-action-button-background-color-disabled",
+      "--swc-action-button-background-color-down",
+      "--swc-action-button-background-color-focus",
+      "--swc-action-button-background-color-hover",
+      "--swc-action-button-border-color-default",
+      "--swc-action-button-border-color-disabled",
+      "--swc-action-button-border-color-down",
+      "--swc-action-button-border-color-focus",
+      "--swc-action-button-border-color-hover",
+      "--swc-action-button-border-end-end-radius",
+      "--swc-action-button-border-end-start-radius",
+      "--swc-action-button-border-radius",
+      "--swc-action-button-border-start-end-radius",
+      "--swc-action-button-border-start-start-radius",
+      "--swc-action-button-content-color-default",
+      "--swc-action-button-content-color-disabled",
+      "--swc-action-button-content-color-down",
+      "--swc-action-button-content-color-focus",
+      "--swc-action-button-content-color-hover",
+      "--swc-action-button-down-state-transform",
+      "--swc-action-button-edge-to-text",
+      "--swc-action-button-edge-to-visual",
+      "--swc-action-button-edge-to-visual-only",
+      "--swc-action-button-focus-indicator-color",
+      "--swc-action-button-font-size",
+      "--swc-action-button-gap",
+      "--swc-action-button-icon-block-size",
+      "--swc-action-button-icon-inline-size",
+      "--swc-action-button-icon-size",
+      "--swc-action-button-min-block-size"
+    ],
+    "events": [{ "name": "click" }],
+    "methods": [
+      { "name": "getPendingAccessibleName", "return": "string" },
+      { "name": "renderPendingState", "return": "PendingSpinnerResult" }
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "name": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "pending",
+        "default": "false",
+        "name": "pending",
+        "type": "boolean"
+      },
+      { "name": "pendingActive", "readonly": true, "type": "boolean" },
+      {
+        "attribute": "pending-label",
+        "name": "pendingLabel",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "quiet",
+        "default": "false",
+        "name": "quiet",
+        "type": "boolean"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'xs' | 's' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "attribute": "static-color",
+        "name": "staticColor",
+        "type": "'white' | 'black' | undefined"
+      }
+    ],
+    "slots": ["", "icon"]
+  },
+  "swc-action-group": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "false",
+        "name": "compact",
+        "property": "compact",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "justified",
+        "property": "justified",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'horizontal'",
+        "name": "orientation",
+        "property": "orientation",
+        "reflects": true,
+        "type": "'horizontal' | 'vertical'"
+      },
+      {
+        "default": "false",
+        "name": "quiet",
+        "property": "quiet",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "name": "size",
+        "property": "size",
+        "type": "'xs' | 's' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "name": "static-color",
+        "property": "staticColor",
+        "reflects": true,
+        "type": "'white' | 'black' | undefined"
+      }
+    ],
+    "class": "ActionGroup",
+    "cssProperties": ["--swc-action-group-gap"],
+    "methods": [
+      {
+        "name": "focus",
+        "parameters": [
+          { "name": "options", "optional": true, "type": "FocusOptions" }
+        ],
+        "return": "void"
+      }
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "compact",
+        "default": "false",
+        "name": "compact",
+        "type": "boolean"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "justified",
+        "default": "false",
+        "name": "justified",
+        "type": "boolean"
+      },
+      {
+        "attribute": "orientation",
+        "default": "'horizontal'",
+        "name": "orientation",
+        "type": "'horizontal' | 'vertical'"
+      },
+      {
+        "attribute": "quiet",
+        "default": "false",
+        "name": "quiet",
+        "type": "boolean"
+      },
+      {
+        "attribute": "size",
+        "name": "size",
+        "type": "'xs' | 's' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "attribute": "static-color",
+        "name": "staticColor",
+        "type": "'white' | 'black' | undefined"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-ai-button": {
+    "attributes": [
+      {
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'ai-mark'",
+        "name": "icon",
+        "property": "icon",
+        "reflects": true,
+        "type": "'ai-mark' | 'ai-chat-conversation' | 'ai-expand' | 'ai-fill' | 'ai-image' | 'ai-image-generate' | 'ai-layer' | 'ai-search'"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'m' | 'l' | 'xl'"
+      }
+    ],
+    "class": "AiButton",
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "name": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "icon",
+        "default": "'ai-mark'",
+        "name": "icon",
+        "type": "'ai-mark' | 'ai-chat-conversation' | 'ai-expand' | 'ai-fill' | 'ai-image' | 'ai-image-generate' | 'ai-layer' | 'ai-search'"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'m' | 'l' | 'xl'"
+      }
+    ],
+    "slots": ["", "icon"]
+  },
+  "swc-asset": {
+    "attributes": [
+      {
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      {
+        "name": "aspect-ratio",
+        "property": "aspectRatio",
+        "type": "string | undefined"
+      },
+      {
+        "default": "'transparent'",
+        "name": "background",
+        "property": "background",
+        "reflects": true,
+        "type": "'transparent' | 'solid' | 'checkerboard'"
+      },
+      {
+        "default": "false",
+        "name": "decorative",
+        "property": "decorative",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'cover'",
+        "name": "fit",
+        "property": "fit",
+        "reflects": true,
+        "type": "'cover' | 'contain'"
+      },
+      { "name": "height", "property": "height", "type": "string | undefined" },
+      {
+        "default": "'loading'",
+        "name": "load-state",
+        "property": "loadState",
+        "reflects": true,
+        "type": "'loading' | 'loaded' | 'error'"
+      },
+      { "name": "width", "property": "width", "type": "string | undefined" }
+    ],
+    "class": "Asset",
+    "cssProperties": [
+      "--swc-asset-aspect-ratio",
+      "--swc-asset-background-color"
+    ],
+    "events": [{ "name": "swc-asset-error" }, { "name": "swc-asset-load" }],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "name": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "aspect-ratio",
+        "name": "aspectRatio",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "background",
+        "default": "'transparent'",
+        "name": "background",
+        "type": "'transparent' | 'solid' | 'checkerboard'"
+      },
+      {
+        "attribute": "decorative",
+        "default": "false",
+        "name": "decorative",
+        "type": "boolean"
+      },
+      {
+        "attribute": "fit",
+        "default": "'cover'",
+        "name": "fit",
+        "type": "'cover' | 'contain'"
+      },
+      { "attribute": "height", "name": "height", "type": "string | undefined" },
+      {
+        "attribute": "load-state",
+        "default": "'loading'",
+        "name": "loadState",
+        "type": "'loading' | 'loaded' | 'error'"
+      },
+      { "attribute": "width", "name": "width", "type": "string | undefined" }
+    ],
+    "slots": [""]
+  },
+  "swc-avatar": {
+    "attributes": [
+      { "name": "alt", "property": "alt", "type": "string | undefined" },
+      {
+        "default": "false",
+        "name": "decorative",
+        "property": "decorative",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "outline",
+        "property": "outline",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "100",
+        "name": "size",
+        "property": "size",
+        "reflects": true,
+        "type": "50 | 75 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000 | 1100 | 1200 | 1300 | 1400 | 1500"
+      },
+      { "default": "''", "name": "src", "property": "src", "type": "string" }
+    ],
+    "class": "Avatar",
+    "cssProperties": [
+      "--swc-avatar-opacity-disabled",
+      "--swc-avatar-outline-color",
+      "--swc-avatar-outline-width",
+      "--swc-avatar-size"
+    ],
+    "properties": [
+      { "attribute": "alt", "name": "alt", "type": "string | undefined" },
+      {
+        "attribute": "decorative",
+        "default": "false",
+        "name": "decorative",
+        "type": "boolean"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "outline",
+        "default": "false",
+        "name": "outline",
+        "type": "boolean"
+      },
+      {
+        "attribute": "size",
+        "default": "100",
+        "name": "size",
+        "type": "50 | 75 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000 | 1100 | 1200 | 1300 | 1400 | 1500"
+      },
+      { "attribute": "src", "default": "''", "name": "src", "type": "string" }
+    ]
+  },
+  "swc-badge": {
+    "attributes": [
+      {
+        "name": "fixed",
+        "property": "fixed",
+        "reflects": true,
+        "type": "'block-start' | 'block-end' | 'inline-start' | 'inline-end' | undefined"
+      },
+      {
+        "default": "false",
+        "name": "outline",
+        "property": "outline",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "s",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "default": "false",
+        "name": "subtle",
+        "property": "subtle",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'neutral'",
+        "name": "variant",
+        "property": "variant",
+        "reflects": true,
+        "type": "'accent' | 'negative' | 'informative' | 'neutral' | 'positive' | 'notice' | 'fuchsia' | 'indigo' | 'magenta' | 'purple' | 'seafoam' | 'yellow' | 'gray' | 'red' | 'orange' | 'chartreuse' | 'celery' | 'green' | 'cyan' | 'blue' | 'pink' | 'turquoise' | 'brown' | 'cinnamon' | 'silver'"
+      }
+    ],
+    "class": "Badge",
+    "cssProperties": [
+      "--swc-badge-background-color",
+      "--swc-badge-border-color",
+      "--swc-badge-corner-radius",
+      "--swc-badge-font-size",
+      "--swc-badge-gap",
+      "--swc-badge-height",
+      "--swc-badge-icon-size",
+      "--swc-badge-label-icon-color",
+      "--swc-badge-line-height",
+      "--swc-badge-outline-background-color",
+      "--swc-badge-outline-label-icon-color",
+      "--swc-badge-padding-block",
+      "--swc-badge-padding-inline",
+      "--swc-badge-padding-inline-start",
+      "--swc-badge-with-icon-only-padding-block",
+      "--swc-badge-with-icon-only-padding-inline",
+      "--swc-badge-with-icon-padding-inline"
+    ],
+    "properties": [
+      {
+        "attribute": "fixed",
+        "name": "fixed",
+        "type": "'block-start' | 'block-end' | 'inline-start' | 'inline-end' | undefined"
+      },
+      {
+        "attribute": "outline",
+        "default": "false",
+        "name": "outline",
+        "type": "boolean"
+      },
+      {
+        "attribute": "size",
+        "default": "s",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "attribute": "subtle",
+        "default": "false",
+        "name": "subtle",
+        "type": "boolean"
+      },
+      {
+        "attribute": "variant",
+        "default": "'neutral'",
+        "name": "variant",
+        "type": "'accent' | 'negative' | 'informative' | 'neutral' | 'positive' | 'notice' | 'fuchsia' | 'indigo' | 'magenta' | 'purple' | 'seafoam' | 'yellow' | 'gray' | 'red' | 'orange' | 'chartreuse' | 'celery' | 'green' | 'cyan' | 'blue' | 'pink' | 'turquoise' | 'brown' | 'cinnamon' | 'silver'"
+      }
+    ],
+    "slots": ["", "icon"]
+  },
+  "swc-button": {
+    "attributes": [
+      {
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'fill'",
+        "name": "fill-style",
+        "property": "fillStyle",
+        "reflects": true,
+        "type": "'fill' | 'outline'"
+      },
+      {
+        "default": "false",
+        "name": "justified",
+        "property": "justified",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "pending",
+        "property": "pending",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "name": "pending-label",
+        "property": "pendingLabel",
+        "type": "string | undefined"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "name": "static-color",
+        "property": "staticColor",
+        "reflects": true,
+        "type": "'white' | 'black' | undefined"
+      },
+      {
+        "default": "false",
+        "name": "truncate",
+        "property": "truncate",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'primary'",
+        "name": "variant",
+        "property": "variant",
+        "reflects": true,
+        "type": "'primary' | 'secondary' | 'accent' | 'negative'"
+      }
+    ],
+    "class": "Button",
+    "cssProperties": [
+      "--swc-button-background-color-default",
+      "--swc-button-background-color-disabled",
+      "--swc-button-background-color-down",
+      "--swc-button-background-color-focus",
+      "--swc-button-background-color-hover",
+      "--swc-button-border-color-default",
+      "--swc-button-border-color-disabled",
+      "--swc-button-border-color-down",
+      "--swc-button-border-color-focus",
+      "--swc-button-border-color-hover",
+      "--swc-button-border-radius",
+      "--swc-button-content-color-default",
+      "--swc-button-content-color-disabled",
+      "--swc-button-content-color-down",
+      "--swc-button-content-color-focus",
+      "--swc-button-content-color-hover",
+      "--swc-button-down-state-transform",
+      "--swc-button-edge-to-text",
+      "--swc-button-edge-to-visual",
+      "--swc-button-edge-to-visual-only",
+      "--swc-button-focus-indicator-color",
+      "--swc-button-font-size",
+      "--swc-button-gap",
+      "--swc-button-icon-block-size",
+      "--swc-button-icon-inline-size",
+      "--swc-button-icon-size",
+      "--swc-button-max-inline-size",
+      "--swc-button-min-block-size",
+      "--swc-button-padding-vertical"
+    ],
+    "events": [{ "name": "click" }],
+    "methods": [
+      { "name": "getPendingAccessibleName", "return": "string" },
+      { "name": "renderPendingState", "return": "PendingSpinnerResult" }
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "name": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "fill-style",
+        "default": "'fill'",
+        "name": "fillStyle",
+        "type": "'fill' | 'outline'"
+      },
+      {
+        "attribute": "justified",
+        "default": "false",
+        "name": "justified",
+        "type": "boolean"
+      },
+      {
+        "attribute": "pending",
+        "default": "false",
+        "name": "pending",
+        "type": "boolean"
+      },
+      { "name": "pendingActive", "readonly": true, "type": "boolean" },
+      {
+        "attribute": "pending-label",
+        "name": "pendingLabel",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "attribute": "static-color",
+        "name": "staticColor",
+        "type": "'white' | 'black' | undefined"
+      },
+      {
+        "attribute": "truncate",
+        "default": "false",
+        "name": "truncate",
+        "type": "boolean"
+      },
+      {
+        "attribute": "variant",
+        "default": "'primary'",
+        "name": "variant",
+        "type": "'primary' | 'secondary' | 'accent' | 'negative'"
+      }
+    ],
+    "slots": ["", "icon"]
+  },
+  "swc-button-group": {
+    "attributes": [
+      {
+        "default": "'start'",
+        "name": "align",
+        "property": "align",
+        "reflects": true,
+        "type": "'start' | 'end' | 'center'"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'horizontal'",
+        "name": "orientation",
+        "property": "orientation",
+        "reflects": true,
+        "type": "'horizontal' | 'vertical'"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "class": "ButtonGroup",
+    "cssProperties": [
+      "--swc-button-group-gap",
+      "--swc-button-group-justify-content"
+    ],
+    "properties": [
+      {
+        "attribute": "align",
+        "default": "'start'",
+        "name": "align",
+        "type": "'start' | 'end' | 'center'"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "orientation",
+        "default": "'horizontal'",
+        "name": "orientation",
+        "type": "'horizontal' | 'vertical'"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-card": {
+    "attributes": [
+      {
+        "default": "'regular'",
+        "name": "density",
+        "property": "density",
+        "reflects": true,
+        "type": "'compact' | 'regular' | 'spacious'"
+      },
+      {
+        "default": "false",
+        "name": "selectable",
+        "property": "selectable",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'xs' | 's' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "default": "false",
+        "name": "title-as-link",
+        "property": "titleAsLink",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'primary'",
+        "name": "variant",
+        "property": "variant",
+        "reflects": true,
+        "type": "'primary' | 'secondary' | 'tertiary' | 'quiet'"
+      }
+    ],
+    "class": "Card",
+    "cssProperties": [
+      "--swc-card-base-action-component-height",
+      "--swc-card-base-background-color",
+      "--swc-card-base-border-radius",
+      "--swc-card-base-box-shadow",
+      "--swc-card-base-content-header-gap",
+      "--swc-card-base-content-padding",
+      "--swc-card-base-content-padding-compact",
+      "--swc-card-base-content-padding-regular",
+      "--swc-card-base-content-padding-spacious",
+      "--swc-card-base-description-font-size",
+      "--swc-card-base-grid-template-rows",
+      "--swc-card-base-max-inline-size",
+      "--swc-card-base-preview-aspect-ratio",
+      "--swc-card-base-title-font-size",
+      "--swc-card-base-title-line-height",
+      "--swc-card-collection-gap",
+      "--swc-card-collection-item-aspect-ratio",
+      "--swc-card-gallery-preview-aspect-ratio"
+    ],
+    "events": [{ "name": "swc-card-click" }],
+    "properties": [
+      {
+        "attribute": "density",
+        "default": "'regular'",
+        "name": "density",
+        "type": "'compact' | 'regular' | 'spacious'"
+      },
+      {
+        "attribute": "selectable",
+        "default": "false",
+        "name": "selectable",
+        "type": "boolean"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'xs' | 's' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "attribute": "title-as-link",
+        "default": "false",
+        "name": "titleAsLink",
+        "type": "boolean"
+      },
+      {
+        "attribute": "variant",
+        "default": "'primary'",
+        "name": "variant",
+        "type": "'primary' | 'secondary' | 'tertiary' | 'quiet'"
+      }
+    ],
+    "slots": [
+      "",
+      "actions",
+      "collection",
+      "description",
+      "footer",
+      "media",
+      "preview",
+      "title"
+    ]
+  },
+  "swc-close-button": {
+    "attributes": [
+      {
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "name": "static-color",
+        "property": "staticColor",
+        "reflects": true,
+        "type": "'white' | 'black' | undefined"
+      }
+    ],
+    "class": "CloseButton",
+    "cssProperties": [
+      "--swc-close-button-background-color-default",
+      "--swc-close-button-background-color-down",
+      "--swc-close-button-background-color-focus",
+      "--swc-close-button-background-color-hover",
+      "--swc-close-button-border-radius",
+      "--swc-close-button-focus-indicator-color",
+      "--swc-close-button-focus-indicator-gap",
+      "--swc-close-button-focus-indicator-thickness",
+      "--swc-close-button-icon-color-default",
+      "--swc-close-button-icon-color-disabled",
+      "--swc-close-button-icon-color-down",
+      "--swc-close-button-icon-color-focus",
+      "--swc-close-button-icon-color-hover",
+      "--swc-close-button-size"
+    ],
+    "events": [{ "name": "click" }],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "name": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "attribute": "static-color",
+        "name": "staticColor",
+        "type": "'white' | 'black' | undefined"
+      }
+    ]
+  },
+  "swc-color-handle": {
+    "attributes": [
+      {
+        "default": "'rgba(255, 0, 0, 0.5)'",
+        "name": "color",
+        "property": "color",
+        "type": "string"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "true",
+        "name": "fill",
+        "property": "fill",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "focused",
+        "property": "focused",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "open",
+        "property": "open",
+        "reflects": true,
+        "type": "boolean"
+      }
+    ],
+    "class": "ColorHandle",
+    "properties": [
+      {
+        "attribute": "color",
+        "default": "'rgba(255, 0, 0, 0.5)'",
+        "name": "color",
+        "type": "string"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "fill",
+        "default": "true",
+        "name": "fill",
+        "type": "boolean"
+      },
+      {
+        "attribute": "focused",
+        "default": "false",
+        "name": "focused",
+        "type": "boolean"
+      },
+      {
+        "attribute": "open",
+        "default": "false",
+        "name": "open",
+        "type": "boolean"
+      }
+    ]
+  },
+  "swc-color-loupe": {
+    "attributes": [
+      {
+        "default": "'rgba(255, 0, 0, 0.5)'",
+        "name": "color",
+        "property": "color",
+        "type": "string"
+      },
+      {
+        "default": "false",
+        "name": "open",
+        "property": "open",
+        "reflects": true,
+        "type": "boolean"
+      }
+    ],
+    "class": "ColorLoupe",
+    "properties": [
+      {
+        "attribute": "color",
+        "default": "'rgba(255, 0, 0, 0.5)'",
+        "name": "color",
+        "type": "string"
+      },
+      {
+        "attribute": "open",
+        "default": "false",
+        "name": "open",
+        "type": "boolean"
+      }
+    ]
+  },
+  "swc-conversation-thread": {
+    "class": "ConversationThread",
+    "methods": [
+      {
+        "name": "focus",
+        "parameters": [
+          { "name": "options", "optional": true, "type": "FocusOptions" }
+        ],
+        "return": "void"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-conversation-turn": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "'user'",
+        "name": "type",
+        "property": "type",
+        "reflects": true,
+        "type": "'system' | 'user'"
+      }
+    ],
+    "class": "ConversationTurn",
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "type",
+        "default": "'user'",
+        "name": "type",
+        "type": "'system' | 'user'"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-divider": {
+    "attributes": [
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l'"
+      },
+      {
+        "name": "static-color",
+        "property": "staticColor",
+        "reflects": true,
+        "type": "'white' | 'black' | undefined"
+      },
+      {
+        "default": "false",
+        "name": "vertical",
+        "property": "vertical",
+        "reflects": true,
+        "type": "boolean"
+      }
+    ],
+    "class": "Divider",
+    "cssProperties": [
+      "--swc-divider-background-color",
+      "--swc-divider-minimum-block-size",
+      "--swc-divider-minimum-inline-size",
+      "--swc-divider-thickness"
+    ],
+    "properties": [
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l'"
+      },
+      {
+        "attribute": "static-color",
+        "name": "staticColor",
+        "type": "'white' | 'black' | undefined"
+      },
+      {
+        "attribute": "vertical",
+        "default": "false",
+        "name": "vertical",
+        "type": "boolean"
+      }
+    ]
+  },
+  "swc-dropzone": {
+    "attributes": [
+      {
+        "default": "false",
+        "name": "dragged",
+        "property": "dragged",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'File ready to drop'",
+        "name": "dragged-message",
+        "property": "draggedMessage",
+        "type": "string"
+      },
+      {
+        "default": "copy",
+        "name": "drop-effect",
+        "property": "dropEffect",
+        "type": "'copy' | 'move' | 'link' | 'none'"
+      },
+      {
+        "default": "false",
+        "name": "filled",
+        "property": "filled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'File accepted'",
+        "name": "filled-message",
+        "property": "filledMessage",
+        "type": "string"
+      },
+      {
+        "default": "'Drop to replace existing file'",
+        "name": "replace-message",
+        "property": "replaceMessage",
+        "type": "string"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l'"
+      }
+    ],
+    "class": "Dropzone",
+    "cssProperties": [
+      "--swc-dropzone-background-color",
+      "--swc-dropzone-border-color",
+      "--swc-dropzone-padding",
+      "--swc-illustrated-message-illustration-color"
+    ],
+    "events": [
+      { "name": "swc-dropzone-dragleave" },
+      { "name": "swc-dropzone-dragover" },
+      { "name": "swc-dropzone-drop" },
+      { "name": "swc-dropzone-should-accept" }
+    ],
+    "properties": [
+      {
+        "attribute": "dragged",
+        "default": "false",
+        "name": "dragged",
+        "type": "boolean"
+      },
+      {
+        "attribute": "dragged-message",
+        "default": "'File ready to drop'",
+        "name": "draggedMessage",
+        "type": "string"
+      },
+      {
+        "attribute": "drop-effect",
+        "default": "copy",
+        "name": "dropEffect",
+        "type": "'copy' | 'move' | 'link' | 'none'"
+      },
+      {
+        "attribute": "filled",
+        "default": "false",
+        "name": "filled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "filled-message",
+        "default": "'File accepted'",
+        "name": "filledMessage",
+        "type": "string"
+      },
+      {
+        "attribute": "replace-message",
+        "default": "'Drop to replace existing file'",
+        "name": "replaceMessage",
+        "type": "string"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l'"
+      }
+    ],
+    "slots": ["", "filled-content"]
+  },
+  "swc-icon": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'xs' | 's' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "class": "Icon",
+    "cssProperties": [
+      "--swc-icon-block-size",
+      "--swc-icon-color",
+      "--swc-icon-inline-size"
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'xs' | 's' | 'm' | 'l' | 'xl'"
+      }
+    ]
+  },
+  "swc-illustrated-message": {
+    "attributes": [
+      {
+        "default": "'vertical'",
+        "name": "orientation",
+        "property": "orientation",
+        "reflects": true,
+        "type": "'horizontal' | 'vertical'"
+      },
+      {
+        "default": "'m'",
+        "name": "size",
+        "property": "size",
+        "reflects": true,
+        "type": "'s' | 'm' | 'l'"
+      }
+    ],
+    "class": "IllustratedMessage",
+    "cssProperties": [
+      "--swc-illustrated-message-description-font-size",
+      "--swc-illustrated-message-description-line-height",
+      "--swc-illustrated-message-heading-font-size",
+      "--swc-illustrated-message-heading-line-height",
+      "--swc-illustrated-message-illustration-block-size",
+      "--swc-illustrated-message-illustration-color",
+      "--swc-illustrated-message-illustration-inline-size",
+      "--swc-illustrated-message-illustration-size",
+      "--swc-illustrated-message-illustration-to-content",
+      "--swc-illustrated-message-max-inline-size"
+    ],
+    "properties": [
+      {
+        "attribute": "orientation",
+        "default": "'vertical'",
+        "name": "orientation",
+        "type": "'horizontal' | 'vertical'"
+      },
+      {
+        "attribute": "size",
+        "default": "'m'",
+        "name": "size",
+        "type": "'s' | 'm' | 'l'"
+      }
+    ],
+    "slots": ["", "actions", "description", "heading"]
+  },
+  "swc-infield-button": {
+    "attributes": [
+      {
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "quiet",
+        "property": "quiet",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "class": "InfieldButton",
+    "cssProperties": [
+      "--swc-infield-button-background-color",
+      "--swc-infield-button-background-color-active",
+      "--swc-infield-button-background-color-disabled",
+      "--swc-infield-button-background-color-focus",
+      "--swc-infield-button-background-color-hover",
+      "--swc-infield-button-down-state-transform",
+      "--swc-infield-button-icon-color",
+      "--swc-infield-button-icon-color-active",
+      "--swc-infield-button-icon-color-disabled",
+      "--swc-infield-button-icon-color-focus",
+      "--swc-infield-button-icon-color-hover",
+      "--swc-infield-button-icon-size",
+      "--swc-infield-button-padding"
+    ],
+    "events": [{ "name": "click" }],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "name": "accessibleLabel",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "quiet",
+        "default": "false",
+        "name": "quiet",
+        "type": "boolean"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "slots": ["icon"]
+  },
+  "swc-menu": {
+    "attributes": [
+      { "name": "for", "property": "for", "type": "string | undefined" },
+      {
+        "default": "false",
+        "name": "open",
+        "property": "open",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'bottom-start'",
+        "name": "placement",
+        "property": "placement",
+        "reflects": true,
+        "type": "'bottom-start' | 'bottom-end' | 'top-start' | 'top-end' | 'left-top' | 'left-bottom' | 'start-top' | 'start-bottom' | 'right-top' | 'right-bottom' | 'end-top' | 'end-bottom'"
+      },
+      {
+        "default": "true",
+        "name": "should-flip",
+        "property": "shouldFlip",
+        "type": "boolean"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "class": "Menu",
+    "cssProperties": ["--swc-menu-item-padding-inline"],
+    "events": [
+      { "name": "swc-after-close", "type": "CustomEvent" },
+      { "name": "swc-after-open", "type": "CustomEvent" },
+      { "name": "swc-close", "type": "CustomEvent" },
+      { "name": "swc-open", "type": "CustomEvent" }
+    ],
+    "properties": [
+      { "attribute": "for", "name": "for", "type": "string | undefined" },
+      {
+        "attribute": "open",
+        "default": "false",
+        "name": "open",
+        "type": "boolean"
+      },
+      {
+        "attribute": "placement",
+        "default": "'bottom-start'",
+        "name": "placement",
+        "type": "'bottom-start' | 'bottom-end' | 'top-start' | 'top-end' | 'left-top' | 'left-bottom' | 'start-top' | 'start-bottom' | 'right-top' | 'right-bottom' | 'end-top' | 'end-bottom'"
+      },
+      {
+        "attribute": "should-flip",
+        "default": "true",
+        "name": "shouldFlip",
+        "type": "boolean"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "default": "null",
+        "name": "triggerElement",
+        "type": "null | HTMLElement"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-menu-item": {
+    "attributes": [
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "class": "MenuItem",
+    "cssProperties": [
+      "--swc-menu-item-background-color",
+      "--swc-menu-item-background-color-down",
+      "--swc-menu-item-background-color-focus",
+      "--swc-menu-item-background-color-hover",
+      "--swc-menu-item-corner-radius",
+      "--swc-menu-item-description-color",
+      "--swc-menu-item-description-font-size",
+      "--swc-menu-item-description-line-height",
+      "--swc-menu-item-gap",
+      "--swc-menu-item-icon-size",
+      "--swc-menu-item-label-color",
+      "--swc-menu-item-label-font-size",
+      "--swc-menu-item-label-line-height",
+      "--swc-menu-item-min-block-size",
+      "--swc-menu-item-padding-block",
+      "--swc-menu-item-padding-inline",
+      "--swc-menu-item-secondary-color",
+      "--swc-menu-item-text-gap",
+      "--swc-menu-item-thumbnail-size"
+    ],
+    "properties": [
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      { "name": "labelText", "readonly": true, "type": "string" },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "slots": ["description", "label", "secondary", "visual"]
+  },
+  "swc-menu-separator": { "class": "MenuSeparator" },
+  "swc-message-feedback": {
+    "attributes": [
+      {
+        "default": "'Response feedback'",
+        "name": "group-label",
+        "property": "groupLabel",
+        "type": "string"
+      },
+      {
+        "default": "'Negative response'",
+        "name": "negative-label",
+        "property": "negativeLabel",
+        "type": "string"
+      },
+      {
+        "default": "'Positive response'",
+        "name": "positive-label",
+        "property": "positiveLabel",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "property": "status",
+        "reflects": true,
+        "type": "'negative' | 'positive' | undefined"
+      }
+    ],
+    "class": "MessageFeedback",
+    "events": [
+      { "name": "swc-message-feedback-change", "type": "CustomEvent" }
+    ],
+    "properties": [
+      {
+        "attribute": "group-label",
+        "default": "'Response feedback'",
+        "name": "groupLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "negative-label",
+        "default": "'Negative response'",
+        "name": "negativeLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "positive-label",
+        "default": "'Positive response'",
+        "name": "positiveLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "status",
+        "name": "status",
+        "type": "'negative' | 'positive' | undefined"
+      }
+    ]
+  },
+  "swc-message-sources": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "'Sources'",
+        "name": "label",
+        "property": "label",
+        "type": "string"
+      },
+      {
+        "default": "false",
+        "name": "open",
+        "property": "open",
+        "reflects": true,
+        "type": "boolean"
+      }
+    ],
+    "class": "MessageSources",
+    "events": [{ "name": "swc-message-sources-toggle", "type": "CustomEvent" }],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "label",
+        "default": "'Sources'",
+        "name": "label",
+        "type": "string"
+      },
+      {
+        "attribute": "open",
+        "default": "false",
+        "name": "open",
+        "type": "boolean"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-meter": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "'top'",
+        "name": "label-position",
+        "property": "labelPosition",
+        "reflects": true,
+        "type": "'top' | 'side'"
+      },
+      {
+        "default": "100",
+        "name": "max-value",
+        "property": "maxValue",
+        "reflects": true,
+        "type": "number"
+      },
+      {
+        "default": "0",
+        "name": "min-value",
+        "property": "minValue",
+        "reflects": true,
+        "type": "number"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "name": "static-color",
+        "property": "staticColor",
+        "reflects": true,
+        "type": "'white' | 'black' | undefined"
+      },
+      {
+        "default": "0",
+        "name": "value",
+        "property": "value",
+        "reflects": true,
+        "type": "number"
+      },
+      {
+        "name": "value-label",
+        "property": "valueLabel",
+        "type": "string | undefined"
+      },
+      {
+        "default": "'informative'",
+        "name": "variant",
+        "property": "variant",
+        "reflects": true,
+        "type": "'negative' | 'informative' | 'positive' | 'notice'"
+      }
+    ],
+    "class": "Meter",
+    "cssProperties": [
+      "--swc-linear-progress-fill-color",
+      "--swc-linear-progress-font-size",
+      "--swc-linear-progress-text-color",
+      "--swc-linear-progress-thickness",
+      "--swc-linear-progress-top-to-text",
+      "--swc-linear-progress-track-color"
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "name": "formatOptions",
+        "type": "Intl.NumberFormatOptions | undefined"
+      },
+      {
+        "attribute": "label-position",
+        "default": "'top'",
+        "name": "labelPosition",
+        "type": "'top' | 'side'"
+      },
+      {
+        "attribute": "max-value",
+        "default": "100",
+        "name": "maxValue",
+        "type": "number"
+      },
+      {
+        "attribute": "min-value",
+        "default": "0",
+        "name": "minValue",
+        "type": "number"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "attribute": "static-color",
+        "name": "staticColor",
+        "type": "'white' | 'black' | undefined"
+      },
+      {
+        "attribute": "value",
+        "default": "0",
+        "name": "value",
+        "type": "number"
+      },
+      {
+        "attribute": "value-label",
+        "name": "valueLabel",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "variant",
+        "default": "'informative'",
+        "name": "variant",
+        "type": "'negative' | 'informative' | 'positive' | 'notice'"
+      }
+    ],
+    "slots": ["description", "label"]
+  },
+  "swc-pixel-loader": {
+    "attributes": [
+      {
+        "default": "'aiLogo'",
+        "name": "icon",
+        "property": "icon",
+        "reflects": true,
+        "type": "'arrow' | 'aiLogo' | 'brush' | 'eye' | 'hourglass' | 'mag' | 'crop' | 'flower' | 'image' | 'lasso' | 'page' | 'wand' | 'bargraph' | 'trefoil' | 'dial' | 'folder' | 'cloud' | 'comment' | 'filter' | 'microphone' | 'pencil' | 'potion' | 'slider' | 'timeline' | 'eyedrop' | 'adobeA' | 'adobeD' | 'adobeO' | 'adobeB' | 'adobeE'"
+      },
+      {
+        "default": "'Loading'",
+        "name": "label",
+        "property": "label",
+        "reflects": true,
+        "type": "string"
+      },
+      {
+        "default": "false",
+        "name": "paused",
+        "property": "paused",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "name": "preset",
+        "property": "preset",
+        "reflects": true,
+        "type": "'cc' | 'dc' | 'exp' | 'analyze' | 'mega' | undefined"
+      }
+    ],
+    "class": "PixelLoader",
+    "cssProperties": ["--swc-pixel-loader-color", "--swc-pixel-loader-size"],
+    "properties": [
+      {
+        "attribute": "icon",
+        "default": "'aiLogo'",
+        "name": "icon",
+        "type": "'arrow' | 'aiLogo' | 'brush' | 'eye' | 'hourglass' | 'mag' | 'crop' | 'flower' | 'image' | 'lasso' | 'page' | 'wand' | 'bargraph' | 'trefoil' | 'dial' | 'folder' | 'cloud' | 'comment' | 'filter' | 'microphone' | 'pencil' | 'potion' | 'slider' | 'timeline' | 'eyedrop' | 'adobeA' | 'adobeD' | 'adobeO' | 'adobeB' | 'adobeE'"
+      },
+      {
+        "attribute": "label",
+        "default": "'Loading'",
+        "name": "label",
+        "type": "string"
+      },
+      {
+        "attribute": "paused",
+        "default": "false",
+        "name": "paused",
+        "type": "boolean"
+      },
+      {
+        "attribute": "preset",
+        "name": "preset",
+        "type": "'cc' | 'dc' | 'exp' | 'analyze' | 'mega' | undefined"
+      }
+    ]
+  },
+  "swc-popover": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "0",
+        "name": "cross-offset",
+        "property": "crossOffset",
+        "type": "number"
+      },
+      { "name": "for", "property": "for", "type": "string | undefined" },
+      {
+        "default": "false",
+        "name": "hide-arrow",
+        "property": "hideArrow",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "manual",
+        "property": "manual",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "modal",
+        "property": "modal",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "8",
+        "name": "offset",
+        "property": "offset",
+        "type": "number"
+      },
+      {
+        "default": "false",
+        "name": "open",
+        "property": "open",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'bottom'",
+        "name": "placement",
+        "property": "placement",
+        "reflects": true,
+        "type": "'bottom' | 'bottom-left' | 'bottom-right' | 'bottom-start' | 'bottom-end' | 'top' | 'top-left' | 'top-right' | 'top-start' | 'top-end' | 'left' | 'left-top' | 'left-bottom' | 'start' | 'start-top' | 'start-bottom' | 'right' | 'right-top' | 'right-bottom' | 'end' | 'end-top' | 'end-bottom'"
+      },
+      {
+        "default": "true",
+        "name": "should-flip",
+        "property": "shouldFlip",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "name": "size",
+        "property": "size",
+        "reflects": true,
+        "type": "'s' | 'm' | 'l' | undefined"
+      }
+    ],
+    "class": "Popover",
+    "cssProperties": [
+      "--swc-popover-background-color",
+      "--swc-popover-border-color",
+      "--swc-popover-content-padding",
+      "--swc-popover-corner-radius"
+    ],
+    "events": [
+      { "name": "swc-after-close", "type": "CustomEvent" },
+      { "name": "swc-after-open", "type": "CustomEvent" },
+      { "name": "swc-close", "type": "CustomEvent" },
+      { "name": "swc-open", "type": "CustomEvent" }
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "cross-offset",
+        "default": "0",
+        "name": "crossOffset",
+        "type": "number"
+      },
+      { "attribute": "for", "name": "for", "type": "string | undefined" },
+      {
+        "attribute": "hide-arrow",
+        "default": "false",
+        "name": "hideArrow",
+        "type": "boolean"
+      },
+      {
+        "attribute": "manual",
+        "default": "false",
+        "name": "manual",
+        "type": "boolean"
+      },
+      {
+        "attribute": "modal",
+        "default": "false",
+        "name": "modal",
+        "type": "boolean"
+      },
+      {
+        "attribute": "offset",
+        "default": "8",
+        "name": "offset",
+        "type": "number"
+      },
+      {
+        "attribute": "open",
+        "default": "false",
+        "name": "open",
+        "type": "boolean"
+      },
+      {
+        "attribute": "placement",
+        "default": "'bottom'",
+        "name": "placement",
+        "type": "'bottom' | 'bottom-left' | 'bottom-right' | 'bottom-start' | 'bottom-end' | 'top' | 'top-left' | 'top-right' | 'top-start' | 'top-end' | 'left' | 'left-top' | 'left-bottom' | 'start' | 'start-top' | 'start-bottom' | 'right' | 'right-top' | 'right-bottom' | 'end' | 'end-top' | 'end-bottom'"
+      },
+      {
+        "attribute": "should-flip",
+        "default": "true",
+        "name": "shouldFlip",
+        "type": "boolean"
+      },
+      {
+        "attribute": "size",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | undefined"
+      },
+      {
+        "default": "null",
+        "name": "triggerElement",
+        "type": "HTMLElement | VirtualTrigger | null"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-progress-bar": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "false",
+        "name": "indeterminate",
+        "property": "indeterminate",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'top'",
+        "name": "label-position",
+        "property": "labelPosition",
+        "reflects": true,
+        "type": "'top' | 'side'"
+      },
+      {
+        "default": "100",
+        "name": "max-value",
+        "property": "maxValue",
+        "reflects": true,
+        "type": "number"
+      },
+      {
+        "default": "0",
+        "name": "min-value",
+        "property": "minValue",
+        "reflects": true,
+        "type": "number"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "name": "static-color",
+        "property": "staticColor",
+        "reflects": true,
+        "type": "'white' | 'black' | undefined"
+      },
+      {
+        "default": "0",
+        "name": "value",
+        "property": "value",
+        "reflects": true,
+        "type": "number"
+      },
+      {
+        "name": "value-label",
+        "property": "valueLabel",
+        "type": "string | undefined"
+      }
+    ],
+    "class": "ProgressBar",
+    "cssProperties": [
+      "--swc-linear-progress-fill-color",
+      "--swc-linear-progress-font-size",
+      "--swc-linear-progress-text-color",
+      "--swc-linear-progress-thickness",
+      "--swc-linear-progress-top-to-text",
+      "--swc-linear-progress-track-color"
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "name": "formatOptions",
+        "type": "Intl.NumberFormatOptions | undefined"
+      },
+      {
+        "attribute": "indeterminate",
+        "default": "false",
+        "name": "indeterminate",
+        "type": "boolean"
+      },
+      {
+        "attribute": "label-position",
+        "default": "'top'",
+        "name": "labelPosition",
+        "type": "'top' | 'side'"
+      },
+      {
+        "attribute": "max-value",
+        "default": "100",
+        "name": "maxValue",
+        "type": "number"
+      },
+      {
+        "attribute": "min-value",
+        "default": "0",
+        "name": "minValue",
+        "type": "number"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "attribute": "static-color",
+        "name": "staticColor",
+        "type": "'white' | 'black' | undefined"
+      },
+      {
+        "attribute": "value",
+        "default": "0",
+        "name": "value",
+        "type": "number"
+      },
+      {
+        "attribute": "value-label",
+        "name": "valueLabel",
+        "type": "string | undefined"
+      }
+    ],
+    "slots": ["description", "label"]
+  },
+  "swc-progress-circle": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "label",
+        "property": "label",
+        "type": "string"
+      },
+      {
+        "default": "null",
+        "name": "progress",
+        "property": "progress",
+        "reflects": true,
+        "type": "null | number"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l'"
+      },
+      {
+        "name": "static-color",
+        "property": "staticColor",
+        "reflects": true,
+        "type": "'white' | 'black' | undefined"
+      }
+    ],
+    "class": "ProgressCircle",
+    "cssProperties": [
+      "--swc-progress-circle-fill-border-color",
+      "--swc-progress-circle-size",
+      "--swc-progress-circle-thickness",
+      "--swc-progress-circle-track-border-color"
+    ],
+    "properties": [
+      {
+        "attribute": "label",
+        "default": "''",
+        "name": "label",
+        "type": "string"
+      },
+      {
+        "attribute": "progress",
+        "default": "null",
+        "name": "progress",
+        "type": "null | number"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l'"
+      },
+      {
+        "attribute": "static-color",
+        "name": "staticColor",
+        "type": "'white' | 'black' | undefined"
+      }
+    ]
+  },
+  "swc-prompt-field": {
+    "attributes": [
+      {
+        "default": "'AI prompt'",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "false",
+        "name": "animate-loader",
+        "property": "animateLoader",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'Show more attachments'",
+        "name": "attachment-scroll-next-accessible-label",
+        "property": "attachmentScrollNextAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "'Show previous attachments'",
+        "name": "attachment-scroll-prev-accessible-label",
+        "property": "attachmentScrollPrevAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "'Uploaded assets strip'",
+        "name": "attachment-strip-accessible-label",
+        "property": "attachmentStripAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "generating",
+        "property": "generating",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'aiLogo'",
+        "name": "loader",
+        "property": "loader",
+        "reflects": true,
+        "type": "'arrow' | 'aiLogo' | 'brush' | 'eye' | 'hourglass' | 'mag' | 'crop' | 'flower' | 'image' | 'lasso' | 'page' | 'wand' | 'bargraph' | 'trefoil' | 'dial' | 'folder' | 'cloud' | 'comment' | 'filter' | 'microphone' | 'pencil' | 'potion' | 'slider' | 'timeline' | 'eyedrop' | 'adobeA' | 'adobeD' | 'adobeO' | 'adobeB' | 'adobeE' | 'cc' | 'dc' | 'exp' | 'analyze' | 'mega'"
+      },
+      {
+        "name": "max-rows",
+        "property": "maxRows",
+        "type": "number | undefined"
+      },
+      {
+        "name": "min-rows",
+        "property": "minRows",
+        "type": "number | undefined"
+      },
+      {
+        "default": "'Ready to get started? Ask a question, share an idea, or add a task.'",
+        "name": "placeholder",
+        "property": "placeholder",
+        "type": "string"
+      },
+      {
+        "default": "'Submit AI prompt'",
+        "name": "send-accessible-label",
+        "property": "sendAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm'"
+      },
+      {
+        "default": "'Stop generating'",
+        "name": "stop-accessible-label",
+        "property": "stopAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "'Add attachment'",
+        "name": "upload-accessible-label",
+        "property": "uploadAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "''",
+        "name": "value",
+        "property": "value",
+        "type": "string"
+      },
+      {
+        "default": "'balanced'",
+        "name": "variant",
+        "property": "variant",
+        "reflects": true,
+        "type": "'subtle' | 'balanced' | 'prominent'"
+      }
+    ],
+    "class": "PromptField",
+    "cssProperties": [
+      "--swc-prompt-field-attachment-card-inline-size",
+      "--swc-prompt-field-attachment-media-block-size",
+      "--swc-prompt-field-attachment-media-inline-size",
+      "--swc-prompt-field-attachment-media-min-block-size",
+      "--swc-prompt-field-attachment-media-min-inline-size",
+      "--swc-prompt-field-brand-color",
+      "--swc-prompt-field-max-block-size"
+    ],
+    "events": [
+      { "name": "swc-prompt-field-drop" },
+      { "name": "swc-prompt-field-input", "type": "CustomEvent" },
+      { "name": "swc-prompt-field-stop", "type": "CustomEvent" },
+      { "name": "swc-prompt-field-submit", "type": "CustomEvent" },
+      { "name": "swc-prompt-field-upload-click", "type": "CustomEvent" }
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "'AI prompt'",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "animate-loader",
+        "default": "false",
+        "name": "animateLoader",
+        "type": "boolean"
+      },
+      {
+        "attribute": "attachment-scroll-next-accessible-label",
+        "default": "'Show more attachments'",
+        "name": "attachmentScrollNextAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "attachment-scroll-prev-accessible-label",
+        "default": "'Show previous attachments'",
+        "name": "attachmentScrollPrevAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "attachment-strip-accessible-label",
+        "default": "'Uploaded assets strip'",
+        "name": "attachmentStripAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "generating",
+        "default": "false",
+        "name": "generating",
+        "type": "boolean"
+      },
+      {
+        "attribute": "loader",
+        "default": "'aiLogo'",
+        "name": "loader",
+        "type": "'arrow' | 'aiLogo' | 'brush' | 'eye' | 'hourglass' | 'mag' | 'crop' | 'flower' | 'image' | 'lasso' | 'page' | 'wand' | 'bargraph' | 'trefoil' | 'dial' | 'folder' | 'cloud' | 'comment' | 'filter' | 'microphone' | 'pencil' | 'potion' | 'slider' | 'timeline' | 'eyedrop' | 'adobeA' | 'adobeD' | 'adobeO' | 'adobeB' | 'adobeE' | 'cc' | 'dc' | 'exp' | 'analyze' | 'mega'"
+      },
+      {
+        "attribute": "max-rows",
+        "name": "maxRows",
+        "type": "number | undefined"
+      },
+      {
+        "attribute": "min-rows",
+        "name": "minRows",
+        "type": "number | undefined"
+      },
+      {
+        "attribute": "placeholder",
+        "default": "'Ready to get started? Ask a question, share an idea, or add a task.'",
+        "name": "placeholder",
+        "type": "string"
+      },
+      {
+        "attribute": "send-accessible-label",
+        "default": "'Submit AI prompt'",
+        "name": "sendAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm'"
+      },
+      {
+        "attribute": "stop-accessible-label",
+        "default": "'Stop generating'",
+        "name": "stopAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "upload-accessible-label",
+        "default": "'Add attachment'",
+        "name": "uploadAccessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "value",
+        "default": "''",
+        "name": "value",
+        "type": "string"
+      },
+      {
+        "attribute": "variant",
+        "default": "'balanced'",
+        "name": "variant",
+        "type": "'subtle' | 'balanced' | 'prominent'"
+      }
+    ],
+    "slots": ["attachment", "legal"]
+  },
+  "swc-radio": {
+    "attributes": [
+      {
+        "default": "false",
+        "name": "checked",
+        "property": "checked",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "''",
+        "name": "value",
+        "property": "value",
+        "reflects": true,
+        "type": "string"
+      }
+    ],
+    "class": "Radio",
+    "cssProperties": [
+      "--swc-radio-border-color-default",
+      "--swc-radio-border-color-disabled",
+      "--swc-radio-border-color-down",
+      "--swc-radio-border-color-focus",
+      "--swc-radio-border-color-hover",
+      "--swc-radio-content-color-default",
+      "--swc-radio-content-color-disabled",
+      "--swc-radio-content-color-down",
+      "--swc-radio-content-color-focus",
+      "--swc-radio-content-color-hover",
+      "--swc-radio-control-size",
+      "--swc-radio-description-font-size",
+      "--swc-radio-font-size",
+      "--swc-radio-text-to-control"
+    ],
+    "properties": [
+      {
+        "attribute": "checked",
+        "default": "false",
+        "name": "checked",
+        "type": "boolean"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "value",
+        "default": "''",
+        "name": "value",
+        "type": "string"
+      }
+    ],
+    "slots": ["description", "label"]
+  },
+  "swc-radio-group": {
+    "attributes": [
+      {
+        "name": "accessible-describedby",
+        "property": "accessibleDescribedby",
+        "type": "string | undefined"
+      },
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "name": "accessible-labelledby",
+        "property": "accessibleLabelledby",
+        "type": "string | undefined"
+      },
+      {
+        "default": "false",
+        "name": "emphasized",
+        "property": "emphasized",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "name": "field-status",
+        "property": "fieldStatus",
+        "reflects": true,
+        "type": "'disabled' | 'invalid' | 'readonly' | undefined"
+      },
+      {
+        "default": "'top'",
+        "name": "label-position",
+        "property": "labelPosition",
+        "reflects": true,
+        "type": "'top' | 'side'"
+      },
+      {
+        "default": "''",
+        "name": "name",
+        "property": "name",
+        "reflects": true,
+        "type": "string"
+      },
+      {
+        "default": "'icon'",
+        "name": "necessity-indicator",
+        "property": "necessityIndicator",
+        "reflects": true,
+        "type": "'icon' | 'label'"
+      },
+      {
+        "default": "'vertical'",
+        "name": "orientation",
+        "property": "orientation",
+        "reflects": true,
+        "type": "'horizontal' | 'vertical'"
+      },
+      {
+        "default": "false",
+        "name": "required",
+        "property": "required",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "''",
+        "name": "selected",
+        "property": "selected",
+        "reflects": true,
+        "type": "string"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "class": "RadioGroup",
+    "cssProperties": [
+      "--swc-field-label-max-inline-size",
+      "--swc-form-field-description-font-size",
+      "--swc-form-field-invalid-icon-gap",
+      "--swc-form-field-label-font-size",
+      "--swc-form-field-necessity-gap",
+      "--swc-radio-group-item-gap",
+      "--swc-radio-group-row-gap",
+      "--swc-radio-group-side-label-gap"
+    ],
+    "events": [{ "name": "change", "type": "Event" }],
+    "methods": [
+      { "name": "checkValidity", "return": "boolean" },
+      {
+        "name": "focus",
+        "parameters": [
+          { "name": "options", "optional": true, "type": "FocusOptions" }
+        ],
+        "return": "void"
+      },
+      { "name": "reportValidity", "return": "boolean" }
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-describedby",
+        "name": "accessibleDescribedby",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "accessible-labelledby",
+        "name": "accessibleLabelledby",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "emphasized",
+        "default": "false",
+        "name": "emphasized",
+        "type": "boolean"
+      },
+      {
+        "attribute": "field-status",
+        "name": "fieldStatus",
+        "type": "'disabled' | 'invalid' | 'readonly' | undefined"
+      },
+      { "name": "form", "readonly": true, "type": "null | HTMLFormElement" },
+      {
+        "attribute": "label-position",
+        "default": "'top'",
+        "name": "labelPosition",
+        "type": "'top' | 'side'"
+      },
+      {
+        "attribute": "name",
+        "default": "''",
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "attribute": "necessity-indicator",
+        "default": "'icon'",
+        "name": "necessityIndicator",
+        "type": "'icon' | 'label'"
+      },
+      {
+        "attribute": "orientation",
+        "default": "'vertical'",
+        "name": "orientation",
+        "type": "'horizontal' | 'vertical'"
+      },
+      {
+        "attribute": "required",
+        "default": "false",
+        "name": "required",
+        "type": "boolean"
+      },
+      { "name": "roleElement", "readonly": true, "type": "null | Element" },
+      {
+        "attribute": "selected",
+        "default": "''",
+        "name": "selected",
+        "type": "string"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      { "name": "validationMessage", "readonly": true, "type": "string" },
+      { "name": "validity", "readonly": true, "type": "ValidityState" },
+      { "name": "willValidate", "readonly": true, "type": "boolean" }
+    ],
+    "slots": ["", "description", "error-text", "label"]
+  },
+  "swc-response-status": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "'mega'",
+        "name": "loader",
+        "property": "loader",
+        "reflects": true,
+        "type": "'arrow' | 'aiLogo' | 'brush' | 'eye' | 'hourglass' | 'mag' | 'crop' | 'flower' | 'image' | 'lasso' | 'page' | 'wand' | 'bargraph' | 'trefoil' | 'dial' | 'folder' | 'cloud' | 'comment' | 'filter' | 'microphone' | 'pencil' | 'potion' | 'slider' | 'timeline' | 'eyedrop' | 'adobeA' | 'adobeD' | 'adobeO' | 'adobeB' | 'adobeE' | 'cc' | 'dc' | 'exp' | 'analyze' | 'mega'"
+      },
+      {
+        "default": "false",
+        "name": "open",
+        "property": "open",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'active'",
+        "name": "status",
+        "property": "status",
+        "reflects": true,
+        "type": "'active' | 'complete' | 'stopped'"
+      }
+    ],
+    "class": "ResponseStatus",
+    "cssProperties": ["--swc-response-status-label-max-lines"],
+    "events": [
+      { "name": "swc-response-status-step-toggle" },
+      { "name": "swc-response-status-toggle" }
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "loader",
+        "default": "'mega'",
+        "name": "loader",
+        "type": "'arrow' | 'aiLogo' | 'brush' | 'eye' | 'hourglass' | 'mag' | 'crop' | 'flower' | 'image' | 'lasso' | 'page' | 'wand' | 'bargraph' | 'trefoil' | 'dial' | 'folder' | 'cloud' | 'comment' | 'filter' | 'microphone' | 'pencil' | 'potion' | 'slider' | 'timeline' | 'eyedrop' | 'adobeA' | 'adobeD' | 'adobeO' | 'adobeB' | 'adobeE' | 'cc' | 'dc' | 'exp' | 'analyze' | 'mega'"
+      },
+      {
+        "attribute": "open",
+        "default": "false",
+        "name": "open",
+        "type": "boolean"
+      },
+      {
+        "attribute": "status",
+        "default": "'active'",
+        "name": "status",
+        "type": "'active' | 'complete' | 'stopped'"
+      }
+    ],
+    "slots": ["", "label"]
+  },
+  "swc-response-status-step": {
+    "attributes": [
+      {
+        "default": "false",
+        "name": "open",
+        "property": "open",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'active'",
+        "name": "status",
+        "property": "status",
+        "reflects": true,
+        "type": "'active' | 'complete' | 'stopped'"
+      }
+    ],
+    "class": "ResponseStatusStep",
+    "cssProperties": ["--swc-response-status-step-detail-max-block-size"],
+    "events": [
+      { "name": "swc-response-status-step-active-label-change" },
+      { "name": "swc-response-status-step-open-change" }
+    ],
+    "properties": [
+      { "name": "labelText", "readonly": true, "type": "string" },
+      {
+        "attribute": "open",
+        "default": "false",
+        "name": "open",
+        "type": "boolean"
+      },
+      {
+        "attribute": "status",
+        "default": "'active'",
+        "name": "status",
+        "type": "'active' | 'complete' | 'stopped'"
+      }
+    ],
+    "slots": ["description", "label"]
+  },
+  "swc-status-light": {
+    "attributes": [
+      { "name": "size", "property": "size", "type": "'s' | 'm' | 'l' | 'xl'" },
+      {
+        "default": "'neutral'",
+        "name": "variant",
+        "property": "variant",
+        "reflects": true,
+        "type": "'negative' | 'neutral' | 'positive' | 'notice' | 'fuchsia' | 'indigo' | 'magenta' | 'purple' | 'seafoam' | 'yellow' | 'chartreuse' | 'celery' | 'cyan' | 'pink' | 'turquoise' | 'brown' | 'cinnamon' | 'silver' | 'info'"
+      }
+    ],
+    "class": "StatusLight",
+    "cssProperties": [
+      "--swc-status-light-content-color",
+      "--swc-status-light-dot-color",
+      "--swc-status-light-dot-size",
+      "--swc-status-light-font-size",
+      "--swc-status-light-line-height",
+      "--swc-status-light-text-to-visual"
+    ],
+    "properties": [
+      { "attribute": "size", "name": "size", "type": "'s' | 'm' | 'l' | 'xl'" },
+      {
+        "attribute": "variant",
+        "default": "'neutral'",
+        "name": "variant",
+        "type": "'negative' | 'neutral' | 'positive' | 'notice' | 'fuchsia' | 'indigo' | 'magenta' | 'purple' | 'seafoam' | 'yellow' | 'chartreuse' | 'celery' | 'cyan' | 'pink' | 'turquoise' | 'brown' | 'cinnamon' | 'silver' | 'info'"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-suggestion-group": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      }
+    ],
+    "class": "SuggestionGroup",
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      }
+    ],
+    "slots": ["", "heading"]
+  },
+  "swc-suggestion-item": {
+    "class": "SuggestionItem",
+    "events": [{ "name": "swc-suggestion", "type": "CustomEvent" }],
+    "slots": [""]
+  },
+  "swc-system-message": {
+    "class": "SystemMessage",
+    "slots": ["", "feedback", "sources", "status", "suggestions"]
+  },
+  "swc-tab": {
+    "attributes": [
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "selected",
+        "property": "selected",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "''",
+        "name": "tab-id",
+        "property": "tabId",
+        "reflects": true,
+        "type": "string"
+      },
+      {
+        "default": "false",
+        "name": "vertical",
+        "property": "vertical",
+        "reflects": true,
+        "type": "boolean"
+      }
+    ],
+    "class": "Tab",
+    "cssProperties": [
+      "--swc-tab-height",
+      "--swc-tab-padding-block",
+      "--swc-tab-padding-block-end",
+      "--swc-tab-text-color"
+    ],
+    "properties": [
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "selected",
+        "default": "false",
+        "name": "selected",
+        "type": "boolean"
+      },
+      {
+        "attribute": "tab-id",
+        "default": "''",
+        "name": "tabId",
+        "type": "string"
+      },
+      {
+        "attribute": "vertical",
+        "default": "false",
+        "name": "vertical",
+        "type": "boolean"
+      }
+    ],
+    "slots": ["", "icon"]
+  },
+  "swc-tab-panel": {
+    "attributes": [
+      {
+        "default": "false",
+        "name": "selected",
+        "property": "selected",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "''",
+        "name": "tab-id",
+        "property": "tabId",
+        "reflects": true,
+        "type": "string"
+      }
+    ],
+    "class": "TabPanel",
+    "properties": [
+      {
+        "attribute": "selected",
+        "default": "false",
+        "name": "selected",
+        "type": "boolean"
+      },
+      {
+        "attribute": "tab-id",
+        "default": "''",
+        "name": "tabId",
+        "type": "string"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-tabs": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "regular",
+        "name": "density",
+        "property": "density",
+        "reflects": true,
+        "type": "'compact' | 'regular'"
+      },
+      {
+        "default": "horizontal",
+        "name": "direction",
+        "property": "direction",
+        "reflects": true,
+        "type": "'horizontal' | 'vertical'"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "automatic",
+        "name": "keyboard-activation",
+        "property": "keyboardActivation",
+        "reflects": true,
+        "type": "'manual' | 'automatic'"
+      },
+      {
+        "default": "''",
+        "name": "selected",
+        "property": "selected",
+        "reflects": true,
+        "type": "string"
+      }
+    ],
+    "class": "Tabs",
+    "cssProperties": ["--swc-tabs-indicator-color"],
+    "events": [{ "name": "change", "type": "Event" }],
+    "methods": [
+      {
+        "name": "focus",
+        "parameters": [
+          { "name": "options", "optional": true, "type": "FocusOptions" }
+        ],
+        "return": "void"
+      },
+      { "name": "getUpdateComplete", "return": "Promise<boolean>" }
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "density",
+        "default": "regular",
+        "name": "density",
+        "type": "'compact' | 'regular'"
+      },
+      {
+        "attribute": "direction",
+        "default": "horizontal",
+        "name": "direction",
+        "type": "'horizontal' | 'vertical'"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      {
+        "attribute": "keyboard-activation",
+        "default": "automatic",
+        "name": "keyboardActivation",
+        "type": "'manual' | 'automatic'"
+      },
+      {
+        "attribute": "selected",
+        "default": "''",
+        "name": "selected",
+        "type": "string"
+      }
+    ],
+    "slots": ["", "tab-panel"]
+  },
+  "swc-text-field": {
+    "attributes": [
+      {
+        "name": "accessible-describedby",
+        "property": "accessibleDescribedby",
+        "type": "string | undefined"
+      },
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "name": "accessible-labelledby",
+        "property": "accessibleLabelledby",
+        "type": "string | undefined"
+      },
+      {
+        "name": "autocomplete",
+        "property": "autocomplete",
+        "reflects": true,
+        "type": "'' | 'tel' | 'email' | 'off' | 'on' | 'additional-name' | 'address-level1' | 'address-level2' | 'address-level3' | 'address-level4' | 'address-line1' | 'address-line2' | 'address-line3' | 'bday-day' | 'bday-month' | 'bday-year' | 'cc-csc' | 'cc-exp' | 'cc-exp-month' | 'cc-exp-year' | 'cc-family-name' | 'cc-given-name' | 'cc-name' | 'cc-number' | 'cc-type' | 'country' | 'country-name' | 'current-password' | 'family-name' | 'given-name' | 'honorific-prefix' | 'honorific-suffix' | 'name' | 'new-password' | 'one-time-code' | 'organization' | 'postal-code' | 'street-address' | 'transaction-amount' | 'transaction-currency' | 'username' | 'tel-area-code' | 'tel-country-code' | 'tel-extension' | 'tel-local' | 'tel-local-prefix' | 'tel-local-suffix' | 'tel-national' | 'home tel' | 'home email' | 'home tel-area-code' | 'home tel-country-code' | 'home tel-extension' | 'home tel-local' | 'home tel-local-prefix' | 'home tel-local-suffix' | 'home tel-national' | 'mobile tel' | 'mobile email' | 'mobile tel-area-code' | 'mobile tel-country-code' | 'mobile tel-extension' | 'mobile tel-local' | 'mobile tel-local-prefix' | 'mobile tel-local-suffix' | 'mobile tel-national' | 'work tel' | 'work email' | 'work tel-area-code' | 'work tel-country-code' | 'work tel-extension' | 'work tel-local' | 'work tel-local-prefix' | 'work tel-local-suffix' | 'work tel-national' | 'additional-name webauthn' | 'address-level1 webauthn' | 'address-level2 webauthn' | 'address-level3 webauthn' | 'address-level4 webauthn' | 'address-line1 webauthn' | 'address-line2 webauthn' | 'address-line3 webauthn' | 'bday-day webauthn' | 'bday-month webauthn' | 'bday-year webauthn' | 'cc-csc webauthn' | 'cc-exp webauthn' | 'cc-exp-month webauthn' | 'cc-exp-year webauthn' | 'cc-family-name webauthn' | 'cc-given-name webauthn' | 'cc-name webauthn' | 'cc-number webauthn' | 'cc-type webauthn' | 'country webauthn' | 'country-name webauthn' | 'current-password webauthn' | 'family-name webauthn' | 'given-name webauthn' | 'honorific-prefix webauthn' | 'honorific-suffix webauthn' | 'name webauthn' | 'new-password webauthn' | 'one-time-code webauthn' | 'organization webauthn' | 'postal-code webauthn' | 'street-address webauthn' | 'transaction-amount webauthn' | 'transaction-currency webauthn' | 'username webauthn' | 'tel webauthn' | 'email webauthn' | 'tel-area-code webauthn' | 'tel-country-code webauthn' | 'tel-extension webauthn' | 'tel-local webauthn' | 'tel-local-prefix webauthn' | 'tel-local-suffix webauthn' | 'tel-national webauthn' | 'home tel webauthn' | 'home email webauthn' | 'home tel-area-code webauthn' | 'home tel-country-code webauthn' | 'home tel-extension webauthn' | 'home tel-local webauthn' | 'home tel-local-prefix webauthn' | 'home tel-local-suffix webauthn' | 'home tel-national webauthn' | 'mobile tel webauthn' | 'mobile email webauthn' | 'mobile tel-area-code webauthn' | 'mobile tel-country-code webauthn' | 'mobile tel-extension webauthn' | 'mobile tel-local webauthn' | 'mobile tel-local-prefix webauthn' | 'mobile tel-local-suffix webauthn' | 'mobile tel-national webauthn' | 'work tel webauthn' | 'work email webauthn' | 'work tel-area-code webauthn' | 'work tel-country-code webauthn' | 'work tel-extension webauthn' | 'work tel-local webauthn' | 'work tel-local-prefix webauthn' | 'work tel-local-suffix webauthn' | 'work tel-national webauthn' | 'billing additional-name' | 'billing additional-name webauthn' | 'billing address-level1' | 'billing address-level1 webauthn' | 'billing address-level2' | 'billing address-level2 webauthn' | 'billing address-level3' | 'billing address-level3 webauthn' | 'billing address-level4' | 'billing address-level4 webauthn' | 'billing address-line1' | 'billing address-line1 webauthn' | 'billing address-line2' | 'billing address-line2 webauthn' | 'billing address-line3' | 'billing address-line3 webauthn' | 'billing bday-day' | 'billing bday-day webauthn' | 'billing bday-month' | 'billing bday-month webauthn' | 'billing bday-year' | 'billing bday-year webauthn' | 'billing cc-csc' | 'billing cc-csc webauthn' | 'billing cc-exp' | 'billing cc-exp webauthn' | 'billing cc-exp-month' | 'billing cc-exp-month webauthn' | 'billing cc-exp-year' | 'billing cc-exp-year webauthn' | 'billing cc-family-name' | 'billing cc-family-name webauthn' | 'billing cc-given-name' | 'billing cc-given-name webauthn' | 'billing cc-name' | 'billing cc-name webauthn' | 'billing cc-number' | 'billing cc-number webauthn' | 'billing cc-type' | 'billing cc-type webauthn' | 'billing country' | 'billing country webauthn' | 'billing country-name' | 'billing country-name webauthn' | 'billing current-password' | 'billing current-password webauthn' | 'billing family-name' | 'billing family-name webauthn' | 'billing given-name' | 'billing given-name webauthn' | 'billing honorific-prefix' | 'billing honorific-prefix webauthn' | 'billing honorific-suffix' | 'billing honorific-suffix webauthn' | 'billing name' | 'billing name webauthn' | 'billing new-password' | 'billing new-password webauthn' | 'billing one-time-code' | 'billing one-time-code webauthn' | 'billing organization' | 'billing organization webauthn' | 'billing postal-code' | 'billing postal-code webauthn' | 'billing street-address' | 'billing street-address webauthn' | 'billing transaction-amount' | 'billing transaction-amount webauthn' | 'billing transaction-currency' | 'billing transaction-currency webauthn' | 'billing username' | 'billing username webauthn' | 'billing tel' | 'billing tel webauthn' | 'billing email' | 'billing email webauthn' | 'billing tel-area-code' | 'billing tel-area-code webauthn' | 'billing tel-country-code' | 'billing tel-country-code webauthn' | 'billing tel-extension' | 'billing tel-extension webauthn' | 'billing tel-local' | 'billing tel-local webauthn' | 'billing tel-local-prefix' | 'billing tel-local-prefix webauthn' | 'billing tel-local-suffix' | 'billing tel-local-suffix webauthn' | 'billing tel-national' | 'billing tel-national webauthn' | 'billing home tel' | 'billing home tel webauthn' | 'billing home email' | 'billing home email webauthn' | 'billing home tel-area-code' | 'billing home tel-area-code webauthn' | 'billing home tel-country-code' | 'billing home tel-country-code webauthn' | 'billing home tel-extension' | 'billing home tel-extension webauthn' | 'billing home tel-local' | 'billing home tel-local webauthn' | 'billing home tel-local-prefix' | 'billing home tel-local-prefix webauthn' | 'billing home tel-local-suffix' | 'billing home tel-local-suffix webauthn' | 'billing home tel-national' | 'billing home tel-national webauthn' | 'billing mobile tel' | 'billing mobile tel webauthn' | 'billing mobile email' | 'billing mobile email webauthn' | 'billing mobile tel-area-code' | 'billing mobile tel-area-code webauthn' | 'billing mobile tel-country-code' | 'billing mobile tel-country-code webauthn' | 'billing mobile tel-extension' | 'billing mobile tel-extension webauthn' | 'billing mobile tel-local' | 'billing mobile tel-local webauthn' | 'billing mobile tel-local-prefix' | 'billing mobile tel-local-prefix webauthn' | 'billing mobile tel-local-suffix' | 'billing mobile tel-local-suffix webauthn' | 'billing mobile tel-national' | 'billing mobile tel-national webauthn' | 'billing work tel' | 'billing work tel webauthn' | 'billing work email' | 'billing work email webauthn' | 'billing work tel-area-code' | 'billing work tel-area-code webauthn' | 'billing work tel-country-code' | 'billing work tel-country-code webauthn' | 'billing work tel-extension' | 'billing work tel-extension webauthn' | 'billing work tel-local' | 'billing work tel-local webauthn' | 'billing work tel-local-prefix' | 'billing work tel-local-prefix webauthn' | 'billing work tel-local-suffix' | 'billing work tel-local-suffix webauthn' | 'billing work tel-national' | 'billing work tel-national webauthn' | 'shipping additional-name' | 'shipping additional-name webauthn' | 'shipping address-level1' | 'shipping address-level1 webauthn' | 'shipping address-level2' | 'shipping address-level2 webauthn' | 'shipping address-level3' | 'shipping address-level3 webauthn' | 'shipping address-level4' | 'shipping address-level4 webauthn' | 'shipping address-line1' | 'shipping address-line1 webauthn' | 'shipping address-line2' | 'shipping address-line2 webauthn' | 'shipping address-line3' | 'shipping address-line3 webauthn' | 'shipping bday-day' | 'shipping bday-day webauthn' | 'shipping bday-month' | 'shipping bday-month webauthn' | 'shipping bday-year' | 'shipping bday-year webauthn' | 'shipping cc-csc' | 'shipping cc-csc webauthn' | 'shipping cc-exp' | 'shipping cc-exp webauthn' | 'shipping cc-exp-month' | 'shipping cc-exp-month webauthn' | 'shipping cc-exp-year' | 'shipping cc-exp-year webauthn' | 'shipping cc-family-name' | 'shipping cc-family-name webauthn' | 'shipping cc-given-name' | 'shipping cc-given-name webauthn' | 'shipping cc-name' | 'shipping cc-name webauthn' | 'shipping cc-number' | 'shipping cc-number webauthn' | 'shipping cc-type' | 'shipping cc-type webauthn' | 'shipping country' | 'shipping country webauthn' | 'shipping country-name' | 'shipping country-name webauthn' | 'shipping current-password' | 'shipping current-password webauthn' | 'shipping family-name' | 'shipping family-name webauthn' | 'shipping given-name' | 'shipping given-name webauthn' | 'shipping honorific-prefix' | 'shipping honorific-prefix webauthn' | 'shipping honorific-suffix' | 'shipping honorific-suffix webauthn' | 'shipping name' | 'shipping name webauthn' | 'shipping new-password' | 'shipping new-password webauthn' | 'shipping one-time-code' | 'shipping one-time-code webauthn' | 'shipping organization' | 'shipping organization webauthn' | 'shipping postal-code' | 'shipping postal-code webauthn' | 'shipping street-address' | 'shipping street-address webauthn' | 'shipping transaction-amount' | 'shipping transaction-amount webauthn' | 'shipping transaction-currency' | 'shipping transaction-currency webauthn' | 'shipping username' | 'shipping username webauthn' | 'shipping tel' | 'shipping tel webauthn' | 'shipping email' | 'shipping email webauthn' | 'shipping tel-area-code' | 'shipping tel-area-code webauthn' | 'shipping tel-country-code' | 'shipping tel-country-code webauthn' | 'shipping tel-extension' | 'shipping tel-extension webauthn' | 'shipping tel-local' | 'shipping tel-local webauthn' | 'shipping tel-local-prefix' | 'shipping tel-local-prefix webauthn' | 'shipping tel-local-suffix' | 'shipping tel-local-suffix webauthn' | 'shipping tel-national' | 'shipping tel-national webauthn' | 'shipping home tel' | 'shipping home tel webauthn' | 'shipping home email' | 'shipping home email webauthn' | 'shipping home tel-area-code' | 'shipping home tel-area-code webauthn' | 'shipping home tel-country-code' | 'shipping home tel-country-code webauthn' | 'shipping home tel-extension' | 'shipping home tel-extension webauthn' | 'shipping home tel-local' | 'shipping home tel-local webauthn' | 'shipping home tel-local-prefix' | 'shipping home tel-local-prefix webauthn' | 'shipping home tel-local-suffix' | 'shipping home tel-local-suffix webauthn' | 'shipping home tel-national' | 'shipping home tel-national webauthn' | 'shipping mobile tel' | 'shipping mobile tel webauthn' | 'shipping mobile email' | 'shipping mobile email webauthn' | 'shipping mobile tel-area-code' | 'shipping mobile tel-area-code webauthn' | 'shipping mobile tel-country-code' | 'shipping mobile tel-country-code webauthn' | 'shipping mobile tel-extension' | 'shipping mobile tel-extension webauthn' | 'shipping mobile tel-local' | 'shipping mobile tel-local webauthn' | 'shipping mobile tel-local-prefix' | 'shipping mobile tel-local-prefix webauthn' | 'shipping mobile tel-local-suffix' | 'shipping mobile tel-local-suffix webauthn' | 'shipping mobile tel-national' | 'shipping mobile tel-national webauthn' | 'shipping work tel' | 'shipping work tel webauthn' | 'shipping work email' | 'shipping work email webauthn' | 'shipping work tel-area-code' | 'shipping work tel-area-code webauthn' | 'shipping work tel-country-code' | 'shipping work tel-country-code webauthn' | 'shipping work tel-extension' | 'shipping work tel-extension webauthn' | 'shipping work tel-local' | 'shipping work tel-local webauthn' | 'shipping work tel-local-prefix' | 'shipping work tel-local-prefix webauthn' | 'shipping work tel-local-suffix' | 'shipping work tel-local-suffix webauthn' | 'shipping work tel-national' | 'shipping work tel-national webauthn' | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | undefined"
+      },
+      {
+        "name": "field-status",
+        "property": "fieldStatus",
+        "reflects": true,
+        "type": "'disabled' | 'invalid' | 'valid' | 'readonly' | undefined"
+      },
+      {
+        "name": "inputmode",
+        "property": "inputmode",
+        "type": "string | undefined"
+      },
+      {
+        "default": "'top'",
+        "name": "label-position",
+        "property": "labelPosition",
+        "reflects": true,
+        "type": "'top' | 'side'"
+      },
+      {
+        "name": "maxlength",
+        "property": "maxlength",
+        "type": "number | undefined"
+      },
+      {
+        "name": "minlength",
+        "property": "minlength",
+        "type": "number | undefined"
+      },
+      {
+        "name": "name",
+        "property": "name",
+        "reflects": true,
+        "type": "string | undefined"
+      },
+      {
+        "default": "'icon'",
+        "name": "necessity-indicator",
+        "property": "necessityIndicator",
+        "reflects": true,
+        "type": "'icon' | 'label'"
+      },
+      {
+        "name": "pattern",
+        "property": "pattern",
+        "type": "string | undefined"
+      },
+      {
+        "default": "''",
+        "name": "placeholder",
+        "property": "placeholder",
+        "type": "string"
+      },
+      {
+        "default": "false",
+        "name": "required",
+        "property": "required",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "default": "'text'",
+        "name": "type",
+        "property": "type",
+        "reflects": true,
+        "type": "'text' | 'url' | 'tel' | 'email' | 'password'"
+      },
+      {
+        "default": "''",
+        "name": "value",
+        "property": "value",
+        "type": "string"
+      }
+    ],
+    "class": "TextField",
+    "cssProperties": [
+      "--swc-field-input-max-inline-size",
+      "--swc-field-input-min-inline-size",
+      "--swc-field-label-max-inline-size",
+      "--swc-form-field-description-font-size",
+      "--swc-form-field-label-font-size",
+      "--swc-form-field-necessity-gap",
+      "--swc-form-field-row-gap",
+      "--swc-form-field-side-label-gap",
+      "--swc-text-field-affix-gap",
+      "--swc-text-field-border-color-default",
+      "--swc-text-field-border-color-focus",
+      "--swc-text-field-border-color-focus-hover",
+      "--swc-text-field-border-color-hover",
+      "--swc-text-field-border-radius",
+      "--swc-text-field-font-size",
+      "--swc-text-field-line-height",
+      "--swc-text-field-padding-block",
+      "--swc-text-field-padding-inline",
+      "--swc-text-field-validation-icon-size"
+    ],
+    "events": [
+      { "name": "change", "type": "Event" },
+      { "name": "input", "type": "InputEvent" },
+      { "name": "invalid", "type": "Event" }
+    ],
+    "methods": [
+      { "name": "checkValidity", "return": "boolean" },
+      { "name": "reportValidity", "return": "boolean" },
+      { "name": "select", "return": "void" },
+      {
+        "name": "setSelectionRange",
+        "parameters": [
+          { "name": "start", "type": "number | null" },
+          { "name": "end", "type": "number | null" },
+          {
+            "name": "direction",
+            "optional": true,
+            "type": "'forward' | 'backward' | 'none'"
+          }
+        ],
+        "return": "void"
+      }
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-describedby",
+        "name": "accessibleDescribedby",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "accessible-labelledby",
+        "name": "accessibleLabelledby",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "autocomplete",
+        "name": "autocomplete",
+        "type": "'' | 'tel' | 'email' | 'off' | 'on' | 'additional-name' | 'address-level1' | 'address-level2' | 'address-level3' | 'address-level4' | 'address-line1' | 'address-line2' | 'address-line3' | 'bday-day' | 'bday-month' | 'bday-year' | 'cc-csc' | 'cc-exp' | 'cc-exp-month' | 'cc-exp-year' | 'cc-family-name' | 'cc-given-name' | 'cc-name' | 'cc-number' | 'cc-type' | 'country' | 'country-name' | 'current-password' | 'family-name' | 'given-name' | 'honorific-prefix' | 'honorific-suffix' | 'name' | 'new-password' | 'one-time-code' | 'organization' | 'postal-code' | 'street-address' | 'transaction-amount' | 'transaction-currency' | 'username' | 'tel-area-code' | 'tel-country-code' | 'tel-extension' | 'tel-local' | 'tel-local-prefix' | 'tel-local-suffix' | 'tel-national' | 'home tel' | 'home email' | 'home tel-area-code' | 'home tel-country-code' | 'home tel-extension' | 'home tel-local' | 'home tel-local-prefix' | 'home tel-local-suffix' | 'home tel-national' | 'mobile tel' | 'mobile email' | 'mobile tel-area-code' | 'mobile tel-country-code' | 'mobile tel-extension' | 'mobile tel-local' | 'mobile tel-local-prefix' | 'mobile tel-local-suffix' | 'mobile tel-national' | 'work tel' | 'work email' | 'work tel-area-code' | 'work tel-country-code' | 'work tel-extension' | 'work tel-local' | 'work tel-local-prefix' | 'work tel-local-suffix' | 'work tel-national' | 'additional-name webauthn' | 'address-level1 webauthn' | 'address-level2 webauthn' | 'address-level3 webauthn' | 'address-level4 webauthn' | 'address-line1 webauthn' | 'address-line2 webauthn' | 'address-line3 webauthn' | 'bday-day webauthn' | 'bday-month webauthn' | 'bday-year webauthn' | 'cc-csc webauthn' | 'cc-exp webauthn' | 'cc-exp-month webauthn' | 'cc-exp-year webauthn' | 'cc-family-name webauthn' | 'cc-given-name webauthn' | 'cc-name webauthn' | 'cc-number webauthn' | 'cc-type webauthn' | 'country webauthn' | 'country-name webauthn' | 'current-password webauthn' | 'family-name webauthn' | 'given-name webauthn' | 'honorific-prefix webauthn' | 'honorific-suffix webauthn' | 'name webauthn' | 'new-password webauthn' | 'one-time-code webauthn' | 'organization webauthn' | 'postal-code webauthn' | 'street-address webauthn' | 'transaction-amount webauthn' | 'transaction-currency webauthn' | 'username webauthn' | 'tel webauthn' | 'email webauthn' | 'tel-area-code webauthn' | 'tel-country-code webauthn' | 'tel-extension webauthn' | 'tel-local webauthn' | 'tel-local-prefix webauthn' | 'tel-local-suffix webauthn' | 'tel-national webauthn' | 'home tel webauthn' | 'home email webauthn' | 'home tel-area-code webauthn' | 'home tel-country-code webauthn' | 'home tel-extension webauthn' | 'home tel-local webauthn' | 'home tel-local-prefix webauthn' | 'home tel-local-suffix webauthn' | 'home tel-national webauthn' | 'mobile tel webauthn' | 'mobile email webauthn' | 'mobile tel-area-code webauthn' | 'mobile tel-country-code webauthn' | 'mobile tel-extension webauthn' | 'mobile tel-local webauthn' | 'mobile tel-local-prefix webauthn' | 'mobile tel-local-suffix webauthn' | 'mobile tel-national webauthn' | 'work tel webauthn' | 'work email webauthn' | 'work tel-area-code webauthn' | 'work tel-country-code webauthn' | 'work tel-extension webauthn' | 'work tel-local webauthn' | 'work tel-local-prefix webauthn' | 'work tel-local-suffix webauthn' | 'work tel-national webauthn' | 'billing additional-name' | 'billing additional-name webauthn' | 'billing address-level1' | 'billing address-level1 webauthn' | 'billing address-level2' | 'billing address-level2 webauthn' | 'billing address-level3' | 'billing address-level3 webauthn' | 'billing address-level4' | 'billing address-level4 webauthn' | 'billing address-line1' | 'billing address-line1 webauthn' | 'billing address-line2' | 'billing address-line2 webauthn' | 'billing address-line3' | 'billing address-line3 webauthn' | 'billing bday-day' | 'billing bday-day webauthn' | 'billing bday-month' | 'billing bday-month webauthn' | 'billing bday-year' | 'billing bday-year webauthn' | 'billing cc-csc' | 'billing cc-csc webauthn' | 'billing cc-exp' | 'billing cc-exp webauthn' | 'billing cc-exp-month' | 'billing cc-exp-month webauthn' | 'billing cc-exp-year' | 'billing cc-exp-year webauthn' | 'billing cc-family-name' | 'billing cc-family-name webauthn' | 'billing cc-given-name' | 'billing cc-given-name webauthn' | 'billing cc-name' | 'billing cc-name webauthn' | 'billing cc-number' | 'billing cc-number webauthn' | 'billing cc-type' | 'billing cc-type webauthn' | 'billing country' | 'billing country webauthn' | 'billing country-name' | 'billing country-name webauthn' | 'billing current-password' | 'billing current-password webauthn' | 'billing family-name' | 'billing family-name webauthn' | 'billing given-name' | 'billing given-name webauthn' | 'billing honorific-prefix' | 'billing honorific-prefix webauthn' | 'billing honorific-suffix' | 'billing honorific-suffix webauthn' | 'billing name' | 'billing name webauthn' | 'billing new-password' | 'billing new-password webauthn' | 'billing one-time-code' | 'billing one-time-code webauthn' | 'billing organization' | 'billing organization webauthn' | 'billing postal-code' | 'billing postal-code webauthn' | 'billing street-address' | 'billing street-address webauthn' | 'billing transaction-amount' | 'billing transaction-amount webauthn' | 'billing transaction-currency' | 'billing transaction-currency webauthn' | 'billing username' | 'billing username webauthn' | 'billing tel' | 'billing tel webauthn' | 'billing email' | 'billing email webauthn' | 'billing tel-area-code' | 'billing tel-area-code webauthn' | 'billing tel-country-code' | 'billing tel-country-code webauthn' | 'billing tel-extension' | 'billing tel-extension webauthn' | 'billing tel-local' | 'billing tel-local webauthn' | 'billing tel-local-prefix' | 'billing tel-local-prefix webauthn' | 'billing tel-local-suffix' | 'billing tel-local-suffix webauthn' | 'billing tel-national' | 'billing tel-national webauthn' | 'billing home tel' | 'billing home tel webauthn' | 'billing home email' | 'billing home email webauthn' | 'billing home tel-area-code' | 'billing home tel-area-code webauthn' | 'billing home tel-country-code' | 'billing home tel-country-code webauthn' | 'billing home tel-extension' | 'billing home tel-extension webauthn' | 'billing home tel-local' | 'billing home tel-local webauthn' | 'billing home tel-local-prefix' | 'billing home tel-local-prefix webauthn' | 'billing home tel-local-suffix' | 'billing home tel-local-suffix webauthn' | 'billing home tel-national' | 'billing home tel-national webauthn' | 'billing mobile tel' | 'billing mobile tel webauthn' | 'billing mobile email' | 'billing mobile email webauthn' | 'billing mobile tel-area-code' | 'billing mobile tel-area-code webauthn' | 'billing mobile tel-country-code' | 'billing mobile tel-country-code webauthn' | 'billing mobile tel-extension' | 'billing mobile tel-extension webauthn' | 'billing mobile tel-local' | 'billing mobile tel-local webauthn' | 'billing mobile tel-local-prefix' | 'billing mobile tel-local-prefix webauthn' | 'billing mobile tel-local-suffix' | 'billing mobile tel-local-suffix webauthn' | 'billing mobile tel-national' | 'billing mobile tel-national webauthn' | 'billing work tel' | 'billing work tel webauthn' | 'billing work email' | 'billing work email webauthn' | 'billing work tel-area-code' | 'billing work tel-area-code webauthn' | 'billing work tel-country-code' | 'billing work tel-country-code webauthn' | 'billing work tel-extension' | 'billing work tel-extension webauthn' | 'billing work tel-local' | 'billing work tel-local webauthn' | 'billing work tel-local-prefix' | 'billing work tel-local-prefix webauthn' | 'billing work tel-local-suffix' | 'billing work tel-local-suffix webauthn' | 'billing work tel-national' | 'billing work tel-national webauthn' | 'shipping additional-name' | 'shipping additional-name webauthn' | 'shipping address-level1' | 'shipping address-level1 webauthn' | 'shipping address-level2' | 'shipping address-level2 webauthn' | 'shipping address-level3' | 'shipping address-level3 webauthn' | 'shipping address-level4' | 'shipping address-level4 webauthn' | 'shipping address-line1' | 'shipping address-line1 webauthn' | 'shipping address-line2' | 'shipping address-line2 webauthn' | 'shipping address-line3' | 'shipping address-line3 webauthn' | 'shipping bday-day' | 'shipping bday-day webauthn' | 'shipping bday-month' | 'shipping bday-month webauthn' | 'shipping bday-year' | 'shipping bday-year webauthn' | 'shipping cc-csc' | 'shipping cc-csc webauthn' | 'shipping cc-exp' | 'shipping cc-exp webauthn' | 'shipping cc-exp-month' | 'shipping cc-exp-month webauthn' | 'shipping cc-exp-year' | 'shipping cc-exp-year webauthn' | 'shipping cc-family-name' | 'shipping cc-family-name webauthn' | 'shipping cc-given-name' | 'shipping cc-given-name webauthn' | 'shipping cc-name' | 'shipping cc-name webauthn' | 'shipping cc-number' | 'shipping cc-number webauthn' | 'shipping cc-type' | 'shipping cc-type webauthn' | 'shipping country' | 'shipping country webauthn' | 'shipping country-name' | 'shipping country-name webauthn' | 'shipping current-password' | 'shipping current-password webauthn' | 'shipping family-name' | 'shipping family-name webauthn' | 'shipping given-name' | 'shipping given-name webauthn' | 'shipping honorific-prefix' | 'shipping honorific-prefix webauthn' | 'shipping honorific-suffix' | 'shipping honorific-suffix webauthn' | 'shipping name' | 'shipping name webauthn' | 'shipping new-password' | 'shipping new-password webauthn' | 'shipping one-time-code' | 'shipping one-time-code webauthn' | 'shipping organization' | 'shipping organization webauthn' | 'shipping postal-code' | 'shipping postal-code webauthn' | 'shipping street-address' | 'shipping street-address webauthn' | 'shipping transaction-amount' | 'shipping transaction-amount webauthn' | 'shipping transaction-currency' | 'shipping transaction-currency webauthn' | 'shipping username' | 'shipping username webauthn' | 'shipping tel' | 'shipping tel webauthn' | 'shipping email' | 'shipping email webauthn' | 'shipping tel-area-code' | 'shipping tel-area-code webauthn' | 'shipping tel-country-code' | 'shipping tel-country-code webauthn' | 'shipping tel-extension' | 'shipping tel-extension webauthn' | 'shipping tel-local' | 'shipping tel-local webauthn' | 'shipping tel-local-prefix' | 'shipping tel-local-prefix webauthn' | 'shipping tel-local-suffix' | 'shipping tel-local-suffix webauthn' | 'shipping tel-national' | 'shipping tel-national webauthn' | 'shipping home tel' | 'shipping home tel webauthn' | 'shipping home email' | 'shipping home email webauthn' | 'shipping home tel-area-code' | 'shipping home tel-area-code webauthn' | 'shipping home tel-country-code' | 'shipping home tel-country-code webauthn' | 'shipping home tel-extension' | 'shipping home tel-extension webauthn' | 'shipping home tel-local' | 'shipping home tel-local webauthn' | 'shipping home tel-local-prefix' | 'shipping home tel-local-prefix webauthn' | 'shipping home tel-local-suffix' | 'shipping home tel-local-suffix webauthn' | 'shipping home tel-national' | 'shipping home tel-national webauthn' | 'shipping mobile tel' | 'shipping mobile tel webauthn' | 'shipping mobile email' | 'shipping mobile email webauthn' | 'shipping mobile tel-area-code' | 'shipping mobile tel-area-code webauthn' | 'shipping mobile tel-country-code' | 'shipping mobile tel-country-code webauthn' | 'shipping mobile tel-extension' | 'shipping mobile tel-extension webauthn' | 'shipping mobile tel-local' | 'shipping mobile tel-local webauthn' | 'shipping mobile tel-local-prefix' | 'shipping mobile tel-local-prefix webauthn' | 'shipping mobile tel-local-suffix' | 'shipping mobile tel-local-suffix webauthn' | 'shipping mobile tel-national' | 'shipping mobile tel-national webauthn' | 'shipping work tel' | 'shipping work tel webauthn' | 'shipping work email' | 'shipping work email webauthn' | 'shipping work tel-area-code' | 'shipping work tel-area-code webauthn' | 'shipping work tel-country-code' | 'shipping work tel-country-code webauthn' | 'shipping work tel-extension' | 'shipping work tel-extension webauthn' | 'shipping work tel-local' | 'shipping work tel-local webauthn' | 'shipping work tel-local-prefix' | 'shipping work tel-local-prefix webauthn' | 'shipping work tel-local-suffix' | 'shipping work tel-local-suffix webauthn' | 'shipping work tel-national' | 'shipping work tel-national webauthn' | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | TextFieldAutocomplete | undefined"
+      },
+      {
+        "attribute": "field-status",
+        "name": "fieldStatus",
+        "type": "'disabled' | 'invalid' | 'valid' | 'readonly' | undefined"
+      },
+      { "name": "form", "readonly": true, "type": "null | HTMLFormElement" },
+      {
+        "attribute": "inputmode",
+        "name": "inputmode",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "label-position",
+        "default": "'top'",
+        "name": "labelPosition",
+        "type": "'top' | 'side'"
+      },
+      {
+        "attribute": "maxlength",
+        "name": "maxlength",
+        "type": "number | undefined"
+      },
+      {
+        "attribute": "minlength",
+        "name": "minlength",
+        "type": "number | undefined"
+      },
+      { "attribute": "name", "name": "name", "type": "string | undefined" },
+      {
+        "attribute": "necessity-indicator",
+        "default": "'icon'",
+        "name": "necessityIndicator",
+        "type": "'icon' | 'label'"
+      },
+      {
+        "attribute": "pattern",
+        "name": "pattern",
+        "type": "string | undefined"
+      },
+      {
+        "attribute": "placeholder",
+        "default": "''",
+        "name": "placeholder",
+        "type": "string"
+      },
+      {
+        "attribute": "required",
+        "default": "false",
+        "name": "required",
+        "type": "boolean"
+      },
+      {
+        "name": "roleElement",
+        "readonly": true,
+        "type": "null | HTMLInputElement"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'s' | 'm' | 'l' | 'xl'"
+      },
+      {
+        "attribute": "type",
+        "default": "'text'",
+        "name": "type",
+        "type": "'text' | 'url' | 'tel' | 'email' | 'password'"
+      },
+      { "name": "validationMessage", "readonly": true, "type": "string" },
+      { "name": "validity", "readonly": true, "type": "ValidityState" },
+      {
+        "attribute": "value",
+        "default": "''",
+        "name": "value",
+        "type": "string"
+      },
+      { "name": "willValidate", "readonly": true, "type": "boolean" }
+    ],
+    "slots": ["description", "error-text", "label", "prefix"]
+  },
+  "swc-thread-alert": {
+    "attributes": [
+      {
+        "name": "variant",
+        "type": "'informative' | 'positive' | 'notice' | 'negative' | 'neutral'"
+      }
+    ],
+    "class": "ThreadAlert",
+    "cssProperties": [
+      "--swc-thread-alert-background-color",
+      "--swc-thread-alert-border-color",
+      "--swc-thread-alert-border-radius",
+      "--swc-thread-alert-border-width",
+      "--swc-thread-alert-content-color",
+      "--swc-thread-alert-font-family",
+      "--swc-thread-alert-font-size",
+      "--swc-thread-alert-font-weight",
+      "--swc-thread-alert-gap",
+      "--swc-thread-alert-icon-color",
+      "--swc-thread-alert-icon-size",
+      "--swc-thread-alert-line-height",
+      "--swc-thread-alert-min-block-size",
+      "--swc-thread-alert-padding-block",
+      "--swc-thread-alert-padding-inline-end",
+      "--swc-thread-alert-padding-inline-start",
+      "--swc-thread-alert-trailing-gap"
+    ],
+    "slots": ["", "actions", "dismiss"]
+  },
+  "swc-thumbnail": {
+    "attributes": [
+      {
+        "default": "false",
+        "name": "decorative",
+        "property": "decorative",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "contain",
+        "name": "fit",
+        "property": "fit",
+        "reflects": true,
+        "type": "'cover' | 'contain'"
+      },
+      {
+        "default": "500",
+        "name": "size",
+        "property": "size",
+        "reflects": true,
+        "type": "50 | 75 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000"
+      }
+    ],
+    "class": "Thumbnail",
+    "cssProperties": ["--swc-thumbnail-size"],
+    "properties": [
+      {
+        "attribute": "decorative",
+        "default": "false",
+        "name": "decorative",
+        "type": "boolean"
+      },
+      {
+        "attribute": "fit",
+        "default": "contain",
+        "name": "fit",
+        "type": "'cover' | 'contain'"
+      },
+      {
+        "attribute": "size",
+        "default": "500",
+        "name": "size",
+        "type": "50 | 75 | 100 | 200 | 300 | 400 | 500 | 600 | 700 | 800 | 900 | 1000"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-tooltip": {
+    "attributes": [
+      {
+        "default": "12",
+        "name": "container-padding",
+        "property": "containerPadding",
+        "type": "number"
+      },
+      {
+        "default": "0",
+        "name": "cross-offset",
+        "property": "crossOffset",
+        "type": "number"
+      },
+      {
+        "default": "1500",
+        "name": "delay",
+        "property": "delay",
+        "reflects": true,
+        "type": "number"
+      },
+      {
+        "default": "false",
+        "name": "disabled",
+        "property": "disabled",
+        "reflects": true,
+        "type": "boolean"
+      },
+      { "name": "for", "property": "for", "type": "string | undefined" },
+      {
+        "default": "false",
+        "name": "labeling",
+        "property": "labeling",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "false",
+        "name": "manual",
+        "property": "manual",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "4",
+        "name": "offset",
+        "property": "offset",
+        "type": "number"
+      },
+      {
+        "default": "false",
+        "name": "open",
+        "property": "open",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "default": "'top'",
+        "name": "placement",
+        "property": "placement",
+        "reflects": true,
+        "type": "'bottom' | 'top' | 'left' | 'start' | 'right' | 'end'"
+      },
+      {
+        "default": "true",
+        "name": "should-flip",
+        "property": "shouldFlip",
+        "type": "boolean"
+      },
+      {
+        "default": "'neutral'",
+        "name": "variant",
+        "property": "variant",
+        "reflects": true,
+        "type": "'negative' | 'informative' | 'neutral'"
+      }
+    ],
+    "class": "Tooltip",
+    "cssProperties": ["--swc-tooltip-background-color"],
+    "events": [
+      { "name": "swc-after-close" },
+      { "name": "swc-after-open" },
+      { "name": "swc-close" },
+      { "name": "swc-open" }
+    ],
+    "methods": [
+      { "name": "requestClose", "return": "void" },
+      { "name": "requestOpen", "return": "void" }
+    ],
+    "properties": [
+      {
+        "attribute": "container-padding",
+        "default": "12",
+        "name": "containerPadding",
+        "type": "number"
+      },
+      {
+        "attribute": "cross-offset",
+        "default": "0",
+        "name": "crossOffset",
+        "type": "number"
+      },
+      {
+        "attribute": "delay",
+        "default": "1500",
+        "name": "delay",
+        "type": "number"
+      },
+      {
+        "attribute": "disabled",
+        "default": "false",
+        "name": "disabled",
+        "type": "boolean"
+      },
+      { "attribute": "for", "name": "for", "type": "string | undefined" },
+      {
+        "attribute": "labeling",
+        "default": "false",
+        "name": "labeling",
+        "type": "boolean"
+      },
+      {
+        "attribute": "manual",
+        "default": "false",
+        "name": "manual",
+        "type": "boolean"
+      },
+      {
+        "attribute": "offset",
+        "default": "4",
+        "name": "offset",
+        "type": "number"
+      },
+      {
+        "attribute": "open",
+        "default": "false",
+        "name": "open",
+        "type": "boolean"
+      },
+      {
+        "attribute": "placement",
+        "default": "'top'",
+        "name": "placement",
+        "type": "'bottom' | 'top' | 'left' | 'start' | 'right' | 'end'"
+      },
+      {
+        "attribute": "should-flip",
+        "default": "true",
+        "name": "shouldFlip",
+        "type": "boolean"
+      },
+      {
+        "default": "null",
+        "name": "triggerElement",
+        "type": "null | HTMLElement"
+      },
+      {
+        "attribute": "variant",
+        "default": "'neutral'",
+        "name": "variant",
+        "type": "'negative' | 'informative' | 'neutral'"
+      }
+    ],
+    "slots": [""]
+  },
+  "swc-ui-icon": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "name": "icon",
+        "property": "icon",
+        "reflects": true,
+        "type": "'add' | 'arrow' | 'asterisk' | 'checkmark' | 'chevron' | 'corner-triangle' | 'cross' | 'dash' | 'drag-handle' | 'link-out'"
+      },
+      {
+        "default": "m",
+        "name": "size",
+        "property": "size",
+        "type": "'xs' | 's' | 'm' | 'l' | 'xl'"
+      }
+    ],
+    "class": "UiIcon",
+    "cssProperties": ["--swc-icon-color"],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "icon",
+        "name": "icon",
+        "type": "'add' | 'arrow' | 'asterisk' | 'checkmark' | 'chevron' | 'corner-triangle' | 'cross' | 'dash' | 'drag-handle' | 'link-out'"
+      },
+      {
+        "attribute": "size",
+        "default": "m",
+        "name": "size",
+        "type": "'xs' | 's' | 'm' | 'l' | 'xl'"
+      }
+    ]
+  },
+  "swc-upload-attachment": {
+    "attributes": [
+      {
+        "default": "''",
+        "name": "accessible-label",
+        "property": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "default": "''",
+        "name": "dismiss-label",
+        "property": "dismissLabel",
+        "type": "string"
+      },
+      {
+        "default": "false",
+        "name": "dismissible",
+        "property": "dismissible",
+        "reflects": true,
+        "type": "boolean"
+      },
+      {
+        "name": "progress",
+        "property": "progress",
+        "reflects": true,
+        "type": "number | undefined"
+      },
+      {
+        "default": "'Uploading'",
+        "name": "progress-label",
+        "property": "progressLabel",
+        "type": "string"
+      },
+      {
+        "default": "'m'",
+        "name": "size",
+        "property": "size",
+        "reflects": true,
+        "type": "'m' | 'l'"
+      },
+      {
+        "default": "'card'",
+        "name": "type",
+        "property": "type",
+        "reflects": true,
+        "type": "'card' | 'media'"
+      }
+    ],
+    "class": "UploadAttachment",
+    "cssProperties": [
+      "--swc-upload-attachment-card-min-block-size",
+      "--swc-upload-attachment-card-thumbnail-size",
+      "--swc-upload-attachment-dismiss-icon-size",
+      "--swc-upload-attachment-dismiss-visual-size",
+      "--swc-upload-attachment-focus-indicator-color"
+    ],
+    "events": [
+      { "name": "swc-upload-attachment-dismiss", "type": "CustomEvent" }
+    ],
+    "properties": [
+      {
+        "attribute": "accessible-label",
+        "default": "''",
+        "name": "accessibleLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "dismiss-label",
+        "default": "''",
+        "name": "dismissLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "dismissible",
+        "default": "false",
+        "name": "dismissible",
+        "type": "boolean"
+      },
+      {
+        "attribute": "progress",
+        "name": "progress",
+        "type": "number | undefined"
+      },
+      {
+        "attribute": "progress-label",
+        "default": "'Uploading'",
+        "name": "progressLabel",
+        "type": "string"
+      },
+      {
+        "attribute": "size",
+        "default": "'m'",
+        "name": "size",
+        "type": "'m' | 'l'"
+      },
+      {
+        "attribute": "type",
+        "default": "'card'",
+        "name": "type",
+        "type": "'card' | 'media'"
+      }
+    ],
+    "slots": ["actions", "badge", "subtitle", "thumbnail", "title"]
+  },
+  "swc-user-message": {
+    "attributes": [
+      {
+        "default": "'copy'",
+        "name": "type",
+        "property": "type",
+        "reflects": true,
+        "type": "'copy' | 'card' | 'media'"
+      }
+    ],
+    "class": "UserMessage",
+    "properties": [
+      {
+        "attribute": "type",
+        "default": "'copy'",
+        "name": "type",
+        "type": "'copy' | 'card' | 'media'"
+      }
+    ],
+    "slots": ["", "thumbnail"]
+  }
+}

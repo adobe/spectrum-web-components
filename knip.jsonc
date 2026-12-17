@@ -42,7 +42,9 @@
       ],
     },
     "gen2/packages/swc": {
-      // passed to the 1st-gen analyzer by path.
+      // Checks that root `validate:*` scripts run; `gen1-cem.config.js` is
+      // passed to the gen1 analyzer by path.
+      "entry": ["scripts/*.js"],
       "ignoreDependencies": [
         // The a11y specs run from the root Playwright config.
         "@playwright/test",

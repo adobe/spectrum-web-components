@@ -25,6 +25,8 @@ The plan's architecture sections decide where each property and type lands. A pl
 
 For where the warn goes — inside an existing setter, or in the `updated()` lifecycle method with a `changes.has()` guard and a non-default value check for a setter-less `@property` — follow the [Where to place the warning](../../../CONTRIBUTOR-DOCS/02_style-guide/02_typescript/17_debug-validation.md#where-to-place-the-warning) section of the debug and validation guide. The setter-less pattern matters here because Phase 3 does not allow converting a plain `@property` into a getter/setter just to host the warn, so `updated()` is its only home.
 
+In gen2 source, use `validateEnum` and `warnIf` from `@adobe/spectrum-wc-core/utils`, never `window.__swc.warn()` directly (ESLint reports it), and build docs links with `docsUrl('<storybook-docs-id>')` or `componentDocsHref(this)`. When the public API is done, run `yarn api:update`, commit `gen2/packages/swc/api/swc.api.json`, and add a changeset (`yarn changeset:gen2`); `yarn validate:api-report` fails otherwise. `yarn validate:gen1-parity` checks that every gen1 `@deprecated` member has a deprecation warning.
+
 After writing the deprecation notices, scan every `@deprecated` tag in the 1st-gen file and confirm a `__swc.warn()` call exists for each one before closing Phase 3. TypeScript TS6385 hints that arise from deprecated types referencing each other internally are an accepted side effect and do not require structural fixes.
 
 **`@deprecated` JSDoc message format**: the Phase 3 page section on "Deprecating gen1 type and const exports" says to document migration to class-level inference (e.g. `typeof Badge.prototype.variant`, `typeof Badge.FIXED_VALUES`) when a class static already exists in gen1. Apply this as follows:

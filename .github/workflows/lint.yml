@@ -96,8 +96,13 @@ jobs:
         run: node scripts/verify.mjs --only eslint,stylelint,prettier
 
       # Runs every `validate:*` script (for example the test collection check).
+      # `validate:api-report` compares the API report with a base ref to require
+      # a changeset; in this depth-2 clone the PR base is HEAD^1. On main, the
+      # PR already passed that check, so compare with HEAD (no-op).
       - name: Validate (yarn validate)
         if: ${{ !cancelled() }}
+        env:
+          API_REPORT_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'HEAD' }}
         run: yarn validate
 
       - name: Check Yarn constraints

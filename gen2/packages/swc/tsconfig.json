@@ -33,7 +33,8 @@
     ".storybook/decorators/**/*.ts",
     ".storybook/utils/color-scheme.ts",
     ".storybook/intl/**/*.json",
-    "dist/custom-elements.json"
+    "dist/custom-elements.json",
+    "api/swc.api.json"
   ],
   "references": [
     {

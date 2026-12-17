@@ -652,7 +652,9 @@ After creating or updating documentation:
 
 ### Verification tools
 
-Use these commands to verify claims:
+Run `yarn validate:docs-claims` first. It checks every tag, attribute, slot, custom property, and package import path that a gen2 MDX page names against the gen2 and gen1 Custom Elements Manifests and the package `exports`, and reports each unknown name with its line. `yarn validate:docs-urls` checks docs links in source. These checks are lexical, so still verify behavior and ARIA claims by reading the source.
+
+For claims the validators can't check, search the source:
 
 ```bash
 # Search for properties
