@@ -317,6 +317,7 @@ export default defineConfig([
       '**/tokens.css',
       '**/tokens.json',
       'gen2/packages/swc/stylesheets/global/**',
+      'gen2/formal/traces/**',
       // Config and tooling files (Node env; skip lint to avoid needing node globals for many files)
       '**/*.config.js',
       '**/*.config.cjs',
@@ -915,6 +916,7 @@ export default defineConfig([
       'CONTRIBUTOR-DOCS/**/*.js',
       'gen2/packages/tools/**/*.ts',
       'gen2/packages/tools/**/*.js',
+      'gen2/formal/tools/**/*.mjs',
       '1st-gen/packages/icons-workflow/bin/**/*.js',
       '1st-gen/packages/icons-ui/bin/**/*.js',
     ],
@@ -1163,6 +1165,7 @@ export default defineConfig([
       '**/scripts/**/*.ts',
       '**/scripts/**/*.mjs',
       'scripts/**/*',
+      'gen2/formal/tools/**/*.mjs',
     ],
     rules: {
       'no-console': 'off',

@@ -57,7 +57,6 @@
     "test:a11y": "playwright test --config=playwright.a11y.config.ts",
     "test:a11y:1st": "playwright test --config=playwright.a11y.config.ts --project=1st-gen",
     "test:a11y:gen2": "playwright test --config=playwright.a11y.gen2.config.ts",
-    "test:a11y:parity": "playwright test --config=playwright.a11y.parity.config.ts",
     "test:a11y:report": "playwright show-report gen2/test/playwright-a11y/report",
     "test:a11y:ui": "playwright test --config=playwright.a11y.config.ts --ui",
     "test:formal": "node --conditions=source --import=./gen2/formal/tools/register-hooks.mjs --test gen2/formal/test/*.test.ts",
