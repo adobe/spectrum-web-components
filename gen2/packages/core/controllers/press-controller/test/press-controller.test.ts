@@ -168,6 +168,15 @@ export const ModifiedAndRepeatPressTest: Story = {
       }
     );
 
+    await step('Meta keyup clears pressed for macOS Cmd-chord releases', () => {
+      host.dispatchEvent(keyEvent('keydown', ' '));
+      expect(host.press.pressed).toBe(true);
+
+      host.dispatchEvent(keyEvent('keyup', 'Meta'));
+      expect(host.press.pressed).toBe(false);
+      expect(host.matches(':state(pressed)')).toBe(false);
+    });
+
     host.remove();
   },
 };
@@ -185,6 +194,16 @@ export const BlurAndDisconnectCleanupTest: Story = {
       expect(host.matches(':state(pressed)')).toBe(true);
 
       host.blur();
+      expect(host.press.pressed).toBe(false);
+      expect(host.matches(':state(pressed)')).toBe(false);
+    });
+
+    await step('window blur clears :state(pressed) mid-press', () => {
+      host.focus();
+      host.dispatchEvent(keyEvent('keydown', ' '));
+      expect(host.matches(':state(pressed)')).toBe(true);
+
+      window.dispatchEvent(new Event('blur'));
       expect(host.press.pressed).toBe(false);
       expect(host.matches(':state(pressed)')).toBe(false);
     });

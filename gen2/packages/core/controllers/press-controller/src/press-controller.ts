@@ -73,6 +73,7 @@ export class PressController implements ReactiveController {
   private activeKey: string | null = null;
   private _pressed = false;
   private isAttached = false;
+  private windowBlurAbort: AbortController | null = null;
 
   public constructor(
     host: ReactiveControllerHost & HTMLElement,
@@ -97,6 +98,8 @@ export class PressController implements ReactiveController {
   /** Clears the pressed state immediately. Safe to call when not pressed. */
   public release(): void {
     this.activeKey = null;
+    this.windowBlurAbort?.abort();
+    this.windowBlurAbort = null;
     if (!this._pressed) {
       return;
     }
@@ -170,10 +173,22 @@ export class PressController implements ReactiveController {
     this.activeKey = event.key;
     this._pressed = true;
     this.internals.states.add('pressed');
+    this.windowBlurAbort?.abort();
+    this.windowBlurAbort = new AbortController();
+    this.host.ownerDocument.defaultView?.addEventListener(
+      'blur',
+      this.handleBlur,
+      { signal: this.windowBlurAbort.signal }
+    );
   };
 
   private readonly handleKeyUp = (event: KeyboardEvent): void => {
-    if (this._pressed && event.key === this.activeKey) {
+    // Also release on `Meta` keyup: on macOS, releasing a key while Cmd is held
+    // suppresses that key's own `keyup`, leaving only `Meta`'s `keyup`.
+    if (
+      this._pressed &&
+      (event.key === this.activeKey || event.key === 'Meta')
+    ) {
       this.release();
     }
   };
