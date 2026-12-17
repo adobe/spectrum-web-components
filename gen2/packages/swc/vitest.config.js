@@ -91,8 +91,13 @@ const browserMemoryLimits = maxWorkersByBrowser[singleBrowser]
   ? { maxWorkers: maxWorkersByBrowser[singleBrowser], minWorkers: 1 }
   : {};
 
+const resolvedViteConfig = await viteConfig({
+  command: 'serve',
+  mode: process.env.MODE ?? 'test',
+});
+
 export default mergeConfig(
-  viteConfig,
+  resolvedViteConfig,
   defineConfig({
     optimizeDeps: {
       exclude: ['playwright', 'playwright-core', '@playwright/test'],
