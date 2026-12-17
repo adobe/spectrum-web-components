@@ -25,6 +25,10 @@ Use [Badge](./components/badge/) as the reference implementation.
 
 The concrete class declares `static tagName`. If it renders other SWC elements in its shadow root or needs child elements to work, it lists their classes in `static dependencies`. `swc-<tag>.ts` registers the class and its dependencies with `Component.define()`. Component modules never import another component's `swc-*.js` file; ESLint reports it. See [Element registration](../../../CONTRIBUTOR-DOCS/02_style-guide/02_typescript/01_file-organization.md#element-registration).
 
+## Component CSS
+
+Run `yarn lint:styles` after editing component, pattern, or `_lit-styles` CSS. `yarn format:styles` fixes some rules automatically, and `yarn tokens:fix` updates renamed and deleted tokens. For each remaining `swc/*` error, apply the fix the message describes, using the guidance it links to. If it's an intentional exception, disable the rule for that line with a reason, and mention it to the user. See [Stylelint rules for gen2 CSS](../../../CONTRIBUTOR-DOCS/02_style-guide/03_linting-tools.md#stylelint-rules-for-gen2-css).
+
 ## Storybook
 
 Storybook 11 runs from this package; run its CLI here.

@@ -15,12 +15,12 @@
   min-inline-size: 0;
 }
 
-:host([hidden]) {
-  display: none;
-}
-
 * {
   box-sizing: border-box;
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 .swc-ThreadAlert {
@@ -75,10 +75,6 @@
   overflow-wrap: anywhere;
 }
 
-slot {
-  display: contents;
-}
-
 .swc-ThreadAlert-content ::slotted(*) {
   margin: 0;
 }
@@ -93,10 +89,9 @@ slot {
 }
 
 @media (forced-colors: active) {
+  /* Forced colors keep the background's transparency; make it opaque. */
   .swc-ThreadAlert {
-    color: CanvasText;
     background-color: Canvas;
-    border-color: CanvasText;
   }
 
   .swc-ThreadAlert-icon {
