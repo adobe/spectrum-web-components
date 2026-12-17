@@ -287,7 +287,7 @@ Instead:
 ## Output
 
 - Copy the template at [assets/migration-prep-template.md](assets/migration-prep-template.md)
-- Save the filled-in plan to `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-plan.md`
+- Save the filled-in plan to `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-plan.md`, using the **gen2 component slug** when a component is renamed from 1st-gen (for example, `menu-section/migration-plan.md` rather than `menu-group/migration-plan.md`), and link across to any existing 1st-gen-named accessibility spec directory if it has not been moved yet
 - Treat [references/migration-plan-contract.md](references/migration-plan-contract.md) as the shared baseline later migration phases will use to stay aligned with the approved plan
 - In `References`, prefer explicit source entries over generic repo-level links when the exact artifact is known. For Spectrum CSS, use the reviewed component source path when possible (typically `spectrum-css/components/[component]/index.css` on the `spectrum-two` branch) rather than only linking the repo root or branch overview
 - Replace all `[component]` and `[Component]` placeholders before finalizing

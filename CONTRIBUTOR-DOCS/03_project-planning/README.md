@@ -60,6 +60,7 @@
     - Menu Item Checkbox
     - Menu Item Link
     - Menu Item Radio
+    - Menu Section
     - Menu Separator
     - Meter
     - Number Field
