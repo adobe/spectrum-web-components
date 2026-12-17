@@ -98,6 +98,14 @@ const ICONS_STORIES = {
   titlePrefix: 'Icons',
 };
 
+// Cross-component compositions for the integration suite. Dev and ci-a11y
+// only: they exist for tests and the axe scan, not for the published docs.
+const INTEGRATION_STORIES = {
+  directory: '../test/integration',
+  titlePrefix: 'Integration',
+  files: '*.stories.ts',
+};
+
 const STYLESHEET_STORIES = {
   directory: '../stylesheets',
   titlePrefix: 'Stylesheets',
@@ -160,6 +168,7 @@ const STORIES_BY_MODE: Record<StorybookMode, StorybookConfig['stories']> = {
     ...GUIDES,
     ...TEST_FIXTURES,
     ...VRT_STORIES,
+    INTEGRATION_STORIES,
   ],
   // Production build: same as dev, minus internal-only stories/docs, core
   // controllers, contributor docs (both can pull in 1st-gen-linked
@@ -182,6 +191,7 @@ const STORIES_BY_MODE: Record<StorybookMode, StorybookConfig['stories']> = {
     { ...PATTERN_STORIES, files: '**/*.stories.ts' },
     { ...PATTERN_STORIES, files: '**/*.mdx' },
     { ...ICONS_STORIES, files: '**/*.stories.ts' },
+    INTEGRATION_STORIES,
   ],
   // Chromatic-only: just the hand-picked VRT stories.
   vrt: VRT_STORIES,

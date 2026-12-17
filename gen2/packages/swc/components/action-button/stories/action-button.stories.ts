@@ -183,8 +183,7 @@ export const StaticColors: Story = {
       })}
     </div>
   `,
-  // test-exempt: docs-only static color showcase; static colors are covered by test/vrt/action-button.vrt.ts
-  tags: ['options', '!test'],
+  tags: ['options'],
   parameters: {
     staticColorsDemo: true,
   },
@@ -260,8 +259,7 @@ export const Pending: Story = {
       </div>
     `;
   },
-  // test-exempt: docs-only states grid; pending behavior is covered by test/action-button.test.ts
-  tags: ['states', '!test'],
+  tags: ['states'],
 };
 
 // ──────────────────────────────

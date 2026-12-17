@@ -513,16 +513,44 @@ jobs:
       - report-failure:
           gen: gen2
 
-  # gen2 ARIA snapshot tests (Playwright), against the prebuilt Storybook.
+  # gen2 Playwright specs against the prebuilt Storybook: ARIA snapshots
+  # (Chromium), plus trusted-input keyboard contracts and the cross-component
+  # integration suite in Chromium, Firefox, and WebKit. Sharded to stay fast.
   test-gen2-a11y:
+    executor: node
+    parallelism: 2
+    steps:
+      - setup-node-dependencies
+      - attach_workspace:
+          at: .
+      - run:
+          name: Run gen2 Playwright accessibility, keyboard, and integration tests
+          command: yarn test:a11y:gen2 --shard=$((CIRCLE_NODE_INDEX + 1))/$CIRCLE_NODE_TOTAL
+      - store_test_results:
+          path: /root/project/gen2/test/playwright-a11y/results
+      - store_artifacts:
+          path: gen2/test/playwright-a11y/report
+      - report-failure:
+          gen: gen2
+
+  # gen1 ↔ gen2 behavioral parity (Playwright). Builds the gen1
+  # Storybook (TypeScript to JavaScript only, no declarations) and serves it
+  # next to the prebuilt gen2 Storybook.
+  test-gen2-parity:
     executor: node
     steps:
       - setup-node-dependencies
       - attach_workspace:
           at: .
       - run:
-          name: Run gen2 ARIA snapshot tests
-          command: yarn test:a11y:gen2
+          name: Build the gen1 Storybook
+          command: |
+            yarn workspace @spectrum-web-components/1st-gen build:ts
+            yarn workspace @spectrum-web-components/1st-gen prestorybook:build
+            yarn workspace @spectrum-web-components/1st-gen storybook:build --quiet
+      - run:
+          name: Run gen1 and gen2 parity tests
+          command: yarn test:a11y:parity
       - store_test_results:
           path: /root/project/gen2/test/playwright-a11y/results
       - store_artifacts:
@@ -871,6 +899,8 @@ workflows:
           requires: [build-gen2-storybook]
       - test-gen2-axe:
           requires: [build-gen2-storybook]
+      - test-gen2-parity:
+          requires: [build-gen2-storybook]
       # Posts the required gen2-tests status once every gen2 job passes.
       - report-gen-status:
           name: gen2-tests-status
@@ -884,3 +914,4 @@ workflows:
             - test-gen2-coverage
             - test-gen2-a11y
             - test-gen2-axe
+            - test-gen2-parity

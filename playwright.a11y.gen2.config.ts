@@ -16,6 +16,8 @@ import {
   a11yUse,
   gen2A11yProject,
   gen2ComponentsOnlyStorybookServer,
+  gen2FirefoxProject,
+  gen2WebkitProject,
 } from './playwright.a11y.shared.config';
 
 const config: PlaywrightTestConfig = {
@@ -27,7 +29,7 @@ const config: PlaywrightTestConfig = {
 
   use: a11yUse,
 
-  projects: [gen2A11yProject],
+  projects: [gen2A11yProject, gen2FirefoxProject, gen2WebkitProject],
 
   webServer: gen2ComponentsOnlyStorybookServer,
 };

@@ -131,8 +131,7 @@ export const StaticColors: Story = {
       'accessible-label': 'Close (black)',
     })}
   `,
-  // test-exempt: docs-only static color showcase; static colors are covered by test/vrt/close-button.vrt.ts
-  tags: ['options', '!test'],
+  tags: ['options'],
   parameters: {
     flexLayout: false,
     staticColorsDemo: true,

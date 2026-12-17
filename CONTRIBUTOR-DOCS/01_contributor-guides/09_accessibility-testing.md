@@ -17,6 +17,10 @@
 - [What we test](#what-we-test)
     - [1. ARIA snapshots](#1-aria-snapshots)
     - [2. aXe-core validation](#2-axe-core-validation)
+    - [3. Keyboard contracts](#3-keyboard-contracts)
+    - [4. Dynamic children](#4-dynamic-children)
+    - [5. Cross-component integration](#5-cross-component-integration)
+    - [6. gen1 parity](#6-gen1-parity)
 - [Adding tests to a component](#adding-tests-to-a-component)
     - [1st generation components](#1st-generation-components)
     - [gen2 components](#gen2-components)
@@ -70,15 +74,29 @@ For every PR that affects interactive components, you must perform **manual keyb
 yarn test:a11y              # Run all tests (both generations)
 yarn test:a11y:1st          # Run only 1st generation tests
 yarn test:a11y:gen2          # Run only gen2 tests
+yarn test:a11y:parity       # Compare gen1 and gen2 behavior
 yarn test:a11y:ui           # Interactive UI mode (great for debugging)
 ```
 
-Tests automatically start the required Storybook instances and run in Chromium.
+Tests automatically start the required Storybook instances. ARIA snapshots run in Chromium; keyboard contracts and the integration suite also run in Firefox and WebKit (`--project=gen2`, `gen2-firefox`, or `gen2-webkit` picks one).
 `yarn test:a11y:gen2` starts only the gen2 Storybook server.
+
+To run against prebuilt Storybooks, which is faster and what CI does, build them and set `SWC_STORYBOOK_STATIC=1`. Build gen2 with `NODE_ENV=development`: the specs fail when the dev-mode story checks are missing. Set `SWC_GEN2_STORYBOOK_PORT` or `SWC_GEN1_STORYBOOK_PORT` when another checkout already uses port 6006 or 8080:
+
+```bash
+NODE_ENV=development SWC_STORYBOOK_MODE=ci-a11y yarn workspace @adobe/spectrum-wc storybook:build
+SWC_STORYBOOK_STATIC=1 yarn test:a11y:gen2
+
+# Parity also needs the gen1 Storybook.
+yarn workspace @spectrum-web-components/1st-gen build:ts
+yarn workspace @spectrum-web-components/1st-gen prestorybook:build
+yarn workspace @spectrum-web-components/1st-gen storybook:build
+SWC_STORYBOOK_STATIC=1 yarn test:a11y:parity
+```
 
 ## What we test
 
-Two complementary approaches:
+Complementary approaches:
 
 ### 1. ARIA snapshots
 
@@ -93,7 +111,7 @@ Captures the accessibility tree structure and compares it to a baseline. Detects
 
 ### 2. aXe-core validation
 
-Automatically checks ~50+ WCAG 2.0/2.1 Level A/AA rules:
+Automatically checks ~50+ WCAG 2.0, 2.1, and 2.2 Level A/AA rules:
 
 - Color contrast
 - Keyboard navigation
@@ -102,6 +120,57 @@ Automatically checks ~50+ WCAG 2.0/2.1 Level A/AA rules:
 - Focus management
 
 **Coverage:** ~50% of accessibility issues
+
+For gen2, the Storybook test-runner (`gen2/packages/swc/.storybook/test-runner.ts`, `yarn workspace @adobe/spectrum-wc test:storybook`) scans every story with axe. It runs each story's play function first, so a story whose play function opens a tooltip, a menu, or an invalid state is scanned in that state. Don't use the `'!test'` tag to skip a rule. Skip the rule for the story, and say why in `reasons`; the test-runner fails a story that skips a rule without a reason:
+
+```typescript
+parameters: {
+    a11y: {
+        exclude: { label: ['#my-field'] }, // or disabledRules: ['label']
+        reasons: {
+            label: 'axe-core cannot read ariaLabelledByElements, so it reports a missing label that browsers resolve.',
+        },
+    },
+},
+```
+
+### 3. Keyboard contracts
+
+Composite widgets (tabs, radio group, action group, accordion, menu, and anything else built on the focus group controller) have a table-driven keyboard contract in `test/<component>.keyboard.a11y.spec.ts`. Each case mounts fixture markup, optionally changes it after the first render (adds, removes, disables, or hides an item), and presses real keys. After every key it checks the focused element and the committed public state, such as `selected` or `open`, not only events. Every case runs in left-to-right and right-to-left text: write the steps for left-to-right, and the harness swaps `ArrowLeft` and `ArrowRight`.
+
+```typescript
+import { describeKeyboardContract } from '@swc-test-helpers/playwright';
+
+describeKeyboardContract({
+    component: 'Tabs',
+    storyId: 'components-tabs--overview', // a story that defines the elements
+    readySelector: 'swc-tabs',
+    cases: [
+        {
+            name: 'arrows wrap and selection follows focus',
+            html: `<swc-tabs id="tabs" selected="1">…</swc-tabs>`,
+            steps: [
+                { press: 'Tab', focus: 't1', state: { tabs: { selected: '1' } } },
+                { press: 'ArrowRight', focus: 't2', state: { tabs: { selected: '2' } } },
+            ],
+        },
+    ],
+});
+```
+
+The harness wraps the fixture in a `#before` and an `#after` button, so `Tab` and `Shift+Tab` have somewhere to go. Mark a case that exposes a known bug with `knownFailure: 'Known bug F2, see agent-reliability audit'`; the test then fails when the bug is fixed, so the mark can't go stale.
+
+### 4. Dynamic children
+
+`gen2/packages/swc/test/conformance/dynamic-children.a11y.spec.ts` changes the slotted children of each covered component after the first render and checks the result like a first render: the ARIA snapshot, exactly one roving tab stop, selection, and slot-dependent state. To cover another component, add an entry to its `SUITES` table.
+
+### 5. Cross-component integration
+
+`gen2/packages/swc/test/integration/` holds compositions (`integration.stories.ts`) and specs for behavior that crosses components: a tooltip above a popover, a menu inside a popover, a toolbar of icon-only action buttons with tooltips, the close-path contract that popover, menu, and tooltip share (events in order, placement styles cleared, focus returned), and every element rendered in a scoped custom element registry. The scoped registry spec skips browsers without scoped registries.
+
+### 6. gen1 parity
+
+`gen2/packages/swc/test/parity/` mounts equivalent markup in the gen1 and gen2 Storybooks and compares the ARIA snapshot, the Chromium accessibility tree properties (value ranges, orientation, focusability), and a keyboard trace. Every difference must be listed in `parity.allowlist.json` with both outputs, a reason, and the migration plan (or migration guide) and change ID, such as `B5`, that records it. A failure prints the entry to add. To cover another migrated component, add it to `PARITY` in `parity-cases.ts`.
 
 **Together:** These catch the most common accessibility issues early in development.
 
@@ -446,6 +515,8 @@ webServer: {
 spectrum-web-components/
 ├── playwright.a11y.config.ts              # Playwright config (both gens)
 ├── playwright.a11y.gen2.config.ts       # Playwright config (gen2 only)
+├── playwright.a11y.parity.config.ts     # Playwright config (gen1 and gen2 parity)
+├── playwright.a11y.shared.config.ts     # Projects and servers the configs share
 ├── CONTRIBUTOR-DOCS/
 │   └── 01_contributor-guides/
 │       └── 09_accessibility-testing.md    # This guide
@@ -462,13 +533,18 @@ spectrum-web-components/
 │           └── status-light.a11y.spec.ts-snapshots/
 └── gen2/
     ├── package.json                       # Test scripts (points to root config)
+    ├── test/helpers/playwright/           # gen2 helpers (@swc-test-helpers/playwright)
     └── packages/swc/
-        ├── utils/
-        │   └── a11y-helpers.ts            # gen2 test helpers
+        ├── test/
+        │   ├── conformance/               # Dynamic children
+        │   ├── integration/               # Cross-component suite and stories
+        │   └── parity/                    # gen1 parity cases and allowlist
         └── components/
             ├── badge/test/
             │   ├── badge.a11y.spec.ts
             │   └── badge.a11y.spec.ts-snapshots/
+            ├── tabs/test/
+            │   └── tabs.keyboard.a11y.spec.ts  # Keyboard contract
             └── status-light/test/
                 ├── status-light.a11y.spec.ts
                 └── status-light.a11y.spec.ts-snapshots/
