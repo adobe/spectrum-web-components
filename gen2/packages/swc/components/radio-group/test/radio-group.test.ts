@@ -2518,5 +2518,41 @@ export const KeyboardPressedStateTest: Story = {
         await group.updateComplete;
       }
     );
+
+    await step(
+      'connected-upgrade radios show :state(pressed) and activate on Space',
+      async () => {
+        const tagName = `upgrade-radio-${Math.random().toString(36).slice(2, 8)}`;
+        const upgradeGroup = document.createElement(
+          'swc-radio-group'
+        ) as RadioGroup;
+        upgradeGroup.innerHTML = `
+          <span slot="label">Upgrade test</span>
+          <${tagName} value="one"><span slot="label">One</span></${tagName}>
+        `;
+        canvasElement.append(upgradeGroup);
+        await upgradeGroup.updateComplete;
+
+        customElements.define(tagName, class extends Radio {});
+        const upgraded = upgradeGroup.querySelector<Radio>(tagName)!;
+        await upgraded.updateComplete;
+
+        upgraded.focus();
+        upgraded.dispatchEvent(keyEvent('keydown', ' '));
+        expect(
+          upgraded.matches(':state(pressed)'),
+          'upgraded radio matches :state(pressed)'
+        ).toBe(true);
+
+        upgraded.dispatchEvent(keyEvent('keyup', ' '));
+        expect(upgraded.matches(':state(pressed)')).toBe(false);
+        expect(
+          upgradeGroup.selected,
+          'upgraded radio selects on Space keyup'
+        ).toBe('one');
+
+        upgradeGroup.remove();
+      }
+    );
   },
 };

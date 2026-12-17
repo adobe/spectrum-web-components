@@ -43,6 +43,7 @@ export abstract class RadioBase extends SpectrumElement {
     this.addEventListener('click', this.handleActivate);
     this.addEventListener('keydown', this.handleKeydown);
     this.addEventListener('keyup', this.handleKeyup);
+    this.addEventListener('blur', this.handleBlur);
   }
 
   /**
@@ -123,6 +124,8 @@ export abstract class RadioBase extends SpectrumElement {
     return this.descriptionPresence.isPresent;
   }
 
+  private spacePressArmed = false;
+
   private readonly handleActivate = (): void => {
     if (this.effectiveDisabled) {
       return;
@@ -131,6 +134,8 @@ export abstract class RadioBase extends SpectrumElement {
   };
 
   // Space scrolls the page on keydown; there is no native input to prevent it.
+  // Arm activation here on unmodified Space so modified shortcuts (even when
+  // the modifier is released before Space) and orphan keyups cannot select.
   private readonly handleKeydown = (event: KeyboardEvent): void => {
     if (
       event.key === ' ' &&
@@ -140,16 +145,22 @@ export abstract class RadioBase extends SpectrumElement {
       !event.shiftKey
     ) {
       event.preventDefault();
+      if (!event.repeat && !this.effectiveDisabled && event.target === this) {
+        this.spacePressArmed = true;
+      }
     }
   };
 
-  // Activate on keyup only if an unmodified Space keydown armed this radio's
-  // press, matching native radio behavior and ignoring orphan or modified
-  // Space shortcuts (including when the modifier is released before Space).
+  // Activate on keyup, matching native radio behavior.
   private readonly handleKeyup = (event: KeyboardEvent): void => {
-    if (event.key === ' ' && this.press.pressed) {
+    if (event.key === ' ' && this.spacePressArmed) {
+      this.spacePressArmed = false;
       this.handleActivate();
     }
+  };
+
+  private readonly handleBlur = (): void => {
+    this.spacePressArmed = false;
   };
 
   protected override firstUpdated(changedProperties: PropertyValues): void {
