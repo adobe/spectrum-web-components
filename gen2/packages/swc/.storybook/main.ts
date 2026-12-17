@@ -382,6 +382,23 @@ const config: StorybookConfig = {
     reactDocgen: false,
   },
   storySorts: [
+    (a, b) => {
+      if (
+        a.id !== b.id &&
+        (a.title === 'Components/Toast' ||
+          a.title.startsWith('Components/Toast/')) &&
+        (b.title === 'Components/Toast' ||
+          b.title.startsWith('Components/Toast/'))
+      ) {
+        if (a.id === 'components-toast-family--overview') {
+          return -1;
+        }
+        if (b.id === 'components-toast-family--overview') {
+          return 1;
+        }
+      }
+      return 0;
+    },
     {
       method: 'alphabetical-by-kind',
       includeNames: true,
@@ -399,23 +416,6 @@ const config: StorybookConfig = {
         ['Overview', 'Controllers'],
         'Components',
         [
-          'Toast',
-          [
-            'Overview',
-            'Docs',
-            'Playground',
-            'Migration guide',
-            'Tests',
-            '*',
-            'VRT',
-            [
-              'Permutations',
-              'Forced Colors',
-              'Global Styles',
-              'Custom Properties',
-              '*',
-            ],
-          ],
           '*',
           [
             'Docs',
