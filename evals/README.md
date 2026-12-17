@@ -38,6 +38,8 @@ Results go to `evals/results/<run-id>.json`, with each agent's transcript in `ev
 | `--install`                   | off                  | Run `yarn install` in each worktree, for old base commits with other dependencies   |
 | `--workdir <dir>`             | `~/.cache/swc-evals` | Where case worktrees go                                                             |
 | `--keep`, `--diffs`           | off                  | Keep worktrees; write each dry-run diff next to the results                         |
+| `--summary <file>`            | off                  | Write a Markdown summary table (used for `$GITHUB_STEP_SUMMARY` and tracking issues) |
+| `--fail-on-fail`              | off                  | Exit 1 when any live-agent case fails (used by CI; default exits 1 on errors only)  |
 
 ## How a case runs
 
@@ -107,7 +109,7 @@ Operations are listed in `evals/lib/ops.mjs` (`write`, `append`, `replace`, `reg
 
 The [Agent evals workflow](../.github/workflows/agent-evals.yml) runs the harness tests and the E6 and E7 dry runs on pull requests that change `.ai/`, an `AGENTS.md`, or `evals/`. No secrets are needed.
 
-Weekly (Mondays) and on manual dispatch, it also runs the Copilot CLI on E6 and E7 (or the suites you pick). That job needs the `COPILOT_EVALS_TOKEN` repository secret: a fine-grained personal access token of an account with a Copilot seat, with the "Copilot Requests" permission. Without the secret, the job skips with a notice. Results and transcripts are uploaded as a workflow artifact for 30 days.
+Weekly (Mondays) and on manual dispatch, it also runs the Copilot CLI on E6 and E7 (or the suites you pick) with `--fail-on-fail` and `--summary`. That job needs the `COPILOT_EVALS_TOKEN` repository secret: a fine-grained personal access token of an account with a Copilot seat, with the "Copilot Requests" permission. Without the secret, the job skips with a notice. Every run writes a Markdown table to `$GITHUB_STEP_SUMMARY`, uploads results and transcripts as a workflow artifact for 30 days, and fails the job when any case fails. Scheduled weekly runs also open or update a single tracking issue ("Agent evals: failing rules") when cases fail and close it automatically once a scheduled run passes.
 
 ## Cost
 

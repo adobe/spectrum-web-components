@@ -20,6 +20,7 @@ import { bracketClassSelectors, setNeverRead } from '../lib/css.mjs';
 import { assertCrossFamily, parseJudge, parseVerdict } from '../lib/judge.mjs';
 import { f1, headings, inOrder } from '../lib/markdown.mjs';
 import { agentFailureOf, allPassed, selectCases } from '../lib/runner.mjs';
+import { formatMarkdownSummary, hasRunFailures } from '../lib/summary.mjs';
 import {
   parseClaude,
   parseCopilot,
@@ -471,5 +472,43 @@ describe('runner and judge', () => {
       { score: 0.5, pass: false, rationale: 'r' }
     );
     assert.throws(() => parseVerdict('no json'));
+  });
+
+  it('exits non-zero on live-agent case failures only when failOnFail is set', () => {
+    const report = {
+      dry: false,
+      agent: 'copilot',
+      commit: 'abcdef1234567890',
+      suites: [
+        {
+          id: 'E7',
+          summary: { cases: 2, passed: 1, errors: 0 },
+          cases: [
+            { id: 'pass-case', pass: true, variants: {} },
+            {
+              id: 'fail-case',
+              pass: false,
+              variants: {
+                agent: {
+                  variant: 'agent',
+                  graders: [
+                    { id: 'lesson-check', pass: false, details: 'missed rule' },
+                  ],
+                },
+              },
+            },
+          ],
+        },
+      ],
+    };
+    assert.equal(hasRunFailures(report, { failOnFail: false }), false);
+    assert.equal(hasRunFailures(report, { failOnFail: true }), true);
+
+    const md = formatMarkdownSummary(report, {
+      runUrl: 'https://github.com/adobe/spectrum-web-components/actions/runs/1',
+    });
+    assert.match(md, /Failures detected/);
+    assert.match(md, /\| `E7` \| 1\/2 \| 0 \| 50% \| — \|/);
+    assert.match(md, /`E7\/fail-case`.*agent\/lesson-check: missed rule/);
   });
 });

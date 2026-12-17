@@ -27,6 +27,11 @@ import { parseArgs } from 'node:util';
 import { detectAgents } from './lib/adapters.mjs';
 import { parseJudge } from './lib/judge.mjs';
 import { runSuite } from './lib/runner.mjs';
+import {
+  formatFailureDetails,
+  formatMarkdownSummary,
+  hasRunFailures,
+} from './lib/summary.mjs';
 import { defaultWorkdir, git, REPO_ROOT } from './lib/workspace.mjs';
 import { loadSuites, SUITE_IDS } from './suites/index.mjs';
 
@@ -45,6 +50,8 @@ const HELP = `Usage: node evals/run.mjs [options]
   --with <caps>       Extra grader capabilities: build, browser (comma-separated)
   --workdir <dir>     Where worktrees go (default ${defaultWorkdir()})
   --out <file>        Results JSON (default evals/results/<run-id>.json)
+  --summary <file>    Write a Markdown summary table to this file
+  --fail-on-fail      Exit 1 when any live-agent case fails (default: errors only)
   --timeout <min>     Agent timeout per case in minutes
   --keep              Keep worktrees after the run
   --diffs             Write each dry-run variant's diff next to the results
@@ -67,6 +74,8 @@ const { values } = parseArgs({
     with: { type: 'string' },
     workdir: { type: 'string' },
     out: { type: 'string' },
+    summary: { type: 'string' },
+    'fail-on-fail': { type: 'boolean', default: false },
     timeout: { type: 'string' },
     keep: { type: 'boolean', default: false },
     diffs: { type: 'boolean', default: false },
@@ -194,7 +203,18 @@ const outFile = path.resolve(
 mkdirSync(path.dirname(outFile), { recursive: true });
 writeFileSync(outFile, JSON.stringify(report, null, 2) + '\n');
 
-let failed = false;
+if (values.summary) {
+  const summaryFile = path.resolve(values.summary);
+  mkdirSync(path.dirname(summaryFile), { recursive: true });
+  const runUrl =
+    process.env.GITHUB_SERVER_URL &&
+    process.env.GITHUB_REPOSITORY &&
+    process.env.GITHUB_RUN_ID
+      ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
+      : undefined;
+  writeFileSync(summaryFile, formatMarkdownSummary(report, { runUrl }));
+}
+
 console.log('');
 for (const suite of results) {
   const s = suite.summary;
@@ -202,30 +222,15 @@ for (const suite of results) {
     console.log(
       `${suite.id}: ${s.valid}/${s.cases} cases valid (reference passes ${s.goldPasses}, seeded bad fails ${s.badFails}, errors ${s.errors})${suite.noAgent ? `; no-agent checks ${suite.noAgent.pass === null ? 'skipped' : suite.noAgent.pass ? 'pass' : 'FAIL'}` : ''}`
     );
-    failed ||= s.valid !== s.cases || suite.noAgent?.pass === false;
   } else {
     console.log(
       `${suite.id}: ${s.passed}/${s.cases} passed (${Math.round((s.passRate ?? 0) * 100)}%), ${s.errors} errors, ${s.agentMinutes} agent minutes, ${s.aiCredits || s.costUsd || 0} ${s.costUsd ? 'USD' : 'AI credits'}`
     );
-    // A failed task is a measurement; a case that couldn't run, or a failed
-    // no-agent check, makes the run itself fail.
-    failed ||= s.errors > 0 || suite.noAgent?.pass === false;
   }
   for (const c of suite.cases) {
     const ok = dry ? c.valid : c.pass;
     if (!ok) {
-      const bits = c.error
-        ? [`error: ${c.error}`]
-        : Object.values(c.variants).flatMap((v) =>
-            v.graders
-              .filter((g) => (v.variant === 'bad' ? false : g.pass === false))
-              .map((g) => `${v.variant}/${g.id}: ${short(g.details)}`)
-              .concat(
-                v.variant === 'bad' && v.pass
-                  ? ['bad: every grader passed the seeded bad solution']
-                  : []
-              )
-          );
+      const bits = formatFailureDetails(c);
       console.log(`  ✖ ${c.id}  ${bits.join('; ')}`);
     }
   }
@@ -234,10 +239,5 @@ console.log(`\nResults: ${path.relative(process.cwd(), outFile)}`);
 if (existsSync(resultsDir)) {
   console.log(`Transcripts: ${path.relative(process.cwd(), resultsDir)}`);
 }
+const failed = hasRunFailures(report, { failOnFail: values['fail-on-fail'] });
 process.exit(failed ? 1 : 0);
-
-function short(details) {
-  const text =
-    typeof details === 'string' ? details : JSON.stringify(details ?? '');
-  return text.length > 240 ? `${text.slice(0, 240)}…` : text;
-}

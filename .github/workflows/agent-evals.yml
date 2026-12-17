@@ -86,6 +86,9 @@ jobs:
     needs: graders
     runs-on: ubuntu-26.04
     timeout-minutes: 120
+    permissions:
+      contents: read
+      issues: write
     env:
       COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_EVALS_TOKEN }}
       EVALS: ${{ inputs.evals || 'E6,E7' }}
@@ -124,11 +127,20 @@ jobs:
         run: npm install --global @github/copilot
 
       - name: Run the evals
+        id: eval
         if: env.COPILOT_GITHUB_TOKEN != ''
+        continue-on-error: true
         run: |
-          args=(--eval "$EVALS" --agent copilot --workdir "$RUNNER_TEMP/swc-evals" --out evals/results/agent-run.json)
+          args=(--eval "$EVALS" --agent copilot --fail-on-fail --workdir "$RUNNER_TEMP/swc-evals" --out evals/results/agent-run.json --summary evals/results/summary.md)
           if [ -n "$MODEL" ]; then args+=(--model "$MODEL"); fi
           node evals/run.mjs "${args[@]}"
+
+      - name: Write step summary
+        if: always() && env.COPILOT_GITHUB_TOKEN != ''
+        run: |
+          if [ -f evals/results/summary.md ]; then
+            cat evals/results/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload results and transcripts
         if: always() && env.COPILOT_GITHUB_TOKEN != ''
@@ -137,3 +149,31 @@ jobs:
           name: agent-evals-${{ github.run_id }}
           path: evals/results/
           retention-days: 30
+
+      - name: Open or update tracking issue on scheduled failure
+        if: always() && github.event_name == 'schedule' && env.COPILOT_GITHUB_TOKEN != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVAL_OUTCOME: ${{ steps.eval.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITLE="Agent evals: failing rules"
+          EXISTING="$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number,title --jq '.[] | select(.title == "Agent evals: failing rules") | .number' | head -n 1)"
+          if [ "$EVAL_OUTCOME" != "success" ]; then
+            if [ ! -f evals/results/summary.md ]; then
+              printf '## Agent evals — Run failed\n\n- **Workflow run:** %s\n' "$RUN_URL" > evals/results/summary.md
+            fi
+            if [ -n "$EXISTING" ]; then
+              gh issue edit "$EXISTING" --repo "$GITHUB_REPOSITORY" --body-file evals/results/summary.md
+              gh issue comment "$EXISTING" --repo "$GITHUB_REPOSITORY" --body "Still failing in scheduled run: $RUN_URL"
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file evals/results/summary.md
+            fi
+          elif [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$GITHUB_REPOSITORY" --body "Resolved in scheduled run: $RUN_URL"
+            gh issue close "$EXISTING" --repo "$GITHUB_REPOSITORY"
+          fi
+
+      - name: Fail job when evals failed
+        if: env.COPILOT_GITHUB_TOKEN != '' && steps.eval.outcome != 'success'
+        run: exit 1
