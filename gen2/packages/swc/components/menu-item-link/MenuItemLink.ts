@@ -71,7 +71,11 @@ import linkStyles from './menu-item-link.css';
  * @cssprop --swc-menu-item-secondary-color - Color of the secondary text.
  * @cssprop --swc-menu-item-icon-size - Size of a slotted icon, inline and block.
  * @cssprop --swc-menu-item-thumbnail-size - Size of a slotted `swc-thumbnail`, inline and block.
- * @cssprop --swc-menu-item-link-out-icon-color - Color of the trailing external-link icon shown for `target="_blank"`.
+ * @cssprop --swc-menu-item-link-out-icon-color-default - Color of the trailing external-link icon in the default state.
+ * @cssprop --swc-menu-item-link-out-icon-color-hover - Color of the trailing external-link icon on hover.
+ * @cssprop --swc-menu-item-link-out-icon-color-focus - Color of the trailing external-link icon when keyboard focused.
+ * @cssprop --swc-menu-item-link-out-icon-color-down - Color of the trailing external-link icon when pressed.
+ * @cssprop --swc-menu-item-link-out-icon-color-disabled - Color of the trailing external-link icon when disabled.
  */
 export class MenuItemLink extends MenuItemLinkBase {
   public static override readonly tagName = 'swc-menu-item-link';

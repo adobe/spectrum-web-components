@@ -58,6 +58,7 @@ interface RowContent {
   description?: string;
   secondary?: string;
   external?: boolean;
+  disabled?: boolean;
 }
 
 interface MenuItemLinkCase extends CustomPropertyCase<`--swc-menu-item-${string}`> {
@@ -170,9 +171,32 @@ const MENU_ITEM_LINK_PROPERTY_CASES: readonly MenuItemLinkCase[] = [
     content: { thumbnail: true, description: DESCRIPTION },
   },
   {
-    property: '--swc-menu-item-link-out-icon-color',
+    property: '--swc-menu-item-link-out-icon-color-default',
     value: 'magenta',
     content: { external: true },
+  },
+  {
+    property: '--swc-menu-item-link-out-icon-color-hover',
+    value: 'magenta',
+    content: { external: true },
+    forceState: 'hover',
+  },
+  {
+    property: '--swc-menu-item-link-out-icon-color-focus',
+    value: 'magenta',
+    content: { external: true },
+    forceState: 'focus-visible',
+  },
+  {
+    property: '--swc-menu-item-link-out-icon-color-down',
+    value: 'magenta',
+    content: { external: true },
+    forceState: 'active',
+  },
+  {
+    property: '--swc-menu-item-link-out-icon-color-disabled',
+    value: 'magenta',
+    content: { external: true, disabled: true },
   },
 ];
 
@@ -184,12 +208,14 @@ const renderPropertyCase = (testCase: MenuItemLinkCase, style?: string) => {
     description,
     secondary,
     external,
+    disabled,
   } = testCase.content;
   return html`
     <div style="inline-size: ${ROW_INLINE_SIZE}px;">
       <swc-menu-item-link
         href="https://adobe.com"
         target=${ifDefined(external ? '_blank' : undefined)}
+        ?disabled=${Boolean(disabled)}
         style=${ifDefined(style)}
         data-force-state=${ifDefined(testCase.forceState)}
       >

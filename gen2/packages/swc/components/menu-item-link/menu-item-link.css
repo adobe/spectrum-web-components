@@ -47,7 +47,24 @@
   align-self: start;
   block-size: 1lh;
   margin-inline-start: var(--_swc-menu-item-gap);
-  color: var(--swc-menu-item-link-out-icon-color, var(--swc-menu-item-secondary-color, token("neutral-subdued-content-color-default")));
+  color: var(--swc-menu-item-link-out-icon-color-default, var(--swc-menu-item-secondary-color, token("neutral-subdued-content-color-default")));
+}
+
+:host([disabled]) .swc-MenuItemLink-decorator {
+  color: var(--swc-menu-item-link-out-icon-color-disabled, token("disabled-content-color"));
+}
+
+:host(:hover:where([pointer-focus]:not([disabled]))) .swc-MenuItemLink-decorator {
+  color: var(--swc-menu-item-link-out-icon-color-hover, var(--swc-menu-item-secondary-color, token("neutral-subdued-content-color-hover")));
+}
+
+:host(:where(:not([disabled], [pointer-focus]))) .swc-MenuItem:focus-visible .swc-MenuItemLink-decorator {
+  color: var(--swc-menu-item-link-out-icon-color-focus, var(--swc-menu-item-secondary-color, token("neutral-subdued-content-color-key-focus")));
+}
+
+/* stylelint-disable-next-line no-descending-specificity */
+:host(:active:where(:not([disabled]))) .swc-MenuItemLink-decorator {
+  color: var(--swc-menu-item-link-out-icon-color-down, var(--swc-menu-item-secondary-color, token("neutral-subdued-content-color-down")));
 }
 
 @media (forced-colors: active) {
