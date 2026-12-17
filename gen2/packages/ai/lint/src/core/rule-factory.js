@@ -68,8 +68,8 @@ export const DOCS_URL =
  * Declares a rule. The same definition runs in ESLint and in the
  * programmatic validator.
  *
- * @param {RuleDefinition} definition
- * @returns {Readonly<RuleDefinition>}
+ * @param {RuleDefinition} definition Rule name, metadata, and check function.
+ * @returns {Readonly<RuleDefinition>} Frozen rule definition.
  */
 export function defineRule(definition) {
   return Object.freeze(definition);
@@ -78,11 +78,11 @@ export function defineRule(definition) {
 /**
  * Runs one rule against a parsed document.
  *
- * @param {RuleDefinition} rule
- * @param {SourceDocument} doc
- * @param {DescriptorSet} descriptors
- * @param {Record<string, any>} [options]
- * @returns {Omit<Diagnostic, 'severity'>[]}
+ * @param {RuleDefinition} rule Rule to run.
+ * @param {SourceDocument} doc Parsed document to check.
+ * @param {DescriptorSet} descriptors Component, token, and migration metadata.
+ * @param {Record<string, any>} [options] Rule options.
+ * @returns {Omit<Diagnostic, 'severity'>[]} Deduplicated diagnostics without severity.
  */
 export function runRule(rule, doc, descriptors, options = {}) {
   /** @type {Omit<Diagnostic, 'severity'>[]} */
@@ -131,7 +131,7 @@ const documentCache = new WeakMap();
  * Builds (once per file) the document ESLint rules share.
  *
  * @param {any} context ESLint rule context.
- * @returns {SourceDocument}
+ * @returns {SourceDocument} Parsed document for the current file.
  */
 function getEslintDocument(context) {
   const sourceCode = context.sourceCode ?? context.getSourceCode();
@@ -171,8 +171,8 @@ function getEslintDocument(context) {
  * Settings: `settings.swc = { cemPath, tokensDir, rootDir }` overrides
  * where descriptors are loaded from.
  *
- * @param {RuleDefinition} rule
- * @returns {import('eslint').Rule.RuleModule}
+ * @param {RuleDefinition} rule Rule definition to wrap.
+ * @returns {import('eslint').Rule.RuleModule} ESLint rule module.
  */
 export function createEslintRule(rule) {
   return {
@@ -240,9 +240,9 @@ export function createEslintRule(rule) {
  * Replaces a tag name in the start and end tags. Keeps PascalCase for JSX
  * React wrappers (`<SwcBtn>` becomes `<SwcButton>`).
  *
- * @param {import('./types.js').ParsedElement} element
- * @param {string} tagName
- * @returns {Fix[] | undefined}
+ * @param {import('./types.js').ParsedElement} element Element to rename.
+ * @param {string} tagName New kebab-case tag name.
+ * @returns {Fix[] | undefined} Fixes for the start and end tag names, or `undefined` when a safe rename is not possible.
  */
 export function renameTagFix(element, tagName) {
   if (!element.tagNameRanges.length || element.rawTagName.includes('.')) {

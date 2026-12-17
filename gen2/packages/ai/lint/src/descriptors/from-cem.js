@@ -41,8 +41,8 @@ import path from 'node:path';
  * Splits a TypeScript union (`'s' | 'm' | 'l'`) into literal values.
  * Returns `null` when the union includes an open type such as `string`.
  *
- * @param {string | undefined} text
- * @returns {string[] | null}
+ * @param {string | undefined} text Union type text.
+ * @returns {string[] | null} Literal values, or `null` when the type is open or missing.
  */
 export function parseUnionValues(text) {
   if (!text) {
@@ -71,8 +71,8 @@ export function parseUnionValues(text) {
  * a tag is declared twice (a core base class and the concrete element), the
  * concrete declaration from the `swc` package wins.
  *
- * @param {any} cem
- * @returns {NormalizedCem}
+ * @param {any} cem Raw custom elements manifest.
+ * @returns {NormalizedCem} Components keyed by tag name.
  */
 export function normalizeCem(cem) {
   /** @type {Record<string, CemComponent>} */
@@ -159,8 +159,8 @@ function deprecationText(value) {
  * Compacts an icon manifest, where every icon element has the same API,
  * into a tag list and one shared shape. Used for the bundled snapshot.
  *
- * @param {NormalizedCem} normalized
- * @returns {{ tags: string[], shape: Omit<CemComponent, 'tagName' | 'modulePath'> | null }}
+ * @param {NormalizedCem} normalized Normalized icon manifest.
+ * @returns {{ tags: string[], shape: Omit<CemComponent, 'tagName' | 'modulePath'> | null }} Sorted icon tags and the shared element shape, or `null` when there are no icons.
  */
 export function compactIcons(normalized) {
   const components = Object.values(normalized.components);
@@ -177,8 +177,8 @@ export function compactIcons(normalized) {
 /**
  * Expands `compactIcons` output back into a normalized manifest.
  *
- * @param {{ tags: string[], shape: Omit<CemComponent, 'tagName' | 'modulePath'> | null }} compact
- * @returns {NormalizedCem}
+ * @param {{ tags: string[], shape: Omit<CemComponent, 'tagName' | 'modulePath'> | null }} compact Output of `compactIcons`.
+ * @returns {NormalizedCem} Icon components keyed by tag name.
  */
 export function expandIcons(compact) {
   /** @type {Record<string, CemComponent>} */
@@ -192,8 +192,8 @@ export function expandIcons(compact) {
 /**
  * Collects every `--swc-*` custom property defined or referenced in CSS.
  *
- * @param {string} cssText
- * @returns {Set<string>}
+ * @param {string} cssText CSS source text.
+ * @returns {Set<string>} Unique `--swc-*` property names.
  */
 export function extractSwcCustomProperties(cssText) {
   return new Set(cssText.match(/--swc-[A-Za-z0-9_-]+/g) ?? []);
@@ -202,8 +202,8 @@ export function extractSwcCustomProperties(cssText) {
 /**
  * Reads and normalizes a `custom-elements.json` file.
  *
- * @param {string} cemPath
- * @returns {NormalizedCem}
+ * @param {string} cemPath Path to `custom-elements.json`.
+ * @returns {NormalizedCem} Components keyed by tag name.
  */
 export function readCem(cemPath) {
   return normalizeCem(JSON.parse(fs.readFileSync(cemPath, 'utf8')));
@@ -214,8 +214,8 @@ export function readCem(cemPath) {
  * directories (`tokens.css`, `swc.css`, `link.css`, `typography.css`,
  * and the `global/*.css` element styles).
  *
- * @param {string[]} directories
- * @returns {Set<string>}
+ * @param {string[]} directories Directories to scan recursively.
+ * @returns {Set<string>} Unique `--swc-*` property names.
  */
 export function readTokens(directories) {
   const tokens = new Set();

@@ -57,8 +57,8 @@ const LANG_ALIASES = {
 /**
  * Normalizes a language name or alias (`lit`, `md`, `typescript`, ...).
  *
- * @param {string} lang
- * @returns {Lang}
+ * @param {string} lang Language name or alias.
+ * @returns {Lang} Canonical language.
  */
 export function normalizeLang(lang) {
   const normalized = LANG_ALIASES[String(lang).toLowerCase()];
@@ -73,8 +73,8 @@ export function normalizeLang(lang) {
 /**
  * Infers the language from a file name, or returns `undefined`.
  *
- * @param {string | undefined} filename
- * @returns {Lang | undefined}
+ * @param {string | undefined} filename File name or path.
+ * @returns {Lang | undefined} Language for the file extension, or `undefined` when it is not supported.
  */
 export function langFromFilename(filename) {
   if (!filename) {
@@ -87,9 +87,9 @@ export function langFromFilename(filename) {
 /**
  * Parses any supported source into a `SourceDocument`.
  *
- * @param {string} source
- * @param {{ lang: string, filename?: string }} options
- * @returns {SourceDocument}
+ * @param {string} source Source text to parse.
+ * @param {{ lang: string, filename?: string }} options Source language and optional file name.
+ * @returns {SourceDocument} Parsed document with templates, styles, dependencies, and parse errors.
  */
 export function parseDocument(source, { lang, filename = 'template.html' }) {
   const normalized = normalizeLang(lang);
@@ -101,11 +101,11 @@ export function parseDocument(source, { lang, filename = 'template.html' }) {
 /**
  * Adds the content of one language region to a document.
  *
- * @param {SourceDocument} doc
- * @param {Lang} lang
- * @param {string} text
+ * @param {SourceDocument} doc Document to add the parsed content to.
+ * @param {Lang} lang Language of the region.
+ * @param {string} text Source text of the region.
  * @param {number} base Absolute offset of `text` in the document.
- * @param {'fragment' | 'unknown'} htmlContext
+ * @param {'fragment' | 'unknown'} htmlContext Context for HTML roots; `unknown` for Markdown code blocks.
  */
 function addSource(doc, lang, text, base, htmlContext) {
   const locate = (offset) => doc.locate(base + offset);
@@ -177,7 +177,7 @@ function addSource(doc, lang, text, base, htmlContext) {
  * Collects Lit `html`/`css` templates and JSX trees from a JS or TS AST.
  * The ESLint integration calls this with the AST ESLint already parsed.
  *
- * @param {SourceDocument} doc
+ * @param {SourceDocument} doc Document to add the templates to.
  * @param {any} ast ESTree `Program` with `range` on every node.
  * @param {number} [base] Offset added to AST ranges.
  */
@@ -230,8 +230,8 @@ export function addScriptAst(doc, ast, base = 0) {
 }
 
 /**
- * @param {SourceDocument} doc
- * @param {import('./lit-adapter.js').TaggedTemplate} template
+ * @param {SourceDocument} doc Document to add the template to.
+ * @param {import('./lit-adapter.js').TaggedTemplate} template Tagged template to parse.
  */
 function addTaggedTemplate(doc, template) {
   let parsed;
@@ -270,9 +270,9 @@ function loadTypescriptEstree() {
  * Parses JS, JSX, TS, or TSX. Returns `null` when no available parser can
  * read the code; callers then fall back to the raw template scanner.
  *
- * @param {string} code
- * @param {Lang} lang
- * @returns {any | null}
+ * @param {string} code Source code to parse.
+ * @param {Lang} lang Language of the code.
+ * @returns {any | null} ESTree `Program` with ranges, or `null` when parsing fails.
  */
 function parseScript(code, lang) {
   if (lang === 'ts' || lang === 'tsx') {

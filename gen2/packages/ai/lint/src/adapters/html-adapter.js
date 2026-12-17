@@ -36,9 +36,9 @@ export const EXPR_MARKER = '\u200B__swc_expr__\u200B';
 /**
  * Parses HTML (a full document or a fragment) into the shared IR.
  *
- * @param {string} text
- * @param {HtmlParseContext} ctx
- * @returns {{ elements: ParsedElement[], styles: StyleDeclaration[], context: 'document' | 'fragment' | 'unknown' }}
+ * @param {string} text HTML source to parse.
+ * @param {HtmlParseContext} ctx Offset locator, source kind, and fragment context.
+ * @returns {{ elements: ParsedElement[], styles: StyleDeclaration[], context: 'document' | 'fragment' | 'unknown' }} Top-level elements, collected style declarations, and the resolved document context.
  */
 export function parseHtml(text, ctx) {
   const kind = ctx.kind ?? 'html';
@@ -66,13 +66,13 @@ export function parseHtml(text, ctx) {
 }
 
 /**
- * @param {any[]} nodes
- * @param {ParsedElement | null} parent
- * @param {string} text
- * @param {HtmlParseContext} ctx
- * @param {'html' | 'lit'} kind
- * @param {StyleDeclaration[]} styles
- * @returns {ParsedElement[]}
+ * @param {any[]} nodes parse5 child nodes to convert.
+ * @param {ParsedElement | null} parent Parent element of the nodes, or `null` at the root.
+ * @param {string} text Full parsed text, used to read raw tag and attribute names.
+ * @param {HtmlParseContext} ctx Offset locator, source kind, and fragment context.
+ * @param {'html' | 'lit'} kind Source kind; `lit` enables Lit binding prefixes.
+ * @param {StyleDeclaration[]} styles Collects style declarations found while converting.
+ * @returns {ParsedElement[]} Converted elements; text and comment nodes are skipped.
  */
 function convertChildren(nodes, parent, text, ctx, kind, styles) {
   /** @type {ParsedElement[]} */
@@ -102,7 +102,7 @@ function convertChildren(nodes, parent, text, ctx, kind, styles) {
 }
 
 /**
- * @returns {ParsedElement | null}
+ * @returns {ParsedElement | null} Converted element.
  */
 function convertElement(node, parent, text, ctx, kind, styles) {
   const location = node.sourceCodeLocation;

@@ -13,8 +13,8 @@
 /**
  * Builds a function that maps absolute offsets to 1-based line and column.
  *
- * @param {string} source
- * @returns {(offset: number) => { offset: number, line: number, column: number }}
+ * @param {string} source Source text to index.
+ * @returns {(offset: number) => { offset: number, line: number, column: number }} Function that returns the offset, line, and column of an offset.
  */
 export function createLineIndex(source) {
   const starts = [0];
@@ -41,8 +41,8 @@ export function createLineIndex(source) {
 /**
  * `fillStyle` -> `fill-style`, `ariaLabel` -> `aria-label`.
  *
- * @param {string} name
- * @returns {string}
+ * @param {string} name camelCase name.
+ * @returns {string} kebab-case name.
  */
 export function camelToKebab(name) {
   return name.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
@@ -51,8 +51,8 @@ export function camelToKebab(name) {
 /**
  * `SwcButton` -> `swc-button`, `SpActionMenu` -> `sp-action-menu`.
  *
- * @param {string} name
- * @returns {string}
+ * @param {string} name PascalCase name.
+ * @returns {string} kebab-case name.
  */
 export function pascalToKebab(name) {
   return name
@@ -64,9 +64,9 @@ export function pascalToKebab(name) {
 /**
  * Levenshtein edit distance.
  *
- * @param {string} a
- * @param {string} b
- * @returns {number}
+ * @param {string} a First string.
+ * @param {string} b Second string.
+ * @returns {number} Minimum number of single-character edits between the strings.
  */
 export function editDistance(a, b) {
   if (a === b) {
@@ -90,10 +90,10 @@ export function editDistance(a, b) {
 /**
  * Returns the closest candidate, or `undefined` when nothing is close enough.
  *
- * @param {string} input
- * @param {Iterable<string>} candidates
- * @param {{ maxDistance?: number }} [options]
- * @returns {string | undefined}
+ * @param {string} input Value to match.
+ * @param {Iterable<string>} candidates Values to compare against.
+ * @param {{ maxDistance?: number }} [options] Maximum edit distance for a match.
+ * @returns {string | undefined} Closest candidate, or `undefined`.
  */
 export function closestMatch(input, candidates, options = {}) {
   const maxDistance =
@@ -119,9 +119,9 @@ export function closestMatch(input, candidates, options = {}) {
 /**
  * Formats a list of names as `` `a`, `b`, or `c` ``.
  *
- * @param {string[]} values
- * @param {string} [conjunction]
- * @returns {string}
+ * @param {string[]} values Names to format.
+ * @param {string} [conjunction] Word before the last name.
+ * @returns {string} Formatted list.
  */
 export function formatList(values, conjunction = 'or') {
   const quoted = values.map((v) => `\`${v}\``);
@@ -136,16 +136,16 @@ export const SWC_TAG = /^swc-[a-z0-9]+(-[a-z0-9]+)*$/;
 export const SP_TAG = /^sp-[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /**
- * @param {string} tagName
- * @returns {boolean}
+ * @param {string} tagName Tag name to check.
+ * @returns {boolean} True for `swc-*` tags.
  */
 export function isGen2Tag(tagName) {
   return SWC_TAG.test(tagName);
 }
 
 /**
- * @param {string} tagName
- * @returns {boolean}
+ * @param {string} tagName Tag name to check.
+ * @returns {boolean} True for `sp-*` tags and `overlay-trigger`.
  */
 export function isGen1Tag(tagName) {
   return SP_TAG.test(tagName) || tagName === 'overlay-trigger';

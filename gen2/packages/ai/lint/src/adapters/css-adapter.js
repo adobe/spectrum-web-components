@@ -22,9 +22,9 @@ import postcss from 'postcss';
  * Extracts declarations from a stylesheet (`.css` file, `<style>` element, or
  * Lit `css` template), keeping the selector each declaration applies to.
  *
- * @param {string} text
- * @param {{ locate: Locate, origin: StyleDeclaration['origin'] }} ctx
- * @returns {StyleDeclaration[]}
+ * @param {string} text CSS source to parse.
+ * @param {{ locate: Locate, origin: StyleDeclaration['origin'] }} ctx Offset locator and the origin to record on each declaration.
+ * @returns {StyleDeclaration[]} Declarations found in the stylesheet, or an empty array when it does not parse.
  */
 export function parseStylesheet(text, ctx) {
   let root;
@@ -46,9 +46,9 @@ export function parseStylesheet(text, ctx) {
 /**
  * Extracts declarations from an inline `style` attribute value.
  *
- * @param {string} text
- * @param {{ locate: Locate, element: ParsedElement, origin: StyleDeclaration['origin'] }} ctx
- * @returns {StyleDeclaration[]}
+ * @param {string} text Value of the `style` attribute.
+ * @param {{ locate: Locate, element: ParsedElement, origin: StyleDeclaration['origin'] }} ctx Offset locator, owner element, and the origin to record on each declaration.
+ * @returns {StyleDeclaration[]} Declarations found in the attribute, or an empty array when it does not parse.
  */
 export function parseInlineStyle(text, ctx) {
   let root;
@@ -72,8 +72,8 @@ export function parseInlineStyle(text, ctx) {
 /**
  * Builds a declaration from a property and value, for JSX `style={{ ... }}`.
  *
- * @param {{ property: string, value: string, offset: number, valueOffset: number, element: ParsedElement, lineIndex: Locate }} init
- * @returns {StyleDeclaration}
+ * @param {{ property: string, value: string, offset: number, valueOffset: number, element: ParsedElement, lineIndex: Locate }} init Property, value, source offsets, owner element, and offset locator.
+ * @returns {StyleDeclaration} Declaration with origin `jsx-style`.
  */
 export function createDeclaration({
   property,
@@ -99,12 +99,12 @@ export function createDeclaration({
 }
 
 /**
- * @param {import('postcss').Declaration} decl
- * @param {Locate} locate
- * @param {StyleDeclaration['origin']} origin
- * @param {string | null} selector
- * @param {ParsedElement | null} element
- * @returns {StyleDeclaration}
+ * @param {import('postcss').Declaration} decl PostCSS declaration node.
+ * @param {Locate} locate Maps an offset in the parsed text to an absolute source position.
+ * @param {StyleDeclaration['origin']} origin Where the declaration comes from.
+ * @param {string | null} selector Full selector the declaration applies to, or `null` for inline styles.
+ * @param {ParsedElement | null} element Owner element of an inline style, or `null` for stylesheets.
+ * @returns {StyleDeclaration} Declaration in the shared IR.
  */
 function toDeclaration(decl, locate, origin, selector, element) {
   const startOffset = decl.source?.start?.offset ?? 0;
@@ -128,8 +128,8 @@ function toDeclaration(decl, locate, origin, selector, element) {
 /**
  * Resolves the full selector of a declaration, expanding CSS nesting.
  *
- * @param {import('postcss').Declaration} decl
- * @returns {string | null}
+ * @param {import('postcss').Declaration} decl PostCSS declaration node.
+ * @returns {string | null} Comma-separated full selector, or `null` when the declaration is not inside a rule.
  */
 function resolveSelector(decl) {
   /** @type {string[][]} */
@@ -166,8 +166,8 @@ function resolveSelector(decl) {
  * example `swc-button` for `.toolbar > swc-button:hover`. Selectors that
  * target a descendant, a part, or a pseudo-element are ignored.
  *
- * @param {string | null} selector
- * @returns {string[]}
+ * @param {string | null} selector Selector list to read, or `null`.
+ * @returns {string[]} Unique `swc-*` and `sp-*` subject tags.
  */
 export function getSelectorSubjectTags(selector) {
   if (!selector) {
@@ -192,9 +192,9 @@ export function getSelectorSubjectTags(selector) {
 }
 
 /**
- * @param {string} value
- * @param {string} separator
- * @returns {string[]}
+ * @param {string} value Text to split.
+ * @param {string} separator Single character to split on.
+ * @returns {string[]} Parts of the text split outside parentheses and brackets.
  */
 function splitTopLevel(value, separator) {
   const parts = [];
@@ -221,8 +221,8 @@ function splitTopLevel(value, separator) {
  * Returns the Spectrum tag a declaration applies to, if any: the owner
  * element of an inline style, or the subject of a stylesheet selector.
  *
- * @param {StyleDeclaration} declaration
- * @returns {string[]}
+ * @param {StyleDeclaration} declaration Declaration to inspect.
+ * @returns {string[]} Spectrum tags the declaration styles.
  */
 export function getDeclarationTargets(declaration) {
   if (declaration.element) {
@@ -236,8 +236,8 @@ export function getDeclarationTargets(declaration) {
 /**
  * Finds `var(--name)` references in a value with their absolute offsets.
  *
- * @param {StyleDeclaration} declaration
- * @returns {Array<{ name: string, offset: number }>}
+ * @param {StyleDeclaration} declaration Declaration whose value to scan.
+ * @returns {Array<{ name: string, offset: number }>} Referenced custom property names with their absolute offsets.
  */
 export function getVarReferences(declaration) {
   const references = [];

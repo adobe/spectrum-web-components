@@ -70,10 +70,10 @@ const PRESENCE_ATTRIBUTES = new Set(['decorative', 'is-decorative']);
  * True when an element satisfies one accessibility token (`@text`,
  * `@slot:<name>`, or an attribute name).
  *
- * @param {ParsedElement} element
- * @param {string} token
- * @param {DescriptorSet} descriptors
- * @returns {boolean}
+ * @param {ParsedElement} element Element to check.
+ * @param {string} token Accessibility token.
+ * @param {DescriptorSet} descriptors Component metadata.
+ * @returns {boolean} True when the element provides what the token requires.
  */
 export function satisfiesToken(element, token, descriptors) {
   if (token === '@text') {
@@ -108,8 +108,8 @@ export function satisfiesToken(element, token, descriptors) {
 /**
  * Describes an accessibility token for messages.
  *
- * @param {string} token
- * @returns {string}
+ * @param {string} token Accessibility token.
+ * @returns {string} Readable description of the token.
  */
 export function describeToken(token) {
   if (token === '@text') {
@@ -124,8 +124,8 @@ export function describeToken(token) {
 /**
  * True for Spectrum element tags of either generation.
  *
- * @param {string} tagName
- * @returns {boolean}
+ * @param {string} tagName Tag name to check.
+ * @returns {boolean} True for `swc-*` and `sp-*` tags.
  */
 export function isSpectrumTag(tagName) {
   return SWC_TAG.test(tagName) || SP_TAG.test(tagName);
@@ -134,8 +134,8 @@ export function isSpectrumTag(tagName) {
 /**
  * Returns the Gen 2 (`swc-*`) tags a declaration styles.
  *
- * @param {StyleDeclaration} declaration
- * @returns {string[]}
+ * @param {StyleDeclaration} declaration Declaration to inspect.
+ * @returns {string[]} Styled `swc-*` tags.
  */
 export function getGen2Targets(declaration) {
   return getDeclarationTargets(declaration).filter((tag) => SWC_TAG.test(tag));
@@ -144,9 +144,9 @@ export function getGen2Targets(declaration) {
 /**
  * Summarizes which generations a document uses, from elements and selectors.
  *
- * @param {SourceDocument} doc
- * @param {(visitor: Function) => void} walk
- * @returns {{ gen1: boolean, gen2: boolean }}
+ * @param {SourceDocument} doc Document to inspect.
+ * @param {(visitor: Function) => void} walk Walks every element of the document.
+ * @returns {{ gen1: boolean, gen2: boolean }} Which generations the document uses.
  */
 export function getGenerations(doc, walk) {
   const result = { gen1: false, gen2: false };
@@ -172,8 +172,8 @@ export function getGenerations(doc, walk) {
 /**
  * Summarizes which generations the elements of one template use.
  *
- * @param {import('../core/types.js').TemplateRoot} template
- * @returns {{ gen1: boolean, gen2: boolean }}
+ * @param {import('../core/types.js').TemplateRoot} template Template to inspect.
+ * @returns {{ gen1: boolean, gen2: boolean }} Which generations the template uses.
  */
 export function getTemplateGenerations(template) {
   const result = { gen1: false, gen2: false };
@@ -187,10 +187,10 @@ export function getTemplateGenerations(template) {
 /**
  * Replaces a range of `length` characters at `offset`.
  *
- * @param {number} offset
- * @param {number} length
- * @param {string} text
- * @returns {import('../core/types.js').Fix[]}
+ * @param {number} offset Start offset of the range.
+ * @param {number} length Number of characters to replace.
+ * @param {string} text Replacement text.
+ * @returns {import('../core/types.js').Fix[]} Single fix for the range.
  */
 export function replaceAt(offset, length, text) {
   return [{ range: [offset, offset + length], text }];

@@ -50,9 +50,9 @@ const SEVERITIES = {
 /**
  * Validates one template, stylesheet, Markdown file, or `package.json`.
  *
- * @param {string} content
- * @param {ValidateOptions} [options]
- * @returns {ValidationResult}
+ * @param {string} content Source text to validate.
+ * @param {ValidateOptions} [options] Language, preset, rule overrides, and metadata locations.
+ * @returns {ValidationResult} The `ok` flag, counts, and diagnostics sorted by position.
  */
 export function validateTemplate(content, options = {}) {
   const {
@@ -112,9 +112,9 @@ export function validateTemplate(content, options = {}) {
 }
 
 /**
- * @param {string} preset
- * @param {ValidateOptions['rules']} overrides
- * @returns {Record<string, { severity: 'off' | 'warn' | 'error', options: object }>}
+ * @param {string} preset Preset name.
+ * @param {ValidateOptions['rules']} overrides Per-rule severity overrides.
+ * @returns {Record<string, { severity: 'off' | 'warn' | 'error', options: object }>} Severity and options for each rule, keyed by rule name without the `swc/` prefix.
  */
 function resolveRules(preset, overrides = {}) {
   /** @type {Record<string, { severity: 'off' | 'warn' | 'error', options: object }>} */
@@ -150,10 +150,10 @@ function summarize(diagnostics) {
  * suggested fixes). Overlapping fixes after the first are skipped; run
  * `validateTemplate` again to pick them up.
  *
- * @param {string} content
- * @param {Diagnostic[]} diagnostics
- * @param {{ includeSuggestions?: boolean }} [options]
- * @returns {string}
+ * @param {string} content Source text that was validated.
+ * @param {Diagnostic[]} diagnostics Diagnostics from `validateTemplate`.
+ * @param {{ includeSuggestions?: boolean }} [options] Set `includeSuggestions` to also apply suggested fixes.
+ * @returns {string} Source text with the fixes applied.
  */
 export function applyFixes(content, diagnostics, options = {}) {
   const fixes = diagnostics
@@ -193,9 +193,9 @@ const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git']);
  * Validates files, directories, and glob patterns. Directories are walked
  * recursively; `node_modules` and `.git` are always skipped.
  *
- * @param {string | string[]} paths
- * @param {ValidatePathsOptions} [options]
- * @returns {Promise<PathsResult>}
+ * @param {string | string[]} paths Files, directories, or glob patterns.
+ * @param {ValidatePathsOptions} [options] Validation options and file limits.
+ * @returns {Promise<PathsResult>} Combined summary, per-file results, and every diagnostic.
  */
 export async function validatePaths(paths, options = {}) {
   const {

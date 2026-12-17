@@ -14,8 +14,8 @@ import { defineRule } from '../core/rule-factory.js';
 import { acceptsTag, getSlotName } from '../core/walker.js';
 
 /**
- * @param {import('../core/types.js').ParsedElement} element
- * @param {import('../descriptors/index.js').DescriptorSet} descriptors
+ * @param {import('../core/types.js').ParsedElement} element Element to check.
+ * @param {import('../descriptors/index.js').DescriptorSet} descriptors Component metadata.
  */
 function isInteractive(element, descriptors) {
   const tag = element.tagName;

@@ -58,8 +58,8 @@ const REACT_PROP_ALIASES = {
  * - `SwcButton`, `SpActionMenu`, `Swc.Button` (React wrappers) become kebab-case tags.
  * - Other PascalCase names are opaque React components.
  *
- * @param {any} nameNode
- * @returns {{ tagName: string, rawTagName: string, opaque: boolean }}
+ * @param {any} nameNode JSX element name node.
+ * @returns {{ tagName: string, rawTagName: string, opaque: boolean }} DOM tag name, name as written, and whether the element is an opaque component.
  */
 export function resolveJsxTagName(nameNode) {
   const raw = jsxNameToString(nameNode);
@@ -89,7 +89,7 @@ function jsxNameToString(node) {
 /**
  * Normalizes a JSX prop name to its HTML attribute name.
  *
- * @param {string} prop
+ * @param {string} prop JSX prop name.
  * @returns {{ name: string, bindingType?: '@' } | null} `null` for React-only props.
  */
 export function normalizeJsxAttributeName(prop) {
@@ -114,9 +114,9 @@ export function normalizeJsxAttributeName(prop) {
  * `{items.map(...)}`) becomes children of the enclosing element.
  *
  * @param {any} node `JSXElement` or `JSXFragment`.
- * @param {ParsedElement | null} parent
- * @param {JsxContext} ctx
- * @returns {ParsedElement[]}
+ * @param {ParsedElement | null} parent Parent element, or `null` at the root.
+ * @param {JsxContext} ctx Offset, location, and style collection context.
+ * @returns {ParsedElement[]} Converted elements.
  */
 export function convertJsx(node, parent, ctx) {
   if (node.type === 'JSXFragment') {
@@ -160,9 +160,9 @@ export function convertJsx(node, parent, ctx) {
 }
 
 /**
- * @param {any} attr
- * @param {ParsedElement} element
- * @param {JsxContext} ctx
+ * @param {any} attr JSX attribute node.
+ * @param {ParsedElement} element Element that receives the attribute.
+ * @param {JsxContext} ctx Offset, location, and style collection context.
  */
 function convertAttribute(attr, element, ctx) {
   const rawName = jsxNameToString(attr.name);
@@ -251,8 +251,8 @@ function convertAttribute(attr, element, ctx) {
 /**
  * Returns the value of a literal expression, or `undefined` when dynamic.
  *
- * @param {any} expression
- * @returns {string | number | boolean | null | undefined}
+ * @param {any} expression ESTree expression node.
+ * @returns {string | number | boolean | null | undefined} Static value of the expression.
  */
 function getStaticValue(expression) {
   if (expression.type === 'Literal' && !expression.regex) {
@@ -273,9 +273,9 @@ function getStaticValue(expression) {
 /**
  * Collects `style={{ display: 'flex', '--swc-button-x': '...' }}` entries.
  *
- * @param {any} objectExpression
- * @param {ParsedElement} element
- * @param {JsxContext} ctx
+ * @param {any} objectExpression ESTree `ObjectExpression` passed to `style`.
+ * @param {ParsedElement} element Element that owns the style.
+ * @param {JsxContext} ctx Offset, location, and style collection context.
  */
 function collectStyleObject(objectExpression, element, ctx) {
   for (const property of objectExpression.properties) {
@@ -304,10 +304,10 @@ function collectStyleObject(objectExpression, element, ctx) {
 }
 
 /**
- * @param {any[]} children
- * @param {ParsedElement | null} parent
- * @param {JsxContext} ctx
- * @returns {ParsedElement[]}
+ * @param {any[]} children JSX child nodes.
+ * @param {ParsedElement | null} parent Parent element, or `null` at the root.
+ * @param {JsxContext} ctx Offset, location, and style collection context.
+ * @returns {ParsedElement[]} Elements rendered by the children.
  */
 function convertJsxChildren(children, parent, ctx) {
   /** @type {ParsedElement[]} */
@@ -347,10 +347,10 @@ function convertJsxChildren(children, parent, ctx) {
  * Finds JSX rendered by an expression in child position, such as
  * conditionals, logical expressions, and `.map()` callbacks.
  *
- * @param {any} node
- * @param {ParsedElement | null} parent
- * @param {JsxContext} ctx
- * @returns {ParsedElement[]}
+ * @param {any} node Expression node in child position.
+ * @param {ParsedElement | null} parent Parent element, or `null` at the root.
+ * @param {JsxContext} ctx Offset, location, and style collection context.
+ * @returns {ParsedElement[]} Elements rendered by the expression.
  */
 function findJsxInExpression(node, parent, ctx) {
   /** @type {ParsedElement[]} */

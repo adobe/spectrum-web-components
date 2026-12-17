@@ -26,9 +26,9 @@
  *
  * Return `false` from the visitor to skip the children of an element.
  *
- * @param {ParsedElement[]} elements
- * @param {(element: ParsedElement, parent: ParsedElement | null, ancestors: readonly ParsedElement[]) => void | false} visitor
- * @param {readonly ParsedElement[]} [ancestors]
+ * @param {ParsedElement[]} elements Elements to walk.
+ * @param {(element: ParsedElement, parent: ParsedElement | null, ancestors: readonly ParsedElement[]) => void | false} visitor Called for each element with its parent and ancestors.
+ * @param {readonly ParsedElement[]} [ancestors] Ancestors of `elements`, outermost first.
  */
 export function walkElements(elements, visitor, ancestors = []) {
   for (const element of elements) {
@@ -45,8 +45,8 @@ export function walkElements(elements, visitor, ancestors = []) {
 /**
  * Walks every element of every template in a document.
  *
- * @param {SourceDocument} doc
- * @param {(element: ParsedElement, parent: ParsedElement | null, ancestors: readonly ParsedElement[], template: TemplateRoot) => void | false} visitor
+ * @param {SourceDocument} doc Document to walk.
+ * @param {(element: ParsedElement, parent: ParsedElement | null, ancestors: readonly ParsedElement[], template: TemplateRoot) => void | false} visitor Called for each element with its parent, ancestors, and template root.
  */
 export function walkDocument(doc, visitor) {
   for (const template of doc.templates) {
@@ -59,8 +59,8 @@ export function walkDocument(doc, visitor) {
 /**
  * Returns the slot an element is assigned to (`''` for the default slot).
  *
- * @param {ParsedElement} element
- * @param {{ autoSlot?: string } | undefined} [descriptor]
+ * @param {ParsedElement} element Element to inspect.
+ * @param {{ autoSlot?: string } | undefined} [descriptor] Descriptor of the element; its `autoSlot` is the slot used when no `slot` attribute is set.
  * @returns {string | null} `null` when the slot is dynamic.
  */
 export function getSlotName(element, descriptor) {
@@ -75,8 +75,8 @@ export function getSlotName(element, descriptor) {
  * Returns the static class tokens of an element, including the static
  * parts of a Lit `class="a ${b}"` binding.
  *
- * @param {ParsedElement} element
- * @returns {string[]}
+ * @param {ParsedElement} element Element to inspect.
+ * @returns {string[]} Static class names.
  */
 export function getClassList(element) {
   const attr = element.attributes.get('class');
@@ -93,8 +93,8 @@ export function getClassList(element) {
  * Returns true when the element, or a descendant that is not an icon, has
  * text that can serve as an accessible name.
  *
- * @param {ParsedElement} element
- * @returns {boolean}
+ * @param {ParsedElement} element Element to inspect.
+ * @returns {boolean} True when the element has an accessible name from text.
  */
 export function hasAccessibleText(element) {
   if (element.hasTextContent || element.hasDynamicContent) {
@@ -120,8 +120,8 @@ export function hasAccessibleText(element) {
 /**
  * True when an element or any ancestor hides what its subtree renders.
  *
- * @param {readonly ParsedElement[]} ancestors
- * @returns {boolean}
+ * @param {readonly ParsedElement[]} ancestors Ancestors of the element, outermost first.
+ * @returns {boolean} True when an ancestor is opaque, a `<template>`, or a `<slot>`.
  */
 export function hasOpaqueAncestor(ancestors) {
   return ancestors.some(
@@ -133,9 +133,9 @@ export function hasOpaqueAncestor(ancestors) {
  * True when `tagName` matches an accepted-children list. A trailing `*`
  * matches a prefix, so `sp-icon-*` accepts every workflow icon.
  *
- * @param {string[]} accepted
- * @param {string} tagName
- * @returns {boolean}
+ * @param {string[]} accepted Accepted tag names or `*` prefixes.
+ * @param {string} tagName Tag name to check.
+ * @returns {boolean} True when the tag is accepted.
  */
 export function acceptsTag(accepted, tagName) {
   return accepted.some((entry) =>

@@ -16,9 +16,9 @@ import { closestMatch, SWC_TAG } from '../core/utils.js';
 /**
  * Finds the closest real Gen 2 tag for a hallucinated one.
  *
- * @param {string} tagName
- * @param {import('../descriptors/index.js').DescriptorSet} descriptors
- * @returns {string | undefined}
+ * @param {string} tagName Unknown `swc-*` tag name.
+ * @param {import('../descriptors/index.js').DescriptorSet} descriptors Component metadata.
+ * @returns {string | undefined} Suggested tag name, or `undefined` when none is close.
  */
 export function suggestGen2Tag(tagName, descriptors) {
   const rest = tagName.replace(/^swc-/, '');

@@ -21,9 +21,9 @@ const DEPENDENCY_FIELDS = [
  * Reads the dependencies of a `package.json` with the source location of
  * each entry.
  *
- * @param {string} source
- * @param {(offset: number) => { offset: number, line: number, column: number }} lineIndex
- * @returns {{ dependencies: import('../core/types.js').PackageDependency[], error?: string }}
+ * @param {string} source `package.json` source text.
+ * @param {(offset: number) => { offset: number, line: number, column: number }} lineIndex Maps an offset in `source` to an absolute source position.
+ * @returns {{ dependencies: import('../core/types.js').PackageDependency[], error?: string }} Dependencies with their locations, and an error message when the JSON is invalid.
  */
 export function extractDependencies(source, lineIndex) {
   let json;

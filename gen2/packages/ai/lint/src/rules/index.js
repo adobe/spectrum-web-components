@@ -75,8 +75,8 @@ export const PRESETS = ['recommended', 'strict', 'migration'];
 /**
  * Returns the severity of every rule in a preset (`swc/`-prefixed keys).
  *
- * @param {'recommended' | 'strict' | 'migration'} preset
- * @returns {Record<string, 'off' | 'warn' | 'error'>}
+ * @param {'recommended' | 'strict' | 'migration'} preset Preset name.
+ * @returns {Record<string, 'off' | 'warn' | 'error'>} Severity for each `swc/` rule id.
  */
 export function getPresetRules(preset) {
   if (!PRESETS.includes(preset)) {

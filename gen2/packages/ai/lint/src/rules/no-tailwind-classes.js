@@ -46,8 +46,8 @@ const TAILWIND_PATTERNS = [
  * True when a class token looks like a Tailwind utility. Variant prefixes
  * (`hover:`, `md:`, `dark:`) and the `!` important prefix are ignored.
  *
- * @param {string} token
- * @returns {boolean}
+ * @param {string} token Class token.
+ * @returns {boolean} True when the token matches a Tailwind utility pattern.
  */
 export function isTailwindClass(token) {
   const utility = token.split(':').at(-1).replace(/^!/, '');

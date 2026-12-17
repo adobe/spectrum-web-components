@@ -99,8 +99,8 @@ import { createLineIndex } from './utils.js';
 /**
  * Creates a `ParsedElement` with defaults for every field.
  *
- * @param {Partial<ParsedElement> & { tagName: string }} init
- * @returns {ParsedElement}
+ * @param {Partial<ParsedElement> & { tagName: string }} init Tag name and any fields to override.
+ * @returns {ParsedElement} New element.
  */
 export function createElement(init) {
   return {
@@ -124,8 +124,8 @@ export function createElement(init) {
 /**
  * Creates an empty `SourceDocument`.
  *
- * @param {{ filename: string, lang: string, source: string }} init
- * @returns {SourceDocument}
+ * @param {{ filename: string, lang: string, source: string }} init File name, language, and source text.
+ * @returns {SourceDocument} Document with no templates, styles, dependencies, or parse errors.
  */
 export function createDocument({ filename, lang, source }) {
   return {

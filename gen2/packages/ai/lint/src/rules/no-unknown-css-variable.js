@@ -29,10 +29,10 @@ const EXPANSIONS = [
 /**
  * Closest known property, preferring the properties of the styled component.
  *
- * @param {string} name
- * @param {string[]} targets
- * @param {import('../descriptors/index.js').DescriptorSet} descriptors
- * @returns {string | undefined}
+ * @param {string} name Unknown custom property name.
+ * @param {string[]} targets Tags the declaration styles.
+ * @param {import('../descriptors/index.js').DescriptorSet} descriptors Component and token metadata.
+ * @returns {string | undefined} Suggested property name, or `undefined` when none is close.
  */
 export function suggestCustomProperty(name, targets, descriptors) {
   const expanded = EXPANSIONS.reduce(

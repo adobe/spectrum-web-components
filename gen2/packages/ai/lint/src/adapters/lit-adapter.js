@@ -32,9 +32,9 @@ export const LIT_CSS_TAGS = new Set(['css']);
  * returns a function that maps offsets in the joined text back to absolute
  * offsets in the source file.
  *
- * @param {TaggedTemplate} template
- * @param {string} [marker]
- * @returns {{ text: string, toAbsolute: (offset: number) => number }}
+ * @param {TaggedTemplate} template Tagged template to join.
+ * @param {string} [marker] Placeholder text for each `${...}` expression.
+ * @returns {{ text: string, toAbsolute: (offset: number) => number }} Joined text and a function that maps its offsets to absolute source offsets.
  */
 export function joinTemplate(template, marker = EXPR_MARKER) {
   /** @type {Array<{ textStart: number, sourceStart: number, length: number, placeholder: boolean }>} */
@@ -81,9 +81,9 @@ export function joinTemplate(template, marker = EXPR_MARKER) {
  * `${...}` parts become placeholders, so bindings are marked as dynamic and
  * skipped by value checks while the static markup is still validated.
  *
- * @param {TaggedTemplate} template
- * @param {(offset: number) => { offset: number, line: number, column: number }} lineIndex
- * @returns {{ type: 'html', root: import('../core/types.js').TemplateRoot, styles: import('../core/types.js').StyleDeclaration[] } | { type: 'css', styles: import('../core/types.js').StyleDeclaration[] } | null}
+ * @param {TaggedTemplate} template Tagged template to parse.
+ * @param {(offset: number) => { offset: number, line: number, column: number }} lineIndex Maps an absolute offset to a source position.
+ * @returns {{ type: 'html', root: import('../core/types.js').TemplateRoot, styles: import('../core/types.js').StyleDeclaration[] } | { type: 'css', styles: import('../core/types.js').StyleDeclaration[] } | null} Parsed markup or CSS, or `null` for other tags.
  */
 export function parseTaggedTemplate(template, lineIndex) {
   if (LIT_HTML_TAGS.has(template.tag)) {
@@ -116,8 +116,8 @@ export function parseTaggedTemplate(template, lineIndex) {
  * Returns the tag name of a `TaggedTemplateExpression` tag node
  * (`html`, `lit.html`, `this.html`).
  *
- * @param {any} tagNode
- * @returns {string | null}
+ * @param {any} tagNode Tag expression node.
+ * @returns {string | null} Tag function name, or `null` when the tag is not an identifier or member expression.
  */
 export function getTemplateTagName(tagNode) {
   if (tagNode?.type === 'Identifier') {
@@ -136,9 +136,9 @@ export function getTemplateTagName(tagNode) {
  * Converts an ESTree `TaggedTemplateExpression` (ESLint, espree, or
  * typescript-estree AST) to a `TaggedTemplate`.
  *
- * @param {any} node
+ * @param {any} node ESTree `TaggedTemplateExpression` node.
  * @param {number} [base] Offset added to AST ranges (Markdown code blocks).
- * @returns {TaggedTemplate | null}
+ * @returns {TaggedTemplate | null} Tagged template, or `null` when the tag has no simple name.
  */
 export function fromTaggedTemplateNode(node, base = 0) {
   const tag = getTemplateTagName(node.tag);
@@ -165,9 +165,9 @@ export function fromTaggedTemplateNode(node, base = 0) {
  * typescript-estree). Strings, comments, and nested templates are skipped
  * correctly; regular expression literals are not tokenized.
  *
- * @param {string} source
- * @param {{ tags?: Set<string> }} [options]
- * @returns {TaggedTemplate[]}
+ * @param {string} source JS or TS source text.
+ * @param {{ tags?: Set<string> }} [options] Tag names to collect; defaults to the Lit HTML and CSS tags.
+ * @returns {TaggedTemplate[]} Tagged templates with a collected tag.
  */
 export function scanTaggedTemplates(source, options = {}) {
   const tags = options.tags ?? new Set([...LIT_HTML_TAGS, ...LIT_CSS_TAGS]);

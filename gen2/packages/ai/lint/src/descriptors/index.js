@@ -116,8 +116,8 @@ const cache = new Map();
  * Workflow icon elements (`swc-icon-*`) come from the
  * `@adobe/spectrum-wc-icons` manifest found the same way, or the snapshot.
  *
- * @param {{ cemPath?: string, iconsCemPath?: string, tokensDir?: string, rootDir?: string }} [options]
- * @returns {DescriptorSet}
+ * @param {{ cemPath?: string, iconsCemPath?: string, tokensDir?: string, rootDir?: string }} [options] Manifest, icon manifest, and token locations, and the project root to resolve packages from.
+ * @returns {DescriptorSet} Descriptor set with the resolved sources.
  */
 export function loadDescriptors(options = {}) {
   const cemPath = resolveCemPath(options);
@@ -223,8 +223,8 @@ function resolveTokenDirs({ tokensDir }, cemPath) {
  * Builds the descriptor set from a normalized manifest, the global tokens,
  * and the semantic overlay.
  *
- * @param {{ cem: NormalizedCem | any, icons?: NormalizedCem | any, tokens: Iterable<string>, overlay?: { gen1?: Record<string, OverlayEntry>, gen2?: Record<string, OverlayEntry> } }} input
- * @returns {DescriptorSet}
+ * @param {{ cem: NormalizedCem | any, icons?: NormalizedCem | any, tokens: Iterable<string>, overlay?: { gen1?: Record<string, OverlayEntry>, gen2?: Record<string, OverlayEntry> } }} input Component manifest, icon manifest, global tokens, and overlay overrides.
+ * @returns {DescriptorSet} Components, tokens, and migration metadata.
  */
 export function buildDescriptors({ cem, icons, tokens, overlay = {} }) {
   const toNormalized = (value) =>
@@ -368,7 +368,7 @@ export function buildDescriptors({ cem, icons, tokens, overlay = {} }) {
 }
 
 /**
- * @param {OverlayEntry} extra
+ * @param {OverlayEntry} extra Overlay entry for one tag.
  */
 function pickOverlay(extra) {
   const picked = {};
@@ -393,8 +393,8 @@ function pickOverlay(extra) {
  * Merges CEM slot names with overlay slot contracts. Returns `undefined`
  * when neither source declares slots.
  *
- * @param {Array<{ name: string }>} cemSlots
- * @param {import('./overlay.js').OverlaySlot[] | undefined} overlaySlots
+ * @param {Array<{ name: string }>} cemSlots Slots from the manifest.
+ * @param {import('./overlay.js').OverlaySlot[] | undefined} overlaySlots Slot contracts from the overlay.
  */
 function mergeSlots(cemSlots, overlaySlots) {
   if (!cemSlots.length && !overlaySlots?.length) {
