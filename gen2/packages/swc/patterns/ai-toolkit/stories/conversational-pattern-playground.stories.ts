@@ -30,14 +30,14 @@ import '../upload-attachment/swc-upload-attachment.js';
 import {
   PIXEL_LOADER_ICON_NAMES,
   PIXEL_LOADER_PRESET_NAMES,
-} from '../pixel-loader/index.js';
+} from '../pixel-loader.js';
 import {
   filesToAttachments,
   revokeAttachment,
   revokeAttachments,
   type UploadAttachmentData,
-} from '../upload-attachment/index.js';
-import type { UserMessageType } from '../user-message/index.js';
+} from '../upload-attachment.js';
+import type { UserMessageType } from '../user-message.js';
 import { renderAttachmentPreview } from './attachment-preview.js';
 
 // ────────────────

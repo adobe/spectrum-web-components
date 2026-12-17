@@ -18,7 +18,7 @@ import {
   numberAttribute,
   parseNumericText,
   stringAttribute,
-} from '../index.js';
+} from '../../utils.js';
 
 export default {
   title: 'Utils/Attribute converters/Tests',

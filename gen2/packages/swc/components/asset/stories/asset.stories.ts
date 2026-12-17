@@ -21,7 +21,7 @@ import {
   type AssetFit,
   SWC_ASSET_ERROR_EVENT,
   SWC_ASSET_LOAD_EVENT,
-} from '@adobe/spectrum-wc-core/components/asset';
+} from '@adobe/spectrum-wc-core/components/asset/Asset.types.js';
 
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 
