@@ -94,6 +94,15 @@ export class MenuItemLink extends MenuItemLinkBase {
     MenuItemLink.DESCRIPTION_SELECTOR,
   ]);
 
+  // Plain querySelector, not a cached @query, so it resolves fresh each read.
+  protected override get newTabHintElement(): HTMLElement | null {
+    return (
+      this.shadowRoot?.querySelector<HTMLElement>(
+        '.swc-MenuItemLink-newTabHint'
+      ) ?? null
+    );
+  }
+
   protected override render(): TemplateResult {
     const showLinkOut = this.target === '_blank' && !this.hideLinkOutIcon;
     return html`

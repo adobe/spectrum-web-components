@@ -151,9 +151,6 @@ export abstract class MenuItemLinkBase extends SizedMixin(SpectrumElement, {
   @query('a[role="menuitem"]')
   protected anchorElement?: HTMLAnchorElement;
 
-  @query('.swc-MenuItemLink-newTabHint')
-  private newTabHintElement?: HTMLElement;
-
   @query('slot[name="label"]')
   private labelSlot?: HTMLSlotElement;
 
@@ -162,6 +159,12 @@ export abstract class MenuItemLinkBase extends SizedMixin(SpectrumElement, {
 
   @query('slot[name="secondary"]')
   private secondarySlot?: HTMLSlotElement;
+
+  // Visually-hidden new-tab hint element. Null in the base class; the SWC
+  // rendering layer overrides this when `target="_blank"`.
+  protected get newTabHintElement(): HTMLElement | null {
+    return null;
+  }
 
   /**
    * The semantic `menuitem` anchor that receives actual DOM focus and roving
