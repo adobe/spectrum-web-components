@@ -4960,8 +4960,15 @@ const recordMotion = async (
     const minimum = (SHOW_ALL_FADE_IN / rate) * 0.5 + 100;
     // A bound on time, not frames, so a display faster than 60Hz does not end it early.
     const limit = (SHOW_ALL_FADE_IN / rate) * 3 + 1000;
+    let first = true;
     while (performance.now() - start < limit) {
-      await new Promise((resolve) => requestAnimationFrame(resolve));
+      // The action can run mid-frame, so its first frame is the one it ran in.
+      if (!first) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+      first = false;
+      // Recorded after the frame's own callbacks, which can start motion, as the frame is painted.
+      await new Promise((resolve) => setTimeout(resolve));
       setRate(container, rate);
       for (const animation of getDialog(container)?.getAnimations({
         subtree: true,
