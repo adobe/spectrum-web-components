@@ -23,11 +23,11 @@
    even if the areas are empty. */
 .swc-MenuItem {
   --_swc-menu-item-icon-size: var(--swc-menu-item-icon-size, token("workflow-icon-medium"));
-  --_swc-menu-item-thumbnail-size: var(--swc-menu-item-thumbnail-size, token("thumbnail-size-500"));
+  --_swc-menu-item-thumbnail-size: var(--swc-menu-item-thumbnail-size, token("visual-size-500"));
   --_swc-menu-item-gap: var(--swc-menu-item-gap, token("base-gap-medium"));
 
   /* Also the perspective depth of the press transform. */
-  --_swc-menu-item-min-block-size: var(--swc-menu-item-min-block-size, token("component-height-100"));
+  --_swc-menu-item-min-block-size: var(--swc-menu-item-min-block-size, token("base-height-medium"));
 
   display: grid;
 
@@ -86,7 +86,7 @@
 /* ── Sizes ───────────────────────────────────────── */
 
 :host([size="s"]) {
-  --swc-menu-item-min-block-size: token("component-height-75");
+  --swc-menu-item-min-block-size: token("base-height-small");
   --swc-menu-item-padding-block: token("base-padding-vertical-small");
   --swc-menu-item-gap: token("base-gap-small");
   --swc-menu-item-corner-radius: token("corner-radius-medium-size-small");
@@ -96,11 +96,11 @@
   --swc-menu-item-description-line-height: token("line-height-font-size-50");
   --swc-menu-item-text-gap: token("text-gap-small");
   --swc-menu-item-icon-size: token("workflow-icon-small");
-  --swc-menu-item-thumbnail-size: token("thumbnail-size-300");
+  --swc-menu-item-thumbnail-size: token("visual-size-300");
 }
 
 :host([size="l"]) {
-  --swc-menu-item-min-block-size: token("component-height-200");
+  --swc-menu-item-min-block-size: token("base-height-large");
   --swc-menu-item-padding-block: token("base-padding-vertical-large");
   --swc-menu-item-gap: token("base-gap-large");
   --swc-menu-item-corner-radius: token("corner-radius-medium-size-large");
@@ -110,11 +110,11 @@
   --swc-menu-item-description-line-height: token("line-height-font-size-100");
   --swc-menu-item-text-gap: token("text-gap-large");
   --swc-menu-item-icon-size: token("workflow-icon-large");
-  --swc-menu-item-thumbnail-size: token("thumbnail-size-700");
+  --swc-menu-item-thumbnail-size: token("visual-size-600");
 }
 
 :host([size="xl"]) {
-  --swc-menu-item-min-block-size: token("component-height-300");
+  --swc-menu-item-min-block-size: token("base-height-extra-large");
   --swc-menu-item-padding-block: token("base-padding-vertical-extra-large");
   --swc-menu-item-gap: token("base-gap-extra-large");
   --swc-menu-item-corner-radius: token("corner-radius-medium-size-extra-large");
@@ -124,7 +124,7 @@
   --swc-menu-item-description-line-height: token("line-height-font-size-200");
   --swc-menu-item-text-gap: token("text-gap-extra-large");
   --swc-menu-item-icon-size: token("workflow-icon-extra-large");
-  --swc-menu-item-thumbnail-size: token("thumbnail-size-900");
+  --swc-menu-item-thumbnail-size: token("visual-size-700");
 }
 
 /* ── States ──────────────────────────────────────── */

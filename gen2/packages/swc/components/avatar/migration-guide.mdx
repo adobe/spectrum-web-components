@@ -46,7 +46,7 @@ import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 | ---------------------------- | ----------------------------------------------------------- |
 | `outline` boolean attribute  | Renders a visible border around the avatar                  |
 | `disabled` boolean attribute | Applies reduced opacity to indicate a disabled state        |
-| Sizes `800`–`1500`           | Valid `size` values expanded from `50`–`700` to `50`–`1500` |
+| Sizes `900`–`1400`           | Valid `size` values added: `900`, `1000`, `1200` and `1400` |
 
 ### Removed in Spectrum 2
 
@@ -54,6 +54,7 @@ import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 | ---------------------------------- | ----------------------------------------------------------------------------------- |
 | `href` attribute                   | No replacement (wrap `<swc-avatar>` in an `<a>` element if link behavior is needed) |
 | `--mod-avatar-*` custom properties | `--swc-avatar-*` equivalents (see [Styling](#styling))                              |
+| `size="600"`                       | Use the nearest size: `500` (`40px`) or `700` (`48px`)                              |
 
 ## Update your code
 
@@ -103,19 +104,19 @@ The built-in link capability has been removed. Wrap `<swc-avatar>` in a standard
 
 ### 5. Check rendered avatar sizes
 
-The `size` values stay the same, but most render larger in Spectrum 2. The default (`100`) grows from `20px` to `24px`. To keep a `20px` avatar, set `size="75"`.
+The `size` values stay the same, but most render larger in Spectrum 2. The default (`100`) grows from `20px` to `24px`. To keep a `20px` avatar, set `size="75"`. Size `600` is no longer supported; use the nearest size, `500` or `700`.
 
-| `size` | Spectrum 1 | Spectrum 2 |
-| ------ | ---------- | ---------- |
-| `50`   | `16px`     | `16px`     |
-| `75`   | `18px`     | `20px`     |
-| `100`  | `20px`     | `24px`     |
-| `200`  | `22px`     | `28px`     |
-| `300`  | `26px`     | `32px`     |
-| `400`  | `28px`     | `36px`     |
-| `500`  | `32px`     | `40px`     |
-| `600`  | `36px`     | `44px`     |
-| `700`  | `40px`     | `48px`     |
+| `size` | Spectrum 1 | Spectrum 2                  |
+| ------ | ---------- | --------------------------- |
+| `50`   | `16px`     | `16px`                      |
+| `75`   | `18px`     | `20px`                      |
+| `100`  | `20px`     | `24px`                      |
+| `200`  | `22px`     | `28px`                      |
+| `300`  | `26px`     | `32px`                      |
+| `400`  | `28px`     | `36px`                      |
+| `500`  | `32px`     | `40px`                      |
+| `600`  | `36px`     | Removed; use `500` or `700` |
+| `700`  | `40px`     | `48px`                      |
 
 ```html
 <!-- Before (20px by default) -->
@@ -197,5 +198,5 @@ Replace every `--mod-avatar-*` property with its `--swc-avatar-*` equivalent:
 - [ ] Rename `label` attribute to `alt`
 - [ ] Rename `is-decorative` to `decorative`
 - [ ] Replace `href` with an `<a>` wrapper
-- [ ] Check rendered avatar sizes (most sizes render larger)
+- [ ] Check rendered avatar sizes (most sizes render larger; `600` is removed)
 - [ ] Replace `--mod-avatar-*` overrides with `--swc-avatar-*` equivalents
