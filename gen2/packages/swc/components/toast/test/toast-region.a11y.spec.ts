@@ -193,7 +193,7 @@ test('the stack exposes one named toast; the layers behind it are not in the acc
   await expect(page.locator('.swc-ToastRegion-layer')).toHaveCount(2);
 });
 
-test('the expanded view is a modal dialog that lists every toast and only the front one is a live region', async ({
+test('the expanded view is an alertdialog with a grid and no repeated live regions', async ({
   page,
 }) => {
   await gotoStory(page, 'components-toast-region--overview', 'swc-button');
@@ -202,23 +202,71 @@ test('the expanded view is a modal dialog that lists every toast and only the fr
   await add.click();
   await add.click();
   await page.getByRole('button', { name: 'Show all' }).click();
-  const dialog = page.getByRole('dialog', { name: '3 notifications.' });
-  // Toasts shown only in the list have no alert, so expanding does not announce them again.
+  const dialog = page.getByRole('alertdialog', { name: '3 notifications.' });
+  // Each cell's name reads the message, so only its controls remain exposed inside it.
+  // Playwright snapshots cannot see the host's ElementInternals name.
   await expect(dialog).toMatchAriaSnapshot(`
-    - dialog "3 notifications.":
-      - alertdialog:
-        - alert: Success File saved (3)
-        - button "Close"
-      - alertdialog:
-        - text: Success File saved (2)
-        - button "Close"
-      - alertdialog:
-        - text: Success File saved
-        - button "Close"
+    - alertdialog "3 notifications.":
+      - grid:
+        - row:
+          - gridcell:
+            - button "Close"
+        - row:
+          - gridcell:
+            - button "Close"
+        - row:
+          - gridcell:
+            - button "Close"
       - button "Clear all"
       - button "Collapse"
   `);
+  await expect(dialog.getByRole('alert')).toHaveCount(0);
   await expect(page.getByRole('region')).toHaveCount(0);
+});
+
+test('an arrival while expanded exposes only its inner alert without moving focus', async ({
+  page,
+}) => {
+  await openTimedStory(page, 'components-toast-region--playground');
+  await page
+    .getByRole('button', { name: 'Show toast in 5 seconds', exact: true })
+    .click();
+  const add = page.getByRole('button', {
+    name: 'Show custom toast',
+    exact: true,
+  });
+  await add.click();
+  await add.click();
+  await page.getByRole('button', { name: 'Show all' }).click();
+  const dialog = page.getByRole('alertdialog');
+  await expect(dialog).toHaveAttribute('aria-label', '2 notifications.');
+  const previous = dialog.getByRole('gridcell').first();
+  await expect(previous).toBeFocused();
+  await expect(dialog.getByRole('alert')).toHaveCount(0);
+  await page.clock.runFor(5100);
+  await expect(dialog).toHaveAttribute('aria-label', '3 notifications.');
+  await expect(dialog.getByRole('gridcell')).toHaveCount(3);
+  await expect(dialog.getByRole('alert')).toHaveCount(1);
+  await expect(dialog.getByRole('alert')).toMatchAriaSnapshot(
+    '- alert: /Success Export finished.*/'
+  );
+  await expect(dialog.getByRole('alert')).toHaveAttribute(
+    'aria-atomic',
+    'true'
+  );
+  await expect(dialog.getByRole('gridcell').nth(1)).toBeFocused();
+  await expect(
+    dialog.getByRole('gridcell').first().getByRole('button', { name: 'Close' })
+  ).toBeVisible();
+  await dialog.getByRole('button', { name: 'Collapse' }).click();
+  const collapsed = page.getByRole('region');
+  await expect(collapsed.getByRole('alertdialog')).toHaveAttribute(
+    'aria-modal',
+    'false'
+  );
+  await page.getByRole('button', { name: 'Show all' }).click();
+  await expect(page.getByRole('grid')).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
 test('Tab only reaches the front toast, never a layer or a queued toast behind it', async ({

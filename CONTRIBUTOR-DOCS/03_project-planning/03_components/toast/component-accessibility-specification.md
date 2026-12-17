@@ -82,9 +82,9 @@ Not a replacement for critical error messaging or decisions requiring mandatory 
 | [Contrast (WCAG 1.4.3)](https://www.w3.org/TR/WCAG22/#contrast-minimum) | Text inside the toast must meet the 4.5:1 contrast ratio for normal text. |
 | [Non-text Contrast (WCAG 1.4.11)](https://www.w3.org/TR/WCAG22/#non-text-contrast) | The close button and action button must meet 3:1 non-text contrast against their adjacent colors. |
 | [Keyboard (WCAG 2.1.1)](https://www.w3.org/TR/WCAG22/#keyboard) | All interactive elements within the toast (close button, action button) must be keyboard accessible. |
-| [Name, Role, Value (WCAG 4.1.2)](https://www.w3.org/TR/WCAG22/#name-role-value) | The close button and any action button must have accessible names. The toast host must expose its role (`alertdialog`) to the accessibility tree. |
+| [Name, Role, Value (WCAG 4.1.2)](https://www.w3.org/TR/WCAG22/#name-role-value) | The close button and any action button must have accessible names. Toast hosts expose `alertdialog` while collapsed and `gridcell` in the expanded grid. |
 
-**Bottom line:** `swc-toast` must expose its content via `role="alertdialog"` on the host element with an inner `role="alert"` live region, with `aria-hidden="true"` when closed. The auto-dismiss timer must pause on hover and focus. The close button and any action button must have accessible names. Color alone must not convey variant meaning.
+**Bottom line:** While collapsed, `swc-toast` exposes `role="alertdialog"` on its host with an inner `role="alert"` live region and `aria-hidden="true"` when closed. The expanded native dialog is an `alertdialog` containing a grid of named toast cells. Previously announced toasts do not regain an alert when expanded; new arrivals retain the inner alert path. The auto-dismiss timer must pause on hover and focus. The close button and any action button must have accessible names. Color alone must not convey variant meaning.
 
 ---
 
@@ -104,7 +104,9 @@ Not a replacement for critical error messaging or decisions requiring mandatory 
 
 | Topic | What to do |
 |-------|------------|
-| **Host role: `role="alertdialog"`** | Prescribed and fixed on the host element. `role="alertdialog"` conveys that the toast is a non-modal notification that may contain interactive controls (close button, optional action button). Set `aria-modal="false"` so assistive technologies do not restrict browsing outside the toast. Set `tabindex="0"` on the host so it is a normal tab stop, but do not move focus to it when the toast opens; a non-modal, non-programmatically-triggered notification should not steal focus from whatever the user is already doing. `tabindex="0"` also gives the host somewhere to receive focus when a control on the toast itself disappears (for example, an expand control that vanishes after activation hands focus to the host it lived on, rather than losing it). Do not allow authors to override this role. This pattern aligns with the [React Spectrum Toast](https://react-spectrum.adobe.com/react-spectrum/Toast.html) implementation: `tabIndex: 0` is present in its source, but nothing in that implementation autofocuses a newly opened toast. |
+| **Collapsed host role: `role="alertdialog"`** | Prescribed on the collapsed host element. `role="alertdialog"` conveys that the toast is a non-modal notification that may contain interactive controls (close button, optional action button). Set `aria-modal="false"` so assistive technologies do not restrict browsing outside the toast. Set `tabindex="0"` on the host so it is a normal tab stop, but do not move focus to it when the toast opens; a non-modal notification should not steal focus from whatever the user is already doing. Do not allow authors to override this role. The expanded grid is an intentional region-managed exception: its toast hosts become `gridcell` elements without `aria-modal`, rather than repeating dialog semantics for every toast. |
+| **Expanded grid** | The native modal dialog has `role="alertdialog"` and the notification count as its accessible name. It contains a `grid` with one `row` per toast and a named `gridcell` toast host. The grid has one toast host with `tabindex="0"`; the remaining hosts have `tabindex="-1"`. Retain each cell's message and variant label in its accessible name. |
+| **Expanded announcements** | Remove the inner alert from previously announced toasts, including the front toast, when expanding. Their message and icon wrapper has `aria-hidden="true"` because the cell's accessible name already reads that content; keep action and close buttons exposed. New arrivals remain grid cells with an inner `role="alert"` and `aria-atomic="true"`, revealing their content after the empty alert is exposed. A later arrival silences the previous front toast. Expanding again must not recreate an alert for existing content. |
 | **Inner `role="alert"` (live region)** | An inner shadow DOM element wraps the notification content and carries `role="alert"` with `aria-atomic="true"`. This creates an assertive live region that announces the full toast message when the component opens, without requiring the user to navigate to it. The `role="alertdialog"` on the host provides the interactive dialog semantics; the inner `role="alert"` handles the automatic announcement. Render the message content (icon and default slot) into it two frames after opening, not by toggling `aria-hidden` on content that is already present; Safari and Chrome need opposite things from the `aria-hidden` approach. This matches the React Spectrum structure: `<div role="alert" aria-atomic="true">` inside the alertdialog. |
 | **`aria-labelledby` on host** | The `role="alertdialog"` host must have an accessible name. Align with React Spectrum: the host carries `aria-labelledby` referencing a stable ID on the content element. `swc-toast-region` creates the message wrapper and writes that ID with the shared `uniqueId()` utility; consumers submit message text through the queue and do not wrap it themselves. Because the notification text is in the default slot (light DOM), the ID is resolvable from the host without crossing a shadow boundary. There is no `aria-label` fallback for bare text. React Spectrum's actual implementation splits this further: `aria-labelledby` points at a separate title element and `aria-describedby` at a separate description element. This doc's single content ID is a deliberate simplification, since `swc-toast` has one default slot for message text rather than separate title/description slots. |
 | **`aria-hidden` when closed** | When the toast is not open, set `aria-hidden="true"` on the host to suppress the alertdialog and its inner live region from the accessibility tree. Remove `aria-hidden` (or set `aria-hidden="false"`) when the toast opens. This is more reliable across browsers than relying on CSS `visibility: hidden` to suppress live region announcements, and prevents unexpected announcements when DOM content changes while the toast is hidden. |
@@ -179,18 +181,12 @@ Screen reader announces the full alert content when the toast opens. Focus does 
 
 **Toast region:** `swc-toast` ships alongside a first-party container component. The React Spectrum approach provides a `ToastQueue` that manages a `role="region"` wrapper labeled with the live notification count (for example, `aria-label="2 notifications."`), renders toasts in an ordered list, manages focus across toasts on dismiss, and handles live region coordination for the group. The individual `swc-toast` component alone cannot fully replicate this behavior, which is why a container ships with it rather than being left for consumers to compose on their own.
 
-Applying that pattern to `swc-toast`:
+The collapsed `swc-toast-region` renders one real toast and empty decorative layers:
 
 ```html
 <div role="region" tabindex="-1" aria-label="2 notifications.">
-  <ol>
-    <li>
-      <swc-toast role="alertdialog" aria-modal="false" tabindex="0" aria-labelledby="[id]"> … </swc-toast>
-    </li>
-    <li>
-      <swc-toast role="alertdialog" aria-modal="false" tabindex="0" aria-labelledby="[id]"> … </swc-toast>
-    </li>
-  </ol>
+  <div role="presentation"></div>
+  <swc-toast role="alertdialog" aria-modal="false" tabindex="0" aria-labelledby="[id]"> … </swc-toast>
 </div>
 ```
 
@@ -200,7 +196,7 @@ Applying that pattern to `swc-toast`:
 
 **Peek stack (decorative stacking):** When more than one toast is queued, only the front toast is a real, interactive `alertdialog`; toasts stacked behind it render as `role="presentation"` layers with no text content, hidden from the accessibility tree entirely. AT users are not told stacked toasts exist until the list is expanded; docs must state this explicitly rather than implying every queued toast is independently announced.
 
-**Expanding into a full list:** Clicking the stack, or an expand control shown once two or more toasts are queued, opens every toast in a scrollable list behind a dismissible scrim, closable via <kbd>Escape</kbd>, clicking the scrim, or a dedicated collapse control. Expanding turns every toast in the list into its own real `alertdialog`; the peek-stack exception above only applies while collapsed. Each toast's host is its own `tabindex="0"` stop, same as the single-toast case, so <kbd>Tab</kbd> reaches a toast's host, then that toast's action button (if present), then its close button, before moving to the next toast's host. While the list is expanded, focus must be trapped within it: <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> cycle only through the visible toasts' hosts and buttons and the expanded view's own controls, never escaping to the rest of the page. Collapsing moves focus to the container region. The view collapses automatically once the queue empties.
+**Expanding into a full list:** Clicking the stack, or Show all once two or more toasts are queued, opens every toast in a scrollable grid inside a native modal `alertdialog`. Each toast is a named `gridcell` in a `row`, not a separate dialog. Focus moves to the front toast. The page behind the dialog is inert; retain native dialog behavior without adding a custom <kbd>Tab</kbd> loop. Previously announced content loses its inner alert and is hidden inside the cell, whose name already includes it; new arrivals use the inner `role="alert"` path. Action and close controls stay exposed. <kbd>Esc</kbd>, the scrim, or Collapse closes the view and moves focus to the container region. The view collapses automatically once the queue empties.
 
 **Actionable toasts and timing:** When an action button is present, auto-dismiss is disabled and a dev warning fires if `timeout` is also set. A screen reader user who hears the alert announcement and moves focus to the toast (via Tab or the live region) needs sufficient time to activate the action. The docs must warn against combining `timeout` with an action.
 
@@ -208,12 +204,20 @@ Applying that pattern to `swc-toast`:
 
 Focus placement: Opening a toast does not move focus. `tabindex="0"` on the `role="alertdialog"` host makes it a normal tab stop, reachable like any other focusable element, and gives it somewhere to receive focus when a control on the toast itself disappears (for example, an expand control that vanishes after activation hands focus to the host it lived on, rather than losing it). This matches React Spectrum's actual implementation: the toast host has `tabIndex: 0`, but nothing in that implementation autofocuses a newly opened toast.
 
-When the toast has focus:
+While collapsed:
 
 - Tab moves focus from the alertdialog host to the action button (if present), then to the close button.
 - Shift+Tab reverses that order.
 - Enter or Space activates the focused button.
-- Arrow keys are not used to navigate between toasts; Tab handles all toast and action navigation (confirmed by the RS team: "We use Tab to navigate between Toasts, and actions within the Toasts, in the ToastContainer list. No need for down/up arrow keys.").
+- Arrow keys do not navigate the decorative stack.
+
+While expanded:
+
+- The grid has one toast host in the <kbd>Tab</kbd> sequence. Focusing a toast or one of its buttons makes that toast the Tab stop.
+- <kbd>ArrowUp</kbd> and <kbd>ArrowDown</kbd> move between toast hosts in visual order and wrap at the ends. Top placement reverses the queue-order direction compared with bottom placement.
+- Arrow keys inside a toast button do not move between toasts.
+- <kbd>Tab</kbd> reaches the current toast's action button (if present), close button, then Clear all and Collapse. <kbd>Shift</kbd> + <kbd>Tab</kbd> reverses that order. No additional custom wrap is implemented.
+- Removing the grid's Tab-stop toast gives the front toast `tabindex="0"`. Collapsing restores the front toast's non-modal `alertdialog` role and `tabindex="0"`.
 
 Focus management on dismiss:
 
@@ -259,7 +263,7 @@ The 1st-gen README mentions the minimum timeout and the `role="region"` containe
 |--------------|----------------|
 | **Unit** | Host has `role="alertdialog"`, `aria-modal="false"`, `tabindex="0"`. Inner shadow element has `role="alert"` and `aria-atomic="true"`. Host has `aria-hidden="true"` when `open` is false. Countdown pauses on `focusin` and `pointerenter`; resumes on `focusout` and `pointerleave`. Close button has accessible name "Close". Timeout below 6000ms is raised to 6000ms. Variant icons are always decorative. Semantic variants render a visually hidden status label in the live region: the default label when `icon-label` is omitted, the override when it is nonempty, and none when it is empty. |
 | **aXe + Storybook** | Run WCAG 2.x rules on all toast stories: default (no variant), positive, negative, info; with and without action button; closed state. |
-| **Playwright ARIA snapshots** | `toast.a11y.spec.ts`: cover closed state (aria-hidden), text-only, icon + text, and with action button. Verify `role="alertdialog"` on host, `role="alert"` on inner element, button accessible names, and icon semantics (labeled by default per variant, overridden by `icon-label`, decorative when `icon-label` is empty). Also cover the peek stack (only the front toast is a real `alertdialog`; layers behind it carry `role="presentation"`) and the expanded list (every toast becomes a real `alertdialog` with its own `tabindex="0"` host). |
+| **Playwright ARIA snapshots** | `toast.a11y.spec.ts` covers collapsed toast semantics and control names. `toast-region.a11y.spec.ts` covers the decorative peek stack and the expanded modal `alertdialog` with a grid of row-wrapped cells. Previously announced cell content is hidden and no inner alert remains; new arrivals retain their inner alert and exposed content. Host names supplied through `ElementInternals` require browser accessibility-tree inspection because Playwright snapshots do not include them. |
 | **Color contrast** | Verify text contrast (4.5:1) and close button non-text contrast (3:1) for all variants. Check forced-colors (high-contrast) mode. |
 
 ### Manual screen reader testing
@@ -271,7 +275,7 @@ Automated tests can verify ARIA attributes but cannot verify that the live regio
 3. **Dismiss and focus return:** Activate the close button from keyboard focus and verify the toast closes; confirm where focus goes and whether the application returns it to an appropriate location.
 4. **Auto-dismiss:** Verify that the auto-dismiss timer fires and that no announcement repeats after the toast closes.
 5. **Multiple toasts and peek stack:** Queue several toasts and verify only the front toast is announced; layers behind it are silent and not reachable by Tab.
-6. **Expand and collapse:** Activate the expand control and verify every toast in the list is announced as reachable via Tab, focus stays trapped within the expanded view, and collapsing (via the Collapse control or <kbd>Escape</kbd>) moves focus to the container region.
+6. **Expand and collapse:** Activate Show all and verify the modal alertdialog contains named grid cells, previously announced messages do not repeat, and arrow keys reach toast hosts in visual order. Verify Tab and Shift + Tab reach the current toast's controls and the view's controls without an added custom loop. Add a toast while expanded and verify its inner alert announces the arrival without moving focus. Collapsing via Collapse or <kbd>Esc</kbd> moves focus to the container region.
 
 See the gen2 Storybook [Screen reader testing](../../../../gen2/packages/swc/.storybook/guides/accessibility-guides/screen_reader_testing.mdx) guide for browser and screen reader combinations to use.
 
@@ -279,12 +283,12 @@ See the gen2 Storybook [Screen reader testing](../../../../gen2/packages/swc/.st
 
 ## Summary checklist
 
-- [ ] Host element carries `role="alertdialog"`, `aria-modal="false"`, and `tabindex="0"`.
-- [ ] Inner shadow DOM element carries `role="alert"` and `aria-atomic="true"` (the live region).
+- [ ] Collapsed host carries `role="alertdialog"`, `aria-modal="false"`, and `tabindex="0"`.
+- [ ] An arriving toast's inner shadow DOM element carries `role="alert"` and `aria-atomic="true"`; previously announced expanded cells have no inner alert.
 - [ ] Host carries `aria-labelledby` referencing the ID of the container-created message wrapper (light DOM); there is no `aria-label` fallback.
 - [ ] `aria-hidden="true"` is set on the host when `open` is false; removed when `open` is true.
 - [ ] Opening a toast does not move focus; `tabindex="0"` on the host makes it reachable via <kbd>Tab</kbd> and serves as a refocus target when a control on it disappears.
-- [ ] Tab navigates from the alertdialog host to the action button (if present), then to the close button; arrow keys are not used.
+- [ ] Tab reaches a toast's action button (if present) and close button. Expanded arrow navigation moves between toast hosts in visual order and wraps, without moving focus from toast buttons.
 - [ ] Auto-dismiss timer enforces a minimum of 6000ms.
 - [ ] Countdown pauses on both `focusin` and `pointerenter`; resumes on `focusout` and `pointerleave`.
 - [ ] Close button has an accessible name ("Close" by default).
@@ -293,11 +297,11 @@ See the gen2 Storybook [Screen reader testing](../../../../gen2/packages/swc/.st
 - [ ] Docs warn against using `timeout` together with an action.
 - [ ] Docs include the `role="region"` container pattern (with `aria-label` and notification count).
 - [ ] Peek-stack layers behind the front toast use `role="presentation"` and are not independently announced.
-- [ ] Expanding the stack makes every toast a real `alertdialog` with its own `tabindex="0"` host; focus is trapped across all toasts' hosts and buttons plus the expanded view's own controls; collapsing moves focus to the container region; the view auto-collapses when the queue empties.
+- [ ] Expanded view is a native modal `alertdialog` with row-wrapped named `gridcell` toasts and one toast host Tab stop. Previously announced messages do not repeat. Native dialog behavior is retained without a custom Tab loop; collapsing moves focus to the region and restores collapsed semantics; an empty queue collapses automatically.
 - [ ] Docs do not claim `variant` sets ARIA states; color alone does not convey variant meaning.
 - [ ] Dev warning fires when `timeout` and an action are both set.
 - [ ] aXe (WCAG 2.x) runs on all toast stories.
-- [ ] ARIA snapshot tests cover: closed state, text-only, icon + text, with action button, peek stack, and expanded list; verify `role="alertdialog"` on host and `role="alert"` on inner element.
+- [ ] ARIA snapshot tests cover collapsed `alertdialog` and inner alert semantics, the decorative peek stack, and the expanded grid without repeated alerts; new arrivals while expanded retain the inner alert path.
 - [ ] Manual screen reader testing verifies the live region announcement fires without moving focus, and interactive elements are reachable per the [Storybook screen reader testing guide](../../../../gen2/packages/swc/.storybook/guides/accessibility-guides/screen_reader_testing.mdx).
 
 ---

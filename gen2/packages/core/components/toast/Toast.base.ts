@@ -130,6 +130,15 @@ export abstract class ToastBase extends SpectrumElement {
    */
   public announces = true;
 
+  /**
+   * @internal
+   *
+   * Whether the toast is a cell in the expanded list's grid. A cell that no
+   * longer announces hides its icon and message, which its name already reads.
+   */
+  @property({ attribute: false })
+  public gridCell = false;
+
   // ──────────────────────
   //     IMPLEMENTATION
   // ──────────────────────
@@ -184,8 +193,7 @@ export abstract class ToastBase extends SpectrumElement {
 
   public override connectedCallback(): void {
     super.connectedCallback();
-    this.setAttribute('role', 'alertdialog');
-    this.setAttribute('aria-modal', 'false');
+    this.applyRole();
     // Text changes count too, because the aria-label fallback copies the message text.
     this._contentObserver.observe(this, {
       childList: true,
@@ -279,8 +287,14 @@ export abstract class ToastBase extends SpectrumElement {
       valid: TOAST_VARIANTS,
       url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-toast-region--docs',
     });
+    if (changedProperties.has('gridCell')) {
+      this.applyRole();
+    }
     if (!this.hasUpdated || changedProperties.has('open')) {
-      this.setAttribute('tabindex', '0');
+      // Keep the expanded region's roving tabindex.
+      if (!this.hasAttribute('tabindex')) {
+        this.setAttribute('tabindex', '0');
+      }
       if (this.open) {
         this.removeAttribute('aria-hidden');
       } else {
@@ -334,6 +348,16 @@ export abstract class ToastBase extends SpectrumElement {
       },
       { skipWhenHidden: true }
     );
+  }
+
+  private applyRole(): void {
+    if (this.gridCell) {
+      this.setAttribute('role', 'gridcell');
+      this.removeAttribute('aria-modal');
+    } else {
+      this.setAttribute('role', 'alertdialog');
+      this.setAttribute('aria-modal', 'false');
+    }
   }
 
   /**
