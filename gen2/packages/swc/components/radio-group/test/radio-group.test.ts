@@ -2409,3 +2409,90 @@ export const ExternalCheckedWarningTest: Story = {
     });
   },
 };
+
+export const KeyboardPressedStateTest: Story = {
+  render: () => html`
+    <swc-radio-group>
+      <span slot="label">Shipping method</span>
+      <swc-radio value="standard"><span slot="label">Standard</span></swc-radio>
+      <swc-radio value="disabled" disabled>
+        <span slot="label">Unavailable</span>
+      </swc-radio>
+    </swc-radio-group>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const group = await getComponent<RadioGroup>(
+      canvasElement,
+      'swc-radio-group'
+    );
+    const [enabled, disabled] = await getComponents<Radio>(group, 'swc-radio');
+    const buttonOf = (radio: Radio): HTMLElement =>
+      radio.shadowRoot!.querySelector('.swc-Radio-button') as HTMLElement;
+    const keyEvent = (
+      type: 'keydown' | 'keyup',
+      key: string,
+      init: KeyboardEventInit = {}
+    ): KeyboardEvent =>
+      new KeyboardEvent(type, {
+        key,
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+        ...init,
+      });
+
+    await step(
+      'Space sets :state(pressed) on keydown and clears on keyup',
+      () => {
+        enabled.focus();
+        enabled.dispatchEvent(keyEvent('keydown', ' '));
+        expect(
+          enabled.matches(':state(pressed)'),
+          'radio matches :state(pressed) during Space press'
+        ).toBe(true);
+        expect(
+          getComputedStyle(buttonOf(enabled)).transform,
+          'down-state press transform applies'
+        ).not.toBe('none');
+
+        enabled.dispatchEvent(keyEvent('keyup', ' '));
+        expect(
+          enabled.matches(':state(pressed)'),
+          'radio clears :state(pressed) on keyup'
+        ).toBe(false);
+      }
+    );
+
+    await step('Enter does not trigger pressed state on a radio', () => {
+      enabled.dispatchEvent(keyEvent('keydown', 'Enter'));
+      expect(enabled.matches(':state(pressed)')).toBe(false);
+    });
+
+    await step('blur clears :state(pressed) mid-press', () => {
+      enabled.focus();
+      enabled.dispatchEvent(keyEvent('keydown', ' '));
+      expect(enabled.matches(':state(pressed)')).toBe(true);
+
+      enabled.blur();
+      expect(enabled.matches(':state(pressed)')).toBe(false);
+    });
+
+    await step(
+      'disabled and group-disabled radios suppress :state(pressed)',
+      async () => {
+        disabled.dispatchEvent(keyEvent('keydown', ' '));
+        expect(disabled.matches(':state(pressed)')).toBe(false);
+
+        group.fieldStatus = 'disabled';
+        await group.updateComplete;
+        await enabled.updateComplete;
+
+        enabled.dispatchEvent(keyEvent('keydown', ' '));
+        expect(enabled.matches(':state(pressed)')).toBe(false);
+
+        group.fieldStatus = undefined;
+        await group.updateComplete;
+      }
+    );
+  },
+};

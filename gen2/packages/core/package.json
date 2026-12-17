@@ -63,6 +63,10 @@
       "types": "./dist/controllers/placement-controller.d.ts",
       "import": "./dist/controllers/placement-controller.js"
     },
+    "./controllers/press-controller.js": {
+      "types": "./dist/controllers/press-controller.d.ts",
+      "import": "./dist/controllers/press-controller.js"
+    },
     "./controllers/slot-attribute-propagation-controller.js": {
       "types": "./dist/controllers/slot-attribute-propagation-controller.d.ts",
       "import": "./dist/controllers/slot-attribute-propagation-controller.js"

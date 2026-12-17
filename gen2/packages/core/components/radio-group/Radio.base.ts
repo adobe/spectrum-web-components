@@ -12,6 +12,7 @@
 import { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
+import { PressController } from '@adobe/spectrum-wc-core/controllers/press-controller.js';
 import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 import { warnIf } from '@adobe/spectrum-wc-core/utils.js';
@@ -99,6 +100,13 @@ export abstract class RadioBase extends SpectrumElement {
    */
   @property({ type: Number })
   public setSize = 1;
+
+  protected readonly internals = this.attachInternals();
+
+  protected readonly press = new PressController(this, this.internals, {
+    keys: [' '],
+    isDisabled: () => this.effectiveDisabled,
+  });
 
   /**
    * Whether the `description` slot has content. Consumed by `swc-radio`'s

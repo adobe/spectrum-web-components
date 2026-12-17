@@ -13,6 +13,7 @@
 import { PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 
+import { PressController } from '@adobe/spectrum-wc-core/controllers/press-controller.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins.js';
 import { validateRequiredSlot } from '@adobe/spectrum-wc-core/utils.js';
@@ -101,6 +102,8 @@ export abstract class MenuItemBase extends SizedMixin(SpectrumElement, {
    * decide whether a row may be activated.
    */
   protected readonly internals = this.attachInternals();
+
+  protected readonly press = new PressController(this, this.internals);
 
   @query('slot[name="label"]')
   private labelSlot?: HTMLSlotElement;
