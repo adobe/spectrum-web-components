@@ -16,10 +16,10 @@ import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
-import type { ToastQueueItem } from '@adobe/spectrum-wc-core/components/toast/ToastRegion.types.js';
-import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast/ToastQueue.js';
 import type { Popover } from '@adobe/spectrum-wc/components/popover/Popover.js';
 import type { Tooltip } from '@adobe/spectrum-wc/components/tooltip/Tooltip.js';
+import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast/ToastQueue.js';
+import type { ToastQueueItem } from '@adobe/spectrum-wc-core/components/toast/ToastRegion.types.js';
 import {
   deepContains,
   getActiveElement,

@@ -20,8 +20,8 @@ import { classMap } from 'lit/directives/class-map.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
-import { ToastRegionBase } from '@adobe/spectrum-wc-core/components/toast/ToastRegion.base.js';
 import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast/ToastQueue.js';
+import { ToastRegionBase } from '@adobe/spectrum-wc-core/components/toast/ToastRegion.base.js';
 import type { ToastQueueEntry } from '@adobe/spectrum-wc-core/components/toast/ToastRegion.types.js';
 
 import { uniqueId } from '../../utils/id.js';
