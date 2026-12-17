@@ -47,7 +47,7 @@
 
 .swc-AiButton {
   /* Medium size. The size rules below override these. */
-  --_swc-ai-button-min-block-size: token("component-height-100");
+  --_swc-ai-button-min-block-size: token("base-height-medium");
   --_swc-ai-button-edge-to-text: token("base-padding-horizontal-medium");
   --_swc-ai-button-gap: token("base-gap-medium");
   --_swc-ai-button-font-size: token("font-size-100");
@@ -312,7 +312,7 @@
    ───────────────────────────────────────────────────────────────────────────── */
 
 :host([size="l"]) .swc-AiButton {
-  --_swc-ai-button-min-block-size: token("component-height-200");
+  --_swc-ai-button-min-block-size: token("base-height-large");
   --_swc-ai-button-edge-to-text: token("base-padding-horizontal-large");
   --_swc-ai-button-gap: token("base-gap-large");
   --_swc-ai-button-font-size: token("font-size-200");
@@ -325,7 +325,7 @@
 }
 
 :host([size="xl"]) .swc-AiButton {
-  --_swc-ai-button-min-block-size: token("component-height-300");
+  --_swc-ai-button-min-block-size: token("base-height-extra-large");
   --_swc-ai-button-edge-to-text: token("base-padding-horizontal-extra-large");
   --_swc-ai-button-gap: token("base-gap-extra-large");
   --_swc-ai-button-font-size: token("font-size-300");

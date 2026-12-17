@@ -123,7 +123,7 @@
 
 :host([type="card"]) .swc-UserMessage-gallery::slotted(*) {
   --swc-upload-attachment-card-min-block-size: 64px;
-  --swc-upload-attachment-card-thumbnail-size: token("thumbnail-size-300");
+  --swc-upload-attachment-card-thumbnail-size: token("visual-size-300");
 
   box-sizing: border-box;
   aspect-ratio: auto;

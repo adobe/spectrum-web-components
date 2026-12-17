@@ -439,10 +439,10 @@ html`
 
 - [x] Map size tokens to `var(--swc-infield-button-*, token("..."))`. M is the Figma reference size, not a component default (`noDefaultSize: true`).
   **Phase 5 confirmed token mapping** (from spectrum-two.css; replaces speculative plan entries):
-  - Size M (reference): height/width `token("component-height-100")`, border-radius `token("corner-radius-100")` (not `corner-radius-small-size-medium` — spectrum-two.css is authoritative). No edge-to-fill padding (fill wrapper dropped).
-  - Size S: `:host([size="s"])` → `token("component-height-75")`, icon `token("workflow-icon-small")`
-  - Size L: `:host([size="l"])` → `token("component-height-200")`, icon `token("workflow-icon-large")`
-  - Size XL: `:host([size="xl"])` → `token("component-height-300")`, icon `token("workflow-icon-extra-large")`
+  - Size M (reference): height/width `token("base-height-medium")`, border-radius `token("corner-radius-100")` (not `corner-radius-small-size-medium` — spectrum-two.css is authoritative). No edge-to-fill padding (fill wrapper dropped).
+  - Size S: `:host([size="s"])` → `token("base-height-small")`, icon `token("workflow-icon-small")`
+  - Size L: `:host([size="l"])` → `token("base-height-large")`, icon `token("workflow-icon-large")`
+  - Size XL: `:host([size="xl"])` → `token("base-height-extra-large")`, icon `token("workflow-icon-extra-large")`
 - [x] Map visual states to `token()`:
   - Default: background `token("gray-100")`, icon `token("neutral-content-color-default")`
   - Hover: background `token("gray-200")`, icon `token("neutral-content-color-hover")`
