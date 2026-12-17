@@ -2,131 +2,127 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 <Meta title="Customization/Theme and scales" />
 
+{/* page-type: how-to */}
+
 # Theme and scales
 
-The theme and scale context classes and methods replace the features previously offered via `<sp-theme>`.
+Set the color theme and scale for your whole app, one section, or one element, using the classes that replace `<sp-theme>`.
 
-Be sure to review the [Getting started guide](/docs/guides-customization-getting-started--docs) for instructions on how to include the required stylesheet.
+- **For:** application developers
+- **Time:** about 10 minutes
+- **Before you start:** load `swc.css` as shown in [Get started](/docs/learn-about-swc-get-started--docs)
 
-## Themes
+Without any class, your app uses the light theme and the medium scale.
 
-Spectrum 2 supports a `light` and `dark` theme. Corresponding color values are expressed via custom properties using the `light-dark()` CSS function.
+## Set the color theme
 
-By default, the application will be set to the `light` theme.
+Spectrum 2 color tokens use the CSS `light-dark()` function, so the theme class only sets `color-scheme`.
 
-Preview component theme color changes via the toolbar at the top of this page.
+| Class                 | Sets                       | Use for                   |
+| --------------------- | -------------------------- | ------------------------- |
+| `swc-theme--light`    | `color-scheme: light`      | Light theme (the default) |
+| `swc-theme--dark`     | `color-scheme: dark`       | Dark theme                |
+| `swc-theme--adaptive` | `color-scheme: light dark` | Following the OS setting  |
 
-### Theme classes
+1. Add `swc-theme` and one theme class to the root element.
 
-You can change your application, a section, or an element to an alternate theme by including both the `swc-theme` class and a theme class.
+   ```html
+   <html class="swc-theme swc-theme--dark"></html>
+   ```
 
-- `.swc-theme--dark` sets `color-scheme: dark`
-- `.swc-theme--light` sets `color-scheme: light`
-- `.swc-theme--adaptive` sets `color-scheme: light dark` and adapts to the user's OS setting
+2. To give one region a different theme, add both classes to that region's element.
 
-### Theme examples
+   ```html
+   <div class="swc-theme swc-theme--dark">
+     <div class="swc-theme swc-theme--light"></div>
+   </div>
+   ```
 
-```html
-<!-- Default app theme - light -->
-<html></html>
+You should see the matching `color-scheme` value on each element in the browser's **Computed** styles. On this site, the **Theme** toolbar at the top of the page previews each theme.
 
-<!-- Dark app theme -->
-<html class="swc-theme swc-theme--dark"></html>
+## Set the scale
 
-<!-- Adaptive app theme -->
-<html class="swc-theme swc-theme--adaptive"></html>
+Scale changes `font-size` and spacing values. Medium suits desktop, and large suits mobile.
 
-<!-- Nested theme switching -->
-<div class="swc-theme swc-theme--dark">
-  <div class="swc-theme swc-theme--light"></div>
-</div>
-```
+| Class              | Scale            |
+| ------------------ | ---------------- |
+| `swc-theme--sizeM` | Medium (default) |
+| `swc-theme--sizeL` | Large            |
 
-## Scale contexts
+1. Add `swc-theme` and one scale class to the root element.
 
-There are two scale contexts available: `medium` (aka desktop) and `large` (aka mobile). Scales apply to properties such as `font-size` and spacing-related values.
+   ```html
+   <html class="swc-theme swc-theme--sizeL"></html>
+   ```
 
-By default, the application is set to use a medium scaling context.
+2. To give one region a different scale, add both classes to that region's element.
 
-Preview component scale changes via the toolbar at the top of the page.
+   ```html
+   <div class="swc-theme swc-theme--sizeL">
+     <div class="swc-theme swc-theme--sizeM"></div>
+   </div>
+   ```
 
-### Scale classes
+You should see larger text and spacing inside each `swc-theme--sizeL` element.
 
-You can change your application, a section, or an element to use an alternate scale by including both the `swc-theme` class and a scale class.
+## Switch the scale responsively
 
-- `.swc-theme--sizeM` uses the medium scale
-- `.swc-theme--sizeL` uses the large scale
+Set `--swc-theme-size` inside a media query or container query instead of adding a class. When you target your own selector, that element must also have the `swc-theme` class.
 
-You can also change the scale responsively. See the examples below.
+1. To switch the whole app, set the property on `:root` and `.swc-theme`.
 
-### Scale examples
+   ```css
+   /* Swap the entire app to large below a 600px breakpoint */
+   @media (max-width: 600px) {
+     :root,
+     .swc-theme {
+       --swc-theme-size: var(--swc-theme--sizeL);
+     }
+   }
+   ```
 
-Option one is to alter scale appearance via classes.
+2. To switch one region, set the property on your own selector.
 
-```html
-<!-- Default app scale - medium -->
-<html></html>
+   ```css
+   /* .my-section-large must also have the swc-theme class */
+   .my-section-large {
+     @container (inline-size < 30ch) {
+       --swc-theme-size: var(--swc-theme--sizeL);
+     }
+   }
+   ```
 
-<!-- Large app scale -->
-<html class="swc-theme swc-theme--sizeL"></html>
+3. To switch inside your own custom element, set the property on `:host`. The custom element must also have the `swc-theme` class.
 
-<!-- Nested scale switching -->
-<div class="swc-theme swc-theme--sizeL">
-  <div class="swc-theme swc-theme--sizeM"></div>
-</div>
-```
+   ```css
+   @container (inline-size < 30ch) {
+     :host {
+       --swc-theme-size: var(--swc-theme--sizeL);
+     }
+   }
+   ```
 
-Alternatively, you can switch the scale context within a media query for the entire application.
+You should see the scale change when the viewport or container crosses the breakpoint.
 
-```css
-/* Swap entire app to Large below 600px breakpoint */
-@media (max-width: 600px) {
-  :root,
-  .swc-theme {
-    --swc-theme-size: var(--swc-theme--sizeL);
-  }
-}
-```
+## Add your own scaling values
 
-You can also do this if you use a custom class or other selector on a section or specific element, but **you must include** the `swc-theme` class on the targeted element. This allows you to change the scale via any valid CSS selector and querying method.
-
-```css
-/* .my-section-large must also have the class .swc-theme */
-.my-section-large {
-  @container (inline-size < 30ch) {
-    --swc-theme-size: var(--swc-theme--sizeL);
-  }
-}
-
-/* Also available for extension inside custom elements
-<custom-element> must also have the class .swc-theme */
-@container (inline-size < 30ch) {
-  :host {
-    --swc-theme-size: var(--swc-theme--sizeL);
-  }
-}
-```
-
-### How dynamic scaling works
-
-Dynamic scaling is available via all provided design tokens, which include values for desktop (`medium`) and mobile (`large`) contexts.
-
-These are processed into a format like the following:
+Every scaling token holds a medium and a large value. The value that matches the current scale becomes the computed value, through [cyclic dependency toggles](https://kizu.dev/cyclic-toggles/).
 
 ```css
 --swc-font-size-100: var(--swc-theme--sizeM, 14px) var(--swc-theme--sizeL, 17px);
 ```
 
-Due to a bit of CSS magic that relies upon [cyclic dependency toggles](https://kizu.dev/cyclic-toggles/), the value that corresponds to the current value of `--swc-theme` becomes the computed value.
+1. Write your property in the same form, with the medium value first and the large value second.
 
-### Setting up custom dynamic scaling values
+   ```css
+   .element {
+     margin-block: var(--swc-theme--sizeM, 1rem)
+       var(--swc-theme--sizeL, 1.25rem);
+   }
+   ```
 
-To create custom dynamic scaling values, provide values for both sizes within your property definition.
+You should see `1rem` in the **Computed** styles at the medium scale, and `1.25rem` at the large scale.
 
-In this example, the value `1rem` is used for the medium scale, and the value `1.25rem` is used for the large scale.
+## Next step
 
-```css
-.element {
-  margin-block: var(--swc-theme--sizeM, 1rem) var(--swc-theme--sizeL, 1.25rem);
-}
-```
+Load the Spectrum 2 font with [Fonts](/docs/guides-customization-fonts--docs).
