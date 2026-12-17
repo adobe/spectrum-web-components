@@ -11,7 +11,7 @@
  */
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { AvatarBase } from '@adobe/spectrum-wc-core/components/avatar';
+import { AvatarBase } from '@adobe/spectrum-wc-core/components/avatar/Avatar.base.js';
 
 import styles from './avatar.css';
 
@@ -40,6 +40,8 @@ import styles from './avatar.css';
  * @cssprop --swc-avatar-opacity-disabled - Opacity when the avatar is disabled.
  */
 export class Avatar extends AvatarBase {
+  public static override readonly tagName = 'swc-avatar';
+
   // ──────────────────────────────
   //     RENDERING & STYLING
   // ──────────────────────────────

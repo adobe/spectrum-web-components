@@ -13,7 +13,7 @@
 import { CSSResultArray, html, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 
 import styles from './user-message.css';
 
@@ -30,6 +30,8 @@ export type UserMessageType = 'copy' | 'card' | 'media';
  * @since 2.0.0-beta.3
  */
 export class UserMessage extends SpectrumElement {
+  public static override readonly tagName = 'swc-user-message';
+
   /** Visual content type. Defaults to `copy` for message text. */
   @property({ type: String, reflect: true })
   public type: UserMessageType = 'copy';

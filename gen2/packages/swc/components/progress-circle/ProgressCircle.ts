@@ -15,12 +15,12 @@ import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
+import { ProgressCircleBase } from '@adobe/spectrum-wc-core/components/progress-circle/ProgressCircle.base.js';
 import {
   PROGRESS_CIRCLE_STATIC_COLORS,
-  ProgressCircleBase,
   type ProgressCircleStaticColor,
-} from '@adobe/spectrum-wc-core/components/progress-circle';
-import { capitalize } from '@adobe/spectrum-wc-core/utils/index.js';
+} from '@adobe/spectrum-wc-core/components/progress-circle/ProgressCircle.types.js';
+import { capitalize } from '@adobe/spectrum-wc-core/utils.js';
 
 import styles from './progress-circle.css';
 
@@ -44,6 +44,8 @@ import styles from './progress-circle.css';
  * @cssprop --swc-progress-circle-thickness - Stroke width of the circle rings, as a length such as 4px. The rings grow inward, so the circle keeps its size.
  */
 export class ProgressCircle extends ProgressCircleBase {
+  public static override readonly tagName = 'swc-progress-circle';
+
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────

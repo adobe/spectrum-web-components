@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
@@ -18,9 +17,10 @@ import {
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
-import { ProgressCircle } from '@adobe/spectrum-wc/progress-circle';
-import { PROGRESS_CIRCLE_VALID_SIZES } from '@adobe/spectrum-wc-core/components/progress-circle';
+import { ProgressCircle } from '@adobe/spectrum-wc/components/progress-circle.js';
+import { PROGRESS_CIRCLE_VALID_SIZES } from '@adobe/spectrum-wc-core/components/progress-circle/ProgressCircle.types.js';
 
 import '@adobe/spectrum-wc/components/progress-circle/swc-progress-circle.js';
 
@@ -80,11 +80,10 @@ export const SizesTest: Story = {
       'swc-progress-circle'
     );
 
-    await step('renders expected size attributes', async () => {
-      circles.forEach((circle) => {
-        const size = circle.getAttribute('size');
-        expect(size, `progress circle has a size attribute`).toBeTruthy();
-      });
+    await step('renders every size example', async () => {
+      expect(
+        circles.map((circle) => circle.getAttribute('size')).sort()
+      ).toEqual(['l', 'm', 's']);
     });
   },
 };
@@ -97,18 +96,21 @@ export const StaticColorsTest: Story = {
       'swc-progress-circle[static-color]'
     );
 
-    await step('reflects expected static-color attribute values', async () => {
-      circles.forEach((circle) => {
-        const staticColor = circle.getAttribute('static-color');
-        expect(
-          staticColor,
-          'progress circle has a static-color attribute'
-        ).toBeTruthy();
-        expect(
-          ['white', 'black'],
-          `static-color "${staticColor}" is a valid value`
-        ).toContain(staticColor);
-      });
+    await step('renders both static colors at every size', async () => {
+      const combinations = circles
+        .map(
+          (circle) =>
+            `${circle.getAttribute('static-color')}:${circle.getAttribute('size')}`
+        )
+        .sort();
+      expect(combinations).toEqual([
+        'black:l',
+        'black:m',
+        'black:s',
+        'white:l',
+        'white:m',
+        'white:s',
+      ]);
     });
   },
 };

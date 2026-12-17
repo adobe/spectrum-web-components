@@ -15,13 +15,13 @@ import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { when } from 'lit/directives/when.js';
 
+import { BadgeBase } from '@adobe/spectrum-wc-core/components/badge/Badge.base.js';
 import {
   BADGE_VALID_SIZES,
   BADGE_VARIANTS,
   BADGE_VARIANTS_COLOR,
-  BadgeBase,
   type BadgeVariant,
-} from '@adobe/spectrum-wc-core/components/badge';
+} from '@adobe/spectrum-wc-core/components/badge/Badge.types.js';
 
 import styles from './badge.css';
 
@@ -60,6 +60,8 @@ import styles from './badge.css';
  * @cssprop --swc-badge-outline-label-icon-color - Label and icon color override for the outline variant.
  */
 export class Badge extends BadgeBase {
+  public static override readonly tagName = 'swc-badge';
+
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────

@@ -13,7 +13,7 @@
 import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-import { ProgressBarBase } from '@adobe/spectrum-wc-core/components/progress-bar';
+import { ProgressBarBase } from '@adobe/spectrum-wc-core/components/progress-bar/ProgressBar.base.js';
 
 import sharedStyles from '../../stylesheets/_lit-styles/linear-progress-base.css';
 import styles from './progress-bar.css';
@@ -50,6 +50,8 @@ import styles from './progress-bar.css';
  * @cssprop --swc-linear-progress-top-to-text - Spacing between the bar and the text. Defaults to the size-specific component top-to-text token.
  */
 export class ProgressBar extends ProgressBarBase {
+  public static override readonly tagName = 'swc-progress-bar';
+
   // ──────────────────────────────
   //     RENDERING & STYLING
   // ──────────────────────────────

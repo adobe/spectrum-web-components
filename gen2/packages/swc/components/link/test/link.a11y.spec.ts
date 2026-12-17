@@ -21,9 +21,8 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  * `link.css` or typography wrappers from `typography.css`.
  *
  * ARIA snapshot tests validate the accessibility tree structure.
- * aXe WCAG compliance and color contrast validation are run via
- * test-storybook (see .storybook/test-runner.ts). Both are included
- * in the `test:a11y` command.
+ * aXe WCAG compliance and color contrast validation run on every story in
+ * Vitest through addon-a11y (`yarn test`).
  */
 
 test.describe('Link - ARIA Snapshots', () => {
@@ -92,14 +91,22 @@ test.describe('Link - ARIA Snapshots', () => {
     `);
   });
 
-  test('links are keyboard focusable', async ({ page }) => {
+  test('links are reached by Tab in document order', async ({ page }) => {
     const root = await gotoStory(
       page,
       'components-link--standalone',
       'a[href]'
     );
     const anchor = root.locator('a[href]').first();
-    await anchor.focus();
+    await anchor.evaluate((element) => {
+      const start = document.createElement('button');
+      start.type = 'button';
+      start.setAttribute('data-testid', 'tab-start');
+      element.before(start);
+      start.focus();
+    });
+    await expect(root.getByTestId('tab-start')).toBeFocused();
+    await page.keyboard.press('Tab');
     await expect(anchor).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(anchor).not.toBeFocused();

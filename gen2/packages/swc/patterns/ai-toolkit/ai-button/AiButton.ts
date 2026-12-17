@@ -16,11 +16,9 @@ import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
-import {
-  ButtonBase,
-  type ButtonSize,
-} from '@adobe/spectrum-wc-core/components/button';
-import { validateEnum } from '@adobe/spectrum-wc-core/utils';
+import { ButtonBase } from '@adobe/spectrum-wc-core/components/button/Button.base.js';
+import { type ButtonSize } from '@adobe/spectrum-wc-core/components/button/Button.types.js';
+import { validateEnum } from '@adobe/spectrum-wc-core/utils.js';
 import { Icon_AIChatConversation } from '@adobe/spectrum-wc-icons/AIChatConversation.js';
 import { Icon_AIExpand } from '@adobe/spectrum-wc-icons/AIExpand.js';
 import { Icon_AIFill } from '@adobe/spectrum-wc-icons/AIFill.js';
@@ -107,6 +105,8 @@ export type AiButtonSize = (typeof AI_BUTTON_VALID_SIZES)[number];
  * <swc-ai-button accessible-label="Ask AI"></swc-ai-button>
  */
 export class AiButton extends ButtonBase {
+  public static override readonly tagName = 'swc-ai-button';
+
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────

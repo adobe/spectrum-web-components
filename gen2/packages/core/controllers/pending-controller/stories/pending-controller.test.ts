@@ -29,9 +29,9 @@
  * same internal button after the re-render.
  */
 
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { ensureDocumentHasFocus } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import './demo-hosts.js';
 

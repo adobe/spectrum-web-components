@@ -161,16 +161,25 @@ export function extractStoryExamples(
   ).test(source);
   const meta = source.match(/\bconst\s+meta(?:\s*:\s*[^=]+)?\s*=\s*\{/);
   const metaStart = meta ? meta.index + meta[0].length - 1 : -1;
-  const defaultRender = meta
-    ? objectProperties(
-        source.slice(metaStart, balancedEnd(source, metaStart))
-      ).get('render')
-    : '';
+  const metaProps = meta
+    ? objectProperties(source.slice(metaStart, balancedEnd(source, metaStart)))
+    : new Map();
+  const defaultRender = metaProps.get('render') ?? '';
   const usesDefaultHelper =
-    hasHelper &&
-    /^\(?\s*(\w+)\s*\)?\s*=>\s*template\(\s*\1\s*\)$/.test(defaultRender ?? '');
+    !defaultRender ||
+    (hasHelper &&
+      /^\(?\s*(\w+)\s*\)?\s*=>\s*template\(\s*\1\s*\)$/.test(defaultRender));
   const context = Object.create(null);
   context.args = Object.create(null);
+  const metaArgsRaw = metaProps.get('args');
+  if (metaArgsRaw) {
+    for (const [key, expr] of objectProperties(metaArgsRaw)) {
+      const value = literal(expr, context);
+      if (value !== unknown) {
+        context.args[key] = value;
+      }
+    }
+  }
   const templates = [];
   for (const match of topLevelMatches(source, /\bconst\s+(\w+)\s*=\s*/g)) {
     const parsed = literalAt(source, match.index + match[0].length, context);

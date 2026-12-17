@@ -16,8 +16,16 @@ export async function extractIcons({ rootDir = defaultRootDir } = {}) {
   const [workflow, ui] = await Promise.all([
     readFile(join(rootDir, 'gen2/packages/icons/src/manifest.ts'), 'utf8'),
     readFile(
-      join(rootDir, 'gen2/packages/swc/components/ui-icons/icon-set/index.ts'),
+      join(rootDir, 'gen2/packages/swc/components/ui-icons/icon-set.ts'),
       'utf8'
+    ).catch(() =>
+      readFile(
+        join(
+          rootDir,
+          'gen2/packages/swc/components/ui-icons/icon-set/index.ts'
+        ),
+        'utf8'
+      )
     ),
   ]);
   const icons = [];

@@ -370,7 +370,7 @@ spacing:
 
 ## Overview
 
-This is the official `DESIGN.md` specification and UI agent contract for **Adobe Spectrum 2** implemented by `@adobe/spectrum-wc` (`v2.0.0-beta.7`, `swc-*` custom elements) and `@adobe/spectrum-wc-icons` (`v2.0.0-beta.7`).
+This is the official `DESIGN.md` specification and UI agent contract for **Adobe Spectrum 2** implemented by `@adobe/spectrum-wc` (`v2.0.0-beta.8`, `swc-*` custom elements) and `@adobe/spectrum-wc-icons` (`v2.0.0-beta.8`).
 
 > ⚠️ **Important:** This document defines the **Spectrum 2 product application UI contract** for `@adobe/spectrum-wc`. It does **not** describe Adobe marketing websites (`adobe.com` landing pages, promotional campaigns, or editorial layouts) and it does **not** describe legacy Spectrum 1 (`@spectrum-web-components/*` / `sp-*`). Never apply scraped marketing styles or Gen 1 conventions to Spectrum 2 interfaces.
 
@@ -462,9 +462,9 @@ Spectrum 2 communicates depth through purposeful surface contrast and restrained
 
 ## Components and composition
 
-`@adobe/spectrum-wc` currently ships **34 core custom elements** and **15 AI Toolkit pattern elements** (plus CSS utilities for `.swc-Link`, typography, and `global-elements.css`), paired with **417 workflow icons** in `@adobe/spectrum-wc-icons` and **10 optical UI icons** in `<swc-ui-icon>`.
+`@adobe/spectrum-wc` currently ships **35 core custom elements** and **15 AI Toolkit pattern elements** (plus CSS utilities for `.swc-Link`, typography, and `global-elements.css`), paired with **417 workflow icons** in `@adobe/spectrum-wc-icons` and **10 optical UI icons** in `<swc-ui-icon>`.
 
-- **Core components**: `<swc-accordion>`, `<swc-accordion-item>`, `<swc-action-button>`, `<swc-action-group>`, `<swc-asset>`, `<swc-avatar>`, `<swc-badge>`, `<swc-button>`, `<swc-button-group>`, `<swc-card>`, `<swc-close-button>`, `<swc-color-handle>`, `<swc-color-loupe>`, `<swc-divider>`, `<swc-dropzone>`, `<swc-icon>`, `<swc-illustrated-message>`, `<swc-infield-button>`, `<swc-menu>`, `<swc-menu-item>`, `<swc-meter>`, `<swc-popover>`, `<swc-progress-bar>`, `<swc-progress-circle>`, `<swc-radio>`, `<swc-radio-group>`, `<swc-status-light>`, `<swc-tab>`, `<swc-tab-panel>`, `<swc-tabs>`, `<swc-text-field>`, `<swc-thumbnail>`, `<swc-tooltip>`, `<swc-ui-icon>`
+- **Core components**: `<swc-accordion>`, `<swc-accordion-item>`, `<swc-action-button>`, `<swc-action-group>`, `<swc-asset>`, `<swc-avatar>`, `<swc-badge>`, `<swc-button>`, `<swc-button-group>`, `<swc-card>`, `<swc-close-button>`, `<swc-color-handle>`, `<swc-color-loupe>`, `<swc-divider>`, `<swc-dropzone>`, `<swc-icon>`, `<swc-illustrated-message>`, `<swc-infield-button>`, `<swc-menu>`, `<swc-menu-item>`, `<swc-menu-separator>`, `<swc-meter>`, `<swc-popover>`, `<swc-progress-bar>`, `<swc-progress-circle>`, `<swc-radio>`, `<swc-radio-group>`, `<swc-status-light>`, `<swc-tab>`, `<swc-tab-panel>`, `<swc-tabs>`, `<swc-text-field>`, `<swc-thumbnail>`, `<swc-tooltip>`, `<swc-ui-icon>`
 - **AI Toolkit patterns**: `<swc-ai-button>`, `<swc-conversation-thread>`, `<swc-conversation-turn>`, `<swc-message-feedback>`, `<swc-message-sources>`, `<swc-pixel-loader>`, `<swc-prompt-field>`, `<swc-response-status>`, `<swc-response-status-step>`, `<swc-suggestion-group>`, `<swc-suggestion-item>`, `<swc-system-message>`, `<swc-thread-alert>`, `<swc-upload-attachment>`, `<swc-user-message>`
 
 ### Registration and composition rules

@@ -14,12 +14,12 @@ import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
+import { MeterBase } from '@adobe/spectrum-wc-core/components/meter/Meter.base.js';
 import {
   METER_VARIANTS,
-  MeterBase,
   type MeterVariant,
-} from '@adobe/spectrum-wc-core/components/meter';
-import { stringAttribute } from '@adobe/spectrum-wc-core/utils';
+} from '@adobe/spectrum-wc-core/components/meter/Meter.types.js';
+import { stringAttribute } from '@adobe/spectrum-wc-core/utils.js';
 
 import sharedStyles from '../../stylesheets/_lit-styles/linear-progress-base.css';
 import styles from './meter.css';
@@ -52,6 +52,8 @@ import styles from './meter.css';
  * @cssprop --swc-linear-progress-top-to-text - Spacing between the bar and the text. Defaults to the size-specific component top-to-text token.
  */
 export class Meter extends MeterBase {
+  public static override readonly tagName = 'swc-meter';
+
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────

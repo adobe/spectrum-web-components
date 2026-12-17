@@ -13,7 +13,7 @@
 import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 
-import { ColorLoupeBase } from '@adobe/spectrum-wc-core/components/color-loupe';
+import { ColorLoupeBase } from '@adobe/spectrum-wc-core/components/color-loupe/ColorLoupe.base.js';
 
 import opacityCheckerboardStyles from '../../stylesheets/_lit-styles/opacity-checkerboard.css';
 import styles from './color-loupe.css';
@@ -31,6 +31,8 @@ import styles from './color-loupe.css';
  * <swc-color-loupe open color="rgba(0, 128, 255, 0.7)"></swc-color-loupe>
  */
 export class ColorLoupe extends ColorLoupeBase {
+  public static override readonly tagName = 'swc-color-loupe';
+
   // ──────────────────────────────
   //     RENDERING & STYLING
   // ──────────────────────────────

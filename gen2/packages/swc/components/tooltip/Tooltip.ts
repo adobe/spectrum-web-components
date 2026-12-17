@@ -11,8 +11,9 @@
  */
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { TooltipBase } from '@adobe/spectrum-wc-core/components/tooltip';
+import { TooltipBase } from '@adobe/spectrum-wc-core/components/tooltip/Tooltip.base.js';
 
+import anchoredOverlayStyles from '../../stylesheets/_lit-styles/anchored-overlay.css';
 import styles from './tooltip.css';
 
 /**
@@ -35,12 +36,14 @@ import styles from './tooltip.css';
  * @fires swc-after-close - Dispatched after the tooltip finishes closing, once the transition completes.
  */
 export class Tooltip extends TooltipBase {
+  public static override readonly tagName = 'swc-tooltip';
+
   // ──────────────────────────────
   //     RENDERING & STYLING
   // ──────────────────────────────
 
   public static override get styles(): CSSResultArray {
-    return [styles];
+    return [anchoredOverlayStyles, styles];
   }
 
   // The tip is static in the template, so resolve it once and cache it.

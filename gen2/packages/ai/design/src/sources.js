@@ -437,7 +437,10 @@ export async function loadDesignSources({ rootDir = DEFAULT_ROOT_DIR } = {}) {
     readFile(join(swcDir, 'dist/custom-elements.json'), 'utf8'),
     readFile(join(iconsDir, 'src/manifest.ts'), 'utf8'),
     readFile(join(iconsDir, 'icon-source/icon-source.json'), 'utf8'),
-    readFile(join(swcDir, 'components/ui-icons/icon-set/index.ts'), 'utf8'),
+    readFile(join(swcDir, 'components/ui-icons/icon-set.ts'), 'utf8').catch(
+      () =>
+        readFile(join(swcDir, 'components/ui-icons/icon-set/index.ts'), 'utf8')
+    ),
     readFile(join(swcDir, 'components/ui-icons/ui-icons.types.ts'), 'utf8'),
     readFile(
       join(swcDir, 'components/ui-icons/icon-source/icon-source.json'),

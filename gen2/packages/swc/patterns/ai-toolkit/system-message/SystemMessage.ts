@@ -12,7 +12,7 @@
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 
 import styles from './system-message.css';
 
@@ -40,6 +40,8 @@ import styles from './system-message.css';
  * @since 2.0.0-beta.3
  */
 export class SystemMessage extends SpectrumElement {
+  public static override readonly tagName = 'swc-system-message';
+
   public static override get styles(): CSSResultArray {
     return [styles];
   }

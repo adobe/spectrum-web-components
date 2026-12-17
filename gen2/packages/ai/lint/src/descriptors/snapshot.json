@@ -1086,8 +1086,7 @@
         "cssProperties": [
           "--swc-dropzone-background-color",
           "--swc-dropzone-border-color",
-          "--swc-dropzone-padding",
-          "--swc-illustrated-message-illustration-color"
+          "--swc-dropzone-padding"
         ],
         "events": [
           "swc-dropzone-should-accept",
@@ -1157,6 +1156,7 @@
           "--swc-illustrated-message-illustration-block-size",
           "--swc-illustrated-message-illustration-color",
           "--swc-illustrated-message-illustration-to-content",
+          "--swc-illustrated-message-content-to-actions",
           "--swc-illustrated-message-heading-font-size",
           "--swc-illustrated-message-heading-line-height",
           "--swc-illustrated-message-description-font-size",
@@ -1286,7 +1286,7 @@
             "values": null
           }
         ],
-        "cssProperties": [],
+        "cssProperties": ["--swc-menu-item-padding-inline"],
         "events": [
           "swc-open",
           "swc-after-open",
@@ -1340,7 +1340,7 @@
           "--swc-menu-item-thumbnail-size"
         ],
         "events": [],
-        "modulePath": "components/menu/MenuItem.ts",
+        "modulePath": "components/menu-item/MenuItem.ts",
         "slots": [
           {
             "name": "label"
@@ -1356,6 +1356,14 @@
           }
         ],
         "tagName": "swc-menu-item"
+      },
+      "swc-menu-separator": {
+        "attributes": [],
+        "cssProperties": [],
+        "events": [],
+        "modulePath": "components/menu-separator/MenuSeparator.ts",
+        "slots": [],
+        "tagName": "swc-menu-separator"
       },
       "swc-message-feedback": {
         "attributes": [
@@ -2538,7 +2546,7 @@
             "values": null
           }
         ],
-        "cssProperties": ["--swc-tabs-indicator-color"],
+        "cssProperties": ["--swc-tabs-gap", "--swc-tabs-indicator-color"],
         "events": ["change"],
         "modulePath": "components/tabs/Tabs.ts",
         "slots": [

@@ -11,7 +11,7 @@
  */
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { TabBase } from '@adobe/spectrum-wc-core/components/tabs';
+import { TabBase } from '@adobe/spectrum-wc-core/components/tabs/Tab.base.js';
 
 import styles from './tab.css';
 
@@ -38,6 +38,8 @@ import styles from './tab.css';
  * <swc-tab tab-id="settings">Settings</swc-tab>
  */
 export class Tab extends TabBase {
+  public static override readonly tagName = 'swc-tab';
+
   // ─────────────────────────────
   //     RENDERING & STYLING
   // ─────────────────────────────

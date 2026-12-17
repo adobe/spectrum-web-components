@@ -371,7 +371,7 @@ describe('@adobe/spectrum-wc-storybook-mcp', () => {
         guideRes.body.result.content[0].text,
         /# Learn about SWC\/Get started/
       );
-      assert.match(guideRes.body.result.content[0].text, /swc-theme--dark/);
+      assert.match(guideRes.body.result.content[0].text, /swc-theme--adaptive/);
 
       const missRes = await postMcp(handler, {
         jsonrpc: '2.0',

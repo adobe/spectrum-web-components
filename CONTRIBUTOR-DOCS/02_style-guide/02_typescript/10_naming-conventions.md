@@ -187,7 +187,7 @@ Files use **PascalCase** for the component name and a dot-separated suffix that 
 | Concrete class | `{Component}.ts` | `Badge.ts` |
 | Types | `{Component}.types.ts` | `Badge.types.ts` |
 | Styles | `{component}.css` (lowercase) | `badge.css` |
-| Index | `index.ts` | `index.ts` |
+| Barrel | `{component}.ts` next to the `{component}/` folder (lowercase) | `badge.ts` |
 | Tests | `{component}.test.ts` (lowercase) | `badge.test.ts` |
 | A11y tests | `{component}.a11y.spec.ts` (lowercase) | `badge.a11y.spec.ts` |
 | Stories | `{component}.stories.ts` (lowercase) | `badge.stories.ts` |
@@ -219,13 +219,15 @@ Custom element tags use the `swc-` prefix with lowercase kebab-case.
 | Progress Circle | `swc-progress-circle` |
 | Alert Banner | `swc-alert-banner` |
 
+The concrete class declares its tag as a static `tagName` field. See [Element registration](01_file-organization.md#element-registration).
+
 ```ts
 // ✅ Good
-defineElement('swc-badge', Badge);
+public static override readonly tagName = 'swc-badge';
 
-// ❌ Bad — no prefix
-defineElement('badge', Badge);
+// ❌ Bad: no prefix
+public static override readonly tagName = 'badge';
 
-// ❌ Bad — camelCase
-defineElement('swcBadge', Badge);
+// ❌ Bad: camelCase
+public static override readonly tagName = 'swcBadge';
 ```

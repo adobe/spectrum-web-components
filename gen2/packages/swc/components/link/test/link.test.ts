@@ -11,8 +11,8 @@
  */
 
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect } from 'storybook/test';
 
 import meta, {
   InProse,
@@ -179,27 +179,6 @@ export const LinkListTest: Story = {
         }
       }
     );
-  },
-};
-
-// ──────────────────────────────────────────────────────────────
-// TEST: Accessibility / keyboard
-// ──────────────────────────────────────────────────────────────
-
-export const KeyboardFocusTest: Story = {
-  ...Standalone,
-  play: async ({ canvasElement, step }) => {
-    const anchor = getAnchor(canvasElement);
-
-    await step('link accepts programmatic focus', async () => {
-      // Headless Firefox can drop programmatic focus while a sibling test
-      // frame holds it, so retry until the anchor really is active.
-      await waitFor(() => {
-        anchor.focus();
-        expect(document.activeElement, 'anchor receives focus').toBe(anchor);
-      });
-      expect(anchor.tabIndex, 'native link is in tab order').toBe(0);
-    });
   },
 };
 

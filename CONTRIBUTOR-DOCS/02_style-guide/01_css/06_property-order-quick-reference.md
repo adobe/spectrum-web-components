@@ -61,15 +61,14 @@ From [badge.css](../../../gen2/packages/swc/components/badge/badge.css):
 .swc-Badge {
   /* Custom properties first (definitions) */
   --_swc-badge-border-width: token("border-width-200");
-  --_swc-badge-padding-block: var(--swc-badge-padding-block, token("component-padding-vertical-100"));
-  --_swc-badge-padding-inline-start: var(--swc-badge-padding-inline-start, var(--swc-badge-padding-inline, token("component-edge-to-text-100")));
-  --_swc-badge-padding-inline: var(--swc-badge-padding-inline, token("component-edge-to-text-100"));
-  --_swc-badge-line-height: var(--swc-badge-line-height, token("line-height-font-size-100"));
+  --_swc-badge-padding-block: var(--swc-badge-padding-block, token("base-padding-vertical-medium"));
+  --_swc-badge-padding-inline-start: var(--swc-badge-padding-inline-start, var(--swc-badge-padding-inline, token("base-padding-horizontal-medium")));
+  --_swc-badge-padding-inline: var(--swc-badge-padding-inline, token("base-padding-horizontal-medium"));
 
   /* Display */
   display: inline-flex;
   /* Alignment */
-  gap: var(--swc-badge-gap, token("text-to-visual-100"));
+  gap: var(--swc-badge-gap, token("base-gap-medium"));
   align-items: center;
   /* Dimensions */
   min-block-size: var(--swc-badge-height, token("component-height-100"));
@@ -78,7 +77,7 @@ From [badge.css](../../../gen2/packages/swc/components/badge/badge.css):
   padding-inline-start: calc(var(--_swc-badge-padding-inline-start) - var(--_swc-badge-border-width));
   padding-inline-end: calc(var(--_swc-badge-padding-inline) - var(--_swc-badge-border-width));
   /* Typography */
-  color: var(--swc-badge-label-icon-color, token("white"));
+  color: var(--swc-badge-label-icon-color, token("transparent-static-white-1000"));
   /* Decoration */
   background: var(--swc-badge-background-color, token("neutral-subdued-background-color-default"));
   border: var(--_swc-badge-border-width) solid var(--swc-badge-border-color, transparent);

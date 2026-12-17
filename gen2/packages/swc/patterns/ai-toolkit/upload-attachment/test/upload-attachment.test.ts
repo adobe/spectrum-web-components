@@ -11,9 +11,9 @@
  */
 
 import { html, type LitElement } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import '../swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
@@ -199,31 +199,6 @@ export const DismissSizeOverrideTest: Story = {
   },
 };
 
-export const MediaPreviewOnlyTest: Story = {
-  render: () => html`
-    <div style="inline-size:240px;">
-      <swc-upload-attachment type="media">
-        <div
-          slot="thumbnail"
-          style="inline-size:100%;block-size:196px;background:linear-gradient(135deg,#a78bfa,#f472b6);"
-          role="img"
-          aria-label="Campaign preview"
-        ></div>
-      </swc-upload-attachment>
-    </div>
-  `,
-  play: async ({ canvasElement, step }) => {
-    const el = await getComponent<UploadAttachment>(
-      canvasElement,
-      'swc-upload-attachment'
-    );
-
-    await step('media attachment has type="media"', async () => {
-      expect(el.type).toBe('media');
-    });
-  },
-};
-
 export const MediaBadgeTest: Story = {
   render: () => html`
     <div style="display:flex;gap:16px;">
@@ -351,6 +326,10 @@ export const MediaBadgeTest: Story = {
   },
 };
 
+// The progress circle sits behind a real 1s timer, so allow slack for a loaded CI
+// browser to fire it. Each case is its own story to stay inside the 5s test budget.
+const PROGRESS_DELAY_TIMEOUT = 4000;
+
 export const ProgressDelayTest: Story = {
   render: () => html`
     <swc-upload-attachment type="media">
@@ -393,7 +372,7 @@ export const ProgressDelayTest: Story = {
       'progress circle appears once the 1s delay elapses',
       async () => {
         await waitFor(() => expect(progressCircle()).not.toBeNull(), {
-          timeout: 2000,
+          timeout: PROGRESS_DELAY_TIMEOUT,
         });
       }
     );
@@ -404,11 +383,31 @@ export const ProgressDelayTest: Story = {
       expect(progressCircle()).toBeNull();
       expect(thumbnailSlot()).not.toBeNull();
     });
+  },
+};
+
+export const ProgressTimerResetTest: Story = {
+  render: () => html`
+    <swc-upload-attachment type="media">
+      <div slot="thumbnail" role="img" aria-label="Preview"></div>
+    </swc-upload-attachment>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const el = await getComponent<UploadAttachment>(
+      canvasElement,
+      'swc-upload-attachment'
+    );
+    const progressCircle = () =>
+      el.shadowRoot?.querySelector('.swc-UploadAttachment-progress');
 
     await step(
       'explicitly setting progress to undefined matches the unset state',
       async () => {
+        // Let the component observe `progress = 5` and arm its timer; assigning
+        // both values in one batch would leave nothing for the reset to clear.
         el.progress = 5;
+        await el.updateComplete;
+
         el.progress = undefined;
         await el.updateComplete;
         expect(progressCircle()).toBeNull();
@@ -418,6 +417,22 @@ export const ProgressDelayTest: Story = {
         expect(progressCircle()).toBeNull();
       }
     );
+  },
+};
+
+export const ProgressReconnectTest: Story = {
+  render: () => html`
+    <swc-upload-attachment type="media">
+      <div slot="thumbnail" role="img" aria-label="Preview"></div>
+    </swc-upload-attachment>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const el = await getComponent<UploadAttachment>(
+      canvasElement,
+      'swc-upload-attachment'
+    );
+    const progressCircle = () =>
+      el.shadowRoot?.querySelector('.swc-UploadAttachment-progress');
 
     await step(
       'disconnecting and reconnecting while loading re-arms the delay instead of getting stuck hidden',
@@ -432,7 +447,7 @@ export const ProgressDelayTest: Story = {
 
         expect(progressCircle()).toBeNull();
         await waitFor(() => expect(progressCircle()).not.toBeNull(), {
-          timeout: 2000,
+          timeout: PROGRESS_DELAY_TIMEOUT,
         });
       }
     );

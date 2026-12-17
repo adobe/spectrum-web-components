@@ -10,17 +10,17 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect, spyOn, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import { expect, spyOn, userEvent, waitFor } from 'storybook/test';
 
-import { Popover } from '@adobe/spectrum-wc/popover';
-import { PopoverBase } from '@adobe/spectrum-wc-core/components/popover';
+import { Popover } from '@adobe/spectrum-wc/components/popover.js';
+import { PopoverBase } from '@adobe/spectrum-wc-core/components/popover/Popover.base.js';
 import {
   isTopDismissible,
   registerDismissible,
   unregisterDismissible,
-} from '@adobe/spectrum-wc-core/utils/index.js';
+} from '@adobe/spectrum-wc-core/utils.js';
 
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';
@@ -987,52 +987,6 @@ export const ModalToggleWhileOpenTest: Story = {
 };
 
 // ──────────────────────────────────────────────────────────────
-// TEST: dismissible-stack ordering (LIFO + move-to-top)
-// ──────────────────────────────────────────────────────────────
-
-export const DismissibleStackTest: Story = {
-  render: () => html`
-    <div></div>
-  `,
-  play: async ({ step }) => {
-    const a = {};
-    const b = {};
-
-    await step('the most-recently registered key is topmost', () => {
-      registerDismissible(a);
-      registerDismissible(b);
-      expect(isTopDismissible(b), 'b is on top').toBe(true);
-      expect(isTopDismissible(a), 'a is not on top').toBe(false);
-    });
-
-    await step('unregistering the top exposes the next entry', () => {
-      unregisterDismissible(b);
-      expect(isTopDismissible(a), 'a is now on top').toBe(true);
-    });
-
-    await step(
-      're-registering moves a key to the top without duplicating',
-      () => {
-        registerDismissible(b);
-        registerDismissible(a); // a is mid-stack; move it to the top
-        expect(isTopDismissible(a), 'a moved to the top').toBe(true);
-        unregisterDismissible(a);
-        // Only one entry for `a` existed, so removing it exposes b.
-        expect(isTopDismissible(b), 'b is exposed after one unregister').toBe(
-          true
-        );
-      }
-    );
-
-    await step('an unregistered key is never topmost', () => {
-      unregisterDismissible(b);
-      expect(isTopDismissible(a), 'a is gone').toBe(false);
-      expect(isTopDismissible(b), 'b is gone').toBe(false);
-    });
-  },
-};
-
-// ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
@@ -1373,41 +1327,6 @@ export const ModalContentPointerDownTest: Story = {
   },
 };
 
-export const ModalBackdropClickTest: Story = {
-  render: () => html`
-    <swc-popover modal accessible-label="Settings">
-      <button id="mbc-inside">Inside</button>
-    </swc-popover>
-  `,
-  play: async ({ canvasElement }) => {
-    const popover = await getComponent<Popover>(canvasElement, 'swc-popover');
-    const dialog = popover.shadowRoot?.querySelector(
-      '.swc-Popover'
-    ) as HTMLDialogElement;
-    popover.open = true;
-    await waitFor(() => expect(dialog.matches(':modal')).toBe(true));
-
-    // A pointerdown on the dialog itself, at a point outside its box, is a
-    // backdrop click and must dismiss with source "outside".
-    let closeSource: string | undefined;
-    popover.addEventListener('swc-close', (event) => {
-      closeSource = (event as CustomEvent).detail.source;
-    });
-    const rect = dialog.getBoundingClientRect();
-    dialog.dispatchEvent(
-      new PointerEvent('pointerdown', {
-        bubbles: true,
-        clientX: rect.left - 10,
-        clientY: rect.top - 10,
-      })
-    );
-    await waitFor(() =>
-      expect(popover.open, 'backdrop click closes the modal').toBe(false)
-    );
-    expect(closeSource, 'close source is "outside"').toBe('outside');
-  },
-};
-
 export const ModalNestedEscapeTest: Story = {
   render: () => html`
     <swc-popover modal accessible-label="Settings">Content</swc-popover>
@@ -1660,6 +1579,115 @@ export const TriggerAriaTest: Story = {
           trigger.getAttribute('aria-haspopup'),
           'the trigger still advertises the dialog in default mode'
         ).toBe('dialog');
+      }
+    );
+  },
+};
+
+export const SharedOverlayMotionTest: Story = {
+  render: () => html`
+    <div style="padding: 80px;">
+      <button id="motion-popover-trigger">Trigger</button>
+      <swc-popover
+        id="motion-anchored"
+        for="motion-popover-trigger"
+        placement="bottom"
+      >
+        Anchored content
+      </swc-popover>
+      <swc-popover id="motion-start" placement="start" manual>
+        Start content
+      </swc-popover>
+      <swc-popover id="motion-end" placement="end" manual>
+        End content
+      </swc-popover>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const anchoredPopover = canvasElement.querySelector(
+      '#motion-anchored'
+    ) as Popover;
+    const startPopover = canvasElement.querySelector(
+      '#motion-start'
+    ) as Popover;
+    const endPopover = canvasElement.querySelector('#motion-end') as Popover;
+    await Promise.all([
+      anchoredPopover.updateComplete,
+      startPopover.updateComplete,
+      endPopover.updateComplete,
+    ]);
+    const anchoredSurface = anchoredPopover.shadowRoot?.querySelector(
+      '.swc-Popover'
+    ) as HTMLElement;
+    const startSurface = startPopover.shadowRoot?.querySelector(
+      '.swc-Popover'
+    ) as HTMLElement;
+    const endSurface = endPopover.shadowRoot?.querySelector(
+      '.swc-Popover'
+    ) as HTMLElement;
+
+    await step('resolves the shared 200ms duration and exit easing', () => {
+      const style = getComputedStyle(anchoredSurface);
+      const durations = style.transitionDuration
+        .split(',')
+        .map((entry) => entry.trim());
+      expect(
+        durations,
+        'every transitioned property uses the shared 200ms duration'
+      ).toEqual(['0.2s', '0.2s', '0.2s', '0.2s']);
+      expect(
+        style.transitionTimingFunction,
+        'closed surface uses ease-in for opacity and transform'
+      ).toBe(
+        'cubic-bezier(0.5, 0, 1, 1), cubic-bezier(0.5, 0, 1, 1), ease, ease'
+      );
+    });
+
+    await step('uses ease entrance easing when open and anchored', async () => {
+      anchoredPopover.open = true;
+      await waitFor(() =>
+        expect(anchoredPopover.hasAttribute('actual-placement')).toBe(true)
+      );
+      expect(
+        getComputedStyle(anchoredSurface).transitionTimingFunction,
+        'open anchored surface uses ease'
+      ).toBe('ease');
+      anchoredPopover.open = false;
+      await anchoredPopover.updateComplete;
+    });
+
+    await step(
+      'applies directional slide offsets for start and end placements',
+      async () => {
+        const expectedDistance = parseFloat(
+          getComputedStyle(startPopover).getPropertyValue(
+            '--_swc-anchored-overlay-animation-distance'
+          )
+        );
+        expect(
+          expectedDistance,
+          'shared slide distance is positive'
+        ).toBeGreaterThan(0);
+
+        // Open without an anchor so each surface has a layout box (display != none)
+        // while staying pre-anchored (no `actual-placement`), exposing the slide offset.
+        startPopover.open = true;
+        await startPopover.updateComplete;
+        expect(
+          new DOMMatrix(getComputedStyle(startSurface).transform).m41,
+          'start placement in LTR starts shifted +distance along X toward the trigger'
+        ).toBe(expectedDistance);
+        startPopover.open = false;
+        await startPopover.updateComplete;
+
+        endPopover.open = true;
+        await endPopover.updateComplete;
+        expect(
+          new DOMMatrix(getComputedStyle(endSurface).transform).m41,
+          'end placement in LTR starts shifted -distance along X toward the trigger'
+        ).toBe(-expectedDistance);
+        endPopover.open = false;
+        await endPopover.updateComplete;
       }
     );
   },

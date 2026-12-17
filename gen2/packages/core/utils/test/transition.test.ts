@@ -11,14 +11,14 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect } from 'storybook/test';
 
 import {
   hasActiveTransition,
   maxTransitionDurationMs,
   runAfterTransition,
-} from '../index.js';
+} from '../../utils.js';
 
 export default {
   title: 'Utils/Transition/Tests',

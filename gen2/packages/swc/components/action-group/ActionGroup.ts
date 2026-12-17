@@ -13,12 +13,10 @@
 import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import {
-  ActionGroupBase,
-  type ActionGroupStaticColor,
-} from '@adobe/spectrum-wc-core/components/action-group';
-import { FocusgroupNavigationController } from '@adobe/spectrum-wc-core/controllers/index.js';
-import { resolveEnum, validateEnum } from '@adobe/spectrum-wc-core/utils';
+import { ActionGroupBase } from '@adobe/spectrum-wc-core/components/action-group/ActionGroup.base.js';
+import { type ActionGroupStaticColor } from '@adobe/spectrum-wc-core/components/action-group/ActionGroup.types.js';
+import { FocusgroupNavigationController } from '@adobe/spectrum-wc-core/controllers.js';
+import { resolveEnum, validateEnum } from '@adobe/spectrum-wc-core/utils.js';
 
 import styles from './action-group.css';
 
@@ -51,6 +49,8 @@ import styles from './action-group.css';
  * </swc-action-group>
  */
 export class ActionGroup extends ActionGroupBase {
+  public static override readonly tagName = 'swc-action-group';
+
   // ───────────────────
   //     API ADDITIONS
   // ───────────────────

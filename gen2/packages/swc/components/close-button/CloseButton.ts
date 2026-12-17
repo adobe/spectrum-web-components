@@ -14,14 +14,14 @@ import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
+import { ButtonBase } from '@adobe/spectrum-wc-core/components/button/Button.base.js';
 import {
   BUTTON_STATIC_COLORS,
-  ButtonBase,
   type ButtonStaticColor,
-} from '@adobe/spectrum-wc-core/components/button';
-import { validateEnum } from '@adobe/spectrum-wc-core/utils';
+} from '@adobe/spectrum-wc-core/components/button/Button.types.js';
+import { validateEnum } from '@adobe/spectrum-wc-core/utils.js';
 
-import '../ui-icons/swc-ui-icon.js';
+import { UiIcon } from '../ui-icons/UiIcon.js';
 
 import styles from './close-button.css';
 
@@ -60,6 +60,9 @@ import styles from './close-button.css';
  * @cssprop --swc-close-button-focus-indicator-color - Focus ring color. Defaults to the focus indicator color token.
  */
 export class CloseButton extends ButtonBase {
+  public static override readonly tagName = 'swc-close-button';
+  public static override readonly dependencies = [UiIcon];
+
   /**
    * Static color treatment for display over colored or image backgrounds.
    */

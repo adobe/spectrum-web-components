@@ -117,9 +117,11 @@ describe('Bug 1: gen2 import paths register the element', { skip }, () => {
         existsSync(source),
         `${file}: missing ${relative(ROOT, source)}`
       );
-      assert.match(
-        read(source),
-        new RegExp(`defineElement\\(\\s*['"]${tag}['"]`),
+      const sourceContent = read(source);
+      assert.ok(
+        new RegExp(`defineElement\\(\\s*['"]${tag}['"]`).test(sourceContent) ||
+          (new RegExp(`['"]${tag}['"]\\s*:\\s*\\w+`).test(sourceContent) &&
+            /\b\w+\.define\s*\(/.test(sourceContent)),
         `${relative(ROOT, source)} does not register <${tag}>`
       );
     }
@@ -308,7 +310,7 @@ describe('Bug 4: Storybook canvases become HTML examples', { skip }, () => {
     const all = blocks.join('\n');
     assert.match(
       all,
-      /<swc-button variant="primary" fill-style="fill" size="s">/
+      /<swc-button\b(?=[^>]*\bvariant="primary")(?=[^>]*\bfill-style="fill")(?=[^>]*\bsize="s")[^>]*>/
     );
     assert.match(all, /<swc-icon-add slot="icon"><\/swc-icon-add>/);
     assert.match(all, /accessible-label="Add"/);

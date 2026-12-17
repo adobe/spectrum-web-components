@@ -10,19 +10,19 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
-import { Divider } from '@adobe/spectrum-wc/divider';
+import { Divider } from '@adobe/spectrum-wc/components/divider.js';
 import {
   DIVIDER_STATIC_COLORS,
   DIVIDER_VALID_SIZES,
-} from '@adobe/spectrum-wc-core/components/divider/index.js';
+} from '@adobe/spectrum-wc-core/components/divider/Divider.types.js';
 
 import '@adobe/spectrum-wc/components/divider/swc-divider.js';
 

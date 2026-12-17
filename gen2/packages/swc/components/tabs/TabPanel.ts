@@ -11,7 +11,7 @@
  */
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { TabPanelBase } from '@adobe/spectrum-wc-core/components/tabs';
+import { TabPanelBase } from '@adobe/spectrum-wc-core/components/tabs/TabPanel.base.js';
 
 import styles from './tab-panel.css';
 
@@ -32,6 +32,8 @@ import styles from './tab-panel.css';
  * </swc-tab-panel>
  */
 export class TabPanel extends TabPanelBase {
+  public static override readonly tagName = 'swc-tab-panel';
+
   // ─────────────────────────────
   //     RENDERING & STYLING
   // ─────────────────────────────

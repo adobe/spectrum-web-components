@@ -13,9 +13,9 @@
 import { CSSResultArray, html, TemplateResult } from 'lit';
 import { queryAssignedElements } from 'lit/decorators.js';
 
-import { FocusgroupNavigationController } from '@adobe/spectrum-wc-core/controllers/index.js';
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { getActiveElement } from '@adobe/spectrum-wc-core/utils/index.js';
+import { FocusgroupNavigationController } from '@adobe/spectrum-wc-core/controllers.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
+import { getActiveElement } from '@adobe/spectrum-wc-core/utils.js';
 
 import styles from './conversation-thread.css';
 
@@ -34,6 +34,8 @@ import styles from './conversation-thread.css';
  * @since 2.0.0-beta.3
  */
 export class ConversationThread extends SpectrumElement {
+  public static override readonly tagName = 'swc-conversation-thread';
+
   @queryAssignedElements({ flatten: true, selector: 'swc-conversation-turn' })
   private _assignedTurns!: HTMLElement[];
 

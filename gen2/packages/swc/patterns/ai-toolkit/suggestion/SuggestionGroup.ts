@@ -13,7 +13,7 @@
 import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { property, queryAssignedElements } from 'lit/decorators.js';
 
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 
 import { uniqueId } from '../../../utils/id.js';
 
@@ -36,6 +36,8 @@ import styles from './suggestion-group.css';
  * @since 2.0.0-beta.3
  */
 export class SuggestionGroup extends SpectrumElement {
+  public static override readonly tagName = 'swc-suggestion-group';
+
   /**
    * Accessible name override for the host `role="group"`. When set, it takes
    * precedence over `aria-labelledby` from the heading slot.

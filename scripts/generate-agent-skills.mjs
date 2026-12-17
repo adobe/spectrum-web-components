@@ -1618,10 +1618,10 @@ function buildGettingStarted(unit, meta) {
   }
 
   const packageName = unit.dir;
-  const baseClassName = toPascalCase(packageName);
 
   if (meta.tags.includes('migrated')) {
     const tagName = unit.tagName ?? `swc-${packageName}`;
+    const baseClassName = toPascalCase(tagName.replace(/^swc-/, ''));
     // Default to the unit's real folder (e.g. `patterns/ai-toolkit/suggestion`
     // for swc-suggestion-group), not `components/<name>`, which doesn't exist
     // for patterns.
@@ -1651,7 +1651,7 @@ import '@adobe/spectrum-wc/${resolvedPackagePath}/${tagName}.js';
 To reference the \`${baseClassName}\` type, import it as a type-only import:
 
 \`\`\`typescript
-import type { ${baseClassName} } from '@adobe/spectrum-wc/${resolvedPackagePath}';
+import type { ${baseClassName} } from '@adobe/spectrum-wc/${resolvedPackagePath}.js';
 \`\`\`
 
 > The class is exposed primarily for type purposes. Extending it is possible, but the internal shape is not part of the public API — if you choose to subclass, you do so at your own risk and may need to adjust your code between releases.
@@ -1973,6 +1973,15 @@ function buildGen2DocsSkill(skillDir, { cem, examples } = {}) {
 
   const components = listGen2Units(GEN2_COMPONENTS);
   const patterns = listGen2Patterns();
+
+  // The folder name is not always the element tag (for example `ui-icons/`
+  // defines `swc-ui-icon`), so prefer the `component` declared in the story meta.
+  for (const unit of [...components, ...patterns]) {
+    const component = readStoriesMeta(unit)?.component;
+    if (component?.startsWith('swc-')) {
+      unit.tagName = component;
+    }
+  }
   const patternOverviews = listGen2PatternOverviews();
 
   // Map each unit's Storybook docs id → its generated reference path, so

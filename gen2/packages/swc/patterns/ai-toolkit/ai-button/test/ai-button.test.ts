@@ -11,13 +11,13 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
 import { Icon_AIChatConversation } from '@adobe/spectrum-wc-icons/AIChatConversation.js';
 import { Icon_AIExpand } from '@adobe/spectrum-wc-icons/AIExpand.js';
@@ -680,7 +680,7 @@ export const NestedHoverTest: Story = {
           }
         }
         @media (prefers-reduced-motion: reduce) {
-          &:hover { opacity: 0.5; }
+          &:hover { outline: 1px dotted; }
         }
       }
       .button:hover {
@@ -785,6 +785,11 @@ export const LockedStylesTest: Story = {
 
 export const AccessibleNameTest: Story = {
   ...Accessibility,
+  parameters: {
+    ...Accessibility.parameters,
+    // reason: clears the icon-only button's accessible-label, so axe's `button-name` fails by design.
+    a11y: { test: 'todo' },
+  },
   play: async ({ canvasElement, step }) => {
     const [labelled, iconOnly] = await getComponents<AiButton>(
       canvasElement,

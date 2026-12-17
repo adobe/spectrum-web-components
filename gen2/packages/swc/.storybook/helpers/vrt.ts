@@ -11,8 +11,7 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { expect } from 'storybook/test';
 
 import { staticColorSettings } from '../decorators/static-colors-demo.js';
 import { type ForcedPseudoState, forcePseudoState } from './pseudo-state.js';
@@ -38,16 +37,6 @@ export const FORCED_STATES = [
   'focus-visible',
   'active',
 ] as const satisfies readonly ForcedPseudoState[];
-
-export const renderStorybookPermutation = (
-  tagName: string,
-  fixedArgs: Record<string, unknown> = {}
-) => {
-  const { args, template } = getStorybookHelpers(tagName);
-
-  return (permutation: Record<string, unknown>) =>
-    template({ ...args, ...permutation, ...fixedArgs });
-};
 
 export const forcePseudoStates =
   (selector: string, internalSelector?: string) =>
@@ -179,6 +168,32 @@ export const verifyCustomPropertyCoverage = async ({
   await expect(coveredProperties).toEqual(
     expect.arrayContaining(documentedProperties ?? [])
   );
+};
+
+export const verifyDocumentedCustomPropertyCoverage = async ({
+  documentation,
+  propertyPrefix = '--swc-',
+  coveredProperties,
+}: {
+  documentation: string;
+  propertyPrefix?: `--${string}`;
+  coveredProperties: readonly string[];
+}) => {
+  const escapedPrefix = propertyPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(
+    `^\\|\\s*\`(${escapedPrefix}[\\w-]+)\`\\s*\\|`,
+    'gm'
+  );
+  const documentedProperties = [...documentation.matchAll(pattern)]
+    .map(([, property]) => property)
+    .sort();
+
+  await expect(documentedProperties.length).toBeGreaterThan(0);
+  await expect(documentedProperties).toHaveLength(
+    new Set(documentedProperties).size
+  );
+  await expect(coveredProperties).toHaveLength(new Set(coveredProperties).size);
+  await expect(coveredProperties).toEqual(documentedProperties);
 };
 
 /**

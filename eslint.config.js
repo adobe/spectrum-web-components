@@ -10,6 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
+import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, resolve } from 'path';
 
@@ -33,6 +34,18 @@ import globals from 'globals';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 import { swcPlugin } from '@spectrum-web-components/eslint-plugin';
+
+// Published `@adobe/spectrum-wc-core` subpaths (for example `mixins.js` or the
+// `components/*.js` wildcard), read from its export map so
+// `swc/gen2-package-imports` allows exactly these. Keys that map to `null` are
+// blocked, so they are skipped.
+const coreExportSubpaths = Object.entries(
+  JSON.parse(
+    readFileSync(resolve(__dirname, 'gen2/packages/core/package.json'), 'utf8')
+  ).exports
+)
+  .filter(([, target]) => target !== null)
+  .map(([key]) => key.replace(/^\.\//, ''));
 
 // ────────────────────────────────────────────────────────────────────────────────
 // Package.json key ordering for jsonc/sort-keys
@@ -354,6 +367,23 @@ export default defineConfig([
   },
 
   // ────────────────────────────────────────────────────────────────────────────
+  // Gen2 package import paths. `import/extensions` ignores packages, and the
+  // tsconfig `paths` resolve core files that are not exported, so this rule
+  // keeps every `@adobe/spectrum-wc*` import on a published `.js` entry point.
+  // It covers static, re-export, dynamic, and `import()` type imports, and stays
+  // on for stories and tests, which are copied as examples.
+  // ────────────────────────────────────────────────────────────────────────────
+  {
+    files: ['**/*.ts', '**/*.tsx', '**/*.js', '**/*.mjs', '**/*.cjs'],
+    rules: {
+      'swc/gen2-package-imports': [
+        'error',
+        { coreExports: coreExportSubpaths },
+      ],
+    },
+  },
+
+  // ────────────────────────────────────────────────────────────────────────────
   // Files that may start with shebang (#!/usr/bin/env node): use swc/notice-
   // after-shebang (not notice/notice) so the header is required directly under
   // the shebang and fix inserts or replaces it there.
@@ -422,6 +452,48 @@ export default defineConfig([
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_' },
+      ],
+    },
+  },
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // gen2 component modules: declare rendered and required child elements in
+  // `static dependencies` instead of importing global `swc-*.js` registration
+  // files, so `Component.define(registry)` registers the same elements as the
+  // component's `swc-*.js` file, and class imports stay free of global
+  // registration.
+  // ────────────────────────────────────────────────────────────────────────────
+  {
+    files: [
+      'gen2/packages/swc/components/**/*.ts',
+      'gen2/packages/swc/patterns/**/*.ts',
+    ],
+    ignores: [
+      '**/stories/**',
+      '**/test/**',
+      '**/*.stories.ts',
+      '**/*.test.ts',
+      '**/*.usage.ts',
+      '**/*.vrt.ts',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex:
+                '^(?!@adobe/spectrum-wc-icons/).*(^|/)swc-[a-z0-9-]+(\\.js)?$',
+              message:
+                'Import the class and list it in `static dependencies` instead of importing its registration file.',
+            },
+            {
+              regex: '^@adobe/spectrum-wc-icons/swc-icon-[a-z0-9-]+(\\.js)?$',
+              message:
+                'Workflow icon element modules register globally. Render the `Icon_*` SVG function inside `<swc-icon>` instead.',
+            },
+          ],
+        },
       ],
     },
   },

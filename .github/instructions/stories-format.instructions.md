@@ -49,49 +49,31 @@ Component-specific `.usage.mdx` files are no longer used. Units without a per-un
 
 ## Key Principles
 
-### Always Pass Args Through
+### How stories render
 
-When using custom `render` functions, **always** spread `...args` into template calls:
-
-```typescript
-// ✅ Good - args are passed through
-export const MyStory: Story = {
-  render: (args) => html`
-    ${template({ ...args, size: 's' })}
-  `,
-};
-
-// ❌ Bad - args are lost
-export const MyStory: Story = {
-  render: (args) => html`
-    ${template({ size: 's' })}
-  `,
-};
-```
-
-This ensures:
-
-- Storybook controls work correctly
-- Args from the Playground/global level are respected
-- Component defaults can be overridden
-
-### When to Use render vs args
-
-- **Use `args` directly**: When the default render is sufficient (single component, no wrapper)
-- **Use `render: (args) =>`**: When you need multiple instances, custom HTML structure, or conditional rendering
+- **No `render`**: the story uses `renderFromArgs`, the default render in `preview.ts`: Storybook's built-in render of `meta.component` from args, which also leaves out `''` args and lets `false` turn off a default-true property. Playground and Overview use it, so every control works. In a file whose `meta` has a `render`, write `render: renderFromArgs` on those stories.
+- **Explicit `render`**: every other story writes its elements in a Lit `html` template. Bind `args.<name>` where the story should follow `meta.args` and Controls, and write fixed values as literals. A render that reads no args is `render: () =>`.
+- **`meta.render`**: leave it out, except where the built-in render can't produce the markup. It sets an arg as a property whenever the element has one, so a property that doesn't reflect (such as a color handle's `color`) loses its attribute. Keep an explicit `meta.render` too when stories share a wrapper or tests reuse `meta.render`.
+- **A sibling element**, such as the trigger a popover's `for` points at: add it with a story decorator, so the story stays on `renderFromArgs`.
+- **"None" options and clearable values**: a select control's empty option is `undefined`, not `''`. In an explicit `html` template, bind a value that can be cleared as `attr=${args.attr || nothing}`, so it never renders `attr=""`.
 
 ```typescript
-// ✅ Good - simple case uses args
+// ✅ Built-in render from args
 export const Overview: Story = {
-  args: { size: 'm', label: 'Example' },
+  args: { size: 'm', 'default-slot': 'Example' },
   tags: ['overview'],
 };
 
-// ✅ Good - complex case uses render with args
-export const Sizes: Story = {
+// ✅ Several instances: html template, binding the args it should follow
+export const Variants: Story = {
   render: (args) => html`
-    ${template({ ...args, size: 's' })} ${template({ ...args, size: 'm' })}
-    ${template({ ...args, size: 'l' })}
+    ${VARIANTS.map(
+      (variant) => html`
+        <swc-badge variant=${variant} size=${args.size}>
+          ${variantLabels[variant]}
+        </swc-badge>
+      `
+    )}
   `,
   tags: ['options'],
 };
@@ -112,6 +94,14 @@ The per-unit MDX file (`<unit>.mdx`) is the source of truth for the docs page la
 See the `stories-documentation` skill at `.ai/skills/stories-documentation/SKILL.md` for full per-section authoring patterns, and `.ai/rules/stories-documentation.md` for the file template, canonical section order, and genre-specific notes (component vs pattern vs controller vs internal).
 
 **What you need to do**: tag each story by section (`anatomy`, `options`, `states`, `behaviors`, `a11y`), then reference it from the per-unit MDX via `<Canvas of={Stories.StoryName} />`.
+
+### Sub-components of a parent
+
+A component that is only valid inside another one (`swc-menu-item` and `swc-menu-separator` inside `swc-menu`) still gets its own folder, docs page, stories, and tests. Three things differ:
+
+- **Nest it in the sidebar through the story `title`, not a nested directory.** The folder stays a direct child of `components/`, and the title carries the path: `title: 'Menu/Menu item'`. A VRT file needs the full path too (`'Menu/Menu item/Menu item VRT'`); the usual `'<Component>/<Component> VRT'` shape only nests correctly for a top-level component.
+- **No Playground story.** A sub-component is not independently configurable, so its Playground would only duplicate the parent's. Keep the interactive Playground on the parent, which already renders the children.
+- **Render every story inside the parent.** A bare sub-component renders as an unstyled fragment and reads as a bug. Use a local `renderInMenu`-style helper so each story mounts it in context.
 
 ## Quick reference
 
@@ -144,7 +134,7 @@ See the `stories-documentation` skill at `.ai/skills/stories-documentation/SKILL
 - [ ] `title` uses sentence case, no filename labels, group is not a single-component wrapper
 - [ ] Meta JSDoc description above meta object (with component links if applicable)
 - [ ] Subtitle is concise and non-repetitive (plain text only, no links)
-- [ ] Playground: `['dev']` tag when an MDX exists (or `['autodocs', 'dev']` for template-only fallback), no JSDoc, common use case args
+- [ ] Playground: `['dev']` tag when an MDX exists (or `['autodocs', 'dev']` for template-only fallback), no JSDoc, common use case args. Omitted entirely for a sub-component of a parent (see "Sub-components of a parent")
 - [ ] Overview: `['overview']` tag, common use case args, no JSDoc on story itself
 - [ ] Anatomy: flat unordered list of parts (no subsections), slot names inline where needed, `['anatomy']` tag, `flexLayout: 'row-wrap'`
 - [ ] Options: all uncovered attributes, `['options']` tag, `flexLayout: 'row-wrap'`

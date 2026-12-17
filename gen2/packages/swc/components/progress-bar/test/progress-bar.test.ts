@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
@@ -18,8 +17,9 @@ import {
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
-import { ProgressBar } from '@adobe/spectrum-wc/progress-bar';
+import { ProgressBar } from '@adobe/spectrum-wc/components/progress-bar.js';
 
 import '@adobe/spectrum-wc/components/progress-bar/swc-progress-bar.js';
 

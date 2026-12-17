@@ -11,10 +11,10 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect } from 'storybook/test';
 
-import { resolveEnum } from '../index.js';
+import { resolveEnum } from '../../utils.js';
 
 export default {
   title: 'Utils/Resolve enum/Tests',

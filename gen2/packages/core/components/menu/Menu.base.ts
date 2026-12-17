@@ -19,9 +19,9 @@ import {
   type PlacementOptions,
   SlotAttributePropagationController,
   TriggerPressController,
-} from '@adobe/spectrum-wc-core/controllers/index.js';
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
+} from '@adobe/spectrum-wc-core/controllers.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
+import { SizedMixin } from '@adobe/spectrum-wc-core/mixins.js';
 import {
   deepContains,
   getActiveElement,
@@ -33,8 +33,9 @@ import {
   validateAllowedChildren,
   validateEnum,
   warnIf,
-} from '@adobe/spectrum-wc-core/utils/index.js';
+} from '@adobe/spectrum-wc-core/utils.js';
 
+import { isMenuActivationKey } from '../menu-item/MenuItem.base.js';
 import {
   MENU_ALLOWED_CHILDREN,
   MENU_PLACEMENTS,
@@ -42,7 +43,6 @@ import {
   type MenuPlacement,
   type MenuSize,
 } from './Menu.types.js';
-import { isMenuActivationKey } from './MenuItem.base.js';
 
 // Element-reference IDL, Baseline but not yet in every TypeScript DOM lib.
 interface ARIAControlsElements {
@@ -100,8 +100,8 @@ const isTypeaheadKey = (event: KeyboardEvent): boolean =>
  * The shadow-internal surface is a native `popover="auto"` element, so
  * Escape and outside clicks close it via the platform's own light-dismiss.
  *
- * @slot - `swc-menu-item` elements. `swc-menu-group` and `swc-divider` (as a
- *   separator) join in a later migration phase.
+ * @slot - `swc-menu-item` and `swc-menu-separator` elements. `swc-menu-group`
+ *   joins in a later migration phase.
  *
  * @fires swc-open - Dispatched when the menu begins opening.
  * @fires swc-after-open - Dispatched after the open transition completes.
@@ -612,7 +612,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   }
 
   /**
-   * Validates that only `swc-menu-item` elements are slotted this phase. Wire
+   * Validates that only `swc-menu-item` and `swc-menu-separator` elements are slotted this phase. Wire
    * this to the default `<slot>`'s `slotchange` event in the SWC render().
    */
   protected handleDefaultSlotChange(event: Event): void {

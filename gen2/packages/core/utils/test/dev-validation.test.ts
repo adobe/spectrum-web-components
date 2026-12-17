@@ -11,8 +11,8 @@
  */
 
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect } from 'storybook/test';
 
 import {
   isDebug,
@@ -20,7 +20,7 @@ import {
   validateEnum,
   validateRequiredSlot,
   warnIf,
-} from '../index.js';
+} from '../../utils.js';
 
 const URL = 'https://spectrum-web-components.adobe.com/components/test/';
 

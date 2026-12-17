@@ -54,6 +54,8 @@ When both "component replacement" and `global/` seem to fit: a component replace
 
 Foundational stylesheets loaded once at the page/app level. They establish token imports and base application styles; `preview.ts` imports them to bootstrap Storybook. These are not typically modified during component migrations.
 
+The rules that set the tokens also target `:host`, and so does the `swc.css` rule that declares `--swc-theme-size`, `--swc-theme--sizeM`, and `--swc-theme--sizeL`. Size-dependent tokens, such as `--swc-font-size`, read those to pick their medium value. Without them, a token holds both its medium and its large value, for example `14px 17px`. An app that renders into a shadow root, for example with a scoped registry, loads these files in that shadow root to get its own version's tokens. Keep `:host` in those selectors.
+
 **Build treatment:** processed by `processStylesheets` (PostCSS) and emitted to `dist/` as standalone CSS.
 
 ### Component replacements
@@ -90,11 +92,11 @@ See the Storybook docs page at [Customization/Global Element Styling](../../../g
 
 ### Shared Lit CSS fragments (`_lit-styles/`)
 
-**Files:** `linear-progress-base.css`, `opacity-checkerboard.css`
+**Files:** `anchored-overlay.css`, `linear-progress-base.css`, `opacity-checkerboard.css`
 
 Reusable CSS fragments that are composed into one or more component's `static styles` arrays, reaching inside shadow roots. These are **not** standalone stylesheets — they are imported as JavaScript modules by the consuming component's TypeScript file.
 
-`_lit-styles/` files depend on `--swc-*` design tokens, which is why they live in `swc/` rather than `core/`. They encode structural rules shared across multiple components (for example, the bar/track layout used by both `meter` and `progress-bar`). They should not include variant fill colors, animations, or any rules that belong to a single component.
+`_lit-styles/` files depend on `--swc-*` design tokens, which is why they live in `swc/` rather than `core/`. They encode structural and motion rules shared across multiple components (for example, the bar/track layout used by both `meter` and `progress-bar`, or the open/close motion used by anchored overlays). They should not include variant fill colors, component-specific animations, or any rules that belong to a single component.
 
 **Build treatment:** processed only by `vite-plugin-lit-css`, which converts each file into a Lit `css` tagged-template module. They are **not** processed by `processStylesheets` and **not** emitted as standalone CSS in `dist/`.
 
@@ -171,7 +173,7 @@ Using a unique name makes it easy to trace where styles come from and keeps each
 
 **Step 2 — Create the fragment.**
 
-Add the CSS file at `stylesheets/_lit-styles/[name].css`. Include only shared structural rules; do not include variant fill colors, animations, or component-specific overrides.
+Add the CSS file at `stylesheets/_lit-styles/[name].css`. Include only shared structural or motion rules; do not include variant fill colors, component-specific animations, or component-specific overrides.
 
 **Step 3 — Import in consuming components.**
 

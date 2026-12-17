@@ -11,7 +11,7 @@
  */
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { ThumbnailBase } from '@adobe/spectrum-wc-core/components/thumbnail';
+import { ThumbnailBase } from '@adobe/spectrum-wc-core/components/thumbnail/Thumbnail.base.js';
 
 import opacityCheckerboardStyles from '../../stylesheets/_lit-styles/opacity-checkerboard.css';
 import styles from './thumbnail.css';
@@ -31,6 +31,8 @@ import styles from './thumbnail.css';
  * </swc-thumbnail>
  */
 export class Thumbnail extends ThumbnailBase {
+  public static override readonly tagName = 'swc-thumbnail';
+
   // ──────────────────────────────
   //     RENDERING & STYLING
   // ──────────────────────────────

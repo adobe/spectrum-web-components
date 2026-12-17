@@ -25,6 +25,8 @@ import type {
 } from 'custom-elements-manifest/schema';
 import React from 'react';
 
+import manifest from '../../dist/custom-elements.json' with { type: 'json' };
+
 // ────────────────────────────
 //   CEM helpers
 // ────────────────────────────
@@ -32,13 +34,9 @@ import React from 'react';
 type MemberWithReflects = ClassField & {
   attribute?: string;
   reflects?: boolean;
+  /** Expanded union type written by `@wc-toolkit/type-parser`. */
+  parsedType?: { text: string };
 };
-
-declare global {
-  interface Window {
-    __STORYBOOK_CUSTOM_ELEMENTS_MANIFEST__?: Package;
-  }
-}
 
 function findComponent(
   cem: Package,
@@ -188,10 +186,11 @@ function PropertiesTable({
                 attr?.name
               );
 
-              // Prefer expanded options from argTypes, fall back to CEM type text.
+              // Prefer expanded options from argTypes, then the expanded CEM type, then
+              // the CEM type text.
               const typeName = argType?.options
                 ? argType.options.map((o) => `'${o}'`).join(' | ')
-                : (prop.type?.text ?? '');
+                : (prop.parsedType?.text ?? prop.type?.text ?? '');
 
               return (
                 <tr key={prop.name}>
@@ -453,6 +452,39 @@ function CssPartsTable({
 // ────────────────────────────
 
 /**
+ * Whether an element has anything to put in its API tables.
+ *
+ * `false` only when the element is in the manifest and every table would be
+ * empty, so a component with no public surface (a separator, say) renders no
+ * "API" heading over nothing. A missing manifest or an unknown tag returns
+ * `true`, so {@link ApiTable} still gets to show why.
+ */
+export function hasApiContent(tagName: string | undefined): boolean {
+  const cem = window.__STORYBOOK_CUSTOM_ELEMENTS_MANIFEST__;
+  if (!cem || !tagName) {
+    return true;
+  }
+  const component = findComponent(cem, tagName);
+  if (!component) {
+    return true;
+  }
+  const hasProps = (component.members ?? []).some(
+    (m) =>
+      isField(m) &&
+      m.privacy !== 'private' &&
+      m.privacy !== 'protected' &&
+      !m.static
+  );
+  return (
+    hasProps ||
+    (component.slots ?? []).length > 0 ||
+    (component.events ?? []).length > 0 ||
+    (component.cssProperties ?? []).length > 0 ||
+    (component.cssParts ?? []).length > 0
+  );
+}
+
+/**
  * Custom API reference tables sourced directly from the Custom Elements
  * Manifest. Renders categorized, read-only tables for Properties, Slots,
  * Events, CSS Custom Properties, and CSS Parts.
@@ -474,8 +506,8 @@ export function ApiTable({
     ? {}
     : (resolvedOf.preparedMeta?.argTypes ?? meta?.argTypes ?? {});
 
-  const cem = window.__STORYBOOK_CUSTOM_ELEMENTS_MANIFEST__;
-  if (!cem || !tagName) {
+  const cem = manifest as Package;
+  if (!tagName) {
     return <p className="swc-Body swc-Body--sizeM">No API data available.</p>;
   }
 

@@ -11,14 +11,14 @@
  */
 
 import { html } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import '../swc-response-status.js';
 
-import type { ResponseStatusStep } from '../response-status-step/ResponseStatusStep.js';
-import type { ResponseStatus } from '../ResponseStatus.js';
+import { ResponseStatusStep } from '../response-status-step/ResponseStatusStep.js';
+import { ResponseStatus } from '../ResponseStatus.js';
 import {
   LongDescription,
   meta,
@@ -605,20 +605,25 @@ export const AgenticApiTest: Story = {
       }
     );
 
-    await step('updates rendered steps when step status changes', async () => {
-      const stepEl = el.querySelector('swc-response-status-step') as
-        | (HTMLElement & { updateComplete?: Promise<boolean> })
-        | null;
+    await step('step status change renders the stopped icon', async () => {
+      const stepEl = el.querySelector<ResponseStatusStep>(
+        'swc-response-status-step'
+      );
       stepEl?.setAttribute('status', 'stopped');
       await stepEl?.updateComplete;
 
       await waitFor(
         () => {
-          const statuses = Array.from(
-            el.querySelectorAll('swc-response-status-step')
-          ).map((renderedStep) => renderedStep.getAttribute('status'));
-
-          expect(statuses).toEqual(['stopped', 'active', 'complete']);
+          expect(
+            stepEl?.shadowRoot?.querySelector(
+              '.swc-ResponseStatusStep-icon--stopped'
+            )
+          ).toBeTruthy();
+          expect(
+            stepEl?.shadowRoot?.querySelector(
+              '.swc-ResponseStatusStep-icon--active'
+            )
+          ).toBeNull();
         },
         { timeout: 2000 }
       );
@@ -981,6 +986,10 @@ export const DetailOverflowVisibilityTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const DescriptionOverflowUpdatesTest: Story = {
+  parameters: {
+    // reason: renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-response-status-step status="complete" open>
       <span slot="label">Reviewing source documents</span>
@@ -1050,6 +1059,10 @@ export const DescriptionOverflowUpdatesTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const StepCodeToggleTest: Story = {
+  parameters: {
+    // reason: renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-response-status-step status="complete">
       <span slot="label">Reviewed the source material</span>
@@ -1380,5 +1393,17 @@ export const StepStatusRemovalResetsTest: Story = {
           expect(warnCalls.length, 'no warning when unset').toBe(0);
         })
     );
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Registration
+// ──────────────────────────────────────────────────────────────
+
+export const DependenciesTest: Story = {
+  play: async ({ step }) => {
+    await step('ResponseStatus.define() also defines its steps', () => {
+      expect(ResponseStatus.dependencies).toContain(ResponseStatusStep);
+    });
   },
 };

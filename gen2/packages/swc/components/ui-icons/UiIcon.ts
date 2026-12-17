@@ -12,9 +12,9 @@
 import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import { IconBase } from '@adobe/spectrum-wc-core/components/icon';
+import { IconBase } from '@adobe/spectrum-wc-core/components/icon/Icon.base.js';
 
-import { UI_ICONS, UiIconName } from './icon-set/index.js';
+import { UI_ICONS, UiIconName } from './icon-set.js';
 import { resolveUiIconArt } from './ui-icons.types.js';
 
 import iconBaseStyles from '../../stylesheets/_lit-styles/icon-base.css';
@@ -39,6 +39,8 @@ import uiIconSizeStyles from './ui-icon-sizes.css';
  * @cssprop --swc-icon-color - Color of the icon.
  */
 export class UiIcon extends IconBase {
+  public static override readonly tagName = 'swc-ui-icon';
+
   /**
    * The logical UI icon to render, matching a key in the icon-set registry (for
    * example `chevron` or `corner-triangle`). Reflected so RTL mirroring can key off

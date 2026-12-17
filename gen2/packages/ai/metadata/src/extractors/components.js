@@ -42,13 +42,31 @@ async function registrations(directory, packageName) {
       continue;
     }
     const source = await readFile(file, 'utf8');
+    const registerImport = `${packageName}/${relative(directory, file).replace(/\.ts$/, '.js')}`;
+    let matched = false;
     for (const match of source.matchAll(
       /(?:defineElement|customElements\.define)\(\s*['"]([^'"]+)['"]\s*,\s*(\w+)/g
     )) {
+      matched = true;
       result.set(match[1], {
         className: match[2],
-        registerImport: `${packageName}/${relative(directory, file).replace(/\.ts$/, '.js')}`,
+        registerImport,
       });
+    }
+    if (!matched) {
+      const definedClasses = new Set(
+        [...source.matchAll(/\b(\w+)\.define\s*\(/g)].map((m) => m[1])
+      );
+      for (const match of source.matchAll(
+        /['"]((?:swc|sp)-[\w-]+)['"]\s*:\s*(\w+)/g
+      )) {
+        if (definedClasses.has(match[2])) {
+          result.set(match[1], {
+            className: match[2],
+            registerImport,
+          });
+        }
+      }
     }
   }
   return result;

@@ -10,20 +10,20 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type {
   Meta,
   StoryContext,
   StoryObj as Story,
 } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
-import { StatusLight } from '@adobe/spectrum-wc/status-light';
+import { StatusLight } from '@adobe/spectrum-wc/components/status-light.js';
 import {
   STATUS_LIGHT_VALID_SIZES,
   STATUS_LIGHT_VARIANTS_COLOR,
   STATUS_LIGHT_VARIANTS_SEMANTIC,
-} from '@adobe/spectrum-wc-core/components/status-light/index.js';
+} from '@adobe/spectrum-wc-core/components/status-light/StatusLight.types.js';
 
 import '@adobe/spectrum-wc/components/status-light/swc-status-light.js';
 

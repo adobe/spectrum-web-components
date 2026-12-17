@@ -12,9 +12,9 @@
 import { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller/index.js';
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { warnIf } from '@adobe/spectrum-wc-core/utils/index.js';
+import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
+import { warnIf } from '@adobe/spectrum-wc-core/utils.js';
 
 const DOCS_URL =
   'https://spectrum-web-components.adobe.com/?path=/docs/components-radio-group--docs';

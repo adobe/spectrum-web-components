@@ -41,8 +41,8 @@
  */
 
 import { html } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import './demo-hosts.js';
 
@@ -60,6 +60,8 @@ import hoverMeta, {
 // ─────────────────────────
 //     HELPERS
 // ─────────────────────────
+
+const TIMER_MARGIN_MS = 100;
 
 /** Dispatches a composed `pointerenter` from the given element. */
 function pointerEnter(target: HTMLElement): void {
@@ -255,7 +257,7 @@ export const CooldownCancelledByReenter: Story = {
 
     await step('warm up trigger A', async () => {
       pointerEnter(triggerA);
-      await wait(350);
+      await wait(hostA.delay + TIMER_MARGIN_MS);
       expect(hostA.matches(':popover-open')).toBe(true);
     });
 
@@ -269,11 +271,16 @@ export const CooldownCancelledByReenter: Story = {
         // Re-enter immediately — cooldown should be cancelled.
         pointerEnter(triggerA);
         expect(hostA.matches(':popover-open')).toBe(true);
+        await wait(hostA.closeDelay + TIMER_MARGIN_MS);
+        expect(
+          hostA.matches(':popover-open'),
+          'the earlier cooldown did not close the re-entered popover'
+        ).toBe(true);
       }
     );
 
     pointerLeave(triggerA);
-    await wait(350);
+    await wait(hostA.closeDelay + TIMER_MARGIN_MS);
   },
 };
 
@@ -408,13 +415,10 @@ export const FocusCancelsWarmupTimer: Story = {
     const trigger = getTrigger(canvasElement, 'focus-trigger');
     const host = getHost(canvasElement, 'focus-trigger');
 
-    await step(
-      'pointerenter starts warmup (delay=1500 ms); popover still closed',
-      async () => {
-        pointerEnter(trigger);
-        expect(host.matches(':popover-open')).toBe(false);
-      }
-    );
+    await step('pointerenter starts warmup; popover still closed', async () => {
+      pointerEnter(trigger);
+      expect(host.matches(':popover-open')).toBe(false);
+    });
 
     await step(
       'keyboard focus cancels warmup and opens immediately',
@@ -429,7 +433,15 @@ export const FocusCancelsWarmupTimer: Story = {
       }
     );
 
-    trigger.blur();
+    await step(
+      'the cancelled warmup cannot reopen after focus leaves',
+      async () => {
+        trigger.blur();
+        expect(host.matches(':popover-open')).toBe(false);
+        await wait(host.delay + TIMER_MARGIN_MS);
+        expect(host.matches(':popover-open')).toBe(false);
+      }
+    );
   },
 };
 FocusCancelsWarmupTimer.storyName = 'Keyboard focus cancels warmup timer';

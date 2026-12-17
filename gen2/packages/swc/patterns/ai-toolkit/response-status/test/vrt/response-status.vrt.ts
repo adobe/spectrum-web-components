@@ -11,8 +11,8 @@
  */
 
 import { html, nothing } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect, waitFor } from 'storybook/test';
 
 import '../../swc-response-status.js';
 
@@ -23,7 +23,7 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
-import type { PixelLoader } from '../../../pixel-loader/index.js';
+import type { PixelLoader } from '../../../pixel-loader.js';
 import type { ResponseStatusStepStatus } from '../../response-status-step/ResponseStatusStep.js';
 import {
   RESPONSE_STATUSES,

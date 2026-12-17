@@ -10,11 +10,11 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
+import { expect } from 'storybook/test';
 
-import { Icon } from '@adobe/spectrum-wc/icon';
+import { Icon } from '@adobe/spectrum-wc/components/icon.js';
 
 import '@adobe/spectrum-wc/components/icon/swc-icon.js';
 

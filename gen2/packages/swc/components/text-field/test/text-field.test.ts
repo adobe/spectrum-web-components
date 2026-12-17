@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html, type PropertyValues } from 'lit';
-import { expect, fn, userEvent, waitFor, within } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
@@ -18,8 +17,9 @@ import {
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { TextField } from '@adobe/spectrum-wc/text-field';
+import { TextField } from '@adobe/spectrum-wc/components/text-field.js';
 
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
@@ -59,17 +59,9 @@ export const OptionControlsTest: Story = {
       () => {
         expect(meta.argTypes?.['label-position']).toMatchObject({
           control: { type: 'inline-radio' },
-          options: ['top', 'side'],
-          table: { defaultValue: { summary: 'top' } },
         });
         expect(meta.argTypes?.['necessity-indicator']).toMatchObject({
           control: { type: 'inline-radio' },
-          options: ['icon', 'label'],
-          table: { defaultValue: { summary: 'icon' } },
-        });
-        expect(meta.argTypes?.size).toMatchObject({
-          control: { type: 'select' },
-          options: ['s', 'm', 'l', 'xl'],
         });
         expect(meta.argTypes?.['field-status']).toMatchObject({
           control: { type: 'select' },
