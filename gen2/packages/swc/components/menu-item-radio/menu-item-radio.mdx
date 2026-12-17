@@ -29,7 +29,7 @@ A menu item radio consists of:
 
 ### Content
 
-A menu item radio supports the same four named slots as `swc-menu-item`: `label` (required), `visual`, `description`, and `secondary`. Naming the label keeps it distinct from the description and gives each part a handle for grid placement in the row layout.
+A menu item radio supports the same four named slots as `swc-menu-item`: `label` (required), `visual`, `description`, and `secondary`.
 
 <Canvas of={MenuItemRadioStories.Content} />
 
@@ -50,8 +50,8 @@ The `<swc-menu-item-radio>` element implements several accessibility features:
 #### ARIA implementation
 
 1. **ARIA role**: sets a fixed `role="menuitemradio"` on the host so the owning menu's `role="menu"` has the single-selection children it expects.
-2. **Checked state**: reflects `checked` to `aria-checked="true"` or `"false"` (never `"mixed"`, `aria-selected`, or `aria-pressed`). The decorative checkmark indicator carries `aria-hidden="true"` so no duplicate control or glyph name is announced.
-3. **Accessible name and description**: named from the `label` slot and described by the `description` slot followed by `secondary` via `ElementInternals`.
+2. **Checked state**: reflects `checked` to `aria-checked="true"` or `"false"` (never `"mixed"`, `aria-selected`, or `aria-pressed`). The visual checkmark indicator is hidden from assistive technologies so no duplicate control or glyph name is announced.
+3. **Accessible name and description**: named from the `label` slot and described by the `description` slot followed by `secondary`.
 4. **Disabled state**: `disabled` maps to `aria-disabled="true"`, preserving `aria-checked` and keeping the row focusable per [APG: Focusability of disabled controls](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#focusabilityofdisabledcontrols).
 
 #### Keyboard
