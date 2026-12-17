@@ -19,9 +19,9 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-import type { Button } from '@adobe/spectrum-wc/button';
-import type { Popover } from '@adobe/spectrum-wc/popover';
-import { Tooltip } from '@adobe/spectrum-wc/tooltip';
+import type { Button } from '@adobe/spectrum-wc/components/button.js';
+import type { Popover } from '@adobe/spectrum-wc/components/popover.js';
+import { Tooltip } from '@adobe/spectrum-wc/components/tooltip.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';

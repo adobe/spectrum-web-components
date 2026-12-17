@@ -14,13 +14,13 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
-import { ColorHandle } from '@adobe/spectrum-wc/color-handle';
+import { ColorHandle } from '@adobe/spectrum-wc/components/color-handle.js';
 import {
   COLOR_HANDLE_ALPHA_FLOOR,
   computeBorderAlpha,
   contrastRatio,
   findMinAlpha,
-} from '@adobe/spectrum-wc-core/components/color-handle';
+} from '@adobe/spectrum-wc-core/components/color-handle/color-contrast.js';
 
 import meta from '../stories/color-handle.stories.js';
 import { anchoredHandle, Overview } from '../stories/color-handle.stories.js';

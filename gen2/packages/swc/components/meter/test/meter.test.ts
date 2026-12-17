@@ -19,7 +19,7 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
-import { Meter } from '@adobe/spectrum-wc/meter';
+import { Meter } from '@adobe/spectrum-wc/components/meter.js';
 
 import '@adobe/spectrum-wc/components/meter/swc-meter.js';
 

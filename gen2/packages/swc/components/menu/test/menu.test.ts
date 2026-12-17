@@ -19,13 +19,13 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-import { Menu, MenuItem } from '@adobe/spectrum-wc/menu';
+import { Menu, MenuItem } from '@adobe/spectrum-wc/components/menu.js';
 import {
-  MENU_ITEM_VALID_SIZES,
   MENU_PLACEMENTS,
   MENU_VALID_SIZES,
-} from '@adobe/spectrum-wc-core/components/menu';
-import { isTopDismissible } from '@adobe/spectrum-wc-core/utils/index.js';
+} from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
+import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu/MenuItem.types.js';
+import { isTopDismissible } from '@adobe/spectrum-wc-core/utils.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';

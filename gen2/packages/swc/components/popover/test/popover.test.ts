@@ -14,13 +14,13 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect, spyOn, userEvent, waitFor } from 'storybook/test';
 
-import { Popover } from '@adobe/spectrum-wc/popover';
-import { PopoverBase } from '@adobe/spectrum-wc-core/components/popover';
+import { Popover } from '@adobe/spectrum-wc/components/popover.js';
+import { PopoverBase } from '@adobe/spectrum-wc-core/components/popover/Popover.base.js';
 import {
   isTopDismissible,
   registerDismissible,
   unregisterDismissible,
-} from '@adobe/spectrum-wc-core/utils/index.js';
+} from '@adobe/spectrum-wc-core/utils.js';
 
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';

@@ -20,7 +20,7 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
-import { Dropzone } from '@adobe/spectrum-wc/dropzone';
+import { Dropzone } from '@adobe/spectrum-wc/components/dropzone.js';
 import {
   DROP_EFFECTS,
   DROPZONE_VALID_SIZES,
@@ -28,7 +28,7 @@ import {
   SWC_DROPZONE_DRAGOVER_EVENT,
   SWC_DROPZONE_DROP_EVENT,
   SWC_DROPZONE_SHOULD_ACCEPT_EVENT,
-} from '@adobe/spectrum-wc-core/components/dropzone';
+} from '@adobe/spectrum-wc-core/components/dropzone/Dropzone.types.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/dropzone/swc-dropzone.js';

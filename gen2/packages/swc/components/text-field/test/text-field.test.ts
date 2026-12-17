@@ -19,7 +19,7 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
-import { TextField } from '@adobe/spectrum-wc/text-field';
+import { TextField } from '@adobe/spectrum-wc/components/text-field.js';
 
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';

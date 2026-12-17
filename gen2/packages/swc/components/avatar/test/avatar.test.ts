@@ -19,8 +19,8 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
-import { Avatar } from '@adobe/spectrum-wc/avatar';
-import { AVATAR_VALID_SIZES } from '@adobe/spectrum-wc-core/components/avatar/index.js';
+import { Avatar } from '@adobe/spectrum-wc/components/avatar.js';
+import { AVATAR_VALID_SIZES } from '@adobe/spectrum-wc-core/components/avatar/Avatar.types.js';
 
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 

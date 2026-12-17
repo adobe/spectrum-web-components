@@ -15,11 +15,9 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
-import {
-  TextFieldBase,
-  type TextFieldSize,
-} from '@adobe/spectrum-wc-core/components/text-field';
-import { SlotAttributePropagationController } from '@adobe/spectrum-wc-core/controllers/index.js';
+import { TextFieldBase } from '@adobe/spectrum-wc-core/components/text-field/TextField.base.js';
+import { type TextFieldSize } from '@adobe/spectrum-wc-core/components/text-field/TextField.types.js';
+import { SlotAttributePropagationController } from '@adobe/spectrum-wc-core/controllers.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 
 import { Icon } from '../icon/Icon.js';

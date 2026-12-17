@@ -15,7 +15,7 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { ensureDocumentHasFocus } from '@swc-test-helpers/dom';
 import { expect, userEvent } from 'storybook/test';
 
-import { getActiveElement, isFocusVisibleInTree } from '../index.js';
+import { getActiveElement, isFocusVisibleInTree } from '../../utils.js';
 
 export default {
   title: 'Utils/Is focus visible in tree/Tests',

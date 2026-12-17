@@ -19,11 +19,9 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-import { CloseButton } from '@adobe/spectrum-wc/components/close-button';
-import {
-  BUTTON_STATIC_COLORS,
-  ButtonBase,
-} from '@adobe/spectrum-wc-core/components/button';
+import { CloseButton } from '@adobe/spectrum-wc/components/close-button.js';
+import { ButtonBase } from '@adobe/spectrum-wc-core/components/button/Button.base.js';
+import { BUTTON_STATIC_COLORS } from '@adobe/spectrum-wc-core/components/button/Button.types.js';
 
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
 

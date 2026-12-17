@@ -18,8 +18,8 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect, waitFor } from 'storybook/test';
 
-import type { Button } from '@adobe/spectrum-wc/button';
-import { IllustratedMessage } from '@adobe/spectrum-wc/illustrated-message';
+import type { Button } from '@adobe/spectrum-wc/components/button.js';
+import { IllustratedMessage } from '@adobe/spectrum-wc/components/illustrated-message.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';

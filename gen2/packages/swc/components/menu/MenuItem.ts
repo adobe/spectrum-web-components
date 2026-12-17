@@ -13,8 +13,8 @@
 import { CSSResultArray, html, TemplateResult } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
 
-import { MenuItemBase } from '@adobe/spectrum-wc-core/components/menu';
-import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller/index.js';
+import { MenuItemBase } from '@adobe/spectrum-wc-core/components/menu/MenuItem.base.js';
+import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller.js';
 
 import styles from './menu-item.css';
 

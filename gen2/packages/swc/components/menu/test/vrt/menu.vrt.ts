@@ -15,11 +15,11 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
-import { Menu, MenuItem } from '@adobe/spectrum-wc/menu';
+import { Menu, MenuItem } from '@adobe/spectrum-wc/components/menu.js';
 import {
   MENU_PLACEMENTS,
   MENU_VALID_SIZES,
-} from '@adobe/spectrum-wc-core/components/menu';
+} from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';

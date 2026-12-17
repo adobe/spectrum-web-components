@@ -20,7 +20,10 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
-import { Accordion, AccordionItem } from '@adobe/spectrum-wc/accordion';
+import {
+  Accordion,
+  AccordionItem,
+} from '@adobe/spectrum-wc/components/accordion.js';
 
 import '@adobe/spectrum-wc/components/accordion/swc-accordion.js';
 import '@adobe/spectrum-wc/components/accordion/swc-accordion-item.js';

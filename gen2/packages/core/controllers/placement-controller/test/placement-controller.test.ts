@@ -16,7 +16,10 @@ import { expect, waitFor } from 'storybook/test';
 
 import '../stories/demo-hosts.js';
 
-import { fromFloatingPlacement, toFloatingPlacement } from '../index.js';
+import {
+  fromFloatingPlacement,
+  toFloatingPlacement,
+} from '../../placement-controller.js';
 import type {
   DemoPlacementArrow,
   DemoPlacementMultiController,

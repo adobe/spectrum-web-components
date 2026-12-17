@@ -13,9 +13,9 @@
 import { PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
-import { SizedMixin } from '@adobe/spectrum-wc-core/mixins/index.js';
-import { validateRequiredSlot } from '@adobe/spectrum-wc-core/utils/index.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
+import { SizedMixin } from '@adobe/spectrum-wc-core/mixins.js';
+import { validateRequiredSlot } from '@adobe/spectrum-wc-core/utils.js';
 
 import { MENU_ITEM_VALID_SIZES, type MenuItemSize } from './MenuItem.types.js';
 

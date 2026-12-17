@@ -58,6 +58,8 @@ You should see `color-scheme: light dark` on `<html>` in your browser's **Comput
 
 Import only the components you use. Each registration import defines the element and any dependencies it needs.
 
+Import documented component and pattern entry points. Do not import generated chunks or other undocumented modules. They are not supported, and their names can change between releases.
+
 1. Import the badge in your entry file.
 
    ```ts
@@ -89,6 +91,12 @@ Patterns use the same per-element imports as components. Import only the pattern
    ```html
    <swc-response-status status="active"></swc-response-status>
    ```
+
+Import a pattern's public class or types from its barrel without registering the custom element:
+
+```ts
+import type { ResponseStatus } from '@adobe/spectrum-wc/patterns/ai-toolkit/response-status.js';
+```
 
 For every element and its import, see the [AI Toolkit overview](/docs/patterns-ai-toolkit-conversational-pattern-overview--docs).
 
