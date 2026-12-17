@@ -42,6 +42,7 @@ export {
   staticColorBackground,
   theme,
   verifyCustomPropertyCoverage,
+  verifyDocumentedCustomPropertyCoverage,
   vrtParameters,
 } from './vrt.js';
 export type { CustomPropertyCase } from './vrt.js';
