@@ -13,13 +13,16 @@
 import { html, type LitElement } from 'lit';
 import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getComponent } from '@swc-test-helpers/dom';
+import { getComponent, useManualClock } from '@swc-test-helpers/dom';
 
 import '../swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 
 import meta, { Overview } from '../stories/upload-attachment.stories.js';
-import { UploadAttachment } from '../UploadAttachment.js';
+import {
+  UPLOAD_PROGRESS_DELAY_MS,
+  UploadAttachment,
+} from '../UploadAttachment.js';
 
 export default {
   ...meta,
@@ -362,6 +365,7 @@ export const ProgressDelayTest: Story = {
       canvasElement,
       'swc-upload-attachment'
     );
+    const clock = useManualClock(el);
     const progressCircle = () =>
       el.shadowRoot?.querySelector('.swc-UploadAttachment-progress');
     const thumbnailSlot = () =>
@@ -383,20 +387,19 @@ export const ProgressDelayTest: Story = {
     );
 
     await step(
-      'progress circle stays hidden for the first second after progress is set',
+      'progress circle stays hidden until the delay elapses',
       async () => {
+        clock.advance(UPLOAD_PROGRESS_DELAY_MS - 1);
+        await el.updateComplete;
         expect(progressCircle()).toBeNull();
       }
     );
 
-    await step(
-      'progress circle appears once the 1s delay elapses',
-      async () => {
-        await waitFor(() => expect(progressCircle()).not.toBeNull(), {
-          timeout: 2000,
-        });
-      }
-    );
+    await step('progress circle appears once the delay elapses', async () => {
+      clock.advance(1);
+      await el.updateComplete;
+      expect(progressCircle()).not.toBeNull();
+    });
 
     await step('progress circle hides immediately at 100', async () => {
       el.progress = 100;
@@ -414,7 +417,9 @@ export const ProgressDelayTest: Story = {
         expect(progressCircle()).toBeNull();
 
         // Confirm no stray timer was left armed from the momentary `progress = 5`.
-        await new Promise((resolve) => setTimeout(resolve, 1200));
+        expect(clock.pendingCount, 'no delay timer is armed').toBe(0);
+        clock.advance(UPLOAD_PROGRESS_DELAY_MS);
+        await el.updateComplete;
         expect(progressCircle()).toBeNull();
       }
     );
@@ -430,10 +435,12 @@ export const ProgressDelayTest: Story = {
         parent?.removeChild(el);
         parent?.insertBefore(el, nextSibling);
 
+        // Reconnecting schedules an update, which re-arms the delay.
+        await el.updateComplete;
         expect(progressCircle()).toBeNull();
-        await waitFor(() => expect(progressCircle()).not.toBeNull(), {
-          timeout: 2000,
-        });
+        clock.advance(UPLOAD_PROGRESS_DELAY_MS);
+        await el.updateComplete;
+        expect(progressCircle()).not.toBeNull();
       }
     );
   },

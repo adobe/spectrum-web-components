@@ -13,6 +13,7 @@
 import { html, LitElement } from 'lit';
 import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { skipTestIf } from '@swc-test-helpers/dom';
 
 import {
   defineElement,
@@ -36,9 +37,11 @@ let tagCount = 0;
 const uniqueTag = (name: string): string =>
   `test-${name}-${Date.now().toString(36)}-${tagCount++}`;
 
-// Scoped stories return early in browsers without scoped registries, such as
-// Firefox. Playwright's bundled Chromium supports them.
+// Scoped stories are reported as skipped in browsers without scoped
+// registries, such as Firefox. Playwright's bundled Chromium supports them.
 const scoped = supportsScopedRegistries();
+const NO_SCOPED_REGISTRIES =
+  'this browser has no native scoped custom element registries';
 
 // Chrome 146 shipped scoped registries natively. A Chrome 146+ run must detect
 // them, so a detection regression can't skip the scoped stories silently.
@@ -198,11 +201,26 @@ export const StaticDefineTest: Story = {
       await element.updateComplete;
 
       expect(element.shadowRoot?.delegatesFocus).toBe(true);
+      element.remove();
+    });
+  },
+};
+
+export const GlobalHostRegistryTest: Story = {
+  play: async ({ step }) => {
+    skipTestIf(!scoped, NO_SCOPED_REGISTRIES);
+    await step('global hosts get the global registry', async () => {
+      const tag = uniqueTag('global-registry');
+      class GlobalRegistryHost extends SpectrumElement {
+        static override readonly tagName = tag;
+      }
+      GlobalRegistryHost.define();
+      const element = document.createElement(tag) as GlobalRegistryHost;
+      document.body.append(element);
+      await element.updateComplete;
       // The mixin leaves `customElementRegistry` out for a global host:
       // `null` would attach a shadow root without a registry.
-      if (scoped) {
-        expect(element.shadowRoot?.customElementRegistry).toBe(customElements);
-      }
+      expect(element.shadowRoot?.customElementRegistry).toBe(customElements);
       element.remove();
     });
   },
@@ -243,9 +261,7 @@ export const SupportDetectionTest: Story = {
 
 export const NativeSupportTest: Story = {
   play: async ({ step }) => {
-    if (chromeMajor < 146) {
-      return;
-    }
+    skipTestIf(chromeMajor < 146, 'native support ships in Chrome 146');
     await step('Chrome 146 or later reports native support', () => {
       expect(supportsScopedRegistries()).toBe(true);
     });
@@ -254,9 +270,7 @@ export const NativeSupportTest: Story = {
 
 export const ScopedRenderRootTest: Story = {
   play: async ({ step }) => {
-    if (!scoped) {
-      return;
-    }
+    skipTestIf(!scoped, NO_SCOPED_REGISTRIES);
     await step('defines a class and its dependencies in a registry', () => {
       const registry = new CustomElementRegistry();
       class Parent extends ScopedParent {
@@ -343,9 +357,7 @@ export const ScopedRenderRootTest: Story = {
 
 export const ScopedConsumerHelpersTest: Story = {
   play: async ({ step }) => {
-    if (!scoped) {
-      return;
-    }
+    skipTestIf(!scoped, NO_SCOPED_REGISTRIES);
     await step('ScopedRenderMixin scopes a consumer Lit element', async () => {
       class AppView extends ScopedRenderMixin(LitElement) {
         protected override render(): unknown {
@@ -482,9 +494,7 @@ export const ScopedConsumerHelpersTest: Story = {
 
 export const CreationScopeTest: Story = {
   play: async ({ step }) => {
-    if (!scoped) {
-      return;
-    }
+    skipTestIf(!scoped, NO_SCOPED_REGISTRIES);
     const registry = new CustomElementRegistry();
     ScopedChildA.define(registry);
     ScopedParent.define(registry);

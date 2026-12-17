@@ -15,10 +15,14 @@ import { property } from 'lit/decorators.js';
 import { LanguageResolutionController } from '../controllers/language-resolution.js';
 import { SlotPresenceController } from '../controllers/slot-presence-controller/index.js';
 import {
+  clampProgressValue,
   componentDocsHref,
   isDebug,
   numberAttribute,
   parseNumericText,
+  progressFraction,
+  progressPercent,
+  sanitizeProgressRange,
   stringAttribute,
   validateEnum,
   warnIf,
@@ -227,11 +231,7 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
      * stays internally consistent.
      */
     public get sanitizedMin(): number {
-      const minValue = parseNumericText(this.minValue);
-      const maxValue = parseNumericText(this.maxValue);
-      const min = Number.isFinite(minValue) ? minValue : 0;
-      const max = Number.isFinite(maxValue) ? maxValue : 100;
-      return Math.min(min, max);
+      return sanitizeProgressRange(this.minValue, this.maxValue).min;
     }
 
     /**
@@ -240,33 +240,27 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
      * Sanitized upper bound. See `sanitizedMin`.
      */
     public get sanitizedMax(): number {
-      const minValue = parseNumericText(this.minValue);
-      const maxValue = parseNumericText(this.maxValue);
-      const min = Number.isFinite(minValue) ? minValue : 0;
-      const max = Number.isFinite(maxValue) ? maxValue : 100;
-      return Math.max(min, max);
+      return sanitizeProgressRange(this.minValue, this.maxValue).max;
     }
 
     /**
      * @internal
      */
     public get clampedValue(): number {
-      const parsed = parseNumericText(this.value);
-      const value = Number.isFinite(parsed) ? parsed : 0;
-      return Math.min(this.sanitizedMax, Math.max(this.sanitizedMin, value));
+      return clampProgressValue(
+        this.value,
+        sanitizeProgressRange(this.minValue, this.maxValue)
+      );
     }
 
     /**
      * @internal
      */
     public get fillPercent(): number {
-      const min = this.sanitizedMin;
-      const max = this.sanitizedMax;
-      if (max === min) {
-        return 0;
-      }
-      const fraction = (this.clampedValue - min) / (max - min);
-      return Math.min(100, Math.max(0, fraction * 100));
+      return progressPercent(
+        this.clampedValue,
+        sanitizeProgressRange(this.minValue, this.maxValue)
+      );
     }
 
     /**
@@ -276,8 +270,6 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
       if (this.valueLabel) {
         return this.valueLabel;
       }
-      const min = this.sanitizedMin;
-      const max = this.sanitizedMax;
       // Treat anything that is not a plain options object (null, undefined,
       // empty string from Storybook helpers, etc.) as "no override" and
       // fall back to the percent default.
@@ -294,9 +286,12 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
       // Percent style consumes a fraction; every other style consumes the
       // raw value.
       if (providedOptions.style === 'percent') {
-        const fraction =
-          max === min ? 0 : (this.clampedValue - min) / (max - min);
-        return formatter.format(fraction);
+        return formatter.format(
+          progressFraction(
+            this.clampedValue,
+            sanitizeProgressRange(this.minValue, this.maxValue)
+          )
+        );
       }
       return formatter.format(this.clampedValue);
     }

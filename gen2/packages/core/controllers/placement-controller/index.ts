@@ -14,6 +14,7 @@ export {
   ALL_PLACEMENTS,
   fromFloatingPlacement,
   PlacementController,
+  type PlacementControllerDependencies,
   toFloatingPlacement,
   type Placement,
   type PlacementOptions,

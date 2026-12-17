@@ -13,6 +13,10 @@
 
 - [Wait for components to be ready](#wait-for-components-to-be-ready)
 - [Avoid fixed timeouts](#avoid-fixed-timeouts)
+- [Drive timers with a manual clock](#drive-timers-with-a-manual-clock)
+- [Don't skip silently](#dont-skip-silently)
+- [Don't depend on web fonts](#dont-depend-on-web-fonts)
+- [Track flaky tests](#track-flaky-tests)
 - [Handle race conditions](#handle-race-conditions)
 - [Use deterministic content](#use-deterministic-content)
 - [Isolate test state](#isolate-test-state)
@@ -37,7 +41,7 @@ const badge = canvasElement.querySelector('swc-badge') as Badge;
 
 ## Avoid fixed timeouts
 
-Do not use `setTimeout` or `sleep` to wait for things to happen. Use deterministic waits:
+Do not use `setTimeout` or `sleep` to wait for things to happen. ESLint (`swc/no-test-sleep`) reports real-time waits in gen2 tests. Use deterministic waits:
 
 ```typescript
 // Good: wait for a specific condition
@@ -46,6 +50,36 @@ await badge.updateComplete;
 // Bad: arbitrary delay
 await new Promise((r) => setTimeout(r, 500));
 ```
+
+## Drive timers with a manual clock
+
+Code that waits on a timer (hover delays, the pending delay, the drag-leave debounce, typeahead, transition fallbacks) reads a `Clock` from `@adobe/spectrum-wc-core/utils`. Tests replace it with `ManualClock` from `@swc-test-helpers/dom` and move time forward explicitly, using the exported constant rather than a copied number:
+
+```typescript
+import { DRAG_LEAVE_DEBOUNCE_MS } from '@adobe/spectrum-wc-core/controllers/drag-and-drop-controller';
+import { useManualClock } from '@swc-test-helpers/dom';
+
+const clock = useManualClock(dropzone);
+dropzone.dispatchEvent(makeDragEvent('dragleave'));
+clock.advance(DRAG_LEAVE_DEBOUNCE_MS - 1);
+expect(dropzone.dragged).toBe(true);
+clock.advance(1);
+expect(dropzone.dragged).toBe(false);
+```
+
+To show that a timer was cancelled, assert `clock.pendingCount` instead of waiting past it. A wait would still pass if someone raised the constant. Controllers take the clock as an option (`new PendingController(host, { clock })`). `swc-tooltip`, `swc-menu`, `swc-dropzone`, `swc-text-field`, and `swc-upload-attachment` read a protected `clock` field that `useManualClock(element)` replaces. Elements whose controllers keep the default clock, such as the pending delay of `swc-button` or the placement of `swc-popover`, have no such field yet, and `useManualClock()` throws for them, so a test can't advance a clock that the element never reads. Wait for CSS transitions with `finishTransitions(element)` rather than their duration.
+
+## Don't skip silently
+
+A play function that returns early when a feature is missing reports "passed" with nothing checked. Call `skipTestIf(condition, reason)` from `@swc-test-helpers/dom`; Vitest then reports the test as skipped with the reason. Don't wrap an `expect` in an `if`: assert the expected value for each case.
+
+## Don't depend on web fonts
+
+Vitest runs don't load Adobe Fonts (`previewHead` in `.storybook/main.ts`), so `document.fonts.ready` doesn't wait on the network. Don't assert pixel sizes that only hold with the real font.
+
+## Track flaky tests
+
+`yarn report:flakes <folder>` reads JUnit files (Vitest writes `test-results/junit.xml` in `gen2/packages/swc` when `CI` is set) from repeated runs and lists tests that both passed and failed, with their failure rate. `--budget <rate>` exits non-zero above that rate. Fix the cause (shared state, unsettled layout, focus, timers); don't add retries.
 
 ## Handle race conditions
 

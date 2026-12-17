@@ -12,6 +12,12 @@
 
 export { physicalSide } from './actual-placement.js';
 export { capitalize } from './capitalize.js';
+export {
+  type Clock,
+  type ClockTimerId,
+  defaultClock,
+  lazyClock,
+} from './clock.js';
 export { componentDocsHref, docsUrl } from './docs-href.js';
 export { constructorOf } from './constructor-of.js';
 export { deepContains } from './deep-contains.js';
@@ -39,6 +45,13 @@ export {
   parseNumericText,
   stringAttribute,
 } from './attribute-converters.js';
+export {
+  clampProgressValue,
+  progressFraction,
+  progressPercent,
+  type ProgressRange,
+  sanitizeProgressRange,
+} from './progress-range.js';
 export { resolveEnum } from './resolve-enum.js';
 export { uniqueId } from './unique-id.js';
 export {
@@ -50,4 +63,5 @@ export {
   hasActiveTransition,
   maxTransitionDurationMs,
   runAfterTransition,
+  TRANSITION_FALLBACK_BUFFER_MS,
 } from './transition.js';

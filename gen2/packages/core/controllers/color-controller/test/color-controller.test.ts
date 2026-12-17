@@ -43,7 +43,11 @@ export const Initialization: Story = {
   render: noRender,
   play: async () => {
     const colorController = createController();
-    expect(colorController.color).toBeInstanceOf(Color);
+    // The default is fully saturated red in HSV.
+    expect(colorController.color.space.id).toBe('hsv');
+    expect(colorController.color.coords).toEqual([0, 100, 100]);
+    expect(colorController.color.alpha).toBe(1);
+    expect(colorController.hue).toBe(0);
   },
 };
 

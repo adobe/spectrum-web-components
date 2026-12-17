@@ -14,12 +14,17 @@ import { property } from 'lit/decorators.js';
 
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
 import {
+  Clock,
+  ClockTimerId,
   constructorOf,
+  defaultClock,
   docsUrl,
   isTopDismissible,
+  lazyClock,
   physicalSide,
   registerDismissible,
   stringAttribute,
+  TRANSITION_FALLBACK_BUFFER_MS,
   unregisterDismissible,
   validateEnum,
   warnIf,
@@ -208,8 +213,17 @@ export abstract class TooltipBase
   //     IMPLEMENTATION
   // ──────────────────────
 
+  /**
+   * @internal
+   *
+   * Timer source for hover delays and the after-event fallback. Tests replace
+   * it with a manual clock.
+   */
+  protected clock: Clock = defaultClock;
+
   private readonly hoverController = new HoverController(this, {
     warmStateKey: 'swc-tooltip',
+    clock: lazyClock(() => this.clock),
   });
 
   private readonly placementController = new PlacementController(this);
@@ -221,7 +235,7 @@ export abstract class TooltipBase
   // Fallback timer for browsers that do not fire transitionend for
   // transition-behavior:allow-discrete discrete properties (e.g. Firefox in CI).
   // Cleared when transitionend fires or a new toggle starts.
-  private afterEventFallbackTimer: ReturnType<typeof setTimeout> | null = null;
+  private afterEventFallbackTimer: ClockTimerId | null = null;
 
   // Tracks the most recently ARIA-wired target so syncAriaRelationship can
   // remove stale references when for or triggerElement changes while open.
@@ -419,7 +433,7 @@ export abstract class TooltipBase
   private readonly handleToggle = (event: Event): void => {
     // Cancel any in-flight close fallback; a new toggle resets the cycle.
     if (this.afterEventFallbackTimer !== null) {
-      clearTimeout(this.afterEventFallbackTimer);
+      this.clock.clearTimeout(this.afterEventFallbackTimer);
       this.afterEventFallbackTimer = null;
     }
     const { newState } = event as ToggleEvent;
@@ -446,13 +460,13 @@ export abstract class TooltipBase
           return trimmed.endsWith('ms') ? value : value * 1000;
         })
       );
-      this.afterEventFallbackTimer = setTimeout(() => {
+      this.afterEventFallbackTimer = this.clock.setTimeout(() => {
         this.afterEventFallbackTimer = null;
         if (this.afterEventPending) {
           this.afterEventPending = false;
           this.dispatchAfterEvent(false);
         }
-      }, maxMs + 100);
+      }, maxMs + TRANSITION_FALLBACK_BUFFER_MS);
     }
   };
 
@@ -461,7 +475,7 @@ export abstract class TooltipBase
       return;
     }
     if (this.afterEventFallbackTimer !== null) {
-      clearTimeout(this.afterEventFallbackTimer);
+      this.clock.clearTimeout(this.afterEventFallbackTimer);
       this.afterEventFallbackTimer = null;
     }
     this.afterEventPending = false;
@@ -644,7 +658,7 @@ export abstract class TooltipBase
       capture: true,
     });
     if (this.afterEventFallbackTimer !== null) {
-      clearTimeout(this.afterEventFallbackTimer);
+      this.clock.clearTimeout(this.afterEventFallbackTimer);
       this.afterEventFallbackTimer = null;
     }
     // If the tooltip is removed while open, the trigger would otherwise retain a

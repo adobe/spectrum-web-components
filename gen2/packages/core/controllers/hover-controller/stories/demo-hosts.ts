@@ -20,6 +20,7 @@ import {
 import { customElement, property } from 'lit/decorators.js';
 import { computePosition, offset } from '@floating-ui/dom';
 
+import { type Clock, defaultClock, lazyClock } from '../../../utils/clock.js';
 import { HoverController } from '../index.js';
 
 declare global {
@@ -74,11 +75,17 @@ class DemoHoverHostBase extends LitElement {
   @property({ type: String, attribute: 'trigger-id' })
   triggerId: string = '';
 
+  /** Timer source. Tests replace it with a manual clock. */
+  public clock: Clock = defaultClock;
+
   private hoverController: HoverController;
 
   constructor(warmStateKey: string) {
     super();
-    this.hoverController = new HoverController(this, { warmStateKey });
+    this.hoverController = new HoverController(this, {
+      warmStateKey,
+      clock: lazyClock(() => this.clock),
+    });
   }
 
   protected override firstUpdated(changes: PropertyValues): void {

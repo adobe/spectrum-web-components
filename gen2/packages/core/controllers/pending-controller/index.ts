@@ -11,6 +11,7 @@
  */
 
 export {
+  DEFAULT_PENDING_DELAY,
   PendingController,
   type PendingControllerHost,
   type PendingControllerOptions,

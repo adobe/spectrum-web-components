@@ -150,6 +150,16 @@ export const TOOL_SUITES = [
     ],
   },
   {
+    // Node property, model, and kernel tests for core (vitest.unit.config.js).
+    name: 'core-unit',
+    paths: [
+      /^gen2\/packages\/core\//,
+      /^gen2\/test\/helpers\/(unit|dom\/manual-clock)/,
+      /^gen2\/packages\/swc\/(vitest\.unit\.config\.js|utils\/fast-check)/,
+    ],
+    command: ['yarn', 'workspace', '@adobe/spectrum-wc', 'test:unit'],
+  },
+  {
     name: 'cem-plugins',
     paths: [
       /^gen2\/packages\/swc\/cem\.config/,
@@ -165,7 +175,7 @@ export const TOOL_SUITES = [
   {
     name: 'verify-scripts',
     paths: [
-      /^scripts\/verify/,
+      /^scripts\/(verify|flake-report)/,
       /^\.github\/renovate\.json$/,
       /^\.circleci\/continue_config\.yml$/,
     ],
