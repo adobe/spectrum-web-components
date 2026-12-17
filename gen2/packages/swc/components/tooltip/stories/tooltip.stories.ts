@@ -520,9 +520,8 @@ export const Accessibility: Story = {
 // Hidden fixture for the trusted-input Escape-ordering a11y spec, which needs a
 // popover and a tooltip registered in one iframe. The ci-a11y Storybook builds
 // `*.stories.ts` but not the `.test.ts` fixtures, so this lives here rather than
-// in tooltip.test.ts. `!dev` keeps it out of the sidebar and `!test` out of the
-// automatic axe run; it stays built and addressable, so the spec drives it
-// explicitly by story id.
+// in tooltip.test.ts. `!dev` keeps it out of the sidebar; it stays built and
+// addressable, so the spec drives it explicitly by story id.
 export const CoexistenceWithPopover: Story = {
   render: () => html`
     <swc-button id="coexist-tooltip-trigger">Trigger</swc-button>
@@ -537,6 +536,5 @@ export const CoexistenceWithPopover: Story = {
       Popover content
     </swc-popover>
   `,
-  // test-exempt: docs-only demo; tooltip and popover coexistence is covered by test/tooltip.test.ts
-  tags: ['!dev', '!test'],
+  tags: ['!dev'],
 };

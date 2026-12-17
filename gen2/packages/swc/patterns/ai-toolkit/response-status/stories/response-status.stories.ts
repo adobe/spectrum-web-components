@@ -68,6 +68,10 @@ const meta: Meta = {
       exclude: {
         'color-contrast': ['.swc-ResponseStatusStep-title'],
       },
+      reasons: {
+        'color-contrast':
+          'The active-step shimmer animates a clipped gradient, so axe reads a different foreground color on every frame. The reduced-motion and forced-colors fallbacks use a flat, compliant color.',
+      },
     },
   },
   excludeStories: ['meta'],

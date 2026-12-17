@@ -18,7 +18,7 @@
 
 <!-- Document content (editable) -->
 
-Coverage is collected by the Storybook Vitest project using the V8 provider, in Chromium, on every gen2 CI pipeline. It covers swc components and patterns, and core components, controllers, directives, element, mixins, and utils. Stories, tests, demo hosts in `stories/`, and type declarations are excluded.
+Coverage is collected by the Storybook Vitest project using the V8 provider, in Chromium, on every gen2 CI pipeline. It covers swc components and patterns, and core components, controllers, directives, element, mixins, and utils. Stories, tests, demo hosts in `stories/`, and type declarations are excluded, and so are the pure kernels and reducers that `yarn test:formal` checks in Node (see `gen2/formal/README.md`).
 
 ## Coverage thresholds
 
