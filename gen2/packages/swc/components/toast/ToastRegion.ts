@@ -194,6 +194,8 @@ export class ToastRegion extends ToastRegionBase {
   private _clearing = false;
   // True while the emptied expanded view fades out before it closes.
   private _emptying = false;
+  // True once that fade has ended, while closing toasts still wait to leave the queue.
+  private _emptied = false;
   // While expanded: toasts that started closing in this update, and the list before it changed.
   private _leaving: Toast[] = [];
   private _listBefore?: ListBefore;
@@ -317,18 +319,36 @@ export class ToastRegion extends ToastRegionBase {
    */
   protected override closeEmptyView(): void {
     if (this._emptying) {
+      // Faded out and waiting for the closing toasts to leave the queue: the last one to leave closes the view.
+      if (this._emptied) {
+        this.finishEmptyView();
+      }
       return;
     }
     this._emptying = true;
     void this.fadeOutView().finally(() => {
-      this._emptying = false;
-      this.requestUpdate();
+      this._emptied = true;
       this.finishEmptyView();
     });
   }
 
+  protected override finishEmptyView(): void {
+    super.finishEmptyView();
+    this.endEmptying();
+  }
+
+  // The view stays faded out until it closes, unless a toast arrived to keep it open.
+  private endEmptying(): void {
+    if (this._emptied && (!this.expanded || this.frontEntry)) {
+      this._emptying = false;
+      this._emptied = false;
+      this.requestUpdate();
+    }
+  }
+
   protected override willUpdate(changes: PropertyValues): void {
     super.willUpdate(changes);
+    this.endEmptying();
     const entries = ToastQueue.entries;
     const front = this.frontEntry;
     const motion = !this.prefersReducedMotion();
@@ -1762,8 +1782,9 @@ export class ToastRegion extends ToastRegionBase {
         const start = layer.getBoundingClientRect();
         const map = (rect: DOMRect): string =>
           `translate(${rect.left - start.left}px, ${rect.top - start.top}px) scale(${rect.width / start.width}, ${rect.height / start.height})`;
+        let follow: Animation;
         if (start.width > 0 && start.height > 0) {
-          layer.animate(
+          follow = layer.animate(
             [
               {
                 opacity: 0,
@@ -1780,7 +1801,7 @@ export class ToastRegion extends ToastRegionBase {
             options
           );
         } else {
-          layer.animate([{ opacity: 0, offset: 0 }], options);
+          follow = layer.animate([{ opacity: 0, offset: 0 }], options);
         }
         const animation = this.zoomBetween(ghost, from, to, {
           zIndex: 0,
@@ -1789,6 +1810,11 @@ export class ToastRegion extends ToastRegionBase {
           crop: false,
         });
         if (animation) {
+          // Chromium can start the ghost's main-thread animation a frame after the layer's
+          // composited one, which pulls the two apart; one start time keeps them as one toast.
+          const now = this.ownerDocument.timeline.currentTime;
+          follow.startTime = now;
+          animation.startTime = now;
           void animation.finished
             .then(() => this.dropGhost(key, ghost))
             .catch(() => this.dropGhost(key, ghost));

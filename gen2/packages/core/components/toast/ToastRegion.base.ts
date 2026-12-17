@@ -258,6 +258,11 @@ export abstract class ToastRegionBase extends SpectrumElement {
       this._focusAfterEmpty = undefined;
       return;
     }
+    // Closing toasts stay in the queue until their exits end. Removing the last one notifies the
+    // queue, which calls `closeEmptyView()` again.
+    if (ToastQueue.entries.length > 0) {
+      return;
+    }
     this.teardownExpanded();
     this.expanded = false;
     const target = this._focusAfterEmpty;
