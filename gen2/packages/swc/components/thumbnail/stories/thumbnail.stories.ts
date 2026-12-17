@@ -15,7 +15,7 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   THUMBNAIL_VALID_FITS,
   THUMBNAIL_VALID_SIZES,
-} from '@adobe/spectrum-wc-core/components/thumbnail/index.js';
+} from '@adobe/spectrum-wc-core/components/thumbnail/Thumbnail.types.js';
 
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
@@ -65,7 +65,7 @@ const LANDSCAPE_SRC = './images/landscape-asset.jpg';
 const consumerStateStyles = html`
   <style>
     .thumbnail-action {
-      --swc-action-button-icon-size: var(--swc-thumbnail-size-100);
+      --swc-action-button-icon-size: var(--swc-visual-size-100);
     }
 
     .thumbnail-action[disabled] swc-thumbnail {
@@ -190,7 +190,7 @@ export const Fit: Story = {
 export const ConsumerStyledStates: Story = {
   render: () => html`
     ${consumerStateStyles} ${thumbnailActionButton('Layer 1')}
-    ${thumbnailActionButton('Consumer-styled focus example', {
+    ${thumbnailActionButton('Consumer-styled disabled example', {
       disabled: true,
     })}
     <fieldset class="thumbnail-layers">

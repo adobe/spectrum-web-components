@@ -15,7 +15,7 @@ import { property, state } from 'lit/decorators.js';
 import { ref } from 'lit/directives/ref.js';
 
 import { UiIcon } from '@adobe/spectrum-wc/components/ui-icons/UiIcon.js';
-import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';
+import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 
 import { uniqueId } from '../../../utils/id.js';
 

@@ -12,8 +12,8 @@
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { IllustratedMessageBase } from '@adobe/spectrum-wc-core/components/illustrated-message';
-import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller/index.js';
+import { IllustratedMessageBase } from '@adobe/spectrum-wc-core/components/illustrated-message/IllustratedMessage.base.js';
+import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller.js';
 
 import styles from './illustrated-message.css';
 

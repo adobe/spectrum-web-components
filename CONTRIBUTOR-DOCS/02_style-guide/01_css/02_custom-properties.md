@@ -185,7 +185,7 @@ Static properties are not part of the customization surface and are not expected
     
     /* Does not change = internal
        Future parts will offer ability to modify */
-    min-inline-size: token("button-minimum-width-multiplier");
+    min-inline-size: calc(token("aspect-ratio-600") * token("base-height-medium"));
     
     /* Non-tokenized CSS properties = static */
     display: inline-flex;
@@ -275,7 +275,7 @@ Exposed properties **require** `:host()` to maintain override capability:
 
 ```css
 :host([size="s"]) {
-    --swc-badge-height: token("component-height-75");
+    --swc-badge-height: token("base-height-small");
 }
 ```
 
