@@ -18,7 +18,7 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   TOAST_VARIANTS,
   type ToastVariant,
-} from '@adobe/spectrum-wc-core/components/toast-container/index.js';
+} from '@adobe/spectrum-wc-core/components/toast-container/Toast.types.js';
 
 import '@adobe/spectrum-wc/components/toast-container/swc-toast.js';
 

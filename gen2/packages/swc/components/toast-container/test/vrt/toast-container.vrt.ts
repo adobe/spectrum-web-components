@@ -14,11 +14,9 @@ import { html } from 'lit';
 import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
-import {
-  type ToastContainerPlacement,
-  ToastQueue,
-  type ToastVariant,
-} from '@adobe/spectrum-wc-core/components/toast-container/index.js';
+import type { ToastVariant } from '@adobe/spectrum-wc-core/components/toast-container/Toast.types.js';
+import type { ToastContainerPlacement } from '@adobe/spectrum-wc-core/components/toast-container/ToastContainer.types.js';
+import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast-container/ToastQueue.js';
 
 import '@adobe/spectrum-wc/components/toast-container/swc-toast-container.js';
 

@@ -11,11 +11,11 @@
  */
 export * from './Toast.js';
 export * from './ToastContainer.js';
+export { ToastQueue } from '@adobe/spectrum-wc-core/components/toast-container/ToastQueue.js';
 export {
-  ToastQueue,
   TOAST_CONTAINER_PLACEMENTS,
   type ToastContainerPlacement,
   type ToastQueueEntry,
   type ToastQueueItem,
   type ToastQueueOptions,
-} from '@adobe/spectrum-wc-core/components/toast-container/index.js';
+} from '@adobe/spectrum-wc-core/components/toast-container/ToastContainer.types.js';
