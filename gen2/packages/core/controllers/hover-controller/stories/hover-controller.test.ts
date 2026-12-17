@@ -61,6 +61,8 @@ import hoverMeta, {
 //     HELPERS
 // ─────────────────────────
 
+const TIMER_MARGIN_MS = 100;
+
 /** Dispatches a composed `pointerenter` from the given element. */
 function pointerEnter(target: HTMLElement): void {
   target.dispatchEvent(
@@ -255,7 +257,7 @@ export const CooldownCancelledByReenter: Story = {
 
     await step('warm up trigger A', async () => {
       pointerEnter(triggerA);
-      await wait(350);
+      await wait(hostA.delay + TIMER_MARGIN_MS);
       expect(hostA.matches(':popover-open')).toBe(true);
     });
 
@@ -269,7 +271,7 @@ export const CooldownCancelledByReenter: Story = {
         // Re-enter immediately — cooldown should be cancelled.
         pointerEnter(triggerA);
         expect(hostA.matches(':popover-open')).toBe(true);
-        await wait(350);
+        await wait(hostA.closeDelay + TIMER_MARGIN_MS);
         expect(
           hostA.matches(':popover-open'),
           'the earlier cooldown did not close the re-entered popover'
@@ -278,7 +280,7 @@ export const CooldownCancelledByReenter: Story = {
     );
 
     pointerLeave(triggerA);
-    await wait(350);
+    await wait(hostA.closeDelay + TIMER_MARGIN_MS);
   },
 };
 
@@ -413,13 +415,10 @@ export const FocusCancelsWarmupTimer: Story = {
     const trigger = getTrigger(canvasElement, 'focus-trigger');
     const host = getHost(canvasElement, 'focus-trigger');
 
-    await step(
-      'pointerenter starts warmup (delay=1500 ms); popover still closed',
-      async () => {
-        pointerEnter(trigger);
-        expect(host.matches(':popover-open')).toBe(false);
-      }
-    );
+    await step('pointerenter starts warmup; popover still closed', async () => {
+      pointerEnter(trigger);
+      expect(host.matches(':popover-open')).toBe(false);
+    });
 
     await step(
       'keyboard focus cancels warmup and opens immediately',
@@ -439,7 +438,7 @@ export const FocusCancelsWarmupTimer: Story = {
       async () => {
         trigger.blur();
         expect(host.matches(':popover-open')).toBe(false);
-        await wait(1600);
+        await wait(host.delay + TIMER_MARGIN_MS);
         expect(host.matches(':popover-open')).toBe(false);
       }
     );
