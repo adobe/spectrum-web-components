@@ -11,9 +11,9 @@
  */
 
 import { html } from 'lit';
-import { expect, userEvent } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
+import { expect, userEvent } from 'storybook/test';
 
 import '../swc-message-sources.js';
 

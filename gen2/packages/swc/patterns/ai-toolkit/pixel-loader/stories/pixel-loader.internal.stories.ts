@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '../swc-pixel-loader.js';
 
@@ -22,15 +21,6 @@ import { PIXEL_LOADER_PRESET_NAMES } from '../data.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-pixel-loader');
-
-// The empty option is a sentinel, not a preset: it clears `preset` so the
-// loader falls back to `icon`. The manifest cannot express that.
-argTypes.preset = {
-  ...argTypes.preset,
-  options: ['', ...PIXEL_LOADER_PRESET_NAMES],
-};
-
 /**
  * The AI pixel loader: an assembling/disassembling "pixel-fall"
  * icon animation for loading and generating states.
@@ -38,9 +28,16 @@ argTypes.preset = {
 const meta: Meta = {
   title: 'AI Toolkit/Pixel loader',
   component: 'swc-pixel-loader',
-  args,
-  argTypes,
-  render: (args) => template(args),
+  args: {
+    label: 'Loading',
+  },
+  argTypes: {
+    // The `undefined` option is a sentinel, not a preset: it clears `preset` so the
+    // loader falls back to `icon`. The manifest cannot express that.
+    preset: {
+      options: [undefined, ...PIXEL_LOADER_PRESET_NAMES],
+    },
+  },
   parameters: {
     docs: {
       subtitle: 'Assembling/disassembling pixel icon loading indicator.',
@@ -104,7 +101,15 @@ const SAMPLE_ICONS = [
 
 export const Icons: Story = {
   render: (args) => html`
-    ${SAMPLE_ICONS.map((icon) => template({ ...args, icon, paused: true }))}
+    ${SAMPLE_ICONS.map(
+      (icon) => html`
+        <swc-pixel-loader
+          label=${args.label}
+          icon=${icon}
+          paused
+        ></swc-pixel-loader>
+      `
+    )}
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
@@ -112,7 +117,7 @@ export const Icons: Story = {
 
 export const Presets: Story = {
   render: (args) => html`
-    ${template({ ...args, preset: 'mega' })}
+    <swc-pixel-loader label=${args.label} preset="mega"></swc-pixel-loader>
   `,
   tags: ['options'],
 };
@@ -123,8 +128,12 @@ export const Presets: Story = {
 
 export const States: Story = {
   render: (args) => html`
-    ${template({ ...args, icon: 'aiLogo' })}
-    ${template({ ...args, icon: 'aiLogo', paused: true })}
+    <swc-pixel-loader label=${args.label} icon="aiLogo"></swc-pixel-loader>
+    <swc-pixel-loader
+      label=${args.label}
+      icon="aiLogo"
+      paused
+    ></swc-pixel-loader>
   `,
   tags: ['states'],
   parameters: { flexLayout: 'row-wrap' },

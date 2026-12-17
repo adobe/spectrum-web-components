@@ -11,7 +11,7 @@
  */
 
 import { html } from 'lit';
-import type { DecoratorFunction } from '@storybook/types';
+import type { DecoratorFunction } from 'storybook/internal/types';
 
 import { applyThemeClass } from '../utils/color-scheme.js';
 

@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   METER_VARIANTS,
@@ -33,33 +32,6 @@ import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { args, argTypes, template } = getStorybookHelpers('swc-meter');
-
-argTypes['label-position'] = {
-  ...argTypes['label-position'],
-  control: { type: 'inline-radio' },
-  options: LINEAR_PROGRESS_LABEL_POSITIONS,
-  table: {
-    ...argTypes['label-position']?.table,
-    defaultValue: { summary: 'top' },
-  },
-};
-
-argTypes['static-color'] = {
-  ...argTypes['static-color'],
-  control: { type: 'select' },
-  options: [undefined, ...LINEAR_PROGRESS_STATIC_COLORS],
-};
-
-argTypes.value = {
-  ...argTypes.value,
-  control: { type: 'number', min: 0, max: 100, step: 1 },
-  table: {
-    ...argTypes.value?.table,
-    defaultValue: { summary: '0' },
-  },
-};
 
 /**
  * A `<swc-meter>` is a non-focusable, read-only bar that shows a value inside a
@@ -83,9 +55,19 @@ const meta: Meta = {
     },
     styles: { minInlineSize: '250px' },
   },
-  args,
-  argTypes,
-  render: (args) => template(args),
+  argTypes: {
+    'label-position': {
+      control: { type: 'inline-radio' },
+      options: LINEAR_PROGRESS_LABEL_POSITIONS,
+    },
+    'static-color': {
+      control: { type: 'select' },
+      options: [undefined, ...LINEAR_PROGRESS_STATIC_COLORS],
+    },
+    value: {
+      control: { type: 'number', min: 0, max: 100, step: 1 },
+    },
+  },
   tags: ['migrated'],
 };
 
@@ -147,21 +129,27 @@ export const Overview: Story = {
 
 export const Anatomy: Story = {
   render: (args) => html`
-    ${template({ ...args, 'label-slot': 'Label only' })}
-    ${template({
-      ...args,
-      'label-slot': 'Label and description',
-      'description-slot': 'Additional context below the bar',
-    })}
-    ${template({
-      ...args,
-      'accessible-label': 'Screen-reader-only label',
-    })}
-    ${template({
-      ...args,
-      'label-slot': 'Custom value text',
-      'value-label': '1 of 4',
-    })}
+    <swc-meter variant=${args.variant} size=${args.size} value=${args.value}>
+      <span slot="label">Label only</span>
+    </swc-meter>
+    <swc-meter variant=${args.variant} size=${args.size} value=${args.value}>
+      <span slot="label">Label and description</span>
+      <span slot="description">Additional context below the bar</span>
+    </swc-meter>
+    <swc-meter
+      variant=${args.variant}
+      size=${args.size}
+      value=${args.value}
+      accessible-label="Screen-reader-only label"
+    ></swc-meter>
+    <swc-meter
+      variant=${args.variant}
+      size=${args.size}
+      value=${args.value}
+      value-label="1 of 4"
+    >
+      <span slot="label">Custom value text</span>
+    </swc-meter>
   `,
   tags: ['anatomy'],
   args: {
@@ -177,12 +165,12 @@ export const Anatomy: Story = {
 
 export const Sizes: Story = {
   render: (args) => html`
-    ${LINEAR_PROGRESS_VALID_SIZES.map((size) =>
-      template({
-        ...args,
-        size,
-        'label-slot': SIZE_LABELS[size],
-      })
+    ${LINEAR_PROGRESS_VALID_SIZES.map(
+      (size) => html`
+        <swc-meter value=${args.value} size=${size}>
+          <span slot="label">${SIZE_LABELS[size]}</span>
+        </swc-meter>
+      `
     )}
   `,
   tags: ['options'],
@@ -191,12 +179,12 @@ export const Sizes: Story = {
 
 export const Variants: Story = {
   render: (args) => html`
-    ${METER_VARIANTS.map((variant) =>
-      template({
-        ...args,
-        variant,
-        'label-slot': variantLabels[variant],
-      })
+    ${METER_VARIANTS.map(
+      (variant) => html`
+        <swc-meter value=${args.value} variant=${variant}>
+          <span slot="label">${variantLabels[variant]}</span>
+        </swc-meter>
+      `
     )}
   `,
   tags: ['options'],
@@ -205,12 +193,12 @@ export const Variants: Story = {
 
 export const LabelPosition: Story = {
   render: (args) => html`
-    ${LINEAR_PROGRESS_LABEL_POSITIONS.map((labelPosition) =>
-      template({
-        ...args,
-        'label-position': labelPosition,
-        'label-slot': labelPositionLabels[labelPosition],
-      })
+    ${LINEAR_PROGRESS_LABEL_POSITIONS.map(
+      (labelPosition) => html`
+        <swc-meter value=${args.value} label-position=${labelPosition}>
+          <span slot="label">${labelPositionLabels[labelPosition]}</span>
+        </swc-meter>
+      `
     )}
   `,
   parameters: {
@@ -226,12 +214,12 @@ LabelPosition.storyName = 'Label position';
 
 export const StaticColors: Story = {
   render: (args) => html`
-    ${LINEAR_PROGRESS_STATIC_COLORS.map((staticColor) =>
-      template({
-        ...args,
-        'static-color': staticColor,
-        'label-slot': staticColorLabels[staticColor],
-      })
+    ${LINEAR_PROGRESS_STATIC_COLORS.map(
+      (staticColor) => html`
+        <swc-meter value=${args.value} static-color=${staticColor}>
+          <span slot="label">${staticColorLabels[staticColor]}</span>
+        </swc-meter>
+      `
     )}
   `,
   parameters: { staticColorsDemo: true },
@@ -249,11 +237,21 @@ StaticColors.storyName = 'Static colors';
 // fill / track contrast can be verified at the boundaries.
 export const Values: Story = {
   render: (args) => html`
-    ${template({ ...args, value: 0, 'label-slot': '0 %' })}
-    ${template({ ...args, value: 25, 'label-slot': '25 %' })}
-    ${template({ ...args, value: 50, 'label-slot': '50 %' })}
-    ${template({ ...args, value: 75, 'label-slot': '75 %' })}
-    ${template({ ...args, value: 100, 'label-slot': '100 %' })}
+    <swc-meter variant=${args.variant} size=${args.size} value="0">
+      <span slot="label">0 %</span>
+    </swc-meter>
+    <swc-meter variant=${args.variant} size=${args.size} value="25">
+      <span slot="label">25 %</span>
+    </swc-meter>
+    <swc-meter variant=${args.variant} size=${args.size} value="50">
+      <span slot="label">50 %</span>
+    </swc-meter>
+    <swc-meter variant=${args.variant} size=${args.size} value="75">
+      <span slot="label">75 %</span>
+    </swc-meter>
+    <swc-meter variant=${args.variant} size=${args.size} value="100">
+      <span slot="label">100 %</span>
+    </swc-meter>
   `,
   tags: ['states'],
   args: { variant: 'informative', size: 'm' },
@@ -267,14 +265,16 @@ export const Values: Story = {
 // rendered fill and aria-valuetext use the sanitized range.
 export const CustomRange: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      'min-value': 0,
-      'max-value': 10,
-      value: 3,
-      'label-slot': 'Inputs filled',
-      'value-label': '3 of 10',
-    })}
+    <swc-meter
+      variant=${args.variant}
+      size=${args.size}
+      min-value="0"
+      max-value="10"
+      value="3"
+      value-label="3 of 10"
+    >
+      <span slot="label">Inputs filled</span>
+    </swc-meter>
   `,
   tags: ['behaviors'],
   args: { variant: 'informative', size: 'm' },
@@ -285,13 +285,15 @@ CustomRange.storyName = 'Custom range';
 // rendered value cell and aria-valuetext.
 export const ValueLabel: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      value: 2.4,
-      'max-value': 5,
-      'label-slot': 'Storage used',
-      'value-label': '2.4 GB / 5 GB',
-    })}
+    <swc-meter
+      variant=${args.variant}
+      size=${args.size}
+      value="2.4"
+      max-value="5"
+      value-label="2.4 GB / 5 GB"
+    >
+      <span slot="label">Storage used</span>
+    </swc-meter>
   `,
   tags: ['behaviors'],
   args: { variant: 'informative', size: 'm' },
@@ -302,13 +304,15 @@ ValueLabel.storyName = 'Value label';
 // `Intl.NumberFormatOptions`; the default style is percent.
 export const FormatOptions: Story = {
   render: (args) => html`
-    ${template({
-      ...args,
-      value: 42,
-      'max-value': 100,
-      'label-slot': 'Amount due',
-      formatOptions: { style: 'currency', currency: 'USD' },
-    })}
+    <swc-meter
+      variant=${args.variant}
+      size=${args.size}
+      value="42"
+      max-value="100"
+      .formatOptions=${{ style: 'currency', currency: 'USD' }}
+    >
+      <span slot="label">Amount due</span>
+    </swc-meter>
   `,
   tags: ['behaviors'],
   args: { variant: 'informative', size: 'm' },

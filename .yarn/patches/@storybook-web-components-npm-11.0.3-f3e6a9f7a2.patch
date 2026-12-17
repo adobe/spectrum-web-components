@@ -1,0 +1,29 @@
+diff --git a/dist/_node-chunks/chunk-62SDQIJM.js b/dist/_node-chunks/chunk-62SDQIJM.js
+index f47a36f5364e7b132bad21e1d894bd33db9f291d..99935d720718fa0652c254db6258e024ccb6ab74 100644
+--- a/dist/_node-chunks/chunk-62SDQIJM.js
++++ b/dist/_node-chunks/chunk-62SDQIJM.js
+@@ -478,7 +478,7 @@ var NAMED_ENTRY_CATEGORIES = {
+ };
+ function mapArgTypes(declaration) {
+   let api = classifyDeclaration(declaration);
+-  return {
++  return sortByCategory({
+     ...Object.fromEntries([
+       ...api.events.flatMap(eventEntries),
+       ...api.methods.map(methodEntry),
+@@ -488,7 +488,15 @@ function mapArgTypes(declaration) {
+       ...api.cssProperties.map(cssPropertyEntry)
+     ]),
+     ...mapAttributesAndProperties(api)
++  });
++}
++var CATEGORY_ORDER = ["slots", "attributes", "properties", "css custom properties", "css shadow parts", "css states", "events", "methods"];
++function sortByCategory(argTypes) {
++  let rank = (argType) => {
++    let index = CATEGORY_ORDER.indexOf(argType?.table?.category);
++    return index === -1 ? CATEGORY_ORDER.length : index;
+   };
++  return Object.fromEntries(Object.entries(argTypes).sort(([, a], [, b]) => rank(a) - rank(b)));
+ }
+ function mapAttributesAndProperties(api) {
+   let argTypes = {}, properties = api.fields.filter((field) => !foldsIntoAttributeRow(field, api.attributes));

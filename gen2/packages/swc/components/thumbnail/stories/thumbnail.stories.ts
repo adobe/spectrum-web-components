@@ -9,9 +9,8 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { html } from 'lit';
-import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { html, nothing } from 'lit';
+import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   THUMBNAIL_VALID_FITS,
@@ -25,8 +24,6 @@ import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes, template } = getStorybookHelpers('swc-thumbnail');
-
 /**
  * Wraps a slotted image, such as an asset preview or a layer in a layers
  * panel, in a consistent checkerboard-backed frame.
@@ -37,9 +34,6 @@ const { args, argTypes, template } = getStorybookHelpers('swc-thumbnail');
 const meta: Meta = {
   title: 'Thumbnail',
   component: 'swc-thumbnail',
-  args,
-  argTypes,
-  render: (args) => template(args),
   parameters: {
     docs: {
       subtitle: `Displays a small preview of an image, such as a layer or asset thumbnail.`,
@@ -101,33 +95,25 @@ const consumerStateStyles = html`
 `;
 
 // The control's own text names it, so the thumbnail inside is decorative.
-const controlThumbnail = (args: Args, attributes: Args = {}) =>
-  template({
-    ...args,
-    ...attributes,
-    size: 100,
-    decorative: true,
-    'default-slot': `<img src="${PLACEHOLDER_SRC}" alt="" />`,
-  });
+const controlThumbnail = (slot?: string) => html`
+  <swc-thumbnail slot=${slot ?? nothing} size="100" decorative>
+    <img src=${PLACEHOLDER_SRC} alt="" />
+  </swc-thumbnail>
+`;
 
 const thumbnailActionButton = (
-  args: Args,
   label: string,
   { disabled = false } = {}
 ) => html`
   <swc-action-button class="thumbnail-action" ?disabled=${disabled}>
-    ${controlThumbnail(args, { slot: 'icon' })} ${label}
+    ${controlThumbnail('icon')} ${label}
   </swc-action-button>
 `;
 
-const thumbnailLayerOption = (
-  args: Args,
-  label: string,
-  { checked = false } = {}
-) => html`
+const thumbnailLayerOption = (label: string, { checked = false } = {}) => html`
   <label>
     <input type="radio" name="thumbnail-layer" ?checked=${checked} />
-    ${controlThumbnail(args)} ${label}
+    ${controlThumbnail()} ${label}
   </label>
 `;
 
@@ -170,13 +156,13 @@ export const Anatomy: Story = {
 // ──────────────────────────
 
 export const Sizes: Story = {
-  render: (args) => html`
-    ${THUMBNAIL_VALID_SIZES.map((size) =>
-      template({
-        ...args,
-        size,
-        'default-slot': `<img src="${PLACEHOLDER_SRC}" alt="Preview, size ${size}" />`,
-      })
+  render: () => html`
+    ${THUMBNAIL_VALID_SIZES.map(
+      (size) => html`
+        <swc-thumbnail size=${size}>
+          <img src=${PLACEHOLDER_SRC} alt="Preview, size ${size}" />
+        </swc-thumbnail>
+      `
     )}
   `,
   parameters: { flexLayout: 'row-wrap' },
@@ -184,14 +170,13 @@ export const Sizes: Story = {
 };
 
 export const Fit: Story = {
-  render: (args) => html`
-    ${THUMBNAIL_VALID_FITS.map((fit) =>
-      template({
-        ...args,
-        size: 1000,
-        fit,
-        'default-slot': `<img src="${LANDSCAPE_SRC}" alt="Preview, fit ${fit}" />`,
-      })
+  render: () => html`
+    ${THUMBNAIL_VALID_FITS.map(
+      (fit) => html`
+        <swc-thumbnail size="1000" fit=${fit}>
+          <img src=${LANDSCAPE_SRC} alt="Preview, fit ${fit}" />
+        </swc-thumbnail>
+      `
     )}
   `,
   parameters: { flexLayout: 'row-wrap' },
@@ -203,15 +188,15 @@ export const Fit: Story = {
 // ──────────────────────────────
 
 export const ConsumerStyledStates: Story = {
-  render: (args) => html`
-    ${consumerStateStyles} ${thumbnailActionButton(args, 'Layer 1')}
-    ${thumbnailActionButton(args, 'Consumer-styled focus example', {
+  render: () => html`
+    ${consumerStateStyles} ${thumbnailActionButton('Layer 1')}
+    ${thumbnailActionButton('Consumer-styled focus example', {
       disabled: true,
     })}
     <fieldset class="thumbnail-layers">
       <legend>Active layer</legend>
-      ${thumbnailLayerOption(args, 'Option 1', { checked: true })}
-      ${thumbnailLayerOption(args, 'Option 2')}
+      ${thumbnailLayerOption('Option 1', { checked: true })}
+      ${thumbnailLayerOption('Option 2')}
     </fieldset>
   `,
   parameters: { flexLayout: 'column-center' },
@@ -224,18 +209,15 @@ ConsumerStyledStates.storyName = 'Consumer-styled states';
 // ────────────────────────────────
 
 export const Accessibility: Story = {
-  render: (args) => html`
-    ${template({
-      ...args,
-      'default-slot': `<img src="${PLACEHOLDER_SRC}" alt="Preview" />`,
-    })}
-    ${template({
-      ...args,
-      decorative: true,
-      'default-slot': `<img src="${PLACEHOLDER_SRC}" alt="" />`,
-    })}
+  render: () => html`
+    <swc-thumbnail>
+      <img src=${PLACEHOLDER_SRC} alt="Preview" />
+    </swc-thumbnail>
+    <swc-thumbnail decorative>
+      <img src=${PLACEHOLDER_SRC} alt="" />
+    </swc-thumbnail>
     ${consumerStateStyles}
-    ${thumbnailActionButton(args, 'Upload file', { disabled: true })}
+    ${thumbnailActionButton('Upload file', { disabled: true })}
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['a11y'],

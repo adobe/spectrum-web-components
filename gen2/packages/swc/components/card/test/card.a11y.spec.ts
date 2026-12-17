@@ -16,9 +16,8 @@ import { gotoStory } from '@swc-test-helpers/playwright';
 /**
  * Accessibility tests for the Card component .
  *
- * aXe WCAG compliance and color-contrast validation run separately via
- * test-storybook (see .storybook/test-runner.ts) across every story; both are
- * included in the `test:a11y` command. This spec covers the card's own
+ * aXe WCAG compliance and color-contrast validation run separately on every
+ * story in Vitest through addon-a11y (`yarn test`). This spec covers the card's own
  * accessibility contract, which is intentionally minimal: a card is a generic
  * container with no role of its own, so its accessible structure comes
  * entirely from the consumer's slotted content (roles, names, and focus

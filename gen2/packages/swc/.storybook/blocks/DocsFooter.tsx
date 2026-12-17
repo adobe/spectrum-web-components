@@ -50,8 +50,6 @@ export const DocsFooter = () => {
     (resolvedOf?.preparedMeta?.parameters?.additionalApiTables as
       | string[]
       | undefined) ?? [];
-  const hasAdditionalApiTables = additionalApiTables.length > 0;
-
   // An element with no public surface would otherwise render an "API" heading
   // over nothing. Each extra element is checked on its own, so one empty
   // sibling does not take the whole section down.
@@ -66,7 +64,7 @@ export const DocsFooter = () => {
           <HeaderMdx as="h2" id="api">
             API
           </HeaderMdx>
-          {hasAdditionalApiTables ? (
+          {apiTags.length > 0 ? (
             <>
               {mainComponent && mainHasApi && (
                 <>

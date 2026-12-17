@@ -84,34 +84,12 @@ jobs:
       # install but don't build - we're linting pre-compiled assets
       - name: Check out code
         uses: actions/checkout@v7
+
+      - name: Setup Job and Install Dependencies
+        uses: ./.github/actions/setup-job
         with:
-          fetch-depth: 0
-
-      - name: Use Node version from .nvmrc
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-          cache: yarn
-
-      - name: Enable Corepack
-        run: corepack enable
-
-      ## --- YARN CACHE --- ##
-      - name: Check for cached dependencies
-        continue-on-error: true
-        id: cache-dependencies
-        uses: actions/cache@v6
-        with:
-          path: |
-            .cache/yarn
-            node_modules
-          key: ubuntu-26.04-${{ hashFiles('.nvmrc', 'package.json', 'yarn.lock') }}
-
-      ## --- INSTALL --- ##
-      # If statement isn't needed here b/c yarn will leverage the cache if it exists
-      - name: Install dependencies
-        shell: bash
-        run: yarn install --immutable
+          skip-build: 'true'
+          cache-node-modules: 'true'
 
       - name: Validate generated version files
         run: node scripts/generate-versions.js --check
@@ -139,7 +117,10 @@ jobs:
           level: warning
           reporter: github-pr-review
           filter_mode: diff_context
-          eslint_flags: '${{ needs.changed_files.outputs.eslint_added_files }} ${{ needs.changed_files.outputs.eslint_modified_files }}'
+          # Changed files can include ones the ESLint config ignores (for example
+          # `*.config.js`); passing them explicitly makes ESLint 9 warn, which
+          # fails this step at `fail_level: warning`.
+          eslint_flags: '--no-warn-ignored ${{ needs.changed_files.outputs.eslint_added_files }} ${{ needs.changed_files.outputs.eslint_modified_files }}'
 
       # Post-merge smoke test: lint the repo on main, skipping 1st-gen to match
       # the pull request scope. Fails on errors only; existing warnings are

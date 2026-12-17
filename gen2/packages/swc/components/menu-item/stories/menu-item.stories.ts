@@ -12,7 +12,6 @@
 
 import { html, type TemplateResult } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu-item';
 
@@ -29,15 +28,6 @@ import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
 //    METADATA
 // ────────────────
 
-const { args, argTypes } = getStorybookHelpers('swc-menu-item');
-
-// The owning menu toggles this internal attribute for pointer focus.
-// Exclude it so the helper cannot reapply a stale value.
-argTypes['pointer-focus'] = {
-  table: { disable: true },
-  control: false,
-};
-
 /**
  * A `<swc-menu-item>` is a single row inside a
  * [`<swc-menu>`](?path=/docs/components-menu--docs). It takes its text from a
@@ -47,8 +37,14 @@ argTypes['pointer-focus'] = {
 const meta: Meta = {
   title: 'Menu/Menu item',
   component: 'swc-menu-item',
-  args,
-  argTypes,
+  argTypes: {
+    // The owning menu toggles this internal attribute for pointer focus.
+    // Exclude it so controls cannot reapply a stale value.
+    'pointer-focus': {
+      table: { disable: true },
+      control: false,
+    },
+  },
   parameters: {
     designGuidanceSlug: 'menu',
     docs: {

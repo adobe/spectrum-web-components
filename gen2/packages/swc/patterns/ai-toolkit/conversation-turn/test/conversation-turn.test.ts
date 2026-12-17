@@ -10,8 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect } from 'storybook/test';
 
 import '../swc-conversation-turn.js';
 import '../../response-status/swc-response-status.js';
@@ -80,20 +80,22 @@ export const NarrowUserTurnTest: Story = {
     const turn = canvasElement.querySelector<ConversationTurn>(
       'swc-conversation-turn[type="user"]'
     );
-    const slot = turn?.shadowRoot?.querySelector('slot');
+    const body = turn?.shadowRoot?.querySelector<HTMLElement>(
+      '.swc-ConversationTurn'
+    );
 
     await step('keeps user content readable in a narrow column', async () => {
       expect(turn).toBeTruthy();
-      expect(slot).toBeTruthy();
+      expect(body).toBeTruthy();
 
       turn!.style.inlineSize = '160px';
-      expect(slot!.getBoundingClientRect().width).toBeGreaterThan(160 * 0.75);
+      expect(body!.getBoundingClientRect().width).toBeGreaterThan(160 * 0.75);
 
       turn!.style.inlineSize = '80px';
-      expect(slot!.getBoundingClientRect().width).toBeLessThanOrEqual(80);
+      expect(body!.getBoundingClientRect().width).toBeLessThanOrEqual(80);
 
       turn!.style.inlineSize = '1000px';
-      expect(slot!.getBoundingClientRect().width).toBeLessThanOrEqual(536);
+      expect(body!.getBoundingClientRect().width).toBeLessThanOrEqual(536);
     });
   },
 };

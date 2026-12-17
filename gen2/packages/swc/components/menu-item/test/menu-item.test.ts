@@ -11,9 +11,9 @@
  */
 
 import { html } from 'lit';
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { Menu } from '@adobe/spectrum-wc/menu';
 import { MenuItem } from '@adobe/spectrum-wc/menu-item';
@@ -78,6 +78,10 @@ const threeRows = html`
 // ──────────────────────────────────────────────────────────────
 
 export const ItemDefaultsTest: Story = {
+  parameters: {
+    // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
   `,
@@ -127,6 +131,10 @@ const contentClasses = (row: MenuItem): string[] =>
 // the first render. Asserted here rather than in a visual snapshot: the state
 // is a class on the content element, which is deterministic to read.
 export const ItemLayoutClassesTest: Story = {
+  parameters: {
+    // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
   `,
@@ -192,6 +200,10 @@ export const ItemLayoutClassesTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const ItemPropertyMutationTest: Story = {
+  parameters: {
+    // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
   `,
@@ -236,6 +248,10 @@ const ariaOf = (row: MenuItem): ElementInternals =>
   (row as unknown as { internals: ElementInternals }).internals;
 
 export const ItemAriaTextWiringTest: Story = {
+  parameters: {
+    // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-menu-item>
       <span slot="label">Paste special</span>
@@ -414,6 +430,10 @@ export const ItemMissingLabelWarningTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const ItemRoleIsAlwaysMenuitemTest: Story = {
+  parameters: {
+    // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-menu-item role="menuitemcheckbox">
       <span slot="label">Wrap</span>

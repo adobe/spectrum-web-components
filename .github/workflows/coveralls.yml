@@ -12,6 +12,12 @@ permissions:
   contents: read
   pull-requests: read
 
+concurrency:
+  # Only group/cancel pull_request runs so pushes to main never drop baseline
+  # coverage runs when multiple commits land in quick succession.
+  group: ${{ github.event_name == 'pull_request' && format('{0} @ {1}', github.workflow, github.event.pull_request.head.label || github.head_ref) || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # Detect whether the change touches 1st-gen sources. The 1st-gen coverage report
   # only runs when files under 1st-gen/ change; gen2-only and root-level/shared
@@ -46,13 +52,16 @@ jobs:
 
       - name: Setup Job and Install Dependencies
         uses: ./.github/actions/setup-job
+        with:
+          build-command: yarn build:1st-gen
 
-      - name: Install Playwright
-        # Match the scoped Web Test Runner resolution, not the current test SDK.
-        run: yarn install:browsers:1st-gen
+      - name: Install Playwright (Chromium)
+        # Match the scoped Web Test Runner resolution and install only Chromium,
+        # which is the sole browser used by web-test-runner.config.ci-chromium.js.
+        run: yarn dlx playwright@1.53.1 install --with-deps chromium
 
       - name: Run unit tests with coverage
-        run: cd 1st-gen && yarn test:ci --config web-test-runner.config.ci-chromium.js --group unit --coverage
+        run: cd 1st-gen && yarn test:ci --config web-test-runner.config.ci-chromium.js --group unit --coverage --concurrency 2
         continue-on-error: true
 
       - name: Upload coverage to Coveralls

@@ -10,10 +10,10 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
+import { html, nothing } from 'lit';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
+import { expect, waitFor } from 'storybook/test';
 
 import { Popover } from '@adobe/spectrum-wc/popover';
 import {
@@ -46,15 +46,8 @@ export default meta;
 
 // Helpers
 
-const { args, template } = getStorybookHelpers('swc-popover');
-
 const DEFAULT_SLOT_MESSAGE =
   'Your changes are saved automatically as you edit.';
-
-const DEFAULT_ARGS = {
-  'accessible-label': 'Autosave',
-  'default-slot': DEFAULT_SLOT_MESSAGE,
-};
 
 // `label` names the permutation on its trigger so each case is identifiable
 // in the layout; slotted content is often shared within a row, and open
@@ -66,7 +59,19 @@ const renderPopoverPermutation = (
 ) => html`
   <div style="display: grid; place-items: center;">
     <swc-button id=${id}>${label}</swc-button>
-    ${template({ ...args, ...DEFAULT_ARGS, ...permutation, for: id })}
+    <swc-popover
+      accessible-label="Autosave"
+      placement=${(permutation.placement as string | undefined) ?? nothing}
+      size=${(permutation.size as string | undefined) ?? nothing}
+      ?hide-arrow=${Boolean(permutation['hide-arrow'])}
+      ?modal=${Boolean(permutation.modal)}
+      for=${id}
+    >
+      ${unsafeHTML(
+        (permutation['default-slot'] as string | undefined) ??
+          DEFAULT_SLOT_MESSAGE
+      )}
+    </swc-popover>
   </div>
 `;
 

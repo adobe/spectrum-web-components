@@ -10,18 +10,14 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import '@adobe/spectrum-wc/components/color-loupe/swc-color-loupe.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
-
-const { events, args, argTypes, template } =
-  getStorybookHelpers('swc-color-loupe');
 
 /**
  * An `<swc-color-loupe>` shows the output color that would otherwise be
@@ -33,12 +29,9 @@ const meta: Meta = {
   title: 'Color loupe',
   component: 'swc-color-loupe',
   args: {
-    ...args,
     open: true,
   },
-  argTypes,
   parameters: {
-    actions: { handles: events },
     docs: {
       subtitle: `Visual magnifier showing the picked color during color selection`,
     },
@@ -55,7 +48,14 @@ const meta: Meta = {
     // until both packages are republished in sync.
     stackblitz: {},
   },
-  render: (args) => template(args),
+  // `color` is a non-reflecting property, so it's bound as an attribute here:
+  // the built-in render would set the property and drop it from the markup.
+  render: (args) => html`
+    <swc-color-loupe
+      ?open=${args.open}
+      color=${args.color || nothing}
+    ></swc-color-loupe>
+  `,
   tags: ['migrated'],
 };
 
@@ -82,13 +82,13 @@ const COLOR_FORMATS = [
  */
 const labeledLoupe = (
   label: string,
-  templateArgs: Record<string, unknown>
+  { open, color }: { open: boolean; color: string }
 ) => html`
   <div
     style="display: flex; flex-direction: column; align-items: center; gap: 4px;"
   >
     <div style="position: relative; inline-size: 48px; block-size: 64px;">
-      ${template(templateArgs)}
+      <swc-color-loupe ?open=${open} color=${color}></swc-color-loupe>
     </div>
     <span style="font-size: 12px;">${label}</span>
   </div>
@@ -123,8 +123,8 @@ export const Overview: Story = {
 // ──────────────────────────
 
 export const Anatomy: Story = {
-  render: (args) => html`
-    ${template({ ...args, open: true, color: 'rgba(255, 0, 0, 0.5)' })}
+  render: () => html`
+    <swc-color-loupe open color="rgba(255, 0, 0, 0.5)"></swc-color-loupe>
   `,
   tags: ['anatomy'],
 };
@@ -134,9 +134,9 @@ export const Anatomy: Story = {
 // ──────────────────────────
 
 export const Colors: Story = {
-  render: (args) => html`
+  render: () => html`
     ${COLOR_FORMATS.map(({ label, color }) =>
-      labeledLoupe(label, { ...args, open: true, color })
+      labeledLoupe(label, { open: true, color })
     )}
   `,
   tags: ['options'],
@@ -150,14 +150,12 @@ export const Colors: Story = {
 // ──────────────────────────
 
 export const OpenAndClosedStates: Story = {
-  render: (args) => html`
+  render: () => html`
     ${labeledLoupe('Open', {
-      ...args,
       open: true,
       color: 'rgba(0, 128, 255, 0.7)',
     })}
     ${labeledLoupe('Closed', {
-      ...args,
       open: false,
       color: 'rgba(0, 128, 255, 0.7)',
     })}
@@ -175,7 +173,7 @@ OpenAndClosedStates.storyName = 'Open and closed states';
 
 export const ParentDrivenVisibility: Story = {
   loaders: [() => import('@adobe/spectrum-wc/components/button/swc-button.js')],
-  render: (args) => {
+  render: () => {
     const toggle = (event: MouseEvent) => {
       const btn = event.currentTarget as HTMLElement;
       const root = btn.closest('[data-loupe-demo]') as HTMLElement;
@@ -199,7 +197,7 @@ export const ParentDrivenVisibility: Story = {
         <div
           style="position: relative; inline-size: 24px; block-size: 24px; border-radius: 50%; background-color: rgba(0, 128, 255, 0.7); outline: 2px solid white; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.25);"
         >
-          ${template({ ...args, open: false, color: 'rgba(0, 128, 255, 0.7)' })}
+          <swc-color-loupe color="rgba(0, 128, 255, 0.7)"></swc-color-loupe>
         </div>
         <swc-button
           variant="secondary"
@@ -222,23 +220,20 @@ export const ParentDrivenVisibility: Story = {
 ParentDrivenVisibility.storyName = 'Parent-driven visibility';
 
 export const AdaptiveContrast: Story = {
-  render: (args) => html`
+  render: () => html`
     ${labeledLoupe('White', {
-      ...args,
       open: true,
       color: 'rgb(255, 255, 255)',
     })}
     ${labeledLoupe('Yellow', {
-      ...args,
       open: true,
       color: 'rgb(255, 235, 0)',
     })}
     ${labeledLoupe('Mid gray', {
-      ...args,
       open: true,
       color: 'rgb(120, 120, 120)',
     })}
-    ${labeledLoupe('Black', { ...args, open: true, color: 'rgb(0, 0, 0)' })}
+    ${labeledLoupe('Black', { open: true, color: 'rgb(0, 0, 0)' })}
   `,
   tags: ['behaviors'],
   parameters: { flexLayout: 'row-wrap' },

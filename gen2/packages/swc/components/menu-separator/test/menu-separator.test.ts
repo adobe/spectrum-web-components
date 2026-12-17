@@ -10,9 +10,9 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import type { Menu } from '@adobe/spectrum-wc/components/menu/Menu.js';
 import { MenuSeparator } from '@adobe/spectrum-wc/components/menu-separator/MenuSeparator.js';

@@ -23,8 +23,8 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  * itself (not a Storybook wrapper), so these assertions run on the handle and
  * fail if a `role`, name, or `tabindex` regresses onto it. We check attributes
  * directly rather than with toMatchAriaSnapshot, which rejects an empty string
- * even when the tree is legitimately empty. aXe WCAG compliance runs via
- * test-storybook.
+ * even when the tree is legitimately empty. aXe WCAG compliance runs in
+ * Vitest through addon-a11y.
  */
 
 const STORIES = [

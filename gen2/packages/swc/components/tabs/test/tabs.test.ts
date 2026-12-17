@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html, render } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
@@ -18,6 +17,7 @@ import {
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
 import { Tab, TabPanel, Tabs } from '@adobe/spectrum-wc/tabs';
 import { TABS_DIRECTIONS } from '@adobe/spectrum-wc-core/components/tabs/index.js';
@@ -2288,6 +2288,10 @@ export const UnmatchedTabControlsTest: Story = {
 };
 
 export const ConsumerMatchingAriaTest: Story = {
+  parameters: {
+    // reason: renders swc-tab without its swc-tabs tablist (the play moves it out) to test it alone, so axe's `aria-required-parent` fails by design.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-tabs selected="1" accessible-label="Consumer ARIA test">
       <swc-tab id="consumer-tab" tab-id="1" aria-controls="consumer-panel">
@@ -2385,6 +2389,10 @@ export const ConsumerReplacedAriaTest: Story = {
 };
 
 export const ReplacedTabsAndPanelsConsumerAriaTest: Story = {
+  parameters: {
+    // reason: removes the panel the tab's consumer aria-controls points at, so axe's `aria-valid-attr-value` fails by design.
+    a11y: { test: 'todo' },
+  },
   render: () => html`
     <swc-tabs selected="1" accessible-label="Replaced tabs and panels test">
       <swc-tab tab-id="1">Tab 1</swc-tab>

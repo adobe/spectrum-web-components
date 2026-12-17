@@ -10,9 +10,9 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import { expect, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
+import { expect, waitFor } from 'storybook/test';
 
 import '../stories/demo-hosts.js';
 

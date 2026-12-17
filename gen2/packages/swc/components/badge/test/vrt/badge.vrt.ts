@@ -28,7 +28,6 @@ import {
   createPermutations,
   forcedColorsVrtParameters,
   groupPermutationsBy,
-  renderStorybookPermutation,
   row,
   theme,
   vrtParameters,
@@ -72,9 +71,16 @@ const isSubtlePermutation = (permutation: Record<string, unknown>) =>
 // pseudo-state row to add here. The row heading (variant) already
 // identifies each item, so the badge keeps a plain label rather than
 // repeating its own variant name.
-const renderBadgePermutation = renderStorybookPermutation('swc-badge', {
-  'default-slot': 'Badge',
-});
+const renderBadgePermutation = (permutation: Record<string, unknown>) => html`
+  <swc-badge
+    variant=${permutation.variant as string}
+    size=${permutation.size as string}
+    ?outline=${Boolean(permutation.outline)}
+    ?subtle=${Boolean(permutation.subtle)}
+  >
+    Badge
+  </swc-badge>
+`;
 
 const FIXED_LABELS = {
   'block-start': 'Block start',
@@ -83,13 +89,8 @@ const FIXED_LABELS = {
   'inline-end': 'Inline end',
 } as const satisfies Record<(typeof FIXED_VALUES)[number], string>;
 
-// Icon anatomy can't go through renderBadgePermutation's icon-slot arg:
-// template()'s named-slot rendering runs icon markup through an extra
-// DOM-parsing step that leaves a Lit child-position marker comment inside
-// <swc-badge>, which SlotTextController misreads as label text, so the
-// no-label icon-only styling never activates. badge.stories.ts's own
-// Anatomy story hits the same bug and sidesteps it the same way: writing
-// the icon markup directly instead of going through the icon-slot arg.
+// Icon anatomy renders its own markup: each case needs a different mix of
+// icon, label, and accessible name, plus a caption.
 type IconAnatomyCase = {
   size: BadgeSize;
   content: 'label-only' | 'icon-and-label' | 'icon-only';
