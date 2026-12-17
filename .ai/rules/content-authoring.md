@@ -28,6 +28,7 @@ Check every sentence you write or review against this list. In `.stories.ts` fil
 12. **Key names:** Tab, Shift + Tab, Space or Enter, Esc (not "Escape").
 13. **WCAG 2.2 Level AA** is the target. Cite criteria by number, name, and level, linked to the `WCAG22` Understanding page.
 14. **Nothing is invented:** verify every attribute, slot, event, and ARIA claim against source, and keep internal references (Jira keys, wiki links) out of prose.
+15. **No internal implementation details:** describe what consumers author and what users experience, not internal plumbing (CSS grid areas, `aria-hidden="true"` on decorative chrome, `ElementInternals`, `ariaLabelledByElements`, or internal design rationale). Keep those in code comments or contributor docs.
 
 ## Not required yet
 

@@ -116,11 +116,6 @@ const MENU_ITEM_CHECKBOX_PROPERTY_CASES: readonly MenuItemCheckboxCase[] = [
     checked: true,
     disabled: true,
   },
-  {
-    property: '--swc-menu-item-checkbox-checkmark-color',
-    value: '#ffd700',
-    checked: true,
-  },
 ];
 
 const renderRow = (testCase: MenuItemCheckboxCase, style?: string) => html`

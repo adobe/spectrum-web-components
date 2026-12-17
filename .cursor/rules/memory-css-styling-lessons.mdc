@@ -24,6 +24,8 @@ alwaysApply: false
 
 **Use state-scoped custom properties (`-default`, `-hover`, `-focus`, `-down`, `-disabled`) on internal sub-elements:** Never expose one shared custom property (like `--swc-menu-item-checkbox-border-color`) and override it inside `:host(:hover)` / `:host(:focus-visible)` / `:host(:active)` / `:host([disabled])` — if a consumer overrides that single property on the host, it clobbers every state. Expose per-state properties and consume each directly inside its state rule on the internal element.
 
+**Do not expose `--swc-*` custom properties for constant tokens:** Only expose a `--swc-*` custom property when the component itself overrides it across variants, sizes, or states. If a property always resolves to a single token (for example `color: token("gray-25")` on a checkbox checkmark), use `token()` directly without a custom property wrapper.
+
 **Run Stylelint without cache (or `yarn tokens:fix`) when adding new `token()` calls:** `swc/valid-token` rejects renamed tokens (for example, `checkbox-control-size-*` was renamed to `control-size-*`). Cached `yarn lint:styles` runs can miss token-validator updates, so run `yarn stylelint --no-cache <file>` (or `yarn tokens:fix`) before pushing.
 
 ## CI / build

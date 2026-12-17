@@ -71,7 +71,6 @@ const CHECKMARK_ICON_SIZE: Partial<Record<ElementSize, IconSize>> = {
  * @cssprop --swc-menu-item-checkbox-background-color-checked-focus - Background fill color of the checked indicator box on keyboard focus.
  * @cssprop --swc-menu-item-checkbox-background-color-checked-down - Background fill color of the checked indicator box when pressed.
  * @cssprop --swc-menu-item-checkbox-background-color-checked-disabled - Background fill color of the checked indicator box when disabled.
- * @cssprop --swc-menu-item-checkbox-checkmark-color - Color of the checkmark glyph inside the checked box.
  */
 export class MenuItemCheckbox extends MenuItemCheckboxBase {
   public static override readonly tagName = 'swc-menu-item-checkbox';
