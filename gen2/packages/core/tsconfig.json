@@ -2,10 +2,12 @@
   "compilerOptions": {
     "allowImportingTsExtensions": false,
     "composite": true,
+    // tsc writes declarations outside dist/, which Vite owns and which ships,
+    // so a type check can't replace or add published files.
+    "emitDeclarationOnly": true,
     "noEmit": false,
-    "outDir": "./dist",
+    "outDir": "../../../node_modules/.cache/tsc/core",
     "paths": {
-      "@adobe/spectrum-wc-core/*": ["./*"],
       "@swc-test-helpers/dom": ["../../test/helpers/dom/index.ts"],
       "@swc-test-helpers/playwright": ["../../test/helpers/playwright/index.ts"]
     },

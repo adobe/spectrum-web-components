@@ -130,9 +130,19 @@ module.exports = defineConfig({
 
       // gen2 packages use different entry points
       if (isGen2) {
-        // gen2 uses dist folder for builds
-        workspace.set('main', './dist/index.js');
-        workspace.set('module', './dist/index.js');
+        // gen2 entry points come from `exports`. `main` and `module` mirror
+        // the root export when there is one, and are left out when there
+        // isn't, so they never point at a file that doesn't ship.
+        const rootExport = workspace.manifest.exports?.['.'];
+        const rootEntry =
+          typeof rootExport === 'string' ? rootExport : rootExport?.import;
+        if (rootEntry) {
+          workspace.set('main', rootEntry);
+          workspace.set('module', rootEntry);
+        } else {
+          workspace.unset('main');
+          workspace.unset('module');
+        }
       } else {
         // 1st-gen packages use src folder
         // A subset of components have a different entry point than the default

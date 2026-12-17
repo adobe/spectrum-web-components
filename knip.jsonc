@@ -18,6 +18,8 @@
   ],
   "workspaces": {
     "gen2/packages/core": {
+      // The root `yarn validate:exports` script imports the exports generator.
+      "entry": ["tools/entries.js"],
       // Core stories and tests run in the swc Storybook, which provides the
       // Storybook packages. The trigger-press demo host renders swc buttons.
       "ignoreDependencies": [
@@ -28,6 +30,8 @@
       ],
     },
     "gen2/packages/icons": {
+      // `cem analyze --config cem.config.js` in the `analyze` script.
+      "entry": ["cem.config.js"],
       // `@adobe/swc-tokens` is resolved through a Vite alias at build time.
       // The icons docs page runs in the swc Storybook.
       // The a11y specs run from the root Playwright config.
@@ -38,6 +42,7 @@
       ],
     },
     "gen2/packages/swc": {
+      // passed to the 1st-gen analyzer by path.
       "ignoreDependencies": [
         // The a11y specs run from the root Playwright config.
         "@playwright/test",
