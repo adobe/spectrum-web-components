@@ -31,12 +31,18 @@ test.describe('MenuItemLink - ARIA snapshots', () => {
       'swc-button'
     );
     await page.getByRole('button', { name: 'Help' }).click();
-    await expect(page.locator('swc-menu')).toHaveJSProperty('open', true);
+    await expect(
+      page.locator('swc-menu'),
+      'menu should open when the trigger is clicked'
+    ).toHaveJSProperty('open', true);
 
     // Playwright's ARIA snapshot does not read `ariaLabelledByElements` IDL
     // (Chromium resolves it to "Adobe" with "Opens in a new tab" as the
     // description; the IDL wiring is asserted in menu-item-link.test.ts).
-    await expect(root).toMatchAriaSnapshot(`
+    await expect(
+      root,
+      'open menu should expose one menuitem per anchor with disabled state'
+    ).toMatchAriaSnapshot(`
       - button "Help" [expanded]
       - menu:
         - menuitem "Documentation"
@@ -46,11 +52,15 @@ test.describe('MenuItemLink - ARIA snapshots', () => {
     `);
 
     await expect(
-      root.getByRole('menuitem', { name: 'Documentation' })
+      root.getByRole('menuitem', { name: 'Documentation' }),
+      'current destination link should expose aria-current="page"'
     ).toHaveAttribute('aria-current', 'page');
 
     // Ensure no separate link role is exposed alongside menuitem.
-    await expect(root.getByRole('link')).toHaveCount(0);
+    await expect(
+      root.getByRole('link'),
+      'link rows should expose menuitem rather than a separate link role'
+    ).toHaveCount(0);
   });
 });
 
@@ -67,7 +77,10 @@ test.describe('MenuItemLink - trusted keyboard navigation and activation', () =>
     const trigger = page.getByRole('button', { name: 'Help' });
 
     await trigger.click();
-    await expect(menu).toHaveJSProperty('open', true);
+    await expect(
+      menu,
+      'menu should open when the trigger is clicked'
+    ).toHaveJSProperty('open', true);
 
     const activeTag = await page.evaluate(() => {
       let el: Element | null = document.activeElement;
@@ -80,7 +93,10 @@ test.describe('MenuItemLink - trusted keyboard navigation and activation', () =>
         href: el?.getAttribute('href'),
       };
     });
-    expect(activeTag).toEqual({
+    expect(
+      activeTag,
+      'initial focus should land on the first link shadow-internal anchor'
+    ).toEqual({
       tag: 'A',
       role: 'menuitem',
       href: '#documentation',
@@ -98,7 +114,10 @@ test.describe('MenuItemLink - trusted keyboard navigation and activation', () =>
         hasHref: el?.hasAttribute('href'),
       };
     });
-    expect(lastActive).toEqual({
+    expect(
+      lastActive,
+      'End should focus the disabled link anchor with aria-disabled and no href'
+    ).toEqual({
       tag: 'A',
       disabled: 'true',
       hasHref: false,
@@ -106,11 +125,20 @@ test.describe('MenuItemLink - trusted keyboard navigation and activation', () =>
 
     await page.keyboard.press('Enter');
     await page.keyboard.press('Space');
-    await expect(menu).toHaveJSProperty('open', true);
+    await expect(
+      menu,
+      'activating a disabled link should keep the menu open'
+    ).toHaveJSProperty('open', true);
 
     await page.keyboard.press('Escape');
-    await expect(menu).toHaveJSProperty('open', false);
-    await expect(trigger).toBeFocused();
+    await expect(menu, 'Escape should close the menu').toHaveJSProperty(
+      'open',
+      false
+    );
+    await expect(
+      trigger,
+      'Escape should return focus to the menu trigger'
+    ).toBeFocused();
   });
 
   for (const [label, key] of [
@@ -138,15 +166,24 @@ test.describe('MenuItemLink - trusted keyboard navigation and activation', () =>
       });
 
       await trigger.click();
-      await expect(menu).toHaveJSProperty('open', true);
+      await expect(
+        menu,
+        'menu should open when the trigger is clicked'
+      ).toHaveJSProperty('open', true);
 
       await page.keyboard.press(key);
-      await expect(menu).toHaveJSProperty('open', false);
+      await expect(
+        menu,
+        `pressing ${label} on an enabled link should close the menu`
+      ).toHaveJSProperty('open', false);
 
       const clicks = await page.evaluate(
         () => (window as unknown as { __linkClicks: number }).__linkClicks
       );
-      expect(clicks).toBe(1);
+      expect(
+        clicks,
+        `pressing ${label} on an enabled link should activate it exactly once`
+      ).toBe(1);
     });
 
     test(`uncanceled ${label} performs real same-document hash navigation`, async ({
@@ -161,11 +198,20 @@ test.describe('MenuItemLink - trusted keyboard navigation and activation', () =>
       const trigger = page.getByRole('button', { name: 'Help' });
 
       await trigger.click();
-      await expect(menu).toHaveJSProperty('open', true);
+      await expect(
+        menu,
+        'menu should open when the trigger is clicked'
+      ).toHaveJSProperty('open', true);
 
       await page.keyboard.press(key);
-      await expect(menu).toHaveJSProperty('open', false);
-      await expect(page).toHaveURL(/#documentation$/);
+      await expect(
+        menu,
+        `uncanceled ${label} should close the menu`
+      ).toHaveJSProperty('open', false);
+      await expect(
+        page,
+        `uncanceled ${label} should navigate to the #documentation hash`
+      ).toHaveURL(/#documentation$/);
     });
   }
 
@@ -180,7 +226,10 @@ test.describe('MenuItemLink - trusted keyboard navigation and activation', () =>
     const trigger = page.getByRole('button', { name: 'Help' });
 
     await trigger.click();
-    await expect(page.locator('swc-menu')).toHaveJSProperty('open', true);
+    await expect(
+      page.locator('swc-menu'),
+      'menu should open when the trigger is clicked'
+    ).toHaveJSProperty('open', true);
 
     const blankAnchors = await page.evaluate(() =>
       Array.from(document.querySelectorAll('swc-menu-item-link'))
@@ -193,12 +242,18 @@ test.describe('MenuItemLink - trusted keyboard navigation and activation', () =>
         }))
     );
 
-    expect(blankAnchors[1]).toEqual({
+    expect(
+      blankAnchors[1],
+      'Adobe link should forward href, target="_blank", and rel to its internal anchor'
+    ).toEqual({
       href: 'https://adobe.com',
       target: '_blank',
       rel: 'noopener noreferrer',
     });
-    expect(blankAnchors[2]).toEqual({
+    expect(
+      blankAnchors[2],
+      'Spectrum link should forward href, target="_blank", and rel to its internal anchor'
+    ).toEqual({
       href: 'https://spectrum.adobe.com',
       target: '_blank',
       rel: 'noopener noreferrer',
@@ -217,6 +272,9 @@ test.describe('MenuItemLink - trusted keyboard navigation and activation', () =>
     });
     await page.keyboard.press('Enter');
     const download = await downloadPromise;
-    expect(download.suggestedFilename()).toBe('sample.txt');
+    expect(
+      download.suggestedFilename(),
+      'activating a download link should trigger a native download with the suggested filename'
+    ).toBe('sample.txt');
   });
 });
