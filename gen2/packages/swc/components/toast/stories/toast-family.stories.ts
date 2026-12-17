@@ -9,8 +9,8 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { expect, userEvent, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import { expect, userEvent, waitFor } from 'storybook/test';
 
 import {
   TOAST_VARIANTS,
@@ -54,7 +54,7 @@ export const Playground: Story<ToastRegionArgs> = {
   tags: ['dev'],
   play: async ({ canvasElement }) => {
     const buttons = canvasElement.querySelectorAll('swc-button');
-    await expect(buttons).toHaveLength(8);
+    await expect(buttons).toHaveLength(9);
     const styles = getComputedStyle(buttons[0].parentElement!);
     await expect(styles.display).toBe('flex');
     await expect(styles.flexWrap).toBe('wrap');

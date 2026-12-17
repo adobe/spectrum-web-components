@@ -76,7 +76,7 @@ See [Toast region behaviors](../?path=/docs/components-toast-region--docs#behavi
 
 ### Features
 
-An open toast has `role="alertdialog"`, `aria-modal="false"`, and `tabindex="0"`. Opening does not move focus. The message and any labeled variant icon supply its accessible name. The region creates the message wrapper and opens the toast after connection so its live region is exposed before the content appears.
+An open toast has `role="alertdialog"`, `aria-modal="false"`, and `tabindex="0"`. Opening does not move focus. The message and visually hidden variant label supply its accessible name; the icon itself is decorative. The region creates the message wrapper and opens the toast after connection so its live region is exposed before the content appears.
 
 <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> reach the host and buttons.
 <kbd>Enter</kbd> and <kbd>Space</kbd> activate buttons. The region supplies
@@ -90,7 +90,7 @@ The host's focus indicator uses `--swc-toast-focus-indicator-color`, defaulting 
 - Translate icon and close labels for the page's language.
 - Use an empty `iconLabel` when the message already communicates the status.
 - Provide meaningful action text and an application callback through the queue.
-- Verify announcements with supported screen readers; icon labels have been observed to repeat in Chrome and Edge with VoiceOver.
+- Verify announcements with supported screen readers, including Chrome and Edge with VoiceOver.
 
 <Canvas of={ToastStories.Accessibility} />
 

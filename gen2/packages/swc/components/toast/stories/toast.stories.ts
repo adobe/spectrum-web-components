@@ -12,7 +12,6 @@
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 
 import {
   TOAST_VARIANTS,
@@ -36,19 +35,17 @@ type ToastArgs = {
   open?: boolean;
 };
 
-const { argTypes } = getStorybookHelpers('swc-toast');
 const hiddenControl = { table: { disable: true }, control: false } as const;
 const controls = {
-  ...argTypes,
   'icon-label': hiddenControl,
   'close-label': hiddenControl,
   'action-label': hiddenControl,
   'default-slot': hiddenControl,
   timeout: hiddenControl,
-  iconLabel: { ...argTypes['icon-label'] },
-  closeLabel: { ...argTypes['close-label'] },
-  actionLabel: { ...argTypes['action-label'] },
-  message: { ...argTypes['default-slot'], control: 'text' as const },
+  iconLabel: { name: 'icon-label', control: 'text' as const },
+  closeLabel: { name: 'close-label', control: 'text' as const },
+  actionLabel: { name: 'action-label', control: 'text' as const },
+  message: { name: 'default', control: 'text' as const },
 };
 
 /**
