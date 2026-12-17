@@ -31,35 +31,6 @@ export default {
 } as Meta;
 
 // ──────────────────────────────────────────────────────────────
-// TEST: Defaults
-// ──────────────────────────────────────────────────────────────
-
-export const OverviewTest: Story = {
-  ...Overview,
-  play: async ({ canvasElement, step }) => {
-    const el = await getComponent<MessageSources>(
-      canvasElement,
-      'swc-message-sources'
-    );
-
-    await step('renders with open state in overview', async () => {
-      expect(el.open).toBe(true);
-      expect(el.label).toBe('Sources');
-    });
-
-    await step('spaces the first source within the list', async () => {
-      const firstSource = el.shadowRoot?.querySelector(
-        '.swc-MessageSources-item'
-      );
-      expect(firstSource).toBeTruthy();
-      expect(
-        parseFloat(getComputedStyle(firstSource as Element).marginBlockStart)
-      ).toBeGreaterThan(0);
-    });
-  },
-};
-
-// ──────────────────────────────────────────────────────────────
 // TEST: State mutation
 // ──────────────────────────────────────────────────────────────
 

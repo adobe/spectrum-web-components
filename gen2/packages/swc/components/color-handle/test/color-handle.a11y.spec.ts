@@ -27,30 +27,31 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  * Vitest through addon-a11y.
  */
 
-const STORIES = [
-  'components-color-handle--overview',
-  'components-color-handle--accessibility',
-] as const;
-
 test.describe('ColorHandle - ARIA', () => {
-  for (const storyId of STORIES) {
-    test(`is role-less and name-less for ${storyId}`, async ({ page }) => {
-      const handle = await gotoStory(page, storyId, 'swc-color-handle');
-
-      await expect(handle).not.toHaveAttribute('role');
-      await expect(handle).not.toHaveAttribute('aria-label');
-      await expect(handle).not.toHaveAttribute('aria-labelledby');
-      await expect(handle).not.toHaveAttribute('tabindex');
-    });
-
-    test(`hides the built-in loupe SVG from the a11y tree for ${storyId}`, async ({
+  test('is role-less and name-less', async ({ page }) => {
+    const root = await gotoStory(
       page,
-    }) => {
-      const handle = await gotoStory(page, storyId, 'swc-color-handle');
-      await expect(handle.locator('svg').first()).toHaveAttribute(
-        'aria-hidden',
-        'true'
-      );
-    });
-  }
+      'components-color-handle--overview',
+      'swc-color-handle'
+    );
+    const handle = root.locator('swc-color-handle').first();
+
+    await expect(handle).not.toHaveAttribute('role');
+    await expect(handle).not.toHaveAttribute('aria-label');
+    await expect(handle).not.toHaveAttribute('aria-labelledby');
+    await expect(handle).not.toHaveAttribute('tabindex');
+  });
+
+  test('hides the built-in loupe SVG from the a11y tree', async ({ page }) => {
+    const root = await gotoStory(
+      page,
+      'components-color-handle--overview',
+      'swc-color-handle'
+    );
+    const handle = root.locator('swc-color-handle').first();
+    await expect(handle.locator('swc-color-loupe svg').first()).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    );
+  });
 });

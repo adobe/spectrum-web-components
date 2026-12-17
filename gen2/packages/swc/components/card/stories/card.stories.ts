@@ -23,7 +23,7 @@ import {
   type CardSize,
   type CardVariant,
   SWC_CARD_CLICK_EVENT,
-} from '@adobe/spectrum-wc-core/components/card';
+} from '@adobe/spectrum-wc-core/components/card/Card.types.js';
 
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
