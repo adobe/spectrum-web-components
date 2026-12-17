@@ -380,7 +380,7 @@
   }
 
   .swc-ToastRegion-layer {
-    transition-property: opacity;
+    transition: opacity token("animation-duration-800") ease;
   }
 
   /* Keeps a closing toast rendered for its fade out; nothing else transitions. */
