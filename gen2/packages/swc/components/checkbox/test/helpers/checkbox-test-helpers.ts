@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import type { Checkbox } from '@adobe/spectrum-wc/checkbox';
+import type { Checkbox } from '@adobe/spectrum-wc/components/checkbox.js';
 
 /** Returns the checkbox's inner native input, or throws if it didn't render. */
 export function inputOf(checkbox: Checkbox): HTMLInputElement {

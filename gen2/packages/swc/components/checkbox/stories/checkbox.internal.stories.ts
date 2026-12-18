@@ -13,7 +13,7 @@
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
-import { CHECKBOX_VALID_SIZES } from '@adobe/spectrum-wc-core/components/checkbox';
+import { CHECKBOX_VALID_SIZES } from '@adobe/spectrum-wc-core/components/checkbox/Checkbox.types.js';
 
 import '@adobe/spectrum-wc/components/checkbox/swc-checkbox.js';
 

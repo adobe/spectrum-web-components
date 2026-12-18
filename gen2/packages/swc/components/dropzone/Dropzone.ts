@@ -13,8 +13,8 @@
 import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import { DropzoneBase } from '@adobe/spectrum-wc-core/components/dropzone';
-import { isDebug, warnIf } from '@adobe/spectrum-wc-core/utils';
+import { DropzoneBase } from '@adobe/spectrum-wc-core/components/dropzone/Dropzone.base.js';
+import { isDebug, warnIf } from '@adobe/spectrum-wc-core/utils.js';
 
 import visuallyHiddenStyles from '../../stylesheets/_lit-styles/visually-hidden.css';
 import styles from './dropzone.css';
@@ -28,6 +28,7 @@ import styles from './dropzone.css';
  * or `aria-labelledby` so assistive technology can announce the upload purpose.
  *
  * @element swc-dropzone
+ * @status experimental
  * @since 2.0.0
  *
  * @slot - Slot for the illustrated message and browse control. Hidden automatically when
@@ -56,7 +57,6 @@ import styles from './dropzone.css';
  * @cssprop --swc-dropzone-background-color - Background color of the drop zone. Defaults to transparent; overridden to a subtle accent tint in the dragged state.
  * @cssprop --swc-dropzone-border-color - Color of the SVG stroke border. Defaults to the gray-300 token in the default state; overridden to the accent visual color in the dragged and focus-within states.
  * @cssprop --swc-dropzone-padding - Padding inside the drop zone. Defaults vary by size: spacing-300 (s), spacing-400 (m), spacing-600 (l).
- * @cssprop --swc-illustrated-message-illustration-color - Illustration color cascaded into a slotted `swc-illustrated-message`. Unset by default; overridden to the accent-content-color-default token in the dragged state.
  */
 export class Dropzone extends DropzoneBase {
   public static override readonly tagName = 'swc-dropzone';

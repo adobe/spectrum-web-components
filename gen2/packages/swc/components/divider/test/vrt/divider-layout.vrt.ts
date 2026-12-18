@@ -38,9 +38,9 @@ export default meta;
 
 const HORIZONTAL_DESCRIPTIONS = {
   'flex-row-stretch':
-    'Orientation mismatch: the divider keeps its minimum width and pushes the sibling out.',
+    'Orientation mismatch: the divider shares the row and fills the space beside the sibling.',
   'flex-shrink':
-    'Orientation mismatch: the divider keeps its minimum width instead of collapsing.',
+    'Orientation mismatch: the divider shrinks to its 16px minimum width instead of collapsing.',
   'flex-grow': 'flex: 1 grows the divider along the row; the bar follows.',
 } as const;
 

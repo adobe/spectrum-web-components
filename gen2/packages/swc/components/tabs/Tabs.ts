@@ -12,7 +12,7 @@
 import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
-import { TabsBase } from '@adobe/spectrum-wc-core/components/tabs';
+import { TabsBase } from '@adobe/spectrum-wc-core/components/tabs/Tabs.base.js';
 
 import { Tab } from './Tab.js';
 import { TabPanel } from './TabPanel.js';
@@ -30,11 +30,13 @@ import styles from './tabs.css';
  * `aria-orientation` are co-located on the same inner element.
  *
  * @element swc-tabs
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @slot - Tab items (`swc-tab` elements)
  * @slot tab-panel - Tab panel content (`swc-tab-panel` elements)
  *
+ * @cssprop --swc-tabs-gap - Space between tabs. Set by the `density` attribute.
  * @cssprop --swc-tabs-indicator-color - Color of the selected tab indicator.
  *
  * @example

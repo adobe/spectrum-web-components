@@ -13,7 +13,7 @@
 :host {
   box-sizing: border-box;
   display: block;
-  min-inline-size: token("accordion-minimum-width");
+  min-inline-size: token("list-item-minimum-width-medium");
   block-size: fit-content;
 }
 

@@ -11,7 +11,7 @@
  */
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { TooltipBase } from '@adobe/spectrum-wc-core/components/tooltip';
+import { TooltipBase } from '@adobe/spectrum-wc-core/components/tooltip/Tooltip.base.js';
 
 import anchoredOverlayStyles from '../../stylesheets/_lit-styles/anchored-overlay.css';
 import styles from './tooltip.css';
@@ -20,6 +20,7 @@ import styles from './tooltip.css';
  * A tooltip component that displays a brief, contextual message near a trigger element.
  *
  * @element swc-tooltip
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @example

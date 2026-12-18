@@ -13,7 +13,7 @@
 import { expect, test } from '@playwright/test';
 import { gotoStory } from '@swc-test-helpers/playwright';
 
-import type { TextField } from '@adobe/spectrum-wc/text-field';
+import type { TextField } from '@adobe/spectrum-wc/components/text-field.js';
 
 test.describe('Forms - Trusted keyboard interactions', () => {
   test('the demo validates and focuses fields associated from outside the form', async ({

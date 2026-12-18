@@ -12,10 +12,10 @@
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { MenuBase } from '@adobe/spectrum-wc-core/components/menu';
+import { MenuBase } from '@adobe/spectrum-wc-core/components/menu/Menu.base.js';
 
+import { MenuItem } from '../menu-item/MenuItem.js';
 import { MenuSeparator } from '../menu-separator/MenuSeparator.js';
-import { MenuItem } from './MenuItem.js';
 
 import anchoredOverlayStyles from '../../stylesheets/_lit-styles/anchored-overlay.css';
 import styles from './menu.css';
@@ -32,6 +32,7 @@ import styles from './menu.css';
  * overrides.
  *
  * @element swc-menu
+ * @status experimental
  * @since 2.0.0-beta.4
  *
  * @example

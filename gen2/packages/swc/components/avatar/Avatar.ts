@@ -11,7 +11,7 @@
  */
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { AvatarBase } from '@adobe/spectrum-wc-core/components/avatar';
+import { AvatarBase } from '@adobe/spectrum-wc-core/components/avatar/Avatar.base.js';
 
 import styles from './avatar.css';
 
@@ -23,6 +23,7 @@ import styles from './avatar.css';
  * technology.
  *
  * @element swc-avatar
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @example

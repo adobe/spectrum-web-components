@@ -14,13 +14,13 @@ import { CSSResultArray, html, TemplateResult } from 'lit';
 import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
+import { StatusLightBase } from '@adobe/spectrum-wc-core/components/status-light/StatusLight.base.js';
 import {
   STATUS_LIGHT_VARIANTS,
   STATUS_LIGHT_VARIANTS_COLOR,
   STATUS_LIGHT_VARIANTS_SEMANTIC,
-  StatusLightBase,
   type StatusLightVariant,
-} from '@adobe/spectrum-wc-core/components/status-light';
+} from '@adobe/spectrum-wc-core/components/status-light/StatusLight.types.js';
 
 import styles from './status-light.css';
 
@@ -28,6 +28,7 @@ import styles from './status-light.css';
  * A status light conveys the condition of an entity as a colored dot with a descriptive label.
  *
  * @element swc-status-light
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @property {string} variant - Semantic or non-semantic color variant for the status dot.

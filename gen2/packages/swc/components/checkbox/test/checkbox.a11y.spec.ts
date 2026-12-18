@@ -14,8 +14,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import { gotoStory } from '@swc-test-helpers/playwright';
 
-import type { Checkbox } from '@adobe/spectrum-wc/checkbox';
-import type { CheckboxSize } from '@adobe/spectrum-wc-core/components/checkbox';
+import type { Checkbox } from '@adobe/spectrum-wc/components/checkbox.js';
+import type { CheckboxSize } from '@adobe/spectrum-wc-core/components/checkbox/Checkbox.types.js';
 
 /**
  * Accessibility tests for the gen2 Checkbox component.

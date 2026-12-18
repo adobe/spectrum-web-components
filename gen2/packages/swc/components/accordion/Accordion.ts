@@ -12,7 +12,7 @@
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { AccordionBase } from '@adobe/spectrum-wc-core/components/accordion';
+import { AccordionBase } from '@adobe/spectrum-wc-core/components/accordion/Accordion.base.js';
 
 import { AccordionItem } from './AccordionItem.js';
 
@@ -22,6 +22,7 @@ import styles from './accordion.css';
  * An accordion component that groups expandable content sections.
  *
  * @element swc-accordion
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @example

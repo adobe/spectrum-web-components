@@ -13,7 +13,7 @@
 import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 
-import { ColorLoupeBase } from '@adobe/spectrum-wc-core/components/color-loupe';
+import { ColorLoupeBase } from '@adobe/spectrum-wc-core/components/color-loupe/ColorLoupe.base.js';
 
 import opacityCheckerboardStyles from '../../stylesheets/_lit-styles/opacity-checkerboard.css';
 import styles from './color-loupe.css';
@@ -25,6 +25,7 @@ import styles from './color-loupe.css';
  * color selection controls such as `<swc-color-field>`.
  *
  * @element swc-color-loupe
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @example

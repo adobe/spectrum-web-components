@@ -15,9 +15,12 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, getComponents } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-import type { Checkbox } from '@adobe/spectrum-wc/checkbox';
-import type { Radio, RadioGroup } from '@adobe/spectrum-wc/radio-group';
-import type { TextField } from '@adobe/spectrum-wc/text-field';
+import type { Checkbox } from '@adobe/spectrum-wc/components/checkbox.js';
+import type {
+  Radio,
+  RadioGroup,
+} from '@adobe/spectrum-wc/components/radio-group.js';
+import type { TextField } from '@adobe/spectrum-wc/components/text-field.js';
 
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';

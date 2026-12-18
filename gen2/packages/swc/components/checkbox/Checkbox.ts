@@ -14,11 +14,9 @@ import { CSSResultArray, html, TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
-import {
-  CheckboxBase,
-  type CheckboxSize,
-} from '@adobe/spectrum-wc-core/components/checkbox';
-import type { IconSize } from '@adobe/spectrum-wc-core/components/icon';
+import { CheckboxBase } from '@adobe/spectrum-wc-core/components/checkbox/Checkbox.base.js';
+import { type CheckboxSize } from '@adobe/spectrum-wc-core/components/checkbox/Checkbox.types.js';
+import type { IconSize } from '@adobe/spectrum-wc-core/components/icon/Icon.types.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 
 import { Icon } from '../icon/Icon.js';

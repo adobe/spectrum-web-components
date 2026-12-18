@@ -13,7 +13,7 @@
 import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 
-import { ColorHandleBase } from '@adobe/spectrum-wc-core/components/color-handle';
+import { ColorHandleBase } from '@adobe/spectrum-wc-core/components/color-handle/ColorHandle.base.js';
 
 import { ColorLoupe } from '../color-loupe/ColorLoupe.js';
 
@@ -27,6 +27,7 @@ import styles from './color-handle.css';
  * accessibility is owned by the parent color picker.
  *
  * @element swc-color-handle
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @example

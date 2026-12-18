@@ -26,7 +26,7 @@ yarn add @adobe/spectrum-wc
 | --------------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | Tag                   | `sp-checkbox`                                                             | `swc-checkbox`                                                                                    |
 | Side-effect import    | `@spectrum-web-components/checkbox/sp-checkbox.js`                        | `@adobe/spectrum-wc/components/checkbox/swc-checkbox.js`                                          |
-| Class import          | `@spectrum-web-components/checkbox`                                       | `@adobe/spectrum-wc/checkbox`                                                                     |
+| Class import          | `@spectrum-web-components/checkbox`                                       | `@adobe/spectrum-wc/components/checkbox.js`                                                       |
 | Label                 | Default slot                                                              | `label` slot                                                                                      |
 | Status                | `disabled`, `readonly`, `invalid` booleans                                | `field-status="disabled\|readonly\|invalid"`; `fieldStatus` defaults to `undefined`               |
 | Help text             | `help-text` / `negative-help-text` slots on a wrapping `<sp-field-group>` | `description` / `error-text` slots on the checkbox                                                |
@@ -71,7 +71,7 @@ import { Checkbox } from '@spectrum-web-components/checkbox';
 
 // After
 import '@adobe/spectrum-wc/components/checkbox/swc-checkbox.js';
-import { Checkbox } from '@adobe/spectrum-wc/checkbox';
+import { Checkbox } from '@adobe/spectrum-wc/components/checkbox.js';
 ```
 
 ### 2. Rename the tag
@@ -301,7 +301,7 @@ Spectrum 2 exposes a reduced set of `--swc-*` custom properties on `<swc-checkbo
 
 ## Checklist
 
-- [ ] Swap the imports to `@adobe/spectrum-wc/components/checkbox/swc-checkbox.js` and `@adobe/spectrum-wc/checkbox`.
+- [ ] Swap the imports to `@adobe/spectrum-wc/components/checkbox/swc-checkbox.js` and `@adobe/spectrum-wc/components/checkbox.js`.
 - [ ] Rename `sp-checkbox` to `swc-checkbox` in markup, CSS, and scripts.
 - [ ] Wrap each label in `<span slot="label">`; replace host `aria-label` and external `<label for>` with `accessible-label` or `accessible-labelledby`.
 - [ ] Replace `disabled`, `readonly`, and `invalid` with `field-status`, and update `[disabled]` and `[invalid]` style selectors.

@@ -15,17 +15,17 @@ import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
+import { ButtonBase } from '@adobe/spectrum-wc-core/components/button/Button.base.js';
 import {
   BUTTON_FILL_STYLES,
   BUTTON_STATIC_COLORS,
   BUTTON_VARIANTS,
-  ButtonBase,
   type ButtonFillStyle,
   type ButtonStaticColor,
   type ButtonVariant,
-} from '@adobe/spectrum-wc-core/components/button';
-import { PendingMixin } from '@adobe/spectrum-wc-core/mixins';
-import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils';
+} from '@adobe/spectrum-wc-core/components/button/Button.types.js';
+import { PendingMixin } from '@adobe/spectrum-wc-core/mixins.js';
+import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils.js';
 
 import pendingSpinnerStyles from '../../stylesheets/_lit-styles/pending-spinner.css';
 import styles from './button.css';
@@ -35,6 +35,7 @@ import baseStyles from './button-base.css';
  * A button component that triggers an action when activated.
  *
  * @element swc-button
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @slot - Visible button label.

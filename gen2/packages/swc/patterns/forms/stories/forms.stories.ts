@@ -13,9 +13,9 @@
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
-import { Checkbox } from '@adobe/spectrum-wc/checkbox';
-import { RadioGroup } from '@adobe/spectrum-wc/radio-group';
-import { TextField } from '@adobe/spectrum-wc/text-field';
+import { Checkbox } from '@adobe/spectrum-wc/components/checkbox.js';
+import { RadioGroup } from '@adobe/spectrum-wc/components/radio-group.js';
+import { TextField } from '@adobe/spectrum-wc/components/text-field.js';
 
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';

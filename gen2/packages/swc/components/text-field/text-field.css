@@ -22,16 +22,16 @@
 .swc-TextField-control {
   --_swc-text-field-border-width: token("border-width-200");
   --_swc-text-field-validation-icon-size: var(--swc-text-field-validation-icon-size, token("workflow-icon-medium"));
-  --_swc-text-field-min-block-size: token("component-height-100");
+  --_swc-text-field-min-block-size: token("base-height-medium");
 
   display: grid;
   grid-area: input;
   grid-template-areas: "prefix input invalid-icon";
-  grid-template-columns: auto minmax(var(--swc-field-input-min-inline-size, token("component-height-100")), 1fr) var(--_swc-text-field-validation-icon-size);
+  grid-template-columns: auto minmax(var(--swc-field-input-min-inline-size, token("base-height-medium")), 1fr) var(--_swc-text-field-validation-icon-size);
   align-items: center;
   min-inline-size: min-content;
-  max-inline-size: var(--swc-field-input-max-inline-size, token("field-default-width-medium"));
-  min-block-size: var(--_swc-text-field-min-block-size, token("component-height-100"));
+  max-inline-size: var(--swc-field-input-max-inline-size, token("field-width-medium"));
+  min-block-size: var(--_swc-text-field-min-block-size, token("base-height-medium"));
   padding-inline: calc(var(--swc-text-field-padding-inline, token("base-padding-horizontal-medium")) - var(--_swc-text-field-border-width));
   font-size: var(--swc-text-field-font-size, token("font-size-100"));
   background-color: token("gray-25");
@@ -45,7 +45,7 @@
 
 .swc-TextField-input {
   grid-column: input / invalid-icon-end;
-  inline-size: var(--swc-field-input-max-inline-size, token("field-default-width-medium"));
+  inline-size: var(--swc-field-input-max-inline-size, token("field-width-medium"));
   min-inline-size: 0;
   max-inline-size: 100%;
   padding-block: calc(var(--swc-text-field-padding-block, token("base-padding-vertical-medium")) - var(--_swc-text-field-border-width));
@@ -77,13 +77,11 @@
 }
 
 /* ── Prefix ───────────────────────────────────────── */
-slot[name="prefix"] {
-  grid-area: prefix;
-}
-
-slot[name="prefix"]::slotted(*) {
+::slotted([slot="prefix"]) {
   --swc-icon-inline-size: 1lh;
   --swc-icon-block-size: 1lh;
+
+  grid-area: prefix;
 
   /* Center regardless of the slotted element's own `align-self` (e.g. avatar). */
   align-self: center;
@@ -130,15 +128,15 @@ slot[name="prefix"]::slotted(*) {
 }
 
 :host([size="s"]) .swc-TextField-control {
-  --_swc-text-field-min-block-size: token("component-height-75");
+  --_swc-text-field-min-block-size: token("base-height-small");
 }
 
 :host([size="l"]) .swc-TextField-control {
-  --_swc-text-field-min-block-size: token("component-height-200");
+  --_swc-text-field-min-block-size: token("base-height-large");
 }
 
 :host([size="xl"]) .swc-TextField-control {
-  --_swc-text-field-min-block-size: token("component-height-300");
+  --_swc-text-field-min-block-size: token("base-height-extra-large");
 }
 
 /* Gated on the `keyboard-focused` state set by `TextFieldBase`, not
@@ -166,7 +164,7 @@ slot[name="prefix"]::slotted(*) {
   color: token("disabled-content-color");
 }
 
-:host(:state(disabled)) slot[name="prefix"]::slotted(*) {
+:host(:state(disabled)) ::slotted([slot="prefix"]) {
   color: token("disabled-content-color");
 }
 
@@ -192,8 +190,8 @@ slot[name="prefix"]::slotted(*) {
   --swc-text-field-font-size: token("font-size-75");
   --swc-text-field-border-radius: token("corner-radius-medium-size-small");
   --swc-text-field-validation-icon-size: token("workflow-icon-small");
-  --swc-field-input-min-inline-size: token("component-height-75");
-  --swc-field-input-max-inline-size: token("field-default-width-small");
+  --swc-field-input-min-inline-size: token("base-height-small");
+  --swc-field-input-max-inline-size: token("field-width-small");
 }
 
 :host([size="l"]) {
@@ -203,8 +201,8 @@ slot[name="prefix"]::slotted(*) {
   --swc-text-field-font-size: token("font-size-200");
   --swc-text-field-border-radius: token("corner-radius-medium-size-large");
   --swc-text-field-validation-icon-size: token("workflow-icon-large");
-  --swc-field-input-min-inline-size: token("component-height-200");
-  --swc-field-input-max-inline-size: token("field-default-width-large");
+  --swc-field-input-min-inline-size: token("base-height-large");
+  --swc-field-input-max-inline-size: token("field-width-large");
 }
 
 :host([size="xl"]) {
@@ -214,8 +212,8 @@ slot[name="prefix"]::slotted(*) {
   --swc-text-field-font-size: token("font-size-300");
   --swc-text-field-border-radius: token("corner-radius-medium-size-extra-large");
   --swc-text-field-validation-icon-size: token("workflow-icon-extra-large");
-  --swc-field-input-min-inline-size: token("component-height-300");
-  --swc-field-input-max-inline-size: token("field-default-width-extra-large");
+  --swc-field-input-min-inline-size: token("base-height-extra-large");
+  --swc-field-input-max-inline-size: token("field-width-extra-large");
 }
 
 /* ── High contrast ────────────────────────────────── */
@@ -229,7 +227,7 @@ slot[name="prefix"]::slotted(*) {
 
   :host(:state(disabled)) .swc-TextField-input,
   :host(:state(disabled)) .swc-TextField-input::placeholder,
-  :host(:state(disabled)) slot[name="prefix"]::slotted(*) {
+  :host(:state(disabled)) ::slotted([slot="prefix"]) {
     color: GrayText;
   }
 

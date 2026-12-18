@@ -13,7 +13,7 @@
 import { CSSResultArray, html, PropertyValues, TemplateResult } from 'lit';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
-import { RadioGroupBase } from '@adobe/spectrum-wc-core/components/radio-group';
+import { RadioGroupBase } from '@adobe/spectrum-wc-core/components/radio-group/RadioGroup.base.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 
 import { Icon } from '../icon/Icon.js';
@@ -35,6 +35,7 @@ const NECESSITY_INDICATOR_TEXT = {
  * Coordinates a set of `swc-radio` items as a single mutually-exclusive selection.
  *
  * @element swc-radio-group
+ * @status experimental
  * @since 2.0.0-beta.8
  *
  * @slot - The `swc-radio` items to manage.
