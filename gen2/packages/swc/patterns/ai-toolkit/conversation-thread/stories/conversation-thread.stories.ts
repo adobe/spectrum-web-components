@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../swc-conversation-thread.js';
 import '../../conversation-turn/swc-conversation-turn.js';
@@ -20,6 +19,8 @@ import '../../user-message/swc-user-message.js';
 import '../../response-status/swc-response-status.js';
 import '../../message-feedback/swc-message-feedback.js';
 import '../../message-sources/swc-message-sources.js';
+
+import preview from '../../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -36,7 +37,7 @@ import '../../message-sources/swc-message-sources.js';
  * only. Products should implement virtualization at the data or model layer
  * and feed only visible subsets to the thread.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Conversation thread',
   component: 'swc-conversation-thread',
   parameters: {
@@ -48,10 +49,9 @@ const meta: Meta = {
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
 export { meta };
-export default meta;
 
 // The thread's turns, as the `default-slot` arg of the args-driven stories.
 const threadTurnsMarkup = `<swc-conversation-turn type="user">
@@ -131,17 +131,17 @@ const renderThread = () => html`
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { 'default-slot': threadTurnsMarkup },
   decorators: [threadContainer],
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: { 'default-slot': threadTurnsMarkup },
   decorators: [threadContainer],
   tags: ['overview'],
@@ -152,13 +152,13 @@ export const Overview: Story = {
       },
     },
   },
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORY
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: renderThread,
   tags: ['a11y'],
   parameters: {
@@ -168,4 +168,4 @@ export const Accessibility: Story = {
       },
     },
   },
-};
+});

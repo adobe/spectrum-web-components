@@ -11,12 +11,12 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../../swc/.storybook/preview';
 import { resolveTrigger } from '../../utils.js';
 
-export default {
+const meta = preview.meta({
   title: 'Utils/Resolve trigger/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
@@ -26,9 +26,9 @@ export default {
       <div id="rt-host"></div>
     </div>
   `,
-} as Meta;
+});
 
-export const ResolveTriggerTest: Story = {
+export const ResolveTriggerTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const host = canvasElement.querySelector('#rt-host') as HTMLElement;
     const other = canvasElement.querySelector('#rt-other') as HTMLElement;
@@ -82,4 +82,4 @@ export const ResolveTriggerTest: Story = {
       }
     );
   },
-};
+});

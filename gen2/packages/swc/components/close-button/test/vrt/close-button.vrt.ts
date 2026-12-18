@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   BUTTON_STATIC_COLORS,
@@ -31,16 +30,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Close Button/Close Button VRT',
   component: 'swc-close-button',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -122,7 +120,7 @@ const permutationContent = () => html`
 // variants on their contrast backgrounds with their own forced states.
 // Rendered once in light/ltr and once in dark/rtl below (that combination
 // covers both axes), all in a single story so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
@@ -135,10 +133,10 @@ export const Permutations: Story = {
   // element inside the shadow root, which the light-DOM markup above has no
   // access to.
   play: forceCloseButtonStates,
-};
+});
 
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forceCloseButtonStates,
-};
+});

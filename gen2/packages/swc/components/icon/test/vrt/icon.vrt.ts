@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   ICON_VALID_SIZES,
@@ -28,16 +27,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Icon/Icon VRT',
   component: 'swc-icon',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -88,15 +86,15 @@ const permutationContent = () => html`
 
 // VRT stories
 
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
-};
+});

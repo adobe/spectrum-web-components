@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   THUMBNAIL_VALID_FITS,
@@ -19,6 +18,8 @@ import {
 
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -31,7 +32,7 @@ import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
  * For more flexibly sized images, SVG support, and loading events, see
  * [Asset](../?path=/docs/components-asset--docs).
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Thumbnail',
   component: 'swc-thumbnail',
   parameters: {
@@ -48,9 +49,9 @@ const meta: Meta = {
     flexLayout: 'row-wrap',
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -121,41 +122,41 @@ const thumbnailLayerOption = (label: string, { checked = false } = {}) => html`
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     'default-slot': `<img src="${PLACEHOLDER_SRC}" alt="Preview" />`,
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     'default-slot': `<img src="${PLACEHOLDER_SRC}" alt="Preview" />`,
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   args: {
     size: 1000,
     'default-slot': `<img src="${LANDSCAPE_SRC}" alt="Mountain landscape" />`,
   },
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     ${THUMBNAIL_VALID_SIZES.map(
       (size) => html`
@@ -167,9 +168,9 @@ export const Sizes: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
-export const Fit: Story = {
+export const Fit = meta.story({
   render: () => html`
     ${THUMBNAIL_VALID_FITS.map(
       (fit) => html`
@@ -181,13 +182,14 @@ export const Fit: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
 // ──────────────────────────────
 //    STATES STORIES
 // ──────────────────────────────
 
-export const ConsumerStyledStates: Story = {
+export const ConsumerStyledStates = meta.story({
+  name: 'Consumer-styled states',
   render: () => html`
     ${consumerStateStyles} ${thumbnailActionButton('Layer 1')}
     ${thumbnailActionButton('Consumer-styled disabled example', {
@@ -201,14 +203,13 @@ export const ConsumerStyledStates: Story = {
   `,
   parameters: { flexLayout: 'column-center' },
   tags: ['states'],
-};
-ConsumerStyledStates.storyName = 'Consumer-styled states';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <swc-thumbnail>
       <img src=${PLACEHOLDER_SRC} alt="Preview" />
@@ -221,4 +222,4 @@ export const Accessibility: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['a11y'],
-};
+});

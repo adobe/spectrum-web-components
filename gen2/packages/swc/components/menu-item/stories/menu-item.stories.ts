@@ -11,7 +11,6 @@
  */
 
 import { html, type TemplateResult } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu-item/MenuItem.types.js';
 
@@ -23,6 +22,7 @@ import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 
 import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -34,7 +34,7 @@ import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
  * required `label` slot and can carry a leading visual, supporting
  * description, and trailing secondary text.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Menu/Menu item',
   component: 'swc-menu-item',
   argTypes: {
@@ -53,9 +53,9 @@ const meta: Meta = {
     flexLayout: 'column-stretch',
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -94,17 +94,17 @@ const isolatedOpenDocs = {
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   render: () => renderInMenu('overview', defaultRows, { open: true }),
   parameters: isolatedOpenDocs,
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () =>
     renderInMenu(
       'anatomy',
@@ -120,13 +120,13 @@ export const Anatomy: Story = {
     ),
   parameters: isolatedOpenDocs,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     ${MENU_ITEM_VALID_SIZES.map((size) =>
       renderInMenu(`sizes-${size}`, defaultRows, {
@@ -137,9 +137,9 @@ export const Sizes: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
-export const Content: Story = {
+export const Content = meta.story({
   render: () =>
     renderInMenu(
       'content',
@@ -175,13 +175,13 @@ export const Content: Story = {
     ),
   parameters: isolatedOpenDocs,
   tags: ['options'],
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const States: Story = {
+export const States = meta.story({
   render: () =>
     renderInMenu(
       'states',
@@ -195,13 +195,13 @@ export const States: Story = {
     ),
   parameters: isolatedOpenDocs,
   tags: ['states'],
-};
+});
 
 // ──────────────────────────
 //    ACCESSIBILITY STORIES
 // ──────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () =>
     renderInMenu(
       'accessibility',
@@ -220,4 +220,4 @@ export const Accessibility: Story = {
     ),
   parameters: isolatedOpenDocs,
   tags: ['a11y'],
-};
+});

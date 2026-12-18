@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/tabs/swc-tabs.js';
 import '@adobe/spectrum-wc/components/tabs/swc-tab.js';
@@ -23,16 +22,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Tabs/Tabs VRT',
   component: 'swc-tabs',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -83,7 +81,7 @@ const layoutContent = () => html`
 // Tabs fill the width of their container, so the host box should match the
 // rendered tabs in every flex and grid context an app is likely to place them
 // in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

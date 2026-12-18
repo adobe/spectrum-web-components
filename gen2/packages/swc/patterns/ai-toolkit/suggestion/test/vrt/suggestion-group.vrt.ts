@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-suggestion-group.js';
 import '../../../suggestion-item/swc-suggestion-item.js';
@@ -22,16 +21,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Suggestion group/Suggestion group VRT',
   component: 'swc-suggestion-group',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -122,19 +120,19 @@ const permutationContent = () => html`
 // once in light/ltr and once in dark/rtl (that pair covers both axes,
 // including RTL mirroring of the wrapped chips), all in a single story so it
 // costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // `forced-colors` replaces the whole page palette, so it can't be scoped to a
 // subtree the way theme()'s light/dark split is, and needs its own snapshot.
 // Confirms the heading color and chip focus-ring behavior hold in the grouped
 // layout under a UA-mandated palette.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
-};
+});

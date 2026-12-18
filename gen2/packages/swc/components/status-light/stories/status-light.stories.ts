@@ -11,7 +11,6 @@
  */
 import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   STATUS_LIGHT_VALID_SIZES,
@@ -29,6 +28,7 @@ import {
   SIZE_LABELS,
 } from '../../../.storybook/helpers/index.js';
 import translations from '../../../.storybook/intl/translations.json';
+import preview from '../../../.storybook/preview';
 type TranslationKey = keyof typeof translations;
 
 // ────────────────
@@ -38,7 +38,7 @@ type TranslationKey = keyof typeof translations;
 /**
  * Status lights describe the condition of an entity. Much like [badges](../?path=/docs/components-badge--docs), they can be used to convey semantic meaning, such as statuses and categories.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Status light',
   component: 'swc-status-light',
   parameters: {
@@ -72,9 +72,9 @@ const meta: Meta = {
     </swc-status-light>
   `,
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -109,42 +109,42 @@ const nonSemanticLabels = {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     'default-slot': semanticLabels.neutral,
   },
   render: renderFromArgs,
-};
+});
 
 // ────────────────────
 //    OVERVIEW STORIES
 // ────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     'default-slot': semanticLabels.neutral,
   },
   render: renderFromArgs,
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <swc-status-light variant="positive">Approved</swc-status-light>
   `,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     ${STATUS_LIGHT_VALID_SIZES.map(
       (size) => html`
@@ -153,9 +153,10 @@ export const Sizes: Story = {
     )}
   `,
   tags: ['options'],
-};
+});
 
-export const SemanticVariants: Story = {
+export const SemanticVariants = meta.story({
+  name: 'Semantic variants',
   render: () => html`
     ${STATUS_LIGHT_VARIANTS_SEMANTIC.map(
       (variant: StatusLightSemanticVariant) => html`
@@ -166,10 +167,10 @@ export const SemanticVariants: Story = {
     )}
   `,
   tags: ['options'],
-};
-SemanticVariants.storyName = 'Semantic variants';
+});
 
-export const NonSemanticVariants: Story = {
+export const NonSemanticVariants = meta.story({
+  name: 'Non-semantic variants',
   render: () => html`
     ${STATUS_LIGHT_VARIANTS_COLOR.map(
       (variant: StatusLightColorVariant) => html`
@@ -180,14 +181,14 @@ export const NonSemanticVariants: Story = {
     )}
   `,
   tags: ['options'],
-};
-NonSemanticVariants.storyName = 'Non-semantic variants';
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const TextWrapping: Story = {
+export const TextWrapping = meta.story({
+  name: 'Text wrapping',
   render: () => html`
     <swc-status-light variant="positive" style="max-inline-size: 200px">
       Document processing in progress - please wait while we validate your
@@ -195,14 +196,13 @@ export const TextWrapping: Story = {
     </swc-status-light>
   `,
   tags: ['behaviors'],
-};
-TextWrapping.storyName = 'Text wrapping';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <swc-status-light variant="positive">
       ${semanticLabels['positive']}
@@ -230,7 +230,7 @@ export const Accessibility: Story = {
     </swc-status-light>
   `,
   tags: ['a11y'],
-};
+});
 
 // ───────────────────────────────────
 //    INTERNATIONALIZATION STORIES
@@ -266,7 +266,7 @@ function withLocaleWrapperRender(
  * Learn more about [loading the expected fonts](/docs/guides-customization-fonts--docs).
  */
 // @todo: this story is docs-only, but we should start capturing Chromatic baselines for internationalized content in components. SWC-1871
-export const WithLocaleWrapper: Story = {
+export const WithLocaleWrapper = meta.story({
   render: withLocaleWrapperRender,
   parameters: {
     docs: {
@@ -275,4 +275,4 @@ export const WithLocaleWrapper: Story = {
     },
   },
   tags: ['!test'],
-};
+});

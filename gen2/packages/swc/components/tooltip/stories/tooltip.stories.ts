@@ -12,7 +12,6 @@
 
 import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 import {
@@ -27,6 +26,7 @@ import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';
 import '@adobe/spectrum-wc-icons/swc-icon-add.js';
 
 import { renderFromArgs } from '../../../.storybook/helpers/index.js';
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -126,7 +126,7 @@ const expectTooltipShown = (tooltip: HTMLElement): void => {
  * For cross-shadow-root triggers where `getElementById` cannot reach the trigger, set the
  * `triggerElement` property directly with an element reference.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Tooltip',
   component: 'swc-tooltip',
   parameters: {
@@ -174,15 +174,15 @@ const meta: Meta = {
     `;
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: renderFromArgs,
   decorators: [
     (story) => html`
@@ -206,13 +206,13 @@ export const Playground: Story = {
     await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   render: renderFromArgs,
   decorators: [
     (story) => html`
@@ -236,13 +236,13 @@ export const Overview: Story = {
     await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => html`
     ${triggered({ ...args }, 'tooltip-anatomy-short', 'Action')}
     ${triggered(
@@ -270,13 +270,13 @@ export const Anatomy: Story = {
   },
   tags: ['anatomy'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Variants: Story = {
+export const Variants = meta.story({
   render: (args) => html`
     ${TOOLTIP_VARIANTS.map((variant) =>
       triggered(
@@ -294,9 +294,9 @@ export const Variants: Story = {
   },
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
-export const Placements: Story = {
+export const Placements = meta.story({
   render: (args) => html`
     <style>
       .tooltip-placements {
@@ -355,13 +355,13 @@ export const Placements: Story = {
       },
     },
   },
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const Open: Story = {
+export const Open = meta.story({
   render: (args) => html`
     ${triggered({ ...args }, 'tooltip-state-open', 'Action')}
   `,
@@ -380,9 +380,9 @@ export const Open: Story = {
     await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['states'],
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: (args) => html`
     ${triggered({ ...args }, 'tooltip-disabled', 'Action')}
   `,
@@ -393,9 +393,9 @@ export const Disabled: Story = {
     'default-slot': 'Hover and focus are disabled',
   },
   tags: ['states'],
-};
+});
 
-export const Manual: Story = {
+export const Manual = meta.story({
   render: (args) => {
     const onShowTooltip = (event: MouseEvent) => {
       const root = (event.currentTarget as HTMLElement).getRootNode() as
@@ -430,13 +430,13 @@ export const Manual: Story = {
   },
   tags: ['states'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ────────────────────────────────
 //    BEHAVIORS STORIES
 // ────────────────────────────────
 
-export const Events: Story = {
+export const Events = meta.story({
   render: (args) => html`
     ${triggered({ ...args }, 'tooltip-behavior-events', 'Action')}
   `,
@@ -455,9 +455,10 @@ export const Events: Story = {
     await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['behaviors'],
-};
+});
 
-export const TriggerElement: Story = {
+export const TriggerElement = meta.story({
+  name: 'Trigger element',
   // The ref directive wires triggerElement during rendering so the story is
   // functional in the Docs page canvas, not just when the play function runs.
   render: () => {
@@ -497,10 +498,9 @@ export const TriggerElement: Story = {
     await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['behaviors'],
-};
-TriggerElement.storyName = 'Trigger element';
+});
 
-export const Labeling: Story = {
+export const Labeling = meta.story({
   render: (args) => html`
     ${triggered(
       {
@@ -527,13 +527,13 @@ export const Labeling: Story = {
     await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['behaviors'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: (args) => html`
     ${triggered({ ...args }, 'tooltip-a11y', 'Action button')}
   `,
@@ -552,7 +552,7 @@ export const Accessibility: Story = {
     await waitFor(() => expectTooltipShown(tooltip));
   },
   tags: ['a11y'],
-};
+});
 
 // Hidden fixture for the trusted-input Escape-ordering a11y spec, which needs a
 // popover and a tooltip registered in one iframe. The ci-a11y Storybook builds
@@ -560,7 +560,7 @@ export const Accessibility: Story = {
 // in tooltip.test.ts. `!dev` keeps it out of the sidebar and `!test` out of the
 // automatic axe run; it stays built and addressable, so the spec drives it
 // explicitly by story id.
-export const CoexistenceWithPopover: Story = {
+export const CoexistenceWithPopover = meta.story({
   render: () => html`
     <swc-button id="coexist-tooltip-trigger">Trigger</swc-button>
     <swc-tooltip for="coexist-tooltip-trigger" placement="top">
@@ -575,4 +575,4 @@ export const CoexistenceWithPopover: Story = {
     </swc-popover>
   `,
   tags: ['!dev', '!test'],
-};
+});

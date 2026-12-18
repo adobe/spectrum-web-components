@@ -11,16 +11,17 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
 import '../stories/demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import type {
   DemoLiveSelectionGroup,
   DemoLiveSelectionItem,
 } from '../stories/demo-hosts.js';
-import liveSelectionMeta, {
+import { meta as liveSelectionMeta } from '../stories/live-selection-controller.stories.js';
+import {
   MultipleMode,
   SingleMode,
 } from '../stories/live-selection-controller.stories.js';
@@ -72,22 +73,22 @@ function clickToggle(item: DemoLiveSelectionItem): void {
 //     STORY EXPORT
 // ──────────────────────────────────────────────────────────────
 
-export default {
-  ...liveSelectionMeta,
+const meta = preview.meta({
+  ...liveSelectionMeta.input,
   title: 'Controllers/Live selection controller/Tests',
   parameters: {
-    ...liveSelectionMeta.parameters,
+    ...liveSelectionMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 //     Single mode: basic exclusive-open behavior
 // ──────────────────────────────────────────────────────────────
 
-export const SingleModeExclusiveOpenTest: Story = {
-  ...SingleMode,
+export const SingleModeExclusiveOpenTest = meta.story({
+  ...SingleMode.input,
   play: async ({ canvasElement, step }) => {
     const items = await getItems(canvasElement);
     const [itemA, itemB, itemC] = items;
@@ -128,14 +129,14 @@ export const SingleModeExclusiveOpenTest: Story = {
       expect(itemC.open, 'item C is now closed').toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 //     Multiple mode: no constraint
 // ──────────────────────────────────────────────────────────────
 
-export const MultipleModeNoConstraintTest: Story = {
-  ...MultipleMode,
+export const MultipleModeNoConstraintTest = meta.story({
+  ...MultipleMode.input,
   play: async ({ canvasElement, step }) => {
     const items = await getItems(canvasElement);
     const [itemA, itemB, itemC] = items;
@@ -156,7 +157,7 @@ export const MultipleModeNoConstraintTest: Story = {
       expect(itemC.open, 'item C is now open').toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 //     Canceled toggle does not close siblings
@@ -166,7 +167,7 @@ export const MultipleModeNoConstraintTest: Story = {
 //     other open items in response to a toggle that was ultimately prevented.
 // ──────────────────────────────────────────────────────────────
 
-export const CanceledToggleNoSiblingCloseTest: Story = {
+export const CanceledToggleNoSiblingCloseTest = meta.story({
   render: () => html`
     <demo-live-selection-group mode="single">
       <demo-live-selection-item label="Item 1" open></demo-live-selection-item>
@@ -213,7 +214,7 @@ export const CanceledToggleNoSiblingCloseTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 //     Mode switch + refresh clears extra open items
@@ -222,7 +223,7 @@ export const CanceledToggleNoSiblingCloseTest: Story = {
 //     calling refresh(), must close all but the first open item.
 // ──────────────────────────────────────────────────────────────
 
-export const ModeSwitchRefreshTest: Story = {
+export const ModeSwitchRefreshTest = meta.story({
   render: () => html`
     <demo-live-selection-group mode="multiple">
       <demo-live-selection-item label="Item 1" open></demo-live-selection-item>
@@ -281,13 +282,13 @@ export const ModeSwitchRefreshTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 //     Refresh on empty group is a no-op
 // ──────────────────────────────────────────────────────────────
 
-export const RefreshEmptyGroupTest: Story = {
+export const RefreshEmptyGroupTest = meta.story({
   render: () => html`
     <demo-live-selection-group mode="single"></demo-live-selection-group>
   `,
@@ -298,13 +299,13 @@ export const RefreshEmptyGroupTest: Story = {
       expect(() => group.refresh()).not.toThrow();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 //     Refresh in multiple mode is a no-op
 // ──────────────────────────────────────────────────────────────
 
-export const RefreshMultipleModeNoopTest: Story = {
+export const RefreshMultipleModeNoopTest = meta.story({
   render: () => html`
     <demo-live-selection-group mode="multiple">
       <demo-live-selection-item label="Item 1" open></demo-live-selection-item>
@@ -326,7 +327,7 @@ export const RefreshMultipleModeNoopTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 //     Reconnect after disconnect restores controller
@@ -336,7 +337,7 @@ export const RefreshMultipleModeNoopTest: Story = {
 //     Sibling-close enforcement must resume as if nothing happened.
 // ──────────────────────────────────────────────────────────────
 
-export const ReconnectRestoresControllerTest: Story = {
+export const ReconnectRestoresControllerTest = meta.story({
   render: () => html`
     <div id="mount-point">
       <demo-live-selection-group mode="single">
@@ -372,7 +373,7 @@ export const ReconnectRestoresControllerTest: Story = {
       expect(item1.open, 'item 1 was closed by the controller').toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 //     Dynamically added items are picked up on the next event
@@ -382,7 +383,7 @@ export const ReconnectRestoresControllerTest: Story = {
 //     single-select constraint.
 // ──────────────────────────────────────────────────────────────
 
-export const DynamicItemAddedTest: Story = {
+export const DynamicItemAddedTest = meta.story({
   render: () => html`
     <demo-live-selection-group mode="single">
       <demo-live-selection-item label="Item 1" open></demo-live-selection-item>
@@ -415,13 +416,13 @@ export const DynamicItemAddedTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 //     Controller cleans up on disconnect
 // ──────────────────────────────────────────────────────────────
 
-export const DisconnectCleanupTest: Story = {
+export const DisconnectCleanupTest = meta.story({
   render: () => html`
     <div id="mount-point">
       <demo-live-selection-group mode="single">
@@ -475,4 +476,4 @@ export const DisconnectCleanupTest: Story = {
       }
     );
   },
-};
+});

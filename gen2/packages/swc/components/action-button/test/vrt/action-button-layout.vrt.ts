@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 import '@adobe/spectrum-wc-icons/swc-icon-edit.js';
@@ -22,16 +21,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Action Button/Action Button VRT',
   component: 'swc-action-button',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -65,7 +63,7 @@ const layoutContent = () => html`
 // An action button is a shrink-wrapped control, so its host box should match
 // the rendered button in every flex and grid context an app is likely to place
 // it in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';
@@ -22,6 +21,7 @@ import {
   theme,
   verifyCustomPropertyCoverage,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import customElementsManifest from '../../../../dist/custom-elements.json';
 import {
   openManyPopoversForVrt,
@@ -33,13 +33,11 @@ import {
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Popover/Popover VRT',
   component: 'swc-popover',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -110,8 +108,8 @@ const openAndVerifyCoverage = async (
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => theme(modPropertiesContent(), 'light', 'ltr'),
   parameters: popoverVrtParameters,
   play: openAndVerifyCoverage,
-};
+});

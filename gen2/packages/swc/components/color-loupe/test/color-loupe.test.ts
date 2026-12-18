@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
@@ -20,28 +19,29 @@ import { COLOR_LOUPE_ALPHA_FLOOR } from '@adobe/spectrum-wc-core/components/colo
 
 import '@adobe/spectrum-wc/components/color-loupe.js';
 
-import meta from '../stories/color-loupe.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/color-loupe.stories.js';
 import {
   Overview,
   ParentDrivenVisibility,
 } from '../stories/color-loupe.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Color loupe/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const loupe = await getComponent<ColorLoupe>(
       canvasElement,
@@ -79,13 +79,13 @@ export const OverviewTest: Story = {
       expect(Number(alpha)).toBeGreaterThanOrEqual(COLOR_LOUPE_ALPHA_FLOOR);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Open attribute
 // ──────────────────────────────────────────────────────────────
 
-export const OpenAttributeTest: Story = {
+export const OpenAttributeTest = meta.story({
   render: () => html`
     <div style="position: relative; min-block-size: 120px;">
       <swc-color-loupe color="rgb(255, 0, 0)"></swc-color-loupe>
@@ -142,13 +142,13 @@ export const OpenAttributeTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Color property
 // ──────────────────────────────────────────────────────────────
 
-export const ColorPropertyTest: Story = {
+export const ColorPropertyTest = meta.story({
   render: () => html`
     <div style="position: relative; min-block-size: 120px;">
       <swc-color-loupe open></swc-color-loupe>
@@ -175,14 +175,14 @@ export const ColorPropertyTest: Story = {
       ).toContain('0, 255, 0');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Parent-driven visibility (button trigger)
 // ──────────────────────────────────────────────────────────────
 
-export const ParentDrivenVisibilityTest: Story = {
-  ...ParentDrivenVisibility,
+export const ParentDrivenVisibilityTest = meta.story({
+  ...ParentDrivenVisibility.input,
   play: async ({ canvasElement, step }) => {
     const loupe = await getComponent<ColorLoupe>(
       canvasElement,
@@ -212,13 +212,13 @@ export const ParentDrivenVisibilityTest: Story = {
       expect(btn.textContent?.trim()).toBe('Show loupe');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: adaptive contrast helper, loupe's own floor (pure logic, no DOM)
 // ──────────────────────────────────────────────────────────────
 
-export const ContrastHelperTest: Story = {
+export const ContrastHelperTest = meta.story({
   render: () => html`
     <div></div>
   `,
@@ -243,4 +243,4 @@ export const ContrastHelperTest: Story = {
       }
     );
   },
-};
+});

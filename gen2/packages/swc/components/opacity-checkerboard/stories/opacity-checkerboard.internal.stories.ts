@@ -12,7 +12,8 @@
 
 import { css, html, LitElement, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
+
+import preview from '../../../.storybook/preview';
 
 import opacityCheckerboardStyles from '../../../stylesheets/_lit-styles/opacity-checkerboard.css';
 
@@ -120,7 +121,7 @@ interface OpacityCheckerboardProps {
 
 const SIZES = ['m', 's'] as const;
 
-const meta: Meta<OpacityCheckerboardProps> = {
+const meta = preview.type<{ args: OpacityCheckerboardProps }>().meta({
   title: 'Opacity checkerboard',
   component: 'demo-opacity-checkerboard-swatch',
   parameters: {
@@ -150,9 +151,7 @@ const meta: Meta<OpacityCheckerboardProps> = {
   // Internal-only: the `.internal` filename excludes this from production
   // Storybook. `utility` marks it as a classless CSS utility, not an element.
   tags: ['utility'],
-};
-
-export default meta;
+});
 
 // ─────────────────────────
 //     HELPERS
@@ -174,29 +173,30 @@ const swatch = ({
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   parameters: { docs: { canvas: { sourceState: 'shown' } } },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     ${swatch({ size: 'm', label: 'Medium squares (default)' })}
     ${swatch({ size: 's', label: 'Small squares' })}
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const TransparentContent: Story = {
+export const TransparentContent = meta.story({
+  name: 'Transparent content',
   render: () => html`
     ${swatch({ color: 'rgba(255, 0, 0, 0.4)', label: 'Red, 40% opacity' })}
     ${swatch({ color: 'rgba(0, 128, 255, 0.25)', label: 'Blue, 25% opacity' })}
@@ -205,18 +205,17 @@ export const TransparentContent: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['behaviors'],
-};
-TransparentContent.storyName = 'Transparent content';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () =>
     swatch({
       color: 'rgba(255, 0, 0, 0.4)',
       label: 'Selected color: red, 40% opacity',
     }),
   tags: ['a11y'],
-};
+});

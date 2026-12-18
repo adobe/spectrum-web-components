@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   ICON_VALID_SIZES,
@@ -18,6 +17,8 @@ import {
 } from '@adobe/spectrum-wc-core/components/icon/Icon.types.js';
 
 import '@adobe/spectrum-wc/components/icon/swc-icon.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -30,7 +31,7 @@ import '@adobe/spectrum-wc/components/icon/swc-icon.js';
  * use a workflow icon from `@adobe/spectrum-wc-icons`, and inside a control, a
  * [UI icon](../?path=/docs/components-ui-icons--docs).
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Icon',
   component: 'swc-icon',
   parameters: {
@@ -40,9 +41,9 @@ const meta: Meta = {
     missingDesignDocs: true,
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -78,46 +79,46 @@ const sizeLabels = {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     'accessible-label': 'Favorite',
     size: 'm',
     'default-slot': iconMarkup,
   },
-};
+});
 
 // ────────────────────
 //    OVERVIEW STORY
 // ────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     'accessible-label': 'Favorite',
     size: 'm',
     'default-slot': iconMarkup,
   },
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => html`
     <swc-icon accessible-label=${args['accessible-label'] || 'Favorite icon'}>
       ${renderIcon()}
     </swc-icon>
   `,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     ${ICON_VALID_SIZES.map(
       (size) => html`
@@ -134,9 +135,9 @@ export const Sizes: Story = {
   parameters: {
     flexLayout: 'row-wrap',
   },
-};
+});
 
-export const Color: Story = {
+export const Color = meta.story({
   render: () => html`
     <swc-icon size="l" accessible-label="Inherits text color">
       ${renderIcon()}
@@ -156,17 +157,17 @@ export const Color: Story = {
   parameters: {
     flexLayout: 'row-wrap',
   },
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   tags: ['a11y'],
   args: {
     'accessible-label': 'Favorite',
     size: 'm',
     'default-slot': iconMarkup,
   },
-};
+});

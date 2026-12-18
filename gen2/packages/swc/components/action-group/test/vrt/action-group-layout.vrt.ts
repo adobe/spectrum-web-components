@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/action-group/swc-action-group.js';
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
@@ -22,16 +21,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Action Group/Action Group VRT',
   component: 'swc-action-group',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -93,7 +91,7 @@ const layoutContent = () => html`
 // An action group wraps its buttons, so its host box should match the
 // rendered group in every flex and grid context an app is likely to place it
 // in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

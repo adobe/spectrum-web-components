@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
   getComponent,
@@ -33,22 +32,24 @@ import {
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/dropzone/swc-dropzone.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/dropzone.stories.js';
+import {
   BrowseAndDrop,
   Overview,
   Sizes,
   States,
 } from '../stories/dropzone.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Drop Zone/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 const makeDragEvent = (type: string, dt?: DataTransfer): DragEvent =>
   new DragEvent(type, {
@@ -65,8 +66,8 @@ const statusText = (dropzone: Dropzone): string =>
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const dropzone = await getComponent<Dropzone>(
       canvasElement,
@@ -101,14 +102,14 @@ export const OverviewTest: Story = {
       expect(statusText(dropzone), 'status is empty by default').toBe('');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyReflectionTest: Story = {
-  ...Overview,
+export const PropertyReflectionTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const dropzone = await getComponent<Dropzone>(
       canvasElement,
@@ -151,10 +152,10 @@ export const PropertyReflectionTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     await step('reflects all valid sizes', async () => {
       for (const size of DROPZONE_VALID_SIZES) {
@@ -166,13 +167,13 @@ export const SizesTest: Story = {
       }
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Drag over
 // ──────────────────────────────────────────────────────────────
 
-export const DragOverTest: Story = {
+export const DragOverTest = meta.story({
   render: () => html`
     <swc-dropzone aria-label="Upload files">
       <swc-button variant="accent">Browse files</swc-button>
@@ -274,13 +275,13 @@ export const DragOverTest: Story = {
       await dropzone.updateComplete;
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Should-accept cancellation
 // ──────────────────────────────────────────────────────────────
 
-export const ShouldAcceptTest: Story = {
+export const ShouldAcceptTest = meta.story({
   render: () => html`
     <swc-dropzone aria-label="Upload files">
       <swc-button variant="accent">Browse files</swc-button>
@@ -354,13 +355,13 @@ export const ShouldAcceptTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Drag leave (debounce)
 // ──────────────────────────────────────────────────────────────
 
-export const DragLeaveTest: Story = {
+export const DragLeaveTest = meta.story({
   render: () => html`
     <swc-dropzone aria-label="Upload files">
       <swc-button variant="accent">Browse files</swc-button>
@@ -514,13 +515,13 @@ export const DragLeaveTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Drop
 // ──────────────────────────────────────────────────────────────
 
-export const DropTest: Story = {
+export const DropTest = meta.story({
   render: () => html`
     <swc-dropzone aria-label="Upload files">
       <swc-button variant="accent">Browse files</swc-button>
@@ -583,13 +584,13 @@ export const DropTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Status region text
 // ──────────────────────────────────────────────────────────────
 
-export const StatusRegionTest: Story = {
+export const StatusRegionTest = meta.story({
   render: () => html`
     <swc-dropzone aria-label="Upload files">
       <swc-button variant="accent">Browse files</swc-button>
@@ -668,14 +669,14 @@ export const StatusRegionTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: States story verification
 // ──────────────────────────────────────────────────────────────
 
-export const StatesTest: Story = {
-  ...States,
+export const StatesTest = meta.story({
+  ...States.input,
   play: async ({ canvasElement, step }) => {
     const dropzones = await getComponents<Dropzone>(
       canvasElement,
@@ -732,13 +733,13 @@ export const StatesTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: dropEffect validation
 // ──────────────────────────────────────────────────────────────
 
-export const DropEffectTest: Story = {
+export const DropEffectTest = meta.story({
   render: () => html`
     <swc-dropzone aria-label="Upload files">
       <swc-button variant="accent">Browse files</swc-button>
@@ -868,13 +869,13 @@ export const DropEffectTest: Story = {
         })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────
 //    TEST: Dev mode warnings
 // ──────────────────────────────────────────
 
-export const MissingLabelWarningTest: Story = {
+export const MissingLabelWarningTest = meta.story({
   render: () => html`
     <swc-dropzone>
       <swc-button variant="accent">Browse files</swc-button>
@@ -907,9 +908,9 @@ export const MissingLabelWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const DisconnectDuringDragLeaveTest: Story = {
+export const DisconnectDuringDragLeaveTest = meta.story({
   render: () => html`
     <swc-dropzone aria-label="Upload files">
       <swc-button variant="accent">Browse files</swc-button>
@@ -949,9 +950,9 @@ export const DisconnectDuringDragLeaveTest: Story = {
       }
     );
   },
-};
+});
 
-export const AriaLabelNoWarningTest: Story = {
+export const AriaLabelNoWarningTest = meta.story({
   render: () => html`
     <swc-dropzone aria-label="Upload profile photo">
       <swc-button variant="accent">Browse files</swc-button>
@@ -977,9 +978,9 @@ export const AriaLabelNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const AriaLabelledbyNoWarningTest: Story = {
+export const AriaLabelledbyNoWarningTest = meta.story({
   render: () => html`
     <span id="dz-label-ext">Drop your files here</span>
     <swc-dropzone aria-labelledby="dz-label-ext">
@@ -1006,7 +1007,7 @@ export const AriaLabelledbyNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
 // ──────────────────────────────────────
 //    TEST: Focus management on fill
@@ -1016,8 +1017,8 @@ export const AriaLabelledbyNoWarningTest: Story = {
 // bindFilledStateHandlers in dropzone.stories.ts), not the component's:
 // filled-content is consumer-authored, so this verifies the story's own
 // handler moves focus correctly, not a component-level guarantee.
-export const BrowseAndDropFocusTest: Story = {
-  ...BrowseAndDrop,
+export const BrowseAndDropFocusTest = meta.story({
+  ...BrowseAndDrop.input,
   play: async ({ canvasElement, step }) => {
     const dropzone = await getComponent<Dropzone>(
       canvasElement,
@@ -1050,4 +1051,4 @@ export const BrowseAndDropFocusTest: Story = {
       }
     );
   },
-};
+});

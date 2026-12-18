@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../swc-ai-button.js';
 
@@ -21,6 +20,7 @@ import {
   SIZE_LABELS,
   theme,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import { AI_BUTTON_VALID_SIZES, type AiButtonIcon } from '../AiButton.js';
 
 // ────────────────
@@ -35,7 +35,7 @@ import { AI_BUTTON_VALID_SIZES, type AiButtonIcon } from '../AiButton.js';
  * The surface of the button is translucent glass. The content behind the
  * button shows through it, blurred and tinted.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/AI button',
   component: 'swc-ai-button',
   args: {
@@ -58,9 +58,9 @@ const meta: Meta = {
     },
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -118,44 +118,44 @@ const backgroundTile = (
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['autodocs', 'dev'],
   args: {
     size: 'm',
     'default-slot': 'Ask AI',
   },
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     size: 'm',
     'default-slot': 'Ask AI',
   },
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORY
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <swc-ai-button>Ask AI</swc-ai-button>
     <swc-ai-button accessible-label="Ask AI"></swc-ai-button>
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     ${AI_BUTTON_VALID_SIZES.map((size) =>
       captioned(
@@ -168,9 +168,10 @@ export const Sizes: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
-export const IconOnly: Story = {
+export const IconOnly = meta.story({
+  name: 'Icon only',
   render: () => html`
     ${AI_BUTTON_VALID_SIZES.map((size) =>
       captioned(
@@ -183,10 +184,9 @@ export const IconOnly: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
-IconOnly.storyName = 'Icon only';
+});
 
-export const Icons: Story = {
+export const Icons = meta.story({
   render: () => html`
     ${ICON_EXAMPLES.map(([icon, label]) =>
       captioned(
@@ -199,13 +199,13 @@ export const Icons: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const Backgrounds: Story = {
+export const Backgrounds = meta.story({
   render: (args) => html`
     ${(['light', 'dark'] as const).map((mode) =>
       theme(
@@ -245,13 +245,13 @@ export const Backgrounds: Story = {
     },
   },
   tags: ['behaviors'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORY
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <swc-ai-button>Ask AI</swc-ai-button>
     <swc-ai-button
@@ -260,4 +260,4 @@ export const Accessibility: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['a11y'],
-};
+});

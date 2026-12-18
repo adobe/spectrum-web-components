@@ -11,10 +11,11 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import '../swc-message-sources.js';
+
+import preview from '../../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -27,7 +28,7 @@ const defaultListItems =
  * A collapsible list of sources that informed an AI response.
  * Slot `<a>` elements into the default slot; they will be numbered automatically.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Message sources',
   component: 'swc-message-sources',
   args: {
@@ -43,48 +44,47 @@ const meta: Meta = {
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
 export { meta };
-export default meta;
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     open: true,
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORY
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   args: {
     open: true,
     'default-slot':
       '<a href="#">Adobe Experience Manager documentation</a><a href="#">Creative Cloud release notes 2026</a>',
   },
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Open: Story = {
+export const Open = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:32px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -114,15 +114,15 @@ export const Open: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORY
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   args: {
     open: true,
   },
   tags: ['a11y'],
-};
+});

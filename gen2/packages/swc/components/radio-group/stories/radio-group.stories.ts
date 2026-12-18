@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import { RADIO_GROUP_STATUSES } from '@adobe/spectrum-wc-core/components/radio-group/RadioGroup.types.js';
@@ -20,6 +19,7 @@ import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio.js';
 
 import { renderFromArgs } from '../../../.storybook/helpers/index.js';
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -29,7 +29,7 @@ import { renderFromArgs } from '../../../.storybook/helpers/index.js';
  * Groups `swc-radio` items into a single selection that submits to forms under
  * one name. `swc-radio` is only supported inside a radio group.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Radio group',
   component: 'swc-radio-group',
   args: {
@@ -57,9 +57,9 @@ const meta: Meta = {
     additionalApiTables: ['swc-radio'],
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────
 //    HELPERS
@@ -121,7 +121,7 @@ const ITEMS_HTML = html`
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     selected: 'standard',
     'label-slot': 'Shipping options',
@@ -134,13 +134,13 @@ export const Playground: Story = {
     styles: { maxInlineSize: '240px' },
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     selected: 'standard',
     'label-slot': 'Shipping options',
@@ -149,13 +149,13 @@ export const Overview: Story = {
   },
   render: renderFromArgs,
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => html`
     <swc-radio-group selected="standard" @change=${args['change-event']}>
       <span slot="label">Shipping options</span>
@@ -170,13 +170,13 @@ export const Anatomy: Story = {
     </swc-radio-group>
   `,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Labelling: Story = {
+export const Labelling = meta.story({
   render: () => html`
     <section style="display: grid; gap: var(--swc-spacing-100);">
       <h4 id="labelling-heading" class="swc-Heading swc-Heading--sizeXS">
@@ -205,9 +205,9 @@ export const Labelling: Story = {
     styles: { gap: 'var(--swc-spacing-500)', alignItems: 'start' },
   },
   tags: ['options'],
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     ${SIZES.map(
       (size) => html`
@@ -227,9 +227,10 @@ export const Sizes: Story = {
     styles: { gap: 'var(--swc-spacing-500)', alignItems: 'start' },
   },
   tags: ['options'],
-};
+});
 
-export const LabelPosition: Story = {
+export const LabelPosition = meta.story({
+  name: 'Label position',
   render: (args) => html`
     <swc-radio-group
       label-position="top"
@@ -253,10 +254,10 @@ export const LabelPosition: Story = {
     styles: { gap: 'var(--swc-spacing-500)', minInlineSize: '25ch' },
   },
   tags: ['options'],
-};
-LabelPosition.storyName = 'Label position';
+});
 
-export const NecessityIndicator: Story = {
+export const NecessityIndicator = meta.story({
+  name: 'Necessity indicator',
   render: (args) => html`
     <swc-radio-group
       required
@@ -287,10 +288,9 @@ export const NecessityIndicator: Story = {
     styles: { gap: 'var(--swc-spacing-500)' },
   },
   tags: ['options'],
-};
-NecessityIndicator.storyName = 'Necessity indicator';
+});
 
-export const Orientation: Story = {
+export const Orientation = meta.story({
   render: (args) => html`
     <swc-radio-group
       orientation="vertical"
@@ -314,9 +314,9 @@ export const Orientation: Story = {
     styles: { gap: 'var(--swc-spacing-500)' },
   },
   tags: ['options'],
-};
+});
 
-export const Emphasized: Story = {
+export const Emphasized = meta.story({
   render: (args) => html`
     <swc-radio-group selected="soccer" @change=${args['change-event']}>
       <span slot="label">Default</span>
@@ -336,13 +336,13 @@ export const Emphasized: Story = {
     styles: { gap: 'var(--swc-spacing-500)' },
   },
   tags: ['options'],
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const Selection: Story = {
+export const Selection = meta.story({
   render: (args) => html`
     <swc-radio-group @change=${args['change-event']}>
       <span slot="label">Nothing selected</span>
@@ -358,9 +358,9 @@ export const Selection: Story = {
     styles: { gap: 'var(--swc-spacing-500)' },
   },
   tags: ['states'],
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: (args) => html`
     <swc-radio-group
       field-status="disabled"
@@ -387,9 +387,9 @@ export const Disabled: Story = {
     styles: { gap: 'var(--swc-spacing-500)', alignItems: 'start' },
   },
   tags: ['states', '!test'],
-};
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   render: (args) => html`
     <swc-radio-group
       field-status="invalid"
@@ -405,9 +405,10 @@ export const Invalid: Story = {
     </swc-radio-group>
   `,
   tags: ['states'],
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
+  name: 'Read-only',
   render: (args) => html`
     <swc-radio-group
       field-status="readonly"
@@ -419,14 +420,13 @@ export const ReadOnly: Story = {
     </swc-radio-group>
   `,
   tags: ['states'],
-};
-ReadOnly.storyName = 'Read-only';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <div style="display: grid; gap: var(--swc-spacing-100);">
       <p id="accessibility-delivery-note" style="margin: 0;">
@@ -459,4 +459,4 @@ export const Accessibility: Story = {
     styles: { 'max-inline-size': '40ch' },
   },
   tags: ['a11y'],
-};
+});

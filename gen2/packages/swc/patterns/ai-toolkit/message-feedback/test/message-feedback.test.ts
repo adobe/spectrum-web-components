@@ -10,31 +10,34 @@
  * governing permissions and limitations under the License.
  */
 
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect, userEvent, within } from 'storybook/test';
 
 import '../swc-message-feedback.js';
 
+import preview from '../../../../.storybook/preview';
 import { MessageFeedback } from '../MessageFeedback.js';
-import { meta, Overview } from '../stories/message-feedback.stories.js';
+import {
+  meta as storyMeta,
+  Overview,
+} from '../stories/message-feedback.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'AI Toolkit/Message feedback/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<MessageFeedback>(
       canvasElement,
@@ -45,14 +48,14 @@ export const OverviewTest: Story = {
       expect(el.status).toBeUndefined();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Interaction
 // ──────────────────────────────────────────────────────────────
 
-export const InteractionTest: Story = {
-  ...Overview,
+export const InteractionTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<MessageFeedback>(
       canvasElement,
@@ -140,14 +143,14 @@ export const InteractionTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Keyboard (FocusgroupNavigationController)
 // ──────────────────────────────────────────────────────────────
 
-export const KeyboardNavigationTest: Story = {
-  ...Overview,
+export const KeyboardNavigationTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<MessageFeedback>(
       canvasElement,
@@ -208,4 +211,4 @@ export const KeyboardNavigationTest: Story = {
       }
     );
   },
-};
+});

@@ -11,9 +11,10 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
 
 import './demo-hosts.js';
+
+import preview from '../../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -25,7 +26,7 @@ import './demo-hosts.js';
  * (`popover="auto"`, a non-modal `<dialog>`) without the surface reopening on
  * the same click that was meant to close it.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Trigger press controller',
   component: 'demo-press-guard-host',
   render: () => html`
@@ -38,30 +39,26 @@ const meta: Meta = {
     },
   },
   tags: ['migrated', 'controller'],
-};
-
-export default meta;
-
-type Story = StoryObj;
+});
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: () => html`
     <demo-press-guard-host></demo-press-guard-host>
   `,
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
@@ -70,19 +67,19 @@ export const Overview: Story = {
 // Click the button, then click it again: the popover closes instead of
 // reopening, even though pressing the trigger while open light-dismisses it
 // before the trailing click fires.
-export const ReclickCloses: Story = {
+export const ReclickCloses = meta.story({
+  name: 'Re-click closes',
   tags: ['behaviors'],
-};
-ReclickCloses.storyName = 'Re-click closes';
+});
 
 // Same markup, but the trigger uses a naive `open = !open` click handler
 // instead of the controller. Click the button, then click it again: the
 // naive handler reads `open` as already `false` (the light-dismiss already
 // closed it) and flips it back to `true`, reopening the popover.
-export const NaiveReopenBug: Story = {
+export const NaiveReopenBug = meta.story({
+  name: 'Naive reopen bug',
   render: () => html`
     <demo-press-guard-host naive></demo-press-guard-host>
   `,
   tags: ['behaviors'],
-};
-NaiveReopenBug.storyName = 'Naive reopen bug';
+});

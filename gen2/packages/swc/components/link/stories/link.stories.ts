@@ -12,8 +12,8 @@
 
 import { html } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
+import preview from '../../../.storybook/preview';
 import {
   CONTEXTS,
   LANGS,
@@ -23,7 +23,7 @@ import {
   VARIANTS,
 } from './link.template.js';
 
-const meta: Meta<LinkTemplateProps> = {
+const meta = preview.type<{ args: LinkTemplateProps }>().meta({
   title: 'Link',
   parameters: {
     docs: {
@@ -66,9 +66,9 @@ const meta: Meta<LinkTemplateProps> = {
     ${template(args)}
   `,
   tags: ['migrated', 'utility'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -102,7 +102,7 @@ function isStaticLinkVariant(
   return variant === 'staticWhite' || variant === 'staticBlack';
 }
 
-export const Playground: Story = {
+export const Playground = meta.story({
   argTypes: {
     lang: { control: false, table: { disable: true } },
   },
@@ -138,13 +138,13 @@ export const Playground: Story = {
     },
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   render: (args) => html`
     ${template({
       ...args,
@@ -157,9 +157,9 @@ export const Overview: Story = {
     flexLayout: 'column-stretch',
   },
   tags: ['overview'],
-};
+});
 
-export const Standalone: Story = {
+export const Standalone = meta.story({
   args: {
     context: 'explicit',
     standalone: true,
@@ -167,18 +167,18 @@ export const Standalone: Story = {
     sampleText: 'Account settings',
   },
   tags: ['options'],
-};
+});
 
-export const Secondary: Story = {
+export const Secondary = meta.story({
   args: {
     context: 'explicit',
     variant: 'secondary',
     sampleText: 'Learn more',
   },
   tags: ['options'],
-};
+});
 
-export const QuietStandalone: Story = {
+export const QuietStandalone = meta.story({
   args: {
     context: 'explicit',
     standalone: true,
@@ -187,25 +187,26 @@ export const QuietStandalone: Story = {
     sampleText: 'Privacy policy',
   },
   tags: ['options'],
-};
+});
 
-export const InProse: Story = {
+export const InProse = meta.story({
   args: {
     context: 'prose',
     variant: 'default',
   },
-};
+});
 
-export const LinkList: Story = {
+export const LinkList = meta.story({
+  name: 'Link list',
   args: {
     context: 'links',
     variant: 'default',
   },
   tags: ['options'],
-};
-LinkList.storyName = 'Link list';
+});
 
-export const StaticColors: Story = {
+export const StaticColors = meta.story({
+  name: 'Static colors',
   render: (args) => html`
     ${LINK_STATIC_VARIANTS.map(
       (variant) => html`
@@ -228,14 +229,13 @@ export const StaticColors: Story = {
     flexLayout: false,
     staticColorsDemo: true,
   },
-};
-StaticColors.storyName = 'Static colors';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <div class="swc-Typography--prose">
       <p>
@@ -249,4 +249,4 @@ export const Accessibility: Story = {
     flexLayout: 'column-stretch',
   },
   tags: ['a11y'],
-};
+});

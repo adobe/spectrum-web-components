@@ -11,13 +11,14 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
 import '../stories/demo-hosts.js';
 
+import preview from '../../../swc/.storybook/preview';
 import type { DemoFieldDescriptionHost } from '../stories/demo-hosts.js';
-import fieldDescriptionMeta, {
+import { meta as fieldDescriptionMeta } from '../stories/field-description-mixin.stories.js';
+import {
   CombinedDescription,
   ErrorTextGating,
 } from '../stories/field-description-mixin.stories.js';
@@ -47,22 +48,22 @@ async function withWarningSpy(
   }
 }
 
-export default {
-  ...fieldDescriptionMeta,
+const meta = preview.meta({
+  ...fieldDescriptionMeta.input,
   title: 'Mixins/Field description mixin/Tests',
   parameters: {
-    ...fieldDescriptionMeta.parameters,
+    ...fieldDescriptionMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Combined description sources
 // ──────────────────────────────────────────────────────────────
 
-export const CombinedDescriptionTest: Story = {
-  ...CombinedDescription,
+export const CombinedDescriptionTest = meta.story({
+  ...CombinedDescription.input,
   play: async ({ canvasElement, step }) => {
     const hosts = Array.from(
       canvasElement.querySelectorAll<DemoFieldDescriptionHost>(
@@ -90,14 +91,14 @@ export const CombinedDescriptionTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Error text gated by invalid
 // ──────────────────────────────────────────────────────────────
 
-export const ErrorTextGatingTest: Story = {
-  ...ErrorTextGating,
+export const ErrorTextGatingTest = meta.story({
+  ...ErrorTextGating.input,
   play: async ({ canvasElement, step }) => {
     const hosts = Array.from(
       canvasElement.querySelectorAll<DemoFieldDescriptionHost>(
@@ -144,13 +145,14 @@ export const ErrorTextGatingTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Invalid state presentation
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidWithoutErrorTextTest: Story = {
+export const InvalidWithoutErrorTextTest = meta.story({
+  name: 'Invalid without error text',
   render: () => html`
     <p id="field-description-no-error-external">External rules</p>
     <demo-field-description-host
@@ -251,10 +253,9 @@ export const InvalidWithoutErrorTextTest: Story = {
       }
     );
   },
-};
-InvalidWithoutErrorTextTest.storyName = 'Invalid without error text';
+});
 
-export const InvalidPresentationTest: Story = {
+export const InvalidPresentationTest = meta.story({
   render: () => html`
     <demo-field-description-host invalid>
       <span slot="description">Example description</span>
@@ -291,13 +292,13 @@ export const InvalidPresentationTest: Story = {
       ).toBeNull();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: External accessible-describedby survives the invalid swap
 // ──────────────────────────────────────────────────────────────
 
-export const ErrorWithExternalDescribedbyTest: Story = {
+export const ErrorWithExternalDescribedbyTest = meta.story({
   render: () => html`
     <p id="field-description-mixin-invalid-external">External rules</p>
     <demo-field-description-host
@@ -328,13 +329,13 @@ export const ErrorWithExternalDescribedbyTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: errorIcon option
 // ──────────────────────────────────────────────────────────────
 
-export const ErrorIconTest: Story = {
+export const ErrorIconTest = meta.story({
   render: () => html`
     <demo-field-description-host id="with-error-text" invalid show-error-icon>
       <span slot="description">Description</span>
@@ -399,7 +400,7 @@ export const ErrorIconTest: Story = {
       expect(icon(get('no-icon'))).toBeNull();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Unresolved accessible-describedby DEBUG warning
@@ -415,7 +416,7 @@ function appendExternalDescribedbyTarget(): HTMLElement {
   return el;
 }
 
-export const UnresolvedDescribedbyTest: Story = {
+export const UnresolvedDescribedbyTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -482,4 +483,4 @@ export const UnresolvedDescribedbyTest: Story = {
         })
     );
   },
-};
+});

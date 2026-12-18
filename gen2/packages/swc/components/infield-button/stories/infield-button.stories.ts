@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import {
@@ -22,6 +21,8 @@ import {
 
 import '@adobe/spectrum-wc/components/infield-button/swc-infield-button.js';
 import '@adobe/spectrum-wc/components/ui-icons/swc-ui-icon.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -183,7 +184,7 @@ const stepperField = (
  * Common affordances include disclosure (picker/combobox), clear (search/text field), and
  * increment/decrement (number field stepper pair).
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Infield button',
   component: 'swc-infield-button',
   args: {
@@ -214,22 +215,22 @@ const meta: Meta = {
     // TODO: add Figma and Stackblitz links
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     'accessible-label': 'Open picker',
     'icon-slot': chevronIconSvg,
     size: 'm',
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
@@ -237,7 +238,7 @@ export const Playground: Story = {
 
 // The story renders the infield button from args; the decorator adds the
 // picker field around it.
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     'accessible-label': 'Open country picker',
     size: 'm',
@@ -254,13 +255,13 @@ export const Overview: Story = {
       }),
   ],
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     ${pickerField('anatomy-country', 'Country', 'United States')}
     ${searchField('anatomy-keyword', 'Keyword', 'Spectrum')}
@@ -268,13 +269,13 @@ export const Anatomy: Story = {
   `,
   tags: ['anatomy'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     ${INFIELD_BUTTON_VALID_SIZES.map(
       (size) => html`
@@ -290,9 +291,9 @@ export const Sizes: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
-export const Quiet: Story = {
+export const Quiet = meta.story({
   render: (args) => html`
     <swc-infield-button
       @click=${args['click-event']}
@@ -310,13 +311,13 @@ export const Quiet: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const States: Story = {
+export const States = meta.story({
   render: (args) => html`
     <swc-infield-button
       @click=${args['click-event']}
@@ -349,13 +350,13 @@ export const States: Story = {
   `,
   tags: ['states'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     ${pickerField('a11y-country', 'Country', 'United States')}
     ${searchField('a11y-keyword', 'Keyword', 'Spectrum')}
@@ -363,4 +364,4 @@ export const Accessibility: Story = {
   `,
   tags: ['a11y'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});

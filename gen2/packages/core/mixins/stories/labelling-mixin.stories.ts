@@ -11,9 +11,10 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
 
 import './demo-hosts.js';
+
+import preview from '../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -31,7 +32,7 @@ import './demo-hosts.js';
  * order). `FieldDescriptionMixin` (`@adobe/spectrum-wc-core/mixins.js`) is the companion
  * mixin for description/error-text association.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Mixins/Labelling mixin',
   component: 'demo-labelling-host',
   parameters: {
@@ -42,43 +43,42 @@ const meta: Meta = {
     layout: 'centered',
   },
   tags: ['migrated', 'controller'],
-};
+});
 
-export default meta;
-
-type Story = StoryObj;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: () => html`
     <demo-labelling-host>
       <span slot="label">Example label</span>
     </demo-labelling-host>
   `,
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   render: () => html`
     <demo-labelling-host>
       <span slot="label">Example label</span>
     </demo-labelling-host>
   `,
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const NameSourcePrecedence: Story = {
+export const NameSourcePrecedence = meta.story({
+  name: 'Name source precedence',
   render: () => html`
     <div style="display: grid; gap: 20px;">
       <section>
@@ -136,10 +136,10 @@ export const NameSourcePrecedence: Story = {
       },
     },
   },
-};
-NameSourcePrecedence.storyName = 'Name source precedence';
+});
 
-export const ConflictingLabelSources: Story = {
+export const ConflictingLabelSources = meta.story({
+  name: 'Conflicting label sources',
   render: () => html`
     <div style="display: grid; gap: 20px;">
       <section>
@@ -187,10 +187,10 @@ export const ConflictingLabelSources: Story = {
       },
     },
   },
-};
-ConflictingLabelSources.storyName = 'Conflicting label sources';
+});
 
-export const OtherDevWarnings: Story = {
+export const OtherDevWarnings = meta.story({
+  name: 'Other dev-mode warnings',
   render: () => html`
     <div style="display: grid; gap: 20px;">
       <section>
@@ -283,18 +283,17 @@ export const OtherDevWarnings: Story = {
       },
     },
   },
-};
-OtherDevWarnings.storyName = 'Other dev-mode warnings';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <demo-labelling-host>
       <span slot="label">Accessibly labelled field</span>
     </demo-labelling-host>
   `,
   tags: ['a11y'],
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
   getComponents,
@@ -31,22 +30,20 @@ import {
   TOOLTIP_PLACEMENTS,
   TOOLTIP_VARIANTS,
 } from '../../../../core/components/tooltip/Tooltip.types.js';
-import meta, {
-  Overview,
-  Placements,
-  Variants,
-} from '../stories/tooltip.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/tooltip.stories.js';
+import { Overview, Placements, Variants } from '../stories/tooltip.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Tooltip/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // Awaits a DOM event dispatched on the given element, resolving with the event object.
 const waitForEvent = <T extends Event>(
@@ -107,8 +104,8 @@ const focusClose = async (
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const tooltip = await getComponent<Tooltip>(canvasElement, 'swc-tooltip');
 
@@ -154,14 +151,14 @@ export const OverviewTest: Story = {
       ).toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyMutationTest: Story = {
-  ...Overview,
+export const PropertyMutationTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const tooltip = await getComponent<Tooltip>(canvasElement, 'swc-tooltip');
 
@@ -223,9 +220,9 @@ export const PropertyMutationTest: Story = {
       }
     );
   },
-};
+});
 
-export const OpenCloseTest: Story = {
+export const OpenCloseTest = meta.story({
   render: () => html`
     <swc-button id="tt-open-close-trigger">Toggle</swc-button>
     <swc-tooltip for="tt-open-close-trigger" placement="top">
@@ -259,9 +256,9 @@ export const OpenCloseTest: Story = {
       }
     );
   },
-};
+});
 
-export const LifecycleEventsTest: Story = {
+export const LifecycleEventsTest = meta.story({
   render: () => html`
     <swc-button id="tt-events-trigger">Open</swc-button>
     <swc-tooltip for="tt-events-trigger" placement="top">
@@ -340,9 +337,9 @@ export const LifecycleEventsTest: Story = {
       await tooltip.updateComplete;
     });
   },
-};
+});
 
-export const AriaWiringNativeTest: Story = {
+export const AriaWiringNativeTest = meta.story({
   render: () => html`
     <button id="tt-native-trigger">Save</button>
     <swc-tooltip for="tt-native-trigger" placement="top">
@@ -380,9 +377,9 @@ export const AriaWiringNativeTest: Story = {
       }
     );
   },
-};
+});
 
-export const AriaCleanupOnDisconnectTest: Story = {
+export const AriaCleanupOnDisconnectTest = meta.story({
   render: () => html`
     <button id="tt-disconnect-trigger">Save</button>
     <swc-tooltip for="tt-disconnect-trigger" placement="top">
@@ -417,9 +414,9 @@ export const AriaCleanupOnDisconnectTest: Story = {
       }
     );
   },
-};
+});
 
-export const AriaWiringSwcTriggerTest: Story = {
+export const AriaWiringSwcTriggerTest = meta.story({
   render: () => html`
     <swc-button id="tt-swc-trigger">Save</swc-button>
     <swc-tooltip for="tt-swc-trigger" placement="top">
@@ -466,9 +463,9 @@ export const AriaWiringSwcTriggerTest: Story = {
       }
     );
   },
-};
+});
 
-export const AriaWiringTriggerElementOverrideTest: Story = {
+export const AriaWiringTriggerElementOverrideTest = meta.story({
   render: () => html`
     <swc-button id="tt-wrong-target">Wrong target</swc-button>
     <swc-button id="tt-correct-target">Correct target</swc-button>
@@ -509,9 +506,9 @@ export const AriaWiringTriggerElementOverrideTest: Story = {
       }
     );
   },
-};
+});
 
-export const TriggerElementHoverTest: Story = {
+export const TriggerElementHoverTest = meta.story({
   render: () => html`
     <swc-button id="tt-te-hover">Hover me</swc-button>
     <swc-tooltip placement="top" delay="0">
@@ -543,9 +540,9 @@ export const TriggerElementHoverTest: Story = {
       ).toContain(tooltip);
     });
   },
-};
+});
 
-export const TriggerElementOverridesForHoverTest: Story = {
+export const TriggerElementOverridesForHoverTest = meta.story({
   render: () => html`
     <swc-button id="tt-te-wrong">Wrong target</swc-button>
     <swc-button id="tt-te-correct">Correct target</swc-button>
@@ -587,9 +584,9 @@ export const TriggerElementOverridesForHoverTest: Story = {
       }
     );
   },
-};
+});
 
-export const AriaWiringNoTriggerTest: Story = {
+export const AriaWiringNoTriggerTest = meta.story({
   render: () => html`
     <swc-tooltip placement="top">Standalone tooltip</swc-tooltip>
   `,
@@ -614,9 +611,9 @@ export const AriaWiringNoTriggerTest: Story = {
       }
     );
   },
-};
+});
 
-export const AriaWiringManualModeTest: Story = {
+export const AriaWiringManualModeTest = meta.story({
   render: () => html`
     <swc-button id="tt-manual-trigger">Save</swc-button>
     <swc-tooltip for="tt-manual-trigger" manual placement="top">
@@ -643,9 +640,9 @@ export const AriaWiringManualModeTest: Story = {
       }
     );
   },
-};
+});
 
-export const AttributeRemovalResetsTest: Story = {
+export const AttributeRemovalResetsTest = meta.story({
   render: () => html`
     <swc-tooltip>Tooltip text</swc-tooltip>
   `,
@@ -675,13 +672,13 @@ export const AttributeRemovalResetsTest: Story = {
       );
     }
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: ARIA wiring — labeling attribute
 // ──────────────────────────────────────────────────────────────
 
-export const AriaWiringLabelingTest: Story = {
+export const AriaWiringLabelingTest = meta.story({
   render: () => html`
     <swc-button id="tt-labeling-trigger" accessible-label="Favorite">
       ★
@@ -753,13 +750,13 @@ export const AriaWiringLabelingTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const EscapeClosesTest: Story = {
+export const EscapeClosesTest = meta.story({
   render: () => html`
     <swc-button id="tt-escape-trigger">Open</swc-button>
     <swc-tooltip for="tt-escape-trigger" placement="top">
@@ -786,10 +783,10 @@ export const EscapeClosesTest: Story = {
       expect(tooltip.open, 'tooltip is closed after Escape').toBe(false);
     });
   },
-};
+});
 
-export const VariantsTest: Story = {
-  ...Variants,
+export const VariantsTest = meta.story({
+  ...Variants.input,
   play: async ({ canvasElement, step }) => {
     await step('renders all valid tooltip variants', async () => {
       for (const variant of TOOLTIP_VARIANTS) {
@@ -825,10 +822,10 @@ export const VariantsTest: Story = {
       });
     }
   },
-};
+});
 
-export const PlacementsTest: Story = {
-  ...Placements,
+export const PlacementsTest = meta.story({
+  ...Placements.input,
   play: async ({ canvasElement, step }) => {
     await step('renders all valid placement values', async () => {
       const tooltips = await getComponents<Tooltip>(
@@ -863,13 +860,14 @@ export const PlacementsTest: Story = {
       );
     }
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: HoverController integration
 // ──────────────────────────────────────────────────────────────
 
-export const HoverCloseBaseline: Story = {
+export const HoverCloseBaseline = meta.story({
+  name: 'Hover close baseline',
   render: () => html`
     <p>
       Hover the button, then move away without clicking. The tooltip should
@@ -899,10 +897,10 @@ export const HoverCloseBaseline: Story = {
     });
   },
   parameters: { flexLayout: 'column-stretch', autoplay: true },
-};
-HoverCloseBaseline.storyName = 'Hover close baseline';
+});
 
-export const ClosesAfterCrossingAnotherTrigger: Story = {
+export const ClosesAfterCrossingAnotherTrigger = meta.story({
+  name: 'Closes after crossing another trigger',
   render: () => html`
     <p>
       The play function runs the sequence automatically. To repeat it manually,
@@ -982,11 +980,9 @@ export const ClosesAfterCrossingAnotherTrigger: Story = {
     );
   },
   parameters: { flexLayout: 'column-stretch', autoplay: true },
-};
-ClosesAfterCrossingAnotherTrigger.storyName =
-  'Closes after crossing another trigger';
+});
 
-export const HoverOpensTest: Story = {
+export const HoverOpensTest = meta.story({
   render: () => html`
     <swc-button id="tt-hover-trigger">Hover me</swc-button>
     <swc-tooltip for="tt-hover-trigger" delay="0" placement="top">
@@ -1002,9 +998,9 @@ export const HoverOpensTest: Story = {
       expect(tooltip.open, 'tooltip is open after hover').toBe(true);
     });
   },
-};
+});
 
-export const FocusOpensTest: Story = {
+export const FocusOpensTest = meta.story({
   render: () => html`
     <swc-button id="tt-focus-trigger">Focus me</swc-button>
     <swc-tooltip for="tt-focus-trigger" placement="top">
@@ -1028,9 +1024,9 @@ export const FocusOpensTest: Story = {
       expect(tooltip.open, 'tooltip is closed after blur').toBe(false);
     });
   },
-};
+});
 
-export const DisabledPreventsHoverTest: Story = {
+export const DisabledPreventsHoverTest = meta.story({
   render: () => html`
     <swc-button id="tt-disabled-trigger">Hover me</swc-button>
     <swc-tooltip for="tt-disabled-trigger" delay="0" disabled placement="top">
@@ -1056,9 +1052,9 @@ export const DisabledPreventsHoverTest: Story = {
       }
     );
   },
-};
+});
 
-export const DisabledPreventsProgrammaticOpenTest: Story = {
+export const DisabledPreventsProgrammaticOpenTest = meta.story({
   render: () => html`
     <swc-button id="tt-disabled-open-trigger">Action</swc-button>
     <swc-tooltip for="tt-disabled-open-trigger" disabled placement="top">
@@ -1119,9 +1115,9 @@ export const DisabledPreventsProgrammaticOpenTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const ManualPreventsHoverTest: Story = {
+export const ManualPreventsHoverTest = meta.story({
   render: () => html`
     <swc-button id="tt-manual-hover-trigger">Hover me</swc-button>
     <swc-tooltip for="tt-manual-hover-trigger" delay="0" manual placement="top">
@@ -1160,13 +1156,13 @@ export const ManualPreventsHoverTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: PlacementController integration
 // ──────────────────────────────────────────────────────────────
 
-export const PlacementControllerTest: Story = {
+export const PlacementControllerTest = meta.story({
   render: () => html`
     <div style="display: flex; justify-content: center; padding: 120px;">
       <swc-button id="tt-placement-trigger">Trigger</swc-button>
@@ -1303,13 +1299,13 @@ export const PlacementControllerTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Shadow root scoping
 // ──────────────────────────────────────────────────────────────
 
-export const ShadowRootScopeTest: Story = {
+export const ShadowRootScopeTest = meta.story({
   // Render an empty host; the shadow root and its contents are built in the
   // play function so getRootNode() on the tooltip returns the shadow root.
   render: () => html`
@@ -1352,9 +1348,9 @@ export const ShadowRootScopeTest: Story = {
       }
     );
   },
-};
+});
 
-export const ForIdNotFoundWarningTest: Story = {
+export const ForIdNotFoundWarningTest = meta.story({
   render: () => html`
     <swc-tooltip for="does-not-exist" placement="top">Tooltip</swc-tooltip>
   `,
@@ -1381,13 +1377,13 @@ export const ForIdNotFoundWarningTest: Story = {
         })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: actual-placement attribute — flip
 // ──────────────────────────────────────────────────────────────
 
-export const ActualPlacementFlipTest: Story = {
+export const ActualPlacementFlipTest = meta.story({
   // The trigger is pinned to the top of the viewport with position:fixed so
   // there is no room above for a placement="top" tooltip. Floating UI's flip
   // middleware will resolve to "bottom" and onPlacementChange should write
@@ -1427,7 +1423,7 @@ export const ActualPlacementFlipTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: long, wrapping content is kept within the viewport edge
@@ -1439,7 +1435,7 @@ export const ActualPlacementFlipTest: Story = {
 // — unlike a centered trigger, where the assertion would pass trivially in a
 // large viewport. placement="bottom" leaves vertical room (trigger at the top),
 // keeping the test focused on the horizontal shift driven by the wide content.
-export const LongContentPlacementTest: Story = {
+export const LongContentPlacementTest = meta.story({
   render: () => html`
     <div style="position: fixed; top: 0; right: 0;">
       <swc-button id="tt-long-trigger">Trigger</swc-button>
@@ -1508,13 +1504,13 @@ export const LongContentPlacementTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: actual-placement is set before showPopover (@starting-style)
 // ──────────────────────────────────────────────────────────────
 
-export const ActualPlacementBeforeShowTest: Story = {
+export const ActualPlacementBeforeShowTest = meta.story({
   render: () => html`
     <div style="display: flex; justify-content: center; padding: 120px;">
       <swc-button id="tt-sync-trigger">Trigger</swc-button>
@@ -1556,7 +1552,7 @@ export const ActualPlacementBeforeShowTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Coexistence with an open popover (popover="manual")
@@ -1569,7 +1565,7 @@ export const ActualPlacementBeforeShowTest: Story = {
 // opening a popover must not dismiss a visible tooltip. These two stories guard
 // both directions; a regression to `popover="auto"` on Tooltip fails them.
 
-export const CoexistsTooltipOpenedOverPopoverTest: Story = {
+export const CoexistsTooltipOpenedOverPopoverTest = meta.story({
   render: () => html`
     <button id="tt-coexist-popover-trigger">Open popover</button>
     <swc-popover for="tt-coexist-popover-trigger">Popover content</swc-popover>
@@ -1618,9 +1614,9 @@ export const CoexistsTooltipOpenedOverPopoverTest: Story = {
       }
     );
   },
-};
+});
 
-export const CoexistsPopoverOpenedOverTooltipTest: Story = {
+export const CoexistsPopoverOpenedOverTooltipTest = meta.story({
   render: () => html`
     <button id="tt-coexist2-popover-trigger">Open popover</button>
     <swc-popover for="tt-coexist2-popover-trigger">Popover content</swc-popover>
@@ -1660,13 +1656,13 @@ export const CoexistsPopoverOpenedOverTooltipTest: Story = {
       }
     );
   },
-};
+});
 
 // The realistic case: a tooltip on a control that lives *inside* the popover's
 // slotted content. The tooltip trigger is a DOM descendant of the open popover,
 // so hovering it must show the tooltip without collapsing the popover it sits
 // in. With popover="manual" the tooltip never joins the popover's auto group.
-export const CoexistsTooltipInsidePopoverTest: Story = {
+export const CoexistsTooltipInsidePopoverTest = meta.story({
   render: () => html`
     <button id="tt-inside-popover-trigger">Open popover</button>
     <swc-popover for="tt-inside-popover-trigger">
@@ -1708,13 +1704,13 @@ export const CoexistsTooltipInsidePopoverTest: Story = {
       }
     );
   },
-};
+});
 
 // A tooltip on top of a popover is the topmost dismissible, so Escape must close
 // the tooltip only. Guards the JS side (stack registration, `isTopDismissible`
 // gate, `stopPropagation()`). Synthetic Escape can't drive the popover's native
 // dismiss, so the second-Escape leg lives in tooltip.a11y.spec.ts.
-export const EscapeClosesTopmostTooltipTest: Story = {
+export const EscapeClosesTopmostTooltipTest = meta.story({
   render: () => html`
     <button id="tt-esc-order-popover-trigger">Open popover</button>
     <swc-popover for="tt-esc-order-popover-trigger">
@@ -1757,11 +1753,11 @@ export const EscapeClosesTopmostTooltipTest: Story = {
       }
     );
   },
-};
+});
 
 // Two sibling tooltips: opening the second must close the first, since
 // `popover="manual"` dropped the native auto singleton that used to do this.
-export const SingletonClosesPreviousTooltipTest: Story = {
+export const SingletonClosesPreviousTooltipTest = meta.story({
   render: () => html`
     <swc-button id="tt-singleton-trigger-a">First</swc-button>
     <swc-tooltip for="tt-singleton-trigger-a" delay="0" placement="top">
@@ -1804,9 +1800,9 @@ export const SingletonClosesPreviousTooltipTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const SharedOverlayMotionTest: Story = {
+export const SharedOverlayMotionTest = meta.story({
   render: () => html`
     <div style="padding: 80px;">
       <button id="motion-trigger">Trigger</button>
@@ -1866,4 +1862,4 @@ export const SharedOverlayMotionTest: Story = {
       }
     );
   },
-};
+});

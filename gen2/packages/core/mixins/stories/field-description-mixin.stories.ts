@@ -11,9 +11,10 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
 
 import './demo-hosts.js';
+
+import preview from '../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -30,7 +31,7 @@ import './demo-hosts.js';
  * reads as `invalid`. `LabellingMixin` (`@adobe/spectrum-wc-core/mixins.js`) is
  * the companion mixin for accessible-name association.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Mixins/Field description mixin',
   component: 'demo-field-description-host',
   parameters: {
@@ -41,43 +42,42 @@ const meta: Meta = {
     layout: 'centered',
   },
   tags: ['migrated', 'controller'],
-};
+});
 
-export default meta;
-
-type Story = StoryObj;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: () => html`
     <demo-field-description-host>
       <span slot="description">Example description</span>
     </demo-field-description-host>
   `,
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   render: () => html`
     <demo-field-description-host>
       <span slot="description">Example description</span>
     </demo-field-description-host>
   `,
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const CombinedDescription: Story = {
+export const CombinedDescription = meta.story({
+  name: 'Combined description sources',
   render: () => html`
     <demo-field-description-host>
       <span slot="description">Slotted description only</span>
@@ -92,10 +92,10 @@ export const CombinedDescription: Story = {
     </demo-field-description-host>
   `,
   tags: ['behaviors'],
-};
-CombinedDescription.storyName = 'Combined description sources';
+});
 
-export const ErrorTextGating: Story = {
+export const ErrorTextGating = meta.story({
+  name: 'Error text replaces the description while invalid',
   render: () => html`
     <demo-field-description-host>
       <span slot="description">Shown while valid</span>
@@ -111,14 +111,13 @@ export const ErrorTextGating: Story = {
   `,
   tags: ['behaviors'],
   parameters: { flexLayout: 'row-wrap' },
-};
-ErrorTextGating.storyName = 'Error text replaces the description while invalid';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <demo-field-description-host invalid>
       <span slot="description">Helper text</span>
@@ -126,4 +125,4 @@ export const Accessibility: Story = {
     </demo-field-description-host>
   `,
   tags: ['a11y'],
-};
+});

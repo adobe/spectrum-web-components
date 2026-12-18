@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   forcedColorsVrtParameters,
@@ -19,6 +18,7 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
@@ -26,12 +26,10 @@ import {
 // vocabulary with no custom-element counterpart (see CONTRIBUTOR-DOCS's
 // Non-component stylesheets guide). No `component:` field on meta, matching
 // link.vrt.ts's pattern for the same unit category.
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Typography/Typography VRT',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -334,18 +332,18 @@ const cjkContent = () => html`
 // Every size/modifier/structural-context combination, plus Arabic/Hebrew/CJK
 // font overrides. Rendered once in light/ltr and once in dark/rtl (covering
 // both axes) in a single story, so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // `forced-colors` is a real browser media feature Chromatic can emulate
 // directly. Forced-colors mode replaces the whole page's palette, so it
 // needs its own story/snapshot rather than folding into Permutations.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
-};
+});

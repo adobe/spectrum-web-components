@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/color-loupe/swc-color-loupe.js';
 
@@ -21,16 +20,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Color loupe/Color loupe VRT',
   component: 'swc-color-loupe',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -118,20 +116,20 @@ const permutationContent = () => html`
 // spectrum. Rendered once in light/ltr and once in dark/rtl (the CSS applies
 // a sub-pixel rounding correction to `inset-inline-end` under `:dir(rtl)`),
 // both in a single story so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // Forced-colors mode replaces the whole page palette, so it can't be scoped
 // to a subtree the way theme()'s light/dark split is and needs its own
 // snapshot. The color fill opts out of forced colors to keep showing the
 // picked color (including through the checkerboard, which also opts out),
 // while the outer border switches to CanvasText.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => html`
     ${row([renderLoupe('Default', { color: BASE_COLOR })])}
     ${row([
@@ -139,4 +137,4 @@ export const ForcedColors: Story = {
     ])}
   `,
   parameters: forcedColorsVrtParameters,
-};
+});

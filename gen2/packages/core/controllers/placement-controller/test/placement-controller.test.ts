@@ -10,12 +10,13 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import type { StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect, waitFor } from 'storybook/test';
 
 import '../stories/demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import {
   fromFloatingPlacement,
   toFloatingPlacement,
@@ -26,9 +27,8 @@ import type {
   DemoPlacementTestFixture,
   DemoPlacementVirtualTrigger,
 } from '../stories/demo-hosts.js';
-import meta, {
-  VirtualTrigger,
-} from '../stories/placement-controller.stories.js';
+import { meta as storyMeta } from '../stories/placement-controller.stories.js';
+import { VirtualTrigger } from '../stories/placement-controller.stories.js';
 
 const testFixtureStory: Story = {
   render: () => html`
@@ -44,14 +44,17 @@ function readTranslate(el: HTMLElement): [number, number] {
   return [Number(match[1]), Number(match[2])];
 }
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Controllers/Placement controller/Tests',
-  parameters: { ...meta.parameters, docs: { disable: true, page: null } },
+  parameters: {
+    ...storyMeta.input.parameters,
+    docs: { disable: true, page: null },
+  },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
-export const AlignsStartAndEnd: Story = {
+export const AlignsStartAndEnd = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -83,9 +86,9 @@ export const AlignsStartAndEnd: Story = {
       }
     );
   },
-};
+});
 
-export const PositionsBelowTrigger: Story = {
+export const PositionsBelowTrigger = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -103,10 +106,10 @@ export const PositionsBelowTrigger: Story = {
       expect(Math.abs(y - triggerRect.bottom)).toBeLessThanOrEqual(2);
     });
   },
-};
+});
 
-export const VirtualTriggerMoves: Story = {
-  ...VirtualTrigger,
+export const VirtualTriggerMoves = meta.story({
+  ...VirtualTrigger.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementVirtualTrigger>(
       canvasElement,
@@ -131,7 +134,7 @@ export const VirtualTriggerMoves: Story = {
       });
     });
   },
-};
+});
 
 /**
  * `recompute()` forces a fresh `computePosition` pass outside `autoUpdate`.
@@ -141,8 +144,8 @@ export const VirtualTriggerMoves: Story = {
  * translate stays put after the coordinates change, and moves only once
  * `recompute()` runs.
  */
-export const RecomputeUpdatesPositionInIsolation: Story = {
-  ...VirtualTrigger,
+export const RecomputeUpdatesPositionInIsolation = meta.story({
+  ...VirtualTrigger.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementVirtualTrigger>(
       canvasElement,
@@ -171,9 +174,9 @@ export const RecomputeUpdatesPositionInIsolation: Story = {
       });
     });
   },
-};
+});
 
-export const StopOnDisconnect: Story = {
+export const StopOnDisconnect = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -225,13 +228,13 @@ export const StopOnDisconnect: Story = {
       floating.remove();
     }
   },
-};
+});
 
 /**
  * `stop()` leaves the controller's inline styles in place; `clearStyles()`
  * removes them, and only them, once no session is active.
  */
-export const ClearStylesRemovesInlineStyles: Story = {
+export const ClearStylesRemovesInlineStyles = meta.story({
   render: () => html`
     <demo-placement-arrow></demo-placement-arrow>
   `,
@@ -304,7 +307,7 @@ export const ClearStylesRemovesInlineStyles: Story = {
       ).toBe('1px');
     });
   },
-};
+});
 
 /**
  * Direct exercise of the placement-conversion functions for the four
@@ -313,7 +316,7 @@ export const ClearStylesRemovesInlineStyles: Story = {
  * `end-bottom`), plus the reverse-mapping path that converts Floating UI's
  * `left-start`/`left-end`/`right-start`/`right-end` back into the SWC union.
  */
-export const ConversionFunctionsRoundTrip: Story = {
+export const ConversionFunctionsRoundTrip = meta.story({
   ...testFixtureStory,
   play: async ({ step }) => {
     await step(
@@ -383,7 +386,7 @@ export const ConversionFunctionsRoundTrip: Story = {
       }
     );
   },
-};
+});
 
 /**
  * Verifies the four previously-broken logical-side placements compute a
@@ -391,7 +394,7 @@ export const ConversionFunctionsRoundTrip: Story = {
  * the fix, `toFloatingPlacement('start-top')` returned the invalid
  * `'left-top'` and `computePosition` produced nonsensical coordinates.
  */
-export const LogicalSidePlacementsCompute: Story = {
+export const LogicalSidePlacementsCompute = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -423,7 +426,7 @@ export const LogicalSidePlacementsCompute: Story = {
       });
     }
   },
-};
+});
 
 /**
  * `size` middleware is always installed. Rather than writing `max-width` /
@@ -436,7 +439,7 @@ export const LogicalSidePlacementsCompute: Story = {
  * element and `shouldFlip: false` so the available height is meaningfully
  * constrained.
  */
-export const SizeMiddlewareExposesAvailableSpace: Story = {
+export const SizeMiddlewareExposesAvailableSpace = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -477,7 +480,7 @@ export const SizeMiddlewareExposesAvailableSpace: Story = {
       expect(host.floatingEl.style.maxHeight).toBe('');
     });
   },
-};
+});
 
 /**
  * Calling `start()` again replaces the active session. Cycling through
@@ -485,7 +488,7 @@ export const SizeMiddlewareExposesAvailableSpace: Story = {
  * land verifies that prior sessions don't write stale coordinates after
  * the latest `start()` call.
  */
-export const RapidStartReplacesPriorSession: Story = {
+export const RapidStartReplacesPriorSession = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -525,14 +528,14 @@ export const RapidStartReplacesPriorSession: Story = {
       ).toBeLessThanOrEqual(2);
     });
   },
-};
+});
 
 /**
  * With `shouldFlip: true` and a floating panel that can't fit below a
  * trigger pinned to the viewport bottom, `flip` middleware reorients to
  * the opposite side.
  */
-export const FlipReorients: Story = {
+export const FlipReorients = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -553,13 +556,13 @@ export const FlipReorients: Story = {
       }
     );
   },
-};
+});
 
 /**
  * With `shouldFlip: false`, the controller keeps the requested side even
  * when the floating panel overflows the boundary.
  */
-export const NoFlipKeepsRequestedSide: Story = {
+export const NoFlipKeepsRequestedSide = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -575,14 +578,14 @@ export const NoFlipKeepsRequestedSide: Story = {
       await waitFor(() => expect(host.actualPlacement).toBe('bottom'));
     });
   },
-};
+});
 
 /**
  * The `offset` option adds pixels along the placement direction. With
  * placement `'bottom'`, increasing `offset` pushes the floating element
  * further down (larger `translateY`).
  */
-export const OffsetMovesAlongPlacementAxis: Story = {
+export const OffsetMovesAlongPlacementAxis = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -604,14 +607,14 @@ export const OffsetMovesAlongPlacementAxis: Story = {
       });
     });
   },
-};
+});
 
 /**
  * The `crossOffset` option slides along the trigger edge. With placement
  * `'bottom'`, increasing `crossOffset` shifts the floating element
  * sideways (`translateX`) without changing `translateY` materially.
  */
-export const CrossOffsetMovesAlongTriggerEdge: Story = {
+export const CrossOffsetMovesAlongTriggerEdge = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -639,7 +642,7 @@ export const CrossOffsetMovesAlongTriggerEdge: Story = {
       }
     );
   },
-};
+});
 
 /**
  * The `containerPadding` option controls the inset used by `shift` when
@@ -647,7 +650,7 @@ export const CrossOffsetMovesAlongTriggerEdge: Story = {
  * the right edge, raising `containerPadding` pulls the floating element
  * further inward (smaller `translateX`).
  */
-export const ContainerPaddingMovesPanelInward: Story = {
+export const ContainerPaddingMovesPanelInward = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -675,7 +678,7 @@ export const ContainerPaddingMovesPanelInward: Story = {
       }
     );
   },
-};
+});
 
 /**
  * `onPlacementChange` fires with the computed hyphenated placement, but on
@@ -684,7 +687,7 @@ export const ContainerPaddingMovesPanelInward: Story = {
  * that yields the same placement does not re-notify. The no-flip case hands the
  * callback the requested placement; the flip case hands it the flipped value.
  */
-export const OnPlacementChangeFiresWithComputedPlacement: Story = {
+export const OnPlacementChangeFiresWithComputedPlacement = meta.story({
   ...testFixtureStory,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoPlacementTestFixture>(
@@ -737,7 +740,7 @@ export const OnPlacementChangeFiresWithComputedPlacement: Story = {
       }
     });
   },
-};
+});
 
 /**
  * When a `tipElement` is passed in options, the controller installs
@@ -746,7 +749,7 @@ export const OnPlacementChangeFiresWithComputedPlacement: Story = {
  * inline `translate` so the tip points at the trigger's center. The test
  * reads the tip's style and geometry directly to assert that contract.
  */
-export const ArrowMiddlewarePositionsTip: Story = {
+export const ArrowMiddlewarePositionsTip = meta.story({
   render: () => html`
     <demo-placement-arrow></demo-placement-arrow>
   `,
@@ -779,7 +782,7 @@ export const ArrowMiddlewarePositionsTip: Story = {
       expect(Math.abs(tipCenterX - triggerCenterX)).toBeLessThanOrEqual(2);
     });
   },
-};
+});
 
 /**
  * Two `PlacementController` instances on a single host keep separate state and
@@ -790,7 +793,7 @@ export const ArrowMiddlewarePositionsTip: Story = {
  * module-level or static sharing), so this guards that property against future
  * refactors.
  */
-export const TwoControllersDoNotInterfere: Story = {
+export const TwoControllersDoNotInterfere = meta.story({
   render: () => html`
     <demo-placement-multi-controller></demo-placement-multi-controller>
   `,
@@ -836,4 +839,4 @@ export const TwoControllersDoNotInterfere: Story = {
       expect(host.actualPlacementB).toBe('top-end');
     });
   },
-};
+});

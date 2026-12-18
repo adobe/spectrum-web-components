@@ -11,7 +11,7 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import type { StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
 import type { Menu } from '@adobe/spectrum-wc/components/menu/Menu.js';
@@ -27,16 +27,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Menu/Menu separator/Menu separator VRT',
   component: 'swc-menu-separator',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 //
@@ -155,36 +154,36 @@ const openMenuForVrt: NonNullable<Story['play']> = async ({
 
 // VRT stories
 
-export const Light: Story = {
+export const Light = meta.story({
   render: () => theme(renderMenu('vrt-light'), 'light', 'ltr'),
   parameters: separatorVrtParameters,
   play: openMenuForVrt,
-};
+});
 
-export const Dark: Story = {
+export const Dark = meta.story({
   render: () => theme(renderMenu('vrt-dark'), 'dark', 'ltr'),
   parameters: separatorVrtParameters,
   play: openMenuForVrt,
-};
+});
 
-export const Rtl: Story = {
+export const Rtl = meta.story({
+  name: 'RTL',
   render: () => theme(renderMenu('vrt-rtl'), 'light', 'rtl'),
   parameters: separatorVrtParameters,
   play: openMenuForVrt,
-};
-Rtl.storyName = 'RTL';
+});
 
 // Forced colors replaces the whole palette, so the line needs its own snapshot.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(renderMenu('vrt-forced'), 'light', 'ltr'),
   parameters: separatorForcedColorsVrtParameters,
   play: openMenuForVrt,
-};
+});
 
 // The inset tracks row padding at every size, and an override on the menu
 // moves both the rows and the separators.
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => sizesPage('vrt-sizes'),
   parameters: separatorVrtParameters,
   play: openMenuForVrt,
-};
+});

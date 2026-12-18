@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/ui-icons/swc-ui-icon.js';
 
@@ -24,17 +23,16 @@ import {
   verifyCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import customElementsManifest from '../../../../dist/custom-elements.json';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'UI icons/UI icons VRT',
   component: 'swc-ui-icon',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -69,8 +67,8 @@ const verifyUiIconCustomPropertyCoverage = async () => {
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => theme(modPropertiesContent(), 'light', 'ltr'),
   parameters: vrtParameters,
   play: verifyUiIconCustomPropertyCoverage,
-};
+});

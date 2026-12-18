@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/divider/swc-divider.js';
 
@@ -23,17 +22,16 @@ import {
   verifyCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import customElementsManifest from '../../../../dist/custom-elements.json';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Divider/Divider VRT',
   component: 'swc-divider',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 type DividerPropertyCase = CustomPropertyCase<
@@ -110,8 +108,8 @@ const verifyCoverage = async () => {
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => theme(modPropertiesContent(), 'light', 'ltr'),
   parameters: vrtParameters,
   play: verifyCoverage,
-};
+});

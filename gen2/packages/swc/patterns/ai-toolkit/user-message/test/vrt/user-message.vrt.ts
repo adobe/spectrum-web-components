@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
 import '../../swc-user-message.js';
@@ -26,20 +25,19 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 import { renderAttachmentPreview } from '../../../stories/attachment-preview.js';
 import type { UserMessage, UserMessageType } from '../../UserMessage.js';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/User message/User message VRT',
   component: 'swc-user-message',
   tags: ['dev'],
   // Snapshot-only; drop the panel so auto-generated controls don't clutter Chromatic.
   parameters: { controls: { disable: true } },
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -390,16 +388,16 @@ const bothThemes = (content: unknown) => html`
 // at a narrow column and at the 536px cap, ellipsis truncation, and CJK
 // line-height. Focused card and media galleries cover the component's own
 // :focus-within outline outside the scroll-area mask.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => bothThemes(permutationContent()),
   play: verifyGalleries,
   parameters: vrtParameters,
-};
+});
 
 // Forced-colors remaps the gray-50 bubble fill, gray-800/900 text, and the
 // transparent border. Focused galleries also cover the CanvasText outline
 // override with the scroll-area mask disabled.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () =>
     theme(
       [
@@ -415,4 +413,4 @@ export const ForcedColors: Story = {
     ),
   play: verifyGalleries,
   parameters: forcedColorsVrtParameters,
-};
+});

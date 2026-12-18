@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
@@ -25,18 +24,17 @@ import {
   verifyCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 import customElementsManifest from '../../../../../dist/custom-elements.json';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Upload attachment/Upload attachment VRT',
   component: 'swc-upload-attachment',
   tags: ['dev'],
   parameters: { controls: { disable: true } },
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -154,8 +152,8 @@ const verifyCoverage = async (context: {
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => theme(modPropertiesContent(), 'light', 'ltr'),
   parameters: vrtParameters,
   play: verifyCoverage,
-};
+});

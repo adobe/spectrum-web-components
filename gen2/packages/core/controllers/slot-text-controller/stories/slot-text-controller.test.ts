@@ -26,17 +26,17 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
 import './demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import type {
   DemoSlotTextHost,
   DemoSlotTextNamedHost,
   DemoSlotTextStaticHost,
 } from './demo-hosts.js';
-import textMeta from './slot-text-controller.stories.js';
+import { meta as textMeta } from './slot-text-controller.stories.js';
 
 // ─────────────────────────
 //     HELPERS
@@ -50,21 +50,22 @@ function flush(): Promise<void> {
 //     META
 // ─────────────────────────
 
-export default {
-  ...textMeta,
+const meta = preview.meta({
+  ...textMeta.input,
   title: 'Controllers/Slot text controller/Tests',
   parameters: {
-    ...textMeta.parameters,
+    ...textMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Initial content is reflected on the first render
 // ──────────────────────────────────────────────────────────────────────────
 
-export const InitialContentTest: Story = {
+export const InitialContentTest = meta.story({
+  name: 'Initial content on first render',
   render: () => html`
     <demo-slot-text-host>Verified</demo-slot-text-host>
   `,
@@ -94,14 +95,14 @@ export const InitialContentTest: Story = {
       }
     );
   },
-};
-InitialContentTest.storyName = 'Initial content on first render';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Empty initial content
 // ──────────────────────────────────────────────────────────────────────────
 
-export const InitialEmptyTest: Story = {
+export const InitialEmptyTest = meta.story({
+  name: 'Empty initial content',
   render: () => html`
     <demo-slot-text-host></demo-slot-text-host>
   `,
@@ -122,14 +123,14 @@ export const InitialEmptyTest: Story = {
       ).toBeTruthy();
     });
   },
-};
-InitialEmptyTest.storyName = 'Empty initial content';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Content added and removed after first render
 // ──────────────────────────────────────────────────────────────────────────
 
-export const DynamicContentTest: Story = {
+export const DynamicContentTest = meta.story({
+  name: 'Dynamic content',
   render: () => html`
     <demo-slot-text-host></demo-slot-text-host>
   `,
@@ -189,14 +190,14 @@ export const DynamicContentTest: Story = {
       expect(host.shadowRoot?.querySelector('.label--empty')).toBeTruthy();
     });
   },
-};
-DynamicContentTest.storyName = 'Dynamic content';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Comment markers in the default slot are not content
 // ──────────────────────────────────────────────────────────────────────────
 
-export const CommentMarkerTest: Story = {
+export const CommentMarkerTest = meta.story({
+  name: 'Comment marker is not content',
   // A `${cond ? nothing : label}` binding leaves a Lit child-part marker
   // (a comment node with non-empty data) as a light-DOM child of the host,
   // assigned to the default slot. It must not be misread as label text — the
@@ -234,14 +235,14 @@ export const CommentMarkerTest: Story = {
       }
     );
   },
-};
-CommentMarkerTest.storyName = 'Comment marker is not content';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Named slot ignores bare text nodes
 // ──────────────────────────────────────────────────────────────────────────
 
-export const NamedSlotTest: Story = {
+export const NamedSlotTest = meta.story({
+  name: 'Named slot ignores bare text',
   render: () => html`
     <demo-slot-text-named-host>loose text</demo-slot-text-named-host>
   `,
@@ -278,5 +279,4 @@ export const NamedSlotTest: Story = {
       ).toBe(true);
     });
   },
-};
-NamedSlotTest.storyName = 'Named slot ignores bare text';
+});

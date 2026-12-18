@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
   getComponent,
@@ -23,19 +22,20 @@ import { Meter } from '@adobe/spectrum-wc/components/meter.js';
 
 import '@adobe/spectrum-wc/components/meter/swc-meter.js';
 
-import meta from '../stories/meter.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/meter.stories.js';
 import { Overview, Sizes, Variants } from '../stories/meter.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Meter/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 /**
  * The WAI-ARIA `meter` role lives on the shadow `.swc-LinearProgress`
@@ -64,8 +64,8 @@ const getFillEl = (host: Meter): HTMLElement => {
 // TEST: Role placement and default ARIA (B9)
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const meter = await getComponent<Meter>(canvasElement, 'swc-meter');
     const roleEl = getRoleEl(meter);
@@ -91,13 +91,13 @@ export const OverviewTest: Story = {
       expect(roleEl.hasAttribute('aria-label')).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Variant validation (DEBUG warning)
 // ──────────────────────────────────────────────────────────────
 
-export const VariantValidationTest: Story = {
+export const VariantValidationTest = meta.story({
   render: () => html`
     <swc-meter value="50" variant="positive">
       <span slot="label">Valid variant</span>
@@ -154,13 +154,13 @@ export const VariantValidationTest: Story = {
         })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: value → aria-valuenow across range edges
 // ──────────────────────────────────────────────────────────────
 
-export const ValueToAriaTest: Story = {
+export const ValueToAriaTest = meta.story({
   render: () => html`
     <swc-meter value="0"><span slot="label">Tracking</span></swc-meter>
   `,
@@ -180,13 +180,13 @@ export const ValueToAriaTest: Story = {
       expect(roleEl.getAttribute('aria-valuenow')).toBe('100');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Custom range clamps value and feeds ARIA + fill
 // ──────────────────────────────────────────────────────────────
 
-export const CustomRangeClampTest: Story = {
+export const CustomRangeClampTest = meta.story({
   render: () => html`
     <swc-meter min-value="0" max-value="10" value="3">
       <span slot="label">Inputs filled</span>
@@ -218,13 +218,13 @@ export const CustomRangeClampTest: Story = {
       expect(getFillEl(meter).style.inlineSize).toBe('0%');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: value-label overrides auto-formatted text
 // ──────────────────────────────────────────────────────────────
 
-export const ValueLabelOverrideTest: Story = {
+export const ValueLabelOverrideTest = meta.story({
   render: () => html`
     <swc-meter value="2.4" max-value="5" value-label="2.4 GB / 5 GB">
       <span slot="label">Storage used</span>
@@ -252,13 +252,13 @@ export const ValueLabelOverrideTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: formatOptions drives auto-formatted text
 // ──────────────────────────────────────────────────────────────
 
-export const FormatOptionsTest: Story = {
+export const FormatOptionsTest = meta.story({
   render: () => html`
     <swc-meter value="42" max-value="100">
       <span slot="label">Amount due</span>
@@ -284,13 +284,13 @@ export const FormatOptionsTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: accessible-label fallback vs label slot
 // ──────────────────────────────────────────────────────────────
 
-export const AccessibleLabelTest: Story = {
+export const AccessibleLabelTest = meta.story({
   render: () => html`
     <swc-meter value="60" accessible-label="Screen-reader label"></swc-meter>
   `,
@@ -306,13 +306,13 @@ export const AccessibleLabelTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: description slot → aria-describedby present/absent
 // ──────────────────────────────────────────────────────────────
 
-export const DescriptionPresentTest: Story = {
+export const DescriptionPresentTest = meta.story({
   render: () => html`
     <swc-meter value="40">
       <span slot="label">Storage used</span>
@@ -331,9 +331,9 @@ export const DescriptionPresentTest: Story = {
       ).toBeTruthy();
     });
   },
-};
+});
 
-export const DescriptionAbsentTest: Story = {
+export const DescriptionAbsentTest = meta.story({
   render: () => html`
     <swc-meter value="40"><span slot="label">Storage used</span></swc-meter>
   `,
@@ -345,13 +345,13 @@ export const DescriptionAbsentTest: Story = {
       expect(roleEl.hasAttribute('aria-describedby')).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Missing accessible-name DEBUG warning
 // ──────────────────────────────────────────────────────────────
 
-export const MissingAccessibleNameTest: Story = {
+export const MissingAccessibleNameTest = meta.story({
   // The no-accessible-name warning is one-shot per instance (guarded by an
   // internal flag in the mixin) and fires on the first render when DEBUG is
   // enabled. Mount a fresh element *inside* the warning spy so the spy
@@ -387,13 +387,13 @@ export const MissingAccessibleNameTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Out-of-range value DEBUG warning
 // ──────────────────────────────────────────────────────────────
 
-export const ValueOutOfRangeWarningTest: Story = {
+export const ValueOutOfRangeWarningTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -528,13 +528,13 @@ export const ValueOutOfRangeWarningTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Locale-aware percent formatting
 // ──────────────────────────────────────────────────────────────
 
-export const LocaleFormattingTest: Story = {
+export const LocaleFormattingTest = meta.story({
   render: () => html`
     <swc-meter value="45"><span slot="label">Loading</span></swc-meter>
   `,
@@ -568,13 +568,13 @@ export const LocaleFormattingTest: Story = {
       document.documentElement.lang = originalLang;
     }
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const AttributeRemovalResetsTest: Story = {
+export const AttributeRemovalResetsTest = meta.story({
   render: () => html`
     <swc-meter value="50" accessible-label="Storage used"></swc-meter>
   `,
@@ -608,14 +608,14 @@ export const AttributeRemovalResetsTest: Story = {
       );
     }
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Size and variant rendering from shared stories
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     const meters = await getComponents<Meter>(canvasElement, 'swc-meter');
 
@@ -632,10 +632,10 @@ export const SizesTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
-export const VariantsTest: Story = {
-  ...Variants,
+export const VariantsTest = meta.story({
+  ...Variants.input,
   play: async ({ canvasElement, step }) => {
     const meters = await getComponents<Meter>(canvasElement, 'swc-meter');
 
@@ -652,7 +652,7 @@ export const VariantsTest: Story = {
       expect(new Set(colors).size).toBe(4);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Static-color styling and property mutation.
@@ -660,7 +660,7 @@ export const VariantsTest: Story = {
 // ci-a11y Storybook build, so this does not provide axe coverage.
 // ──────────────────────────────────────────────────────────────
 
-export const StaticColorsTest: Story = {
+export const StaticColorsTest = meta.story({
   render: () => html`
     <swc-meter static-color="white" value="50">
       <span slot="label">Static white</span>
@@ -703,4 +703,4 @@ export const StaticColorsTest: Story = {
       }
     );
   },
-};
+});

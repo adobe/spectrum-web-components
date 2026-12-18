@@ -11,31 +11,34 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect, userEvent } from 'storybook/test';
 
 import '../swc-message-sources.js';
 
+import preview from '../../../../.storybook/preview';
 import { MessageSources } from '../MessageSources.js';
-import { meta, Overview } from '../stories/message-sources.stories.js';
+import {
+  meta as storyMeta,
+  Overview,
+} from '../stories/message-sources.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'AI Toolkit/Message sources/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: State mutation
 // ──────────────────────────────────────────────────────────────
 
-export const OpenMutationTest: Story = {
-  ...Overview,
+export const OpenMutationTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<MessageSources>(
       canvasElement,
@@ -139,9 +142,9 @@ export const OpenMutationTest: Story = {
       expect(el.open).toBe(false);
     });
   },
-};
+});
 
-export const EmptySlotTest: Story = {
+export const EmptySlotTest = meta.story({
   render: () => html`
     <swc-message-sources></swc-message-sources>
   `,
@@ -180,4 +183,4 @@ export const EmptySlotTest: Story = {
       expect(panel?.hidden).toBe(false);
     });
   },
-};
+});

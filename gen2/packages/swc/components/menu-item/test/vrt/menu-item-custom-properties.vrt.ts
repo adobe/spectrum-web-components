@@ -12,7 +12,7 @@
 
 import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import type { StoryObj as Story } from '@storybook/web-components';
 
 import { MenuItem } from '@adobe/spectrum-wc/components/menu-item.js';
 
@@ -32,17 +32,16 @@ import {
   verifyCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import customElementsManifest from '../../../../dist/custom-elements.json';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Menu/Menu item/Menu item VRT',
   component: 'swc-menu-item',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 //
@@ -262,11 +261,11 @@ const verifyCoverage = async () => {
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => theme(customPropertiesContent(), 'light', 'ltr'),
   parameters: vrtParameters,
   play: async (context) => {
     await forceRowStates(context);
     await verifyCoverage();
   },
-};
+});

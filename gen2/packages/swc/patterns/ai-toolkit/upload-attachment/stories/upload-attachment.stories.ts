@@ -11,12 +11,13 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import '../swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 import '@adobe/spectrum-wc/components/badge/swc-badge.js';
+
+import preview from '../../../../.storybook/preview';
 
 /**
  * Shared upload attachment primitive used across AI surfaces such as prompt field and user message.
@@ -25,7 +26,7 @@ import '@adobe/spectrum-wc/components/badge/swc-badge.js';
  * When uploads mix images and documents, normalize to all media tiles.
  * For several attachments at once, see **Multi-card**, **Multi-media**, and **[Prompt field → Attachment](/docs/patterns-ai-toolkit-prompt-field--docs#attachment)**.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Upload attachment',
   component: 'swc-upload-attachment',
   args: {
@@ -45,9 +46,9 @@ const meta: Meta = {
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 /** Strings long enough to overflow at narrow widths (title and subtitle ellipsis). */
 const longOverflowTitle =
@@ -55,7 +56,7 @@ const longOverflowTitle =
 const longOverflowSubtitle =
   '2026 fiscal year planning deck and executive summary';
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     type: 'media',
     dismissible: false,
@@ -67,9 +68,9 @@ export const Playground: Story = {
     size: 'l',
   },
   tags: ['dev'],
-};
+});
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     type: 'card',
     dismissible: true,
@@ -79,9 +80,10 @@ export const Overview: Story = {
     'subtitle-slot': '<span slot="subtitle">2026</span>',
   },
   tags: ['overview'],
-};
+});
 
-export const MultiCard: Story = {
+export const MultiCard = meta.story({
+  name: 'Multi attachment',
   render: () => html`
     <div
       style="display:flex;flex-direction:column;gap:16px;max-inline-size:720px;"
@@ -116,9 +118,9 @@ export const MultiCard: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const MultiMedia: Story = {
+export const MultiMedia = meta.story({
   render: () => html`
     <div
       style="display:flex;flex-direction:column;gap:16px;max-inline-size:720px;"
@@ -147,10 +149,9 @@ export const MultiMedia: Story = {
     </div>
   `,
   tags: ['options'],
-};
-MultiCard.storyName = 'Multi attachment';
+});
 
-export const Card: Story = {
+export const Card = meta.story({
   render: () => html`
     <div style="max-inline-size:360px;">
       <swc-upload-attachment type="card" dismissible>
@@ -163,9 +164,9 @@ export const Card: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const Media: Story = {
+export const Media = meta.story({
   render: () => html`
     <div style="inline-size:240px;">
       <swc-upload-attachment type="media" dismissible>
@@ -176,9 +177,9 @@ export const Media: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const MediaWithBadge: Story = {
+export const MediaWithBadge = meta.story({
   render: () => html`
     <div style="inline-size:240px;">
       <swc-upload-attachment type="media" size="l" dismissible>
@@ -190,9 +191,9 @@ export const MediaWithBadge: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     <div style="display:flex;gap:12px;align-items:flex-start;">
       <swc-upload-attachment type="media" size="m" dismissible>
@@ -209,9 +210,10 @@ export const Sizes: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const UploadProgress: Story = {
+export const UploadProgress = meta.story({
+  name: 'Upload progress',
   render: () => html`
     <div style="display:flex;gap:12px;align-items:flex-start;">
       <swc-upload-attachment type="media" dismissible progress="0">
@@ -232,10 +234,10 @@ export const UploadProgress: Story = {
     </div>
   `,
   tags: ['behaviors'],
-};
-UploadProgress.storyName = 'Upload progress';
+});
 
-export const TextOverflow: Story = {
+export const TextOverflow = meta.story({
+  name: 'Text overflow',
   render: () => html`
     <div
       style="display:flex;flex-direction:column;gap:32px;max-inline-size:100%;"
@@ -252,5 +254,4 @@ export const TextOverflow: Story = {
     </div>
   `,
   tags: ['options'],
-};
-TextOverflow.storyName = 'Text overflow';
+});

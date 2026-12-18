@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect, userEvent } from 'storybook/test';
 
@@ -23,19 +22,20 @@ import {
 import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio.js';
 
-import meta from '../stories/radio-group.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/radio-group.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Radio group/Tests - radio',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
-export const ActivationTest: Story = {
+export const ActivationTest = meta.story({
   render: () => html`
     <swc-radio-group selected="red">
       <span slot="label">Favorite color</span>
@@ -98,4 +98,4 @@ export const ActivationTest: Story = {
     expect(group.selected).toBe('red');
     expect(disabledChanges).toHaveLength(0);
   },
-};
+});

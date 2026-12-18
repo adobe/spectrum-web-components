@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   ILLUSTRATED_MESSAGE_VALID_ORIENTATIONS,
@@ -32,17 +31,16 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import { illustration } from './illustration.js';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Illustrated message/Illustrated message VRT',
   component: 'swc-illustrated-message',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -311,19 +309,19 @@ const permutationContent = () => html`
 // wrapping in both orientations. Rendered once in light/ltr and once in
 // dark/rtl below (that combination covers both axes), all still in a single
 // story so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // `forced-colors` is a real browser media feature Chromatic can emulate
 // directly, unlike the (nonexistent, for this component) hover/focus/active
 // states. Forced-colors mode replaces the whole page's palette, so it needs
 // its own story/snapshot rather than folding into Permutations.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
-};
+});

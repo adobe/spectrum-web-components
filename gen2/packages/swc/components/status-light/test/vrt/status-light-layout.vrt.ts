@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/status-light/swc-status-light.js';
 
@@ -21,16 +20,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Status light/Status light VRT',
   component: 'swc-status-light',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -46,7 +44,7 @@ const layoutContent = () => html`
 // A status light is a shrink-wrapped indicator, so its host box should match
 // the rendered light and label in every flex and grid context an app is likely
 // to place it in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

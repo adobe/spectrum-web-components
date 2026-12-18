@@ -29,14 +29,15 @@
  * same internal button after the re-render.
  */
 
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { ensureDocumentHasFocus } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
 import './demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import type { DemoPendingHost } from './demo-hosts.js';
-import pendingMeta, { FocusRetained } from './pending-controller.stories.js';
+import { meta as pendingMeta } from './pending-controller.stories.js';
+import { FocusRetained } from './pending-controller.stories.js';
 
 // ─────────────────────────
 //     HELPERS
@@ -51,15 +52,15 @@ function wait(ms: number): Promise<void> {
 //     META
 // ─────────────────────────
 
-export default {
-  ...pendingMeta,
+const meta = preview.meta({
+  ...pendingMeta.input,
   title: 'Controllers/Pending controller/Tests',
   parameters: {
-    ...pendingMeta.parameters,
+    ...pendingMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Focus retained through controller-triggered re-render
@@ -78,8 +79,9 @@ export default {
  * 5. Verify `pendingActive` visual is active (spinner present, CSS class applied).
  * 6. Verify focus is still on the same button element after the re-render.
  */
-export const FocusRetainedTest: Story = {
-  ...FocusRetained,
+export const FocusRetainedTest = meta.story({
+  name: 'Focus retained on re-render (test)',
+  ...FocusRetained.input,
   play: async ({ canvasElement, step }) => {
     const host =
       canvasElement.querySelector<DemoPendingHost>('demo-pending-host');
@@ -187,5 +189,4 @@ export const FocusRetainedTest: Story = {
       }
     );
   },
-};
-FocusRetainedTest.storyName = 'Focus retained on re-render (test)';
+});

@@ -11,9 +11,9 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../../swc/.storybook/preview';
 import {
   isDebug,
   validateAllowedChildren,
@@ -50,15 +50,15 @@ async function withWarningSpy(
   }
 }
 
-export default {
+const meta = preview.meta({
   title: 'Utils/Dev validation/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
-export const DevValidationTest: Story = {
+export const DevValidationTest = meta.story({
   play: async ({ step }) => {
     await step('validateEnum warns for an invalid value', () =>
       withWarningSpy((warnCalls) => {
@@ -359,4 +359,4 @@ export const DevValidationTest: Story = {
       })
     );
   },
-};
+});

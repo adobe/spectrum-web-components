@@ -11,9 +11,10 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
 
 import './demo-hosts.js';
+
+import preview from '../../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -61,7 +62,7 @@ const argTypes = {
  * pointer-to-bubble bridge, and focus-priority logic. Pair with
  * `PlacementController` for pixel-accurate positioning.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Hover controller',
   component: 'demo-hover-host',
   args,
@@ -90,33 +91,32 @@ const meta: Meta = {
     layout: 'centered',
   },
   tags: ['migrated', 'controller'],
-};
+});
 
-export default meta;
-
-type Story = StoryObj;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────────
 
-export const MultiTypeIsolation: Story = {
+export const MultiTypeIsolation = meta.story({
+  name: 'Multi-type warm-state isolation',
   render: () => html`
     <p>Warming type A does not accelerate type B.</p>
     <div style="display: flex; gap: 12px; padding: 8px 0;">
@@ -135,14 +135,13 @@ export const MultiTypeIsolation: Story = {
     </demo-hover-host-b>
   `,
   tags: ['options'],
-};
-MultiTypeIsolation.storyName = 'Multi-type warm-state isolation';
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: () => html`
     <div style="padding: 8px 0;">
       <button id="disabled-trigger" class="swc-Button">
@@ -155,7 +154,7 @@ export const Disabled: Story = {
   `,
   args: { disabled: true },
   tags: ['states'],
-};
+});
 
 function manualShow(): void {
   (
@@ -177,7 +176,7 @@ function manualHide(): void {
   )?.hidePopover();
 }
 
-export const Manual: Story = {
+export const Manual = meta.story({
   render: () => html`
     <div style="padding: 8px 0;">
       <button id="manual-trigger" class="swc-Button">
@@ -198,13 +197,14 @@ export const Manual: Story = {
   `,
   args: { manual: true },
   tags: ['states'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const WarmUpAndCooldown: Story = {
+export const WarmUpAndCooldown = meta.story({
+  name: 'Warm-up and cooldown timing',
   render: () => html`
     <p>
       Hover trigger A to warm up (250 ms demo delay). Once warm, trigger B opens
@@ -224,10 +224,10 @@ export const WarmUpAndCooldown: Story = {
     </demo-hover-host>
   `,
   tags: ['behaviors'],
-};
-WarmUpAndCooldown.storyName = 'Warm-up and cooldown timing';
+});
 
-export const PointerBridge: Story = {
+export const PointerBridge = meta.story({
+  name: 'WCAG 1.4.13 pointer bridge',
   render: () => html`
     <p>
       Hover the trigger, then move the pointer into the popover bubble. The
@@ -243,10 +243,10 @@ export const PointerBridge: Story = {
     </demo-hover-host>
   `,
   tags: ['behaviors'],
-};
-PointerBridge.storyName = 'WCAG 1.4.13 pointer bridge';
+});
 
-export const ImmediateDelay: Story = {
+export const ImmediateDelay = meta.story({
+  name: 'Immediate open with delay="0"',
   render: () => html`
     <div style="padding: 8px 0;">
       <button id="immediate-trigger" class="swc-Button">
@@ -259,10 +259,10 @@ export const ImmediateDelay: Story = {
   `,
   args: { delay: 0 },
   tags: ['behaviors'],
-};
-ImmediateDelay.storyName = 'Immediate open with delay="0"';
+});
 
-export const KeyboardFocus: Story = {
+export const KeyboardFocus = meta.story({
+  name: 'Keyboard focus opens immediately',
   render: () => html`
     <p>Tab to the button to open immediately; Tab away to close.</p>
     <div style="padding: 8px 0;">
@@ -273,13 +273,12 @@ export const KeyboardFocus: Story = {
     </demo-hover-host>
   `,
   tags: ['behaviors'],
-};
-KeyboardFocus.storyName = 'Keyboard focus opens immediately';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   tags: ['a11y'],
-};
+});

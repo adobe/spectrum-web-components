@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
@@ -24,7 +23,9 @@ import {
 import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/button-group.stories.js';
+import {
   Alignment,
   Disabled,
   Orientations,
@@ -32,22 +33,22 @@ import meta, {
   Sizes,
 } from '../stories/button-group.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Button group/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const group = await getComponent<ButtonGroup>(
       canvasElement,
@@ -65,13 +66,13 @@ export const OverviewTest: Story = {
       expect(group.getAttribute('role'), 'host role').toBe('group');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const OrientationMutationTest: Story = {
+export const OrientationMutationTest = meta.story({
   render: () => html`
     <swc-button-group>
       <swc-button>Action 1</swc-button>
@@ -115,9 +116,9 @@ export const OrientationMutationTest: Story = {
       }
     );
   },
-};
+});
 
-export const SizePropagationTest: Story = {
+export const SizePropagationTest = meta.story({
   render: () => html`
     <swc-button-group size="m">
       <swc-button>Save</swc-button>
@@ -156,9 +157,9 @@ export const SizePropagationTest: Story = {
       }
     });
   },
-};
+});
 
-export const DisabledPropagationTest: Story = {
+export const DisabledPropagationTest = meta.story({
   render: () => html`
     <swc-button-group>
       <swc-button>Save</swc-button>
@@ -209,9 +210,9 @@ export const DisabledPropagationTest: Story = {
       }
     });
   },
-};
+});
 
-export const IndividuallyDisabledTest: Story = {
+export const IndividuallyDisabledTest = meta.story({
   render: () => html`
     <swc-button-group>
       <swc-button>Save</swc-button>
@@ -264,9 +265,9 @@ export const IndividuallyDisabledTest: Story = {
       }
     );
   },
-};
+});
 
-export const AlignReflectionTest: Story = {
+export const AlignReflectionTest = meta.story({
   render: () => html`
     <swc-button-group>
       <swc-button>Action</swc-button>
@@ -290,13 +291,13 @@ export const AlignReflectionTest: Story = {
       expect(group.getAttribute('align'), 'align attribute is end').toBe('end');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Slots
 // ──────────────────────────────────────────────────────────────
 
-export const SlotchangeTest: Story = {
+export const SlotchangeTest = meta.story({
   render: () => html`
     <swc-button-group size="l" disabled>
       <swc-button>Existing</swc-button>
@@ -331,14 +332,14 @@ export const SlotchangeTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     await step('renders groups in all valid sizes', async () => {
       for (const size of BUTTON_GROUP_SIZES) {
@@ -351,10 +352,10 @@ export const SizesTest: Story = {
       }
     });
   },
-};
+});
 
-export const OrientationsTest: Story = {
-  ...Orientations,
+export const OrientationsTest = meta.story({
+  ...Orientations.input,
   play: async ({ canvasElement, step }) => {
     await step('renders groups in all valid orientations', async () => {
       for (const orientation of BUTTON_GROUP_ORIENTATIONS) {
@@ -373,10 +374,10 @@ export const OrientationsTest: Story = {
       }
     });
   },
-};
+});
 
-export const DisabledTest: Story = {
-  ...Disabled,
+export const DisabledTest = meta.story({
+  ...Disabled.input,
   play: async ({ canvasElement, step }) => {
     const group = await getComponent<ButtonGroup>(
       canvasElement,
@@ -396,10 +397,10 @@ export const DisabledTest: Story = {
       }
     });
   },
-};
+});
 
-export const AlignmentTest: Story = {
-  ...Alignment,
+export const AlignmentTest = meta.story({
+  ...Alignment.input,
   play: async ({ canvasElement, step }) => {
     await step('renders groups in all valid alignments', async () => {
       for (const align of BUTTON_GROUP_ALIGNMENTS) {
@@ -412,13 +413,13 @@ export const AlignmentTest: Story = {
       }
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidOrientationWarningTest: Story = {
+export const InvalidOrientationWarningTest = meta.story({
   render: () => html`
     <swc-button-group>
       <swc-button>Action</swc-button>
@@ -446,9 +447,9 @@ export const InvalidOrientationWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidOrientationNoWarningTest: Story = {
+export const ValidOrientationNoWarningTest = meta.story({
   render: () => html`
     <swc-button-group>
       <swc-button>Action</swc-button>
@@ -471,9 +472,9 @@ export const ValidOrientationNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidAlignWarningTest: Story = {
+export const InvalidAlignWarningTest = meta.story({
   render: () => html`
     <swc-button-group>
       <swc-button>Action</swc-button>
@@ -501,9 +502,9 @@ export const InvalidAlignWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidAlignNoWarningTest: Story = {
+export const ValidAlignNoWarningTest = meta.story({
   render: () => html`
     <swc-button-group>
       <swc-button>Action</swc-button>
@@ -526,9 +527,9 @@ export const ValidAlignNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidSizeTest: Story = {
+export const InvalidSizeTest = meta.story({
   render: () => html`
     <swc-button-group>
       <swc-button>First</swc-button>
@@ -563,4 +564,4 @@ export const InvalidSizeTest: Story = {
         })
     );
   },
-};
+});

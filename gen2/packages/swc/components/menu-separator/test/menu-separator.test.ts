@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
@@ -19,25 +18,27 @@ import { MenuSeparator } from '@adobe/spectrum-wc/components/menu-separator/Menu
 
 import '@adobe/spectrum-wc/components/menu-separator/swc-menu-separator.js';
 
-import meta, { Anatomy, Overview } from '../stories/menu-separator.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/menu-separator.stories.js';
+import { Anatomy, Overview } from '../stories/menu-separator.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Menu/Menu separator/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const separator = await getComponent<MenuSeparator>(
       canvasElement,
@@ -66,14 +67,14 @@ export const OverviewTest: Story = {
       ).toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Styling
 // ──────────────────────────────────────────────────────────────
 
-export const AnatomyTest: Story = {
-  ...Anatomy,
+export const AnatomyTest = meta.story({
+  ...Anatomy.input,
   play: async ({ canvasElement, step }) => {
     const separator = await getComponent<MenuSeparator>(
       canvasElement,
@@ -94,7 +95,7 @@ export const AnatomyTest: Story = {
       expect(getComputedStyle(line).marginBlockEnd, 'end margin').toBe('5px');
     });
   },
-};
+});
 
 // `userEvent.keyboard` stops reaching the menu once rows have a shadow root,
 // so dispatch the key from the focused row.
@@ -107,8 +108,8 @@ const pressArrowDown = (): void => {
   );
 };
 
-export const FocusTest: Story = {
-  ...Anatomy,
+export const FocusTest = meta.story({
+  ...Anatomy.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
     const separator = await getComponent<MenuSeparator>(
@@ -184,14 +185,14 @@ export const FocusTest: Story = {
       });
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Shared inline inset
 // ──────────────────────────────────────────────────────────────
 
-export const InlineInsetTest: Story = {
-  ...Anatomy,
+export const InlineInsetTest = meta.story({
+  ...Anatomy.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
     const separator = await getComponent<MenuSeparator>(
@@ -261,4 +262,4 @@ export const InlineInsetTest: Story = {
       expect(rowPadding()[0], 'default is restored').not.toBe('30px');
     });
   },
-};
+});

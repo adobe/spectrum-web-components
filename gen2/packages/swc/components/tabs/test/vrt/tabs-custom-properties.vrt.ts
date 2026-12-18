@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/tabs/swc-tabs.js';
 import '@adobe/spectrum-wc/components/tabs/swc-tab.js';
@@ -25,17 +24,16 @@ import {
   verifyCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import customElementsManifest from '../../../../dist/custom-elements.json';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Tabs/Tabs VRT',
   component: 'swc-tabs',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -130,8 +128,8 @@ const verifyCoverage = async () => {
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => theme(customPropertiesContent(), 'light', 'ltr'),
   parameters: vrtParameters,
   play: verifyCoverage,
-};
+});

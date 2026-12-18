@@ -11,9 +11,11 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
+import type { Meta } from '@storybook/web-components';
 
 import './demo-hosts.js';
+
+import preview from '../../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -56,7 +58,7 @@ const argTypes = {
  *
  * The controller owns **color state only** — it renders no DOM and manages no ARIA.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Color controller',
   component: 'demo-color-playground',
   args,
@@ -75,40 +77,36 @@ const meta: Meta = {
     },
   },
   tags: ['migrated', 'controller'],
-};
-
-export default meta;
-
-type Story = StoryObj;
+});
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const Formats: Story = {
+export const Formats = meta.story({
   render: () => html`
     <demo-color-formats></demo-color-formats>
   `,
   tags: ['behaviors'],
-};
+});
 
-export const ManagedSpace: Story = {
+export const ManagedSpace = meta.story({
   render: () => html`
     <demo-color-playground
       value="rgb(120, 180, 240)"
@@ -116,4 +114,4 @@ export const ManagedSpace: Story = {
     ></demo-color-playground>
   `,
   tags: ['behaviors'],
-};
+});

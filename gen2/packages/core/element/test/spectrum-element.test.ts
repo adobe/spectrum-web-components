@@ -11,9 +11,9 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, spyOn } from 'storybook/test';
 
+import preview from '../../../swc/.storybook/preview';
 import {
   buildGroupedWarningArgs,
   installDevMode,
@@ -21,18 +21,18 @@ import {
   warningId,
 } from '../spectrum-element.js';
 
-export default {
+const meta = preview.meta({
   title: 'Utils/Dev validation/Dedup tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
 // `warningId` builds the dedup key `window.__swc.warn` uses to suppress repeat
 // warnings. Testing it directly guards the dedup-key fix (adding `message` to
 // the key) without going through the batched console output.
-export const WarningIdTest: Story = {
+export const WarningIdTest = meta.story({
   play: async ({ step }) => {
     await step('distinct messages produce distinct dedup keys', () => {
       const first = warningId('swc-badge', 'api', 'default', 'first problem');
@@ -56,7 +56,7 @@ export const WarningIdTest: Story = {
       );
     });
   },
-};
+});
 
 // Builds a grouped-warning batch (the shape `window.__swc.warn` accumulates
 // within a microtask).
@@ -86,7 +86,7 @@ const countFromArgs = (args: unknown[]): number =>
 // `buildGroupedWarningArgs` produces the exact arguments `window.__swc.warn`
 // passes to `console.warn` for a grouped warning. Testing it directly captures
 // the grouped output (count line + element refs)
-export const GroupedWarningTest: Story = {
+export const GroupedWarningTest = meta.story({
   play: async ({ step }) => {
     await step('single element: "affected element", exactly one ref', () => {
       const args = buildGroupedWarningArgs(makeBatch(1, 1), false);
@@ -118,12 +118,12 @@ export const GroupedWarningTest: Story = {
       }
     );
   },
-};
+});
 
 // `recordAffectedElement` accumulates one `warn()` occurrence into its batch.
 // It deduplicates by element identity so `count` reflects distinct affected
 // elements, not the number of `warn()` calls.
-export const WarningCountDedupTest: Story = {
+export const WarningCountDedupTest = meta.story({
   play: async ({ step }) => {
     const WARNING_ELEMENT_CAP = 10;
 
@@ -182,14 +182,14 @@ export const WarningCountDedupTest: Story = {
       expect(batch.elements.length).toBe(0);
     });
   },
-};
+});
 
 const DEV_MODE_NOTICE = 'Spectrum Web Components is in dev mode';
 
 // The dev-mode guide tells consumers to set `window.__swc` before the first
 // component loads, including `DEBUG: false` to turn dev mode off. Running
 // `installDevMode` again simulates that first load.
-export const InstallDevModeTest: Story = {
+export const InstallDevModeTest = meta.story({
   play: async ({ step }) => {
     const original = window.__swc;
     const consoleWarn = spyOn(console, 'warn').mockImplementation(() => {});
@@ -244,4 +244,4 @@ export const InstallDevModeTest: Story = {
       window.__swc = original;
     }
   },
-};
+});

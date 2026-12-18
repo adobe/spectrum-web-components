@@ -11,10 +11,10 @@
  */
 
 import { html, LitElement } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { withWarningSpy } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
+import preview from '../../../swc/.storybook/preview';
 import { SizedMixin } from '../../mixins.js';
 
 class TestSizedHost extends SizedMixin(LitElement, {
@@ -46,19 +46,19 @@ async function mount<
 const warningText = (warnCalls: unknown[][]): string =>
   warnCalls.map((call) => String(call[1])).join('\n');
 
-export default {
+const meta = preview.meta({
   title: 'Mixins/Sized mixin/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div id="container"></div>
   `,
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const DefaultSizeTest: Story = {
+export const DefaultSizeTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const container = canvasElement.querySelector<HTMLElement>('#container')!;
 
@@ -87,13 +87,13 @@ export const DefaultSizeTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const ValidSizeTest: Story = {
+export const ValidSizeTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const container = canvasElement.querySelector<HTMLElement>('#container')!;
 
@@ -124,9 +124,9 @@ export const ValidSizeTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidSizeTest: Story = {
+export const InvalidSizeTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const container = canvasElement.querySelector<HTMLElement>('#container')!;
 
@@ -194,9 +194,9 @@ export const InvalidSizeTest: Story = {
         })
     );
   },
-};
+});
 
-export const EmptySizeTest: Story = {
+export const EmptySizeTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const container = canvasElement.querySelector<HTMLElement>('#container')!;
 
@@ -216,9 +216,9 @@ export const EmptySizeTest: Story = {
         })
     );
   },
-};
+});
 
-export const EmptySizePropertyTest: Story = {
+export const EmptySizePropertyTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const container = canvasElement.querySelector<HTMLElement>('#container')!;
 
@@ -240,9 +240,9 @@ export const EmptySizePropertyTest: Story = {
         })
     );
   },
-};
+});
 
-export const AttributeRemovalTest: Story = {
+export const AttributeRemovalTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const container = canvasElement.querySelector<HTMLElement>('#container')!;
 
@@ -296,4 +296,4 @@ export const AttributeRemovalTest: Story = {
         })
     );
   },
-};
+});

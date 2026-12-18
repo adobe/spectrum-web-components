@@ -11,7 +11,6 @@
  */
 import { html } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   ICON_VALID_SIZES,
@@ -20,6 +19,7 @@ import {
 
 import '@adobe/spectrum-wc/components/ui-icons/swc-ui-icon.js';
 
+import preview from '../../../.storybook/preview';
 import { UI_ICONS, type UiIconName } from '../icon-set.js';
 
 // ────────────────
@@ -36,7 +36,7 @@ const ICON_NAMES = Object.keys(UI_ICONS).sort() as UiIconName[];
  * an icon by name with `icon` and a t-shirt `size`. For a custom, non-Spectrum
  * drawing, use the [Icon](../?path=/docs/components-icon--docs) frame instead.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'UI icons',
   component: 'swc-ui-icon',
   parameters: {
@@ -47,9 +47,9 @@ const meta: Meta = {
     missingDesignDocs: true,
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -76,33 +76,34 @@ const cardStyles = {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     icon: 'chevron',
     size: 'm',
     'accessible-label': 'Chevron',
   },
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     icon: 'chevron',
     size: 'm',
     'accessible-label': 'Chevron',
   },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const AvailableIcons: Story = {
+export const AvailableIcons = meta.story({
+  name: 'Available icons',
   render: () => html`
     ${ICON_NAMES.map(
       (name) => html`
@@ -119,10 +120,10 @@ export const AvailableIcons: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
-AvailableIcons.storyName = 'Available icons';
+});
 
-export const OpticalSizes: Story = {
+export const OpticalSizes = meta.story({
+  name: 'Optical sizes',
   render: () => html`
     ${ICON_VALID_SIZES.map(
       (size) => html`
@@ -139,14 +140,13 @@ export const OpticalSizes: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
-OpticalSizes.storyName = 'Optical sizes';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <swc-ui-icon
       icon="checkmark"
@@ -155,4 +155,4 @@ export const Accessibility: Story = {
     ></swc-ui-icon>
   `,
   tags: ['a11y'],
-};
+});

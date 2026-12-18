@@ -41,13 +41,14 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import './demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import type { DemoHoverHost, DemoHoverHostB } from './demo-hosts.js';
-import hoverMeta, {
+import { meta as hoverMeta } from './hover-controller.stories.js';
+import {
   Disabled,
   ImmediateDelay,
   KeyboardFocus,
@@ -120,22 +121,22 @@ function getTrigger(canvas: HTMLElement, id: string): HTMLButtonElement {
 //     META
 // ─────────────────────────
 
-export default {
-  ...hoverMeta,
+const meta = preview.meta({
+  ...hoverMeta.input,
   title: 'Controllers/Hover controller/Tests',
   parameters: {
-    ...hoverMeta.parameters,
+    ...hoverMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Warm-up: shows after delay elapses
 // ──────────────────────────────────────────────────────────────────────────
 
-export const WarmupTimerOpens: Story = {
-  ...WarmUpAndCooldown,
+export const WarmupTimerOpens = meta.story({
+  ...WarmUpAndCooldown.input,
   play: async ({ canvasElement, step }) => {
     const trigger = getTrigger(canvasElement, 'warm-trigger-a');
     const host = getHost(canvasElement, 'warm-trigger-a');
@@ -161,14 +162,14 @@ export const WarmupTimerOpens: Story = {
     pointerLeave(trigger);
     await wait(350);
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Warm-state acceleration: second pointerenter opens immediately
 // ──────────────────────────────────────────────────────────────────────────
 
-export const WarmStateAcceleration: Story = {
-  ...WarmUpAndCooldown,
+export const WarmStateAcceleration = meta.story({
+  ...WarmUpAndCooldown.input,
   play: async ({ canvasElement, step }) => {
     const triggerA = getTrigger(canvasElement, 'warm-trigger-a');
     const triggerB = getTrigger(canvasElement, 'warm-trigger-b');
@@ -201,14 +202,14 @@ export const WarmStateAcceleration: Story = {
     pointerLeave(triggerB);
     await wait(350);
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Cooldown: warm state resets after delay-ms idle
 // ──────────────────────────────────────────────────────────────────────────
 
-export const CooldownResetsWarmState: Story = {
-  ...WarmUpAndCooldown,
+export const CooldownResetsWarmState = meta.story({
+  ...WarmUpAndCooldown.input,
   play: async ({ canvasElement, step }) => {
     const triggerA = getTrigger(canvasElement, 'warm-trigger-a');
     const triggerB = getTrigger(canvasElement, 'warm-trigger-b');
@@ -243,14 +244,14 @@ export const CooldownResetsWarmState: Story = {
     pointerLeave(triggerB);
     await wait(350);
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Cooldown cancel: pointerenter during cooldown reopens immediately
 // ──────────────────────────────────────────────────────────────────────────
 
-export const CooldownCancelledByReenter: Story = {
-  ...WarmUpAndCooldown,
+export const CooldownCancelledByReenter = meta.story({
+  ...WarmUpAndCooldown.input,
   play: async ({ canvasElement, step }) => {
     const triggerA = getTrigger(canvasElement, 'warm-trigger-a');
     const hostA = getHost(canvasElement, 'warm-trigger-a');
@@ -282,14 +283,14 @@ export const CooldownCancelledByReenter: Story = {
     pointerLeave(triggerA);
     await wait(hostA.closeDelay + TIMER_MARGIN_MS);
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Disconnect does not cancel another instance's shared cooldown
 // ──────────────────────────────────────────────────────────────────────────
 
-export const DisconnectDoesNotCancelSharedCooldown: Story = {
-  ...WarmUpAndCooldown,
+export const DisconnectDoesNotCancelSharedCooldown = meta.story({
+  ...WarmUpAndCooldown.input,
   play: async ({ canvasElement, step }) => {
     const triggerA = getTrigger(canvasElement, 'warm-trigger-a');
     const hostA = getHost(canvasElement, 'warm-trigger-a');
@@ -334,7 +335,7 @@ export const DisconnectDoesNotCancelSharedCooldown: Story = {
     pointerLeave(triggerA);
     await wait(350);
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Focus opens immediately regardless of warm state
@@ -345,8 +346,8 @@ export const DisconnectDoesNotCancelSharedCooldown: Story = {
  * `:focus-visible` on the resulting focus transition, which passes the
  * controller's guard and opens the popover immediately.
  */
-export const FocusOpensImmediately: Story = {
-  ...KeyboardFocus,
+export const FocusOpensImmediately = meta.story({
+  ...KeyboardFocus.input,
   play: async ({ canvasElement, step }) => {
     const trigger = getTrigger(canvasElement, 'focus-trigger');
     const host = getHost(canvasElement, 'focus-trigger');
@@ -368,14 +369,14 @@ export const FocusOpensImmediately: Story = {
 
     trigger.blur();
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Focus-out closes immediately
 // ──────────────────────────────────────────────────────────────────────────
 
-export const FocusOutClosesImmediately: Story = {
-  ...KeyboardFocus,
+export const FocusOutClosesImmediately = meta.story({
+  ...KeyboardFocus.input,
   play: async ({ canvasElement, step }) => {
     const trigger = getTrigger(canvasElement, 'focus-trigger');
     const host = getHost(canvasElement, 'focus-trigger');
@@ -398,7 +399,7 @@ export const FocusOutClosesImmediately: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Focus cancels in-flight warmup timer
@@ -409,8 +410,9 @@ export const FocusOutClosesImmediately: Story = {
  * keyboard-focuses it before the timer fires, the timer is cancelled and the
  * popover opens immediately.
  */
-export const FocusCancelsWarmupTimer: Story = {
-  ...KeyboardFocus,
+export const FocusCancelsWarmupTimer = meta.story({
+  name: 'Keyboard focus cancels warmup timer',
+  ...KeyboardFocus.input,
   play: async ({ canvasElement, step }) => {
     const trigger = getTrigger(canvasElement, 'focus-trigger');
     const host = getHost(canvasElement, 'focus-trigger');
@@ -443,8 +445,7 @@ export const FocusCancelsWarmupTimer: Story = {
       }
     );
   },
-};
-FocusCancelsWarmupTimer.storyName = 'Keyboard focus cancels warmup timer';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Focus priority: pointer leave is a no-op while trigger is focused
@@ -455,8 +456,9 @@ FocusCancelsWarmupTimer.storyName = 'Keyboard focus cancels warmup timer';
  * `pointerleave` must not start the cooldown timer. The popover stays open until
  * `focusout` fires.
  */
-export const FocusPriorityBlocksPointerLeave: Story = {
-  ...KeyboardFocus,
+export const FocusPriorityBlocksPointerLeave = meta.story({
+  name: 'Focus priority blocks pointer leave',
+  ...KeyboardFocus.input,
   play: async ({ canvasElement, step }) => {
     const trigger = getTrigger(canvasElement, 'focus-trigger');
     const host = getHost(canvasElement, 'focus-trigger');
@@ -486,9 +488,7 @@ export const FocusPriorityBlocksPointerLeave: Story = {
       expect(host.matches(':popover-open')).toBe(false);
     });
   },
-};
-FocusPriorityBlocksPointerLeave.storyName =
-  'Focus priority blocks pointer leave';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Pointer-click focus does not open the popover
@@ -500,8 +500,9 @@ FocusPriorityBlocksPointerLeave.storyName =
  * arrives and skips the open, preventing the flash caused by `popover="auto"`
  * light-dismissing the popover on the same `pointerdown`.
  */
-export const PointerClickFocusDoesNotOpen: Story = {
-  ...KeyboardFocus,
+export const PointerClickFocusDoesNotOpen = meta.story({
+  name: 'Pointer-click focus does not open',
+  ...KeyboardFocus.input,
   play: async ({ canvasElement, step }) => {
     const trigger = getTrigger(canvasElement, 'focus-trigger');
     const host = getHost(canvasElement, 'focus-trigger');
@@ -526,15 +527,14 @@ export const PointerClickFocusDoesNotOpen: Story = {
 
     trigger.blur();
   },
-};
-PointerClickFocusDoesNotOpen.storyName = 'Pointer-click focus does not open';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     WCAG pointer bridge: popover stays open when pointer moves to host
 // ──────────────────────────────────────────────────────────────────────────
 
-export const PointerBridgeKeepsOpen: Story = {
-  ...PointerBridge,
+export const PointerBridgeKeepsOpen = meta.story({
+  ...PointerBridge.input,
   play: async ({ canvasElement, step }) => {
     const trigger = getTrigger(canvasElement, 'bridge-trigger');
     const host = getHost(canvasElement, 'bridge-trigger');
@@ -563,14 +563,14 @@ export const PointerBridgeKeepsOpen: Story = {
     pointerLeave(host);
     await wait(300);
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Disabled guard: pointer events do not open the popover
 // ──────────────────────────────────────────────────────────────────────────
 
-export const DisabledGuard: Story = {
-  ...Disabled,
+export const DisabledGuard = meta.story({
+  ...Disabled.input,
   play: async ({ canvasElement, step }) => {
     const trigger = getTrigger(canvasElement, 'disabled-trigger');
     const host = getHost(canvasElement, 'disabled-trigger');
@@ -581,14 +581,14 @@ export const DisabledGuard: Story = {
       expect(host.matches(':popover-open')).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Manual guard: pointer events do not open the popover
 // ──────────────────────────────────────────────────────────────────────────
 
-export const ManualGuard: Story = {
-  ...Manual,
+export const ManualGuard = meta.story({
+  ...Manual.input,
   play: async ({ canvasElement, step }) => {
     const trigger = getTrigger(canvasElement, 'manual-trigger');
     const host = getHost(canvasElement, 'manual-trigger');
@@ -608,13 +608,13 @@ export const ManualGuard: Story = {
       host.hidePopover();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Guard re-evaluation: disabling mid-session stops future events
 // ──────────────────────────────────────────────────────────────────────────
 
-export const GuardReEvaluation: Story = {
+export const GuardReEvaluation = meta.story({
   render: () => html`
     <div style="padding: 8px 0 48px;">
       <button id="guard-eval-trigger">Hover me</button>
@@ -666,13 +666,13 @@ export const GuardReEvaluation: Story = {
       await wait(400);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     setTarget(null): detaches listeners from previous trigger
 // ──────────────────────────────────────────────────────────────────────────
 
-export const SetTargetNull: Story = {
+export const SetTargetNull = meta.story({
   render: () => html`
     <div style="padding: 8px 0 48px;">
       <button id="null-target-trigger">Hover me</button>
@@ -726,14 +726,14 @@ export const SetTargetNull: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     delay=0: opens synchronously on pointerenter
 // ──────────────────────────────────────────────────────────────────────────
 
-export const DelayZeroOpensSync: Story = {
-  ...ImmediateDelay,
+export const DelayZeroOpensSync = meta.story({
+  ...ImmediateDelay.input,
   play: async ({ canvasElement, step }) => {
     const trigger = getTrigger(canvasElement, 'immediate-trigger');
     const host = getHost(canvasElement, 'immediate-trigger');
@@ -753,13 +753,14 @@ export const DelayZeroOpensSync: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     closeDelay: custom value is used instead of default
 // ──────────────────────────────────────────────────────────────────────────
 
-export const CustomCloseDelay: Story = {
+export const CustomCloseDelay = meta.story({
+  name: 'Custom closeDelay value',
   render: () => html`
     <div style="padding: 8px 0 48px;">
       <button id="close-delay-trigger">Hover me</button>
@@ -797,15 +798,14 @@ export const CustomCloseDelay: Story = {
       }
     );
   },
-};
-CustomCloseDelay.storyName = 'Custom closeDelay value';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Multi-type isolation: different warmStateKey values are independent
 // ──────────────────────────────────────────────────────────────────────────
 
-export const WarmStateTypeIsolation: Story = {
-  ...MultiTypeIsolation,
+export const WarmStateTypeIsolation = meta.story({
+  ...MultiTypeIsolation.input,
   play: async ({ canvasElement, step }) => {
     const triggerA = getTrigger(canvasElement, 'isolation-trigger-a');
     const triggerB = getTrigger(canvasElement, 'isolation-trigger-b');
@@ -834,4 +834,4 @@ export const WarmStateTypeIsolation: Story = {
     pointerLeave(triggerB);
     await wait(350);
   },
-};
+});

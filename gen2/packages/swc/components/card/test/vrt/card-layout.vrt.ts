@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/card/swc-card.js';
 
@@ -21,16 +20,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Card/Card VRT',
   component: 'swc-card',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -79,7 +77,7 @@ const layoutContent = () => html`
 // A card is a block-level container capped at a maximum width, so its host box
 // should match the rendered card in every flex and grid context an app is
 // likely to place it in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

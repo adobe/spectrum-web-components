@@ -11,7 +11,6 @@
  */
 
 import { html, nothing, render } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
@@ -20,8 +19,13 @@ import { getActiveElement } from '@adobe/spectrum-wc-core/utils.js';
 import '../../upload-attachment/swc-upload-attachment.js';
 import '../swc-prompt-field.js';
 
+import preview from '../../../../.storybook/preview';
 import { PromptField } from '../PromptField.js';
-import { meta, Overview, Playground } from '../stories/prompt-field.stories.js';
+import {
+  meta as storyMeta,
+  Overview,
+  Playground,
+} from '../stories/prompt-field.stories.js';
 
 const makeDragEvent = (type: string, dt?: DataTransfer): DragEvent =>
   new DragEvent(type, {
@@ -39,18 +43,18 @@ const makeFileDataTransfer = (): DataTransfer => {
   return dataTransfer;
 };
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'AI Toolkit/Prompt field/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PromptField>(
       canvasElement,
@@ -122,10 +126,10 @@ export const OverviewTest: Story = {
       expect(legal?.getBoundingClientRect().height).toBeGreaterThan(0);
     });
   },
-};
+});
 
-export const AccessibleNameTest: Story = {
-  ...Overview,
+export const AccessibleNameTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PromptField>(
       canvasElement,
@@ -160,12 +164,12 @@ export const AccessibleNameTest: Story = {
       await el.updateComplete;
     });
   },
-};
+});
 
-export const ActionButtonStateTest: Story = {
-  ...Overview,
+export const ActionButtonStateTest = meta.story({
+  ...Overview.input,
   args: {
-    ...Overview.args,
+    ...Overview.input.args,
     value: 'Draft a launch plan.',
   },
   play: async ({ canvasElement, step }) => {
@@ -237,12 +241,12 @@ export const ActionButtonStateTest: Story = {
       await el.updateComplete;
     });
   },
-};
+});
 
-export const InteractionTest: Story = {
-  ...Overview,
+export const InteractionTest = meta.story({
+  ...Overview.input,
   args: {
-    ...Overview.args,
+    ...Overview.input.args,
     value: 'Summarize the API changes in this branch.',
   },
   play: async ({ canvasElement, step }) => {
@@ -301,9 +305,9 @@ export const InteractionTest: Story = {
       expect(stopCount).toBe(2);
     });
   },
-};
+});
 
-export const LegalMissingWarningTest: Story = {
+export const LegalMissingWarningTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     await withWarningSpy(async (warnCalls) => {
@@ -342,9 +346,9 @@ export const LegalMissingWarningTest: Story = {
       ).toHaveLength(1);
     });
   },
-};
+});
 
-export const EmptyAccessibleLabelWarningTest: Story = {
+export const EmptyAccessibleLabelWarningTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     await withWarningSpy(async (warnCalls) => {
@@ -383,9 +387,9 @@ export const EmptyAccessibleLabelWarningTest: Story = {
       ).toHaveLength(1);
     });
   },
-};
+});
 
-export const MixedAttachmentWarningTest: Story = {
+export const MixedAttachmentWarningTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     await withWarningSpy(async (warnCalls) => {
@@ -428,9 +432,9 @@ export const MixedAttachmentWarningTest: Story = {
       ).toHaveLength(1);
     });
   },
-};
+});
 
-export const InvalidSizeWarningTest: Story = {
+export const InvalidSizeWarningTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     await withWarningSpy(async (warnCalls) => {
@@ -489,7 +493,7 @@ export const InvalidSizeWarningTest: Story = {
       );
     });
   },
-};
+});
 
 const attachmentScrollGradient =
   'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
@@ -627,7 +631,7 @@ function renderMultiAttachmentPromptField(
   );
 }
 
-export const AttachmentScrollPaginationTest: Story = {
+export const AttachmentScrollPaginationTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     renderMultiAttachmentPromptField(canvasElement);
@@ -820,9 +824,9 @@ export const AttachmentScrollPaginationTest: Story = {
       }
     );
   },
-};
+});
 
-export const AttachmentScrollMultipleFieldsTest: Story = {
+export const AttachmentScrollMultipleFieldsTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     render(
@@ -941,9 +945,9 @@ export const AttachmentScrollMultipleFieldsTest: Story = {
       expect(cardsScroll.scrollLeft).toBeLessThan(before);
     });
   },
-};
+});
 
-export const AttachmentScrollNarrowCardsTest: Story = {
+export const AttachmentScrollNarrowCardsTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     // Cards wider than the space between the chevrons, as in a narrow
@@ -1067,9 +1071,9 @@ export const AttachmentScrollNarrowCardsTest: Story = {
       );
     });
   },
-};
+});
 
-export const AttachmentScrollRTLTest: Story = {
+export const AttachmentScrollRTLTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     renderMultiAttachmentPromptField(canvasElement, 'rtl');
@@ -1115,7 +1119,7 @@ export const AttachmentScrollRTLTest: Story = {
       });
     });
   },
-};
+});
 
 /**
  * Makes chevron paging in `scrollEl` instant instead of smooth. The scroll
@@ -1173,7 +1177,7 @@ function dispatchKeydown(
   return event;
 }
 
-export const AttachmentFocusOrderTest: Story = {
+export const AttachmentFocusOrderTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     renderMultiAttachmentPromptField(canvasElement);
@@ -1371,9 +1375,9 @@ export const AttachmentFocusOrderTest: Story = {
       }
     );
   },
-};
+});
 
-export const AttachmentArrowKeyScrollTest: Story = {
+export const AttachmentArrowKeyScrollTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     // Each card fits between the chevrons, but the next card is mostly
@@ -1454,13 +1458,13 @@ export const AttachmentArrowKeyScrollTest: Story = {
       }
     );
   },
-};
+});
 
 /**
  * @todo SWC-2528 Flaky on Firefox and WebKit (smooth-scroll focus-settle
  * timing); skipped there until fixed.
  */
-export const AttachmentChevronPagingFocusTest: Story = {
+export const AttachmentChevronPagingFocusTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     // Skip on Firefox and WebKit pending SWC-2528. WebKit UAs include
@@ -1635,9 +1639,9 @@ export const AttachmentChevronPagingFocusTest: Story = {
       }
     );
   },
-};
+});
 
-export const AttachmentChevronPagingTabStopTest: Story = {
+export const AttachmentChevronPagingTabStopTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     renderMultiAttachmentPromptField(canvasElement);
@@ -1744,9 +1748,9 @@ export const AttachmentChevronPagingTabStopTest: Story = {
       }
     );
   },
-};
+});
 
-export const AttachmentFocusScrollTest: Story = {
+export const AttachmentFocusScrollTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     renderMultiAttachmentPromptField(canvasElement);
@@ -1796,9 +1800,9 @@ export const AttachmentFocusScrollTest: Story = {
       }
     );
   },
-};
+});
 
-export const AttachmentAddScrollTest: Story = {
+export const AttachmentAddScrollTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     renderMultiAttachmentPromptField(canvasElement);
@@ -1900,9 +1904,9 @@ export const AttachmentAddScrollTest: Story = {
       }
     );
   },
-};
+});
 
-export const SingleAttachmentFocusTest: Story = {
+export const SingleAttachmentFocusTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     render(
@@ -1955,10 +1959,10 @@ export const SingleAttachmentFocusTest: Story = {
       }
     );
   },
-};
+});
 
-export const DragAndDropTest: Story = {
-  ...Overview,
+export const DragAndDropTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PromptField>(
       canvasElement,
@@ -2108,10 +2112,10 @@ export const DragAndDropTest: Story = {
       expect(outerBorder?.classList.contains('dragged')).toBe(false);
     });
   },
-};
+});
 
-export const PlaygroundDropTest: Story = {
-  ...Playground,
+export const PlaygroundDropTest = meta.story({
+  ...Playground.input,
   play: async ({ canvasElement, step }) => {
     const demo = canvasElement.querySelector<HTMLElement>(
       'swc-prompt-field-behavior-demo'
@@ -2191,9 +2195,9 @@ export const PlaygroundDropTest: Story = {
       }
     );
   },
-};
+});
 
-export const StatusLoaderTest: Story = {
+export const StatusLoaderTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     render(
@@ -2250,4 +2254,4 @@ export const StatusLoaderTest: Story = {
       }
     );
   },
-};
+});

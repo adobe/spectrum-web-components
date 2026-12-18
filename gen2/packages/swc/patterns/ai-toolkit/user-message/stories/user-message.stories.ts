@@ -12,12 +12,12 @@
 
 import { html, nothing, type TemplateResult } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../conversation-turn/swc-conversation-turn.js';
 import '../../upload-attachment/swc-upload-attachment.js';
 import '../swc-user-message.js';
 
+import preview from '../../../../.storybook/preview';
 import { renderAttachmentPreview } from '../../stories/attachment-preview.js';
 
 // ────────────────
@@ -29,7 +29,7 @@ import { renderAttachmentPreview } from '../../stories/attachment-preview.js';
  *
  * Consumers must sanitize user-provided or AI-generated markup and validate link targets.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/User message',
   component: 'swc-user-message',
   args: {
@@ -50,10 +50,9 @@ const meta: Meta = {
   ],
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
 export { meta };
-export default meta;
 
 // ────────────────────
 //    HELPERS
@@ -102,29 +101,29 @@ const renderWithAttachments = (
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     type: 'copy',
     'default-slot': 'Can you summarize these campaign references?',
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
-  args: Playground.args,
+export const Overview = meta.story({
+  args: Playground.input.args,
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
-  args: Playground.args,
+export const Anatomy = meta.story({
+  args: Playground.input.args,
   render: (args) => html`
     ${renderWithAttachments({ ...args, type: 'card' }, attachments('card', 2))}
     <swc-user-message type="copy">
@@ -132,19 +131,19 @@ export const Anatomy: Story = {
     </swc-user-message>
   `,
   tags: ['anatomy'],
-};
+});
 
 // ────────────────────
 //    OPTIONS STORIES
 // ────────────────────
 
-export const Card: Story = {
+export const Card = meta.story({
   args: { type: 'card' },
   render: (args) => renderWithAttachments(args, attachments(args.type, 2)),
   tags: ['options'],
-};
+});
 
-export const Media: Story = {
+export const Media = meta.story({
   args: { type: 'media' },
   render: (args) =>
     renderWithAttachments(
@@ -172,24 +171,24 @@ export const Media: Story = {
           `
     ),
   tags: ['options'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const Overflow: Story = {
-  args: { ...Playground.args, type: 'media' },
+export const Overflow = meta.story({
+  args: { ...Playground.input.args, type: 'media' },
   render: (args) => renderWithAttachments(args, attachments(args.type, 24)),
   tags: ['behaviors'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
-  args: Overflow.args,
-  render: Overflow.render,
+export const Accessibility = meta.story({
+  args: Overflow.input.args,
+  render: Overflow.input.render,
   tags: ['a11y'],
-};
+});

@@ -13,7 +13,6 @@
 import type { TemplateResult } from 'lit';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   ACTION_GROUP_ORIENTATIONS,
@@ -24,6 +23,8 @@ import {
 import '@adobe/spectrum-wc/components/action-group/swc-action-group.js';
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 import '@adobe/spectrum-wc-icons/swc-icon-edit.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -39,7 +40,7 @@ import '@adobe/spectrum-wc-icons/swc-icon-edit.js';
  * its children. See [Keyboard navigation](#keyboard-navigation) for the
  * full key list.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Action group',
   component: 'swc-action-group',
   args: {
@@ -75,9 +76,9 @@ const meta: Meta = {
     flexLayout: 'row-wrap',
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -107,30 +108,30 @@ function captioned(caption: string, content: TemplateResult): TemplateResult {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     orientation: 'horizontal',
     disabled: false,
   },
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     orientation: 'horizontal',
   },
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <swc-action-group accessible-label="Image adjustments">
       <swc-action-button>Crop</swc-action-button>
@@ -142,13 +143,13 @@ export const Anatomy: Story = {
     </swc-action-group>
   `,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     <div style="display: flex; flex-wrap: wrap; gap: var(--swc-spacing-600);">
       ${ACTION_GROUP_VALID_SIZES.map(
@@ -177,9 +178,9 @@ export const Sizes: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const Orientations: Story = {
+export const Orientations = meta.story({
   render: (args) => html`
     <div style="display: flex; flex-wrap: wrap; gap: var(--swc-spacing-600);">
       ${ACTION_GROUP_ORIENTATIONS.map(
@@ -207,9 +208,9 @@ export const Orientations: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const Quiet: Story = {
+export const Quiet = meta.story({
   render: (args) => html`
     <swc-action-group
       accessible-label="Image adjustments"
@@ -226,9 +227,9 @@ export const Quiet: Story = {
     </swc-action-group>
   `,
   tags: ['options'],
-};
+});
 
-export const Compact: Story = {
+export const Compact = meta.story({
   render: (args) => html`
     <div style="display: flex; flex-wrap: wrap; gap: var(--swc-spacing-600);">
       ${captioned(
@@ -271,9 +272,9 @@ export const Compact: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const Justified: Story = {
+export const Justified = meta.story({
   render: (args) => html`
     <swc-action-group
       accessible-label="Image adjustments"
@@ -292,9 +293,10 @@ export const Justified: Story = {
     </swc-action-group>
   `,
   tags: ['options'],
-};
+});
 
-export const StaticColors: Story = {
+export const StaticColors = meta.story({
+  name: 'Static colors',
   render: (args) => html`
     ${ACTION_GROUP_STATIC_COLORS.map(
       (staticColor) => html`
@@ -322,14 +324,13 @@ export const StaticColors: Story = {
   `,
   tags: ['options', '!test'],
   parameters: { staticColorsDemo: true },
-};
-StaticColors.storyName = 'Static colors';
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: (args) => html`
     <swc-action-group
       accessible-label="Image adjustments"
@@ -347,13 +348,13 @@ export const Disabled: Story = {
     </swc-action-group>
   `,
   tags: ['states'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: (args) => html`
     <div style="display: flex; flex-wrap: wrap; gap: var(--swc-spacing-600);">
       ${captioned(
@@ -445,7 +446,7 @@ export const Accessibility: Story = {
   `,
   tags: ['a11y'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // Outer `role="toolbar"` landmark wrapping two named `role="group"` clusters,
 // per the APG toolbar example and the migration plan's accessibility
@@ -453,7 +454,8 @@ export const Accessibility: Story = {
 // belongs on this wrapper only, since the host role is fixed to `"group"`
 // and not author-overridable. Backs the `ToolbarComposition` ARIA-snapshot
 // assertion in `action-group.a11y.spec.ts`.
-export const ToolbarComposition: Story = {
+export const ToolbarComposition = meta.story({
+  name: 'Toolbar wrapper composition',
   render: () => html`
     <div
       role="toolbar"
@@ -472,5 +474,4 @@ export const ToolbarComposition: Story = {
     </div>
   `,
   tags: ['!dev'],
-};
-ToolbarComposition.storyName = 'Toolbar wrapper composition';
+});

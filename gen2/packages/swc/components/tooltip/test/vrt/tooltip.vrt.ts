@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
 import {
@@ -29,16 +28,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Tooltip/Tooltip VRT',
   component: 'swc-tooltip',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -287,43 +285,43 @@ const withViewport = (base: Record<string, unknown>) => ({
 // VRT stories
 
 // Light / LTR: flipped placement, all placements, semantic variants.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${layoutStyles}
     ${theme(permutationContent('light', { flipped: true }), 'light', 'ltr')}
   `,
   parameters: withViewport(vrtParameters),
   play: openAllTooltips,
-};
+});
 
 // Dark / RTL: same axes minus the direction-agnostic flip; covers RTL
 // `start`/`end` resolution and dark-theme bubble colours in its own snapshot.
-export const PermutationsRtl: Story = {
+export const PermutationsRtl = meta.story({
+  name: 'Permutations RTL',
   render: () => html`
     ${layoutStyles} ${theme(permutationContent('dark'), 'dark', 'rtl')}
   `,
   parameters: withViewport(vrtParameters),
   play: openAllTooltips,
-};
-PermutationsRtl.storyName = 'Permutations RTL';
+});
 
 // Forced-colors replaces the whole-page palette (can't be scoped like
 // light/dark), so it gets its own single-theme story covering the same axes.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => html`
     ${layoutStyles}
     ${theme(permutationContent('forced', { flipped: true }), 'light', 'ltr')}
   `,
   parameters: withViewport(forcedColorsVrtParameters),
   play: openAllTooltips,
-};
+});
 
 // Text metrics: wrapping, break-word, and CJK line-height (light / LTR).
-export const TextRendering: Story = {
+export const TextRendering = meta.story({
   render: () => html`
     ${layoutStyles} ${theme(textContent('text'), 'light', 'ltr')}
   `,
   parameters: withViewport(vrtParameters),
   play: openAllTooltips,
-};
-TextRendering.storyName = 'Text rendering';
+});
+TextRendering.input.storyName = 'Text rendering';

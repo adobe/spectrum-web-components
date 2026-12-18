@@ -12,11 +12,12 @@
 
 import { html } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { Divider } from '@adobe/spectrum-wc/components/divider.js';
 
 import '@adobe/spectrum-wc/components/divider/swc-divider.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -27,7 +28,7 @@ import '@adobe/spectrum-wc/components/divider/swc-divider.js';
  * content in close proximity. Dividers help establish rhythm and hierarchy, making it easier
  * for users to scan and understand content structure.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Divider',
   component: 'swc-divider',
   argTypes: {
@@ -46,15 +47,15 @@ const meta: Meta = {
     flexLayout: 'row-nowrap',
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     size: 'm',
@@ -74,13 +75,13 @@ export const Playground: Story = {
             <div style="inline-size: 200px;">${story()}</div>
           `,
   ],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     size: 'm',
   },
@@ -97,13 +98,13 @@ export const Overview: Story = {
     flexLayout: 'column-stretch',
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <h4>Account settings</h4>
     <p>Update your personal details, password, and preferences.</p>
@@ -115,13 +116,13 @@ export const Anatomy: Story = {
   parameters: {
     flexLayout: 'column-stretch',
   },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     <div>
       <h3>Team members</h3>
@@ -146,10 +147,10 @@ export const Sizes: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
 /** Kept for test reuse (all dividers vertical) — not tagged for docs; the Options page uses {@link Orientation} instead. */
-export const Vertical: Story = {
+export const Vertical = meta.story({
   render: (args) => html`
     <div style="display: flex; align-items: center; gap: 8px;">
       <span>Cut</span>
@@ -180,9 +181,9 @@ export const Vertical: Story = {
   args: {
     vertical: true,
   },
-};
+});
 
-export const Orientation: Story = {
+export const Orientation = meta.story({
   render: () => html`
     <nav style="display: flex; align-items: center; gap: 8px;">
       <span>Overview</span>
@@ -205,7 +206,7 @@ export const Orientation: Story = {
     flexLayout: 'column-stretch',
   },
   tags: ['options'],
-};
+});
 
 /** Same prose for each horizontal thickness so snapshots emphasize divider weight only. */
 const STATIC_COLORS_HORIZONTAL_COPY = {
@@ -219,7 +220,8 @@ const STATIC_COLORS_HORIZONTAL_SIZES = Divider.VALID_SIZES;
 
 const STATIC_COLORS_VERTICAL_SAMPLES = Divider.VALID_SIZES;
 
-export const StaticColors: Story = {
+export const StaticColors = meta.story({
+  name: 'Static colors',
   render: () => html`
     ${['white', 'black'].map(
       (color) => html`
@@ -278,14 +280,13 @@ export const StaticColors: Story = {
     },
   },
   tags: ['options'],
-};
-StaticColors.storyName = 'Static colors';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <h4>Project overview</h4>
     <p>
@@ -300,4 +301,4 @@ export const Accessibility: Story = {
     flexLayout: 'column-stretch',
   },
   tags: ['a11y'],
-};
+});

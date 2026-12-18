@@ -11,10 +11,10 @@
  */
 
 import { html, LitElement } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../swc/.storybook/preview';
 import { DragAndDropController } from '../../drag-and-drop-controller.js';
 
 class DragAndDropTestHost extends LitElement {
@@ -78,13 +78,13 @@ const fixture = () => html`
   <test-drag-and-drop-host></test-drag-and-drop-host>
 `;
 
-export default {
+const meta = preview.meta({
   title: 'Controllers/Drag and drop controller/Tests',
   parameters: { docs: { disable: true, page: null } },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
-export const AcceptsFileDrags: Story = {
+export const AcceptsFileDrags = meta.story({
   render: fixture,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DragAndDropTestHost>(
@@ -109,9 +109,9 @@ export const AcceptsFileDrags: Story = {
       expect(host.dragged).toBe(false);
     });
   },
-};
+});
 
-export const RejectsUnacceptedDrags: Story = {
+export const RejectsUnacceptedDrags = meta.story({
   render: fixture,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DragAndDropTestHost>(
@@ -131,9 +131,9 @@ export const RejectsUnacceptedDrags: Story = {
       expect(host.enters).toBe(0);
     });
   },
-};
+});
 
-export const RejectsPreviouslyAcceptedDrags: Story = {
+export const RejectsPreviouslyAcceptedDrags = meta.story({
   render: fixture,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DragAndDropTestHost>(
@@ -158,4 +158,4 @@ export const RejectsPreviouslyAcceptedDrags: Story = {
       expect(host.drops).toBe(0);
     });
   },
-};
+});

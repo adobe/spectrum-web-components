@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { Badge } from '@adobe/spectrum-wc/components/badge.js';
 import {
@@ -32,6 +31,7 @@ import '@adobe/spectrum-wc-icons/swc-icon-checkmark.js';
 import '@adobe/spectrum-wc-icons/swc-icon-close.js';
 
 import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -45,7 +45,7 @@ import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
  * attributes draw similar attention levels.
  * Reserve bold fill for high-attention badging only.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Badge',
   component: 'swc-badge',
   args: {
@@ -83,9 +83,9 @@ const meta: Meta = {
     flexLayout: 'row-wrap',
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -135,30 +135,30 @@ const fixedLabels = {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     'default-slot': 'Active',
     'icon-slot': undefined,
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORIES
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     'default-slot': 'Active',
   },
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => {
     const size = args.size as BadgeSize;
     return html`
@@ -181,13 +181,13 @@ export const Anatomy: Story = {
   args: {
     variant: 'neutral',
   },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     <div
       style="display: flex; flex-wrap: wrap; gap: var(--swc-spacing-200); align-items: center;"
@@ -234,9 +234,10 @@ export const Sizes: Story = {
   args: {
     variant: 'neutral',
   },
-};
+});
 
-export const SemanticVariants: Story = {
+export const SemanticVariants = meta.story({
+  name: 'Semantic variants',
   render: (args) => html`
     ${BADGE_VARIANTS_SEMANTIC.map(
       (variant) => html`
@@ -247,10 +248,10 @@ export const SemanticVariants: Story = {
     )}
   `,
   tags: ['options'],
-};
-SemanticVariants.storyName = 'Semantic variants';
+});
 
-export const NonSemanticVariants: Story = {
+export const NonSemanticVariants = meta.story({
+  name: 'Non-semantic variants',
   render: (args) => html`
     ${BADGE_VARIANTS_COLOR.map(
       (variant) => html`
@@ -261,10 +262,9 @@ export const NonSemanticVariants: Story = {
     )}
   `,
   tags: ['options'],
-};
-NonSemanticVariants.storyName = 'Non-semantic variants';
+});
 
-export const Outline: Story = {
+export const Outline = meta.story({
   render: (args) => html`
     ${BADGE_VARIANTS_SEMANTIC.map(
       (variant) => html`
@@ -275,9 +275,9 @@ export const Outline: Story = {
     )}
   `,
   tags: ['options'],
-};
+});
 
-export const Subtle: Story = {
+export const Subtle = meta.story({
   render: (args) => html`
     ${BADGE_VARIANTS.map(
       (variant) => html`
@@ -288,9 +288,9 @@ export const Subtle: Story = {
     )}
   `,
   tags: ['options'],
-};
+});
 
-export const Fixed: Story = {
+export const Fixed = meta.story({
   render: (args) => html`
     ${FIXED_VALUES.map(
       (fixed) => html`
@@ -301,13 +301,14 @@ export const Fixed: Story = {
     )}
   `,
   tags: ['options'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const TextWrapping: Story = {
+export const TextWrapping = meta.story({
+  name: 'Text wrapping',
   render: (args) => html`
     <swc-badge
       variant="notice"
@@ -318,10 +319,9 @@ export const TextWrapping: Story = {
     </swc-badge>
   `,
   tags: ['behaviors'],
-};
-TextWrapping.storyName = 'Text wrapping';
+});
 
-export const Inline: Story = {
+export const Inline = meta.story({
   render: () => html`
     <p>
       Design system components
@@ -340,13 +340,13 @@ export const Inline: Story = {
     flexLayout: 'column-stretch',
   },
   tags: ['behaviors'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: (args) => html`
     <swc-badge variant="positive" size=${args.size}>Approved</swc-badge>
     <swc-badge variant="negative" size=${args.size}>Rejected</swc-badge>
@@ -374,4 +374,4 @@ export const Accessibility: Story = {
     </swc-badge>
   `,
   tags: ['a11y'],
-};
+});

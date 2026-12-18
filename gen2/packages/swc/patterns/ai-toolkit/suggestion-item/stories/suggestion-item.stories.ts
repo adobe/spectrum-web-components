@@ -11,10 +11,11 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import '../swc-suggestion-item.js';
+
+import preview from '../../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -24,7 +25,7 @@ import '../swc-suggestion-item.js';
  * Interactive follow-up chip action used inside `<swc-suggestion-group>`.
  * Label content is provided via the default slot.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Suggestion group/Suggestion item',
   component: 'swc-suggestion-item',
   args: {
@@ -39,42 +40,42 @@ const meta: Meta = {
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORY
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   args: {
     'default-slot': 'Create a slide deck from this',
   },
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Labels: Story = {
+export const Labels = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:24px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -90,15 +91,15 @@ export const Labels: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORY
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   args: {
     'default-slot': 'Create a slide deck from this',
   },
   tags: ['a11y'],
-};
+});

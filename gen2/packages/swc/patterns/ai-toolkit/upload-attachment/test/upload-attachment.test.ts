@@ -11,28 +11,29 @@
  */
 
 import { html, type LitElement } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import '../swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 
-import meta, { Overview } from '../stories/upload-attachment.stories.js';
+import preview from '../../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/upload-attachment.stories.js';
+import { Overview } from '../stories/upload-attachment.stories.js';
 import { UploadAttachment } from '../UploadAttachment.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'AI Toolkit/Upload attachment/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<UploadAttachment>(
       canvasElement,
@@ -64,9 +65,9 @@ export const OverviewTest: Story = {
       }
     );
   },
-};
+});
 
-export const CardThumbnailSizingTest: Story = {
+export const CardThumbnailSizingTest = meta.story({
   render: () => html`
     <swc-upload-attachment type="card">
       <swc-thumbnail slot="thumbnail" decorative></swc-thumbnail>
@@ -92,10 +93,10 @@ export const CardThumbnailSizingTest: Story = {
       expect(frame.getBoundingClientRect().height).toBe(thumbnail.clientHeight);
     }
   },
-};
+});
 
-export const DismissEventTest: Story = {
-  ...Overview,
+export const DismissEventTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<UploadAttachment>(
       canvasElement,
@@ -164,9 +165,9 @@ export const DismissEventTest: Story = {
       }
     );
   },
-};
+});
 
-export const DismissSizeOverrideTest: Story = {
+export const DismissSizeOverrideTest = meta.story({
   render: () => html`
     <swc-upload-attachment
       dismissible
@@ -197,9 +198,9 @@ export const DismissSizeOverrideTest: Story = {
       }
     );
   },
-};
+});
 
-export const MediaBadgeTest: Story = {
+export const MediaBadgeTest = meta.story({
   render: () => html`
     <div style="display:flex;gap:16px;">
       <swc-upload-attachment type="media" size="l" dismissible>
@@ -324,13 +325,13 @@ export const MediaBadgeTest: Story = {
       await waitFor(() => expect(dismissLabel()).toBe('Remove Updated brief'));
     });
   },
-};
+});
 
 // The progress circle sits behind a real 1s timer, so allow slack for a loaded CI
 // browser to fire it. Each case is its own story to stay inside the 5s test budget.
 const PROGRESS_DELAY_TIMEOUT = 4000;
 
-export const ProgressDelayTest: Story = {
+export const ProgressDelayTest = meta.story({
   render: () => html`
     <swc-upload-attachment type="media">
       <div slot="thumbnail" role="img" aria-label="Preview"></div>
@@ -384,9 +385,9 @@ export const ProgressDelayTest: Story = {
       expect(thumbnailSlot()).not.toBeNull();
     });
   },
-};
+});
 
-export const ProgressTimerResetTest: Story = {
+export const ProgressTimerResetTest = meta.story({
   render: () => html`
     <swc-upload-attachment type="media">
       <div slot="thumbnail" role="img" aria-label="Preview"></div>
@@ -418,9 +419,9 @@ export const ProgressTimerResetTest: Story = {
       }
     );
   },
-};
+});
 
-export const ProgressReconnectTest: Story = {
+export const ProgressReconnectTest = meta.story({
   render: () => html`
     <swc-upload-attachment type="media">
       <div slot="thumbnail" role="img" aria-label="Preview"></div>
@@ -452,9 +453,9 @@ export const ProgressReconnectTest: Story = {
       }
     );
   },
-};
+});
 
-export const TitleTruncationTest: Story = {
+export const TitleTruncationTest = meta.story({
   render: () => html`
     <div style="display:flex;gap:16px;max-inline-size:360px;">
       <swc-upload-attachment type="card" dismissible>
@@ -534,4 +535,4 @@ export const TitleTruncationTest: Story = {
       }
     );
   },
-};
+});

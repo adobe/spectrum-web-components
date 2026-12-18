@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
@@ -25,18 +24,17 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Upload attachment/Upload attachment VRT',
   component: 'swc-upload-attachment',
   tags: ['dev'],
   // Snapshot-only; drop the panel so auto-generated controls don't clutter Chromatic.
   parameters: { controls: { disable: true } },
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -314,20 +312,20 @@ const permutationContent = () => html`
 
 // Rendered once in light/ltr and once in dark/rtl (that combination covers
 // both axes) in a single story so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
   play: forceUploadAttachmentAllStates,
-};
+});
 
 // `forced-colors` replaces the whole page palette, so it can't be scoped to a
 // subtree the way theme()'s light/dark split is, and needs its own snapshot
 // rather than folding into Permutations.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forceUploadAttachmentAllStates,
-};
+});

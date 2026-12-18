@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   AVATAR_VALID_SIZES,
@@ -26,16 +25,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Avatar/Avatar VRT',
   component: 'swc-avatar',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -116,13 +114,13 @@ const forcedColorsContent = () => html`
 // avatar.css), and the disabled state. Rendered once in light/ltr and once
 // in dark/rtl below (that combination covers both axes), all in a single
 // story so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // `forced-colors` replaces the whole page palette. avatar.css has no
 // component-level forced-colors override (unlike divider/button), so this
@@ -131,7 +129,7 @@ export const Permutations: Story = {
 // size doesn't interact with forced-colors differently; outline is still
 // checked at both width breakpoints in case forced-colors affects the
 // outline color independent of its width.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(forcedColorsContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
-};
+});

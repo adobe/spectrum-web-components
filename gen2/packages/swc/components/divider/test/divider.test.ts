@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
   getComponents,
@@ -26,7 +25,9 @@ import {
 
 import '@adobe/spectrum-wc/components/divider/swc-divider.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/divider.stories.js';
+import {
   Overview,
   Sizes,
   StaticColors,
@@ -34,22 +35,22 @@ import meta, {
 } from '../stories/divider.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Divider/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const divider = await getComponent<Divider>(canvasElement, 'swc-divider');
 
@@ -60,14 +61,14 @@ export const OverviewTest: Story = {
       expect(divider.size, 'default size is m').toBe('m');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     await step('renders dividers in all valid sizes', async () => {
       for (const size of DIVIDER_VALID_SIZES) {
@@ -80,10 +81,10 @@ export const SizesTest: Story = {
       }
     });
   },
-};
+});
 
-export const VerticalTest: Story = {
-  ...Vertical,
+export const VerticalTest = meta.story({
+  ...Vertical.input,
   play: async ({ canvasElement, step }) => {
     const dividers = await getComponents<Divider>(canvasElement, 'swc-divider');
 
@@ -100,9 +101,9 @@ export const VerticalTest: Story = {
       }
     });
   },
-};
+});
 
-export const VerticalMutationTest: Story = {
+export const VerticalMutationTest = meta.story({
   render: () => html`
     <swc-divider size="m"></swc-divider>
   `,
@@ -141,10 +142,10 @@ export const VerticalMutationTest: Story = {
       }
     );
   },
-};
+});
 
-export const StaticColorsTest: Story = {
-  ...StaticColors,
+export const StaticColorsTest = meta.story({
+  ...StaticColors.input,
   play: async ({ canvasElement, step }) => {
     const dividers = await getComponents<Divider>(
       canvasElement,
@@ -162,9 +163,9 @@ export const StaticColorsTest: Story = {
       }
     });
   },
-};
+});
 
-export const StaticColorToggleTest: Story = {
+export const StaticColorToggleTest = meta.story({
   render: () => html`
     <swc-divider static-color="black"></swc-divider>
   `,
@@ -192,9 +193,9 @@ export const StaticColorToggleTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const InvalidSizeTest: Story = {
+export const InvalidSizeTest = meta.story({
   render: () => html`
     <swc-divider size="banana"></swc-divider>
   `,
@@ -208,14 +209,14 @@ export const InvalidSizeTest: Story = {
       expect(inner.className).not.toContain('BANANA');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessibility
 // ──────────────────────────────────────────────────────────────
 
-export const NotFocusableTest: Story = {
-  ...Overview,
+export const NotFocusableTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const divider = await getComponent<Divider>(canvasElement, 'swc-divider');
 
@@ -234,13 +235,13 @@ export const NotFocusableTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidStaticColorWarningTest: Story = {
+export const InvalidStaticColorWarningTest = meta.story({
   render: () => html`
     <swc-divider></swc-divider>
   `,
@@ -264,9 +265,9 @@ export const InvalidStaticColorWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidStaticColorNoWarningTest: Story = {
+export const ValidStaticColorNoWarningTest = meta.story({
   render: () => html`
     <swc-divider></swc-divider>
   `,
@@ -289,4 +290,4 @@ export const ValidStaticColorNoWarningTest: Story = {
         })
     );
   },
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
   waitForEvent,
@@ -30,18 +29,20 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 
-import meta, { OpenAndClose } from '../stories/menu.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/menu.stories.js';
+import { OpenAndClose } from '../stories/menu.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Menu/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ─── Test helpers ─────────────────────────────────────────────────────────────
 
@@ -98,7 +99,7 @@ const isMenuOpen = (menu: Menu): boolean =>
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const DefaultsTest: Story = {
+export const DefaultsTest = meta.story({
   render: () => html`
     <swc-button id="defaults-trigger">Edit</swc-button>
     <swc-menu for="defaults-trigger">${defaultItems}</swc-menu>
@@ -148,14 +149,14 @@ export const DefaultsTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyMutationTest: Story = {
-  ...OpenAndClose,
+export const PropertyMutationTest = meta.story({
+  ...OpenAndClose.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
 
@@ -202,14 +203,14 @@ export const PropertyMutationTest: Story = {
       }
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Lifecycle events
 // ──────────────────────────────────────────────────────────────
 
-export const LifecycleEventsTest: Story = {
-  ...OpenAndClose,
+export const LifecycleEventsTest = meta.story({
+  ...OpenAndClose.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
 
@@ -257,9 +258,9 @@ export const LifecycleEventsTest: Story = {
       }
     });
   },
-};
+});
 
-export const StartsOpenNoPhantomEventTest: Story = {
+export const StartsOpenNoPhantomEventTest = meta.story({
   render: () => html`
     <button id="starts-open-trigger">Edit</button>
     <div id="starts-open-mount"></div>
@@ -294,14 +295,14 @@ export const StartsOpenNoPhantomEventTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Click-to-toggle
 // ──────────────────────────────────────────────────────────────
 
-export const ClickToToggleTest: Story = {
-  ...OpenAndClose,
+export const ClickToToggleTest = meta.story({
+  ...OpenAndClose.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
     const trigger = canvasElement.querySelector(
@@ -320,13 +321,13 @@ export const ClickToToggleTest: Story = {
       expect(menu.open, 'open is false after second trigger click').toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Trigger ARIA wiring
 // ──────────────────────────────────────────────────────────────
 
-export const TriggerAriaWiringNativeTest: Story = {
+export const TriggerAriaWiringNativeTest = meta.story({
   render: () => html`
     <button id="aria-native-trigger">Native trigger</button>
     <swc-menu for="aria-native-trigger">${defaultItems}</swc-menu>
@@ -365,9 +366,9 @@ export const TriggerAriaWiringNativeTest: Story = {
       }
     );
   },
-};
+});
 
-export const TriggerAriaWiringSwcButtonTest: Story = {
+export const TriggerAriaWiringSwcButtonTest = meta.story({
   render: () => html`
     <swc-button id="aria-swc-trigger">Edit</swc-button>
     <swc-menu for="aria-swc-trigger">${defaultItems}</swc-menu>
@@ -420,9 +421,9 @@ export const TriggerAriaWiringSwcButtonTest: Story = {
       ).toContain(swcTrigger);
     });
   },
-};
+});
 
-export const TriggerElementOverrideTest: Story = {
+export const TriggerElementOverrideTest = meta.story({
   render: () => html`
     <button id="aria-wrong-trigger">Wrong</button>
     <button id="aria-correct-trigger">Correct</button>
@@ -464,9 +465,9 @@ export const TriggerElementOverrideTest: Story = {
       }
     );
   },
-};
+});
 
-export const TriggerSwapClearsOldAriaTest: Story = {
+export const TriggerSwapClearsOldAriaTest = meta.story({
   render: () => html`
     <button id="aria-old-trigger">Old</button>
     <button id="aria-new-trigger">New</button>
@@ -509,9 +510,9 @@ export const TriggerSwapClearsOldAriaTest: Story = {
       }
     );
   },
-};
+});
 
-export const ForIdNotFoundWarningTest: Story = {
+export const ForIdNotFoundWarningTest = meta.story({
   render: () => html`
     <swc-menu for="does-not-exist">${defaultItems}</swc-menu>
   `,
@@ -538,9 +539,9 @@ export const ForIdNotFoundWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const NoTriggerNoThrowTest: Story = {
+export const NoTriggerNoThrowTest = meta.story({
   render: () => html`
     <swc-menu>${defaultItems}</swc-menu>
   `,
@@ -573,13 +574,13 @@ export const NoTriggerNoThrowTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Shadow root scoping
 // ──────────────────────────────────────────────────────────────
 
-export const ShadowRootScopeTest: Story = {
+export const ShadowRootScopeTest = meta.story({
   render: () => html`
     <div id="menu-shadow-root-host"></div>
   `,
@@ -619,14 +620,14 @@ export const ShadowRootScopeTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Focus management
 // ──────────────────────────────────────────────────────────────
 
-export const FocusManagementTest: Story = {
-  ...OpenAndClose,
+export const FocusManagementTest = meta.story({
+  ...OpenAndClose.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
     const trigger = canvasElement.querySelector(
@@ -651,9 +652,9 @@ export const FocusManagementTest: Story = {
       );
     });
   },
-};
+});
 
-export const FocusNotStolenOnCloseTest: Story = {
+export const FocusNotStolenOnCloseTest = meta.story({
   render: () => html`
     <button id="fm-trigger">Edit</button>
     <button id="fm-elsewhere">Elsewhere</button>
@@ -685,14 +686,14 @@ export const FocusNotStolenOnCloseTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Keyboard interactions
 // ──────────────────────────────────────────────────────────────
 
-export const TabTrapAndEnterClosesTest: Story = {
-  ...OpenAndClose,
+export const TabTrapAndEnterClosesTest = meta.story({
+  ...OpenAndClose.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
     const trigger = canvasElement.querySelector(
@@ -753,10 +754,10 @@ export const TabTrapAndEnterClosesTest: Story = {
       expect(closeCount, 'swc-close fires exactly once').toBe(1);
     });
   },
-};
+});
 
-export const ArrowKeyNavigationTest: Story = {
-  ...OpenAndClose,
+export const ArrowKeyNavigationTest = meta.story({
+  ...OpenAndClose.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
     const trigger = canvasElement.querySelector(
@@ -850,10 +851,10 @@ export const ArrowKeyNavigationTest: Story = {
       await menu.updateComplete;
     });
   },
-};
+});
 
-export const ClickActivationTest: Story = {
-  ...OpenAndClose,
+export const ClickActivationTest = meta.story({
+  ...OpenAndClose.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
     const trigger = canvasElement.querySelector(
@@ -890,13 +891,13 @@ export const ClickActivationTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Slot restriction
 // ──────────────────────────────────────────────────────────────
 
-export const SlotRestrictionWarningTest: Story = {
+export const SlotRestrictionWarningTest = meta.story({
   render: () => html`
     <swc-button id="slot-warning-trigger">Edit</swc-button>
     <swc-menu for="slot-warning-trigger">${defaultItems}</swc-menu>
@@ -924,9 +925,9 @@ export const SlotRestrictionWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const SlotRestrictionValidNoWarningTest: Story = {
+export const SlotRestrictionValidNoWarningTest = meta.story({
   render: () => html`
     <swc-button id="slot-valid-trigger">Edit</swc-button>
     <swc-menu for="slot-valid-trigger">${defaultItems}</swc-menu>
@@ -948,13 +949,13 @@ export const SlotRestrictionValidNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: PlacementController integration
 // ──────────────────────────────────────────────────────────────
 
-export const PlacementControllerIntegrationTest: Story = {
+export const PlacementControllerIntegrationTest = meta.story({
   render: () => html`
     <div style="display: flex; justify-content: center; padding: 120px;">
       <swc-button id="placement-trigger">Edit</swc-button>
@@ -1012,9 +1013,9 @@ export const PlacementControllerIntegrationTest: Story = {
       }
     });
   },
-};
+});
 
-export const CloseDuringEntranceKeepsPositionTest: Story = {
+export const CloseDuringEntranceKeepsPositionTest = meta.story({
   render: () => html`
     <div style="display: flex; justify-content: center; padding: 120px;">
       <swc-button id="close-during-entrance-trigger">Edit</swc-button>
@@ -1056,9 +1057,9 @@ export const CloseDuringEntranceKeepsPositionTest: Story = {
       }
     );
   },
-};
+});
 
-export const ReanchorOnPlacementChangeTest: Story = {
+export const ReanchorOnPlacementChangeTest = meta.story({
   render: () => html`
     <div style="display: flex; justify-content: center; padding: 120px;">
       <swc-button id="reanchor-trigger">Edit</swc-button>
@@ -1150,9 +1151,9 @@ export const ReanchorOnPlacementChangeTest: Story = {
       }
     );
   },
-};
+});
 
-export const InvalidPlacementWarningTest: Story = {
+export const InvalidPlacementWarningTest = meta.story({
   render: () => html`
     <swc-button id="invalid-placement-trigger">Edit</swc-button>
     <swc-menu for="invalid-placement-trigger">${defaultItems}</swc-menu>
@@ -1178,9 +1179,9 @@ export const InvalidPlacementWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const ValidPlacementNoWarningTest: Story = {
+export const ValidPlacementNoWarningTest = meta.story({
   render: () => html`
     <swc-button id="valid-placement-trigger">Edit</swc-button>
     <swc-menu for="valid-placement-trigger">${defaultItems}</swc-menu>
@@ -1198,14 +1199,14 @@ export const ValidPlacementNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Native close reconciliation
 // ──────────────────────────────────────────────────────────────
 
-export const NativeCloseReconciliationTest: Story = {
-  ...OpenAndClose,
+export const NativeCloseReconciliationTest = meta.story({
+  ...OpenAndClose.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
     const surface = () =>
@@ -1225,10 +1226,10 @@ export const NativeCloseReconciliationTest: Story = {
       }
     );
   },
-};
+});
 
-export const KeydownWhileClosedTest: Story = {
-  ...OpenAndClose,
+export const KeydownWhileClosedTest = meta.story({
+  ...OpenAndClose.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
 
@@ -1258,13 +1259,13 @@ export const KeydownWhileClosedTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Trigger resolution changes
 // ──────────────────────────────────────────────────────────────
 
-export const TriggerBecomesUnresolvedTest: Story = {
+export const TriggerBecomesUnresolvedTest = meta.story({
   render: () => html`
     <button id="tbu-old-trigger">Old</button>
     <swc-menu for="tbu-old-trigger">${defaultItems}</swc-menu>
@@ -1306,13 +1307,13 @@ export const TriggerBecomesUnresolvedTest: Story = {
         })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Opening with no rows
 // ──────────────────────────────────────────────────────────────
 
-export const OpensWithNoItemsTest: Story = {
+export const OpensWithNoItemsTest = meta.story({
   render: () => html`
     <swc-button id="empty-menu-trigger">Edit</swc-button>
     <swc-menu for="empty-menu-trigger"></swc-menu>
@@ -1334,14 +1335,14 @@ export const OpensWithNoItemsTest: Story = {
       await menu.updateComplete;
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dismissible stack integration
 // ──────────────────────────────────────────────────────────────
 
-export const DismissibleStackTest: Story = {
-  ...OpenAndClose,
+export const DismissibleStackTest = meta.story({
+  ...OpenAndClose.input,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
 
@@ -1363,13 +1364,13 @@ export const DismissibleStackTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Disconnect cleanup
 // ──────────────────────────────────────────────────────────────
 
-export const DisconnectCleanupTest: Story = {
+export const DisconnectCleanupTest = meta.story({
   render: () => html`
     <button id="disconnect-trigger">Edit</button>
     <div id="disconnect-mount"></div>
@@ -1489,9 +1490,9 @@ export const DisconnectCleanupTest: Story = {
       }
     );
   },
-};
+});
 
-export const SharedOverlayMotionTest: Story = {
+export const SharedOverlayMotionTest = meta.story({
   render: () => html`
     <div style="padding: 80px;">
       <swc-button id="motion-menu-trigger">Edit</swc-button>
@@ -1539,4 +1540,4 @@ export const SharedOverlayMotionTest: Story = {
       await menu.updateComplete;
     });
   },
-};
+});

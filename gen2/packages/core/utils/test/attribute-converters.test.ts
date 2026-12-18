@@ -11,24 +11,24 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../../swc/.storybook/preview';
 import {
   numberAttribute,
   parseNumericText,
   stringAttribute,
 } from '../../utils.js';
 
-export default {
+const meta = preview.meta({
   title: 'Utils/Attribute converters/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
-export const NumberAttributeTest: Story = {
+export const NumberAttributeTest = meta.story({
   play: async ({ step }) => {
     const { fromAttribute } = numberAttribute(100);
 
@@ -49,9 +49,9 @@ export const NumberAttributeTest: Story = {
       expect(numberAttribute(null).fromAttribute?.(null)).toBeNull();
     });
   },
-};
+});
 
-export const ParseNumericTextTest: Story = {
+export const ParseNumericTextTest = meta.story({
   play: async ({ step }) => {
     await step('returns numeric text as a number', () => {
       expect(parseNumericText('4')).toBe(4);
@@ -66,9 +66,9 @@ export const ParseNumericTextTest: Story = {
       expect(parseNumericText(undefined)).toBeUndefined();
     });
   },
-};
+});
 
-export const StringAttributeTest: Story = {
+export const StringAttributeTest = meta.story({
   play: async ({ step }) => {
     const { fromAttribute } = stringAttribute('top');
 
@@ -82,4 +82,4 @@ export const StringAttributeTest: Story = {
       expect(fromAttribute?.(null)).toBe('top');
     });
   },
-};
+});

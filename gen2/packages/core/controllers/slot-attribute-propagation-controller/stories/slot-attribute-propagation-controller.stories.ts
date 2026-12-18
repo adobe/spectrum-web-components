@@ -11,10 +11,10 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
 
 import './demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import type { DemoSlotPropagationOptional } from './demo-hosts.js';
 
 // ────────────────
@@ -42,7 +42,7 @@ const argTypes = {
  * `size` without each component re-implementing the same slot-observation
  * logic.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Slot attribute propagation controller',
   component: 'demo-slot-propagation-default',
   args,
@@ -60,33 +60,32 @@ const meta: Meta = {
     layout: 'centered',
   },
   tags: ['migrated', 'controller'],
-};
+});
 
-export default meta;
-
-type Story = StoryObj;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────────
 
-export const DefaultSlot: Story = {
+export const DefaultSlot = meta.story({
+  name: 'Default slot',
   render: (args) => html`
     <demo-slot-propagation-default size=${args.size}>
       <button class="swc-Button">Save</button>
@@ -94,10 +93,10 @@ export const DefaultSlot: Story = {
     </demo-slot-propagation-default>
   `,
   tags: ['options'],
-};
-DefaultSlot.storyName = 'Default slot';
+});
 
-export const NamedSlot: Story = {
+export const NamedSlot = meta.story({
+  name: 'Named slot',
   render: (args) => html`
     <demo-slot-propagation-named size=${args.size}>
       <p>Default-slot content does not receive the propagated attribute.</p>
@@ -105,10 +104,10 @@ export const NamedSlot: Story = {
     </demo-slot-propagation-named>
   `,
   tags: ['options'],
-};
-NamedSlot.storyName = 'Named slot';
+});
 
-export const Selector: Story = {
+export const Selector = meta.story({
+  name: 'Selector filtering',
   render: () => html`
     <demo-slot-propagation-selector variant="accent">
       <button class="swc-Button target">Matches .target</button>
@@ -116,8 +115,7 @@ export const Selector: Story = {
     </demo-slot-propagation-selector>
   `,
   tags: ['options'],
-};
-Selector.storyName = 'Selector filtering';
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
@@ -134,7 +132,8 @@ function addDynamicItem(): void {
   host.appendChild(button);
 }
 
-export const DynamicSlotting: Story = {
+export const DynamicSlotting = meta.story({
+  name: 'Propagates to dynamically added elements',
   render: (args) => html`
     <demo-slot-propagation-default id="dynamic-slotting-host" size=${args.size}>
       <button class="swc-Button">Existing item</button>
@@ -146,8 +145,7 @@ export const DynamicSlotting: Story = {
     </div>
   `,
   tags: ['behaviors'],
-};
-DynamicSlotting.storyName = 'Propagates to dynamically added elements';
+});
 
 function toggleInvalid(): void {
   const host = document.getElementById(
@@ -159,7 +157,8 @@ function toggleInvalid(): void {
   host.invalid = !host.invalid;
 }
 
-export const OptionalAttributeRemoval: Story = {
+export const OptionalAttributeRemoval = meta.story({
+  name: 'Optional attributes',
   render: () => html`
     <demo-slot-propagation-optional id="optional-attribute-host">
       <input
@@ -175,13 +174,12 @@ export const OptionalAttributeRemoval: Story = {
     </div>
   `,
   tags: ['behaviors'],
-};
-OptionalAttributeRemoval.storyName = 'Optional attributes';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   tags: ['a11y'],
-};
+});

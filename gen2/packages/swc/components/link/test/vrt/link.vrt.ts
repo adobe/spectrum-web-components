@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import type { ForcedPseudoState } from '../../../../.storybook/helpers/index.js';
 import {
@@ -23,15 +22,14 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Link/Link VRT',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -160,7 +158,7 @@ const permutationContent = () => html`
 // direction axes are covered in a single snapshot. The static-color rows carry
 // their own contrast background via staticColorBackground and read correctly
 // under either theme.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
@@ -169,12 +167,12 @@ export const Permutations: Story = {
   // No shadow root on these plain <a> elements, so forcePseudoState() mirrors
   // link.css from document.styleSheets instead. See helpers/pseudo-state.ts.
   play: forcePseudoStates('.swc-Link[data-force-state]'),
-};
+});
 
 // `forced-colors` replaces the whole page palette, so it can't be scoped to a
 // subtree the way theme()'s light/dark split is, and needs its own snapshot.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forcePseudoStates('.swc-Link[data-force-state]'),
-};
+});

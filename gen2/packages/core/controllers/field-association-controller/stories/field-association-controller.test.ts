@@ -18,11 +18,11 @@
  * `new FormData(form)`, which includes form-associated custom elements.
  */
 
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, fn } from 'storybook/test';
 
 import './demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import type {
   DemoFieldCombobox,
   DemoFieldHostBase,
@@ -30,7 +30,8 @@ import type {
   DemoFieldStatus,
   DemoFieldText,
 } from './demo-hosts.js';
-import fieldMeta, {
+import { meta as fieldMeta } from './field-association-controller.stories.js';
+import {
   DefaultValueReset,
   DisabledCascade,
   Exclusion,
@@ -68,19 +69,20 @@ function getHost<T extends DemoFieldHostBase>(
 //     META
 // ─────────────────────────
 
-export default {
-  ...fieldMeta,
+const meta = preview.meta({
+  ...fieldMeta.input,
   title: 'Controllers/Field association controller/Tests',
   parameters: {
-    ...fieldMeta.parameters,
+    ...fieldMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // A non-null value is included in FormData.
-export const FormValueTest: Story = {
-  ...FormValue,
+export const FormValueTest = meta.story({
+  name: 'Form value included (test)',
+  ...FormValue.input,
   play: async ({ canvasElement, step }) => {
     const form = getForm(canvasElement);
     const host = getHost<DemoFieldText>(form, 'demo-field-text');
@@ -95,12 +97,12 @@ export const FormValueTest: Story = {
       expect(host.willValidate, 'the field is validation-eligible').toBe(true);
     });
   },
-};
-FormValueTest.storyName = 'Form value included (test)';
+});
 
 // setValue(null) excludes an unselected field.
-export const ExclusionTest: Story = {
-  ...Exclusion,
+export const ExclusionTest = meta.story({
+  name: 'Excluded when unselected (test)',
+  ...Exclusion.input,
   play: async ({ canvasElement, step }) => {
     const form = getForm(canvasElement);
     const host = getHost<DemoFieldCombobox>(form, 'demo-field-combobox');
@@ -116,12 +118,12 @@ export const ExclusionTest: Story = {
       expect(new FormData(form).get('color')).toBe('Red');
     });
   },
-};
-ExclusionTest.storyName = 'Excluded when unselected (test)';
+});
 
 // formResetCallback restores the field to its authored value attribute.
-export const DefaultValueResetTest: Story = {
-  ...DefaultValueReset,
+export const DefaultValueResetTest = meta.story({
+  name: 'Default value restored on reset (test)',
+  ...DefaultValueReset.input,
   play: async ({ canvasElement, step }) => {
     const form = getForm(canvasElement);
     const host = getHost<DemoFieldText>(form, 'demo-field-text');
@@ -145,12 +147,12 @@ export const DefaultValueResetTest: Story = {
       }
     );
   },
-};
-DefaultValueResetTest.storyName = 'Default value restored on reset (test)';
+});
 
 // <fieldset disabled> cascades and fires onDisabledChange once per change.
-export const DisabledCascadeTest: Story = {
-  ...DisabledCascade,
+export const DisabledCascadeTest = meta.story({
+  name: 'Disabled cascade (test)',
+  ...DisabledCascade.input,
   play: async ({ canvasElement, step }) => {
     const form = getForm(canvasElement);
     const fieldset = form.querySelector('fieldset');
@@ -227,12 +229,12 @@ export const DisabledCascadeTest: Story = {
       }
     );
   },
-};
-DisabledCascadeTest.storyName = 'Disabled cascade (test)';
+});
 
 // validity, validationMessage, checkValidity pass through to internals.
-export const ValidityTest: Story = {
-  ...Validity,
+export const ValidityTest = meta.story({
+  name: 'Validity pass-throughs (test)',
+  ...Validity.input,
   play: async ({ canvasElement, step }) => {
     const form = getForm(canvasElement);
     const host = getHost<DemoFieldText>(form, 'demo-field-text');
@@ -270,12 +272,12 @@ export const ValidityTest: Story = {
       expect(host.reportValidity(), 'reportValidity passes through').toBe(true);
     });
   },
-};
-ValidityTest.storyName = 'Validity pass-throughs (test)';
+});
 
 // getStatus drives disabled, barred, the custom state, and click suppression.
-export const FieldStatusBarringTest: Story = {
-  ...FieldStatusBarring,
+export const FieldStatusBarringTest = meta.story({
+  name: 'Field status barring (test)',
+  ...FieldStatusBarring.input,
   play: async ({ canvasElement, step }) => {
     const form = getForm(canvasElement);
     const [locked, viewOnly] = [
@@ -339,5 +341,4 @@ export const FieldStatusBarringTest: Story = {
       expect(new FormData(form).get('locked')).toBe('Example');
     });
   },
-};
-FieldStatusBarringTest.storyName = 'Field status barring (test)';
+});

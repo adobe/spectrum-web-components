@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/dropzone/swc-dropzone.js';
@@ -26,18 +25,17 @@ import {
   verifyCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import customElementsManifest from '../../../../dist/custom-elements.json';
 import { DROPZONE_SVG } from './shared.js';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Drop Zone/Drop Zone VRT',
   component: 'swc-dropzone',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -99,8 +97,8 @@ const verifyCoverage = async () => {
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => theme(modPropertiesContent(), 'light', 'ltr'),
   parameters: vrtParameters,
   play: verifyCoverage,
-};
+});

@@ -13,7 +13,6 @@
 import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import { Popover } from '@adobe/spectrum-wc/components/popover.js';
@@ -23,6 +22,8 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
 import '@adobe/spectrum-wc/components/divider/swc-divider.js';
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -43,7 +44,7 @@ import '@adobe/spectrum-wc/components/popover/swc-popover.js';
  * `triggerElement` property; `open` controls visibility and `manual` opts out of
  * the built-in click-to-toggle.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Popover',
   component: 'swc-popover',
   args: {
@@ -77,9 +78,9 @@ const meta: Meta = {
     chromatic: { disableSnapshot: true },
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -155,7 +156,7 @@ const securityPanel = `
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     open: false,
@@ -172,13 +173,13 @@ export const Playground: Story = {
       ${story()}
     `,
   ],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     open: true,
     placement: 'bottom',
@@ -195,13 +196,14 @@ export const Overview: Story = {
     `,
   ],
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const TriggerElement: Story = {
+export const TriggerElement = meta.story({
+  name: 'Trigger element',
   args: {
     placement: 'bottom',
     'accessible-label': 'Definition',
@@ -261,10 +263,10 @@ export const TriggerElement: Story = {
     `;
   },
   tags: ['behaviors'],
-};
-TriggerElement.storyName = 'Trigger element';
+});
 
-export const VirtualAnchor: Story = {
+export const VirtualAnchor = meta.story({
+  name: 'Virtual anchor',
   args: {
     manual: true,
     'accessible-label': 'Add comment',
@@ -342,8 +344,7 @@ export const VirtualAnchor: Story = {
     `;
   },
   tags: ['behaviors'],
-};
-VirtualAnchor.storyName = 'Virtual anchor';
+});
 
 // ──────────────────────────
 //    HELPERS (interactive)
@@ -379,7 +380,7 @@ const triggered = (
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   args: {
     'accessible-label': 'Autosave',
     // A plain paragraph: the component's `::slotted` reset zeroes the user-agent
@@ -388,13 +389,13 @@ export const Anatomy: Story = {
   },
   render: (args) => triggered({ ...args }, 'anatomy-trigger', 'Open popover'),
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Placement: Story = {
+export const Placement = meta.story({
   args: {
     'accessible-label': 'Draft visibility',
     'default-slot': 'Drafts stay private until you publish them.',
@@ -407,9 +408,9 @@ export const Placement: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   args: {
     'accessible-label': 'Notification settings',
     'default-slot': `We send a monthly summary of your account activity. Change
@@ -424,9 +425,10 @@ export const Sizes: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
-export const HideArrow: Story = {
+export const HideArrow = meta.story({
+  name: 'Hide arrow',
   args: {
     'hide-arrow': true,
     'accessible-label': 'Sync status',
@@ -436,27 +438,26 @@ export const HideArrow: Story = {
   render: (args) =>
     triggered({ ...args }, 'hide-arrow-trigger', 'Open popover'),
   tags: ['options'],
-};
-HideArrow.storyName = 'Hide arrow';
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const States: Story = {
+export const States = meta.story({
   args: {
     'accessible-label': 'Messages',
     'default-slot': 'You have 3 unread messages in your inbox.',
   },
   render: (args) => triggered({ ...args }, 'states-trigger', 'Open popover'),
   tags: ['states'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const Modal: Story = {
+export const Modal = meta.story({
   args: {
     modal: true,
     'accessible-label': 'Account settings',
@@ -464,7 +465,7 @@ export const Modal: Story = {
   },
   render: (args) => triggered({ ...args }, 'modal-trigger', 'Open modal'),
   tags: ['behaviors'],
-};
+});
 
 // A scroll region inside the popover carries `tabindex="0"` (and an accessible
 // name) so keyboard users can focus it and scroll with the arrow keys; the
@@ -496,7 +497,8 @@ const scrollableReleaseNotes = `
   </div>
 `;
 
-export const ScrollableContent: Story = {
+export const ScrollableContent = meta.story({
+  name: 'Scrollable content',
   args: {
     'accessible-label': 'Release notes',
     size: 's',
@@ -505,8 +507,7 @@ export const ScrollableContent: Story = {
   render: (args) =>
     triggered({ ...args }, 'scrollable-trigger', 'Open popover'),
   tags: ['behaviors'],
-};
-ScrollableContent.storyName = 'Scrollable content';
+});
 
 // Nested-popover fixture (outer > inner > innermost) for the native
 // dismissal-ordering test in popover.a11y.spec.ts. Native light-dismiss needs
@@ -514,7 +515,7 @@ ScrollableContent.storyName = 'Scrollable content';
 // `*.test.ts` fixtures are not indexed in the a11y build). It inherits the global
 // `!autodocs` / `!dev` tags, so it is a reachable test target but does not appear
 // in the docs page or the sidebar.
-export const Nested: Story = {
+export const Nested = meta.story({
   render: () => html`
     <div style="display: flex; gap: 24px; padding: 40px;">
       <swc-button id="nested-outer-trigger">Open outer</swc-button>
@@ -552,14 +553,14 @@ export const Nested: Story = {
       </swc-popover>
     </div>
   `,
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   args: { 'accessible-label': 'Account', 'default-slot': accountCard },
   render: (args) => triggered({ ...args }, 'a11y-trigger', 'Open popover'),
   tags: ['a11y'],
-};
+});

@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
@@ -21,6 +20,7 @@ import {
 
 import '../stories/demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import type {
   DemoFocusgroupDisabledHost,
   DemoFocusgroupDynamic,
@@ -29,7 +29,8 @@ import type {
   DemoFocusgroupProgrammatic,
   DemoFocusgroupTextPrefix,
 } from '../stories/demo-hosts.js';
-import focusMeta, {
+import { meta as focusMeta } from '../stories/focusgroup-navigation-controller.stories.js';
+import {
   BothAxesLinear,
   Grid,
   HorizontalToolbar,
@@ -80,22 +81,22 @@ function shadowActiveButton(host: HTMLElement): HTMLButtonElement | null {
   return active instanceof HTMLButtonElement ? active : null;
 }
 
-export default {
-  ...focusMeta,
+const meta = preview.meta({
+  ...focusMeta.input,
   title: 'Controllers/Focus group navigation controller/Tests',
   parameters: {
-    ...focusMeta.parameters,
+    ...focusMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // Horizontal toolbar (ArrowLeft / ArrowRight, wrap)
 // ──────────────────────────────────────────────────────────────
 
-export const HorizontalToolbarArrowNavigation: Story = {
-  ...HorizontalToolbar,
+export const HorizontalToolbarArrowNavigation = meta.story({
+  ...HorizontalToolbar.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<HTMLElement>(
       canvasElement,
@@ -137,14 +138,14 @@ export const HorizontalToolbarArrowNavigation: Story = {
       expect(shadowActiveButton(host)?.textContent?.trim()).toBe('Bold');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Both axes (horizontal + vertical arrows on one linear order)
 // ──────────────────────────────────────────────────────────────
 
-export const BothAxesLinearArrowNavigation: Story = {
-  ...BothAxesLinear,
+export const BothAxesLinearArrowNavigation = meta.story({
+  ...BothAxesLinear.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<HTMLElement>(
       canvasElement,
@@ -184,14 +185,14 @@ export const BothAxesLinearArrowNavigation: Story = {
       expect(shadowActiveButton(host)?.textContent?.trim()).toBe('Start');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Vertical menu (ArrowDown through aria-disabled item)
 // ──────────────────────────────────────────────────────────────
 
-export const VerticalMenuArrowNavigation: Story = {
-  ...VerticalMenu,
+export const VerticalMenuArrowNavigation = meta.story({
+  ...VerticalMenu.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<HTMLElement>(
       canvasElement,
@@ -254,14 +255,14 @@ export const VerticalMenuArrowNavigation: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Skip disabled (native disabled + aria-disabled omitted from arrows)
 // ──────────────────────────────────────────────────────────────
 
-export const SkipDisabledMenuArrowNavigation: Story = {
-  ...SkipDisabledMenu,
+export const SkipDisabledMenuArrowNavigation = meta.story({
+  ...SkipDisabledMenu.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<HTMLElement>(
       canvasElement,
@@ -325,14 +326,14 @@ export const SkipDisabledMenuArrowNavigation: Story = {
       expect(shadowActiveButton(host)?.textContent?.trim()).toBe('Help');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Grid (spatial arrows, Home / End)
 // ──────────────────────────────────────────────────────────────
 
-export const GridArrowNavigation: Story = {
-  ...Grid,
+export const GridArrowNavigation = meta.story({
+  ...Grid.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<HTMLElement>(
       canvasElement,
@@ -426,14 +427,14 @@ export const GridArrowNavigation: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Programmatic focus + horizontal arrows without wrap
 // ──────────────────────────────────────────────────────────────
 
-export const ProgrammaticFocusAndArrows: Story = {
-  ...ProgrammaticFocus,
+export const ProgrammaticFocusAndArrows = meta.story({
+  ...ProgrammaticFocus.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoFocusgroupProgrammatic>(
       canvasElement,
@@ -476,14 +477,14 @@ export const ProgrammaticFocusAndArrows: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Text prefix / typeahead (focusFirstItemByTextPrefix)
 // ──────────────────────────────────────────────────────────────
 
-export const TextPrefixFocusNavigation: Story = {
-  ...TextPrefixFocus,
+export const TextPrefixFocusNavigation = meta.story({
+  ...TextPrefixFocus.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoFocusgroupTextPrefix>(
       canvasElement,
@@ -530,10 +531,10 @@ export const TextPrefixFocusNavigation: Story = {
       expect(host.focusByTextPrefix('zzz')).toBe(false);
     });
   },
-};
+});
 
-export const TextPrefixFindVsActive: Story = {
-  ...TextPrefixFocus,
+export const TextPrefixFindVsActive = meta.story({
+  ...TextPrefixFocus.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<DemoFocusgroupTextPrefix>(
       canvasElement,
@@ -635,14 +636,14 @@ export const TextPrefixFindVsActive: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Memory: leaving the group preserves the last-focused tab stop (#25)
 // ──────────────────────────────────────────────────────────────
 
-export const MemoryKeepsTabStopAfterFocusLeaves: Story = {
-  ...HorizontalToolbar,
+export const MemoryKeepsTabStopAfterFocusLeaves = meta.story({
+  ...HorizontalToolbar.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<HTMLElement>(
       canvasElement,
@@ -688,13 +689,13 @@ export const MemoryKeepsTabStopAfterFocusLeaves: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // RTL: ArrowLeft/ArrowRight swap in dir="rtl" context (#26)
 // ──────────────────────────────────────────────────────────────
 
-export const RTLArrowNavigation: Story = {
+export const RTLArrowNavigation = meta.story({
   render: () => html`
     <div dir="rtl">
       <demo-focusgroup-horizontal
@@ -740,13 +741,13 @@ export const RTLArrowNavigation: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // CSS-inherited RTL: direction via CSS, no dir attribute (#26b)
 // ──────────────────────────────────────────────────────────────
 
-export const CSSInheritedRTL: Story = {
+export const CSSInheritedRTL = meta.story({
   render: () => html`
     <div style="direction: rtl">
       <demo-focusgroup-horizontal
@@ -782,13 +783,13 @@ export const CSSInheritedRTL: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Dynamic items: refresh() after adding/removing items (#27)
 // ──────────────────────────────────────────────────────────────
 
-export const DynamicItemRefresh: Story = {
+export const DynamicItemRefresh = meta.story({
   render: () => html`
     <demo-focusgroup-dynamic
       role="toolbar"
@@ -850,13 +851,13 @@ export const DynamicItemRefresh: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // onActiveItemChange callback and custom event (#28, #29)
 // ──────────────────────────────────────────────────────────────
 
-export const ActiveChangeEventAndCallback: Story = {
+export const ActiveChangeEventAndCallback = meta.story({
   render: () => html`
     <demo-focusgroup-event-tracker
       role="toolbar"
@@ -949,13 +950,13 @@ export const ActiveChangeEventAndCallback: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // setOptions: dynamic direction change at runtime (#30)
 // ──────────────────────────────────────────────────────────────
 
-export const SetOptionsDirectionChange: Story = {
+export const SetOptionsDirectionChange = meta.story({
   render: () => html`
     <demo-focusgroup-playground
       .direction=${'horizontal'}
@@ -1003,13 +1004,13 @@ export const SetOptionsDirectionChange: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Inert attribute: items with [inert] are excluded (#31)
 // ──────────────────────────────────────────────────────────────
 
-export const InertItemsSkipped: Story = {
+export const InertItemsSkipped = meta.story({
   render: () => html`
     <demo-focusgroup-dynamic
       role="toolbar"
@@ -1061,13 +1062,13 @@ export const InertItemsSkipped: Story = {
       expect(shadowActiveButton(host)?.textContent?.trim()).toBe('Beta');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Disconnect/reconnect: listeners removed and restored (#32)
 // ──────────────────────────────────────────────────────────────
 
-export const DisconnectReconnect: Story = {
+export const DisconnectReconnect = meta.story({
   render: () => html`
     <div class="reconnect-container">
       <demo-focusgroup-horizontal
@@ -1117,14 +1118,14 @@ export const DisconnectReconnect: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Natively disabled items must not become the roving tab stop
 // ──────────────────────────────────────────────────────────────
 
-export const DisabledButtonNeverTabStop: Story = {
-  ...HorizontalToolbar,
+export const DisabledButtonNeverTabStop = meta.story({
+  ...HorizontalToolbar.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<HTMLElement>(
       canvasElement,
@@ -1161,13 +1162,13 @@ export const DisabledButtonNeverTabStop: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Memory off: Tab re-entry resets to first item
 // ──────────────────────────────────────────────────────────────
 
-export const MemoryOffTabReentry: Story = {
+export const MemoryOffTabReentry = meta.story({
   render: () => html`
     <demo-focusgroup-playground
       .direction=${'horizontal'}
@@ -1203,14 +1204,14 @@ export const MemoryOffTabReentry: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // skipDisabled: false with first item natively disabled
 // ──────────────────────────────────────────────────────────────
 
-export const SkipDisabledFalseFirstItemDisabled: Story = {
-  ...VerticalMenu,
+export const SkipDisabledFalseFirstItemDisabled = meta.story({
+  ...VerticalMenu.input,
   play: async ({ canvasElement, step }) => {
     const host = await getComponent<HTMLElement>(
       canvasElement,
@@ -1260,13 +1261,13 @@ export const SkipDisabledFalseFirstItemDisabled: Story = {
       expect(buttons[0].tabIndex).toBe(0);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // Visibility hidden and display none items are excluded
 // ──────────────────────────────────────────────────────────────
 
-export const HiddenItemsSkipped: Story = {
+export const HiddenItemsSkipped = meta.story({
   render: () => html`
     <demo-focusgroup-dynamic
       role="toolbar"
@@ -1334,13 +1335,13 @@ export const HiddenItemsSkipped: Story = {
       expect(shadowActiveButton(host)?.textContent?.trim()).toBe('Beta');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // DisabledMixin + FocusgroupNavigationController interaction
 // ──────────────────────────────────────────────────────────────
 
-export const DisabledMixinTabindexConflict: Story = {
+export const DisabledMixinTabindexConflict = meta.story({
   render: () => html`
     <demo-focusgroup-disabled-host
       tabindex="0"
@@ -1430,4 +1431,4 @@ export const DisabledMixinTabindexConflict: Story = {
       expect(newActive?.textContent?.trim()).not.toBe(activeLabel);
     });
   },
-};
+});

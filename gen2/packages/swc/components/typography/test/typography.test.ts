@@ -10,10 +10,11 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/typography.stories.js';
+import {
   CodeVariant,
   Defaults,
   HeadingHeavy,
@@ -23,22 +24,22 @@ import meta, {
 import { template } from '../stories/typography.template.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Typography/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const PlaygroundTest: Story = {
-  ...Playground,
+export const PlaygroundTest = meta.story({
+  ...Playground.input,
   play: async ({ canvasElement, step }) => {
     await step('renders heading variant at default size M', async () => {
       const heading = canvasElement.querySelector('h2');
@@ -54,10 +55,10 @@ export const PlaygroundTest: Story = {
       ).not.toContain('--size');
     });
   },
-};
+});
 
-export const DefaultsTest: Story = {
-  ...Defaults,
+export const DefaultsTest = meta.story({
+  ...Defaults.input,
   play: async ({ canvasElement, step }) => {
     await step(
       'renders all typography variants at default size M',
@@ -85,14 +86,14 @@ export const DefaultsTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const HeadingVariantTest: Story = {
-  ...HeadingVariant,
+export const HeadingVariantTest = meta.story({
+  ...HeadingVariant.input,
   play: async ({ canvasElement, step }) => {
     await step('renders heading at all allowed sizes', async () => {
       // Heading allowed sizes: XS, S, M, L, XL, XXL, XXXL, XXXXL = 8 sizes
@@ -115,10 +116,10 @@ export const HeadingVariantTest: Story = {
       expect(headingXL, 'size XL heading has --sizeXL class').toBeTruthy();
     });
   },
-};
+});
 
-export const HeadingHeavyTest: Story = {
-  ...HeadingHeavy,
+export const HeadingHeavyTest = meta.story({
+  ...HeadingHeavy.input,
   play: async ({ canvasElement, step }) => {
     await step('renders heading with heavy modifier class', async () => {
       const heading = canvasElement.querySelector('h2.swc-Heading');
@@ -132,10 +133,10 @@ export const HeadingHeavyTest: Story = {
       );
     });
   },
-};
+});
 
-export const CodeVariantTest: Story = {
-  ...CodeVariant,
+export const CodeVariantTest = meta.story({
+  ...CodeVariant.input,
   play: async ({ canvasElement, step }) => {
     await step('renders code variant at all allowed sizes', async () => {
       // Code allowed sizes: XS, S, M, L, XL = 5 sizes
@@ -153,7 +154,7 @@ export const CodeVariantTest: Story = {
       ).toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Branches (coverage of template.ts uncovered paths)
@@ -166,7 +167,7 @@ export const CodeVariantTest: Story = {
  *
  * Coverage target: coerceSize fallback branch in typography.template.ts
  */
-export const InvalidSizeFallbackTest: Story = {
+export const InvalidSizeFallbackTest = meta.story({
   render: () => html`
     ${template({ variant: 'code', size: 'XXXL' })}
   `,
@@ -190,7 +191,7 @@ export const InvalidSizeFallbackTest: Story = {
       }
     );
   },
-};
+});
 
 /**
  * Tests that the `heavy && !caps.supportsHeavy` filter in the variants loop
@@ -199,7 +200,7 @@ export const InvalidSizeFallbackTest: Story = {
  * Coverage target: filter branch `if (heavy && !caps.supportsHeavy) return false`
  * in typography.template.ts
  */
-export const HeadingHeavyAllVariantsTest: Story = {
+export const HeadingHeavyAllVariantsTest = meta.story({
   render: () => html`
     ${template({ showAllVariants: true, heavy: true })}
   `,
@@ -247,4 +248,4 @@ export const HeadingHeavyAllVariantsTest: Story = {
       }
     );
   },
-};
+});

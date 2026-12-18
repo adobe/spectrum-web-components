@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
@@ -25,6 +24,7 @@ import {
 import '@adobe/spectrum-wc/components/card/swc-card.js';
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 
+import preview from '../../../.storybook/preview';
 import { renderCardTemplate } from '../card-template.js';
 
 // Tests for the concrete swc-card. This is the sole automated coverage for
@@ -39,14 +39,14 @@ import { renderCardTemplate } from '../card-template.js';
 // The cross-shadow-boundary filtering cases use a real swc-action-button
 // (the documented expected content of the actions slot) as the element whose
 // internal <button> lives in another shadow tree.
-export default {
+const meta = preview.meta({
   title: 'Card/Tests',
   component: 'swc-card',
   tags: ['!autodocs', 'dev'],
   parameters: {
     docs: { disable: true, page: null },
   },
-} as Meta;
+});
 
 const previewImage = (slot = 'preview'): ReturnType<typeof html> => html`
   <img slot=${slot} src="./images/card-preview.jpg" alt="" />
@@ -56,7 +56,7 @@ const previewImage = (slot = 'preview'): ReturnType<typeof html> => html`
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const DefaultsTest: Story = {
+export const DefaultsTest = meta.story({
   render: () => html`
     <swc-card></swc-card>
   `,
@@ -78,13 +78,13 @@ export const DefaultsTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyMutationTest: Story = {
+export const PropertyMutationTest = meta.story({
   render: () => html`
     <swc-card></swc-card>
   `,
@@ -144,9 +144,9 @@ export const PropertyMutationTest: Story = {
       }
     );
   },
-};
+});
 
-export const VariantAndDensityValuesTest: Story = {
+export const VariantAndDensityValuesTest = meta.story({
   render: () => html`
     <swc-card>
       <span slot="title">Card title</span>
@@ -189,13 +189,13 @@ export const VariantAndDensityValuesTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Slots and anatomy
 // ──────────────────────────────────────────────────────────────
 
-export const AnatomyTest: Story = {
+export const AnatomyTest = meta.story({
   render: () => html`
     <swc-card>
       ${previewImage()}
@@ -247,9 +247,9 @@ export const AnatomyTest: Story = {
       }
     );
   },
-};
+});
 
-export const CollectionSlotTest: Story = {
+export const CollectionSlotTest = meta.story({
   render: () => html`
     <swc-card>
       ${previewImage()} ${previewImage('collection')}
@@ -278,9 +278,9 @@ export const CollectionSlotTest: Story = {
       ).toBe(3);
     });
   },
-};
+});
 
-export const MediaSlotTest: Story = {
+export const MediaSlotTest = meta.story({
   render: () => html`
     <swc-card>
       ${previewImage()}
@@ -306,13 +306,13 @@ export const MediaSlotTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: hasDefault derived-state class
 // ──────────────────────────────────────────────────────────────
 
-export const HasDefaultSlotClassTest: Story = {
+export const HasDefaultSlotClassTest = meta.story({
   render: () => html`
     <swc-card>
       <span>Default body content</span>
@@ -332,9 +332,9 @@ export const HasDefaultSlotClassTest: Story = {
       }
     );
   },
-};
+});
 
-export const HasDefaultSlotClassBareTextTest: Story = {
+export const HasDefaultSlotClassBareTextTest = meta.story({
   render: () => html`
     <swc-card>Bare text with no wrapping element</swc-card>
   `,
@@ -352,9 +352,9 @@ export const HasDefaultSlotClassBareTextTest: Story = {
       }
     );
   },
-};
+});
 
-export const NoDefaultSlotClassTest: Story = {
+export const NoDefaultSlotClassTest = meta.story({
   render: () => html`
     <swc-card></swc-card>
   `,
@@ -372,9 +372,9 @@ export const NoDefaultSlotClassTest: Story = {
       }
     );
   },
-};
+});
 
-export const DefaultSlotClassUpdatesDynamicallyTest: Story = {
+export const DefaultSlotClassUpdatesDynamicallyTest = meta.story({
   render: () => html`
     <swc-card></swc-card>
   `,
@@ -418,13 +418,13 @@ export const DefaultSlotClassUpdatesDynamicallyTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: swc-card CSS layout contracts
 // ──────────────────────────────────────────────────────────────
 
-export const CollectionOverflowTest: Story = {
+export const CollectionOverflowTest = meta.story({
   render: () => html`
     <swc-card>
       ${previewImage()} ${previewImage('collection')}
@@ -461,9 +461,9 @@ export const CollectionOverflowTest: Story = {
       }
     );
   },
-};
+});
 
-export const GalleryLayoutTest: Story = {
+export const GalleryLayoutTest = meta.story({
   render: () => html`
     <swc-card class="gallery">${previewImage()}</swc-card>
     <swc-card class="regular">
@@ -506,9 +506,9 @@ export const GalleryLayoutTest: Story = {
       }
     );
   },
-};
+});
 
-export const XsMergedLayoutTest: Story = {
+export const XsMergedLayoutTest = meta.story({
   render: () => html`
     <swc-card size="xs">
       ${previewImage()} ${previewImage('collection')}
@@ -533,13 +533,13 @@ export const XsMergedLayoutTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Behaviors
 // ──────────────────────────────────────────────────────────────
 
-export const TitleAsLinkClickProxyTest: Story = {
+export const TitleAsLinkClickProxyTest = meta.story({
   render: () => html`
     <swc-card title-as-link></swc-card>
   `,
@@ -594,9 +594,9 @@ export const TitleAsLinkClickProxyTest: Story = {
       }
     );
   },
-};
+});
 
-export const ActionsSizePropagationTest: Story = {
+export const ActionsSizePropagationTest = meta.story({
   render: () => html`
     <swc-card size="l">
       <button slot="actions" type="button">Edit</button>
@@ -672,9 +672,9 @@ export const ActionsSizePropagationTest: Story = {
       }
     );
   },
-};
+});
 
-export const SelectableActivationTest: Story = {
+export const SelectableActivationTest = meta.story({
   render: () => html`
     <swc-card selectable></swc-card>
   `,
@@ -727,9 +727,9 @@ export const SelectableActivationTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
-export const InteractiveTargetFilteringTest: Story = {
+export const InteractiveTargetFilteringTest = meta.story({
   render: () => html`
     <swc-card selectable></swc-card>
   `,
@@ -874,7 +874,7 @@ export const InteractiveTargetFilteringTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Elevated nested interactive targets (CSS z-index)
@@ -891,7 +891,7 @@ export const InteractiveTargetFilteringTest: Story = {
  * above (which uses direct `.click()` and never exercises hit-testing), this
  * fails if the elevation regresses.
  */
-export const ElevatedNestedTargetTest: Story = {
+export const ElevatedNestedTargetTest = meta.story({
   render: () => html`
     <swc-card title-as-link>
       <a slot="title" href="https://example.com/profile">Jane Doe</a>
@@ -927,7 +927,7 @@ export const ElevatedNestedTargetTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Stretched title link covers the card surface (CSS ::before)
@@ -944,7 +944,7 @@ export const ElevatedNestedTargetTest: Story = {
  * (which would also activate the link on a surface click, so a click-based
  * assertion could not attribute the behavior to the CSS).
  */
-export const StretchedLinkSurfaceTest: Story = {
+export const StretchedLinkSurfaceTest = meta.story({
   render: () => html`
     <swc-card title-as-link>
       ${previewImage()}
@@ -975,9 +975,9 @@ export const StretchedLinkSurfaceTest: Story = {
       }
     );
   },
-};
+});
 
-export const TextSelectionFilteringTest: Story = {
+export const TextSelectionFilteringTest = meta.story({
   render: () => html`
     <swc-card selectable>
       <span slot="description">Selectable description text</span>
@@ -1029,13 +1029,13 @@ export const TextSelectionFilteringTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidVariantWarningTest: Story = {
+export const InvalidVariantWarningTest = meta.story({
   render: () => html`
     <swc-card></swc-card>
   `,
@@ -1058,9 +1058,9 @@ export const InvalidVariantWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidVariantNoWarningTest: Story = {
+export const ValidVariantNoWarningTest = meta.story({
   render: () => html`
     <swc-card variant="secondary"></swc-card>
   `,
@@ -1079,9 +1079,9 @@ export const ValidVariantNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidDensityWarningTest: Story = {
+export const InvalidDensityWarningTest = meta.story({
   render: () => html`
     <swc-card></swc-card>
   `,
@@ -1104,9 +1104,9 @@ export const InvalidDensityWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidDensityNoWarningTest: Story = {
+export const ValidDensityNoWarningTest = meta.story({
   render: () => html`
     <swc-card></swc-card>
   `,
@@ -1125,9 +1125,9 @@ export const ValidDensityNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const TitleAsLinkMissingAnchorWarningTest: Story = {
+export const TitleAsLinkMissingAnchorWarningTest = meta.story({
   render: () => html`
     <swc-card></swc-card>
   `,
@@ -1152,9 +1152,9 @@ export const TitleAsLinkMissingAnchorWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const TitleAsLinkWithAnchorNoWarningTest: Story = {
+export const TitleAsLinkWithAnchorNoWarningTest = meta.story({
   render: () => html`
     <swc-card>
       <a slot="title" href="https://example.com">Jane Doe</a>
@@ -1177,9 +1177,9 @@ export const TitleAsLinkWithAnchorNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const ActionsUnsupportedSizeWarningTest: Story = {
+export const ActionsUnsupportedSizeWarningTest = meta.story({
   render: () => html`
     <swc-card size="l">
       <button slot="actions" type="button">Edit</button>
@@ -1234,9 +1234,9 @@ export const ActionsUnsupportedSizeWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const ActionsSupportedSizeNoWarningTest: Story = {
+export const ActionsSupportedSizeNoWarningTest = meta.story({
   render: () => html`
     <swc-card size="m">
       <button slot="actions" type="button">Edit</button>
@@ -1261,9 +1261,9 @@ export const ActionsSupportedSizeNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const ActionsUnsupportedSizeEmptyNoWarningTest: Story = {
+export const ActionsUnsupportedSizeEmptyNoWarningTest = meta.story({
   render: () => html`
     <swc-card></swc-card>
   `,
@@ -1284,7 +1284,7 @@ export const ActionsUnsupportedSizeEmptyNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Shared template defaults
@@ -1295,7 +1295,7 @@ export const ActionsUnsupportedSizeEmptyNoWarningTest: Story = {
 // element. Rendering the shared helper directly with only the required option
 // covers those defaults; swc-user-card / swc-product-card will exercise them
 // through real elements once they land.
-export const SharedTemplateDefaultsTest: Story = {
+export const SharedTemplateDefaultsTest = meta.story({
   render: () => renderCardTemplate({ cardClass: 'Card' }),
   play: async ({ canvasElement, step }) => {
     await step(
@@ -1312,4 +1312,4 @@ export const SharedTemplateDefaultsTest: Story = {
       }
     );
   },
-};
+});

@@ -12,7 +12,6 @@
 import { html } from 'lit';
 import { styleMap } from 'lit/directives/style-map.js';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   ICON_VALID_SIZES,
@@ -30,6 +29,7 @@ import '../src/swc-icon-search.js';
 import '../src/swc-icon-settings.js';
 import '../src/swc-icon-star.js';
 
+import preview from '../../swc/.storybook/preview';
 import { WORKFLOW_ICONS } from '../src/manifest.js';
 
 // ────────────────
@@ -48,7 +48,7 @@ type IconArgs = {
  * framework and in plain HTML without Lit. For a custom, non-Spectrum SVG, use the
  * [Icon](../?path=/docs/components-icon--docs) frame instead.
  */
-const meta: Meta<IconArgs> = {
+const meta = preview.type<{ args: IconArgs }>().meta({
   title: 'Workflow icons',
   args: {
     size: 'm',
@@ -70,9 +70,9 @@ const meta: Meta<IconArgs> = {
     },
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -127,17 +127,17 @@ const FEATURED = [
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: (args) =>
     renderIcon('swc-icon-star', args.size, args['accessible-label']),
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   render: (args) => html`
     ${FEATURED.map((tag) =>
       renderIcon(tag, args.size, tag.replace('swc-icon-', ''))
@@ -145,13 +145,13 @@ export const Overview: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     ${ICON_VALID_SIZES.map(
       (size) => html`
@@ -164,9 +164,9 @@ export const Sizes: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
-export const Color: Story = {
+export const Color = meta.story({
   render: () => html`
     ${[
       { color: 'inherit', label: 'CSS color (inherited)' },
@@ -189,13 +189,13 @@ export const Color: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
 // The full-set gallery renders all 413 elements. It is excluded from the automated
 // runners (`!test`) because rendering the whole set through axe and vitest on every
 // run is disproportionately slow with no behavioral coverage beyond the lighter
 // stories; the dedicated VRT story snapshots the grid instead.
-export const Gallery: Story = {
+export const Gallery = meta.story({
   // Register the full set only when the gallery actually renders (docs/Chromatic),
   // rather than on module load.
   loaders: [
@@ -216,13 +216,13 @@ export const Gallery: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options', '!test'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <div style=${styleMap(cardStyles)}>
       ${renderIcon('swc-icon-alert-triangle', 'l', 'Warning')}
@@ -235,4 +235,4 @@ export const Accessibility: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['a11y'],
-};
+});

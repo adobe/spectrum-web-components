@@ -11,13 +11,13 @@
  */
 
 import { html, nothing, render } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../swc-thread-alert.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
 
 import { renderFromArgs } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -29,7 +29,7 @@ import { renderFromArgs } from '../../../../.storybook/helpers/index.js';
  * [Close button](../?path=/docs/components-close-button--docs).
  * Applications own announcements, retry, dismissal, and focus restoration.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Thread alert',
   component: 'swc-thread-alert',
   args: {
@@ -52,10 +52,9 @@ const meta: Meta = {
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
 export { meta };
-export default meta;
 
 // ────────────────────
 //    HELPERS
@@ -126,7 +125,7 @@ const insertMessage = async (event: Event): Promise<void> => {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { variant: 'notice', showButton: false, 'actions-slot': '' },
   argTypes: {
     showButton: {
@@ -144,39 +143,40 @@ export const Playground: Story = {
         ...args,
         'actions-slot':
           args['actions-slot'] ||
-          (showButton ? meta.args?.['actions-slot'] : ''),
+          (showButton ? meta.input.args?.['actions-slot'] : ''),
       },
       context
     ),
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: { variant: 'notice' },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   args: {
     variant: 'negative',
     'default-slot': '<span>Your response could not be completed.</span>',
   },
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const SemanticVariants: Story = {
+export const SemanticVariants = meta.story({
+  name: 'Semantic variants',
   render: () => html`
     ${Object.entries(statusMessages).map(
       ([variant, message]) => html`
@@ -192,10 +192,10 @@ export const SemanticVariants: Story = {
     styles: { 'flex-direction': 'column', 'align-items': 'stretch' },
   },
   tags: ['options'],
-};
-SemanticVariants.storyName = 'Semantic variants';
+});
 
-export const OptionalControls: Story = {
+export const OptionalControls = meta.story({
+  name: 'Optional action',
   render: () => html`
     <swc-thread-alert variant="positive">
       <span>Your response was saved.</span>
@@ -211,47 +211,47 @@ export const OptionalControls: Story = {
     styles: { 'flex-direction': 'column', 'align-items': 'stretch' },
   },
   tags: ['options'],
-};
-OptionalControls.storyName = 'Optional action';
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const TextWrapping: Story = {
+export const TextWrapping = meta.story({
+  name: 'Text wrapping',
   args: {
     variant: 'negative',
     'default-slot':
       '<span>Your response could not be completed. Check your connection, then try again. Request: request_0123456789abcdefghijklmnopqrstuvwxyz0123456789.</span>',
   },
   tags: ['behaviors'],
-};
-TextWrapping.storyName = 'Text wrapping';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
-  ...Anatomy,
+export const Accessibility = meta.story({
+  ...Anatomy.input,
   tags: ['a11y'],
-};
+});
 
-export const DarkTheme: Story = {
-  ...SemanticVariants,
+export const DarkTheme = meta.story({
+  name: 'Dark theme',
+  ...SemanticVariants.input,
   globals: { theme: 'dark' },
   tags: ['a11y'],
-};
-DarkTheme.storyName = 'Dark theme';
+});
 
-export const RightToLeft: Story = {
-  ...Anatomy,
+export const RightToLeft = meta.story({
+  name: 'Right to left',
+  ...Anatomy.input,
   globals: { textDirection: 'rtl' },
   tags: ['a11y'],
-};
-RightToLeft.storyName = 'Right to left';
+});
 
-export const DynamicInsertion: Story = {
+export const DynamicInsertion = meta.story({
+  name: 'Dynamic insertion',
   render: () => html`
     <div data-announcements>
       <swc-button size="s" @click=${insertMessage}>Announce message</swc-button>
@@ -260,5 +260,4 @@ export const DynamicInsertion: Story = {
     </div>
   `,
   tags: ['a11y'],
-};
-DynamicInsertion.storyName = 'Dynamic insertion';
+});

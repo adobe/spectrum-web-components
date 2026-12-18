@@ -11,8 +11,8 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
+import preview from '../../../.storybook/preview';
 import {
   LANGS,
   SIZES,
@@ -28,7 +28,7 @@ import {
  *
  * Learn more about [loading the expected fonts](/docs/guides-customization-fonts--docs).
  */
-const meta: Meta<TypographyTemplateProps> = {
+const meta = preview.type<{ args: TypographyTemplateProps }>().meta({
   title: 'Typography',
   parameters: {
     docs: {
@@ -56,11 +56,11 @@ const meta: Meta<TypographyTemplateProps> = {
     ${template(args)}
   `,
   tags: ['migrated', 'utility'],
-};
+});
 
-export default meta;
+export { meta };
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     variant: 'heading',
     size: 'M',
@@ -82,43 +82,44 @@ export const Playground: Story = {
     },
   },
   tags: ['dev'],
-};
+});
 
-export const Defaults: Story = {
+export const Defaults = meta.story({
   args: {
     showAllVariants: true,
   },
   tags: ['options'],
-};
+});
 
-export const SerifModifier: Story = {
+export const SerifModifier = meta.story({
+  name: 'Serif modifier',
   args: {
     showAllVariants: true,
     serif: true,
   },
   tags: ['options'],
-};
-SerifModifier.storyName = 'Serif modifier';
+});
 
-export const EmphasizedModifier: Story = {
+export const EmphasizedModifier = meta.story({
+  name: 'Emphasized modifier',
   args: {
     showAllVariants: true,
     emphasized: true,
   },
   tags: ['options'],
-};
-EmphasizedModifier.storyName = 'Emphasized modifier';
+});
 
-export const HeadingVariant: Story = {
+export const HeadingVariant = meta.story({
+  name: 'Heading variant',
   args: {
     variant: 'heading',
     includeMultipleSizes: true,
   },
   tags: ['options'],
-};
-HeadingVariant.storyName = 'Heading variant';
+});
 
-export const HeadingHeavy: Story = {
+export const HeadingHeavy = meta.story({
+  name: 'Heading heavy',
   args: {
     variant: 'heading',
     heavy: true,
@@ -126,46 +127,46 @@ export const HeadingHeavy: Story = {
     sampleText: 'Adobe Express Uses Heavy Headings',
   },
   tags: ['options'],
-};
-HeadingHeavy.storyName = 'Heading heavy';
+});
 
-export const TitleVariant: Story = {
+export const TitleVariant = meta.story({
+  name: 'Title variant',
   args: {
     variant: 'title',
     includeMultipleSizes: true,
   },
   tags: ['options'],
-};
-TitleVariant.storyName = 'Title variant';
+});
 
-export const BodyVariant: Story = {
+export const BodyVariant = meta.story({
+  name: 'Body variant',
   args: {
     variant: 'body',
     includeMultipleSizes: true,
   },
   tags: ['options'],
-};
-BodyVariant.storyName = 'Body variant';
+});
 
-export const DetailVariant: Story = {
+export const DetailVariant = meta.story({
+  name: 'Detail variant',
   args: {
     variant: 'detail',
     includeMultipleSizes: true,
   },
   tags: ['options'],
-};
-DetailVariant.storyName = 'Detail variant';
+});
 
-export const CodeVariant: Story = {
+export const CodeVariant = meta.story({
+  name: 'Code variant',
   args: {
     variant: 'code',
     includeMultipleSizes: true,
   },
   tags: ['options'],
-};
-CodeVariant.storyName = 'Code variant';
+});
 
-export const MarginsModifier: Story = {
+export const MarginsModifier = meta.story({
+  name: 'Margins modifier',
   args: {
     variant: 'body',
     margins: true,
@@ -173,10 +174,10 @@ export const MarginsModifier: Story = {
       'This paragraph should receive margins when the `--margins` modifier is applied.',
   },
   tags: ['options'],
-};
-MarginsModifier.storyName = 'Margins modifier';
+});
 
-export const ProseContainer: Story = {
+export const ProseContainer = meta.story({
+  name: 'Prose container',
   args: {
     variant: 'body',
     prose: true,
@@ -218,10 +219,10 @@ export const ProseContainer: Story = {
       </ul>
     </div>
   `,
-};
-ProseContainer.storyName = 'Prose container';
+});
 
-export const LinkList: Story = {
+export const LinkList = meta.story({
+  name: 'Link list',
   tags: ['options'],
   render: () => html`
     <ul
@@ -233,5 +234,4 @@ export const LinkList: Story = {
       <li><a href="#">Contact support</a></li>
     </ul>
   `,
-};
-LinkList.storyName = 'Link list';
+});

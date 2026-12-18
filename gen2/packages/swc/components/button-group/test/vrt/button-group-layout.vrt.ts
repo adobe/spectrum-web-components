@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
@@ -22,16 +21,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Button group/Button group VRT',
   component: 'swc-button-group',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -74,7 +72,7 @@ const layoutContent = () => html`
 // A button group fills the width of its container and wraps its buttons, so
 // its host box should match the rendered group in every flex and grid context
 // an app is likely to place it in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

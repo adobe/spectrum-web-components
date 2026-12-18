@@ -11,7 +11,6 @@
  */
 
 import { html, type TemplateResult } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   type KeyboardActivation,
@@ -24,6 +23,8 @@ import '@adobe/spectrum-wc/components/tabs/swc-tabs.js';
 import '@adobe/spectrum-wc/components/tabs/swc-tab.js';
 import '@adobe/spectrum-wc/components/tabs/swc-tab-panel.js';
 
+import preview from '../../../.storybook/preview';
+
 /**
  * Tabs organize content into multiple sections and allow users to navigate
  * between them. Only one section of content is visible at a time.
@@ -35,7 +36,7 @@ import '@adobe/spectrum-wc/components/tabs/swc-tab-panel.js';
  * Breaking changes and migration steps from `sp-tabs` live in the
  * [migration guide](?path=/docs/components-tabs-migration-guide--docs), not in Storybook copy.
  */
-export const meta: Meta = {
+export const meta = preview.meta({
   title: 'Tabs',
   component: 'swc-tabs',
   args: {
@@ -69,13 +70,8 @@ export const meta: Meta = {
     additionalApiTables: ['swc-tab', 'swc-tab-panel'],
   },
   tags: ['migrated'],
-};
-
-export default {
-  ...meta,
-  title: 'Tabs',
   excludeStories: ['meta'],
-} as Meta;
+});
 
 // ────────────────────
 //    HELPERS
@@ -141,23 +137,23 @@ const renderTabGroup = ({
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <p><strong>Text-only tabs</strong></p>
     ${renderTabGroup({
@@ -210,13 +206,14 @@ export const Anatomy: Story = {
     })}
   `,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const DensityVariants: Story = {
+export const DensityVariants = meta.story({
+  name: 'Density variants',
   render: () => html`
     <p><strong>Regular (default)</strong></p>
     ${renderTabGroup({ accessibleLabel: 'Regular density' })}
@@ -228,10 +225,9 @@ export const DensityVariants: Story = {
     })}
   `,
   tags: ['options'],
-};
-DensityVariants.storyName = 'Density variants';
+});
 
-export const Directions: Story = {
+export const Directions = meta.story({
   render: () => html`
     ${TABS_DIRECTIONS.map(
       (dir) => html`
@@ -245,13 +241,13 @@ export const Directions: Story = {
     )}
   `,
   tags: ['options'],
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const States: Story = {
+export const States = meta.story({
   render: () => html`
     <p><strong>Individual disabled tab</strong></p>
     ${renderTabGroup({
@@ -282,13 +278,14 @@ export const States: Story = {
     })}
   `,
   tags: ['states'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const ActivationModes: Story = {
+export const ActivationModes = meta.story({
+  name: 'Activation modes',
   render: () => html`
     <p><strong>Automatic activation (default)</strong></p>
     ${renderTabGroup({
@@ -316,14 +313,13 @@ export const ActivationModes: Story = {
     })}
   `,
   tags: ['behaviors'],
-};
-ActivationModes.storyName = 'Activation modes';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     ${renderTabGroup({
       accessibleLabel: 'Account settings',
@@ -346,4 +342,4 @@ export const Accessibility: Story = {
     })}
   `,
   tags: ['a11y'],
-};
+});

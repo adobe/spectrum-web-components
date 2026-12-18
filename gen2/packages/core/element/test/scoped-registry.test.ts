@@ -11,9 +11,9 @@
  */
 
 import { html, LitElement } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../../swc/.storybook/preview';
 import {
   defineElement,
   ScopedRenderMixin,
@@ -22,13 +22,13 @@ import {
 } from '../../element.js';
 import { renderRootCreationScope } from '../scoped-registry.js';
 
-export default {
+const meta = preview.meta({
   title: 'Utils/Scoped registries/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
 // The global registry is shared by every story in this file, so global tests
 // use unique tag names. Scoped tests use fresh registries and fixed names.
@@ -89,7 +89,7 @@ class ScopedParent extends SpectrumElement {
 // TEST: defineElement
 // ──────────────────────────────────────────────────────────────
 
-export const DefineElementTest: Story = {
+export const DefineElementTest = meta.story({
   play: async ({ step }) => {
     await step('defining the same constructor again is a no-op', () => {
       const tag = uniqueTag('same');
@@ -108,13 +108,13 @@ export const DefineElementTest: Story = {
       expect(customElements.get(tag)).toBe(First);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: SpectrumElement.define
 // ──────────────────────────────────────────────────────────────
 
-export const StaticDefineTest: Story = {
+export const StaticDefineTest = meta.story({
   play: async ({ step }) => {
     await step('defines the class and its dependencies globally', () => {
       const childTag = uniqueTag('child');
@@ -199,13 +199,13 @@ export const StaticDefineTest: Story = {
       element.remove();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Scoped registries (native support only)
 // ──────────────────────────────────────────────────────────────
 
-export const SupportDetectionTest: Story = {
+export const SupportDetectionTest = meta.story({
   play: async ({ step }) => {
     await step('reports no support when the constructor throws', () => {
       // Some WebKit builds expose `initialize()` but reject construction.
@@ -232,9 +232,9 @@ export const SupportDetectionTest: Story = {
       }
     });
   },
-};
+});
 
-export const NativeSupportTest: Story = {
+export const NativeSupportTest = meta.story({
   play: async ({ step }) => {
     if (chromeMajor < 146) {
       return;
@@ -243,9 +243,9 @@ export const NativeSupportTest: Story = {
       expect(supportsScopedRegistries()).toBe(true);
     });
   },
-};
+});
 
-export const ScopedRenderRootTest: Story = {
+export const ScopedRenderRootTest = meta.story({
   play: async ({ step }) => {
     if (!scoped) {
       return;
@@ -332,9 +332,9 @@ export const ScopedRenderRootTest: Story = {
       cleanup();
     });
   },
-};
+});
 
-export const ScopedConsumerHelpersTest: Story = {
+export const ScopedConsumerHelpersTest = meta.story({
   play: async ({ step }) => {
     if (!scoped) {
       return;
@@ -467,13 +467,13 @@ export const ScopedConsumerHelpersTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Lit creation scopes
 // ──────────────────────────────────────────────────────────────
 
-export const CreationScopeTest: Story = {
+export const CreationScopeTest = meta.story({
   play: async ({ step }) => {
     if (!scoped) {
       return;
@@ -532,4 +532,4 @@ export const CreationScopeTest: Story = {
       }
     );
   },
-};
+});

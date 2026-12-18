@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { RadioGroup } from '@adobe/spectrum-wc/components/radio-group.js';
 import { TextField } from '@adobe/spectrum-wc/components/text-field.js';
@@ -20,6 +19,8 @@ import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio.js';
 
+import preview from '../../../.storybook/preview';
+
 // ────────────────
 //    METADATA
 // ────────────────
@@ -27,7 +28,7 @@ import '@adobe/spectrum-wc/components/radio-group/swc-radio.js';
 /**
  * Examples of form validation, submission, and reset with HTML forms.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Forms',
   tags: ['migrated'],
   parameters: {
@@ -36,9 +37,7 @@ const meta: Meta = {
     },
     controls: { disable: true },
   },
-};
-
-export default meta;
+});
 
 // ────────────────────
 //    HELPERS
@@ -129,7 +128,8 @@ const toggleFieldsetDisabled = (event: Event): void => {
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const FormBehavior: Story = {
+export const FormBehavior = meta.story({
+  name: 'Account details',
   render: () => html`
     <form
       novalidate
@@ -206,5 +206,4 @@ export const FormBehavior: Story = {
     </form>
   `,
   tags: ['behaviors'],
-};
-FormBehavior.storyName = 'Account details';
+});

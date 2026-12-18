@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { DROPZONE_VALID_SIZES } from '@adobe/spectrum-wc-core/components/dropzone/Dropzone.types.js';
 
@@ -27,17 +26,16 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import { DROPZONE_SVG } from './shared.js';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Drop Zone/Drop Zone VRT',
   component: 'swc-dropzone',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -184,14 +182,14 @@ const permutationContent = (includeFocusRow: boolean) => html`
 // redundant). Rendered once in light/ltr and once in dark/rtl, both in a
 // single story so it costs one snapshot. The focus-within row is included
 // only in the light/ltr pass; see `focusBrowseButton`'s comment above.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(true), 'light', 'ltr')}
     ${theme(permutationContent(false), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
   play: focusBrowseButton,
-};
+});
 
 // `forced-colors` replaces the whole page palette, so, like the real-focus
 // capture above, it needs its own story rather than folding into
@@ -199,7 +197,7 @@ export const Permutations: Story = {
 // stroke and background swap to their forced-colors equivalents (ButtonText/
 // Highlight/Canvas); size and the filled states don't interact with
 // forced-colors mode differently, so they're not repeated here.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => html`
     ${row([renderDropzone({ ariaLabel: 'Drop zone' })], 'Default')}
     ${row(
@@ -208,4 +206,4 @@ export const ForcedColors: Story = {
     )}
   `,
   parameters: forcedColorsVrtParameters,
-};
+});

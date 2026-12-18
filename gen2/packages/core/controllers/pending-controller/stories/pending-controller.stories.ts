@@ -11,9 +11,10 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
 
 import './demo-hosts.js';
+
+import preview from '../../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -57,7 +58,7 @@ const argTypes = {
  * elements, `PendingMixin` (`@adobe/spectrum-wc-core/mixins.js`) wires the
  * controller, properties, and click suppression together.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Pending controller',
   component: 'demo-pending-host',
   args,
@@ -77,42 +78,41 @@ const meta: Meta = {
     layout: 'centered',
   },
   tags: ['migrated', 'controller'],
-};
+});
 
-export default meta;
-
-type Story = StoryObj;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: { pending: true },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const DelayedActivation: Story = {
+export const DelayedActivation = meta.story({
+  name: 'Delayed activation',
   render: () => html`
     <demo-pending-host pending label="Uploading"></demo-pending-host>
   `,
   tags: ['behaviors'],
-};
-DelayedActivation.storyName = 'Delayed activation';
+});
 
-export const DerivedAccessibleName: Story = {
+export const DerivedAccessibleName = meta.story({
+  name: 'Derived accessible name',
   render: () => html`
     <demo-pending-host pending label="Save"></demo-pending-host>
     <demo-pending-host
@@ -122,22 +122,21 @@ export const DerivedAccessibleName: Story = {
     ></demo-pending-host>
   `,
   tags: ['behaviors'],
-};
-DerivedAccessibleName.storyName = 'Derived accessible name';
+});
 
-export const FocusRetained: Story = {
+export const FocusRetained = meta.story({
+  name: 'Focus retained on re-render',
   render: () => html`
     <demo-pending-host click-pending label="Save"></demo-pending-host>
   `,
   tags: ['behaviors'],
-};
-FocusRetained.storyName = 'Focus retained on re-render';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   args: { pending: true, label: 'Save' },
   tags: ['a11y'],
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/infield-button/swc-infield-button.js';
 import '@adobe/spectrum-wc/components/ui-icons/swc-ui-icon.js';
@@ -22,16 +21,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Infield button/Infield button VRT',
   component: 'swc-infield-button',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -49,7 +47,7 @@ const layoutContent = () => html`
 // An infield button sizes itself from its padding and icon, so its host box
 // should match the rendered button in every flex and grid context an app is
 // likely to place it in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

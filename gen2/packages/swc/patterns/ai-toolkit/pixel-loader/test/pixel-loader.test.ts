@@ -10,26 +10,29 @@
  * governing permissions and limitations under the License.
  */
 
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
 import '../swc-pixel-loader.js';
 
+import preview from '../../../../.storybook/preview';
 import { exitStartOf } from '../animation.js';
 import { ICONS, PRESETS } from '../data.js';
 import { PixelLoader } from '../PixelLoader.js';
-import { meta, Overview } from '../stories/pixel-loader.internal.stories.js';
+import {
+  meta as storyMeta,
+  Overview,
+} from '../stories/pixel-loader.internal.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'AI Toolkit/Pixel loader/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // Queries the inner progressbar container from the loader's shadow root.
 function container(el: PixelLoader): HTMLElement {
@@ -72,8 +75,8 @@ async function waitForCellCount(
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -95,14 +98,14 @@ export const OverviewTest: Story = {
       expect(cells(el)).toHaveLength(ICONS.aiLogo.length);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Icon and preset
 // ──────────────────────────────────────────────────────────────
 
-export const IconTest: Story = {
-  ...Overview,
+export const IconTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -146,14 +149,14 @@ export const IconTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Finish-then-swap icon transition
 // ──────────────────────────────────────────────────────────────
 
-export const FinishThenSwapTest: Story = {
-  ...Overview,
+export const FinishThenSwapTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -184,14 +187,14 @@ export const FinishThenSwapTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Build direction
 // ──────────────────────────────────────────────────────────────
 
-export const BuildDirectionTest: Story = {
-  ...Overview,
+export const BuildDirectionTest = meta.story({
+  ...Overview.input,
   play: async ({ step }) => {
     await step('generated icons assemble from the bottom row up', async () => {
       // `brush` uses rowOffset 0, so its cell `row` values match source rows.
@@ -218,14 +221,14 @@ export const BuildDirectionTest: Story = {
       expect(earliestExit(bottomRow)).toBeLessThan(earliestExit(topRow));
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessibility wiring
 // ──────────────────────────────────────────────────────────────
 
-export const AccessibilityTest: Story = {
-  ...Overview,
+export const AccessibilityTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -248,14 +251,14 @@ export const AccessibilityTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Paused / static render
 // ──────────────────────────────────────────────────────────────
 
-export const PausedTest: Story = {
-  ...Overview,
+export const PausedTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -309,7 +312,7 @@ export const PausedTest: Story = {
       expect(first.style.scale).toBe('');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Reduced-motion live toggle
@@ -330,8 +333,8 @@ type ReducedMotionInternals = {
   _handleReducedMotionChange: () => void;
 };
 
-export const ReducedMotionTest: Story = {
-  ...Overview,
+export const ReducedMotionTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -385,14 +388,14 @@ export const ReducedMotionTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Reconnect restarts the animation
 // ──────────────────────────────────────────────────────────────
 
-export const ReconnectTest: Story = {
-  ...Overview,
+export const ReconnectTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -421,14 +424,14 @@ export const ReconnectTest: Story = {
       expect(cells(el)[0]?.getAnimations().length).toBeGreaterThan(0);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidIconWarningTest: Story = {
-  ...Overview,
+export const InvalidIconWarningTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -455,10 +458,10 @@ export const InvalidIconWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const ValidIconNoWarningTest: Story = {
-  ...Overview,
+export const ValidIconNoWarningTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -474,10 +477,10 @@ export const ValidIconNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidPresetWarningTest: Story = {
-  ...Overview,
+export const InvalidPresetWarningTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -502,10 +505,10 @@ export const InvalidPresetWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidPresetNoWarningTest: Story = {
-  ...Overview,
+export const ValidPresetNoWarningTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -521,10 +524,10 @@ export const ValidPresetNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const MegaPresetRandomOrderTest: Story = {
-  ...Overview,
+export const MegaPresetRandomOrderTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -552,10 +555,10 @@ export const MegaPresetRandomOrderTest: Story = {
       Math.random = originalRandom;
     }
   },
-};
+});
 
-export const RoundedCellLayerPromotionTest: Story = {
-  ...Overview,
+export const RoundedCellLayerPromotionTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement }) => {
     const el = await getComponent<PixelLoader>(
       canvasElement,
@@ -578,4 +581,4 @@ export const RoundedCellLayerPromotionTest: Story = {
       otherCells.every((cell) => getComputedStyle(cell).willChange === 'auto')
     ).toBe(true);
   },
-};
+});

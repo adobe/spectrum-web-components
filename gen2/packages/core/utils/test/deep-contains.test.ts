@@ -11,20 +11,20 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../../swc/.storybook/preview';
 import { deepContains } from '../../utils.js';
 
-export default {
+const meta = preview.meta({
   title: 'Utils/Deep contains/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
-export const DeepContainsTest: Story = {
+export const DeepContainsTest = meta.story({
   play: async ({ step }) => {
     await step('an element contains itself', () => {
       const el = document.createElement('div');
@@ -63,4 +63,4 @@ export const DeepContainsTest: Story = {
       expect(deepContains(document.createElement('div'), null)).toBe(false);
     });
   },
-};
+});

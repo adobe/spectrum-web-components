@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect, spyOn, userEvent, waitFor } from 'storybook/test';
 
@@ -26,24 +25,26 @@ import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 
-import meta, { Overview } from '../stories/popover.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/popover.stories.js';
+import { Overview } from '../stories/popover.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Popover/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Registration and rendering
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const popover = await getComponent<Popover>(canvasElement, 'swc-popover');
 
@@ -58,13 +59,13 @@ export const OverviewTest: Story = {
       expect(popover, 'swc-popover renders').toBeInstanceOf(Popover);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Click-to-toggle (default mode)
 // ──────────────────────────────────────────────────────────────
 
-export const ClickToggleTest: Story = {
+export const ClickToggleTest = meta.story({
   render: () => html`
     <button id="click-toggle-trigger">Trigger</button>
     <swc-popover for="click-toggle-trigger">Popover content</swc-popover>
@@ -97,7 +98,7 @@ export const ClickToggleTest: Story = {
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: A press dragged off the trigger does not stick the reopen guard
@@ -107,7 +108,7 @@ export const ClickToggleTest: Story = {
 // elsewhere (drag-off) never dispatches `click` on the trigger, so it must
 // not leave the trigger's internal press-tracking stuck. A subsequent normal
 // click cycle must still open and close as usual.
-export const PressDragOffTest: Story = {
+export const PressDragOffTest = meta.story({
   render: () => html`
     <button id="drag-off-trigger">Trigger</button>
     <swc-popover for="drag-off-trigger">Popover content</swc-popover>
@@ -136,13 +137,13 @@ export const PressDragOffTest: Story = {
     await popover.updateComplete;
     expect(popover.open, 'closes on the following normal click').toBe(false);
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: A programmatic close does not suppress a reopen click
 // ──────────────────────────────────────────────────────────────
 
-export const ProgrammaticCloseReopenTest: Story = {
+export const ProgrammaticCloseReopenTest = meta.story({
   render: () => html`
     <button id="programmatic-close-trigger">Trigger</button>
     <swc-popover for="programmatic-close-trigger">Popover content</swc-popover>
@@ -170,12 +171,12 @@ export const ProgrammaticCloseReopenTest: Story = {
       expect(popover.open, 'reopened after programmatic close').toBe(true);
     });
   },
-};
+});
 // ──────────────────────────────────────────────────────────────
 // TEST: Property defaults (API contract)
 // ──────────────────────────────────────────────────────────────
 
-export const DefaultsTest: Story = {
+export const DefaultsTest = meta.story({
   render: () => html`
     <swc-popover>Content</swc-popover>
   `,
@@ -222,13 +223,13 @@ export const DefaultsTest: Story = {
       expect(popover.triggerElement, 'triggerElement is null').toBeNull();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Render shape (default mode)
 // ──────────────────────────────────────────────────────────────
 
-export const DefaultModeRenderTest: Story = {
+export const DefaultModeRenderTest = meta.story({
   render: () => html`
     <swc-popover>Default content</swc-popover>
   `,
@@ -263,13 +264,13 @@ export const DefaultModeRenderTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Render shape (modal mode)
 // ──────────────────────────────────────────────────────────────
 
-export const ModalModeRenderTest: Story = {
+export const ModalModeRenderTest = meta.story({
   render: () => html`
     <swc-popover modal>Modal content</swc-popover>
   `,
@@ -294,13 +295,13 @@ export const ModalModeRenderTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: accessible-label forwarding (both modes — the surface is a dialog)
 // ──────────────────────────────────────────────────────────────
 
-export const AccessibleLabelTest: Story = {
+export const AccessibleLabelTest = meta.story({
   render: () => html`
     <swc-popover modal accessible-label="Account settings">
       Modal content
@@ -315,9 +316,9 @@ export const AccessibleLabelTest: Story = {
       expect(dialog?.getAttribute('aria-label')).toBe('Account settings');
     });
   },
-};
+});
 
-export const AccessibleLabelWhitespaceTest: Story = {
+export const AccessibleLabelWhitespaceTest = meta.story({
   render: () => html`
     <swc-popover modal accessible-label="   ">Modal content</swc-popover>
   `,
@@ -335,9 +336,9 @@ export const AccessibleLabelWhitespaceTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const DefaultModeDialogSemanticsTest: Story = {
+export const DefaultModeDialogSemanticsTest = meta.story({
   render: () => html`
     <swc-popover accessible-label="Account settings">Content</swc-popover>
   `,
@@ -362,13 +363,13 @@ export const DefaultModeDialogSemanticsTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: hide-arrow attribute
 // ──────────────────────────────────────────────────────────────
 
-export const HideArrowTest: Story = {
+export const HideArrowTest = meta.story({
   render: () => html`
     <swc-popover hide-arrow>No arrow</swc-popover>
   `,
@@ -391,13 +392,13 @@ export const HideArrowTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Property reflection
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyReflectionTest: Story = {
+export const PropertyReflectionTest = meta.story({
   render: () => html`
     <swc-popover>Content</swc-popover>
   `,
@@ -440,13 +441,13 @@ export const PropertyReflectionTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Computed placement (actual-placement host attribute)
 // ──────────────────────────────────────────────────────────────
 
-export const ActualPlacementTest: Story = {
+export const ActualPlacementTest = meta.story({
   render: () => html`
     <button id="actual-placement-trigger">Trigger</button>
     <swc-popover for="actual-placement-trigger" placement="bottom">
@@ -493,9 +494,9 @@ export const ActualPlacementTest: Story = {
       );
     });
   },
-};
+});
 
-export const PositionStylesClearedOnCloseTest: Story = {
+export const PositionStylesClearedOnCloseTest = meta.story({
   render: () => html`
     <button id="position-styles-trigger">Trigger</button>
     <swc-popover
@@ -551,9 +552,9 @@ export const PositionStylesClearedOnCloseTest: Story = {
       }
     );
   },
-};
+});
 
-export const CloseDuringEntranceKeepsPositionTest: Story = {
+export const CloseDuringEntranceKeepsPositionTest = meta.story({
   render: () => html`
     <button id="close-during-entrance-trigger">Trigger</button>
     <swc-popover
@@ -602,9 +603,9 @@ export const CloseDuringEntranceKeepsPositionTest: Story = {
       }
     );
   },
-};
+});
 
-export const ActualPlacementFlipTest: Story = {
+export const ActualPlacementFlipTest = meta.story({
   // The trigger is pinned to the top of the viewport (position: fixed) so a
   // placement="top" popover has no room above; the flip middleware resolves to
   // "bottom" and onPlacementChange reflects actual-placement="bottom".
@@ -649,9 +650,9 @@ export const ActualPlacementFlipTest: Story = {
     popover.open = false;
     await popover.updateComplete;
   },
-};
+});
 
-export const PositionedFadeGateTest: Story = {
+export const PositionedFadeGateTest = meta.story({
   render: () => html`
     <button id="positioned-trigger">Trigger</button>
     <swc-popover for="positioned-trigger" placement="bottom">
@@ -714,9 +715,9 @@ export const PositionedFadeGateTest: Story = {
       }
     );
   },
-};
+});
 
-export const TipOrientationGateTest: Story = {
+export const TipOrientationGateTest = meta.story({
   render: () => html`
     <a href="#x" id="tip-gate-anchor">Anchored link</a>
     <swc-popover placement="bottom" manual>Anchored to the link.</swc-popover>
@@ -766,9 +767,9 @@ export const TipOrientationGateTest: Story = {
       }
     );
   },
-};
+});
 
-export const UnresolvedTriggerWhileOpenTest: Story = {
+export const UnresolvedTriggerWhileOpenTest = meta.story({
   render: () => html`
     <button id="resolved-trigger">Trigger</button>
     <swc-popover for="resolved-trigger" placement="bottom">Content</swc-popover>
@@ -804,13 +805,13 @@ export const UnresolvedTriggerWhileOpenTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Modal lifecycle (showModal + backdrop close source)
 // ──────────────────────────────────────────────────────────────
 
-export const ModalLifecycleTest: Story = {
+export const ModalLifecycleTest = meta.story({
   render: () => html`
     <swc-popover modal accessible-label="Settings">Modal content</swc-popover>
   `,
@@ -884,9 +885,9 @@ export const ModalLifecycleTest: Story = {
       }
     );
   },
-};
+});
 
-export const ModalScrollLockTest: Story = {
+export const ModalScrollLockTest = meta.story({
   render: () => html`
     <swc-popover modal accessible-label="Settings">Modal content</swc-popover>
   `,
@@ -915,9 +916,9 @@ export const ModalScrollLockTest: Story = {
       );
     });
   },
-};
+});
 
-export const ModalToggleWhileOpenTest: Story = {
+export const ModalToggleWhileOpenTest = meta.story({
   render: () => html`
     <button id="modal-toggle-trigger">Trigger</button>
     <swc-popover for="modal-toggle-trigger" accessible-label="Settings">
@@ -984,13 +985,13 @@ export const ModalToggleWhileOpenTest: Story = {
       expect(openCount, 'swc-open fired exactly once').toBe(1);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidPlacementWarningTest: Story = {
+export const InvalidPlacementWarningTest = meta.story({
   render: () => html`
     <swc-popover>Content</swc-popover>
   `,
@@ -1014,9 +1015,9 @@ export const InvalidPlacementWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidPlacementNoWarningTest: Story = {
+export const ValidPlacementNoWarningTest = meta.story({
   render: () => html`
     <swc-popover placement="top">Content</swc-popover>
   `,
@@ -1037,7 +1038,7 @@ export const ValidPlacementNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Content click inside a focus region (regression)
@@ -1049,7 +1050,7 @@ export const ValidPlacementNoWarningTest: Story = {
 // leaving the region. The Gen2 popover relies on the browser's native
 // `popover="auto"` light-dismiss, which excludes the popover's own (flat-tree,
 // including slotted) content from "outside", so clicking inside must keep it open.
-export const FocusRegionContentClickTest: Story = {
+export const FocusRegionContentClickTest = meta.story({
   render: () => html`
     <div tabindex="0" style="display: flex; flex-direction: column; gap: 24px;">
       Focus region (tabindex="0")
@@ -1099,13 +1100,13 @@ export const FocusRegionContentClickTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Focus moves into the dialog surface on open (default mode)
 // ──────────────────────────────────────────────────────────────
 
-export const FocusOnOpenTest: Story = {
+export const FocusOnOpenTest = meta.story({
   render: () => html`
     <div style="padding: 40px">
       <button id="focus-open-trigger">Trigger</button>
@@ -1134,13 +1135,13 @@ export const FocusOnOpenTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Focus restoration on close (default mode)
 // ──────────────────────────────────────────────────────────────
 
-export const FocusRestoreOnCloseTest: Story = {
+export const FocusRestoreOnCloseTest = meta.story({
   render: () => html`
     <div style="padding: 40px">
       <button id="restore-trigger">Trigger</button>
@@ -1208,7 +1209,7 @@ export const FocusRestoreOnCloseTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Nested popovers + tooltips (layering demo)
@@ -1222,7 +1223,7 @@ export const FocusRestoreOnCloseTest: Story = {
 // they layer and dismiss independently. (Native Escape/click light-dismiss needs
 // trusted events, so the play function asserts the nesting invariant rather than
 // simulating dismissal.)
-export const NestedLayersTest: Story = {
+export const NestedLayersTest = meta.story({
   render: () => html`
     <div style="display: flex; gap: 24px; padding: 40px">
       <swc-button id="nl-outside">Standalone button</swc-button>
@@ -1276,13 +1277,13 @@ export const NestedLayersTest: Story = {
       expect(outer.open, 'outer stays open under the inner').toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Close-source labeling + dismissal coordination
 // ──────────────────────────────────────────────────────────────
 
-export const UnresolvedForWarningTest: Story = {
+export const UnresolvedForWarningTest = meta.story({
   render: () => html`
     <swc-popover>Content</swc-popover>
   `,
@@ -1300,9 +1301,9 @@ export const UnresolvedForWarningTest: Story = {
       expect(String(warnCalls[0]?.[1] || '')).toContain('did not resolve');
     });
   },
-};
+});
 
-export const ModalContentPointerDownTest: Story = {
+export const ModalContentPointerDownTest = meta.story({
   render: () => html`
     <swc-popover modal accessible-label="Settings">
       <button id="mcpd-inside">Inside</button>
@@ -1325,9 +1326,9 @@ export const ModalContentPointerDownTest: Story = {
     await popover.updateComplete;
     expect(popover.open, 'pointerdown inside content keeps it open').toBe(true);
   },
-};
+});
 
-export const ModalNestedEscapeTest: Story = {
+export const ModalNestedEscapeTest = meta.story({
   render: () => html`
     <swc-popover modal accessible-label="Settings">Content</swc-popover>
   `,
@@ -1356,9 +1357,9 @@ export const ModalNestedEscapeTest: Story = {
       unregisterDismissible(other);
     }
   },
-};
+});
 
-export const ProgrammaticCloseSourceTest: Story = {
+export const ProgrammaticCloseSourceTest = meta.story({
   render: () => html`
     <button id="pcs-trigger">Trigger</button>
     <swc-popover for="pcs-trigger">Content</swc-popover>
@@ -1386,9 +1387,9 @@ export const ProgrammaticCloseSourceTest: Story = {
       'programmatic'
     );
   },
-};
+});
 
-export const SequentialPopoversTest: Story = {
+export const SequentialPopoversTest = meta.story({
   render: () => html`
     <button id="seq-a">Open A</button>
     <swc-popover id="seq-pa" for="seq-a">A content</swc-popover>
@@ -1411,7 +1412,7 @@ export const SequentialPopoversTest: Story = {
     await waitFor(() => expect(a.open, 'A light-dismissed by B').toBe(false));
     expect(b.open, 'B is open').toBe(true);
   },
-};
+});
 
 // A minimal concrete subclass exercises the base-class default rendering-layer
 // getters that the SWC layer always overrides (`tipElement` → null, `arrowHeight`
@@ -1430,7 +1431,7 @@ if (!customElements.get('base-popover-probe')) {
   customElements.define('base-popover-probe', BasePopoverProbe);
 }
 
-export const BaseDefaultsTest: Story = {
+export const BaseDefaultsTest = meta.story({
   render: () => html`
     <base-popover-probe>content</base-popover-probe>
   `,
@@ -1451,9 +1452,9 @@ export const BaseDefaultsTest: Story = {
       expect(el.arrowHeight, 'base arrowHeight returns 0').toBe(0);
     });
   },
-};
+});
 
-export const ModalNoLabelWarningTest: Story = {
+export const ModalNoLabelWarningTest = meta.story({
   render: () => html`
     <swc-popover modal>Content</swc-popover>
   `,
@@ -1471,9 +1472,9 @@ export const ModalNoLabelWarningTest: Story = {
       expect(String(warnCalls[0]?.[1] || '')).toContain('accessible-label');
     });
   },
-};
+});
 
-export const FailedShowTest: Story = {
+export const FailedShowTest = meta.story({
   render: () => html`
     <button id="fs-trigger">Trigger</button>
     <swc-popover for="fs-trigger"><button>Inside</button></swc-popover>
@@ -1506,9 +1507,9 @@ export const FailedShowTest: Story = {
       }
     });
   },
-};
+});
 
-export const FailedShowModalTest: Story = {
+export const FailedShowModalTest = meta.story({
   render: () => html`
     <swc-popover modal accessible-label="Settings">Content</swc-popover>
   `,
@@ -1538,9 +1539,9 @@ export const FailedShowModalTest: Story = {
       }
     });
   },
-};
+});
 
-export const TriggerAriaTest: Story = {
+export const TriggerAriaTest = meta.story({
   render: () => html`
     <button id="ta-trigger">Trigger</button>
     <swc-popover for="ta-trigger" modal accessible-label="Settings">
@@ -1582,9 +1583,9 @@ export const TriggerAriaTest: Story = {
       }
     );
   },
-};
+});
 
-export const SharedOverlayMotionTest: Story = {
+export const SharedOverlayMotionTest = meta.story({
   render: () => html`
     <div style="padding: 80px;">
       <button id="motion-popover-trigger">Trigger</button>
@@ -1691,4 +1692,4 @@ export const SharedOverlayMotionTest: Story = {
       }
     );
   },
-};
+});

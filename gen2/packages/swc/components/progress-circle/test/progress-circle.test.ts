@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
   getComponent,
@@ -24,7 +23,8 @@ import { PROGRESS_CIRCLE_VALID_SIZES } from '@adobe/spectrum-wc-core/components/
 
 import '@adobe/spectrum-wc/components/progress-circle/swc-progress-circle.js';
 
-import meta from '../stories/progress-circle.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/progress-circle.stories.js';
 import {
   Indeterminate,
   Overview,
@@ -33,22 +33,22 @@ import {
 } from '../stories/progress-circle.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Progress circle/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const progressCircle = await getComponent<ProgressCircle>(
       canvasElement,
@@ -66,14 +66,14 @@ export const OverviewTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     const circles = await getComponents<ProgressCircle>(
       canvasElement,
@@ -86,10 +86,10 @@ export const SizesTest: Story = {
       ).toEqual(['l', 'm', 's']);
     });
   },
-};
+});
 
-export const StaticColorsTest: Story = {
-  ...StaticColors,
+export const StaticColorsTest = meta.story({
+  ...StaticColors.input,
   play: async ({ canvasElement, step }) => {
     const circles = await getComponents<ProgressCircle>(
       canvasElement,
@@ -113,9 +113,9 @@ export const StaticColorsTest: Story = {
       ]);
     });
   },
-};
+});
 
-export const LabelClearingTest: Story = {
+export const LabelClearingTest = meta.story({
   render: () => html`
     <swc-progress-circle
       progress="50"
@@ -145,9 +145,9 @@ export const LabelClearingTest: Story = {
       }
     );
   },
-};
+});
 
-export const AriaLabelAccessibleNameTest: Story = {
+export const AriaLabelAccessibleNameTest = meta.story({
   render: () => html`
     <swc-progress-circle
       progress="30"
@@ -173,9 +173,9 @@ export const AriaLabelAccessibleNameTest: Story = {
         })
     );
   },
-};
+});
 
-export const AriaLabelledbyAccessibleNameTest: Story = {
+export const AriaLabelledbyAccessibleNameTest = meta.story({
   render: () => html`
     <span id="pc-label-ext">Syncing data</span>
     <swc-progress-circle
@@ -202,9 +202,9 @@ export const AriaLabelledbyAccessibleNameTest: Story = {
         })
     );
   },
-};
+});
 
-export const AttributeRemovalResetsTest: Story = {
+export const AttributeRemovalResetsTest = meta.story({
   render: () => html`
     <swc-progress-circle progress="50" label="Loading"></swc-progress-circle>
   `,
@@ -237,13 +237,13 @@ export const AttributeRemovalResetsTest: Story = {
       );
     }
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Light DOM (no default slot)
 // ──────────────────────────────────────────────────────────────
 
-export const LightDomChildrenDoNotSetLabelTest: Story = {
+export const LightDomChildrenDoNotSetLabelTest = meta.story({
   render: () => html`
     <swc-progress-circle>Loading data</swc-progress-circle>
   `,
@@ -276,9 +276,9 @@ export const LightDomChildrenDoNotSetLabelTest: Story = {
         })
     );
   },
-};
+});
 
-export const LightDomWithLabelDeprecationOnlyTest: Story = {
+export const LightDomWithLabelDeprecationOnlyTest = meta.story({
   render: () => html`
     <swc-progress-circle label="Uploading" progress="5">
       Ignored slot content
@@ -308,13 +308,13 @@ export const LightDomWithLabelDeprecationOnlyTest: Story = {
         })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const ProgressValuesTest: Story = {
+export const ProgressValuesTest = meta.story({
   render: () => html`
     ${[0, 25, 50, 75, 100].map(
       (progress) => html`
@@ -355,9 +355,9 @@ export const ProgressValuesTest: Story = {
       expect(circle.getAttribute('progress')).toBe('100');
     });
   },
-};
+});
 
-export const ProgressClampTest: Story = {
+export const ProgressClampTest = meta.story({
   render: () => html`
     <swc-progress-circle
       progress="150"
@@ -428,9 +428,9 @@ export const ProgressClampTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidProgressInMarkupTest: Story = {
+export const InvalidProgressInMarkupTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -463,10 +463,10 @@ export const InvalidProgressInMarkupTest: Story = {
         })
     );
   },
-};
+});
 
-export const IndeterminateTest: Story = {
-  ...Indeterminate,
+export const IndeterminateTest = meta.story({
+  ...Indeterminate.input,
   play: async ({ canvasElement, step }) => {
     const progressCircle = await getComponent<ProgressCircle>(
       canvasElement,
@@ -478,9 +478,9 @@ export const IndeterminateTest: Story = {
       expect(progressCircle.hasAttribute('aria-valuenow')).toBe(false);
     });
   },
-};
+});
 
-export const ReturnToIndeterminateTest: Story = {
+export const ReturnToIndeterminateTest = meta.story({
   render: () => html`
     <swc-progress-circle progress="50" label="Processing"></swc-progress-circle>
   `,
@@ -514,9 +514,9 @@ export const ReturnToIndeterminateTest: Story = {
       }
     );
   },
-};
+});
 
-export const RingGeometryTest: Story = {
+export const RingGeometryTest = meta.story({
   render: () => html`
     ${PROGRESS_CIRCLE_VALID_SIZES.map(
       (size) => html`
@@ -584,14 +584,14 @@ export const RingGeometryTest: Story = {
       });
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessibility
 // ──────────────────────────────────────────────────────────────
 
-export const NotFocusableTest: Story = {
-  ...Overview,
+export const NotFocusableTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const progressCircle = await getComponent<ProgressCircle>(
       canvasElement,
@@ -613,13 +613,13 @@ export const NotFocusableTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const AccessibilityWarningTest: Story = {
+export const AccessibilityWarningTest = meta.story({
   render: () => html`
     <swc-progress-circle></swc-progress-circle>
   `,
@@ -654,4 +654,4 @@ export const AccessibilityWarningTest: Story = {
       })
     );
   },
-};
+});

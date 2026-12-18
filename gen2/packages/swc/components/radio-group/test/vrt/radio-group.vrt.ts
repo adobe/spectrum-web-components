@@ -12,7 +12,6 @@
 
 import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { RADIO_VALID_SIZES } from '@adobe/spectrum-wc-core/components/radio-group/RadioGroup.types.js';
 
@@ -34,17 +33,16 @@ import {
   verifyCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import customElementsManifest from '../../../../dist/custom-elements.json';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Radio group/Radio group VRT',
   component: 'swc-radio-group',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -305,16 +303,16 @@ const forceStatesAndVerifyCoverage = async (
 
 // VRT stories
 
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
   play: forceRadioStates,
-};
+});
 
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () =>
     theme(
       html`
@@ -341,9 +339,9 @@ export const ForcedColors: Story = {
     ),
   parameters: forcedColorsVrtParameters,
   play: forceRadioStates,
-};
+});
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () =>
     theme(
       customPropertyRows(GROUP_PROPERTY_CASES, renderGroupProperty),
@@ -352,4 +350,4 @@ export const CustomProperties: Story = {
     ),
   parameters: vrtParameters,
   play: forceStatesAndVerifyCoverage,
-};
+});

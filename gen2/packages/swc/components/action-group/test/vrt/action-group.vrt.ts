@@ -12,7 +12,6 @@
 
 import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   ACTION_GROUP_VALID_SIZES,
@@ -31,16 +30,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Action Group/Action Group VRT',
   component: 'swc-action-group',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -301,7 +299,7 @@ const permutationContent = () => html`
 // is duplicated) would only ever let one copy show the effect while the
 // other silently renders the unfocused default — implying both were
 // verified when only one was.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
@@ -309,16 +307,16 @@ export const Permutations: Story = {
   `,
   parameters: vrtParameters,
   play: focusMiddleChild,
-};
+});
 
 // action-group.css has no `@media (forced-colors: active)` block itself, but
 // its action-button children do; this confirms the composite still renders
 // correctly (borders, focus ring, layout) under forced-colors.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(focusRingContent(), 'light', 'ltr')}
   `,
   parameters: forcedColorsVrtParameters,
   play: focusMiddleChild,
-};
+});

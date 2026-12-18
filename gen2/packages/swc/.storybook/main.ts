@@ -10,6 +10,7 @@
  * governing permissions and limitations under the License.
  */
 import type { StorybookConfig } from '@storybook/web-components-vite';
+import { defineMain } from '@storybook/web-components-vite/node';
 import { mkdirSync } from 'fs';
 import { dirname, resolve } from 'path';
 import remarkGfm from 'remark-gfm';
@@ -223,7 +224,7 @@ if (storybookMode !== 'ci-a11y') {
   );
 }
 
-const config: StorybookConfig = {
+export default defineMain({
   stories,
   docs: {
     defaultName: 'Docs',
@@ -298,6 +299,9 @@ const config: StorybookConfig = {
     };
 
     return mergeConfig(cleanedConfig, {
+      define: {
+        'import.meta.env.SWC_STORYBOOK_MODE': JSON.stringify(storybookMode),
+      },
       css: {
         transformer: 'postcss',
       },
@@ -736,9 +740,7 @@ const config: StorybookConfig = {
       ],
     },
   ],
-};
-
-export default config;
+});
 
 /**
  * This function is used to resolve the absolute path of a package.

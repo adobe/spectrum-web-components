@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/color-handle/swc-color-handle.js';
 
@@ -22,16 +21,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Color handle/Color handle VRT',
   component: 'swc-color-handle',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -158,13 +156,13 @@ const permutationContent = () => html`
 // input, the transparent-fill checkerboard reveal, and the adaptive
 // dark-border contrast across the color spectrum. Rendered once in light/ltr
 // and once in dark/rtl, both in a single story so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // Forced-colors mode replaces the whole page palette, so it can't be scoped
 // to a subtree the way theme()'s light/dark split is and needs its own
@@ -172,11 +170,11 @@ export const Permutations: Story = {
 // disabled, which switches to Canvas/GrayText; default and outline-only
 // confirm the opt-out preserves the picked color, disabled confirms the
 // forced-colors override.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => html`
     ${row([renderHandle('Default', { color: BASE_COLOR })])}
     ${row([renderHandle('Outline only', { color: BASE_COLOR, fill: false })])}
     ${row([renderHandle('Disabled', { color: BASE_COLOR, disabled: true })])}
   `,
   parameters: forcedColorsVrtParameters,
-};
+});

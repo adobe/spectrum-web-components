@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
@@ -21,20 +20,21 @@ import type {
 } from '@adobe/spectrum-wc/components/radio-group.js';
 import type { TextField } from '@adobe/spectrum-wc/components/text-field.js';
 
+import preview from '../../../.storybook/preview';
 import { FormBehavior } from '../stories/forms.stories.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-export default {
+const meta = preview.meta({
   title: 'Forms',
   parameters: {
     docs: { disable: true, page: null },
     controls: { disable: true },
   },
   tags: ['!autodocs', 'dev'],
-} satisfies Meta;
+});
 
 const getExample = async (canvasElement: HTMLElement) => {
   const canvas = within(canvasElement);
@@ -69,8 +69,8 @@ const getExample = async (canvasElement: HTMLElement) => {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
-  render: FormBehavior.render,
+export const Playground = meta.story({
+  render: FormBehavior.input.render,
   decorators: [
     (story) => html`
       <div
@@ -132,10 +132,11 @@ export const Playground: Story = {
       }
     );
   },
-};
+});
 
-export const DisabledSubmissionTest: Story = {
-  render: FormBehavior.render,
+export const DisabledSubmissionTest = meta.story({
+  name: 'Disabled submission preserves errors',
+  render: FormBehavior.input.render,
   play: async ({ canvasElement }) => {
     const { canvas, email, accountType, fieldset, submit, output } =
       await getExample(canvasElement);
@@ -176,11 +177,11 @@ export const DisabledSubmissionTest: Story = {
       expect(accountType.fieldStatus).toBe('invalid');
     });
   },
-};
-DisabledSubmissionTest.storyName = 'Disabled submission preserves errors';
+});
 
-export const ResetTest: Story = {
-  render: FormBehavior.render,
+export const ResetTest = meta.story({
+  name: 'Reset restores the example without enabling fields',
+  render: FormBehavior.input.render,
   play: async ({ canvasElement }) => {
     const {
       canvas,
@@ -231,5 +232,4 @@ export const ResetTest: Story = {
       expect(input.disabled).toBe(false);
     });
   },
-};
-ResetTest.storyName = 'Reset restores the example without enabling fields';
+});

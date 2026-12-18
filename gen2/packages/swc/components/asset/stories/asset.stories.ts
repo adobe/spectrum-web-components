@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import {
@@ -25,6 +24,8 @@ import {
 
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 
+import preview from '../../../.storybook/preview';
+
 // ────────────────
 //    METADATA
 // ────────────────
@@ -36,7 +37,7 @@ import '@adobe/spectrum-wc/components/asset/swc-asset.js';
  * For consistently sized image-only previews, such as for layer panels, see
  * [Thumbnail](../?path=/docs/components-thumbnail--docs).
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Asset',
   component: 'swc-asset',
   args: {
@@ -62,15 +63,15 @@ const meta: Meta = {
     missingDesignDocs: true,
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     background: 'checkerboard',
     'aspect-ratio': '4/3',
@@ -78,25 +79,25 @@ export const Playground: Story = {
     'default-slot': `<img src="./images/portrait-asset.jpg" alt="preview of background" />`,
   },
   tags: ['dev'],
-};
+});
 
 // ────────────────────
 //    OVERVIEW STORY
 // ────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     width: '160px',
     'default-slot': `<img src="./images/card-preview.jpg" alt="preview of background" />`,
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => html`
     <swc-asset
       fit=${args.fit}
@@ -134,13 +135,13 @@ export const Anatomy: Story = {
   `,
   tags: ['anatomy'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Fit: Story = {
+export const Fit = meta.story({
   render: (args) => html`
     ${ASSET_FIT_VALUES.map(
       (fit: AssetFit) => html`
@@ -169,9 +170,9 @@ export const Fit: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
-export const Background: Story = {
+export const Background = meta.story({
   render: (args) => html`
     ${ASSET_BACKGROUND_VALUES.map(
       (background: AssetBackground) => html`
@@ -190,13 +191,13 @@ export const Background: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const Sizing: Story = {
+export const Sizing = meta.story({
   render: (args) => html`
     <swc-asset
       fit=${args.fit}
@@ -221,9 +222,10 @@ export const Sizing: Story = {
   `,
   tags: ['behaviors'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
-export const LoadingState: Story = {
+export const LoadingState = meta.story({
+  name: 'Loading state',
   render: (args) => html`
     <swc-asset
       fit=${args.fit}
@@ -248,14 +250,13 @@ export const LoadingState: Story = {
   `,
   tags: ['behaviors'],
   parameters: { flexLayout: 'row-wrap' },
-};
-LoadingState.storyName = 'Loading state';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: (args) => html`
     <swc-asset
       fit=${args.fit}
@@ -315,4 +316,4 @@ export const Accessibility: Story = {
   `,
   tags: ['a11y'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});

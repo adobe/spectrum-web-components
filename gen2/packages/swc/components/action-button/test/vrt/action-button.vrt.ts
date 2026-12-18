@@ -12,7 +12,6 @@
 
 import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   ACTION_BUTTON_STATIC_COLORS,
@@ -34,16 +33,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Action Button/Action Button VRT',
   component: 'swc-action-button',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -259,7 +257,7 @@ const permutationContent = () => html`
 // hover/focus-visible/active per treatment (see the `play` function below).
 // Rendered once in light/ltr and once in dark/rtl below (that combination
 // covers both axes), all still in a single story so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
@@ -272,7 +270,7 @@ export const Permutations: Story = {
   // above) is what lets it target the real internal `.swc-ActionButton` element
   // inside the shadow root, which the light-DOM markup above has no access to.
   play: forceActionButtonStates,
-};
+});
 
 // `forced-colors` is a real browser media feature Chromatic can emulate
 // directly (parameters.chromatic.forcedColors), unlike :hover/:active/
@@ -282,8 +280,8 @@ export const Permutations: Story = {
 // Permutations. Still forces hover/focus-visible/active (same play-function
 // pattern) since forced-colors mode has its own UA-mandated focus-ring behavior
 // worth confirming.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forceActionButtonStates,
-};
+});

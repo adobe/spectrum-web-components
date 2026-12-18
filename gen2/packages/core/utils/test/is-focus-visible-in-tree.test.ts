@@ -11,21 +11,21 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { ensureDocumentHasFocus } from '@swc-test-helpers/dom';
 import { expect, userEvent } from 'storybook/test';
 
+import preview from '../../../swc/.storybook/preview';
 import { getActiveElement, isFocusVisibleInTree } from '../../utils.js';
 
-export default {
+const meta = preview.meta({
   title: 'Utils/Is focus visible in tree/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <button id="probe">Probe</button>
   `,
-} as Meta;
+});
 
-export const IsFocusVisibleInTreeTest: Story = {
+export const IsFocusVisibleInTreeTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const button = canvasElement.querySelector('#probe') as HTMLButtonElement;
 
@@ -65,4 +65,4 @@ export const IsFocusVisibleInTreeTest: Story = {
 
     (getActiveElement() as HTMLElement | null)?.blur();
   },
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   ensureDocumentHasFocus,
   getComponent,
@@ -25,24 +24,26 @@ import { BUTTON_STATIC_COLORS } from '@adobe/spectrum-wc-core/components/button/
 
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
 
-import meta, { Overview, States } from '../stories/close-button.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/close-button.stories.js';
+import { Overview, States } from '../stories/close-button.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Close button/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const closeButton = await getComponent<CloseButton>(
       canvasElement,
@@ -66,14 +67,14 @@ export const OverviewTest: Story = {
       ).toBe('Close');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / attributes
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyMutationTest: Story = {
-  ...Overview,
+export const PropertyMutationTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const closeButton = await getComponent<CloseButton>(
       canvasElement,
@@ -112,9 +113,9 @@ export const PropertyMutationTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
-export const AccessibleLabelMutationTest: Story = {
+export const AccessibleLabelMutationTest = meta.story({
   render: () => html`
     <swc-close-button accessible-label="Close"></swc-close-button>
   `,
@@ -163,9 +164,9 @@ export const AccessibleLabelMutationTest: Story = {
       }
     );
   },
-};
+});
 
-export const LightDomTextIgnoredTest: Story = {
+export const LightDomTextIgnoredTest = meta.story({
   render: () => html`
     <swc-close-button>Dismiss</swc-close-button>
   `,
@@ -191,9 +192,9 @@ export const LightDomTextIgnoredTest: Story = {
       }
     );
   },
-};
+});
 
-export const InvalidSizeTest: Story = {
+export const InvalidSizeTest = meta.story({
   render: () => html`
     <swc-close-button size="XL" accessible-label="Close"></swc-close-button>
   `,
@@ -214,13 +215,13 @@ export const InvalidSizeTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessibility
 // ──────────────────────────────────────────────────────────────
 
-export const DelegatesFocusTest: Story = {
+export const DelegatesFocusTest = meta.story({
   render: () => html`
     <swc-close-button accessible-label="Close"></swc-close-button>
   `,
@@ -247,9 +248,9 @@ export const DelegatesFocusTest: Story = {
       }
     );
   },
-};
+});
 
-export const HostSemanticsTest: Story = {
+export const HostSemanticsTest = meta.story({
   render: () => html`
     <swc-close-button accessible-label="Close"></swc-close-button>
   `,
@@ -279,9 +280,9 @@ export const HostSemanticsTest: Story = {
       ).toBe('true');
     });
   },
-};
+});
 
-export const KeyboardActivationTest: Story = {
+export const KeyboardActivationTest = meta.story({
   render: () => html`
     <swc-close-button accessible-label="Close"></swc-close-button>
   `,
@@ -316,9 +317,9 @@ export const KeyboardActivationTest: Story = {
       expect(activated, 'Space key activates the control').toBe(true);
     });
   },
-};
+});
 
-export const DisabledKeyboardTest: Story = {
+export const DisabledKeyboardTest = meta.story({
   render: () => html`
     <swc-close-button disabled accessible-label="Close"></swc-close-button>
   `,
@@ -343,14 +344,14 @@ export const DisabledKeyboardTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Story coverage
 // ──────────────────────────────────────────────────────────────
 
-export const StatesStoryTest: Story = {
-  ...States,
+export const StatesStoryTest = meta.story({
+  ...States.input,
   play: async ({ canvasElement, step }) => {
     await step('renders default and disabled states', async () => {
       const closeButtons = canvasElement.querySelectorAll('swc-close-button');
@@ -365,13 +366,13 @@ export const StatesStoryTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidStaticColorWarningTest: Story = {
+export const InvalidStaticColorWarningTest = meta.story({
   render: () => html`
     <swc-close-button accessible-label="Close"></swc-close-button>
   `,
@@ -398,9 +399,9 @@ export const InvalidStaticColorWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const MissingAccessibleLabelWarningTest: Story = {
+export const MissingAccessibleLabelWarningTest = meta.story({
   render: () => html`
     <swc-close-button></swc-close-button>
   `,
@@ -432,9 +433,9 @@ export const MissingAccessibleLabelWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const ValidStaticColorNoWarningTest: Story = {
+export const ValidStaticColorNoWarningTest = meta.story({
   render: () => html`
     <swc-close-button accessible-label="Close"></swc-close-button>
   `,
@@ -460,10 +461,10 @@ export const ValidStaticColorNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const ButtonBaseInstanceofTest: Story = {
-  ...Overview,
+export const ButtonBaseInstanceofTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const closeButton = await getComponent<CloseButton>(
       canvasElement,
@@ -477,4 +478,4 @@ export const ButtonBaseInstanceofTest: Story = {
       ).toBe(true);
     });
   },
-};
+});

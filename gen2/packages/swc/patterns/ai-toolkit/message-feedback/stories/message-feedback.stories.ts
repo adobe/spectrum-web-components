@@ -12,10 +12,11 @@
 
 import { html } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import '../swc-message-feedback.js';
+
+import preview from '../../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -28,7 +29,7 @@ import '../swc-message-feedback.js';
  * it only emits `swc-message-feedback-change` and does not persist selection internally.
  * Consumers are responsible for updating `status` in response to each event.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Message feedback',
   component: 'swc-message-feedback',
   args: {
@@ -54,43 +55,42 @@ const meta: Meta = {
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
 export { meta };
-export default meta;
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {},
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {},
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORY
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   args: {},
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Status: Story = {
+export const Status = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:24px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -108,7 +108,7 @@ export const Status: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
 // ──────────────────────────
 //    BEHAVIORS STORIES
@@ -116,7 +116,7 @@ export const Status: Story = {
 
 const wiredSwcFeedbackDemos = new WeakSet<Element>();
 
-export const HandlingEvents: Story = {
+export const HandlingEvents = meta.story({
   render: () => {
     const wireDemo = ref((readout: Element | undefined) => {
       if (!(readout instanceof HTMLElement)) {
@@ -168,13 +168,13 @@ export const HandlingEvents: Story = {
   },
   tags: ['behaviors'],
   name: 'Handling events',
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORY
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   args: {},
   tags: ['a11y'],
-};
+});

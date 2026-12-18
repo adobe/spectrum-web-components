@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
 import '../../swc-response-status.js';
@@ -23,6 +22,7 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 import type { PixelLoader } from '../../../pixel-loader.js';
 import type { ResponseStatusStepStatus } from '../../response-status-step/ResponseStatusStep.js';
 import {
@@ -32,13 +32,11 @@ import {
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Response status/Response status VRT',
   component: 'swc-response-status',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -542,23 +540,23 @@ const containerCheckStatus = (
 // Rendered once in light/ltr and once in dark/rtl (that combination covers
 // both axes, including the row's RTL mirroring), all still in a single story
 // so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
   play: forceAll,
-};
+});
 
 // `forced-colors` replaces the whole page palette, so it can't be scoped to a
 // subtree the way theme()'s light/dark split is, and needs its own snapshot
 // rather than folding into Permutations.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forceAll,
-};
+});
 
 // Its own snapshot (rather than a row in Permutations) so it can claim
 // taller Chromatic viewports: this content is long enough that the default
@@ -581,7 +579,7 @@ const containerCheckContent = () => html`
   )}
 `;
 
-export const ContainerCheck: Story = {
+export const ContainerCheck = meta.story({
   render: () => html`
     ${theme(containerCheckContent(), 'light', 'ltr')}
     ${theme(containerCheckContent(), 'dark', 'rtl')}
@@ -597,4 +595,4 @@ export const ContainerCheck: Story = {
     },
   },
   play: forceAll,
-};
+});

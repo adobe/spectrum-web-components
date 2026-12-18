@@ -10,11 +10,7 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type {
-  Meta,
-  StoryContext,
-  StoryObj as Story,
-} from '@storybook/web-components';
+import type { StoryContext } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
@@ -27,7 +23,9 @@ import {
 
 import '@adobe/spectrum-wc/components/status-light/swc-status-light.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/status-light.stories.js';
+import {
   Anatomy,
   NonSemanticVariants,
   Overview,
@@ -37,22 +35,22 @@ import meta, {
 } from '../stories/status-light.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Status light/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const DefaultTest: Story = {
-  ...Overview,
+export const DefaultTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const statusLight = await getComponent<StatusLight>(
       canvasElement,
@@ -68,14 +66,14 @@ export const DefaultTest: Story = {
       ).toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Slots
 // ──────────────────────────────────────────────────────────────
 
-export const AnatomyTest: Story = {
-  ...Anatomy,
+export const AnatomyTest = meta.story({
+  ...Anatomy.input,
   play: async ({ canvasElement, step }) => {
     const statusLight = await getComponent<StatusLight>(
       canvasElement,
@@ -92,14 +90,14 @@ export const AnatomyTest: Story = {
       ).toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     await step('renders and reflects each size correctly', async () => {
       for (const size of STATUS_LIGHT_VALID_SIZES) {
@@ -122,12 +120,12 @@ export const SizesTest: Story = {
       }
     });
   },
-};
+});
 
-export const ComposedComponentTest: Story = {
+export const ComposedComponentTest = meta.story({
   render: (args) => {
     const storyArgs = {
-      ...Playground.args,
+      ...Playground.input.args,
       ...args,
       size: 'm',
       variant: 'positive',
@@ -136,7 +134,7 @@ export const ComposedComponentTest: Story = {
 
     return html`
       <div style="display: flex; gap: 10px;">
-        ${meta.render?.(storyArgs, {} as StoryContext)}
+        ${storyMeta.input.render?.(storyArgs, {} as StoryContext)}
         <p>This is a test of the composed component</p>
       </div>
     `;
@@ -159,14 +157,14 @@ export const ComposedComponentTest: Story = {
       ).toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const SemanticVariantsTest: Story = {
-  ...SemanticVariants,
+export const SemanticVariantsTest = meta.story({
+  ...SemanticVariants.input,
   play: async ({ canvasElement, step }) => {
     await step('renders all semantic variants', async () => {
       for (const variant of STATUS_LIGHT_VARIANTS_SEMANTIC) {
@@ -185,10 +183,10 @@ export const SemanticVariantsTest: Story = {
       }
     });
   },
-};
+});
 
-export const NonSemanticVariantsTest: Story = {
-  ...NonSemanticVariants,
+export const NonSemanticVariantsTest = meta.story({
+  ...NonSemanticVariants.input,
   play: async ({ canvasElement, step }) => {
     await step('renders all non-semantic color variants', async () => {
       for (const variant of STATUS_LIGHT_VARIANTS_COLOR) {
@@ -207,9 +205,9 @@ export const NonSemanticVariantsTest: Story = {
       }
     });
   },
-};
+});
 
-export const VariantMutationTest: Story = {
+export const VariantMutationTest = meta.story({
   render: () => html`
     <swc-status-light variant="neutral" size="m">Archived</swc-status-light>
   `,
@@ -255,13 +253,13 @@ export const VariantMutationTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const UnsupportedVariantWarningTest: Story = {
+export const UnsupportedVariantWarningTest = meta.story({
   render: () => html`
     <swc-status-light variant="neutral">Archived</swc-status-light>
   `,
@@ -293,9 +291,9 @@ export const UnsupportedVariantWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const AccentDeprecationWarningTest: Story = {
+export const AccentDeprecationWarningTest = meta.story({
   render: () => html`
     <swc-status-light variant="neutral">Archived</swc-status-light>
   `,
@@ -328,9 +326,9 @@ export const AccentDeprecationWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const ValidVariantNoWarningTest: Story = {
+export const ValidVariantNoWarningTest = meta.story({
   render: () => html`
     <swc-status-light variant="neutral">Archived</swc-status-light>
   `,
@@ -370,4 +368,4 @@ export const ValidVariantNoWarningTest: Story = {
         })
     );
   },
-};
+});

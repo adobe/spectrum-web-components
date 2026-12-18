@@ -13,7 +13,7 @@
 import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
+import type { Args } from '@storybook/web-components';
 import { action } from 'storybook/actions';
 
 import type { Dropzone } from '@adobe/spectrum-wc/components/dropzone.js';
@@ -27,6 +27,8 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/dropzone/swc-dropzone.js';
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
 
+import preview from '../../../.storybook/preview';
+
 // ────────────────
 //    METADATA
 // ────────────────
@@ -36,7 +38,7 @@ import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-messag
  * from the operating system or from within the same page. It pairs a visual drop area with
  * a required browse button or link that opens the OS file picker for keyboard users.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Drop zone',
   component: 'swc-dropzone',
   args: {
@@ -66,9 +68,9 @@ const meta: Meta = {
     },
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -259,7 +261,7 @@ const renderFilledStateExample = (
 //    PLAYGROUND STORY
 // ────────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     size: 'm',
@@ -283,38 +285,38 @@ export const Playground: Story = {
         .map(([key, value]) => `${key}: ${value};`)
         .join(' '),
     }),
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     'aria-label': 'Upload files',
     'default-slot': `<swc-illustrated-message>${DROPZONE_SVG}<h2 slot="heading">Drag and drop your file</h2><span slot="description">${DEFAULT_DROPZONE_DESCRIPTION}</span><swc-button slot="actions" variant="accent">Browse files</swc-button></swc-illustrated-message>`,
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <swc-dropzone aria-label="Upload files">
       ${makeDropzoneSlot('Drag and drop your file')}
     </swc-dropzone>
   `,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     ${DROPZONE_VALID_SIZES.map(
       (size) => html`
@@ -330,13 +332,13 @@ export const Sizes: Story = {
   `,
   parameters: { flexLayout: 'column-center' },
   tags: ['options'],
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const States: Story = {
+export const States = meta.story({
   render: () => html`
     <swc-dropzone
       aria-label="Default drop zone"
@@ -382,28 +384,28 @@ export const States: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['states'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const Events: Story = {
+export const Events = meta.story({
   render: () => renderFilledStateExample('Upload files'),
   tags: ['behaviors'],
-};
+});
 
-export const BrowseAndDrop: Story = {
+export const BrowseAndDrop = meta.story({
+  name: 'Browse and drop',
   render: () => renderFilledStateExample('Upload files'),
   tags: ['behaviors'],
-};
-BrowseAndDrop.storyName = 'Browse and drop';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => renderFilledStateExample('Upload a profile photo'),
   tags: ['a11y'],
-};
+});

@@ -12,7 +12,6 @@
 
 import { html, nothing } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import {
@@ -34,6 +33,8 @@ import '../../status-light/swc-status-light';
 import '../../badge/swc-badge';
 import '../../avatar/swc-avatar';
 
+import preview from '../../../.storybook/preview';
+
 // ────────────────
 //    METADATA
 // ────────────────
@@ -44,7 +45,7 @@ import '../../avatar/swc-avatar';
  * and gallery layouts are driven entirely by which slots are populated, with
  * no explicit layout attribute.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Card',
   component: 'swc-card',
   args: {
@@ -59,9 +60,7 @@ const meta: Meta = {
     stackblitz: { url: 'https://stackblitz.com/edit/vitejs-vite-wn1hrzqo' },
   },
   tags: ['migrated'],
-};
-
-export default meta;
+});
 
 // ────────────────────
 //    HELPERS
@@ -106,7 +105,7 @@ const basicSlots = html`
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     variant: 'primary',
     density: 'regular',
@@ -118,13 +117,13 @@ export const Playground: Story = {
     'actions-slot': `<swc-action-button quiet accessible-label="More actions"><swc-icon-more slot="icon"></swc-icon-more></swc-action-button>`,
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     'preview-slot':
       '<swc-asset slot="preview" decorative><img src="./images/card-preview.jpg" /></swc-asset>',
@@ -132,13 +131,13 @@ export const Overview: Story = {
     'description-slot': 'Supporting description text.',
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => html`
     <swc-card @swc-card-click=${args[clickEventArg]}>
       ${mediaImage()} ${mediaImage('collection')} ${mediaImage('collection')}
@@ -166,13 +165,13 @@ export const Anatomy: Story = {
   `,
   tags: ['anatomy'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     ${CARD_VALID_SIZES.map(
       (size) => html`
@@ -186,9 +185,9 @@ export const Sizes: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'column-center' },
-};
+});
 
-export const Variants: Story = {
+export const Variants = meta.story({
   render: (args) => html`
     ${CARD_VARIANTS.map(
       (variant) => html`
@@ -202,9 +201,9 @@ export const Variants: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'column-center' },
-};
+});
 
-export const Density: Story = {
+export const Density = meta.story({
   render: (args) => html`
     ${CARD_DENSITIES.map(
       (density) => html`
@@ -218,9 +217,9 @@ export const Density: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'column-center' },
-};
+});
 
-export const WithCollection: Story = {
+export const WithCollection = meta.story({
   render: (args) => html`
     <swc-card size="xs" @swc-card-click=${args[clickEventArg]}>
       ${mediaImage()} ${mediaImage('collection')} ${mediaImage('collection')}
@@ -237,9 +236,9 @@ export const WithCollection: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'column-center' },
-};
+});
 
-export const Gallery: Story = {
+export const Gallery = meta.story({
   render: (args) => html`
     <swc-card @swc-card-click=${args[clickEventArg]}>
       ${mediaImage('preview', 'Gallery image example')}
@@ -278,9 +277,10 @@ export const Gallery: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
-export const AssetCard: Story = {
+export const AssetCard = meta.story({
+  name: 'Asset card',
   render: (args) => html`
     <swc-card @swc-card-click=${args[clickEventArg]}>
       <swc-asset
@@ -413,14 +413,14 @@ export const AssetCard: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
-AssetCard.storyName = 'Asset card';
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const LoadingState: Story = {
+export const LoadingState = meta.story({
+  name: 'Loading state',
   render: (args) => {
     // Guarantees the spinner is visible for a beat even on a fast connection
     // or from cache, so the transition isn't reduced to a flash.
@@ -527,10 +527,10 @@ export const LoadingState: Story = {
     `;
   },
   tags: ['behaviors'],
-};
-LoadingState.storyName = 'Loading state';
+});
 
-export const TitleAsLink: Story = {
+export const TitleAsLink = meta.story({
+  name: 'Title as link',
   render: (args) => html`
     <swc-card title-as-link @swc-card-click=${args[clickEventArg]}>
       ${mediaImage()}
@@ -544,25 +544,24 @@ export const TitleAsLink: Story = {
     </swc-card>
   `,
   tags: ['behaviors'],
-};
-TitleAsLink.storyName = 'Title as link';
+});
 
-export const Selectable: Story = {
+export const Selectable = meta.story({
   render: (args) => html`
     <swc-card selectable @swc-card-click=${args[clickEventArg]}>
       ${basicSlots}
     </swc-card>
   `,
   tags: ['behaviors'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: (args) => html`
     <swc-card @swc-card-click=${args[clickEventArg]}>${basicSlots}</swc-card>
   `,
   tags: ['a11y'],
-};
+});

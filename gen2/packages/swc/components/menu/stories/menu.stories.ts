@@ -12,7 +12,6 @@
 
 import { html, type TemplateResult } from 'lit';
 import { ref } from 'lit/directives/ref.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
@@ -23,6 +22,8 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -35,7 +36,7 @@ import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
  * pattern: the trigger you reference with `for` or `triggerElement` opens
  * the list and receives `aria-haspopup` and `aria-expanded`.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Menu',
   component: 'swc-menu',
   args: {
@@ -66,9 +67,9 @@ const meta: Meta = {
     // stackblitz: { url: '' },
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -91,7 +92,7 @@ const defaultItems = html`
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     open: false,
     for: 'playground-trigger',
@@ -107,13 +108,13 @@ export const Playground: Story = {
     `,
   ],
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     open: true,
     for: 'overview-trigger',
@@ -127,13 +128,13 @@ export const Overview: Story = {
     `,
   ],
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   args: {
     for: 'anatomy-trigger',
     'actual-placement': null,
@@ -165,13 +166,13 @@ export const Anatomy: Story = {
     });
   },
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   args: {
     for: 'sizes-trigger',
     'actual-placement': null,
@@ -191,9 +192,9 @@ export const Sizes: Story = {
     </swc-menu>
   `,
   tags: ['options'],
-};
+});
 
-export const Placements: Story = {
+export const Placements = meta.story({
   render: (args) => html`
     <swc-button id="placement-bottom-start-trigger">Edit</swc-button>
     <swc-menu
@@ -242,13 +243,13 @@ export const Placements: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const States: Story = {
+export const States = meta.story({
   args: {
     for: 'states-trigger',
     'actual-placement': null,
@@ -266,13 +267,14 @@ export const States: Story = {
     </swc-menu>
   `,
   tags: ['states'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const OpenAndClose: Story = {
+export const OpenAndClose = meta.story({
+  name: 'Open and close',
   args: {
     for: 'open-close-trigger',
     'actual-placement': null,
@@ -290,8 +292,7 @@ export const OpenAndClose: Story = {
     </swc-menu>
   `,
   tags: ['behaviors'],
-};
-OpenAndClose.storyName = 'Open and close';
+});
 
 // Exercises `triggerElement`, for referencing a trigger across a shadow
 // boundary where `for`'s id lookup can't reach.
@@ -332,7 +333,8 @@ function menuWithTrigger(trigger: TemplateResult): TemplateResult {
   `;
 }
 
-export const TriggerElement: Story = {
+export const TriggerElement = meta.story({
+  name: 'Trigger element',
   tags: ['behaviors'],
   parameters: { flexLayout: 'row-wrap' },
   render: () => html`
@@ -351,14 +353,13 @@ export const TriggerElement: Story = {
       `)
     )}
   `,
-};
-TriggerElement.storyName = 'Trigger element';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   args: {
     for: 'a11y-trigger',
     'actual-placement': null,
@@ -391,4 +392,4 @@ export const Accessibility: Story = {
     });
   },
   tags: ['a11y'],
-};
+});

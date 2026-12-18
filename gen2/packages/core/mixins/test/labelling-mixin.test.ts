@@ -11,15 +11,14 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
 import '../stories/demo-hosts.js';
 
+import preview from '../../../swc/.storybook/preview';
 import type { DemoLabellingHost } from '../stories/demo-hosts.js';
-import labellingMeta, {
-  NameSourcePrecedence,
-} from '../stories/labelling-mixin.stories.js';
+import { meta as labellingMeta } from '../stories/labelling-mixin.stories.js';
+import { NameSourcePrecedence } from '../stories/labelling-mixin.stories.js';
 
 // Enables DEBUG mode and captures window.__swc.warn calls for the duration of `fn`.
 async function withWarningSpy(
@@ -46,22 +45,22 @@ async function withWarningSpy(
   }
 }
 
-export default {
-  ...labellingMeta,
+const meta = preview.meta({
+  ...labellingMeta.input,
   title: 'Mixins/Labelling mixin/Tests',
   parameters: {
-    ...labellingMeta.parameters,
+    ...labellingMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Name source precedence
 // ──────────────────────────────────────────────────────────────
 
-export const NameSourcePrecedenceTest: Story = {
-  ...NameSourcePrecedence,
+export const NameSourcePrecedenceTest = meta.story({
+  ...NameSourcePrecedence.input,
   play: async ({ canvasElement, step }) => {
     const hosts = canvasElement.querySelectorAll<DemoLabellingHost>(
       'demo-labelling-host'
@@ -99,13 +98,13 @@ export const NameSourcePrecedenceTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Missing accessible-name DEBUG warning
 // ──────────────────────────────────────────────────────────────
 
-export const MissingAccessibleNameTest: Story = {
+export const MissingAccessibleNameTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -175,13 +174,13 @@ export const MissingAccessibleNameTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Label with no labelable control
 // ──────────────────────────────────────────────────────────────
 
-export const NoControlLabelTest: Story = {
+export const NoControlLabelTest = meta.story({
   render: () => html`
     <demo-labelling-host id="with-control">
       <span slot="label">Linked</span>
@@ -213,13 +212,13 @@ export const NoControlLabelTest: Story = {
       expect(label?.querySelector('slot[name="label"]')).toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Detached host resolves accessible-labelledby without throwing
 // ──────────────────────────────────────────────────────────────
 
-export const DetachedHostTest: Story = {
+export const DetachedHostTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -243,7 +242,7 @@ export const DetachedHostTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Conflicting label sources DEBUG warning (WCAG 2.5.3)
@@ -281,7 +280,7 @@ const UNRESOLVED_PHRASE = 'resolve to an element';
 // TEST: Unresolved accessible-labelledby DEBUG warning
 // ──────────────────────────────────────────────────────────────
 
-export const UnresolvedLabelledbyTest: Story = {
+export const UnresolvedLabelledbyTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -343,9 +342,9 @@ export const UnresolvedLabelledbyTest: Story = {
         })
     );
   },
-};
+});
 
-export const LabelConflictTest: Story = {
+export const LabelConflictTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -465,4 +464,4 @@ export const LabelConflictTest: Story = {
         })
     );
   },
-};
+});

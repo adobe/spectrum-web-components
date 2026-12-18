@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   THUMBNAIL_VALID_SIZES,
@@ -29,16 +28,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Thumbnail/Thumbnail VRT',
   component: 'swc-thumbnail',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -89,7 +87,7 @@ const permutationContent = () => html`
 // VRT stories
 
 // Both axes, one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(
       html`
@@ -107,10 +105,10 @@ export const Permutations: Story = {
     )}
   `,
   parameters: vrtParameters,
-};
+});
 
 // thumbnail.css switches the inset border to `CanvasText` under forced-colors.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () =>
     theme(
       html`
@@ -121,4 +119,4 @@ export const ForcedColors: Story = {
       'ltr'
     ),
   parameters: forcedColorsVrtParameters,
-};
+});

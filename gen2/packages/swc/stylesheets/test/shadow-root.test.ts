@@ -11,19 +11,19 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../.storybook/preview';
 import swcCss from '../swc.css?raw';
 import tokensCss from '../tokens.css?raw';
 
-export default {
+const meta = preview.meta({
   title: 'Shadow root/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
 // An app that renders into a shadow root loads its own `tokens.css` and
 // `swc.css` there. Constructed style sheets ignore `@import`, so it loads both.
@@ -65,7 +65,7 @@ const withPageProperties = (
   }
 };
 
-export const AppRootTokensTest: Story = {
+export const AppRootTokensTest = meta.story({
   play: async ({ canvasElement, step }) => {
     await step("the app root uses its own tokens, not the page's", () => {
       withPageProperties(
@@ -130,4 +130,4 @@ export const AppRootTokensTest: Story = {
       }
     });
   },
-};
+});

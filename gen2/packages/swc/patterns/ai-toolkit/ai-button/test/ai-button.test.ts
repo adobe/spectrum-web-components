@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
   getComponents,
@@ -37,6 +36,7 @@ import {
   forcePseudoState,
   theme,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import {
   AI_BUTTON_ICONS,
   AI_BUTTON_VALID_SIZES,
@@ -44,21 +44,22 @@ import {
   type AiButtonIcon,
   type AiButtonSize,
 } from '../AiButton.js';
-import meta, {
+import { meta as storyMeta } from '../stories/ai-button.stories.js';
+import {
   Accessibility,
   IconOnly,
   Overview,
 } from '../stories/ai-button.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'AI Toolkit/AI button/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ────────────────────
 //    HELPERS
@@ -115,8 +116,8 @@ const DESIGN_SIZES = {
 //    TESTS
 // ────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<AiButton>(canvasElement, 'swc-ai-button');
     const button = innerButton(el);
@@ -140,9 +141,9 @@ export const OverviewTest: Story = {
       }
     );
   },
-};
+});
 
-export const IconTest: Story = {
+export const IconTest = meta.story({
   render: () => html`
     <swc-ai-button>Ask AI</swc-ai-button>
   `,
@@ -199,12 +200,12 @@ export const IconTest: Story = {
       }
     );
   },
-};
+});
 
 // The docs show no `icon` slot example, to steer consumers to the `icon`
 // attribute, so this test story is the only story that shows the slot. The
 // production Storybook leaves out test stories.
-export const IconSlotTest: Story = {
+export const IconSlotTest = meta.story({
   render: () => html`
     ${captioned(
       html`
@@ -354,10 +355,10 @@ export const IconSlotTest: Story = {
       }
     );
   },
-};
+});
 
-export const IconOnlyTest: Story = {
-  ...IconOnly,
+export const IconOnlyTest = meta.story({
+  ...IconOnly.input,
   play: async ({ canvasElement, step }) => {
     const buttons = await getComponents<AiButton>(
       canvasElement,
@@ -382,9 +383,9 @@ export const IconOnlyTest: Story = {
       }
     );
   },
-};
+});
 
-export const SizesTest: Story = {
+export const SizesTest = meta.story({
   render: () => html`
     ${AI_BUTTON_VALID_SIZES.map(
       (size) => html`
@@ -413,9 +414,9 @@ export const SizesTest: Story = {
       }
     });
   },
-};
+});
 
-export const NoSmallSizeTest: Story = {
+export const NoSmallSizeTest = meta.story({
   render: () => html`
     <swc-ai-button size="s">Ask AI</swc-ai-button>
   `,
@@ -446,9 +447,9 @@ export const NoSmallSizeTest: Story = {
         })
     );
   },
-};
+});
 
-export const StandardButtonParityTest: Story = {
+export const StandardButtonParityTest = meta.story({
   render: () => html`
     ${(['sizeM', 'sizeL'] as const).map(
       (scale) => html`
@@ -564,9 +565,9 @@ export const StandardButtonParityTest: Story = {
       }
     );
   },
-};
+});
 
-export const LabelChangeTest: Story = {
+export const LabelChangeTest = meta.story({
   render: () => html`
     <swc-ai-button accessible-label="Ask AI">Ask AI</swc-ai-button>
   `,
@@ -590,9 +591,9 @@ export const LabelChangeTest: Story = {
       expect(button.classList.contains('swc-AiButton--iconOnly')).toBe(false);
     });
   },
-};
+});
 
-export const DisabledTest: Story = {
+export const DisabledTest = meta.story({
   render: () => html`
     <swc-ai-button disabled>Ask AI</swc-ai-button>
   `,
@@ -640,10 +641,10 @@ export const DisabledTest: Story = {
       }
     );
   },
-};
+});
 
-export const HoverTest: Story = {
-  ...Overview,
+export const HoverTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<AiButton>(canvasElement, 'swc-ai-button');
     const button = innerButton(el);
@@ -658,9 +659,9 @@ export const HoverTest: Story = {
       expect(hoverOpacity()).toBe('0.8');
     });
   },
-};
+});
 
-export const NestedHoverTest: Story = {
+export const NestedHoverTest = meta.story({
   render: () => html`
     <div data-nested-hover-test></div>
   `,
@@ -712,9 +713,9 @@ export const NestedHoverTest: Story = {
       ).toBe('rgb(1, 2, 3)');
     });
   },
-};
+});
 
-export const ColorSchemeTest: Story = {
+export const ColorSchemeTest = meta.story({
   render: () => html`
     ${(['light', 'dark'] as const).map((mode) =>
       theme(
@@ -751,9 +752,9 @@ export const ColorSchemeTest: Story = {
       expect(dodge(darkDisabled)).toBe('rgba(0, 0, 0, 0)');
     });
   },
-};
+});
 
-export const LockedStylesTest: Story = {
+export const LockedStylesTest = meta.story({
   render: () =>
     theme(
       html`
@@ -781,12 +782,12 @@ export const LockedStylesTest: Story = {
       ).toBe('rgb(105, 3, 68)');
     });
   },
-};
+});
 
-export const AccessibleNameTest: Story = {
-  ...Accessibility,
+export const AccessibleNameTest = meta.story({
+  ...Accessibility.input,
   parameters: {
-    ...Accessibility.parameters,
+    ...Accessibility.input.parameters,
     // reason: clears the icon-only button's accessible-label, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
@@ -820,4 +821,4 @@ export const AccessibleNameTest: Story = {
       }
     );
   },
-};
+});

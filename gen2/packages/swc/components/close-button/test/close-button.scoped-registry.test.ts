@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
 import { CloseButton } from '@adobe/spectrum-wc/components/close-button.js';
@@ -19,20 +18,22 @@ import { UiIcon } from '@adobe/spectrum-wc/components/ui-icons.js';
 import { getRegistry } from '@adobe/spectrum-wc/registry';
 import { supportsScopedRegistries } from '@adobe/spectrum-wc-core/element.js';
 
-export default {
+import preview from '../../../.storybook/preview';
+
+const meta = preview.meta({
   title: 'Close button/Scoped registry tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
 // Scoped stories return early in browsers without scoped registries, such as
 // Firefox. Playwright's bundled Chromium supports them.
 const scoped = supportsScopedRegistries();
 
 // This file imports class modules only. Nothing here may define globally.
-export const ClassImportTest: Story = {
+export const ClassImportTest = meta.story({
   play: async ({ step }) => {
     await step('importing the class does not define elements', () => {
       expect(customElements.get('swc-close-button')).toBeUndefined();
@@ -44,9 +45,9 @@ export const ClassImportTest: Story = {
       expect(CloseButton.dependencies).toContain(UiIcon);
     });
   },
-};
+});
 
-export const ScopedRegistryTest: Story = {
+export const ScopedRegistryTest = meta.story({
   play: async ({ step }) => {
     if (!scoped) {
       return;
@@ -85,9 +86,9 @@ export const ScopedRegistryTest: Story = {
       }
     );
   },
-};
+});
 
-export const RegistryEntryTest: Story = {
+export const RegistryEntryTest = meta.story({
   play: async ({ step }) => {
     await step('getRegistry() throws a clear error without support', () => {
       // Some WebKit builds expose the constructor but reject construction.
@@ -136,4 +137,4 @@ export const RegistryEntryTest: Story = {
       expect(registry.get('swc-close-button')).toBe(CloseButton);
     });
   },
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { MENU_PLACEMENTS } from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
 
@@ -20,6 +19,7 @@ import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 
 import { theme } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import type { PlacementBase } from './menu-vrt-helpers.js';
 import {
   createOpenPlay,
@@ -30,13 +30,11 @@ import {
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Menu/Menu VRT',
   component: 'swc-menu',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -94,7 +92,7 @@ const openManyMenusForVrt = createOpenPlay();
 
 // VRT stories
 
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () =>
     theme(
       vrtPage(html`
@@ -105,11 +103,12 @@ export const Permutations: Story = {
     ),
   parameters: menuVrtParameters,
   play: openManyMenusForVrt,
-};
+});
 
 // menu.css has `:dir()`-specific transforms for `start`/`end`. Runs every
 // base, not just the logical ones, to confirm the physical sides stay put.
-export const PermutationsRtl: Story = {
+export const PermutationsRtl = meta.story({
+  name: 'Permutations (rtl)',
   render: () =>
     theme(
       vrtPage(html`
@@ -120,5 +119,4 @@ export const PermutationsRtl: Story = {
     ),
   parameters: menuVrtParameters,
   play: openManyMenusForVrt,
-};
-PermutationsRtl.storyName = 'Permutations (RTL)';
+});

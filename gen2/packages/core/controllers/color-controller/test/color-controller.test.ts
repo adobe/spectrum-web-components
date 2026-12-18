@@ -12,10 +12,10 @@
 
 import type { ReactiveElement } from 'lit';
 import { nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import Color from 'colorjs.io';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../swc/.storybook/preview';
 import { ColorController, type ColorTypes } from '../../color-controller.js';
 
 /**
@@ -23,11 +23,11 @@ import { ColorController, type ColorTypes } from '../../color-controller.js';
  * Storybook `play` functions. Each story instantiates the controller against a
  * minimal fake host and verifies behaviour; no story renders a component.
  */
-export default {
+const meta = preview.meta({
   title: 'Controllers/Color controller/Tests',
   parameters: { docs: { disable: true, page: null } },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 /** Creates a controller bound to a minimal, non-rendering host. */
 function createController(): ColorController {
@@ -38,16 +38,16 @@ function createController(): ColorController {
 
 const noRender = (): typeof nothing => nothing;
 
-export const Initialization: Story = {
+export const Initialization = meta.story({
   render: noRender,
   play: async () => {
     const colorController = createController();
     expect(colorController).toBeDefined();
     expect(colorController.color).toBeInstanceOf(Color);
   },
-};
+});
 
-export const ValidatesColorStrings: Story = {
+export const ValidatesColorStrings = meta.story({
   render: noRender,
   play: async () => {
     const colorController = createController();
@@ -77,9 +77,9 @@ export const ValidatesColorStrings: Story = {
     expect(noAlpha.coords).toEqual([1, 0, 0]);
     expect(noAlpha.spaceId).toBe('srgb');
   },
-};
+});
 
-export const SetsColor: Story = {
+export const SetsColor = meta.story({
   render: noRender,
   play: async () => {
     const colorController = createController();
@@ -125,9 +125,9 @@ export const SetsColor: Story = {
       new Color('#ff5733').toString()
     );
   },
-};
+});
 
-export const HueConversionAndPreviousColor: Story = {
+export const HueConversionAndPreviousColor = meta.story({
   render: noRender,
   play: async () => {
     const colorController = createController();
@@ -149,9 +149,9 @@ export const HueConversionAndPreviousColor: Story = {
       new Color('rgba(255, 0, 0, 1)').toString()
     );
   },
-};
+});
 
-export const ColorValueStringRoundTrips: Story = {
+export const ColorValueStringRoundTrips = meta.story({
   render: noRender,
   play: async () => {
     const colorController = createController();
@@ -173,9 +173,9 @@ export const ColorValueStringRoundTrips: Story = {
       expect(colorController.colorValue).toBe(value);
     }
   },
-};
+});
 
-export const ColorValueObjects: Story = {
+export const ColorValueObjects = meta.story({
   render: noRender,
   play: async () => {
     const colorController = createController();
@@ -203,4 +203,4 @@ export const ColorValueObjects: Story = {
       a: 1,
     });
   },
-};
+});

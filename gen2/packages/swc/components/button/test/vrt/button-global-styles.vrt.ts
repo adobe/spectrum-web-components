@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { BUTTON_STATIC_COLORS } from '@adobe/spectrum-wc-core/components/button/Button.types.js';
 
@@ -23,15 +22,14 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Button/Button VRT',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -256,7 +254,7 @@ const globalStylesContent = () => html`
 
 // VRT stories
 
-export const GlobalStyles: Story = {
+export const GlobalStyles = meta.story({
   render: () => html`
     ${theme(globalStylesContent(), 'light', 'ltr')}
     ${theme(globalStylesContent(), 'dark', 'rtl')}
@@ -265,4 +263,4 @@ export const GlobalStyles: Story = {
   // No shadowRoot on these plain elements, so forcePseudoState() mirrors
   // from document.styleSheets instead. See helpers/pseudo-state.ts.
   play: forcePseudoStates('.swc-Button[data-force-state]'),
-};
+});

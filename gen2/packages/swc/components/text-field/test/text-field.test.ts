@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html, type PropertyValues } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
   getComponent,
@@ -24,8 +23,9 @@ import { TextField } from '@adobe/spectrum-wc/components/text-field.js';
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 
+import preview from '../../../.storybook/preview';
 import * as TextFieldStories from '../stories/text-field.stories.js';
-import meta from '../stories/text-field.stories.js';
+import { meta as storyMeta } from '../stories/text-field.stories.js';
 import {
   Accessibility,
   Invalid,
@@ -37,39 +37,42 @@ import {
 } from '../stories/text-field.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Text field/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Playground option controls
 // ──────────────────────────────────────────────────────────────
 
-export const OptionControlsTest: Story = {
-  ...TextFieldStories.Playground,
+export const OptionControlsTest = meta.story({
+  name: 'Playground option controls',
+  ...TextFieldStories.Playground.input,
   play: async ({ step }) => {
     await step(
       'enum controls expose their supported values and defaults',
       () => {
-        expect(meta.argTypes?.['label-position']).toMatchObject({
+        expect(storyMeta.input.argTypes?.['label-position']).toMatchObject({
           control: { type: 'inline-radio' },
         });
-        expect(meta.argTypes?.['necessity-indicator']).toMatchObject({
-          control: { type: 'inline-radio' },
-        });
-        expect(meta.argTypes?.['field-status']).toMatchObject({
+        expect(storyMeta.input.argTypes?.['necessity-indicator']).toMatchObject(
+          {
+            control: { type: 'inline-radio' },
+          }
+        );
+        expect(storyMeta.input.argTypes?.['field-status']).toMatchObject({
           control: { type: 'select' },
           options: [undefined, 'disabled', 'invalid', 'valid', 'readonly'],
         });
-        expect(meta.args?.['field-status']).toBeUndefined();
+        expect(storyMeta.input.args?.['field-status']).toBeUndefined();
         for (const attribute of ['disabled', 'readonly']) {
-          expect(meta.argTypes?.[attribute]).toMatchObject({
+          expect(storyMeta.input.argTypes?.[attribute]).toMatchObject({
             table: { disable: true },
             control: false,
           });
@@ -77,15 +80,14 @@ export const OptionControlsTest: Story = {
       }
     );
   },
-};
-OptionControlsTest.storyName = 'Playground option controls';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Labelling precedence in context
 // ──────────────────────────────────────────────────────────────
 
-export const LabellingTest: Story = {
-  ...Labelling,
+export const LabellingTest = meta.story({
+  ...Labelling.input,
   play: async ({ canvasElement, step }) => {
     const fields = await getComponents<TextField>(
       canvasElement,
@@ -182,10 +184,11 @@ export const LabellingTest: Story = {
       }
     );
   },
-};
+});
 
-export const StateStoriesTest: Story = {
-  ...Labelling,
+export const StateStoriesTest = meta.story({
+  name: 'Discoverable state stories',
+  ...Labelling.input,
   play: async ({ step }) => {
     await step('each state has its own discoverable story', () => {
       for (const name of [
@@ -196,16 +199,18 @@ export const StateStoriesTest: Story = {
         'Invalid',
         'Valid',
       ]) {
-        expect(TextFieldStories).toHaveProperty(`${name}.tags`, ['states']);
+        expect(TextFieldStories).toHaveProperty(`${name}.input.tags`, [
+          'states',
+        ]);
       }
       expect(TextFieldStories).not.toHaveProperty('States');
     });
   },
-};
-StateStoriesTest.storyName = 'Discoverable state stories';
+});
 
-export const LabelOverflowTest: Story = {
-  ...LabelOverflow,
+export const LabelOverflowTest = meta.story({
+  name: 'Constrained label overflow',
+  ...LabelOverflow.input,
   play: async ({ canvasElement, step }) => {
     const fields = await getComponents<TextField>(
       canvasElement,
@@ -257,15 +262,14 @@ export const LabelOverflowTest: Story = {
       }
     );
   },
-};
-LabelOverflowTest.storyName = 'Constrained label overflow';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Size-specific field widths
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     const fields = await getComponents<TextField>(
       canvasElement,
@@ -296,13 +300,13 @@ export const SizesTest: Story = {
       ).toBe('30px');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Invalid icon width reservation
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidWidthTest: Story = {
+export const InvalidWidthTest = meta.story({
   render: () => html`
     <div
       style="display: flex; flex-direction: column; align-items: flex-start; gap: 24px;"
@@ -393,14 +397,14 @@ export const InvalidWidthTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Invalid description/error wiring
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidStateTest: Story = {
-  ...Invalid,
+export const InvalidStateTest = meta.story({
+  ...Invalid.input,
   play: async ({ canvasElement, step }) => {
     const invalidField = await getComponent<TextField>(
       canvasElement,
@@ -467,10 +471,10 @@ export const InvalidStateTest: Story = {
       ).toBeNull();
     });
   },
-};
+});
 
-export const RequiredStateTest: Story = {
-  ...Required,
+export const RequiredStateTest = meta.story({
+  ...Required.input,
   play: async ({ canvasElement, step }) => {
     const field = await getComponent<TextField>(
       canvasElement,
@@ -495,14 +499,14 @@ export const RequiredStateTest: Story = {
       ).toBe('true');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: necessity indicator: icon vs label, required vs optional
 // ──────────────────────────────────────────────────────────────
 
-export const NecessityIndicatorTest: Story = {
-  ...NecessityIndicator,
+export const NecessityIndicatorTest = meta.story({
+  ...NecessityIndicator.input,
   play: async ({ canvasElement, step }) => {
     const fields = await getComponents<TextField>(
       canvasElement,
@@ -604,13 +608,14 @@ export const NecessityIndicatorTest: Story = {
       }
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: prefix slot renders as a leading affix inside the control
 // ──────────────────────────────────────────────────────────────
 
-export const PrefixTest: Story = {
+export const PrefixTest = meta.story({
+  name: 'Prefix',
   render: () => html`
     <swc-text-field accessible-label="Amount">
       <swc-avatar slot="prefix" alt=""></swc-avatar>
@@ -707,14 +712,14 @@ export const PrefixTest: Story = {
       );
     });
   },
-};
-PrefixTest.storyName = 'Prefix';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: host selection API delegates to the native input
 // ──────────────────────────────────────────────────────────────
 
-export const SelectionTest: Story = {
+export const SelectionTest = meta.story({
+  name: 'Selection',
   render: () => html`
     <swc-text-field
       accessible-label="Selection"
@@ -753,15 +758,14 @@ export const SelectionTest: Story = {
       ).toBe(5);
     });
   },
-};
-SelectionTest.storyName = 'Selection';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: accessible-describedby combines with a slotted description
 // ──────────────────────────────────────────────────────────────
 
-export const AccessibilityTest: Story = {
-  ...Accessibility,
+export const AccessibilityTest = meta.story({
+  ...Accessibility.input,
   play: async ({ canvasElement, step }) => {
     const fields = await getComponents<TextField>(
       canvasElement,
@@ -781,13 +785,14 @@ export const AccessibilityTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: placeholder, value, and focus bindings
 // ──────────────────────────────────────────────────────────────
 
-export const BindingsTest: Story = {
+export const BindingsTest = meta.story({
+  name: 'Bindings',
   render: () => html`
     <swc-text-field
       accessible-label="Username"
@@ -841,14 +846,14 @@ export const BindingsTest: Story = {
       ).toBe(input);
     });
   },
-};
-BindingsTest.storyName = 'Bindings';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: native keyboard and autofill hints
 // ──────────────────────────────────────────────────────────────
 
-export const InputHintsTest: Story = {
+export const InputHintsTest = meta.story({
+  name: 'Native input hints',
   render: () => html`
     <swc-text-field
       accessible-label="Contact"
@@ -887,14 +892,14 @@ export const InputHintsTest: Story = {
       expect(input).not.toHaveAttribute('autocomplete');
     });
   },
-};
-InputHintsTest.storyName = 'Native input hints';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Invalid enum values emit a DEBUG warning
 // ──────────────────────────────────────────────────────────────
 
-export const EnumValidationTest: Story = {
+export const EnumValidationTest = meta.story({
+  name: 'Enum validation',
   render: () => html`
     <span></span>
   `,
@@ -1000,14 +1005,13 @@ export const EnumValidationTest: Story = {
         })
     );
   },
-};
-EnumValidationTest.storyName = 'Enum validation';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Missing accessible-name DEBUG warning
 // ──────────────────────────────────────────────────────────────
 
-export const MissingAccessibleNameTest: Story = {
+export const MissingAccessibleNameTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -1026,13 +1030,14 @@ export const MissingAccessibleNameTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Placeholder-only name DEBUG warning
 // ──────────────────────────────────────────────────────────────
 
-export const PlaceholderOnlyNameTest: Story = {
+export const PlaceholderOnlyNameTest = meta.story({
+  name: 'Placeholder-only name',
   render: () => html`
     <span></span>
   `,
@@ -1082,14 +1087,14 @@ export const PlaceholderOnlyNameTest: Story = {
       })
     );
   },
-};
-PlaceholderOnlyNameTest.storyName = 'Placeholder-only name';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: aria-label / aria-labelledby on the host DEBUG warning
 // ──────────────────────────────────────────────────────────────
 
-export const HostAriaLabelWarningTest: Story = {
+export const HostAriaLabelWarningTest = meta.story({
+  name: 'Host aria-label warning',
   render: () => html`
     <span></span>
   `,
@@ -1111,8 +1116,7 @@ export const HostAriaLabelWarningTest: Story = {
       })
     );
   },
-};
-HostAriaLabelWarningTest.storyName = 'Host aria-label warning';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Conflicting label sources DEBUG warning (WCAG 2.5.3)
@@ -1122,7 +1126,7 @@ const CONFLICT_PHRASE =
   'sets both "accessible-labelledby" and "accessible-label"';
 const IGNORED_PHRASE = '"accessible-label" is ignored';
 
-export const LabelConflictTest: Story = {
+export const LabelConflictTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -1217,13 +1221,14 @@ export const LabelConflictTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Form participation via FieldAssociationController
 // ──────────────────────────────────────────────────────────────
 
-export const FormParticipationTest: Story = {
+export const FormParticipationTest = meta.story({
+  name: 'Form participation',
   render: () => html`
     <form>
       <swc-text-field
@@ -1289,8 +1294,7 @@ export const FormParticipationTest: Story = {
       }
     );
   },
-};
-FormParticipationTest.storyName = 'Form participation';
+});
 
 class UpdateTimingTextField extends TextField {
   public formValueAfterUpdate: FormDataEntryValue | null = null;
@@ -1307,7 +1311,8 @@ if (!customElements.get('test-text-field-update-timing')) {
   customElements.define('test-text-field-update-timing', UpdateTimingTextField);
 }
 
-export const FormUpdateTimingTest: Story = {
+export const FormUpdateTimingTest = meta.story({
+  name: 'Form value after super.update',
   render: () => html`
     <form>
       <test-text-field-update-timing
@@ -1326,10 +1331,10 @@ export const FormUpdateTimingTest: Story = {
     await field.updateComplete;
     expect(field.formValueAfterUpdate).toBe('Updated');
   },
-};
-FormUpdateTimingTest.storyName = 'Form value after super.update';
+});
 
-export const InputEventFormStateTest: Story = {
+export const InputEventFormStateTest = meta.story({
+  name: 'Form state during input events',
   render: () => html`
     <form>
       <swc-text-field name="username" required accessible-label="Username">
@@ -1411,15 +1416,15 @@ export const InputEventFormStateTest: Story = {
       expect(field.validationMessage).toBe('This username is unavailable.');
     });
   },
-};
-InputEventFormStateTest.storyName = 'Form state during input events';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Form state restoration
 // ──────────────────────────────────────────────────────────────
 
-export const FormStateRestoreTest: Story = {
-  ...FormParticipationTest,
+export const FormStateRestoreTest = meta.story({
+  name: 'Form state restoration',
+  ...FormParticipationTest.input,
   play: async ({ canvasElement, step }) => {
     const field = await getComponent<TextField>(
       canvasElement,
@@ -1491,15 +1496,15 @@ export const FormStateRestoreTest: Story = {
       }
     );
   },
-};
-FormStateRestoreTest.storyName = 'Form state restoration';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Application-controlled invalid state
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidContractTest: Story = {
-  ...FormParticipationTest,
+export const InvalidContractTest = meta.story({
+  name: 'Application-controlled invalid state',
+  ...FormParticipationTest.input,
   play: async ({ canvasElement, step }) => {
     const field = await getComponent<TextField>(
       canvasElement,
@@ -1587,15 +1592,15 @@ export const InvalidContractTest: Story = {
       }
     );
   },
-};
-InvalidContractTest.storyName = 'Application-controlled invalid state';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Slot-backed validation
 // ──────────────────────────────────────────────────────────────
 
-export const SlottedErrorLifecycleTest: Story = {
-  ...FormParticipationTest,
+export const SlottedErrorLifecycleTest = meta.story({
+  name: 'Slotted error lifecycle',
+  ...FormParticipationTest.input,
   play: async ({ canvasElement, step }) => {
     const field = await getComponent<TextField>(
       canvasElement,
@@ -1679,11 +1684,11 @@ export const SlottedErrorLifecycleTest: Story = {
       expect(events).toEqual([]);
     });
   },
-};
-SlottedErrorLifecycleTest.storyName = 'Slotted error lifecycle';
+});
 
-export const SlotBackedValidationTest: Story = {
-  ...FormParticipationTest,
+export const SlotBackedValidationTest = meta.story({
+  name: 'Slot-backed validation',
+  ...FormParticipationTest.input,
   play: async ({ canvasElement, step }) => {
     const field = await getComponent<TextField>(
       canvasElement,
@@ -1763,11 +1768,11 @@ export const SlotBackedValidationTest: Story = {
       expect(field.validationMessage).toBe('Updated while disconnected.');
     });
   },
-};
-SlotBackedValidationTest.storyName = 'Slot-backed validation';
+});
 
-export const ValidationSourcesTest: Story = {
-  ...FormParticipationTest,
+export const ValidationSourcesTest = meta.story({
+  name: 'Native and authored validation sources',
+  ...FormParticipationTest.input,
   play: async ({ canvasElement, step }) => {
     const field = await getComponent<TextField>(
       canvasElement,
@@ -1821,10 +1826,10 @@ export const ValidationSourcesTest: Story = {
       }
     );
   },
-};
-ValidationSourcesTest.storyName = 'Native and authored validation sources';
+});
 
-export const BeforeRenderErrorTextTest: Story = {
+export const BeforeRenderErrorTextTest = meta.story({
+  name: 'Error text before first render',
   render: () => html`
     <span></span>
   `,
@@ -1851,10 +1856,10 @@ export const BeforeRenderErrorTextTest: Story = {
       }
     });
   },
-};
-BeforeRenderErrorTextTest.storyName = 'Error text before first render';
+});
 
-export const DisabledStateTest: Story = {
+export const DisabledStateTest = meta.story({
+  name: 'Disabled state',
   render: () => html`
     <form>
       <fieldset>
@@ -1972,10 +1977,9 @@ export const DisabledStateTest: Story = {
       }
     );
   },
-};
-DisabledStateTest.storyName = 'Disabled state';
+});
 
-export const DisabledClickSuppressionTest: Story = {
+export const DisabledClickSuppressionTest = meta.story({
   render: () => html`
     <fieldset>
       <swc-text-field
@@ -2042,9 +2046,10 @@ export const DisabledClickSuppressionTest: Story = {
       expect(hostClick).toHaveBeenCalledTimes(1);
     });
   },
-};
+});
 
-export const ChangeEventTest: Story = {
+export const ChangeEventTest = meta.story({
+  name: 'Change event',
   render: () => html`
     <swc-text-field accessible-label="Username"></swc-text-field>
   `,
@@ -2066,14 +2071,14 @@ export const ChangeEventTest: Story = {
       expect(heard, 'host emits a change event').toBe(true);
     });
   },
-};
-ChangeEventTest.storyName = 'Change event';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Native implicit form submission
 // ──────────────────────────────────────────────────────────────
 
-export const ImplicitSubmitTest: Story = {
+export const ImplicitSubmitTest = meta.story({
+  name: 'Implicit submission',
   render: () => html`
     <button
       type="submit"
@@ -2211,10 +2216,10 @@ export const ImplicitSubmitTest: Story = {
       image.remove();
     });
   },
-};
-ImplicitSubmitTest.storyName = 'Implicit submission';
+});
 
-export const ImplicitSubmitWithoutButtonTest: Story = {
+export const ImplicitSubmitWithoutButtonTest = meta.story({
+  name: 'Implicit submission without a button',
   render: () => html`
     <form>
       <swc-text-field
@@ -2292,15 +2297,14 @@ export const ImplicitSubmitWithoutButtonTest: Story = {
       }
     );
   },
-};
-ImplicitSubmitWithoutButtonTest.storyName =
-  'Implicit submission without a button';
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Native single-line value sanitization
 // ──────────────────────────────────────────────────────────────
 
-export const ValueSanitizationTest: Story = {
+export const ValueSanitizationTest = meta.story({
+  name: 'Native value sanitization',
   render: () => html`
     <form>
       <swc-text-field
@@ -2378,5 +2382,4 @@ export const ValueSanitizationTest: Story = {
       }
     );
   },
-};
-ValueSanitizationTest.storyName = 'Native value sanitization';
+});

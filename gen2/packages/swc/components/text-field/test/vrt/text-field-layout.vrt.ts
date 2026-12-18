@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 
@@ -21,16 +20,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Text field/Text field VRT',
   component: 'swc-text-field',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -73,7 +71,7 @@ const layoutContent = () => html`
 // A text field is a fluid, block-level control, so its host box should match
 // the rendered field in every flex and grid context an app is likely to place
 // it in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

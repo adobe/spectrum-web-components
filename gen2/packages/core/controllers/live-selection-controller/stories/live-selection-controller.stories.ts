@@ -11,11 +11,12 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import type { LiveSelectionMode } from '@adobe/spectrum-wc-core/controllers.js';
 
 import './demo-hosts.js';
+
+import preview from '../../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -48,7 +49,7 @@ const argTypes = {
  * Use it for patterns like accordions and disclosure groups where items are
  * self-contained and the host does not cache selection centrally.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Live selection controller',
   component: 'demo-live-selection-group',
   args,
@@ -72,33 +73,34 @@ const meta: Meta = {
     },
   },
   tags: ['controller'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: { mode: 'single' },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: { mode: 'single' },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const SingleMode: Story = {
+export const SingleMode = meta.story({
+  name: 'Single mode',
   render: () => html`
     <demo-live-selection-group mode="single">
       <demo-live-selection-item label="Section A">
@@ -113,10 +115,10 @@ export const SingleMode: Story = {
     </demo-live-selection-group>
   `,
   tags: ['behaviors'],
-};
-SingleMode.storyName = 'Single mode';
+});
 
-export const MultipleMode: Story = {
+export const MultipleMode = meta.story({
+  name: 'Multiple mode',
   render: () => html`
     <demo-live-selection-group mode="multiple">
       <demo-live-selection-item label="Section A" open>
@@ -131,10 +133,10 @@ export const MultipleMode: Story = {
     </demo-live-selection-group>
   `,
   tags: ['behaviors'],
-};
-MultipleMode.storyName = 'Multiple mode';
+});
 
-export const CanceledEvent: Story = {
+export const CanceledEvent = meta.story({
+  name: 'Canceled event',
   render: () => {
     const group = document.createElement('demo-live-selection-group');
     group.mode = 'single';
@@ -159,8 +161,7 @@ export const CanceledEvent: Story = {
     return group;
   },
   tags: ['behaviors'],
-};
-CanceledEvent.storyName = 'Canceled event';
+});
 
 function switchToSingle(): void {
   const group = document.getElementById('refresh-group') as HTMLElement & {
@@ -178,7 +179,8 @@ function switchToMultiple(): void {
   group.mode = 'multiple';
 }
 
-export const ProgrammaticRefresh: Story = {
+export const ProgrammaticRefresh = meta.story({
+  name: 'Programmatic refresh',
   render: () => html`
     <div style="display: flex; flex-direction: column; gap: 12px;">
       <demo-live-selection-group id="refresh-group" mode="multiple">
@@ -201,14 +203,13 @@ export const ProgrammaticRefresh: Story = {
     </div>
   `,
   tags: ['behaviors'],
-};
-ProgrammaticRefresh.storyName = 'Programmatic refresh';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <demo-live-selection-group
       mode="single"
@@ -229,4 +230,4 @@ export const Accessibility: Story = {
     </demo-live-selection-group>
   `,
   tags: ['a11y'],
-};
+});

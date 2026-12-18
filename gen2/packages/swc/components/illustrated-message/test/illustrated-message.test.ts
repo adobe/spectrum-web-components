@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
   getComponents,
@@ -24,31 +23,33 @@ import { IllustratedMessage } from '@adobe/spectrum-wc/components/illustrated-me
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import {
   Actions,
   IllustrationAccessibility,
+  meta as storyMeta,
   Orientation,
   Overview,
   Sizes,
 } from '../stories/illustrated-message.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Illustrated message/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const illustratedMessage = await getComponent<IllustratedMessage>(
       canvasElement,
@@ -66,9 +67,9 @@ export const OverviewTest: Story = {
       expect(headingInShadow, 'no heading element in shadow DOM').toBeNull();
     });
   },
-};
+});
 
-export const DefaultValuesTest: Story = {
+export const DefaultValuesTest = meta.story({
   render: () => html`
     <swc-illustrated-message></swc-illustrated-message>
   `,
@@ -100,14 +101,14 @@ export const DefaultValuesTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyMutationTest: Story = {
-  ...Overview,
+export const PropertyMutationTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const illustratedMessage = await getComponent<IllustratedMessage>(
       canvasElement,
@@ -159,13 +160,13 @@ export const PropertyMutationTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Slots
 // ──────────────────────────────────────────────────────────────
 
-export const DefaultSlotIllustrationTest: Story = {
+export const DefaultSlotIllustrationTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <svg
@@ -205,9 +206,9 @@ export const DefaultSlotIllustrationTest: Story = {
       }
     );
   },
-};
+});
 
-export const IllustrationWrapperCollapsesWhenEmptyTest: Story = {
+export const IllustrationWrapperCollapsesWhenEmptyTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <h2 slot="heading">Heading</h2>
@@ -231,9 +232,9 @@ export const IllustrationWrapperCollapsesWhenEmptyTest: Story = {
       }
     );
   },
-};
+});
 
-export const DescriptionWrapperCollapsesWhenEmptyTest: Story = {
+export const DescriptionWrapperCollapsesWhenEmptyTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <h2 slot="heading">Heading</h2>
@@ -281,9 +282,9 @@ export const DescriptionWrapperCollapsesWhenEmptyTest: Story = {
       );
     });
   },
-};
+});
 
-export const DescriptionSlotTest: Story = {
+export const DescriptionSlotTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <h2 slot="heading">Heading</h2>
@@ -310,9 +311,9 @@ export const DescriptionSlotTest: Story = {
       }
     );
   },
-};
+});
 
-export const HeadingSlotValidElementsTest: Story = {
+export const HeadingSlotValidElementsTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <h2 slot="heading">Heading test</h2>
@@ -341,13 +342,13 @@ export const HeadingSlotValidElementsTest: Story = {
       );
     }
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Actions slot
 // ──────────────────────────────────────────────────────────────
 
-export const ActionsSizePropagationTest: Story = {
+export const ActionsSizePropagationTest = meta.story({
   render: () => html`
     <swc-illustrated-message size="l">
       <h2 slot="heading">Heading</h2>
@@ -370,10 +371,10 @@ export const ActionsSizePropagationTest: Story = {
       }
     );
   },
-};
+});
 
-export const ActionsSizeChangeTest: Story = {
-  ...Actions,
+export const ActionsSizeChangeTest = meta.story({
+  ...Actions.input,
   play: async ({ canvasElement, step }) => {
     const elements = await getComponents<IllustratedMessage>(
       canvasElement,
@@ -423,9 +424,9 @@ export const ActionsSizeChangeTest: Story = {
       }
     );
   },
-};
+});
 
-export const ActionsInvalidSizeTest: Story = {
+export const ActionsInvalidSizeTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <h2 slot="heading">Heading</h2>
@@ -467,9 +468,9 @@ export const ActionsInvalidSizeTest: Story = {
         })
     );
   },
-};
+});
 
-export const ActionsDynamicSlotTest: Story = {
+export const ActionsDynamicSlotTest = meta.story({
   render: () => html`
     <swc-illustrated-message size="s">
       <h2 slot="heading">Heading</h2>
@@ -517,14 +518,14 @@ export const ActionsDynamicSlotTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     const elements = await getComponents<IllustratedMessage>(
       canvasElement,
@@ -550,10 +551,10 @@ export const SizesTest: Story = {
       }
     );
   },
-};
+});
 
-export const OrientationTest: Story = {
-  ...Orientation,
+export const OrientationTest = meta.story({
+  ...Orientation.input,
   play: async ({ canvasElement, step }) => {
     const elements = await getComponents<IllustratedMessage>(
       canvasElement,
@@ -585,10 +586,10 @@ export const OrientationTest: Story = {
       }
     );
   },
-};
+});
 
-export const IllustrationAccessibilityTest: Story = {
-  ...IllustrationAccessibility,
+export const IllustrationAccessibilityTest = meta.story({
+  ...IllustrationAccessibility.input,
   play: async ({ canvasElement, step }) => {
     const elements = await getComponents<IllustratedMessage>(
       canvasElement,
@@ -623,13 +624,13 @@ export const IllustrationAccessibilityTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const ValidSizeNoWarningTest: Story = {
+export const ValidSizeNoWarningTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <h2 slot="heading">Test</h2>
@@ -662,9 +663,9 @@ export const ValidSizeNoWarningTest: Story = {
       );
     }
   },
-};
+});
 
-export const InvalidSizeWarningTest: Story = {
+export const InvalidSizeWarningTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <h2 slot="heading">Test</h2>
@@ -692,9 +693,9 @@ export const InvalidSizeWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidOrientationNoWarningTest: Story = {
+export const ValidOrientationNoWarningTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <h2 slot="heading">Test</h2>
@@ -730,9 +731,9 @@ export const ValidOrientationNoWarningTest: Story = {
       );
     }
   },
-};
+});
 
-export const InvalidOrientationWarningTest: Story = {
+export const InvalidOrientationWarningTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <h2 slot="heading">Test</h2>
@@ -760,9 +761,9 @@ export const InvalidOrientationWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const HeadingSlotInvalidElementWarningTest: Story = {
+export const HeadingSlotInvalidElementWarningTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <div slot="heading">Not a heading</div>
@@ -810,9 +811,9 @@ export const HeadingSlotInvalidElementWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const HeadingSlotEmptyNoWarningTest: Story = {
+export const HeadingSlotEmptyNoWarningTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <h2 slot="heading">Initial heading</h2>
@@ -848,9 +849,9 @@ export const HeadingSlotEmptyNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const HeadingSlotMultipleWarningTest: Story = {
+export const HeadingSlotMultipleWarningTest = meta.story({
   render: () => html`
     <swc-illustrated-message>
       <h2 slot="heading">First heading</h2>
@@ -896,4 +897,4 @@ export const HeadingSlotMultipleWarningTest: Story = {
       })
     );
   },
-};
+});

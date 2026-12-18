@@ -11,7 +11,7 @@
  */
 
 import { html, nothing, type TemplateResult } from 'lit';
-import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
+import type { Args } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import { TEXT_FIELD_STATUSES } from '@adobe/spectrum-wc-core/components/text-field/TextField.types.js';
@@ -20,6 +20,8 @@ import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 import '@adobe/spectrum-wc-icons/swc-icon-mention.js';
 
+import preview from '../../../.storybook/preview';
+
 // ────────────────
 //    METADATA
 // ────────────────
@@ -27,7 +29,7 @@ import '@adobe/spectrum-wc-icons/swc-icon-mention.js';
 /**
  * A single-line text field for entering and editing text.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Text field',
   component: 'swc-text-field',
   args: {
@@ -51,9 +53,9 @@ const meta: Meta = {
     },
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -116,19 +118,19 @@ const renderTextField = (args: Args) => html`
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     'label-slot': 'Name',
     placeholder: 'Enter your full name',
   },
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     'label-slot': 'Name',
@@ -139,13 +141,13 @@ export const Overview: Story = {
     // Demo layout only, not part of the component API.
     style: { table: { disable: true }, control: false },
   },
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <swc-text-field autocomplete="email" style="inline-size: 220px;">
       <span slot="label">Email address</span>
@@ -167,13 +169,13 @@ export const Anatomy: Story = {
       'align-items': 'flex-start',
     },
   },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Labelling: Story = {
+export const Labelling = meta.story({
   render: () => html`
     <div
       style="display: flex; flex-direction: column; gap: 24px; inline-size: 100%; max-inline-size: 28rem;"
@@ -326,9 +328,9 @@ export const Labelling: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     <div
       style="display: flex; flex-direction: column; gap: 20px; max-inline-size: 360px;"
@@ -358,9 +360,10 @@ export const Sizes: Story = {
       'inline-size': '220px',
     },
   },
-};
+});
 
-export const LabelPositions: Story = {
+export const LabelPositions = meta.story({
+  name: 'Label positions',
   render: () => html`
     <swc-text-field label-position="top">
       <span slot="label">Label on top</span>
@@ -376,10 +379,10 @@ export const LabelPositions: Story = {
       'inline-size': '220px',
     },
   },
-};
-LabelPositions.storyName = 'Label positions';
+});
 
-export const NecessityIndicator: Story = {
+export const NecessityIndicator = meta.story({
+  name: 'Necessity indicator',
   render: () => html`
     <swc-text-field required necessity-indicator="icon">
       <span slot="label">Email address</span>
@@ -398,10 +401,9 @@ export const NecessityIndicator: Story = {
       'inline-size': '220px',
     },
   },
-};
-NecessityIndicator.storyName = 'Necessity indicator';
+});
 
-export const Prefix: Story = {
+export const Prefix = meta.story({
   render: () => html`
     <swc-text-field placeholder="example.com">
       <span slot="label">URL</span>
@@ -427,13 +429,13 @@ export const Prefix: Story = {
       'inline-size': '220px',
     },
   },
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const Default: Story = {
+export const Default = meta.story({
   args: {
     'label-slot': 'Full name',
   },
@@ -441,9 +443,9 @@ export const Default: Story = {
   parameters: {
     styles: { 'inline-size': '220px' },
   },
-};
+});
 
-export const Required: Story = {
+export const Required = meta.story({
   args: {
     required: true,
     'label-slot': 'Full name',
@@ -452,9 +454,9 @@ export const Required: Story = {
   parameters: {
     styles: { 'inline-size': '220px' },
   },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: renderTextField,
   args: {
     'field-status': 'disabled',
@@ -465,9 +467,10 @@ export const Disabled: Story = {
   parameters: {
     styles: { 'inline-size': '220px' },
   },
-};
+});
 
-export const ReadOnly: Story = {
+export const ReadOnly = meta.story({
+  name: 'Read-only',
   render: renderTextField,
   args: {
     'field-status': 'readonly',
@@ -478,10 +481,9 @@ export const ReadOnly: Story = {
   parameters: {
     styles: { 'inline-size': '220px' },
   },
-};
-ReadOnly.storyName = 'Read-only';
+});
 
-export const Invalid: Story = {
+export const Invalid = meta.story({
   render: (args) => html`
     ${captioned(
       html`
@@ -527,9 +529,9 @@ export const Invalid: Story = {
   parameters: {
     flexLayout: 'column-center',
   },
-};
+});
 
-export const Valid: Story = {
+export const Valid = meta.story({
   render: renderTextField,
   args: {
     'field-status': 'valid',
@@ -540,13 +542,14 @@ export const Valid: Story = {
   parameters: {
     styles: { 'inline-size': '220px' },
   },
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const LabelOverflow: Story = {
+export const LabelOverflow = meta.story({
+  name: 'Label overflow',
   render: () => html`
     ${captioned(
       html`
@@ -601,14 +604,13 @@ export const LabelOverflow: Story = {
       gap: 'var(--swc-spacing-200)',
     },
   },
-};
-LabelOverflow.storyName = 'Label overflow';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => {
     // Muted captions so each external describedby element reads as part of its
     // own example.
@@ -648,4 +650,4 @@ export const Accessibility: Story = {
     `;
   },
   tags: ['a11y'],
-};
+});

@@ -11,10 +11,11 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../suggestion-item/swc-suggestion-item.js';
 import '../swc-suggestion-group.js';
+
+import preview from '../../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -30,7 +31,7 @@ const threeSuggestionItems =
  * Follow-up suggestion group for an AI response.
  * Put one or more `<swc-suggestion-item>` elements in the default slot.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Suggestion group',
   component: 'swc-suggestion-group',
   args: {
@@ -45,44 +46,44 @@ const meta: Meta = {
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
 export { meta };
-export default meta;
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORY
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   args: {
     'heading-slot': '<h3 slot="heading">What would you like to do next?</h3>',
     'default-slot': threeSuggestionItems,
   },
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const SuggestionCount: Story = {
+export const SuggestionCount = meta.story({
+  name: 'Suggestion count',
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:32px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -127,10 +128,9 @@ export const SuggestionCount: Story = {
     </div>
   `,
   tags: ['options'],
-};
-SuggestionCount.storyName = 'Suggestion count';
+});
 
-export const Heading: Story = {
+export const Heading = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:32px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -164,16 +164,16 @@ export const Heading: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORY
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   args: {
     'heading-slot': '<h3 slot="heading">What would you like to do next?</h3>',
     'default-slot': threeSuggestionItems,
   },
   tags: ['a11y'],
-};
+});

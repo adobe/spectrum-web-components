@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-conversation-thread.js';
 import '../../../conversation-turn/swc-conversation-turn.js';
@@ -26,19 +25,18 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Conversation thread/Conversation thread VRT',
   component: 'swc-conversation-thread',
   tags: ['dev'],
   // Snapshot-only; without explicit argTypes the auto-generated controls also
   // surface private internals, so drop the panel.
   parameters: { controls: { disable: true } },
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -178,7 +176,7 @@ const permutationContent = () => html`
 // Light/ltr and dark/rtl in one snapshot. Column direction is unchanged in
 // RTL; the rtl pass still covers child alignment inherited through the
 // thread's full-width column.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
@@ -193,4 +191,4 @@ export const Permutations: Story = {
       },
     },
   },
-};
+});

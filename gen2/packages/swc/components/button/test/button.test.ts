@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   ensureDocumentHasFocus,
   getComponent,
@@ -31,7 +30,9 @@ import {
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc-icons/swc-icon-add.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/button.stories.js';
+import {
   Accessibility,
   Anatomy,
   Outline,
@@ -41,22 +42,22 @@ import meta, {
   Variants,
 } from '../stories/button.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Button/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // SECTION 1: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<Button>(canvasElement, 'swc-button');
 
@@ -108,14 +109,14 @@ export const OverviewTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // SECTION 2: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyMutationTest: Story = {
-  ...Overview,
+export const PropertyMutationTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<Button>(canvasElement, 'swc-button');
 
@@ -199,9 +200,9 @@ export const PropertyMutationTest: Story = {
       }
     );
   },
-};
+});
 
-export const AccessibleLabelTest: Story = {
+export const AccessibleLabelTest = meta.story({
   render: () => html`
     <swc-button>Save</swc-button>
   `,
@@ -243,9 +244,9 @@ export const AccessibleLabelTest: Story = {
       }
     );
   },
-};
+});
 
-export const PendingAriaAttributesTest: Story = {
+export const PendingAriaAttributesTest = meta.story({
   render: () => html`
     <swc-button>Save</swc-button>
   `,
@@ -308,9 +309,9 @@ export const PendingAriaAttributesTest: Story = {
       }
     );
   },
-};
+});
 
-export const InvalidSizeTest: Story = {
+export const InvalidSizeTest = meta.story({
   render: () => html`
     <swc-button size="M">Uppercase</swc-button>
     <swc-button size="banana">Invalid</swc-button>
@@ -362,14 +363,14 @@ export const InvalidSizeTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // SECTION 3: Slots
 // ──────────────────────────────────────────────────────────────
 
-export const AnatomyTest: Story = {
-  ...Anatomy,
+export const AnatomyTest = meta.story({
+  ...Anatomy.input,
   play: async ({ canvasElement, step }) => {
     const buttons = await getComponents<Button>(canvasElement, 'swc-button');
 
@@ -412,14 +413,14 @@ export const AnatomyTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // SECTION 4: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     await step('renders all valid sizes', async () => {
       for (const size of BUTTON_VALID_SIZES) {
@@ -431,10 +432,10 @@ export const SizesTest: Story = {
       }
     });
   },
-};
+});
 
-export const VariantsTest: Story = {
-  ...Variants,
+export const VariantsTest = meta.story({
+  ...Variants.input,
   play: async ({ canvasElement, step }) => {
     await step('renders all valid variants', async () => {
       for (const variant of BUTTON_VARIANTS) {
@@ -448,10 +449,10 @@ export const VariantsTest: Story = {
       }
     });
   },
-};
+});
 
-export const OutlineTest: Story = {
-  ...Outline,
+export const OutlineTest = meta.story({
+  ...Outline.input,
   play: async ({ canvasElement, step }) => {
     await step(
       'reflects fill-style="outline" on primary and secondary variants',
@@ -471,9 +472,9 @@ export const OutlineTest: Story = {
       }
     );
   },
-};
+});
 
-export const StaticColorsTest: Story = {
+export const StaticColorsTest = meta.story({
   render: () => html`
     ${BUTTON_STATIC_COLORS.map(
       (color) => html`
@@ -501,10 +502,10 @@ export const StaticColorsTest: Story = {
       }
     );
   },
-};
+});
 
-export const StatesTest: Story = {
-  ...States,
+export const StatesTest = meta.story({
+  ...States.input,
   play: async ({ canvasElement, step }) => {
     const buttons = await getComponents<Button>(canvasElement, 'swc-button');
     const [defaultButton, disabledButton, pendingButton] = buttons;
@@ -563,9 +564,9 @@ export const StatesTest: Story = {
       }
     );
   },
-};
+});
 
-export const DisabledBehaviorTest: Story = {
+export const DisabledBehaviorTest = meta.story({
   render: () => html`
     <swc-button disabled>
       <swc-icon-add slot="icon"></swc-icon-add>
@@ -609,9 +610,9 @@ export const DisabledBehaviorTest: Story = {
       }
     );
   },
-};
+});
 
-export const IconOnlyPendingAriaTest: Story = {
+export const IconOnlyPendingAriaTest = meta.story({
   render: () => html`
     <swc-button accessible-label="Add item" pending>
       <swc-icon-add slot="icon"></swc-icon-add>
@@ -635,9 +636,9 @@ export const IconOnlyPendingAriaTest: Story = {
       }
     );
   },
-};
+});
 
-export const PendingBehaviorTest: Story = {
+export const PendingBehaviorTest = meta.story({
   render: () => html`
     <swc-button pending>Save</swc-button>
   `,
@@ -673,10 +674,10 @@ export const PendingBehaviorTest: Story = {
       );
     });
   },
-};
+});
 
-export const AccessibilityTest: Story = {
-  ...Accessibility,
+export const AccessibilityTest = meta.story({
+  ...Accessibility.input,
   play: async ({ canvasElement, step }) => {
     const buttons = await getComponents<Button>(canvasElement, 'swc-button');
     const [labeledButton, iconOnlyButton, pendingButton] = buttons;
@@ -718,9 +719,9 @@ export const AccessibilityTest: Story = {
       }
     );
   },
-};
+});
 
-export const HostListenersTest: Story = {
+export const HostListenersTest = meta.story({
   render: () => html`
     <swc-button>Focus me</swc-button>
   `,
@@ -743,13 +744,13 @@ export const HostListenersTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // SECTION 5: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidVariantWarningTest: Story = {
+export const InvalidVariantWarningTest = meta.story({
   render: () => html`
     <swc-button>Label</swc-button>
   `,
@@ -772,9 +773,9 @@ export const InvalidVariantWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidVariantNoWarningTest: Story = {
+export const ValidVariantNoWarningTest = meta.story({
   render: () => html`
     <swc-button>Label</swc-button>
   `,
@@ -793,9 +794,9 @@ export const ValidVariantNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidFillStyleWarningTest: Story = {
+export const InvalidFillStyleWarningTest = meta.story({
   render: () => html`
     <swc-button>Label</swc-button>
   `,
@@ -818,9 +819,9 @@ export const InvalidFillStyleWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidStaticColorWarningTest: Story = {
+export const InvalidStaticColorWarningTest = meta.story({
   render: () => html`
     <swc-button>Label</swc-button>
   `,
@@ -864,9 +865,9 @@ export const InvalidStaticColorWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const OutlineUnsupportedVariantWarningTest: Story = {
+export const OutlineUnsupportedVariantWarningTest = meta.story({
   render: () => html`
     <swc-button fill-style="outline">Label</swc-button>
   `,
@@ -909,9 +910,9 @@ export const OutlineUnsupportedVariantWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const StaticColorUnsupportedVariantWarningTest: Story = {
+export const StaticColorUnsupportedVariantWarningTest = meta.story({
   render: () => html`
     <swc-button static-color="white">Label</swc-button>
   `,
@@ -950,9 +951,9 @@ export const StaticColorUnsupportedVariantWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const PendingAndDisabledWarningTest: Story = {
+export const PendingAndDisabledWarningTest = meta.story({
   render: () => html`
     <swc-button pending disabled>Label</swc-button>
   `,
@@ -977,9 +978,9 @@ export const PendingAndDisabledWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const IconOnlyMissingLabelWarningTest: Story = {
+export const IconOnlyMissingLabelWarningTest = meta.story({
   render: () => html`
     <swc-button>
       <swc-icon-add slot="icon"></swc-icon-add>
@@ -1008,9 +1009,9 @@ export const IconOnlyMissingLabelWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const LabelSlotUpdatesDynamicallyTest: Story = {
+export const LabelSlotUpdatesDynamicallyTest = meta.story({
   render: () => html`
     <swc-button>
       <swc-icon-add slot="icon"></swc-icon-add>
@@ -1052,4 +1053,4 @@ export const LabelSlotUpdatesDynamicallyTest: Story = {
         })
     );
   },
-};
+});

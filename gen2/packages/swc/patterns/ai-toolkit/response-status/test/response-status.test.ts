@@ -11,36 +11,36 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import '../swc-response-status.js';
 
+import preview from '../../../../.storybook/preview';
 import { ResponseStatusStep } from '../response-status-step/ResponseStatusStep.js';
 import { ResponseStatus } from '../ResponseStatus.js';
 import {
   LongDescription,
-  meta,
+  meta as storyMeta,
   Playground,
 } from '../stories/response-status.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'AI Toolkit/Response status/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 type TestResponseStatus = ResponseStatus;
 
-export const PlaygroundLabelControlTest: Story = {
-  ...Playground,
+export const PlaygroundLabelControlTest = meta.story({
+  ...Playground.input,
   args: {
-    ...Playground.args,
+    ...Playground.input.args,
     'label-slot': 'Reviewing uploaded documents',
   },
   play: async ({ canvasElement }) => {
@@ -57,10 +57,10 @@ export const PlaygroundLabelControlTest: Story = {
       ).toBe('Reviewing uploaded documents');
     });
   },
-};
+});
 
-export const PlaygroundDisclosureLabelTest: Story = {
-  ...Playground,
+export const PlaygroundDisclosureLabelTest = meta.story({
+  ...Playground.input,
   play: async ({ canvasElement }) => {
     const el = await getComponent<TestResponseStatus>(
       canvasElement,
@@ -87,12 +87,12 @@ export const PlaygroundDisclosureLabelTest: Story = {
     await userEvent.click(button as HTMLButtonElement);
     await expectLabel('Searching repositories for Europe trips');
   },
-};
+});
 
-export const PlaygroundCompleteStatusTest: Story = {
-  ...Playground,
+export const PlaygroundCompleteStatusTest = meta.story({
+  ...Playground.input,
   args: {
-    ...Playground.args,
+    ...Playground.input.args,
     status: 'complete',
   },
   play: async ({ canvasElement }) => {
@@ -115,12 +115,12 @@ export const PlaygroundCompleteStatusTest: Story = {
       ).toEqual(['complete', 'complete', 'complete', 'complete']);
     });
   },
-};
+});
 
-export const PlaygroundStoppedStatusTest: Story = {
-  ...Playground,
+export const PlaygroundStoppedStatusTest = meta.story({
+  ...Playground.input,
   args: {
-    ...Playground.args,
+    ...Playground.input.args,
     status: 'stopped',
   },
   play: async ({ canvasElement }) => {
@@ -143,7 +143,7 @@ export const PlaygroundStoppedStatusTest: Story = {
       ).toEqual(['complete', 'complete', 'stopped']);
     });
   },
-};
+});
 
 // A step's label/description are projected through a `<slot>`, so
 // `.textContent` (raw-tree only) reads empty, and `.innerText` is gated by
@@ -216,7 +216,7 @@ const activeStepFallbackMarkup = html`
   </swc-response-status>
 `;
 
-export const StatusApiTest: Story = {
+export const StatusApiTest = meta.story({
   render: () => html`
     <swc-response-status></swc-response-status>
   `,
@@ -333,9 +333,9 @@ export const StatusApiTest: Story = {
       })
     );
   },
-};
+});
 
-export const FirstStepTransitionTest: Story = {
+export const FirstStepTransitionTest = meta.story({
   render: () => html`
     <swc-response-status status="active">
       <span slot="label">Generating response</span>
@@ -389,9 +389,9 @@ export const FirstStepTransitionTest: Story = {
       expect(el.open).toBe(false);
     });
   },
-};
+});
 
-export const DynamicLabelTest: Story = {
+export const DynamicLabelTest = meta.story({
   render: () => agenticMarkup,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<TestResponseStatus>(
@@ -438,9 +438,9 @@ export const DynamicLabelTest: Story = {
       }
     );
   },
-};
+});
 
-export const StepApiTest: Story = {
+export const StepApiTest = meta.story({
   render: () => activeStepFallbackMarkup,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<TestResponseStatus>(
@@ -538,9 +538,9 @@ export const StepApiTest: Story = {
       })
     );
   },
-};
+});
 
-export const AgenticApiTest: Story = {
+export const AgenticApiTest = meta.story({
   render: () => agenticMarkup,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<TestResponseStatus>(
@@ -647,9 +647,9 @@ export const AgenticApiTest: Story = {
       expect(captured?.composed).toBe(true);
     });
   },
-};
+});
 
-export const StepDisclosureTest: Story = {
+export const StepDisclosureTest = meta.story({
   render: () => agenticMarkup,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<TestResponseStatus>(
@@ -780,14 +780,14 @@ export const StepDisclosureTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Overflowing step details get a focusable scroll region
 // ──────────────────────────────────────────────────────────────
 
-export const DetailOverflowVisibilityTest: Story = {
-  ...LongDescription,
+export const DetailOverflowVisibilityTest = meta.story({
+  ...LongDescription.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<TestResponseStatus>(
       canvasElement,
@@ -978,14 +978,14 @@ export const DetailOverflowVisibilityTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Growing a description while its step is already open updates the
 // overflow fade/focusability without requiring a close/reopen
 // ──────────────────────────────────────────────────────────────
 
-export const DescriptionOverflowUpdatesTest: Story = {
+export const DescriptionOverflowUpdatesTest = meta.story({
   parameters: {
     // reason: renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
@@ -1052,13 +1052,13 @@ export const DescriptionOverflowUpdatesTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: A slotted `<pre>` toggles the step's code styling on and off
 // ──────────────────────────────────────────────────────────────
 
-export const StepCodeToggleTest: Story = {
+export const StepCodeToggleTest = meta.story({
   parameters: {
     // reason: renders swc-response-status-step without a list parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
@@ -1130,13 +1130,13 @@ export const StepCodeToggleTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Completed header label remains readable at narrow widths
 // ──────────────────────────────────────────────────────────────
 
-export const HeaderLabelWrapTest: Story = {
+export const HeaderLabelWrapTest = meta.story({
   render: () => html`
     <div style="inline-size: 160px;">
       <swc-response-status status="complete">
@@ -1207,13 +1207,13 @@ export const HeaderLabelWrapTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Completed disclosure labels truncate at one line
 // ──────────────────────────────────────────────────────────────
 
-export const CompletedDisclosureLabelTest: Story = {
+export const CompletedDisclosureLabelTest = meta.story({
   render: () => html`
     <div style="inline-size: 240px;">
       <swc-response-status status="complete" open>
@@ -1249,13 +1249,13 @@ export const CompletedDisclosureLabelTest: Story = {
       });
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Agentic status width scales with its parent container
 // ──────────────────────────────────────────────────────────────
 
-export const AgenticWidthTest: Story = {
+export const AgenticWidthTest = meta.story({
   render: () => html`
     <div
       class="width-test-container"
@@ -1295,13 +1295,13 @@ export const AgenticWidthTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Loader pauses on disconnect and resumes on reconnect
 // ──────────────────────────────────────────────────────────────
 
-export const LoaderReconnectTest: Story = {
+export const LoaderReconnectTest = meta.story({
   render: () => html`
     <swc-response-status status="active"></swc-response-status>
   `,
@@ -1324,13 +1324,13 @@ export const LoaderReconnectTest: Story = {
 
     expect(loader()?.hasAttribute('paused')).toBe(false);
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const AttributeRemovalResetsTest: Story = {
+export const AttributeRemovalResetsTest = meta.story({
   render: () => html`
     <swc-response-status>
       <span slot="label">Thinking</span>
@@ -1365,9 +1365,9 @@ export const AttributeRemovalResetsTest: Story = {
       );
     }
   },
-};
+});
 
-export const StepStatusRemovalResetsTest: Story = {
+export const StepStatusRemovalResetsTest = meta.story({
   render: () => html`
     <swc-response-status>
       <span slot="label">Thinking</span>
@@ -1394,16 +1394,16 @@ export const StepStatusRemovalResetsTest: Story = {
         })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Registration
 // ──────────────────────────────────────────────────────────────
 
-export const DependenciesTest: Story = {
+export const DependenciesTest = meta.story({
   play: async ({ step }) => {
     await step('ResponseStatus.define() also defines its steps', () => {
       expect(ResponseStatus.dependencies).toContain(ResponseStatusStep);
     });
   },
-};
+});

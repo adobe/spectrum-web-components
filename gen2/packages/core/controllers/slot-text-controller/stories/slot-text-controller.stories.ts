@@ -11,9 +11,10 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
 
 import './demo-hosts.js';
+
+import preview from '../../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -31,7 +32,7 @@ import './demo-hosts.js';
  * first render is tracked; a `characterData` `MutationObserver` additionally
  * catches in-place text edits. Read `hasContent` in `render()`.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Slot text controller',
   component: 'demo-slot-text-host',
   render: () => html`
@@ -44,43 +45,42 @@ const meta: Meta = {
     layout: 'centered',
   },
   tags: ['migrated', 'controller'],
-};
+});
 
-export default meta;
-
-type Story = StoryObj;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const ContentPresence: Story = {
+export const ContentPresence = meta.story({
+  name: 'Content presence',
   render: () => html`
     <demo-slot-text-host>Verified</demo-slot-text-host>
     <demo-slot-text-host></demo-slot-text-host>
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['behaviors'],
-};
-ContentPresence.storyName = 'Content presence';
+});
 
-export const ElementContent: Story = {
+export const ElementContent = meta.story({
+  name: 'Element content',
   render: () => html`
     <demo-slot-text-host>
       <strong>Rich</strong>
@@ -88,16 +88,15 @@ export const ElementContent: Story = {
     </demo-slot-text-host>
   `,
   tags: ['behaviors'],
-};
-ElementContent.storyName = 'Element content';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <demo-slot-text-host>Verified</demo-slot-text-host>
   `,
   tags: ['a11y'],
-};
+});

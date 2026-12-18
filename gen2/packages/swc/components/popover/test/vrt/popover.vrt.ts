@@ -12,7 +12,6 @@
 
 import { html, nothing } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
 import { Popover } from '@adobe/spectrum-wc/components/popover.js';
@@ -25,6 +24,7 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 
 import { theme } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import {
   openManyPopoversForVrt,
   popoverForcedColorsVrtParameters,
@@ -36,13 +36,11 @@ import {
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Popover/Popover VRT',
   component: 'swc-popover',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -225,18 +223,19 @@ const permutationContent = (prefix: string) =>
 // the full explanation (this applies to any `PlacementController` component,
 // not just popover).
 
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => theme(permutationContent('permutations'), 'light', 'ltr'),
   parameters: popoverVrtParameters,
   play: openManyPopoversForVrt,
-};
+});
 
 // All 12 placements under RTL (not just start/end): top/bottom don't mirror,
 // but running them here too catches anything direction-specific in their
 // rendering rather than assuming the mirror-only theory holds, and keeps
 // this story a full RTL counterpart to `Permutations` rather than a partial
 // one. Dark hide-arrow smoke also lives here rather than on `Permutations`.
-export const PermutationsRtl: Story = {
+export const PermutationsRtl = meta.story({
+  name: 'Permutations (rtl)',
   render: () =>
     theme(
       html`
@@ -256,15 +255,14 @@ export const PermutationsRtl: Story = {
     ),
   parameters: popoverVrtParameters,
   play: openManyPopoversForVrt,
-};
-PermutationsRtl.storyName = 'Permutations (RTL)';
+});
 
 // `forced-colors` replaces the whole page palette, so it needs its own
 // story/snapshot (same reasoning as button.vrt.ts's ForcedColors). Covers a
 // representative subset: the 4 base placements, arrow visibility, and modal,
 // enough to confirm the `@media (forced-colors: active)` rule's
 // `border-color: CanvasText` reaches both the surface and the tip.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () =>
     theme(
       vrtPage(html`
@@ -276,7 +274,7 @@ export const ForcedColors: Story = {
     ),
   parameters: popoverForcedColorsVrtParameters,
   play: openManyPopoversForVrt,
-};
+});
 
 // Nested popovers (inner opened from inside the outer) form an ancestor
 // chain, which the native auto-popover algorithm exempts from light-dismiss,
@@ -285,7 +283,7 @@ export const ForcedColors: Story = {
 // surface, so its on-screen rect is wrong until the outer has actually
 // anchored — opening inner before that settles would position it against the
 // outer's pre-anchor origin.
-export const Nested: Story = {
+export const Nested = meta.story({
   render: () => html`
     <div
       style="display: grid; place-items: center; min-block-size: 360px; padding: 96px 128px;"
@@ -331,4 +329,4 @@ export const Nested: Story = {
     );
   },
   parameters: popoverVrtParameters,
-};
+});

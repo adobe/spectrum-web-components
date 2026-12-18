@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import type { CardDensity } from '@adobe/spectrum-wc-core/components/card/Card.types.js';
 
@@ -28,17 +27,16 @@ import {
   verifyCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import customElementsManifest from '../../../../dist/custom-elements.json';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Card/Card VRT',
   component: 'swc-card',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -214,8 +212,8 @@ const verifyCoverage = async () => {
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => theme(modPropertiesContent(), 'light', 'ltr'),
   parameters: vrtParameters,
   play: verifyCoverage,
-};
+});

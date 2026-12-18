@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   CARD_DENSITIES,
@@ -38,16 +37,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Card/Card VRT',
   component: 'swc-card',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -643,20 +641,20 @@ const permutationContent = () => html`
 // hover and focus-visible states (forced via the play function below).
 // Rendered once light/ltr and once dark/rtl in a single story so the theme
 // and direction axes cost one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
   play: forceCardStates,
-};
+});
 
 // Forced-colors mode replaces the whole page palette, so it can't be scoped to
 // a subtree the way theme()'s light/dark split is, so it needs its own snapshot.
 // Card draws a 1px CanvasText border in forced colors for non-quiet variants.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forceCardStates,
-};
+});

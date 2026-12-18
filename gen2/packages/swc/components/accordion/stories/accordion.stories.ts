@@ -11,7 +11,7 @@
  */
 
 import { html, nothing, type TemplateResult } from 'lit';
-import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
+import type { Args } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import '@adobe/spectrum-wc/components/accordion/swc-accordion.js';
@@ -31,6 +31,7 @@ import {
   cssPropertyArgTypes,
   renderFromArgs,
 } from '../../../.storybook/helpers/index.js';
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -123,7 +124,7 @@ const defaultItems = html`
  * as an edit button) directly in the header row, outside the toggle button so
  * they remain independently clickable.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Accordion',
   component: 'swc-accordion',
   args: {
@@ -164,15 +165,15 @@ const meta: Meta = {
     additionalApiTables: ['swc-accordion-item'],
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    AUTODOCS STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     density: 'regular',
     'default-slot': defaultItemsMarkup,
@@ -183,20 +184,20 @@ export const Playground: Story = {
   // accordion's inline style, so they inherit into every slotted item.
   render: renderFromArgs,
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     density: 'regular',
     'default-slot': defaultItemsMarkup,
   },
   render: renderFromArgs,
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
@@ -221,16 +222,16 @@ const anatomyItems = html`
   </swc-accordion-item>
 `;
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => renderAccordion(args, anatomyItems),
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     <div style="display: flex; flex-direction: column; gap: 16px;">
       ${ACCORDION_VALID_SIZES.map(
@@ -250,9 +251,9 @@ export const Sizes: Story = {
   `,
   args: { density: 'regular' },
   tags: ['options'],
-};
+});
 
-export const Density: Story = {
+export const Density = meta.story({
   render: (args) => html`
     <div style="display: flex; flex-direction: column; gap: 16px;">
       ${ACCORDION_DENSITIES.map(
@@ -274,20 +275,20 @@ export const Density: Story = {
   `,
   args: { density: 'regular' },
   tags: ['options'],
-};
+});
 
-export const Quiet: Story = {
+export const Quiet = meta.story({
   render: (args) => renderAccordion({ ...args, quiet: true }, defaultItems),
   args: { density: 'regular' },
   tags: ['options'],
-};
+});
 
-export const HeadingLevel: Story = {
+export const HeadingLevel = meta.story({
+  name: 'Heading level',
   render: (args) => renderAccordion({ ...args, level: 2 }, defaultItems),
   args: { density: 'regular' },
   tags: ['options'],
-};
-HeadingLevel.storyName = 'Heading level';
+});
 
 // ──────────────────────────
 //    STATES STORIES
@@ -308,22 +309,23 @@ const stateItems = html`
   </swc-accordion-item>
 `;
 
-export const ItemStates: Story = {
+export const ItemStates = meta.story({
+  name: 'Item states',
   render: (args) =>
     renderAccordion({ ...args, 'allow-multiple': true }, stateItems),
   args: { density: 'regular' },
   tags: ['states'],
-};
-ItemStates.storyName = 'Item states';
+});
 
-export const DisabledAccordion: Story = {
+export const DisabledAccordion = meta.story({
+  name: 'Disabled accordion',
   render: (args) => renderAccordion({ ...args, disabled: true }, defaultItems),
   args: { density: 'regular' },
   tags: ['states'],
-};
-DisabledAccordion.storyName = 'Disabled accordion';
+});
 
-export const MixedDisabledStates: Story = {
+export const MixedDisabledStates = meta.story({
+  name: 'Mixed disabled states',
   render: (args) =>
     renderAccordion(
       { ...args, disabled: true, 'allow-multiple': true },
@@ -344,8 +346,7 @@ export const MixedDisabledStates: Story = {
     ),
   args: { density: 'regular' },
   tags: ['states'],
-};
-MixedDisabledStates.storyName = 'Mixed disabled states';
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
@@ -393,12 +394,12 @@ const directActionsItems = html`
   </swc-accordion-item>
 `;
 
-export const DirectActions: Story = {
+export const DirectActions = meta.story({
+  name: 'Direct actions',
   render: (args) => renderAccordion(args, directActionsItems),
   args: { density: 'regular' },
   tags: ['behaviors'],
-};
-DirectActions.storyName = 'Direct actions';
+});
 
 const allowMultipleItems = html`
   <swc-accordion-item open>
@@ -415,20 +416,20 @@ const allowMultipleItems = html`
   </swc-accordion-item>
 `;
 
-export const AllowMultiple: Story = {
+export const AllowMultiple = meta.story({
+  name: 'Allow multiple',
   render: (args) =>
     renderAccordion({ ...args, 'allow-multiple': true }, allowMultipleItems),
   args: { density: 'regular' },
   tags: ['behaviors'],
-};
-AllowMultiple.storyName = 'Allow multiple';
+});
 
-export const ToggleEvent: Story = {
+export const ToggleEvent = meta.story({
+  name: 'Events',
   render: (args) => renderAccordion(args, defaultItems),
   args: { density: 'regular' },
   tags: ['behaviors'],
-};
-ToggleEvent.storyName = 'Events';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
@@ -458,8 +459,8 @@ const a11yItems = html`
   </swc-accordion-item>
 `;
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: (args) => renderAccordion(args, a11yItems),
   args: { density: 'regular', level: 3 },
   tags: ['a11y'],
-};
+});

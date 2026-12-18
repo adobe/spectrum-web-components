@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   PROGRESS_CIRCLE_STATIC_COLORS,
@@ -29,16 +28,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Progress circle/Progress circle VRT',
   component: 'swc-progress-circle',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -167,13 +165,13 @@ const permutationContent = () => html`
 // Chromatic or Storybook tooling can force `prefers-reduced-motion`, and
 // Chromatic already freezes the indeterminate CSS animation to a static
 // frame regardless.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // `forced-colors` is a real browser media feature Chromatic can emulate
 // directly via `chromatic.forcedColors`, unlike reduced-motion above.
@@ -183,7 +181,7 @@ export const Permutations: Story = {
 // 'active'`, with no color-scheme control, so only one of those two nested
 // branches is reachable here - whichever `prefers-color-scheme` the capture
 // browser reports by default.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
-};
+});

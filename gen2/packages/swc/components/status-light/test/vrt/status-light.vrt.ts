@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   STATUS_LIGHT_VALID_SIZES,
@@ -28,16 +27,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Status light/Status light VRT',
   component: 'swc-status-light',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -101,13 +99,13 @@ const permutationContent = () => html`
 // Every variant x size, text wrapping, and CJK line-height (status-light.css
 // sets a distinct line-height for :lang(ja/zh/ko)). Rendered once in
 // light/ltr and once in dark/rtl in a single story so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // Relying on color alone to distinguish variants fails WCAG 1.4.1, and
 // out of context we can't know what a given color is meant to signal, so
@@ -115,7 +113,7 @@ export const Permutations: Story = {
 // rather than preserving the semantic variant color. Every variant renders
 // identically here; the permutation set is kept to confirm that flattening
 // holds across sizes and doesn't regress per-variant.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
-};
+});

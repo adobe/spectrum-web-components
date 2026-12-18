@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/dropzone/swc-dropzone.js';
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
@@ -22,16 +21,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Drop Zone/Drop Zone VRT',
   component: 'swc-dropzone',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -78,7 +76,7 @@ const layoutContent = () => html`
 // A drop zone is a fluid, block-level container, so its host box should match
 // the rendered zone in every flex and grid context an app is likely to place it
 // in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

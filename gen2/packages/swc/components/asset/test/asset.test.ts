@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
@@ -22,26 +21,27 @@ import {
 
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 
-import meta from '../stories/asset.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/asset.stories.js';
 import { Overview } from '../stories/asset.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Asset/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const asset = await getComponent<Asset>(canvasElement, 'swc-asset');
 
@@ -58,13 +58,13 @@ export const OverviewTest: Story = {
       ).toBeGreaterThan(0);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessible name resolution
 // ──────────────────────────────────────────────────────────────
 
-export const DecorativeTest: Story = {
+export const DecorativeTest = meta.story({
   render: () => html`
     <swc-asset decorative><img src="./images/avatar-preview.png" /></swc-asset>
   `,
@@ -91,9 +91,9 @@ export const DecorativeTest: Story = {
         })
     );
   },
-};
+});
 
-export const ExistingAccessibleNameLeftAloneTest: Story = {
+export const ExistingAccessibleNameLeftAloneTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Existing name" />
@@ -114,9 +114,9 @@ export const ExistingAccessibleNameLeftAloneTest: Story = {
       }
     );
   },
-};
+});
 
-export const AccessibleLabelFallbackTest: Story = {
+export const AccessibleLabelFallbackTest = meta.story({
   render: () => html`
     <swc-asset accessible-label="Fallback name">
       <img src="./images/avatar-preview.png" />
@@ -132,9 +132,9 @@ export const AccessibleLabelFallbackTest: Story = {
       );
     });
   },
-};
+});
 
-export const AccessibleLabelFallbackSvgTest: Story = {
+export const AccessibleLabelFallbackSvgTest = meta.story({
   render: () => html`
     <swc-asset accessible-label="Fallback name">
       <svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" /></svg>
@@ -155,9 +155,9 @@ export const AccessibleLabelFallbackSvgTest: Story = {
       }
     );
   },
-};
+});
 
-export const AccessibleLabelUpdatesOwnAppliedNameTest: Story = {
+export const AccessibleLabelUpdatesOwnAppliedNameTest = meta.story({
   render: () => html`
     <swc-asset accessible-label="First label">
       <img src="./images/avatar-preview.png" />
@@ -207,9 +207,9 @@ export const AccessibleLabelUpdatesOwnAppliedNameTest: Story = {
       })
     );
   },
-};
+});
 
-export const MissingAccessibleNameWarningTest: Story = {
+export const MissingAccessibleNameWarningTest = meta.story({
   render: () => html`
     <swc-asset><img src="./images/avatar-preview.png" /></swc-asset>
   `,
@@ -234,9 +234,9 @@ export const MissingAccessibleNameWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const EmptyNonDecorativeAssetWarningTest: Story = {
+export const EmptyNonDecorativeAssetWarningTest = meta.story({
   render: () => html`
     <swc-asset></swc-asset>
   `,
@@ -257,9 +257,9 @@ export const EmptyNonDecorativeAssetWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const EmptyAssetWithAccessibleLabelNoWarningTest: Story = {
+export const EmptyAssetWithAccessibleLabelNoWarningTest = meta.story({
   render: () => html`
     <swc-asset accessible-label="Nothing to show yet"></swc-asset>
   `,
@@ -280,13 +280,13 @@ export const EmptyAssetWithAccessibleLabelNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessible-name, aria-hidden, and preserveAspectRatio edge cases
 // ──────────────────────────────────────────────────────────────
 
-export const SlotChangeReResolvesTest: Story = {
+export const SlotChangeReResolvesTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Original" />
@@ -329,9 +329,9 @@ export const SlotChangeReResolvesTest: Story = {
         })
     );
   },
-};
+});
 
-export const ConsumerAriaHiddenPreservedTest: Story = {
+export const ConsumerAriaHiddenPreservedTest = meta.story({
   render: () => html`
     <swc-asset aria-hidden="true">
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -352,9 +352,9 @@ export const ConsumerAriaHiddenPreservedTest: Story = {
       }
     );
   },
-};
+});
 
-export const ImgAriaLabelCountsAsOwnNameTest: Story = {
+export const ImgAriaLabelCountsAsOwnNameTest = meta.story({
   render: () => html`
     <swc-asset accessible-label="Fallback name">
       <img src="./images/avatar-preview.png" aria-label="Existing name" />
@@ -374,9 +374,9 @@ export const ImgAriaLabelCountsAsOwnNameTest: Story = {
       }
     );
   },
-};
+});
 
-export const SvgFitPreserveAspectRatioTest: Story = {
+export const SvgFitPreserveAspectRatioTest = meta.story({
   render: () => html`
     <swc-asset fit="cover">
       <svg role="img" aria-label="Icon" viewBox="0 0 10 10">
@@ -411,9 +411,9 @@ export const SvgFitPreserveAspectRatioTest: Story = {
       }
     );
   },
-};
+});
 
-export const InvalidAspectRatioWarningTest: Story = {
+export const InvalidAspectRatioWarningTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -445,9 +445,9 @@ export const InvalidAspectRatioWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const AspectRatioAutoAndDecimalNoWarningTest: Story = {
+export const AspectRatioAutoAndDecimalNoWarningTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -472,9 +472,9 @@ export const AspectRatioAutoAndDecimalNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const AriaHiddenSurvivesDecorativeToggleTest: Story = {
+export const AriaHiddenSurvivesDecorativeToggleTest = meta.story({
   render: () => html`
     <swc-asset aria-hidden="true">
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -502,9 +502,9 @@ export const AriaHiddenSurvivesDecorativeToggleTest: Story = {
       }
     );
   },
-};
+});
 
-export const DecorativeToggleRemovesOwnAriaHiddenTest: Story = {
+export const DecorativeToggleRemovesOwnAriaHiddenTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -538,9 +538,9 @@ export const DecorativeToggleRemovesOwnAriaHiddenTest: Story = {
       }
     );
   },
-};
+});
 
-export const ConsumerPreserveAspectRatioRespectedTest: Story = {
+export const ConsumerPreserveAspectRatioRespectedTest = meta.story({
   render: () => html`
     <swc-asset fit="cover">
       <svg
@@ -574,9 +574,9 @@ export const ConsumerPreserveAspectRatioRespectedTest: Story = {
       }
     );
   },
-};
+});
 
-export const SvgTitleSelfHealsRoleTest: Story = {
+export const SvgTitleSelfHealsRoleTest = meta.story({
   render: () => html`
     <swc-asset>
       <svg viewBox="0 0 10 10">
@@ -609,9 +609,9 @@ export const SvgTitleSelfHealsRoleTest: Story = {
         })
     );
   },
-};
+});
 
-export const SvgExplicitRoleNotOverriddenTest: Story = {
+export const SvgExplicitRoleNotOverriddenTest = meta.story({
   render: () => html`
     <swc-asset>
       <svg role="presentation" viewBox="0 0 10 10">
@@ -635,9 +635,9 @@ export const SvgExplicitRoleNotOverriddenTest: Story = {
       }
     );
   },
-};
+});
 
-export const AccessibleLabelDoesNotOverrideTitleTest: Story = {
+export const AccessibleLabelDoesNotOverrideTitleTest = meta.story({
   render: () => html`
     <swc-asset accessible-label="Should not be used">
       <svg viewBox="0 0 10 10">
@@ -664,13 +664,13 @@ export const AccessibleLabelDoesNotOverrideTitleTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Sizing fallback
 // ──────────────────────────────────────────────────────────────
 
-export const NoConfigurationDoesNotCollapseTest: Story = {
+export const NoConfigurationDoesNotCollapseTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -688,9 +688,9 @@ export const NoConfigurationDoesNotCollapseTest: Story = {
       }
     );
   },
-};
+});
 
-export const NoConfigurationDoesNotCollapseInSizedContainerTest: Story = {
+export const NoConfigurationDoesNotCollapseInSizedContainerTest = meta.story({
   render: () => html`
     <div style="display: flex; inline-size: 200px; block-size: 150px;">
       <swc-asset>
@@ -710,13 +710,13 @@ export const NoConfigurationDoesNotCollapseInSizedContainerTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Load state
 // ──────────────────────────────────────────────────────────────
 
-export const LoadStateSvgOrNoChildTest: Story = {
+export const LoadStateSvgOrNoChildTest = meta.story({
   render: () => html`
     <swc-asset>
       <svg role="img" aria-label="Icon" viewBox="0 0 10 10">
@@ -734,9 +734,9 @@ export const LoadStateSvgOrNoChildTest: Story = {
       }
     );
   },
-};
+});
 
-export const LoadStateImgSuccessTest: Story = {
+export const LoadStateImgSuccessTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -763,9 +763,9 @@ export const LoadStateImgSuccessTest: Story = {
       }
     );
   },
-};
+});
 
-export const LoadStateImgErrorTest: Story = {
+export const LoadStateImgErrorTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/does-not-exist.png" alt="Preview" />
@@ -799,9 +799,9 @@ export const LoadStateImgErrorTest: Story = {
       }
     );
   },
-};
+});
 
-export const LoadStateCachedImageTimingGuaranteeTest: Story = {
+export const LoadStateCachedImageTimingGuaranteeTest = meta.story({
   render: () => html`
     <div></div>
   `,
@@ -852,9 +852,9 @@ export const LoadStateCachedImageTimingGuaranteeTest: Story = {
       }
     );
   },
-};
+});
 
-export const SlotChangeResetsLoadStateTest: Story = {
+export const SlotChangeResetsLoadStateTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Original" />
@@ -911,13 +911,13 @@ export const SlotChangeResetsLoadStateTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidFitWarningTest: Story = {
+export const InvalidFitWarningTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -942,9 +942,9 @@ export const InvalidFitWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidFitNoWarningTest: Story = {
+export const ValidFitNoWarningTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -964,9 +964,9 @@ export const ValidFitNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidBackgroundWarningTest: Story = {
+export const InvalidBackgroundWarningTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -991,9 +991,9 @@ export const InvalidBackgroundWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidBackgroundNoWarningTest: Story = {
+export const ValidBackgroundNoWarningTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -1015,9 +1015,9 @@ export const ValidBackgroundNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const AspectRatioNormalizationTest: Story = {
+export const AspectRatioNormalizationTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -1038,9 +1038,9 @@ export const AspectRatioNormalizationTest: Story = {
       expect(asset.aspectRatio, '16:9 normalizes to 16/9').toBe('16/9');
     });
   },
-};
+});
 
-export const ValidAspectRatioNoWarningTest: Story = {
+export const ValidAspectRatioNoWarningTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -1058,9 +1058,9 @@ export const ValidAspectRatioNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const AspectRatioWidthHeightCombinationWarningTest: Story = {
+export const AspectRatioWidthHeightCombinationWarningTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="Preview" />
@@ -1085,9 +1085,9 @@ export const AspectRatioWidthHeightCombinationWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const MultipleChildrenWarningTest: Story = {
+export const MultipleChildrenWarningTest = meta.story({
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="First" />
@@ -1110,9 +1110,9 @@ export const MultipleChildrenWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const UnsupportedChildTypeWarningTest: Story = {
+export const UnsupportedChildTypeWarningTest = meta.story({
   render: () => html`
     <swc-asset><span>Not an image</span></swc-asset>
   `,
@@ -1131,4 +1131,4 @@ export const UnsupportedChildTypeWarningTest: Story = {
       })
     );
   },
-};
+});

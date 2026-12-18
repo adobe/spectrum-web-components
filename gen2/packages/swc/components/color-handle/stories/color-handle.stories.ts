@@ -12,9 +12,10 @@
 
 import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/color-handle/swc-color-handle.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -27,7 +28,7 @@ import '@adobe/spectrum-wc/components/color-handle/swc-color-handle.js';
  * on touch. Accessibility — label, value, and keyboard — is owned by the parent
  * color picker, not the handle.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Color handle',
   component: 'swc-color-handle',
   parameters: {
@@ -61,9 +62,9 @@ const meta: Meta = {
   // `anchoredHandle` is a shared render helper, not a story.
   excludeStories: ['anchoredHandle'],
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -122,29 +123,29 @@ export const anchoredHandle = (
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     color: 'rgba(0, 128, 255, 0.7)',
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     color: 'rgba(0, 128, 255, 0.7)',
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => html`
     ${anchoredHandle('Fill', { ...args, color: 'rgb(20, 115, 230)' })}
     ${anchoredHandle('Transparent fill', {
@@ -159,13 +160,13 @@ export const Anatomy: Story = {
   `,
   tags: ['anatomy'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Colors: Story = {
+export const Colors = meta.story({
   render: (args) => html`
     ${COLOR_FORMATS.map(({ label, color }) =>
       anchoredHandle(label, { ...args, color })
@@ -173,9 +174,9 @@ export const Colors: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
-export const Fill: Story = {
+export const Fill = meta.story({
   render: (args) => html`
     ${anchoredHandle('Fill shown', {
       ...args,
@@ -190,13 +191,13 @@ export const Fill: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const States: Story = {
+export const States = meta.story({
   render: (args) => html`
     ${anchoredHandle('Default', { ...args, color: 'rgb(20, 115, 230)' })}
     ${anchoredHandle('Focused', {
@@ -212,13 +213,14 @@ export const States: Story = {
   `,
   tags: ['states'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const AdaptiveContrast: Story = {
+export const AdaptiveContrast = meta.story({
+  name: 'Adaptive contrast',
   render: (args) => html`
     ${anchoredHandle('White', { ...args, color: 'rgb(255, 255, 255)' })}
     ${anchoredHandle('Yellow', { ...args, color: 'rgb(255, 235, 0)' })}
@@ -227,16 +229,15 @@ export const AdaptiveContrast: Story = {
   `,
   tags: ['behaviors'],
   parameters: { flexLayout: 'row-wrap' },
-};
-AdaptiveContrast.storyName = 'Adaptive contrast';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   args: {
     color: 'rgba(0, 128, 255, 0.7)',
   },
   tags: ['a11y'],
-};
+});

@@ -12,7 +12,6 @@
 
 import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   TAB_DENSITIES,
@@ -33,16 +32,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Tabs/Tabs VRT',
   component: 'swc-tabs',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -318,14 +316,14 @@ const forceTabStates = forcePseudoStates('swc-tab[data-force-state]');
 // exercises the selection indicator's mirrored `transform-origin` for
 // horizontal direction), all still in a single story so it costs one
 // snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
   play: forceTabStates,
-};
+});
 
 // `forced-colors` is a real browser media feature Chromatic can emulate
 // directly, unlike :hover/:active/:focus-visible above. Forced-colors mode
@@ -333,8 +331,8 @@ export const Permutations: Story = {
 // rather than folding into Permutations. Tab, Tabs' selection indicator, and
 // TabPanel all define their own forced-colors overrides, so this covers all
 // three parts of the three-element architecture.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forceTabStates,
-};
+});

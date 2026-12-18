@@ -11,24 +11,24 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../../swc/.storybook/preview';
 import {
   hasActiveTransition,
   maxTransitionDurationMs,
   runAfterTransition,
 } from '../../utils.js';
 
-export default {
+const meta = preview.meta({
   title: 'Utils/Transition/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
-export const TransitionTest: Story = {
+export const TransitionTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const el = canvasElement.querySelector('div') as HTMLElement;
 
@@ -97,9 +97,9 @@ export const TransitionTest: Story = {
       child.remove();
     });
   },
-};
+});
 
-export const TransitionCancelTest: Story = {
+export const TransitionCancelTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const el = canvasElement.querySelector('div') as HTMLElement;
 
@@ -142,4 +142,4 @@ export const TransitionCancelTest: Story = {
       }
     );
   },
-};
+});

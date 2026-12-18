@@ -11,9 +11,10 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
 
 import './demo-hosts.js';
+
+import preview from '../../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -31,7 +32,7 @@ import './demo-hosts.js';
  * `@slotchange` binding required. Read `isPresent` for a single selector, or
  * `getPresence(selector)` when observing several.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Slot presence controller',
   component: 'demo-slot-presence-host',
   render: () => html`
@@ -53,33 +54,32 @@ const meta: Meta = {
     layout: 'centered',
   },
   tags: ['migrated', 'controller'],
-};
+});
 
-export default meta;
-
-type Story = StoryObj;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const IconPresent: Story = {
+export const IconPresent = meta.story({
+  name: 'Single selector',
   render: () => html`
     <demo-slot-presence-host>
       <svg slot="icon" viewBox="0 0 18 18" aria-hidden="true" width="18">
@@ -94,10 +94,10 @@ export const IconPresent: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['behaviors'],
-};
-IconPresent.storyName = 'Single selector';
+});
 
-export const MultipleSelectors: Story = {
+export const MultipleSelectors = meta.story({
+  name: 'Multiple selectors',
   render: () => html`
     <demo-slot-presence-multi-host>
       <span slot="label">Uploading</span>
@@ -109,14 +109,13 @@ export const MultipleSelectors: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['behaviors'],
-};
-MultipleSelectors.storyName = 'Multiple selectors';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <demo-slot-presence-host>
       <svg slot="icon" viewBox="0 0 18 18" aria-hidden="true" width="18">
@@ -129,4 +128,4 @@ export const Accessibility: Story = {
     </demo-slot-presence-host>
   `,
   tags: ['a11y'],
-};
+});

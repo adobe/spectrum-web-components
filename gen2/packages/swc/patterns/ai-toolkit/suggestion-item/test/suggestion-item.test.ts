@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
@@ -18,21 +17,23 @@ import type { Button } from '@adobe/spectrum-wc/components/button.js';
 
 import '../swc-suggestion-item.js';
 
-import meta, { Overview } from '../stories/suggestion-item.stories.js';
+import preview from '../../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/suggestion-item.stories.js';
+import { Overview } from '../stories/suggestion-item.stories.js';
 import { SuggestionItem } from '../SuggestionItem.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'AI Toolkit/Suggestion group/Suggestion item/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<SuggestionItem>(
       canvasElement,
@@ -60,10 +61,10 @@ export const OverviewTest: Story = {
       expect(icon?.getAttribute('aria-hidden')).toBe('true');
     });
   },
-};
+});
 
-export const EventTest: Story = {
-  ...Overview,
+export const EventTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const el = await getComponent<SuggestionItem>(
       canvasElement,
@@ -141,4 +142,4 @@ export const EventTest: Story = {
       }
     );
   },
-};
+});

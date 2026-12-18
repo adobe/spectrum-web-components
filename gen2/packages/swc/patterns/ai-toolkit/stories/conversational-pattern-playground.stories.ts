@@ -13,7 +13,6 @@
 import { html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../conversation-thread/swc-conversation-thread.js';
 import '../conversation-turn/swc-conversation-turn.js';
@@ -27,6 +26,7 @@ import '../suggestion-item/swc-suggestion-item.js';
 import '../prompt-field/swc-prompt-field.js';
 import '../upload-attachment/swc-upload-attachment.js';
 
+import preview from '../../../.storybook/preview';
 import {
   PIXEL_LOADER_ICON_NAMES,
   PIXEL_LOADER_PRESET_NAMES,
@@ -81,7 +81,7 @@ const DEFAULT_PLAYGROUND_ARGS: PlaygroundArgs = {
  * End-to-end AI Toolkit conversation: prompt entry, file upload, generation
  * status, response output, sources, feedback, and follow-up suggestions.
  */
-const meta: Meta<PlaygroundArgs> = {
+const meta = preview.type<{ args: PlaygroundArgs }>().meta({
   title: 'AI Toolkit/Conversational pattern playground',
   args: DEFAULT_PLAYGROUND_ARGS,
   argTypes: {
@@ -133,10 +133,9 @@ const meta: Meta<PlaygroundArgs> = {
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
 export { meta };
-export default meta;
 
 type DemoAttachment = UploadAttachmentData & {
   type: Exclude<UserMessageType, 'copy'>;
@@ -945,7 +944,8 @@ const renderFullPattern = (args: PlaygroundArgs) => html`
 //    PLAYGROUND STORY
 // ──────────────────────────────
 
-export const Playground: Story<PlaygroundArgs> = {
+export const Playground = meta.story({
+  name: 'Conversational pattern playground',
   render: renderFullPattern,
   parameters: {
     docs: {
@@ -961,5 +961,4 @@ export const Playground: Story<PlaygroundArgs> = {
     },
   },
   tags: ['dev'],
-};
-Playground.storyName = 'Conversational pattern playground';
+});

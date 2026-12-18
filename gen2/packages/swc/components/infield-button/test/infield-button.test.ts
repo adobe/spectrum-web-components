@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
   getComponents,
@@ -25,7 +24,9 @@ import { INFIELD_BUTTON_VALID_SIZES } from '@adobe/spectrum-wc-core/components/i
 import '@adobe/spectrum-wc/components/infield-button/swc-infield-button.js';
 import '@adobe/spectrum-wc/components/ui-icons/swc-ui-icon.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/infield-button.stories.js';
+import {
   Anatomy,
   Overview,
   Quiet,
@@ -33,15 +34,15 @@ import meta, {
   States,
 } from '../stories/infield-button.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Infield Button/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // Shared inline chevron icon used in tests that need a slotted icon.
 const chevronSvg = `<swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>`;
@@ -50,8 +51,8 @@ const chevronSvg = `<swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>`;
 // SECTION 1: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<InfieldButton>(
       canvasElement,
@@ -136,14 +137,14 @@ export const OverviewTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // SECTION 2: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyMutationTest: Story = {
-  ...Overview,
+export const PropertyMutationTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<InfieldButton>(
       canvasElement,
@@ -203,9 +204,9 @@ export const PropertyMutationTest: Story = {
       }
     );
   },
-};
+});
 
-export const AccessibleLabelTest: Story = {
+export const AccessibleLabelTest = meta.story({
   render: () => html`
     <swc-infield-button>
       <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
@@ -256,14 +257,14 @@ export const AccessibleLabelTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // SECTION 3: Slots
 // ──────────────────────────────────────────────────────────────
 
-export const AnatomyTest: Story = {
-  ...Anatomy,
+export const AnatomyTest = meta.story({
+  ...Anatomy.input,
   play: async ({ canvasElement, step }) => {
     const buttons = await getComponents<InfieldButton>(
       canvasElement,
@@ -298,14 +299,14 @@ export const AnatomyTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // SECTION 4: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     await step('renders all valid sizes', async () => {
       for (const size of INFIELD_BUTTON_VALID_SIZES) {
@@ -317,10 +318,10 @@ export const SizesTest: Story = {
       }
     });
   },
-};
+});
 
-export const QuietTest: Story = {
-  ...Quiet,
+export const QuietTest = meta.story({
+  ...Quiet.input,
   play: async ({ canvasElement, step }) => {
     await step(
       'renders default and quiet variants with correct quiet attribute state',
@@ -347,10 +348,10 @@ export const QuietTest: Story = {
       }
     );
   },
-};
+});
 
-export const StatesTest: Story = {
-  ...States,
+export const StatesTest = meta.story({
+  ...States.input,
   play: async ({ canvasElement, step }) => {
     const defaultButton = await getComponent<InfieldButton>(
       canvasElement,
@@ -395,13 +396,13 @@ export const StatesTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // SECTION 5: Behaviors
 // ──────────────────────────────────────────────────────────────
 
-export const DisabledBehaviorTest: Story = {
+export const DisabledBehaviorTest = meta.story({
   render: () => html`
     <swc-infield-button
       disabled
@@ -427,9 +428,9 @@ export const DisabledBehaviorTest: Story = {
       expect(clickCount, 'click is suppressed while disabled').toBe(0);
     });
   },
-};
+});
 
-export const ClickBehaviorTest: Story = {
+export const ClickBehaviorTest = meta.story({
   render: () => html`
     <swc-infield-button accessible-label="Clear">
       <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
@@ -453,9 +454,9 @@ export const ClickBehaviorTest: Story = {
       expect(clickCount, 'click fires normally when enabled').toBe(1);
     });
   },
-};
+});
 
-export const FocusDelegationTest: Story = {
+export const FocusDelegationTest = meta.story({
   render: () => html`
     <swc-infield-button accessible-label="Clear">
       <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
@@ -479,9 +480,9 @@ export const FocusDelegationTest: Story = {
       }
     );
   },
-};
+});
 
-export const AccessibilityTest: Story = {
+export const AccessibilityTest = meta.story({
   // Standalone render so this test story is independent of the docs Accessibility
   // story's field-context layout. The accessible-label value must be stable across
   // refactors to the docs story.
@@ -522,13 +523,13 @@ export const AccessibilityTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // SECTION 6: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const IconOnlyMissingLabelWarningTest: Story = {
+export const IconOnlyMissingLabelWarningTest = meta.story({
   render: () => html`
     <swc-infield-button>
       <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
@@ -560,9 +561,9 @@ export const IconOnlyMissingLabelWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const IconOnlyWithLabelNoWarningTest: Story = {
+export const IconOnlyWithLabelNoWarningTest = meta.story({
   render: () => html`
     <swc-infield-button accessible-label="Open picker">
       <swc-ui-icon slot="icon" icon="chevron"></swc-ui-icon>
@@ -588,4 +589,4 @@ export const IconOnlyWithLabelNoWarningTest: Story = {
         })
     );
   },
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   DIVIDER_STATIC_COLORS,
@@ -29,16 +28,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Divider/Divider VRT',
   component: 'swc-divider',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -119,22 +117,22 @@ const permutationContent = () => html`
 // Every size (s/m/l), horizontal and vertical, plus both static-color values
 // each at all three sizes. Rendered once in light/ltr and once in dark/rtl in
 // a single story so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // `forced-colors` replaces the whole page palette and swaps
 // `--swc-divider-background-color` to `CanvasText` regardless of size or
 // static-color, so a single representative size covers it; size and
 // static-color don't interact with forced-colors differently.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => html`
     ${row([renderHorizontal('m')], 'Horizontal')}
     ${row([renderVertical('m')], 'Vertical')}
   `,
   parameters: forcedColorsVrtParameters,
-};
+});

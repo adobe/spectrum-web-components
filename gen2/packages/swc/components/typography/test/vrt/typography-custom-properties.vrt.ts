@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import type { CustomPropertyCase } from '../../../../.storybook/helpers/index.js';
 import {
@@ -21,16 +20,15 @@ import {
   verifyDocumentedCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import typographyDocumentation from '../../typography.mdx?raw';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Typography/Typography VRT',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -239,8 +237,8 @@ const verifyTypographyCustomPropertyCoverage = () =>
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => theme(customPropertiesContent(), 'light', 'ltr'),
   parameters: vrtParameters,
   play: verifyTypographyCustomPropertyCoverage,
-};
+});

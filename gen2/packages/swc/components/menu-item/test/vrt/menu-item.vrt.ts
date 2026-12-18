@@ -12,7 +12,7 @@
 
 import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
+import type { StoryObj as Story } from '@storybook/web-components';
 
 import { Menu } from '@adobe/spectrum-wc/components/menu.js';
 import { MenuItem } from '@adobe/spectrum-wc/components/menu-item.js';
@@ -30,6 +30,7 @@ import {
   forcePseudoState,
   theme,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import {
   createOpenPlay,
   menuVrtParameters,
@@ -38,13 +39,11 @@ import {
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Menu/Menu item/Menu item VRT',
   component: 'swc-menu-item',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -495,36 +494,36 @@ const playContent: NonNullable<Story['play']> = async (context) => {
 // rather than one story each: a Chromatic snapshot is billed per story, and
 // dark only changes colour while RTL only mirrors the layout, so neither
 // needs the full size matrix.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => vrtPage(permutationsPage('rows')),
   parameters: menuVrtParameters,
   play: openUncappedMenusForVrt,
-};
-Permutations.storyName = 'Permutations';
+});
+Permutations.input.storyName = 'Permutations';
 
 // Row states, forced, in light and dark.
-export const States: Story = {
+export const States = meta.story({
   render: () => vrtPage(statesPage('states')),
   parameters: menuVrtParameters,
   play: playOpenWithStates,
-};
-States.storyName = 'States';
+});
+States.input.storyName = 'States';
 
 // Forced colours flatten the state backgrounds, so the row treatment needs
 // its own snapshot to show the disabled text, the focus ring and the hover
 // and press cues survive.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => vrtPage(forcedColorsPage('forced')),
   parameters: menuForcedColorsVrtParameters,
   play: playOpenWithStates,
-};
-ForcedColors.storyName = 'Forced colors';
+});
+ForcedColors.input.storyName = 'Forced colors';
 
 // Wrapping, unbreakable text, CJK, mixed image ratios, and a scrolled surface
 // with the last row focused.
-export const Content: Story = {
+export const Content = meta.story({
   render: () => vrtPage(contentPage('content')),
   parameters: menuVrtParameters,
   play: playContent,
-};
-Content.storyName = 'Content';
+});
+Content.input.storyName = 'Content';

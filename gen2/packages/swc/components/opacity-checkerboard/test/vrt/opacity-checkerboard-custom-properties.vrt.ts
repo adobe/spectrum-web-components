@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 // Registers `<demo-opacity-checkerboard-swatch>`; see opacity-checkerboard.vrt.ts.
 import '../../stories/opacity-checkerboard.internal.stories.js';
@@ -22,16 +21,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Opacity checkerboard/Opacity checkerboard VRT',
   component: 'demo-opacity-checkerboard-swatch',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -76,7 +74,7 @@ const renderPropertyCase = (
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => html`
     ${theme(
       customPropertyRows([LIGHT_SQUARE_CASE], renderPropertyCase),
@@ -90,4 +88,4 @@ export const CustomProperties: Story = {
     )}
   `,
   parameters: vrtParameters,
-};
+});

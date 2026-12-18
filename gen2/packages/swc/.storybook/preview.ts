@@ -9,7 +9,11 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
+import * as githubUiStorybookAddonPerformancePanelUniversal from '@github-ui/storybook-addon-performance-panel/universal/preview';
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
 import type { DocsContainerProps } from '@storybook/addon-docs/blocks';
+import { definePreview } from '@storybook/web-components-vite';
 import isChromatic from 'chromatic/isChromatic';
 import { createElement, lazy, type PropsWithChildren, Suspense } from 'react';
 
@@ -37,7 +41,7 @@ const SpectrumDocsContainer = lazy(() =>
   }))
 );
 
-const preview = {
+export default definePreview({
   globalTypes: {
     theme: {
       name: 'Theme',
@@ -221,6 +225,9 @@ const preview = {
   // Runs before addon-a11y's axe scan (Storybook runs afterEach hooks in
   // reverse), so axe never measures an overlay or transition mid-fade.
   afterEach: [settleAnimations],
-};
-
-export default preview;
+  addons: [
+    addonDocs(),
+    githubUiStorybookAddonPerformancePanelUniversal,
+    addonA11y(),
+  ],
+});

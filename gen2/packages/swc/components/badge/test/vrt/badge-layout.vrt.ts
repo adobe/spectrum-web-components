@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/badge/swc-badge.js';
 import '@adobe/spectrum-wc-icons/swc-icon-checkmark.js';
@@ -22,16 +21,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Badge/Badge VRT',
   component: 'swc-badge',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -67,7 +65,7 @@ const layoutContent = () => html`
 // A badge is a shrink-wrapped label, so its host box should match the
 // rendered badge in every flex and grid context an app is likely to place it
 // in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

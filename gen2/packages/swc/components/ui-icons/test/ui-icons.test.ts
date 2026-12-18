@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
@@ -18,30 +17,32 @@ import { UiIcon } from '@adobe/spectrum-wc/components/ui-icons.js';
 
 import '@adobe/spectrum-wc/components/ui-icons/swc-ui-icon.js';
 
+import preview from '../../../.storybook/preview';
 import type { UiIconName } from '../icon-set.js';
 import { UI_ICONS } from '../icon-set.js';
-import meta, { Overview } from '../stories/ui-icons.stories.js';
+import { meta as storyMeta } from '../stories/ui-icons.stories.js';
+import { Overview } from '../stories/ui-icons.stories.js';
 import { DIRECTIONAL_UI_ICONS } from '../ui-icon-direction.js';
 import type { UiIconArt } from '../ui-icons.types.js';
 import { resolveUiIconArt } from '../ui-icons.types.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'UI icons/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const icon = await getComponent<UiIcon>(canvasElement, 'swc-ui-icon');
 
@@ -54,13 +55,13 @@ export const OverviewTest: Story = {
       ).toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const IconAttributeTest: Story = {
+export const IconAttributeTest = meta.story({
   render: () => html`
     <swc-ui-icon icon="checkmark" accessible-label="Done"></swc-ui-icon>
   `,
@@ -75,9 +76,9 @@ export const IconAttributeTest: Story = {
       ).toBeTruthy();
     });
   },
-};
+});
 
-export const SizeSelectsStepTest: Story = {
+export const SizeSelectsStepTest = meta.story({
   render: () => html`
     <swc-ui-icon
       icon="chevron"
@@ -109,13 +110,13 @@ export const SizeSelectsStepTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessibility (host owns semantics, inherited from IconBase)
 // ──────────────────────────────────────────────────────────────
 
-export const LabeledHostAccessibilityTest: Story = {
+export const LabeledHostAccessibilityTest = meta.story({
   render: () => html`
     <swc-ui-icon icon="chevron" accessible-label="Expand"></swc-ui-icon>
   `,
@@ -134,9 +135,9 @@ export const LabeledHostAccessibilityTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const DecorativeHostAccessibilityTest: Story = {
+export const DecorativeHostAccessibilityTest = meta.story({
   render: () => html`
     <swc-ui-icon icon="chevron"></swc-ui-icon>
   `,
@@ -154,9 +155,9 @@ export const DecorativeHostAccessibilityTest: Story = {
       );
     });
   },
-};
+});
 
-export const LabelTogglingTest: Story = {
+export const LabelTogglingTest = meta.story({
   render: () => html`
     <swc-ui-icon icon="chevron" accessible-label="x"></swc-ui-icon>
   `,
@@ -186,7 +187,7 @@ export const LabelTogglingTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: RTL mirroring
@@ -205,7 +206,7 @@ const MIRRORING_DECISIONS = {
   'link-out': false,
 } as const satisfies Record<UiIconName, boolean>;
 
-export const DirectionalMirroringTest: Story = {
+export const DirectionalMirroringTest = meta.story({
   render: () => html`
     <div id="rtl-wrapper" dir="rtl">
       ${Object.keys(UI_ICONS).map(
@@ -272,10 +273,10 @@ export const DirectionalMirroringTest: Story = {
       }
     });
   },
-};
+});
 
 // Real consumers (AccordionItem, MessageSources, ResponseStatus) never set `dir` directly on their <swc-ui-icon>; they rely on it inheriting from an ancestor.
-export const DirectionalIconMirrorsWithInheritedRtlTest: Story = {
+export const DirectionalIconMirrorsWithInheritedRtlTest = meta.story({
   render: () => html`
     <div id="direction-wrapper" dir="ltr">
       <swc-ui-icon icon="chevron" accessible-label="Expand"></swc-ui-icon>
@@ -308,13 +309,13 @@ export const DirectionalIconMirrorsWithInheritedRtlTest: Story = {
 
     wrapper.setAttribute('dir', 'ltr');
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Edge cases
 // ──────────────────────────────────────────────────────────────
 
-export const UnknownIconTest: Story = {
+export const UnknownIconTest = meta.story({
   render: () => html`
     <swc-ui-icon icon=${'not-an-icon' as UiIconName}></swc-ui-icon>
   `,
@@ -331,11 +332,11 @@ export const UnknownIconTest: Story = {
       }
     );
   },
-};
+});
 
 // The shipped icons cover every optical step, so a partial bundle (only steps
 // 50 and 300) is used to exercise the nearest-step fallback directly.
-export const NearestStepFallbackTest: Story = {
+export const NearestStepFallbackTest = meta.story({
   render: () => html`
     <swc-ui-icon icon="chevron"></swc-ui-icon>
   `,
@@ -388,4 +389,4 @@ export const NearestStepFallbackTest: Story = {
       ).toBeUndefined();
     });
   },
-};
+});

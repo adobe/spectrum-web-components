@@ -51,6 +51,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import ts from 'typescript';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -372,106 +373,122 @@ function resolveStoriesPath(mdxAbsPath, importSource) {
 }
 
 /**
- * Parse a stories.ts file and return a map of exported story names to their
- * tag arrays. Only `export const X: Story = ...` and `export const X = ...`
- * exports with a `tags: [...]` field are considered.
- *
- * The parser is regex-based and intentionally tolerant — it does not try to
- * cover every TypeScript edge case, just the conventions documented in
- * `.ai/skills/stories-format/SKILL.md`.
+ * Read story exports, their section tags, and the metadata title from a
+ * CSF 3 or CSF 4 module.
  */
-function parseStoryTags(storiesPath) {
+function parseStories(storiesPath) {
   const content = fs.readFileSync(storiesPath, 'utf8');
-  const stories = {};
+  const source = ts.createSourceFile(
+    storiesPath,
+    content,
+    ts.ScriptTarget.Latest,
+    true
+  );
+  const definitions = new Map();
+  let title = null;
 
-  // Match `export const Foo: Story = { ... };` blocks. We accept any object
-  // body, then look for a `tags: [ ... ]` inside it.
-  const exportRe =
-    /export\s+const\s+([A-Z][A-Za-z0-9_]*)\s*(?::\s*[A-Za-z<>]+)?\s*=\s*\{/g;
-  let match;
-  while ((match = exportRe.exec(content)) !== null) {
-    const name = match[1];
+  function unwrap(node) {
+    while (
+      node &&
+      (ts.isAsExpression(node) ||
+        ts.isSatisfiesExpression(node) ||
+        ts.isParenthesizedExpression(node))
+    ) {
+      node = node.expression;
+    }
+    return node;
+  }
 
-    // Find the matching closing brace by counting depth from match.index.
-    const openIdx = content.indexOf('{', match.index);
-    if (openIdx === -1) {
+  function property(object, name) {
+    if (!object || !ts.isObjectLiteralExpression(object)) {
+      return null;
+    }
+    return object.properties.find(
+      (item) =>
+        ts.isPropertyAssignment(item) &&
+        (ts.isIdentifier(item.name) || ts.isStringLiteral(item.name)) &&
+        item.name.text === name
+    )?.initializer;
+  }
+
+  for (const statement of source.statements) {
+    if (!ts.isVariableStatement(statement)) {
       continue;
     }
-    let depth = 0;
-    let closeIdx = -1;
-    for (let i = openIdx; i < content.length; i++) {
-      const ch = content[i];
-      if (ch === '{') {
-        depth++;
-      } else if (ch === '}') {
-        depth--;
-        if (depth === 0) {
-          closeIdx = i;
-          break;
+    const exported = statement.modifiers?.some(
+      (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword
+    );
+    for (const declaration of statement.declarationList.declarations) {
+      if (!ts.isIdentifier(declaration.name) || !declaration.initializer) {
+        continue;
+      }
+      const name = declaration.name.text;
+      const value = unwrap(declaration.initializer);
+      const call =
+        ts.isCallExpression(value) &&
+        ts.isPropertyAccessExpression(value.expression)
+          ? value
+          : null;
+      const method = call?.expression.name.text;
+      const object = unwrap(call ? call.arguments[0] : value);
+
+      if (name === 'meta' && (!call || method === 'meta')) {
+        const titleValue = unwrap(property(object, 'title'));
+        if (titleValue && ts.isStringLiteralLike(titleValue)) {
+          title = titleValue.text;
         }
       }
+
+      if (
+        !ts.isObjectLiteralExpression(value) &&
+        method !== 'story' &&
+        method !== 'extend'
+      ) {
+        continue;
+      }
+      const tagsValue = unwrap(property(object, 'tags'));
+      const tags =
+        tagsValue && ts.isArrayLiteralExpression(tagsValue)
+          ? tagsValue.elements
+              .filter(ts.isStringLiteralLike)
+              .map((element) => element.text)
+          : [];
+      const base = method === 'extend' ? call.expression.expression : null;
+      definitions.set(name, {
+        exported,
+        isFactory: !!call,
+        tags,
+        base: base && ts.isIdentifier(base) ? base.text : null,
+      });
     }
-    if (closeIdx === -1) {
-      continue;
+  }
+
+  function collectTags(name, seen = new Set()) {
+    const definition = definitions.get(name);
+    if (!definition || seen.has(name)) {
+      return [];
     }
-
-    const body = content.slice(openIdx, closeIdx + 1);
-    const tagsMatch = body.match(/tags\s*:\s*\[([^\]]*)\]/);
-    const tags = tagsMatch
-      ? tagsMatch[1]
-          .split(',')
-          .map((s) => s.trim().replace(/^['"]|['"]$/g, ''))
-          .filter(Boolean)
-      : [];
-
-    stories[name] = tags;
-  }
-
-  return stories;
-}
-
-/**
- * Extract the `title` string from a stories module's `const meta` object.
- *
- * The `title` becomes the Storybook sidebar node and the docs-page heading
- * (component MDX uses `<Meta of={Stories} />`, so the page title is derived
- * from this field, not from any markdown heading). Returns `null` when no
- * meta `title` is found.
- */
-function extractStoriesTitle(storiesPath) {
-  const content = fs.readFileSync(storiesPath, 'utf8');
-
-  // Locate the `const meta ... = {` object and brace-match its body so we
-  // only read the meta-level `title`, not a `title` nested elsewhere.
-  const metaMatch = content.match(/const\s+meta\b[^=]*=\s*\{/);
-  if (!metaMatch) {
-    return null;
-  }
-  const openIdx = content.indexOf('{', metaMatch.index);
-  if (openIdx === -1) {
-    return null;
-  }
-  let depth = 0;
-  let closeIdx = -1;
-  for (let i = openIdx; i < content.length; i++) {
-    const ch = content[i];
-    if (ch === '{') {
-      depth++;
-    } else if (ch === '}') {
-      depth--;
-      if (depth === 0) {
-        closeIdx = i;
-        break;
+    seen.add(name);
+    const tags = new Set(
+      definition.base ? collectTags(definition.base, seen) : []
+    );
+    for (const tag of definition.tags) {
+      if (tag.startsWith('!')) {
+        tags.delete(tag.slice(1));
+      } else {
+        tags.add(tag);
       }
     }
-  }
-  if (closeIdx === -1) {
-    return null;
+    return [...tags];
   }
 
-  const body = content.slice(openIdx, closeIdx + 1);
-  const titleMatch = body.match(/\btitle:\s*(['"])(.+?)\1/);
-  return titleMatch ? titleMatch[2] : null;
+  const stories = {};
+  for (const [name, definition] of definitions) {
+    if (definition.exported && (definition.isFactory || /^[A-Z]/.test(name))) {
+      stories[name] = collectTags(name);
+    }
+  }
+  return { stories, title };
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -568,7 +585,7 @@ function checkMdx(absPath) {
     return { relPath, skipped: false, errors };
   }
 
-  const stories = parseStoryTags(storiesPath);
+  const { stories, title } = parseStories(storiesPath);
   const canvasRefs = extractCanvasReferences(content, importInfo.binding);
 
   // Check 4: No broken story references
@@ -602,7 +619,6 @@ function checkMdx(absPath) {
   // docs-page label; it is not a markdown heading, so Check 5 misses it. Each
   // `/`-separated segment is its own label and must be sentence case.
   if (rules.genre === 'component' || rules.genre === 'internal') {
-    const title = extractStoriesTitle(storiesPath);
     if (title) {
       for (const segment of title.split('/')) {
         const label = segment.trim();

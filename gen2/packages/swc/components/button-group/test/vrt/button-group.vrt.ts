@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   BUTTON_GROUP_ALIGNMENTS,
@@ -28,16 +27,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Button group/Button group VRT',
   component: 'swc-button-group',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -208,13 +206,13 @@ const permutationContent = () => html`
 
 // Light/ltr and dark/rtl in one snapshot; the rtl pass doubles as directional
 // coverage since flow and start/end alignment mirror.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // No forced-colors story: the group's CSS is pure flexbox layout with no color
 // of its own, so only the child buttons shift under forced-colors, and that's

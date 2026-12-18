@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { ProgressCircle } from '@adobe/spectrum-wc/components/progress-circle.js';
 import {
@@ -23,6 +22,7 @@ import {
 import '@adobe/spectrum-wc/components/progress-circle/swc-progress-circle.js';
 
 import { renderFromArgs } from '../../../.storybook/helpers/index.js';
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -31,7 +31,7 @@ import { renderFromArgs } from '../../../.storybook/helpers/index.js';
 /**
  * They can represent determinate or indeterminate progress.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Progress circle',
   component: 'swc-progress-circle',
   parameters: {
@@ -62,9 +62,9 @@ const meta: Meta = {
     ></swc-progress-circle>
   `,
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -80,32 +80,32 @@ const sizeLabels = {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     size: 'm',
     label: 'Processing request',
   },
   render: renderFromArgs,
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORIES
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     label: 'Processing request',
   },
   render: renderFromArgs,
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <swc-progress-circle
       progress="0"
@@ -124,13 +124,13 @@ export const Anatomy: Story = {
   args: {
     size: 'l',
   },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     ${PROGRESS_CIRCLE_VALID_SIZES.map(
       (size) => html`
@@ -142,9 +142,10 @@ export const Sizes: Story = {
     )}
   `,
   tags: ['options'],
-};
+});
 
-export const StaticColors: Story = {
+export const StaticColors = meta.story({
+  name: 'Static colors',
   render: (args) => html`
     ${PROGRESS_CIRCLE_STATIC_COLORS.map(
       (color) => html`
@@ -172,14 +173,14 @@ export const StaticColors: Story = {
       'align-items': 'flex-start',
     },
   },
-};
-StaticColors.storyName = 'Static colors';
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const ProgressValues: Story = {
+export const ProgressValues = meta.story({
+  name: 'Progress values',
   render: (args) => html`
     <swc-progress-circle
       size=${args.size}
@@ -211,24 +212,23 @@ export const ProgressValues: Story = {
   args: {
     size: 'm',
   },
-};
-ProgressValues.storyName = 'Progress values';
+});
 
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   tags: ['states'],
   args: {
     label: 'Processing request',
   },
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   tags: ['a11y'],
   args: {
     size: 'l',
     label: 'Syncing files',
   },
-};
+});

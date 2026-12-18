@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { ensureDocumentHasFocus, getComponent } from '@swc-test-helpers/dom';
 import { expect, waitFor } from 'storybook/test';
 
@@ -19,20 +18,21 @@ import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 import '../../upload-attachment/swc-upload-attachment.js';
 import '../swc-user-message.js';
 
-import { meta } from '../stories/user-message.stories.js';
+import preview from '../../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/user-message.stories.js';
 import type { UserMessage } from '../UserMessage.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'AI Toolkit/User message/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
-export const ContentTest: Story = {
+export const ContentTest = meta.story({
   render: () => html`
     <div style="inline-size:320px;max-inline-size:100%;">
       <swc-user-message>Summarize these references.</swc-user-message>
@@ -41,10 +41,10 @@ export const ContentTest: Story = {
   `,
   play: async ({ canvasElement, step }) => {
     const stories = await import('../stories/user-message.stories.js');
-    expect(stories).toHaveProperty('Overview.tags', ['overview']);
-    expect(stories).toHaveProperty('Accessibility.tags', ['a11y']);
-    expect(stories).toHaveProperty('Anatomy.tags', ['anatomy']);
-    expect(stories).toHaveProperty('Playground.tags', ['dev']);
+    expect(stories).toHaveProperty('Overview.input.tags', ['overview']);
+    expect(stories).toHaveProperty('Accessibility.input.tags', ['a11y']);
+    expect(stories).toHaveProperty('Anatomy.input.tags', ['anatomy']);
+    expect(stories).toHaveProperty('Playground.input.tags', ['dev']);
     const message = await getComponent<UserMessage>(
       canvasElement,
       'swc-user-message'
@@ -128,9 +128,9 @@ export const ContentTest: Story = {
       );
     }
   },
-};
+});
 
-export const OverflowTest: Story = {
+export const OverflowTest = meta.story({
   render: () => html`
     <div style="inline-size:220px;max-inline-size:100%;">
       <swc-user-message type="media">
@@ -212,4 +212,4 @@ export const OverflowTest: Story = {
       }
     );
   },
-};
+});

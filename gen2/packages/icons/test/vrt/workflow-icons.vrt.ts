@@ -12,7 +12,6 @@
 
 import { html } from 'lit';
 import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import isChromatic from 'chromatic/isChromatic';
 
 import {
@@ -35,16 +34,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../swc/.storybook/helpers/index.js';
+import preview from '../../../swc/.storybook/preview';
 import { WORKFLOW_ICONS } from '../../src/manifest.js';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Workflow Icons/Workflow icons VRT',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -98,18 +96,18 @@ const axesContent = () => html`
 // Size and color axes across light/ltr and dark/rtl in a single snapshot, so the
 // theme and direction axes cost one image. Icons resolve color via currentColor, so
 // the dark theme is a meaningful axis.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(axesContent(), 'light', 'ltr')}
     ${theme(axesContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // The full set at the medium size: dense art coverage so any change to a single
 // icon's drawing is caught. One theme is enough to catch geometry regressions; the
 // color axis is covered by Permutations above.
-export const Gallery: Story = {
+export const Gallery = meta.story({
   // The full 413-icon grid is the Chromatic snapshot's job. The Vitest smoke run (every
   // browser, WebKit included) only needs to prove the gallery renders, so it draws the
   // featured sample instead of holding 413 shadow roots + element definitions in memory —
@@ -138,11 +136,11 @@ export const Gallery: Story = {
     );
   },
   parameters: vrtParameters,
-};
+});
 
 // Forced-colors mode replaces the whole page palette, so it needs its own snapshot.
 // Icons fill with currentColor, which maps to the system CanvasText color.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () =>
     theme(
       row(
@@ -155,4 +153,4 @@ export const ForcedColors: Story = {
       'ltr'
     ),
   parameters: forcedColorsVrtParameters,
-};
+});

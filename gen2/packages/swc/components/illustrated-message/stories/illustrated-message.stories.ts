@@ -12,11 +12,12 @@
 
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -38,7 +39,7 @@ import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-messag
  * (`sp-illustrated-message`) have been removed. All content must be provided
  * via slots.
  */
-export const meta: Meta = {
+export const meta = preview.meta({
   title: 'Illustrated message',
   component: 'swc-illustrated-message',
   parameters: {
@@ -50,13 +51,8 @@ export const meta: Meta = {
     },
   },
   tags: ['migrated'],
-};
-
-export default {
-  ...meta,
-  title: 'Illustrated message',
   excludeStories: ['meta'],
-} as Meta;
+});
 
 // ────────────────────
 //    HELPERS
@@ -71,7 +67,7 @@ const cloudSvg = (a11yAttrs: string) =>
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     orientation: 'vertical',
     'default-slot': cloudSvg('aria-hidden="true"'),
@@ -79,26 +75,26 @@ export const Playground: Story = {
     'description-slot': 'Supporting description text.',
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     'default-slot': cloudSvg('aria-hidden="true"'),
     'heading-slot': '<h2>Illustrated message title</h2>',
     'description-slot': 'Supporting description text.',
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <swc-illustrated-message>
       ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
@@ -120,13 +116,13 @@ export const Anatomy: Story = {
   parameters: {
     styles: { display: 'flex', 'flex-direction': 'column', gap: '3rem' },
   },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     <swc-illustrated-message size="s">
       ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
@@ -148,9 +144,9 @@ export const Sizes: Story = {
   parameters: {
     flexLayout: 'row-wrap',
   },
-};
+});
 
-export const Orientation: Story = {
+export const Orientation = meta.story({
   render: () => html`
     <swc-illustrated-message orientation="vertical">
       ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
@@ -167,9 +163,10 @@ export const Orientation: Story = {
   parameters: {
     styles: { display: 'flex', 'flex-direction': 'column', gap: '2rem' },
   },
-};
+});
 
-export const HeadingLevels: Story = {
+export const HeadingLevels = meta.story({
+  name: 'Heading levels',
   render: () => html`
     <swc-illustrated-message>
       ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
@@ -191,14 +188,13 @@ export const HeadingLevels: Story = {
   parameters: {
     styles: { display: 'flex', 'flex-direction': 'column', gap: '3rem' },
   },
-};
-HeadingLevels.storyName = 'Heading levels';
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const Actions: Story = {
+export const Actions = meta.story({
   render: () => html`
     ${['s', 'm', 'l'].map(
       (size) => html`
@@ -224,9 +220,10 @@ export const Actions: Story = {
   parameters: {
     styles: { display: 'flex', 'flex-direction': 'column', gap: '3rem' },
   },
-};
+});
 
-export const DescriptionWithLink: Story = {
+export const DescriptionWithLink = meta.story({
+  name: 'Description with link',
   render: () => html`
     <swc-illustrated-message>
       ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
@@ -238,14 +235,13 @@ export const DescriptionWithLink: Story = {
     </swc-illustrated-message>
   `,
   tags: ['behaviors'],
-};
-DescriptionWithLink.storyName = 'Description with link';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const IllustrationAccessibility: Story = {
+export const IllustrationAccessibility = meta.story({
   render: () => html`
     <swc-illustrated-message>
       ${unsafeHTML(cloudSvg('aria-hidden="true"'))}
@@ -273,4 +269,4 @@ export const IllustrationAccessibility: Story = {
     </swc-illustrated-message>
   `,
   tags: ['a11y'],
-};
+});

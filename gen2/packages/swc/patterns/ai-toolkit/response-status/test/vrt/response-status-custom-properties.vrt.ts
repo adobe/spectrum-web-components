@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-response-status.js';
 
@@ -23,17 +22,16 @@ import {
   verifyCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 import customElementsManifest from '../../../../../dist/custom-elements.json';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Response status/Response status VRT',
   component: 'swc-response-status',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // swc-response-status and swc-response-status-step are two separate
 // custom-elements-manifest declarations, each with its own `cssProperties`
@@ -144,8 +142,8 @@ const verifyCoverage = async () => {
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => theme(modPropertiesContent(), 'light', 'ltr'),
   parameters: vrtParameters,
   play: verifyCoverage,
-};
+});

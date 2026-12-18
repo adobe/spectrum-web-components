@@ -11,10 +11,11 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
+import type { Meta } from '@storybook/web-components';
 
 import './demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import { ALL_PLACEMENTS, type Placement } from '../../placement-controller.js';
 
 // ────────────────
@@ -92,7 +93,7 @@ const argTypes = {
  * The controller owns **geometry only** — open/close lifecycle, ARIA, focus, and dismissal
  * remain the caller's responsibility.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Placement controller',
   component: 'demo-placement-playground',
   args,
@@ -114,63 +115,61 @@ const meta: Meta = {
     },
   },
   tags: ['migrated', 'controller'],
-};
+});
 
-export default meta;
-
-type Story = StoryObj;
+export { meta };
 
 // ──────────────────────────
 //    AUTODOCS STORY
 // ──────────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────
 
-export const Interactive: Story = {
+export const Interactive = meta.story({
   render: () => html`
     <demo-placement-interactive></demo-placement-interactive>
   `,
   tags: ['behaviors'],
-};
+});
 
-export const Offset: Story = {
+export const Offset = meta.story({
   render: () => html`
     <demo-placement-offset></demo-placement-offset>
   `,
   tags: ['behaviors'],
-};
+});
 
-export const SizeExposesAvailableSpace: Story = {
+export const SizeExposesAvailableSpace = meta.story({
   render: () => html`
     <demo-placement-constrain-size></demo-placement-constrain-size>
   `,
   tags: ['behaviors'],
-};
+});
 
-export const VirtualTrigger: Story = {
+export const VirtualTrigger = meta.story({
   render: () => html`
     <demo-placement-virtual-trigger></demo-placement-virtual-trigger>
   `,
   tags: ['behaviors'],
-};
+});
 
-export const Arrow: Story = {
+export const Arrow = meta.story({
   render: () => html`
     <demo-placement-arrow></demo-placement-arrow>
   `,
   tags: ['behaviors'],
-};
+});

@@ -28,29 +28,29 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
 import '../stories/demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import type {
   DemoSlotPropagationDefault,
   DemoSlotPropagationNamed,
   DemoSlotPropagationOptional,
   DemoSlotPropagationSelector,
 } from '../stories/demo-hosts.js';
-import meta from '../stories/slot-attribute-propagation-controller.stories.js';
+import { meta as storyMeta } from '../stories/slot-attribute-propagation-controller.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Controllers/Slot attribute propagation controller/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 /** Resolves the default (unnamed) slot in a demo host's shadow DOM. */
 function resolveDefaultSlot(host: Element): HTMLSlotElement | null {
@@ -65,7 +65,7 @@ function resolveDefaultSlot(host: Element): HTMLSlotElement | null {
 //     is omitted
 // ──────────────────────────────────────────────────────────────────────────
 
-export const InitialRenderPropagation: Story = {
+export const InitialRenderPropagation = meta.story({
   render: () => html`
     <demo-slot-propagation-default size="l">
       <button class="swc-Button">Save</button>
@@ -92,13 +92,14 @@ export const InitialRenderPropagation: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Re-propagates in hostUpdated() when the value changes
 // ──────────────────────────────────────────────────────────────────────────
 
-export const PropagatesOnValueChange: Story = {
+export const PropagatesOnValueChange = meta.story({
+  name: 'Re-propagates when the value changes',
   render: () => html`
     <demo-slot-propagation-default size="m">
       <button class="swc-Button">Save</button>
@@ -121,14 +122,14 @@ export const PropagatesOnValueChange: Story = {
       expect(button.getAttribute('size'), 'size after change').toBe('l');
     });
   },
-};
-PropagatesOnValueChange.storyName = 'Re-propagates when the value changes';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Does not re-propagate when the value is unchanged (previousValue guard)
 // ──────────────────────────────────────────────────────────────────────────
 
-export const NoPropagationWhenUnchanged: Story = {
+export const NoPropagationWhenUnchanged = meta.story({
+  name: 'Does not re-propagate when the value is unchanged',
   render: () => html`
     <demo-slot-propagation-default size="m">
       <button class="swc-Button">Save</button>
@@ -163,15 +164,14 @@ export const NoPropagationWhenUnchanged: Story = {
       }
     );
   },
-};
-NoPropagationWhenUnchanged.storyName =
-  'Does not re-propagate when the value is unchanged';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     propagate() covers elements added after the first render (slotchange)
 // ──────────────────────────────────────────────────────────────────────────
 
-export const PropagatesViaSlotchange: Story = {
+export const PropagatesViaSlotchange = meta.story({
+  name: 'Propagates to elements added after first render',
   render: () => html`
     <demo-slot-propagation-default size="s">
       <button class="swc-Button">Existing</button>
@@ -211,16 +211,15 @@ export const PropagatesViaSlotchange: Story = {
       }
     );
   },
-};
-PropagatesViaSlotchange.storyName =
-  'Propagates to elements added after first render';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     propagate() updates the previousValue guard, so a hostUpdated() that
 //     was already scheduled before propagate() ran doesn't repeat the sweep
 // ──────────────────────────────────────────────────────────────────────────
 
-export const PropagateUpdatesPreviousValueGuard: Story = {
+export const PropagateUpdatesPreviousValueGuard = meta.story({
+  name: 'propagate() updates the previousValue guard',
   render: () => html`
     <demo-slot-propagation-default size="m">
       <button class="swc-Button">Save</button>
@@ -273,15 +272,14 @@ export const PropagateUpdatesPreviousValueGuard: Story = {
       }
     );
   },
-};
-PropagateUpdatesPreviousValueGuard.storyName =
-  'propagate() updates the previousValue guard';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     hostDisconnected() resets previousValue so reconnect re-propagates
 // ──────────────────────────────────────────────────────────────────────────
 
-export const ResetsOnDisconnectReconnect: Story = {
+export const ResetsOnDisconnectReconnect = meta.story({
+  name: 'Resets previousValue on disconnect so reconnect re-propagates',
   render: () => html`
     <demo-slot-propagation-default size="m">
       <button class="swc-Button">Save</button>
@@ -323,15 +321,14 @@ export const ResetsOnDisconnectReconnect: Story = {
       }
     );
   },
-};
-ResetsOnDisconnectReconnect.storyName =
-  'Resets previousValue on disconnect so reconnect re-propagates';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     slotName targets only the named slot
 // ──────────────────────────────────────────────────────────────────────────
 
-export const NamedSlotTargeting: Story = {
+export const NamedSlotTargeting = meta.story({
+  name: 'slotName targets only the named slot',
   render: () => html`
     <demo-slot-propagation-named size="l">
       <p>Default-slot content</p>
@@ -366,14 +363,14 @@ export const NamedSlotTargeting: Story = {
       }
     );
   },
-};
-NamedSlotTargeting.storyName = 'slotName targets only the named slot';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     selector filters assigned elements
 // ──────────────────────────────────────────────────────────────────────────
 
-export const SelectorFiltersAssignedElements: Story = {
+export const SelectorFiltersAssignedElements = meta.story({
+  name: 'selector filters which assigned elements receive the attribute',
   render: () => html`
     <demo-slot-propagation-selector variant="accent">
       <button class="swc-Button target">Matches .target</button>
@@ -408,15 +405,14 @@ export const SelectorFiltersAssignedElements: Story = {
       }
     );
   },
-};
-SelectorFiltersAssignedElements.storyName =
-  'selector filters which assigned elements receive the attribute';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     getValue returning null removes the attribute instead of setting it
 // ──────────────────────────────────────────────────────────────────────────
 
-export const NullValueRemovesAttribute: Story = {
+export const NullValueRemovesAttribute = meta.story({
+  name: 'getValue returning null removes the attribute',
   render: () => html`
     <demo-slot-propagation-optional>
       <input class="swc-Textfield" />
@@ -467,6 +463,4 @@ export const NullValueRemovesAttribute: Story = {
       }
     );
   },
-};
-NullValueRemovesAttribute.storyName =
-  'getValue returning null removes the attribute';
+});

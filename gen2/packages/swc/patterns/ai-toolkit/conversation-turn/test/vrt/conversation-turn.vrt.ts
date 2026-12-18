@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-conversation-turn.js';
 import '../../../system-message/swc-system-message.js';
@@ -27,19 +26,18 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Conversation turn/Conversation turn VRT',
   component: 'swc-conversation-turn',
   tags: ['dev'],
   // Snapshot-only; without explicit argTypes the auto-generated controls also
   // surface private internals, so drop the panel.
   parameters: { controls: { disable: true } },
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -185,17 +183,17 @@ const forcedColorsContent = () => html`
 
 // Light/ltr and dark/rtl in one snapshot; the rtl pass covers user
 // `flex-end` / system `flex-start` mirroring.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
   play: forceTurnStates,
-};
+});
 
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(forcedColorsContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forceTurnStates,
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 
@@ -21,16 +20,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Asset/Asset VRT',
   component: 'swc-asset',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -294,20 +292,20 @@ const forcedColorsContent = () => html`
 // (aspect-ratio / width / height alone and paired). Rendered once in
 // light/ltr and once in dark/rtl below, all in a single story so it costs
 // one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // `forced-colors` replaces the whole page palette. asset.css has no
 // component-level forced-colors override of its own (the shared
 // opacity-checkerboard fragment already handles its own pattern visibility),
 // so this verifies the solid background and letterboxing still render
 // sensibly under the browser's forced-colors palette.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(forcedColorsContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
-};
+});

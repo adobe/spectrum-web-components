@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
   getComponent,
@@ -36,25 +35,27 @@ import {
   SWC_ACCORDION_ITEM_OPEN_EVENT,
   SWC_ACCORDION_ITEM_TOGGLE_EVENT,
 } from '../../../../core/components/accordion/Accordion.types.js';
-import meta, {
+import preview from '../../../.storybook/preview';
+import {
   AllowMultiple,
   Anatomy,
   DirectActions,
   DisabledAccordion,
   ItemStates,
+  meta as storyMeta,
   MixedDisabledStates,
   Overview,
 } from '../stories/accordion.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Accordion/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // HELPERS
@@ -83,8 +84,8 @@ async function flushMicrotasks(): Promise<void> {
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const DefaultsTest: Story = {
-  ...Overview,
+export const DefaultsTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const accordion = await getComponent<Accordion>(
       canvasElement,
@@ -123,13 +124,13 @@ export const DefaultsTest: Story = {
       ).toBe('h3');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyReflectionTest: Story = {
+export const PropertyReflectionTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -211,9 +212,9 @@ export const PropertyReflectionTest: Story = {
       ).toBe('compact');
     });
   },
-};
+});
 
-export const ItemPropertyReflectionTest: Story = {
+export const ItemPropertyReflectionTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -256,9 +257,9 @@ export const ItemPropertyReflectionTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const AttributeRemovalResetsTest: Story = {
+export const AttributeRemovalResetsTest = meta.story({
   render: () => html`
     <swc-accordion>
       <swc-accordion-item>
@@ -293,9 +294,9 @@ export const AttributeRemovalResetsTest: Story = {
       );
     }
   },
-};
+});
 
-export const InvalidSizeTest: Story = {
+export const InvalidSizeTest = meta.story({
   render: () => html`
     <swc-accordion size="XL">
       <swc-accordion-item>
@@ -319,14 +320,14 @@ export const InvalidSizeTest: Story = {
       expect(item.size, 'item gets the default').toBe('m');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Anatomy / Slots
 // ──────────────────────────────────────────────────────────────
 
-export const AnatomyTest: Story = {
-  ...Anatomy,
+export const AnatomyTest = meta.story({
+  ...Anatomy.input,
   play: async ({ canvasElement, step }) => {
     const items = await getComponents<AccordionItem>(
       canvasElement,
@@ -376,13 +377,13 @@ export const AnatomyTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Toggle behavior
 // ──────────────────────────────────────────────────────────────
 
-export const ToggleOpenTest: Story = {
+export const ToggleOpenTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -411,9 +412,9 @@ export const ToggleOpenTest: Story = {
       expect(item.open, 'item is closed after second click').toBe(false);
     });
   },
-};
+});
 
-export const ExclusiveOpenTest: Story = {
+export const ExclusiveOpenTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -492,10 +493,10 @@ export const ExclusiveOpenTest: Story = {
       }
     );
   },
-};
+});
 
-export const AllowMultipleTest: Story = {
-  ...AllowMultiple,
+export const AllowMultipleTest = meta.story({
+  ...AllowMultiple.input,
   play: async ({ canvasElement, step }) => {
     const accordion = await getComponent<Accordion>(
       canvasElement,
@@ -537,13 +538,13 @@ export const AllowMultipleTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Controlled (cancelable toggle)
 // ──────────────────────────────────────────────────────────────
 
-export const CanceledToggleTest: Story = {
+export const CanceledToggleTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -596,13 +597,13 @@ export const CanceledToggleTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Keyboard interaction
 // ──────────────────────────────────────────────────────────────
 
-export const KeyboardSpaceTest: Story = {
+export const KeyboardSpaceTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -646,9 +647,9 @@ export const KeyboardSpaceTest: Story = {
       expect(item.open, 'item is closed after second Space').toBe(false);
     });
   },
-};
+});
 
-export const KeyboardSpacePreventDefaultTest: Story = {
+export const KeyboardSpacePreventDefaultTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -695,14 +696,14 @@ export const KeyboardSpacePreventDefaultTest: Story = {
       }
     );
   },
-};
+});
 
 /**
  * Guards the B3 breaking change: gen2 drops the 1st-gen `FocusGroupController`
  * arrow/Home/End navigation between headers. This test fails if that behavior is
  * accidentally reintroduced.
  */
-export const NoArrowKeyNavTest: Story = {
+export const NoArrowKeyNavTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -759,9 +760,9 @@ export const NoArrowKeyNavTest: Story = {
       }
     );
   },
-};
+});
 
-export const KeyboardInPanelNoToggleTest: Story = {
+export const KeyboardInPanelNoToggleTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item open>
@@ -812,14 +813,14 @@ export const KeyboardInPanelNoToggleTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Disabled item
 // ──────────────────────────────────────────────────────────────
 
-export const DisabledItemAriaTest: Story = {
-  ...ItemStates,
+export const DisabledItemAriaTest = meta.story({
+  ...ItemStates.input,
   play: async ({ canvasElement, step }) => {
     const items = await getComponents<AccordionItem>(
       canvasElement,
@@ -849,9 +850,9 @@ export const DisabledItemAriaTest: Story = {
       expect(panel.inert, 'content panel has inert=true').toBe(true);
     });
   },
-};
+});
 
-export const DisabledItemNoToggleTest: Story = {
+export const DisabledItemNoToggleTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item disabled>
@@ -909,14 +910,14 @@ export const DisabledItemNoToggleTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Host disabled
 // ──────────────────────────────────────────────────────────────
 
-export const HostDisabledTest: Story = {
-  ...DisabledAccordion,
+export const HostDisabledTest = meta.story({
+  ...DisabledAccordion.input,
   play: async ({ canvasElement, step }) => {
     const accordion = await getComponent<Accordion>(
       canvasElement,
@@ -971,10 +972,10 @@ export const HostDisabledTest: Story = {
       }
     );
   },
-};
+});
 
-export const HostReenablePreservesItemStateTest: Story = {
-  ...MixedDisabledStates,
+export const HostReenablePreservesItemStateTest = meta.story({
+  ...MixedDisabledStates.input,
   play: async ({ canvasElement, step }) => {
     const accordion = await getComponent<Accordion>(
       canvasElement,
@@ -1036,14 +1037,14 @@ export const HostReenablePreservesItemStateTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Direct actions
 // ──────────────────────────────────────────────────────────────
 
-export const DirectActionsNoToggleTest: Story = {
-  ...DirectActions,
+export const DirectActionsNoToggleTest = meta.story({
+  ...DirectActions.input,
   play: async ({ canvasElement, step }) => {
     const items = await getComponents<AccordionItem>(
       canvasElement,
@@ -1094,13 +1095,13 @@ export const DirectActionsNoToggleTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Events
 // ──────────────────────────────────────────────────────────────
 
-export const ToggleEventTest: Story = {
+export const ToggleEventTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -1185,9 +1186,9 @@ export const ToggleEventTest: Story = {
       ]);
     });
   },
-};
+});
 
-export const OpenCloseEventsTest: Story = {
+export const OpenCloseEventsTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -1227,9 +1228,9 @@ export const OpenCloseEventsTest: Story = {
       expect(closeFired, 'swc-close was dispatched').toBe(true);
     });
   },
-};
+});
 
-export const AfterEventsTest: Story = {
+export const AfterEventsTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -1327,13 +1328,13 @@ export const AfterEventsTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: ARIA
 // ──────────────────────────────────────────────────────────────
 
-export const AriaHiddenClosedPanelTest: Story = {
+export const AriaHiddenClosedPanelTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -1389,9 +1390,9 @@ export const AriaHiddenClosedPanelTest: Story = {
       }
     );
   },
-};
+});
 
-export const AriaControlsRegionTest: Story = {
+export const AriaControlsRegionTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item open>
@@ -1434,13 +1435,13 @@ export const AriaControlsRegionTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Heading level
 // ──────────────────────────────────────────────────────────────
 
-export const HeadingLevelPropagationTest: Story = {
+export const HeadingLevelPropagationTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -1472,9 +1473,9 @@ export const HeadingLevelPropagationTest: Story = {
       });
     }
   },
-};
+});
 
-export const InvalidHeadingLevelTest: Story = {
+export const InvalidHeadingLevelTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -1587,9 +1588,9 @@ export const InvalidHeadingLevelTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidHeadingLevelInMarkupTest: Story = {
+export const InvalidHeadingLevelInMarkupTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -1625,9 +1626,9 @@ export const InvalidHeadingLevelInMarkupTest: Story = {
         })
     );
   },
-};
+});
 
-export const InvalidItemSizeTest: Story = {
+export const InvalidItemSizeTest = meta.story({
   render: () => html`
     <swc-accordion-item>
       <span slot="label">Standalone item</span>
@@ -1674,9 +1675,9 @@ export const InvalidItemSizeTest: Story = {
       expect(icon.getAttribute('size'), 'icon size').toBe('l');
     });
   },
-};
+});
 
-export const StandaloneItemHeadingTest: Story = {
+export const StandaloneItemHeadingTest = meta.story({
   render: () => html`
     <swc-accordion-item>
       <span slot="label">Standalone item</span>
@@ -1697,13 +1698,13 @@ export const StandaloneItemHeadingTest: Story = {
       ).toBe('h3');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Size propagation
 // ──────────────────────────────────────────────────────────────
 
-export const SizePropagationDynamicTest: Story = {
+export const SizePropagationDynamicTest = meta.story({
   render: () => html`
     <swc-accordion density="regular" size="l">
       <swc-accordion-item>
@@ -1734,7 +1735,7 @@ export const SizePropagationDynamicTest: Story = {
       expect(item.size, 'item size updated to "s"').toBe('s');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Enforced exclusive open on host re-enable
@@ -1744,7 +1745,7 @@ export const SizePropagationDynamicTest: Story = {
 // TEST: Host-element focus/click delegation
 // ──────────────────────────────────────────────────────────────
 
-export const FocusDelegationTest: Story = {
+export const FocusDelegationTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -1770,9 +1771,9 @@ export const FocusDelegationTest: Story = {
       }
     );
   },
-};
+});
 
-export const ClickDelegationTest: Story = {
+export const ClickDelegationTest = meta.story({
   render: () => html`
     <swc-accordion density="regular">
       <swc-accordion-item>
@@ -1800,9 +1801,9 @@ export const ClickDelegationTest: Story = {
       expect(item.open, 'item is closed after second item.click()').toBe(false);
     });
   },
-};
+});
 
-export const EnforceExclusiveOpenOnReenableTest: Story = {
+export const EnforceExclusiveOpenOnReenableTest = meta.story({
   render: () => html`
     <swc-accordion density="regular" disabled>
       <swc-accordion-item open>
@@ -1842,9 +1843,9 @@ export const EnforceExclusiveOpenOnReenableTest: Story = {
       }
     );
   },
-};
+});
 
-export const InitialSingleSelectEnforcedTest: Story = {
+export const InitialSingleSelectEnforcedTest = meta.story({
   render: () => html`
     <swc-accordion accessible-label="Initial single-select test">
       <swc-accordion-item open>
@@ -1880,9 +1881,9 @@ export const InitialSingleSelectEnforcedTest: Story = {
       }
     );
   },
-};
+});
 
-export const NestedAccordionIsolationTest: Story = {
+export const NestedAccordionIsolationTest = meta.story({
   render: () => html`
     <swc-accordion accessible-label="Outer accordion">
       <swc-accordion-item open>
@@ -1920,16 +1921,16 @@ export const NestedAccordionIsolationTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Registration
 // ──────────────────────────────────────────────────────────────
 
-export const DependenciesTest: Story = {
+export const DependenciesTest = meta.story({
   play: async ({ step }) => {
     await step('Accordion.define() also defines accordion items', () => {
       expect(Accordion.dependencies).toContain(AccordionItem);
     });
   },
-};
+});

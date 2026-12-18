@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-message-sources.js';
 
@@ -20,16 +19,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Message sources/Message sources VRT',
   component: 'swc-message-sources',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -65,10 +63,10 @@ const permutationContent = () => html`
 // Rendered once in light/ltr and once in dark/rtl, folded into a single story so it
 // costs one snapshot while still covering the chevron mirror + rotation composition
 // in both directions.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import {
@@ -20,6 +19,8 @@ import {
 } from '@adobe/spectrum-wc-core/components/button/Button.types.js';
 
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -31,7 +32,7 @@ import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
  * the dismiss action. For primary actions, see
  * [Button](../?path=/docs/components-button--docs).
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Close button',
   component: 'swc-close-button',
   args: {
@@ -58,48 +59,48 @@ const meta: Meta = {
     },
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     'accessible-label': 'Close',
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     'accessible-label': 'Close',
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORY
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <swc-close-button accessible-label="Close"></swc-close-button>
   `,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     ${BUTTON_VALID_SIZES.map(
       (size) => html`
@@ -115,9 +116,10 @@ export const Sizes: Story = {
   parameters: {
     flexLayout: 'row-wrap',
   },
-};
+});
 
-export const StaticColors: Story = {
+export const StaticColors = meta.story({
+  name: 'Static colors',
   render: (args) => html`
     <swc-close-button
       size=${args.size}
@@ -137,14 +139,13 @@ export const StaticColors: Story = {
     flexLayout: false,
     staticColorsDemo: true,
   },
-};
-StaticColors.storyName = 'Static colors';
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const States: Story = {
+export const States = meta.story({
   render: (args) => html`
     <swc-close-button
       size=${args.size}
@@ -162,13 +163,13 @@ export const States: Story = {
   parameters: {
     flexLayout: 'row-wrap',
   },
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: (args) => html`
     <div
       style="display: flex; flex-direction: column; gap: 24px; max-inline-size: 28rem;"
@@ -225,4 +226,4 @@ export const Accessibility: Story = {
     flexLayout: 'column-stretch',
   },
   tags: ['a11y'],
-};
+});

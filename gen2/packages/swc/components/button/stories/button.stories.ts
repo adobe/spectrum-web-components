@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import {
@@ -27,6 +26,7 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc-icons/swc-icon-add.js';
 
 import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -38,7 +38,7 @@ import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
  *
  * For navigation, [use a link with global button styles](/docs/guides-customization-global-element-styling--docs) instead.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Button',
   component: 'swc-button',
   parameters: {
@@ -57,9 +57,9 @@ const meta: Meta = {
     'click-event': fn(),
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -86,7 +86,7 @@ const staticColorLabels = {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     variant: 'primary',
@@ -94,13 +94,13 @@ export const Playground: Story = {
     size: 'm',
     'default-slot': 'Button',
   },
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     variant: 'primary',
@@ -108,13 +108,13 @@ export const Overview: Story = {
     size: 'm',
     'default-slot': 'Save',
   },
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => html`
     <swc-button
       variant=${args.variant}
@@ -147,13 +147,13 @@ export const Anatomy: Story = {
     variant: 'primary',
     size: 'm',
   },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     ${BUTTON_VALID_SIZES.map(
       (size) => html`
@@ -170,9 +170,9 @@ export const Sizes: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
-export const Variants: Story = {
+export const Variants = meta.story({
   render: (args) => html`
     ${BUTTON_VARIANTS.map(
       (variant: ButtonVariant) => html`
@@ -189,9 +189,9 @@ export const Variants: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
-export const Outline: Story = {
+export const Outline = meta.story({
   render: (args) => html`
     ${['primary', 'secondary'].map(
       (variant) => html`
@@ -208,9 +208,10 @@ export const Outline: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
-};
+});
 
-export const StaticColors: Story = {
+export const StaticColors = meta.story({
+  name: 'Static colors',
   render: (args) => html`
     <div
       style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;"
@@ -251,14 +252,13 @@ export const StaticColors: Story = {
     staticColorsDemo: true,
   },
   tags: ['options', '!test'],
-};
-StaticColors.storyName = 'Static colors';
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const States: Story = {
+export const States = meta.story({
   render: (args) => html`
     <swc-button
       variant=${args.variant}
@@ -289,9 +289,9 @@ export const States: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['states'],
-};
+});
 
-export const Pending: Story = {
+export const Pending = meta.story({
   render: (args) => {
     let pending = false;
 
@@ -340,13 +340,14 @@ export const Pending: Story = {
     `;
   },
   tags: ['states', '!test'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const TextWrapping: Story = {
+export const TextWrapping = meta.story({
+  name: 'Text wrapping',
   render: (args) => html`
     <swc-button
       variant=${args.variant}
@@ -370,10 +371,9 @@ export const TextWrapping: Story = {
   `,
   tags: ['behaviors'],
   parameters: { flexLayout: 'row-wrap' },
-};
-TextWrapping.storyName = 'Text wrapping';
+});
 
-export const Truncate: Story = {
+export const Truncate = meta.story({
   render: (args) => html`
     <swc-button
       variant=${args.variant}
@@ -387,9 +387,9 @@ export const Truncate: Story = {
     </swc-button>
   `,
   tags: ['behaviors'],
-};
+});
 
-export const Justified: Story = {
+export const Justified = meta.story({
   render: (args) => html`
     <div style="inline-size: min(40ch, 100%); margin-inline: auto;">
       <swc-button
@@ -405,13 +405,13 @@ export const Justified: Story = {
   `,
   parameters: { layout: 'padded' },
   tags: ['behaviors'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: (args) => html`
     <swc-button
       variant=${args.variant}
@@ -442,4 +442,4 @@ export const Accessibility: Story = {
   `,
   tags: ['a11y'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});

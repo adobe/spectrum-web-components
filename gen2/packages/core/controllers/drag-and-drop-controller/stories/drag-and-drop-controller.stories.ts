@@ -11,9 +11,10 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
 
 import './demo-hosts.js';
+
+import preview from '../../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -37,7 +38,7 @@ const argTypes = {
  * the dragged state and drop handling with that host. It is used by components
  * such as `Dropzone` and `PromptField`.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Drag and drop controller',
   component: 'demo-drag-and-drop-host',
   args,
@@ -54,49 +55,45 @@ const meta: Meta = {
     layout: 'centered',
   },
   tags: ['migrated', 'controller'],
-};
-
-export default meta;
-
-type Story = StoryObj;
+});
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const AcceptedFileDrops: Story = {
+export const AcceptedFileDrops = meta.story({
+  name: 'Accepted file drops',
   tags: ['behaviors'],
-};
-AcceptedFileDrops.storyName = 'Accepted file drops';
+});
 
-export const RejectedPayloads: Story = {
+export const RejectedPayloads = meta.story({
+  name: 'Rejected payloads',
   render: () => html`
     <demo-drag-and-drop-host accept-files></demo-drag-and-drop-host>
   `,
   tags: ['behaviors'],
-};
-RejectedPayloads.storyName = 'Rejected payloads';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   tags: ['a11y'],
-};
+});

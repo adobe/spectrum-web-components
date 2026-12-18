@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-ai-button.js';
 
@@ -26,6 +25,7 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 import {
   AI_BUTTON_ICONS,
   AI_BUTTON_VALID_SIZES,
@@ -36,13 +36,11 @@ import {
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/AI button/AI button VRT',
   component: 'swc-ai-button',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -258,21 +256,21 @@ const permutationContent = () => html`
 // Rendered once in light/ltr and once in dark/rtl (that pair covers both
 // axes, including the glow's RTL mirroring), all in a single story so it
 // costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
   play: forceAiButtonStates,
-};
+});
 
 // `forced-colors` replaces the whole page palette, so it can't be scoped to a
 // subtree the way theme()'s light/dark split is, and needs its own snapshot.
 // Forced colors hide the glass and draw a border, which turns `Highlight` on
 // hover and `GrayText` when disabled.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forceAiButtonStates,
-};
+});

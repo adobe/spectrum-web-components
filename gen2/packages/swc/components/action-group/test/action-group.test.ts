@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect, userEvent } from 'storybook/test';
 
@@ -25,7 +24,9 @@ import {
 import '@adobe/spectrum-wc/components/action-group/swc-action-group.js';
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/action-group.stories.js';
+import {
   Compact,
   Disabled,
   Orientations,
@@ -33,22 +34,22 @@ import meta, {
   Sizes,
 } from '../stories/action-group.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Action Group/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const group = await getComponent<ActionGroup>(
       canvasElement,
@@ -78,13 +79,13 @@ export const OverviewTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const AccessibleLabelTest: Story = {
+export const AccessibleLabelTest = meta.story({
   render: () => html`
     <swc-action-group>
       <swc-action-button>Cut</swc-action-button>
@@ -122,9 +123,9 @@ export const AccessibleLabelTest: Story = {
       }
     );
   },
-};
+});
 
-export const OrientationMutationTest: Story = {
+export const OrientationMutationTest = meta.story({
   render: () => html`
     <swc-action-group>
       <swc-action-button>Action 1</swc-action-button>
@@ -178,9 +179,9 @@ export const OrientationMutationTest: Story = {
       }
     );
   },
-};
+});
 
-export const BooleanAttributeReflectionTest: Story = {
+export const BooleanAttributeReflectionTest = meta.story({
   render: () => html`
     <swc-action-group>
       <swc-action-button>Action</swc-action-button>
@@ -226,9 +227,9 @@ export const BooleanAttributeReflectionTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const ChildPropagationTest: Story = {
+export const ChildPropagationTest = meta.story({
   render: () => html`
     <swc-action-group size="m">
       <swc-action-button>Cut</swc-action-button>
@@ -310,10 +311,10 @@ export const ChildPropagationTest: Story = {
       }
     );
   },
-};
+});
 
-export const DisabledPropagationTest: Story = {
-  ...Disabled,
+export const DisabledPropagationTest = meta.story({
+  ...Disabled.input,
   play: async ({ canvasElement, step }) => {
     const group = await getComponent<ActionGroup>(
       canvasElement,
@@ -380,13 +381,13 @@ export const DisabledPropagationTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Keyboard & Focus
 // ──────────────────────────────────────────────────────────────
 
-export const RovingTabindexTest: Story = {
+export const RovingTabindexTest = meta.story({
   render: () => html`
     <swc-action-group accessible-label="Edit actions">
       <swc-action-button>Cut</swc-action-button>
@@ -447,7 +448,7 @@ export const RovingTabindexTest: Story = {
       ).toBe(buttons[2]);
     });
   },
-};
+});
 
 // `skipDisabled: false` keeps aria-disabled children in the roving sequence
 // (see `DisabledKeyboardReachabilityTest`), but a *natively* disabled child is
@@ -458,7 +459,7 @@ export const RovingTabindexTest: Story = {
 // `disabled` attribute change on an existing child doesn't fire `slotchange`,
 // so without it the controller would never re-run and the strip could lose
 // its only tab stop.
-export const IndividuallyDisabledChildTest: Story = {
+export const IndividuallyDisabledChildTest = meta.story({
   render: () => html`
     <swc-action-group accessible-label="Edit actions">
       <swc-action-button>Cut</swc-action-button>
@@ -547,11 +548,11 @@ export const IndividuallyDisabledChildTest: Story = {
       }
     );
   },
-};
+});
 
 // Detach/re-attach with unchanged slotted children does not fire `slotchange`, so
 // the child observer must be re-armed from `connectedCallback` as well.
-export const ReconnectionObserverTest: Story = {
+export const ReconnectionObserverTest = meta.story({
   render: () => html`
     <swc-action-group accessible-label="Edit actions">
       <swc-action-button>Cut</swc-action-button>
@@ -608,9 +609,9 @@ export const ReconnectionObserverTest: Story = {
       expect(document.activeElement).toBe(buttons[2]);
     });
   },
-};
+});
 
-export const KeyboardNavigationTest: Story = {
+export const KeyboardNavigationTest = meta.story({
   render: () => html`
     <swc-action-group accessible-label="Edit actions">
       <swc-action-button>Cut</swc-action-button>
@@ -676,9 +677,9 @@ export const KeyboardNavigationTest: Story = {
       }
     );
   },
-};
+});
 
-export const VerticalKeyboardNavigationTest: Story = {
+export const VerticalKeyboardNavigationTest = meta.story({
   render: () => html`
     <swc-action-group orientation="vertical" accessible-label="Alignment">
       <swc-action-button>Left</swc-action-button>
@@ -717,9 +718,9 @@ export const VerticalKeyboardNavigationTest: Story = {
       }
     );
   },
-};
+});
 
-export const DisabledKeyboardReachabilityTest: Story = {
+export const DisabledKeyboardReachabilityTest = meta.story({
   render: () => html`
     <swc-action-group accessible-label="Edit actions" disabled>
       <swc-action-button>Cut</swc-action-button>
@@ -745,14 +746,14 @@ export const DisabledKeyboardReachabilityTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     await step('renders groups in all valid sizes', async () => {
       for (const size of ACTION_GROUP_VALID_SIZES) {
@@ -765,10 +766,10 @@ export const SizesTest: Story = {
       }
     });
   },
-};
+});
 
-export const OrientationsTest: Story = {
-  ...Orientations,
+export const OrientationsTest = meta.story({
+  ...Orientations.input,
   play: async ({ canvasElement, step }) => {
     await step('renders groups in all valid orientations', async () => {
       for (const orientation of ACTION_GROUP_ORIENTATIONS) {
@@ -787,10 +788,10 @@ export const OrientationsTest: Story = {
       }
     });
   },
-};
+});
 
-export const CompactTest: Story = {
-  ...Compact,
+export const CompactTest = meta.story({
+  ...Compact.input,
   play: async ({ canvasElement, step }) => {
     const groups = Array.from(
       canvasElement.querySelectorAll('swc-action-group')
@@ -811,13 +812,13 @@ export const CompactTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidOrientationWarningTest: Story = {
+export const InvalidOrientationWarningTest = meta.story({
   render: () => html`
     <swc-action-group accessible-label="Actions">
       <swc-action-button>First</swc-action-button>
@@ -877,9 +878,9 @@ export const InvalidOrientationWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const ValidOrientationNoWarningTest: Story = {
+export const ValidOrientationNoWarningTest = meta.story({
   render: () => html`
     <swc-action-group>
       <swc-action-button>Action</swc-action-button>
@@ -902,9 +903,9 @@ export const ValidOrientationNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidStaticColorWarningTest: Story = {
+export const InvalidStaticColorWarningTest = meta.story({
   render: () => html`
     <swc-action-group>
       <swc-action-button>Action</swc-action-button>
@@ -946,9 +947,9 @@ export const InvalidStaticColorWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidStaticColorNoWarningTest: Story = {
+export const ValidStaticColorNoWarningTest = meta.story({
   render: () => html`
     <swc-action-group>
       <swc-action-button>Action</swc-action-button>
@@ -975,9 +976,9 @@ export const ValidStaticColorNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const InvalidSizeTest: Story = {
+export const InvalidSizeTest = meta.story({
   render: () => html`
     <swc-action-group accessible-label="Actions">
       <swc-action-button>First</swc-action-button>
@@ -1017,4 +1018,4 @@ export const InvalidSizeTest: Story = {
         })
     );
   },
-};
+});

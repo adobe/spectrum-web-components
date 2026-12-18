@@ -11,9 +11,9 @@
  */
 
 import { LitElement } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../preview.js';
 import { renderFromArgs } from './render-from-args.js';
 
 // A Lit element with a boolean property that defaults to `true` and reads a
@@ -49,18 +49,18 @@ const elementIn = async (
   return element;
 };
 
-export default {
+const meta = preview.meta({
   title: 'renderFromArgs/Tests',
   component: TAG,
   render: renderFromArgs,
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Args the built-in render mishandles
 // ──────────────────────────────────────────────────────────────
 
-export const EmptyValueTest: Story = {
+export const EmptyValueTest = meta.story({
   args: { size: '' },
   play: async ({ canvasElement, step }) => {
     const element = await elementIn(canvasElement);
@@ -70,9 +70,9 @@ export const EmptyValueTest: Story = {
       expect(element.hasAttribute('size'), 'no size attribute').toBe(false);
     });
   },
-};
+});
 
-export const BooleanFalseTest: Story = {
+export const BooleanFalseTest = meta.story({
   args: { 'should-flip': false },
   play: async ({ canvasElement, step }) => {
     const element = await elementIn(canvasElement);
@@ -81,9 +81,9 @@ export const BooleanFalseTest: Story = {
       expect(element.shouldFlip, 'shouldFlip is false').toBe(false);
     });
   },
-};
+});
 
-export const AriaAndDataArgsTest: Story = {
+export const AriaAndDataArgsTest = meta.story({
   args: {
     'aria-label': 'Labelled',
     'aria-expanded': false,
@@ -108,13 +108,13 @@ export const AriaAndDataArgsTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Args the built-in render handles
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyArgWinsTest: Story = {
+export const PropertyArgWinsTest = meta.story({
   args: { 'should-flip': false, shouldFlip: true },
   play: async ({ canvasElement, step }) => {
     const element = await elementIn(canvasElement);
@@ -123,9 +123,9 @@ export const PropertyArgWinsTest: Story = {
       expect(element.shouldFlip, 'shouldFlip follows its own arg').toBe(true);
     });
   },
-};
+});
 
-export const BuiltInArgsTest: Story = {
+export const BuiltInArgsTest = meta.story({
   args: {
     size: 'l',
     '--render-from-args-color': 'red',
@@ -147,4 +147,4 @@ export const BuiltInArgsTest: Story = {
       expect(element.shouldFlip, 'shouldFlip keeps its default').toBe(true);
     });
   },
-};
+});

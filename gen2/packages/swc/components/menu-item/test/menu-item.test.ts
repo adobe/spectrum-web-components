@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
@@ -24,18 +23,19 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 
-import meta from '../stories/menu-item.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/menu-item.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Menu/Menu item/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ─── Test helpers ─────────────────────────────────────────────────────────────
 
@@ -77,7 +77,7 @@ const threeRows = html`
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const ItemDefaultsTest: Story = {
+export const ItemDefaultsTest = meta.story({
   parameters: {
     // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
@@ -115,7 +115,7 @@ export const ItemDefaultsTest: Story = {
       ).toEqual(['visual', 'label', 'description', 'secondary']);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Layout classes follow slot content
@@ -130,7 +130,7 @@ const contentClasses = (row: MenuItem): string[] =>
 // layout has to update when content arrives, leaves or is re-slotted after
 // the first render. Asserted here rather than in a visual snapshot: the state
 // is a class on the content element, which is deterministic to read.
-export const ItemLayoutClassesTest: Story = {
+export const ItemLayoutClassesTest = meta.story({
   parameters: {
     // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
@@ -193,13 +193,13 @@ export const ItemLayoutClassesTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const ItemPropertyMutationTest: Story = {
+export const ItemPropertyMutationTest = meta.story({
   parameters: {
     // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
@@ -235,7 +235,7 @@ export const ItemPropertyMutationTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessible name and description
@@ -247,7 +247,7 @@ export const ItemPropertyMutationTest: Story = {
 const ariaOf = (row: MenuItem): ElementInternals =>
   (row as unknown as { internals: ElementInternals }).internals;
 
-export const ItemAriaTextWiringTest: Story = {
+export const ItemAriaTextWiringTest = meta.story({
   parameters: {
     // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
@@ -361,13 +361,13 @@ export const ItemAriaTextWiringTest: Story = {
       });
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Missing label warning
 // ──────────────────────────────────────────────────────────────
 
-export const ItemMissingLabelWarningTest: Story = {
+export const ItemMissingLabelWarningTest = meta.story({
   render: () => html`
     <div></div>
   `,
@@ -423,13 +423,13 @@ export const ItemMissingLabelWarningTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Role
 // ──────────────────────────────────────────────────────────────
 
-export const ItemRoleIsAlwaysMenuitemTest: Story = {
+export const ItemRoleIsAlwaysMenuitemTest = meta.story({
   parameters: {
     // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
@@ -461,7 +461,7 @@ export const ItemRoleIsAlwaysMenuitemTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Menu integration
@@ -471,7 +471,7 @@ export const ItemRoleIsAlwaysMenuitemTest: Story = {
 // TEST: Typeahead
 // ──────────────────────────────────────────────────────────────
 
-export const ItemTypeaheadTest: Story = {
+export const ItemTypeaheadTest = meta.story({
   render: () => rowsInMenu(threeRows, 'typeahead-trigger'),
   play: async ({ canvasElement, step }) => {
     const trigger = canvasElement.querySelector(
@@ -538,9 +538,9 @@ export const ItemTypeaheadTest: Story = {
       expect(document.activeElement, 'the search starts clean').toBe(rows[2]);
     });
   },
-};
+});
 
-export const ItemTypeaheadDisabledSkipTest: Story = {
+export const ItemTypeaheadDisabledSkipTest = meta.story({
   // `Delete` is disabled and sits between two rows. Each case is its own story
   // so the search starts from an empty typeahead buffer; the buffer only
   // clears on a timer or on close, so sharing a menu between cases would mean
@@ -581,9 +581,9 @@ export const ItemTypeaheadDisabledSkipTest: Story = {
       expect(document.activeElement, 'focus reaches Duplicate').toBe(rows[2]);
     });
   },
-};
+});
 
-export const ItemTypeaheadDisabledOnlyMatchTest: Story = {
+export const ItemTypeaheadDisabledOnlyMatchTest = meta.story({
   render: () =>
     rowsInMenu(
       // Here `d` answers to the disabled row and to nothing else, so there is
@@ -622,9 +622,9 @@ export const ItemTypeaheadDisabledOnlyMatchTest: Story = {
       }
     );
   },
-};
+});
 
-export const ItemTypeaheadSlotOrderTest: Story = {
+export const ItemTypeaheadSlotOrderTest = meta.story({
   render: () =>
     rowsInMenu(
       html`
@@ -667,7 +667,7 @@ export const ItemTypeaheadSlotOrderTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Hover follows the pointer, not the cursor's resting place
@@ -680,7 +680,7 @@ const pointerEvent = (type: 'pointerover' | 'pointermove'): PointerEvent =>
 // TEST: Only the pointer fades the highlight
 // ──────────────────────────────────────────────────────────────
 
-export const ItemHighlightTimingTest: Story = {
+export const ItemHighlightTimingTest = meta.story({
   render: () => rowsInMenu(threeRows, 'highlight-timing-trigger'),
   play: async ({ canvasElement, step }) => {
     const trigger = canvasElement.querySelector(
@@ -718,9 +718,9 @@ export const ItemHighlightTimingTest: Story = {
       );
     });
   },
-};
+});
 
-export const ItemHoverModalityTest: Story = {
+export const ItemHoverModalityTest = meta.story({
   render: () => rowsInMenu(threeRows, 'hover-modality-trigger'),
   play: async ({ canvasElement, step }) => {
     const trigger = canvasElement.querySelector(
@@ -758,9 +758,9 @@ export const ItemHoverModalityTest: Story = {
       );
     });
   },
-};
+});
 
-export const ItemDiscoveryTest: Story = {
+export const ItemDiscoveryTest = meta.story({
   render: () => rowsInMenu(threeRows, 'discovery-trigger'),
   play: async ({ canvasElement, step }) => {
     const trigger = canvasElement.querySelector(
@@ -836,7 +836,7 @@ export const ItemDiscoveryTest: Story = {
       ).toBe('true');
     });
   },
-};
+});
 
 const leadingDisabledRows = html`
   <swc-menu-item disabled><span slot="label">Cut</span></swc-menu-item>
@@ -849,7 +849,7 @@ const allDisabledRows = html`
   <swc-menu-item disabled><span slot="label">Copy</span></swc-menu-item>
 `;
 
-export const ItemOpenFocusSkipsDisabledTest: Story = {
+export const ItemOpenFocusSkipsDisabledTest = meta.story({
   render: () => html`
     ${rowsInMenu(leadingDisabledRows, 'leading-disabled-trigger')}
     ${rowsInMenu(allDisabledRows, 'all-disabled-trigger')}
@@ -904,7 +904,7 @@ export const ItemOpenFocusSkipsDisabledTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Keyboard activation
@@ -920,7 +920,7 @@ const pressRowKey = (row: MenuItem, key: string): KeyboardEvent => {
   return down;
 };
 
-export const ItemKeyboardActivationTest: Story = {
+export const ItemKeyboardActivationTest = meta.story({
   render: () => rowsInMenu(threeRows, 'activation-trigger'),
   play: async ({ canvasElement, step }) => {
     const trigger = canvasElement.querySelector(
@@ -1044,7 +1044,7 @@ export const ItemKeyboardActivationTest: Story = {
       await waitFor(() => expect(menu.open, 'the menu closes').toBe(false));
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Activation happens on keydown
@@ -1078,7 +1078,7 @@ const repeatKeyEvent = (
     cancelable: true,
   });
 
-export const ItemPressStateTest: Story = {
+export const ItemPressStateTest = meta.story({
   render: () => rowsInMenu(threeRows, 'press-state-trigger'),
   play: async ({ canvasElement, step }) => {
     const trigger = canvasElement.querySelector(
@@ -1161,9 +1161,9 @@ export const ItemPressStateTest: Story = {
       await waitFor(() => expect(menu.open, 'the menu closes').toBe(false));
     });
   },
-};
+});
 
-export const ItemActivationKeyGuardTest: Story = {
+export const ItemActivationKeyGuardTest = meta.story({
   render: () => rowsInMenu(threeRows, 'activation-guard-trigger'),
   play: async ({ canvasElement, step }) => {
     const trigger = canvasElement.querySelector(
@@ -1238,13 +1238,13 @@ export const ItemActivationKeyGuardTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Size cascades from the menu
 // ──────────────────────────────────────────────────────────────
 
-export const ItemSizeCascadeTest: Story = {
+export const ItemSizeCascadeTest = meta.story({
   render: () => rowsInMenu(threeRows, 'size-cascade-trigger'),
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
@@ -1286,13 +1286,13 @@ export const ItemSizeCascadeTest: Story = {
       row.remove();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: An invalid menu size resolves before it reaches the rows
 // ──────────────────────────────────────────────────────────────
 
-export const ItemSizeInvalidTest: Story = {
+export const ItemSizeInvalidTest = meta.story({
   render: () => rowsInMenu(threeRows, 'size-invalid-trigger'),
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
@@ -1340,13 +1340,13 @@ export const ItemSizeInvalidTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Disabled row swallows a pointer click
 // ──────────────────────────────────────────────────────────────
 
-export const ItemDisabledClickTest: Story = {
+export const ItemDisabledClickTest = meta.story({
   render: () => rowsInMenu(threeRows, 'disabled-click-trigger'),
   play: async ({ canvasElement, step }) => {
     const trigger = canvasElement.querySelector(
@@ -1388,7 +1388,7 @@ export const ItemDisabledClickTest: Story = {
       await waitFor(() => expect(menu.open, 'the menu closes').toBe(false));
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Resting rows carry no fill
@@ -1412,7 +1412,7 @@ const backgroundAlpha = (row: MenuItem): number => {
 // TEST: A row reads as a control, not as prose
 // ──────────────────────────────────────────────────────────────
 
-export const ItemTextIsNotSelectableTest: Story = {
+export const ItemTextIsNotSelectableTest = meta.story({
   render: () => rowsInMenu(threeRows, 'text-selection-trigger'),
   play: async ({ canvasElement, step }) => {
     const trigger = canvasElement.querySelector(
@@ -1452,9 +1452,9 @@ export const ItemTextIsNotSelectableTest: Story = {
       expect(getComputedStyle(chrome).userSelect).toBe('none');
     });
   },
-};
+});
 
-export const ItemRestingFillTest: Story = {
+export const ItemRestingFillTest = meta.story({
   render: () => rowsInMenu(threeRows, 'resting-fill-trigger'),
   play: async ({ canvasElement, step }) => {
     const trigger = canvasElement.querySelector(
@@ -1491,4 +1491,4 @@ export const ItemRestingFillTest: Story = {
       );
     });
   },
-};
+});

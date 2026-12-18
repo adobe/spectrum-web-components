@@ -11,10 +11,10 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
 
 import './demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import { scrollFiller } from './demo-hosts.js';
 
 // ────────────────
@@ -31,7 +31,7 @@ import { scrollFiller } from './demo-hosts.js';
  * (a modal opened over another) coordinate a single lock instead of clobbering
  * one another's saved `overflow` value.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Page scroll lock controller',
   component: 'demo-scroll-lock-host',
   render: () => html`
@@ -44,42 +44,38 @@ const meta: Meta = {
     },
   },
   tags: ['migrated', 'controller'],
-};
-
-export default meta;
-
-type Story = StoryObj;
+});
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   render: () => html`
     <demo-scroll-lock-host></demo-scroll-lock-host>
     ${scrollFiller}
   `,
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const StackedLocks: Story = {
+export const StackedLocks = meta.story({
+  name: 'Stacked locks',
   render: () => html`
     <demo-scroll-lock-host></demo-scroll-lock-host>
     <demo-scroll-lock-host></demo-scroll-lock-host>
   `,
   tags: ['behaviors'],
   parameters: { flexLayout: 'row-wrap' },
-};
-StackedLocks.storyName = 'Stacked locks';
+});

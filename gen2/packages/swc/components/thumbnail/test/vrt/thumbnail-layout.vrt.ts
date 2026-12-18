@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 
@@ -21,16 +20,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Thumbnail/Thumbnail VRT',
   component: 'swc-thumbnail',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -58,7 +56,7 @@ const layoutContent = () => html`
 // A thumbnail is a fixed-size image frame, so its host box should match the
 // rendered frame in every flex and grid context an app is likely to place it
 // in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

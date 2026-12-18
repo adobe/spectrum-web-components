@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/divider/swc-divider.js';
 
@@ -23,16 +22,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Divider/Divider VRT',
   component: 'swc-divider',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -104,7 +102,7 @@ const layoutContent = () => html`
 // centered flex column also stands in for a narrow navigation rail. Layout
 // direction should match the divider's orientation: a horizontal divider
 // belongs in block flow or a flex column, a vertical one in a flex or grid row.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

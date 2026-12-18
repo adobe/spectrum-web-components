@@ -11,11 +11,12 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
 
 import type { FocusgroupDirection } from '@adobe/spectrum-wc-core/controllers.js';
 
 import './demo-hosts.js';
+
+import preview from '../../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -69,7 +70,7 @@ const argTypes = {
  * widely available.
  *
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Focus group navigation controller',
   component: 'demo-focusgroup-playground',
   args,
@@ -92,33 +93,32 @@ const meta: Meta = {
     },
   },
   tags: ['migrated', 'controller'],
-};
+});
 
-export default meta;
-
-type Story = StoryObj;
+export { meta };
 
 // ──────────────────────────
 //    PLAYGROUND STORY
 // ──────────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────
 
-export const HorizontalToolbar: Story = {
+export const HorizontalToolbar = meta.story({
+  name: 'Horizontal toolbar',
   render: () => html`
     <demo-focusgroup-horizontal
       role="toolbar"
@@ -126,10 +126,10 @@ export const HorizontalToolbar: Story = {
     ></demo-focusgroup-horizontal>
   `,
   tags: ['behaviors'],
-};
-HorizontalToolbar.storyName = 'Horizontal toolbar';
+});
 
-export const BothAxesLinear: Story = {
+export const BothAxesLinear = meta.story({
+  name: 'Both axes linear',
   render: () => html`
     <demo-focusgroup-both-axes
       role="toolbar"
@@ -137,10 +137,10 @@ export const BothAxesLinear: Story = {
     ></demo-focusgroup-both-axes>
   `,
   tags: ['behaviors'],
-};
-BothAxesLinear.storyName = 'Both axes linear';
+});
 
-export const VerticalMenu: Story = {
+export const VerticalMenu = meta.story({
+  name: 'Vertical menu',
   render: () => html`
     <demo-focusgroup-vertical
       role="menu"
@@ -148,10 +148,10 @@ export const VerticalMenu: Story = {
     ></demo-focusgroup-vertical>
   `,
   tags: ['behaviors'],
-};
-VerticalMenu.storyName = 'Vertical menu';
+});
 
-export const SkipDisabledMenu: Story = {
+export const SkipDisabledMenu = meta.story({
+  name: 'Skip disabled menu',
   render: () => html`
     <demo-focusgroup-skip-disabled
       role="menu"
@@ -159,30 +159,29 @@ export const SkipDisabledMenu: Story = {
     ></demo-focusgroup-skip-disabled>
   `,
   tags: ['behaviors'],
-};
-SkipDisabledMenu.storyName = 'Skip disabled menu';
+});
 
-export const Grid: Story = {
+export const Grid = meta.story({
   render: () => html`
     <demo-focusgroup-grid></demo-focusgroup-grid>
   `,
   tags: ['behaviors'],
-};
+});
 
-export const ProgrammaticFocus: Story = {
+export const ProgrammaticFocus = meta.story({
+  name: 'Programmatic focus',
   render: () => html`
     <demo-focusgroup-programmatic
       focus-target="c"
     ></demo-focusgroup-programmatic>
   `,
   tags: ['behaviors'],
-};
-ProgrammaticFocus.storyName = 'Programmatic focus';
+});
 
-export const TextPrefixFocus: Story = {
+export const TextPrefixFocus = meta.story({
+  name: 'Text prefix focus',
   render: () => html`
     <demo-focusgroup-text-prefix></demo-focusgroup-text-prefix>
   `,
   tags: ['behaviors'],
-};
-TextPrefixFocus.storyName = 'Text prefix focus';
+});

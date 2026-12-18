@@ -10,27 +10,30 @@
  * governing permissions and limitations under the License.
  */
 
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
 import '../swc-conversation-turn.js';
 import '../../response-status/swc-response-status.js';
 
+import preview from '../../../../.storybook/preview';
 import { ConversationTurn } from '../ConversationTurn.js';
-import { meta, Overview } from '../stories/conversation-turn.stories.js';
+import {
+  meta as storyMeta,
+  Overview,
+} from '../stories/conversation-turn.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'AI Toolkit/Conversation turn/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const els = canvasElement.querySelectorAll('swc-conversation-turn');
     const first = els[0] as ConversationTurn;
@@ -72,10 +75,10 @@ export const OverviewTest: Story = {
       expect(first.getAttribute('aria-label')).toBe('System message');
     });
   },
-};
+});
 
-export const NarrowUserTurnTest: Story = {
-  ...Overview,
+export const NarrowUserTurnTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const turn = canvasElement.querySelector<ConversationTurn>(
       'swc-conversation-turn[type="user"]'
@@ -98,10 +101,10 @@ export const NarrowUserTurnTest: Story = {
       expect(body!.getBoundingClientRect().width).toBeLessThanOrEqual(536);
     });
   },
-};
+});
 
-export const SystemTurnDirectChildWidthTest: Story = {
-  ...Overview,
+export const SystemTurnDirectChildWidthTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const turn = canvasElement.querySelector<ConversationTurn>(
       'swc-conversation-turn[type="system"]'
@@ -126,4 +129,4 @@ export const SystemTurnDirectChildWidthTest: Story = {
       }
     );
   },
-};
+});

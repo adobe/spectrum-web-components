@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   LINEAR_PROGRESS_LABEL_POSITIONS,
@@ -23,6 +22,8 @@ import {
 } from '@adobe/spectrum-wc-core/mixins.js';
 
 import '@adobe/spectrum-wc/components/progress-bar/swc-progress-bar.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -38,7 +39,7 @@ import '@adobe/spectrum-wc/components/progress-bar/swc-progress-bar.js';
  * [Progress Circle](../?path=/docs/components-progress-circle--docs) and for read-only
  * values use [Meter](../?path=/docs/components-meter--docs).
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Progress bar',
   component: 'swc-progress-bar',
   parameters: {
@@ -61,9 +62,9 @@ const meta: Meta = {
     },
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -90,20 +91,20 @@ const staticColorLabels = {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     size: 'm',
     value: 60,
     'label-slot': 'Uploading file',
   },
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     size: 'm',
@@ -111,13 +112,13 @@ export const Overview: Story = {
     'label-slot': 'Uploading file',
     'description-slot': 'Step 3 of 4 complete',
   },
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => html`
     <swc-progress-bar size=${args.size} value=${args.value}>
       <span slot="label">Label only</span>
@@ -152,13 +153,13 @@ export const Anatomy: Story = {
     size: 'm',
     value: 40,
   },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     ${LINEAR_PROGRESS_VALID_SIZES.map(
       (size) => html`
@@ -178,9 +179,9 @@ export const Sizes: Story = {
     },
   },
   args: { value: 50 },
-};
+});
 
-export const LabelPosition: Story = {
+export const LabelPosition = meta.story({
   render: (args) => html`
     ${LINEAR_PROGRESS_LABEL_POSITIONS.map(
       (labelPosition) => html`
@@ -200,9 +201,9 @@ export const LabelPosition: Story = {
   },
   tags: ['options'],
   args: { value: 50 },
-};
+});
 
-export const StaticColors: Story = {
+export const StaticColors = meta.story({
   render: (args) => html`
     ${LINEAR_PROGRESS_STATIC_COLORS.map(
       (staticColor) => html`
@@ -215,7 +216,7 @@ export const StaticColors: Story = {
   parameters: { staticColorsDemo: true },
   tags: ['options', '!test'],
   args: { value: 50 },
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
@@ -223,7 +224,7 @@ export const StaticColors: Story = {
 
 // The value stories exercise the CSS-visible range edges (0 %, midpoint, 100 %)
 // so the fill / track contrast can be verified at the boundaries (WCAG 1.4.11).
-export const Values: Story = {
+export const Values = meta.story({
   render: (args) => html`
     <swc-progress-bar size=${args.size} value="0">
       <span slot="label">0 %</span>
@@ -251,17 +252,17 @@ export const Values: Story = {
     },
   },
   args: { size: 'm' },
-};
+});
 
 // Indeterminate suppresses all aria-value* attributes and the visible
 // value text, and runs the sliding fill animation.
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   tags: ['states'],
   args: {
     indeterminate: true,
     'accessible-label': 'Loading content',
   },
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
@@ -269,7 +270,8 @@ export const Indeterminate: Story = {
 
 // Custom min / max range. Arbitrary numeric ranges are supported; the
 // rendered fill and aria-valuetext use the sanitized range.
-export const CustomRange: Story = {
+export const CustomRange = meta.story({
+  name: 'Custom range',
   render: (args) => html`
     <swc-progress-bar
       size=${args.size}
@@ -283,12 +285,12 @@ export const CustomRange: Story = {
   `,
   tags: ['behaviors'],
   args: { size: 'm' },
-};
-CustomRange.storyName = 'Custom range';
+});
 
 // `value-label` overrides the auto-formatted percentage in both the
 // rendered value cell and aria-valuetext.
-export const ValueLabel: Story = {
+export const ValueLabel = meta.story({
+  name: 'Value label',
   render: (args) => html`
     <swc-progress-bar
       size=${args.size}
@@ -301,12 +303,12 @@ export const ValueLabel: Story = {
   `,
   tags: ['behaviors'],
   args: { size: 'm' },
-};
-ValueLabel.storyName = 'Value label';
+});
 
 // `formatOptions` is a JS-only property (no attribute). It accepts any
 // `Intl.NumberFormatOptions`; the default style is percent.
-export const FormatOptions: Story = {
+export const FormatOptions = meta.story({
+  name: 'Format options',
   render: (args) => html`
     <swc-progress-bar
       size=${args.size}
@@ -319,15 +321,14 @@ export const FormatOptions: Story = {
   `,
   tags: ['behaviors'],
   args: { size: 'm' },
-};
-FormatOptions.storyName = 'Format options';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
 // TODO (Phase 7): add accessibility prose to progress-bar.mdx § Accessibility
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   tags: ['a11y'],
   args: {
     size: 'm',
@@ -336,4 +337,4 @@ export const Accessibility: Story = {
     'label-slot': 'Files uploaded',
     'description-slot': 'Upload will complete shortly',
   },
-};
+});

@@ -13,11 +13,11 @@
 import { html, LitElement, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import '../swc-response-status.js';
 
+import preview from '../../../../.storybook/preview';
 import {
   PIXEL_LOADER_ICON_NAMES,
   PIXEL_LOADER_PRESET_NAMES,
@@ -32,7 +32,7 @@ import {
 /**
  * Displays AI response progress with a compact status row and optional execution step timeline.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Response status',
   component: 'swc-response-status',
   args: {
@@ -58,10 +58,9 @@ const meta: Meta = {
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
 export { meta };
-export default meta;
 
 // ────────────────────
 //    HELPERS
@@ -194,7 +193,7 @@ const playgroundContentByStatus: Record<
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     'label-slot': '',
     'default-slot': '',
@@ -237,13 +236,13 @@ export const Playground: Story = {
         'Custom execution steps. Leave empty for the status-specific example steps.',
     },
   },
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   render: () => html`
     <swc-response-status status="active">
       <span slot="label">Searching repositories for Europe trips</span>
@@ -251,13 +250,13 @@ export const Overview: Story = {
     </swc-response-status>
   `,
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORY
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <swc-response-status
       status="active"
@@ -269,13 +268,13 @@ export const Anatomy: Story = {
     </swc-response-status>
   `,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Statuses: Story = {
+export const Statuses = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:24px;">
       <swc-response-status status="active">
@@ -293,17 +292,18 @@ export const Statuses: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const StatusOnly: Story = {
+export const StatusOnly = meta.story({
   render: () => html`
     <swc-response-status status="active">
       <span slot="label">Searching repositories for Europe trips</span>
     </swc-response-status>
   `,
-};
+});
 
-export const GeneratingPresets: Story = {
+export const GeneratingPresets = meta.story({
+  name: 'Generating presets',
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:24px;">
       ${PIXEL_LOADER_PRESET_NAMES.map(
@@ -316,11 +316,9 @@ export const GeneratingPresets: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-GeneratingPresets.storyName = 'Generating presets';
-
-export const Steps: Story = {
+export const Steps = meta.story({
   render: () => html`
     <swc-response-status
       status="active"
@@ -332,13 +330,14 @@ export const Steps: Story = {
     </swc-response-status>
   `,
   tags: ['options'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const StepDisclosure: Story = {
+export const StepDisclosure = meta.story({
+  name: 'Step disclosure',
   render: () => html`
     <swc-response-status
       status="complete"
@@ -372,11 +371,10 @@ export const StepDisclosure: Story = {
     </swc-response-status>
   `,
   tags: ['behaviors'],
-};
+});
 
-StepDisclosure.storyName = 'Step disclosure';
-
-export const LongDescription: Story = {
+export const LongDescription = meta.story({
+  name: 'Long description',
   render: () => html`
     <swc-response-status
       status="active"
@@ -422,15 +420,13 @@ export const LongDescription: Story = {
     </swc-response-status>
   `,
   tags: ['behaviors'],
-};
-
-LongDescription.storyName = 'Long description';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORY
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <swc-response-status
       status="complete"
@@ -442,7 +438,7 @@ export const Accessibility: Story = {
     </swc-response-status>
   `,
   tags: ['a11y'],
-};
+});
 
 // ────────────────────────────────
 //    LABEL CADENCE DEMO (consumer-managed labels)
@@ -552,13 +548,12 @@ class ResponseStatusLabelCadenceDemo extends LitElement {
   }
 }
 
-export const LabelCadence: Story = {
+export const LabelCadence = meta.story({
+  name: 'Label update cadence',
   render: () => html`
     <demo-response-status-label-cadence></demo-response-status-label-cadence>
   `,
   tags: ['behaviors'],
-};
-
-LabelCadence.storyName = 'Label update cadence';
+});
 
 void ResponseStatusLabelCadenceDemo;

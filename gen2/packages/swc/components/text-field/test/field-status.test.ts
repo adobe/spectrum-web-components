@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fixture, getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
@@ -18,14 +17,17 @@ import type { TextField } from '@adobe/spectrum-wc/components/text-field.js';
 
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 
-export default {
+import preview from '../../../.storybook/preview';
+
+const meta = preview.meta({
   title: 'Text field/Field status tests',
   component: 'swc-text-field',
   parameters: { docs: { disable: true, page: null } },
   tags: ['!autodocs', 'dev'],
-} satisfies Meta;
+});
 
-export const StatusTransitions: Story = {
+export const StatusTransitions = meta.story({
+  name: 'Exclusive status transitions',
   render: () => html`
     <form>
       <swc-text-field name="username" value="alex" required>
@@ -133,11 +135,11 @@ export const StatusTransitions: Story = {
       }
     );
   },
-};
-StatusTransitions.storyName = 'Exclusive status transitions';
+});
 
-export const ResetStatus: Story = {
-  ...StatusTransitions,
+export const ResetStatus = meta.story({
+  name: 'Reset status',
+  ...StatusTransitions.input,
   play: async ({ canvasElement, step }) => {
     const field = await getComponent<TextField>(
       canvasElement,
@@ -236,10 +238,10 @@ export const ResetStatus: Story = {
       expect(events).toEqual([]);
     });
   },
-};
-ResetStatus.storyName = 'Reset status';
+});
 
-export const InvalidWithoutErrorText: Story = {
+export const InvalidWithoutErrorText = meta.story({
+  name: 'Invalid without error text',
   render: () => html`
     <fieldset>
       <legend>Account details</legend>
@@ -357,11 +359,11 @@ export const InvalidWithoutErrorText: Story = {
       }
     );
   },
-};
-InvalidWithoutErrorText.storyName = 'Invalid without error text';
+});
 
-export const ValidationSources: Story = {
-  ...StatusTransitions,
+export const ValidationSources = meta.story({
+  name: 'Status and independent validation sources',
+  ...StatusTransitions.input,
   play: async ({ canvasElement, step }) => {
     const field = await getComponent<TextField>(
       canvasElement,
@@ -380,10 +382,10 @@ export const ValidationSources: Story = {
       }
     );
   },
-};
-ValidationSources.storyName = 'Status and independent validation sources';
+});
 
-export const BarredNativeConstraints: Story = {
+export const BarredNativeConstraints = meta.story({
+  name: 'Disabled and read-only native constraints',
   render: () => html`
     <form>
       <fieldset>
@@ -450,10 +452,10 @@ export const BarredNativeConstraints: Story = {
       }
     );
   },
-};
-BarredNativeConstraints.storyName = 'Disabled and read-only native constraints';
+});
 
-export const StatusWarnings: Story = {
+export const StatusWarnings = meta.story({
+  name: 'Status validation warnings',
   render: () => html`
     <span></span>
   `,
@@ -490,5 +492,4 @@ export const StatusWarnings: Story = {
       })
     );
   },
-};
-StatusWarnings.storyName = 'Status validation warnings';
+});

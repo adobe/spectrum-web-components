@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
@@ -22,6 +21,7 @@ import { Icon_InfoCircle } from '@adobe/spectrum-wc-icons/InfoCircle.js';
 
 import '../swc-thread-alert.js';
 
+import preview from '../../../../.storybook/preview';
 import {
   meta as threadAlertMeta,
   Playground,
@@ -41,7 +41,7 @@ const expectedPaths = (svg: string) => {
   return iconPaths(template.content);
 };
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Thread alert/Tests',
   component: 'swc-thread-alert',
   render: () => html`
@@ -59,32 +59,37 @@ const meta: Meta = {
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-};
+});
 
-export default meta;
-
-export const PlaygroundDefault: Story = {
-  ...Playground,
-  args: { ...threadAlertMeta.args, ...Playground.args },
-  render: Playground.render ?? threadAlertMeta.render,
+export const PlaygroundDefault = meta.story({
+  name: 'Playground default',
+  ...Playground.input,
+  args: { ...threadAlertMeta.input.args, ...Playground.input.args },
+  render: Playground.input.render ?? threadAlertMeta.input.render,
   play: async ({ canvasElement }) => {
-    expect(Playground.args?.showButton).toBe(false);
-    expect(Playground.argTypes?.showButton?.control).toBe('boolean');
-    expect(threadAlertMeta.args).not.toHaveProperty('heading-slot');
-    expect(threadAlertMeta.argTypes ?? {}).not.toHaveProperty('heading-slot');
+    expect(Playground.input.args?.showButton).toBe(false);
+    expect(Playground.input.argTypes?.showButton?.control).toBe('boolean');
+    expect(threadAlertMeta.input.args).not.toHaveProperty('heading-slot');
+    expect(threadAlertMeta.input.argTypes ?? {}).not.toHaveProperty(
+      'heading-slot'
+    );
     const el = await getComponent(canvasElement, 'swc-thread-alert');
     expect(el.querySelector('[slot="actions"]')).toBeNull();
     expect(el.querySelector('swc-close-button[slot="dismiss"]')).not.toBeNull();
     expect(el.hasAttribute('showButton')).toBe(false);
     expect('showButton' in el).toBe(false);
   },
-};
-PlaygroundDefault.storyName = 'Playground default';
+});
 
-export const PlaygroundWithButton: Story = {
-  ...Playground,
-  args: { ...threadAlertMeta.args, ...Playground.args, showButton: true },
-  render: Playground.render ?? threadAlertMeta.render,
+export const PlaygroundWithButton = meta.story({
+  name: 'Playground with button',
+  ...Playground.input,
+  args: {
+    ...threadAlertMeta.input.args,
+    ...Playground.input.args,
+    showButton: true,
+  },
+  render: Playground.input.render ?? threadAlertMeta.input.render,
   play: async ({ canvasElement }) => {
     const el = await getComponent(canvasElement, 'swc-thread-alert');
     const action = el.querySelector('swc-button[slot="actions"]');
@@ -93,10 +98,9 @@ export const PlaygroundWithButton: Story = {
     expect(el.hasAttribute('showButton')).toBe(false);
     expect('showButton' in el).toBe(false);
   },
-};
-PlaygroundWithButton.storyName = 'Playground with button';
+});
 
-export const Rendering: Story = {
+export const Rendering = meta.story({
   play: async ({ canvasElement, step }) => {
     await step('registers the rendering-only pattern', async () => {
       expect(customElements.get('swc-thread-alert')).toBeDefined();
@@ -150,10 +154,11 @@ export const Rendering: Story = {
       }
     );
   },
-};
+});
 
-export const VariantControl: Story = {
-  args: { ...threadAlertMeta.args, variant: 'negative' },
+export const VariantControl = meta.story({
+  name: 'Variant control',
+  args: { ...threadAlertMeta.input.args, variant: 'negative' },
   render: (args) => html`
     <swc-thread-alert variant=${args.variant}>
       <span>Message text</span>
@@ -179,10 +184,10 @@ export const VariantControl: Story = {
     expect(icon?.localName).toBe('swc-icon');
     expect(iconPaths(icon)).toEqual(expectedPaths(Icon_AlertTriangle()));
   },
-};
-VariantControl.storyName = 'Variant control';
+});
 
-export const VariantIcons: Story = {
+export const VariantIcons = meta.story({
+  name: 'Variant icons',
   render: () => html`
     <swc-thread-alert>
       <span>Request status</span>
@@ -261,10 +266,10 @@ export const VariantIcons: Story = {
       }
     );
   },
-};
-VariantIcons.storyName = 'Variant icons';
+});
 
-export const OptionalContent: Story = {
+export const OptionalContent = meta.story({
+  name: 'Optional action',
   render: () => html`
     <swc-thread-alert>
       <span>Message text</span>
@@ -305,10 +310,10 @@ export const OptionalContent: Story = {
     expect(text?.[0].tagName).toBe('SPAN');
     expect(text?.[0].textContent).toBe('Message text');
   },
-};
-OptionalContent.storyName = 'Optional action';
+});
 
-export const MinimumHeight: Story = {
+export const MinimumHeight = meta.story({
+  name: 'Minimum height',
   render: () => html`
     <swc-thread-alert>
       <span>Message text</span>
@@ -337,10 +342,9 @@ export const MinimumHeight: Story = {
     text.textContent = 'Your response could not be completed. '.repeat(6);
     expect(root.getBoundingClientRect().height).toBeGreaterThan(48);
   },
-};
-MinimumHeight.storyName = 'Minimum height';
+});
 
-export const Styling: Story = {
+export const Styling = meta.story({
   render: () => html`
     <swc-thread-alert>
       <span>Message text</span>
@@ -379,9 +383,10 @@ export const Styling: Story = {
     expect(style.paddingInlineEnd).toBe('16px');
     expect(style.borderRadius).toBe('8px');
   },
-};
+});
 
-export const TranslucentSurface: Story = {
+export const TranslucentSurface = meta.story({
+  name: 'Translucent surface',
   render: () => html`
     <swc-thread-alert>
       <span>Your response was saved.</span>
@@ -410,10 +415,10 @@ export const TranslucentSurface: Story = {
     }
     el.style.colorScheme = originalScheme;
   },
-};
-TranslucentSurface.storyName = 'Translucent surface';
+});
 
-export const ControlSpacing: Story = {
+export const ControlSpacing = meta.story({
+  name: 'Control spacing',
   play: async ({ canvasElement }) => {
     const el = await getComponent(canvasElement, 'swc-thread-alert');
     const content = el.shadowRoot?.querySelector('.swc-ThreadAlert-content');
@@ -458,5 +463,4 @@ export const ControlSpacing: Story = {
         dismiss.getBoundingClientRect().right
     ).toBeCloseTo(18, 3);
   },
-};
-ControlSpacing.storyName = 'Control spacing';
+});

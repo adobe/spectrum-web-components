@@ -12,7 +12,6 @@
 
 import { html, nothing, type TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
 import {
@@ -37,18 +36,17 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Text field/Text field VRT',
   component: 'swc-text-field',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // ────────────────
 //    HELPERS
@@ -474,17 +472,17 @@ const permutationContent = () => html`
 //    VRT STORIES
 // ────────────────
 
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
   play: forceTextFieldStates,
-};
+});
 
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forceTextFieldStates,
-};
+});

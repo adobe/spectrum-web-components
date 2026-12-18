@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-suggestion-item.js';
 
@@ -24,16 +23,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Suggestion group/Suggestion item/Suggestion item VRT',
   component: 'swc-suggestion-item',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -99,22 +97,22 @@ const permutationContent = () => html`
 // rendering. Rendered once in light/ltr and once in dark/rtl (that pair
 // covers both axes, including the leading icon's RTL mirroring), all in a
 // single story so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
   play: forceSuggestionItemStates,
-};
+});
 
 // `forced-colors` replaces the whole page palette, so it can't be scoped to a
 // subtree the way theme()'s light/dark split is, and needs its own snapshot
 // rather than folding into Permutations. Still forces hover/focus-visible/
 // active since forced-colors mode has its own UA-mandated focus-ring
 // behavior worth confirming on the pill-shaped chip.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forceSuggestionItemStates,
-};
+});

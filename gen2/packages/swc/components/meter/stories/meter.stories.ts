@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   METER_VARIANTS,
@@ -28,6 +27,7 @@ import {
 import '@adobe/spectrum-wc/components/meter/swc-meter.js';
 
 import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -43,7 +43,7 @@ import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
  * To show the progression of a system operation such as downloading or processing,
  * see [Progress Bar](../?path=/docs/components-progress-bar--docs).
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Meter',
   component: 'swc-meter',
   parameters: {
@@ -69,9 +69,9 @@ const meta: Meta = {
     },
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -98,7 +98,7 @@ const staticColorLabels = {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     variant: 'informative',
@@ -106,13 +106,13 @@ export const Playground: Story = {
     value: 60,
     'label-slot': 'Storage used',
   },
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORIES
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     variant: 'informative',
@@ -121,13 +121,13 @@ export const Overview: Story = {
     'label-slot': 'Profile completeness',
     'description-slot': 'Add a photo to reach 100%',
   },
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => html`
     <swc-meter variant=${args.variant} size=${args.size} value=${args.value}>
       <span slot="label">Label only</span>
@@ -157,13 +157,13 @@ export const Anatomy: Story = {
     size: 'm',
     value: 40,
   },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     ${LINEAR_PROGRESS_VALID_SIZES.map(
       (size) => html`
@@ -175,9 +175,9 @@ export const Sizes: Story = {
   `,
   tags: ['options'],
   args: { value: 50 },
-};
+});
 
-export const Variants: Story = {
+export const Variants = meta.story({
   render: (args) => html`
     ${METER_VARIANTS.map(
       (variant) => html`
@@ -189,9 +189,10 @@ export const Variants: Story = {
   `,
   tags: ['options'],
   args: { value: 50 },
-};
+});
 
-export const LabelPosition: Story = {
+export const LabelPosition = meta.story({
+  name: 'Label position',
   render: (args) => html`
     ${LINEAR_PROGRESS_LABEL_POSITIONS.map(
       (labelPosition) => html`
@@ -209,10 +210,10 @@ export const LabelPosition: Story = {
   },
   tags: ['options'],
   args: { value: 50 },
-};
-LabelPosition.storyName = 'Label position';
+});
 
-export const StaticColors: Story = {
+export const StaticColors = meta.story({
+  name: 'Static colors',
   render: (args) => html`
     ${LINEAR_PROGRESS_STATIC_COLORS.map(
       (staticColor) => html`
@@ -225,8 +226,7 @@ export const StaticColors: Story = {
   parameters: { staticColorsDemo: true },
   tags: ['options', '!test'],
   args: { value: 50 },
-};
-StaticColors.storyName = 'Static colors';
+});
 
 // ──────────────────────────
 //    STATES STORIES
@@ -235,7 +235,7 @@ StaticColors.storyName = 'Static colors';
 // Meter is read-only and has no interactive states. The values below
 // exercise the CSS-visible range edges (0 %, midpoint, 100 %) so the
 // fill / track contrast can be verified at the boundaries.
-export const Values: Story = {
+export const Values = meta.story({
   render: (args) => html`
     <swc-meter variant=${args.variant} size=${args.size} value="0">
       <span slot="label">0 %</span>
@@ -255,7 +255,7 @@ export const Values: Story = {
   `,
   tags: ['states'],
   args: { variant: 'informative', size: 'm' },
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
@@ -263,7 +263,8 @@ export const Values: Story = {
 
 // Custom min / max range. Arbitrary numeric ranges are supported; the
 // rendered fill and aria-valuetext use the sanitized range.
-export const CustomRange: Story = {
+export const CustomRange = meta.story({
+  name: 'Custom range',
   render: (args) => html`
     <swc-meter
       variant=${args.variant}
@@ -278,12 +279,12 @@ export const CustomRange: Story = {
   `,
   tags: ['behaviors'],
   args: { variant: 'informative', size: 'm' },
-};
-CustomRange.storyName = 'Custom range';
+});
 
 // `value-label` overrides the auto-formatted percentage in both the
 // rendered value cell and aria-valuetext.
-export const ValueLabel: Story = {
+export const ValueLabel = meta.story({
+  name: 'Value label',
   render: (args) => html`
     <swc-meter
       variant=${args.variant}
@@ -297,12 +298,12 @@ export const ValueLabel: Story = {
   `,
   tags: ['behaviors'],
   args: { variant: 'informative', size: 'm' },
-};
-ValueLabel.storyName = 'Value label';
+});
 
 // `formatOptions` is a JS-only property (no attribute). It accepts any
 // `Intl.NumberFormatOptions`; the default style is percent.
-export const FormatOptions: Story = {
+export const FormatOptions = meta.story({
+  name: 'Format options',
   render: (args) => html`
     <swc-meter
       variant=${args.variant}
@@ -316,14 +317,13 @@ export const FormatOptions: Story = {
   `,
   tags: ['behaviors'],
   args: { variant: 'informative', size: 'm' },
-};
-FormatOptions.storyName = 'Format options';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   tags: ['a11y'],
   args: {
     variant: 'informative',
@@ -333,4 +333,4 @@ export const Accessibility: Story = {
     'label-slot': 'Storage used',
     'description-slot': 'Backed up 2 hours ago',
   },
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html, nothing, TemplateResult } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-thread-alert.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
@@ -26,16 +25,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Thread alert/Thread alert VRT',
   component: 'swc-thread-alert',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -178,15 +176,15 @@ const permutationContent = () => html`
 
 // VRT stories
 
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
-};
+});

@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
   getComponents,
@@ -29,7 +28,9 @@ import {
 
 import '@adobe/spectrum-wc/components/badge/swc-badge.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/badge.stories.js';
+import {
   Anatomy,
   Fixed,
   NonSemanticVariants,
@@ -40,22 +41,22 @@ import meta, {
 } from '../stories/badge.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Badge/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const badge = await getComponent<Badge>(canvasElement, 'swc-badge');
 
@@ -68,14 +69,14 @@ export const OverviewTest: Story = {
       ).toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const PropertyMutationTest: Story = {
-  ...Overview,
+export const PropertyMutationTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const badge = await getComponent<Badge>(canvasElement, 'swc-badge');
 
@@ -113,9 +114,9 @@ export const PropertyMutationTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
-export const FixedClearingTest: Story = {
+export const FixedClearingTest = meta.story({
   render: () => html`
     <swc-badge fixed="block-start" variant="informative">Pinned</swc-badge>
   `,
@@ -143,9 +144,9 @@ export const FixedClearingTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const InvalidSizeTest: Story = {
+export const InvalidSizeTest = meta.story({
   render: () => html`
     <swc-badge size="M">Uppercase</swc-badge>
     <swc-badge>Default</swc-badge>
@@ -173,14 +174,14 @@ export const InvalidSizeTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Slots
 // ──────────────────────────────────────────────────────────────
 
-export const AnatomyTest: Story = {
-  ...Anatomy,
+export const AnatomyTest = meta.story({
+  ...Anatomy.input,
   play: async ({ canvasElement, step }) => {
     const badges = await getComponents<Badge>(canvasElement, 'swc-badge');
 
@@ -200,14 +201,14 @@ export const AnatomyTest: Story = {
       ).toBe('swc-icon-checkmark');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const SemanticVariantsTest: Story = {
-  ...SemanticVariants,
+export const SemanticVariantsTest = meta.story({
+  ...SemanticVariants.input,
   play: async ({ canvasElement, step }) => {
     await step('renders all semantic variant values', async () => {
       for (const variant of BADGE_VARIANTS_SEMANTIC) {
@@ -225,10 +226,10 @@ export const SemanticVariantsTest: Story = {
       }
     });
   },
-};
+});
 
-export const OutlineTest: Story = {
-  ...Outline,
+export const OutlineTest = meta.story({
+  ...Outline.input,
   play: async ({ canvasElement, step }) => {
     await step(
       'reflects outline attribute on all semantic variants',
@@ -250,9 +251,9 @@ export const OutlineTest: Story = {
       }
     );
   },
-};
+});
 
-export const SizesTest: Story = {
+export const SizesTest = meta.story({
   render: () => html`
     ${BADGE_VALID_SIZES.map(
       (size) => html`
@@ -272,10 +273,10 @@ export const SizesTest: Story = {
       }
     });
   },
-};
+});
 
-export const SubtleTest: Story = {
-  ...Subtle,
+export const SubtleTest = meta.story({
+  ...Subtle.input,
   play: async ({ canvasElement, step }) => {
     await step('reflects subtle attribute on all variants', async () => {
       for (const variant of BADGE_VARIANTS) {
@@ -294,10 +295,10 @@ export const SubtleTest: Story = {
       }
     });
   },
-};
+});
 
-export const FixedTest: Story = {
-  ...Fixed,
+export const FixedTest = meta.story({
+  ...Fixed.input,
   play: async ({ canvasElement, step }) => {
     await step('reflects fixed attribute for each valid value', async () => {
       for (const value of FIXED_VALUES) {
@@ -310,10 +311,10 @@ export const FixedTest: Story = {
       }
     });
   },
-};
+});
 
-export const NonSemanticVariantsTest: Story = {
-  ...NonSemanticVariants,
+export const NonSemanticVariantsTest = meta.story({
+  ...NonSemanticVariants.input,
   play: async ({ canvasElement, step }) => {
     await step('renders all color variant values', async () => {
       for (const variant of BADGE_VARIANTS_COLOR) {
@@ -331,14 +332,14 @@ export const NonSemanticVariantsTest: Story = {
       }
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessibility
 // ──────────────────────────────────────────────────────────────
 
-export const NotFocusableTest: Story = {
-  ...Overview,
+export const NotFocusableTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const badge = await getComponent<Badge>(canvasElement, 'swc-badge');
 
@@ -357,13 +358,13 @@ export const NotFocusableTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidVariantWarningTest: Story = {
+export const InvalidVariantWarningTest = meta.story({
   render: () => html`
     <swc-badge>Label</swc-badge>
   `,
@@ -386,9 +387,9 @@ export const InvalidVariantWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidFixedWarningTest: Story = {
+export const InvalidFixedWarningTest = meta.story({
   render: () => html`
     <swc-badge>Label</swc-badge>
   `,
@@ -428,9 +429,9 @@ export const InvalidFixedWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const ValidVariantNoWarningTest: Story = {
+export const ValidVariantNoWarningTest = meta.story({
   render: () => html`
     <swc-badge variant="positive">Approved</swc-badge>
   `,
@@ -449,9 +450,9 @@ export const ValidVariantNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const OutlineNonSemanticWarningTest: Story = {
+export const OutlineNonSemanticWarningTest = meta.story({
   render: () => html`
     <swc-badge variant="seafoam" outline>Seafoam</swc-badge>
   `,
@@ -474,4 +475,4 @@ export const OutlineNonSemanticWarningTest: Story = {
       })
     );
   },
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 // Registers `<demo-opacity-checkerboard-swatch>`, the internal Lit host the
 // docs stories use to demonstrate how a consuming component adopts the
@@ -24,16 +23,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Opacity checkerboard/Opacity checkerboard VRT',
   component: 'demo-opacity-checkerboard-swatch',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -76,18 +74,18 @@ const permutationContent = () => html`
 // so the dark theme changes the pattern itself, not just the surrounding
 // page; it earns its place here rather than being skipped as a plain
 // direction check.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // `forced-colors` sets `forced-color-adjust: none` on the checkerboard so
 // the pattern stays visible under the system palette override, unlike most
 // decorative backgrounds which get flattened.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => row([swatch('m', 'rgba(255, 0, 0, 0.4)', 'Red, 40% opacity')]),
   parameters: forcedColorsVrtParameters,
-};
+});

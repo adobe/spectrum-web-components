@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, getComponents } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
@@ -25,7 +24,9 @@ import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio.js';
 
-export default {
+import preview from '../../../.storybook/preview';
+
+const meta = preview.meta({
   title: 'Forms/Tests',
   parameters: { docs: { disable: true, page: null } },
   tags: ['!autodocs', 'dev'],
@@ -37,7 +38,7 @@ export default {
       ${accountFields} ${formActions}
     </form>
   `,
-} satisfies Meta;
+});
 
 const accountFields = html`
   <swc-text-field name="email" type="email" value="river@example.com" required>
@@ -106,7 +107,8 @@ const getFormControls = async (canvasElement: HTMLElement) => {
   };
 };
 
-export const CombinedSubmissionTest: Story = {
+export const CombinedSubmissionTest = meta.story({
+  name: 'Controls contribute to one submission',
   play: async ({ canvasElement }) => {
     const { form, email, emailInput, accountType, workRadio, submit } =
       await getFormControls(canvasElement);
@@ -140,10 +142,10 @@ export const CombinedSubmissionTest: Story = {
       },
     ]);
   },
-};
-CombinedSubmissionTest.storyName = 'Controls contribute to one submission';
+});
 
-export const ExternalFormAssociationTest: Story = {
+export const ExternalFormAssociationTest = meta.story({
+  name: 'Fields outside their owning form',
   render: () => html`
     <swc-text-field
       form="external-account-form"
@@ -241,10 +243,10 @@ export const ExternalFormAssociationTest: Story = {
       }
     );
   },
-};
-ExternalFormAssociationTest.storyName = 'Fields outside their owning form';
+});
 
-export const DraftSubmitterTest: Story = {
+export const DraftSubmitterTest = meta.story({
+  name: 'Draft submitters skip native validation',
   render: () => html`
     <form
       aria-label="Account with draft submission"
@@ -332,10 +334,10 @@ export const DraftSubmitterTest: Story = {
       expect(submissions).toHaveLength(2);
     });
   },
-};
-DraftSubmitterTest.storyName = 'Draft submitters skip native validation';
+});
 
-export const AggregateValidationTest: Story = {
+export const AggregateValidationTest = meta.story({
+  name: 'All controls must pass validation',
   play: async ({ canvasElement, step }) => {
     const { form, email, emailInput, accountType, workRadio, submit } =
       await getFormControls(canvasElement);
@@ -380,10 +382,10 @@ export const AggregateValidationTest: Story = {
       expect(submissions).toBe(1);
     });
   },
-};
-AggregateValidationTest.storyName = 'All controls must pass validation';
+});
 
-export const NoValidateCustomErrorsTest: Story = {
+export const NoValidateCustomErrorsTest = meta.story({
+  name: 'Custom errors affect form validity with novalidate',
   play: async ({ canvasElement, step }) => {
     const { form, email, emailInput, accountType, submit } =
       await getFormControls(canvasElement);
@@ -449,11 +451,10 @@ export const NoValidateCustomErrorsTest: Story = {
       }
     );
   },
-};
-NoValidateCustomErrorsTest.storyName =
-  'Custom errors affect form validity with novalidate';
+});
 
-export const WholeFormResetTest: Story = {
+export const WholeFormResetTest = meta.story({
+  name: 'One reset restores all control defaults',
   play: async ({ canvasElement, step }) => {
     const { form, email, emailInput, accountType, workRadio, reset } =
       await getFormControls(canvasElement);
@@ -498,10 +499,10 @@ export const WholeFormResetTest: Story = {
       }
     );
   },
-};
-WholeFormResetTest.storyName = 'One reset restores all control defaults';
+});
 
-export const FieldsetBoundaryTest: Story = {
+export const FieldsetBoundaryTest = meta.story({
+  name: 'Disabled groups preserve form boundaries',
   render: () => html`
     <form
       aria-label="Account"
@@ -613,10 +614,10 @@ export const FieldsetBoundaryTest: Story = {
       }
     );
   },
-};
-FieldsetBoundaryTest.storyName = 'Disabled groups preserve form boundaries';
+});
 
-export const NativeInputCompatibilityTest: Story = {
+export const NativeInputCompatibilityTest = meta.story({
+  name: 'Native inputs work alongside components',
   render: () => html`
     <form
       aria-label="Native input compatibility"
@@ -754,11 +755,10 @@ export const NativeInputCompatibilityTest: Story = {
       ]);
     });
   },
-};
-NativeInputCompatibilityTest.storyName =
-  'Native inputs work alongside components';
+});
 
-export const MultipleTextFieldsImplicitSubmitTest: Story = {
+export const MultipleTextFieldsImplicitSubmitTest = meta.story({
+  name: 'Multiple text fields prevent buttonless submission',
   render: () => html`
     <form
       aria-label="Buttonless form"
@@ -813,6 +813,4 @@ export const MultipleTextFieldsImplicitSubmitTest: Story = {
       }
     );
   },
-};
-MultipleTextFieldsImplicitSubmitTest.storyName =
-  'Multiple text fields prevent buttonless submission';
+});

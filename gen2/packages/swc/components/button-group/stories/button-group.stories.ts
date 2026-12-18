@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   BUTTON_GROUP_ALIGNMENTS,
@@ -21,6 +20,8 @@ import {
 
 import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -38,7 +39,7 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
  * a single tab stop and arrow keys move between children, see
  * [Action group](../?path=/docs/components-action-group--docs).
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Button group',
   component: 'swc-button-group',
   args: {
@@ -62,9 +63,9 @@ const meta: Meta = {
     flexLayout: 'row-wrap',
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -81,7 +82,7 @@ const sizeLabels = {
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
   args: {
     size: 'm',
@@ -89,13 +90,13 @@ export const Playground: Story = {
     disabled: false,
     align: 'start',
   },
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     size: 'm',
     orientation: 'horizontal',
@@ -103,13 +104,13 @@ export const Overview: Story = {
     align: 'start',
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <swc-button-group>
       <swc-button>Primary action</swc-button>
@@ -118,13 +119,13 @@ export const Anatomy: Story = {
     </swc-button-group>
   `,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     ${BUTTON_GROUP_SIZES.map(
       (size) => html`
@@ -139,9 +140,9 @@ export const Sizes: Story = {
   parameters: {
     flexLayout: 'column-center',
   },
-};
+});
 
-export const Orientations: Story = {
+export const Orientations = meta.story({
   render: () => html`
     ${BUTTON_GROUP_ORIENTATIONS.map(
       (orientation) => html`
@@ -157,9 +158,9 @@ export const Orientations: Story = {
     flexLayout: 'column-center',
     styles: { gap: 'var(--swc-spacing-500)' },
   },
-};
+});
 
-export const Alignment: Story = {
+export const Alignment = meta.story({
   render: () => html`
     ${BUTTON_GROUP_ALIGNMENTS.map(
       (align) => html`
@@ -171,13 +172,13 @@ export const Alignment: Story = {
     )}
   `,
   tags: ['options'],
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: () => html`
     <swc-button-group disabled>
       <swc-button>Save</swc-button>
@@ -186,13 +187,13 @@ export const Disabled: Story = {
     </swc-button-group>
   `,
   tags: ['states'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => html`
     <swc-button-group aria-label="Document actions">
       <swc-button>Save</swc-button>
@@ -201,4 +202,4 @@ export const Accessibility: Story = {
     </swc-button-group>
   `,
   tags: ['a11y'],
-};
+});

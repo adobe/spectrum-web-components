@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   BUTTON_FILL_STYLES,
@@ -34,16 +33,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Button/Button VRT',
   component: 'swc-button',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -309,7 +307,7 @@ const permutationContent = () => html`
 // variant (see the `play` function below). Rendered once in light/ltr and
 // once in dark/rtl below (that combination covers both axes), all still in a
 // single story so it costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
@@ -323,7 +321,7 @@ export const Permutations: Story = {
   // element inside the shadow root, which the light-DOM markup above has no
   // access to.
   play: forceButtonStates,
-};
+});
 
 // `forced-colors` is a real browser media feature Chromatic can emulate
 // directly (parameters.chromatic.forcedColors, see tooltip.test.ts's
@@ -334,8 +332,8 @@ export const Permutations: Story = {
 // rather than folding into Permutations. Still forces hover/focus-visible/
 // active (same play-function pattern) since forced-colors mode has its own
 // UA-mandated focus-ring behavior worth confirming.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: forceButtonStates,
-};
+});

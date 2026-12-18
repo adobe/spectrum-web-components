@@ -11,10 +11,11 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/link.stories.js';
+import {
   InProse,
   LinkList,
   QuietStandalone,
@@ -23,15 +24,15 @@ import meta, {
 } from '../stories/link.stories.js';
 import { LINK_LIST_ITEMS, template } from '../stories/link.template.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Link/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 function getAnchor(
   canvasElement: HTMLElement,
@@ -50,8 +51,8 @@ function getAnchors(canvasElement: HTMLElement): HTMLAnchorElement[] {
 // TEST: Explicit modifiers
 // ──────────────────────────────────────────────────────────────
 
-export const StandaloneTest: Story = {
-  ...Standalone,
+export const StandaloneTest = meta.story({
+  ...Standalone.input,
   play: async ({ canvasElement, step }) => {
     const anchor = getAnchor(canvasElement);
 
@@ -72,10 +73,10 @@ export const StandaloneTest: Story = {
       }
     );
   },
-};
+});
 
-export const SecondaryTest: Story = {
-  ...Secondary,
+export const SecondaryTest = meta.story({
+  ...Secondary.input,
   play: async ({ canvasElement, step }) => {
     const anchor = getAnchor(canvasElement);
 
@@ -89,10 +90,10 @@ export const SecondaryTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
-export const QuietStandaloneTest: Story = {
-  ...QuietStandalone,
+export const QuietStandaloneTest = meta.story({
+  ...QuietStandalone.input,
   play: async ({ canvasElement, step }) => {
     const anchor = getAnchor(canvasElement);
 
@@ -107,9 +108,9 @@ export const QuietStandaloneTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
-export const QuietImpliesStandaloneTest: Story = {
+export const QuietImpliesStandaloneTest = meta.story({
   render: () =>
     template({
       context: 'explicit',
@@ -131,14 +132,14 @@ export const QuietImpliesStandaloneTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Typography contexts
 // ──────────────────────────────────────────────────────────────
 
-export const InProseTest: Story = {
-  ...InProse,
+export const InProseTest = meta.story({
+  ...InProse.input,
   play: async ({ canvasElement, step }) => {
     const prose = canvasElement.querySelector('.swc-Typography--prose');
     const anchor = getAnchor(prose as HTMLElement);
@@ -153,10 +154,10 @@ export const InProseTest: Story = {
       );
     });
   },
-};
+});
 
-export const LinkListTest: Story = {
-  ...LinkList,
+export const LinkListTest = meta.story({
+  ...LinkList.input,
   play: async ({ canvasElement, step }) => {
     const list = canvasElement.querySelector('.swc-Typography--links');
     const anchors = getAnchors(canvasElement);
@@ -180,9 +181,9 @@ export const LinkListTest: Story = {
       }
     );
   },
-};
+});
 
-export const OmitEmptyClassTest: Story = {
+export const OmitEmptyClassTest = meta.story({
   render: () => html`
     ${template({ context: 'prose', variant: 'default' })}
   `,
@@ -195,4 +196,4 @@ export const OmitEmptyClassTest: Story = {
       );
     });
   },
-};
+});

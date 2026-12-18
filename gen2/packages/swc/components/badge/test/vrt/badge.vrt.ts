@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   BADGE_VALID_SIZES,
@@ -32,16 +31,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Badge/Badge VRT',
   component: 'swc-badge',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -228,19 +226,19 @@ const permutationContent = () => html`
 // and CJK line-height. Rendered once in light/ltr and once in dark/rtl
 // below (that combination covers both axes), all in a single story so it
 // costs one snapshot.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
 // Badge conveys most of its meaning through color, so forced-colors gets
 // the full permutation set rather than a narrowed representative subset
 // (unlike avatar/divider, where the forced-colors-affected properties
 // don't vary meaningfully across the component's other axes).
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
-};
+});

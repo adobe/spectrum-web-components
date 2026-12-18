@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../swc-system-message.js';
 import '../../conversation-turn/swc-conversation-turn.js';
@@ -20,6 +19,8 @@ import '../../message-sources/swc-message-sources.js';
 import '../../suggestion/swc-suggestion-group.js';
 import '../../suggestion-item/swc-suggestion-item.js';
 import '../../response-status/swc-response-status.js';
+
+import preview from '../../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -53,7 +54,7 @@ const withSystemTurn = (story: () => unknown) => html`
  * each uses the correct **`slot`** name. For thread alignment, wrap in `<swc-conversation-turn type="system">`.
  *
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/System message',
   component: 'swc-system-message',
   args: {
@@ -67,34 +68,33 @@ const meta: Meta = {
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
 export { meta };
-export default meta;
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   decorators: [withSystemTurn],
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   decorators: [withSystemTurn],
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORY
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   args: {
     'status-slot': `<swc-response-status slot="status" status="complete"><span slot="label">I used the prompt and source context to draft a concise, presentation-ready response structure.</span></swc-response-status>`,
     'default-slot': `<div class="swc-Typography--prose"><p>Here is the AI-generated response content.</p></div>`,
@@ -104,13 +104,13 @@ export const Anatomy: Story = {
   },
   decorators: [withSystemTurn],
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const ResponseStatus: Story = {
+export const ResponseStatus = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:48px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -149,13 +149,13 @@ export const ResponseStatus: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORY
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   args: {
     'status-slot': `<swc-response-status slot="status" status="complete"><span slot="label">I used the prompt and source context to draft a concise, presentation-ready response structure.</span></swc-response-status>`,
     'default-slot': `<div class="swc-Typography--prose"><p>According to the assets, there is a clear journey from beginning to end. Let's start with overarching themes and build from there.</p></div>`,
@@ -165,9 +165,9 @@ export const Accessibility: Story = {
   },
   decorators: [withSystemTurn],
   tags: ['a11y'],
-};
+});
 
-export const AccessibilityIsolated: Story = {
+export const AccessibilityIsolated = meta.story({
   render: () => html`
     <swc-system-message>
       <p slot="status">Response generated</p>
@@ -180,4 +180,4 @@ export const AccessibilityIsolated: Story = {
     </swc-system-message>
   `,
   tags: ['a11y'],
-};
+});

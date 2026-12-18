@@ -11,24 +11,24 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../../swc/.storybook/preview';
 import {
   isTopDismissible,
   registerDismissible,
   unregisterDismissible,
 } from '../../utils.js';
 
-export default {
+const meta = preview.meta({
   title: 'Utils/Dismissible stack/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
-export const DismissibleStackTest: Story = {
+export const DismissibleStackTest = meta.story({
   play: async ({ step }) => {
     const a = {};
     const b = {};
@@ -71,4 +71,4 @@ export const DismissibleStackTest: Story = {
       expect(isTopDismissible(a)).toBe(false);
     });
   },
-};
+});

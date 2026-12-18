@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
   getComponent,
@@ -23,19 +22,20 @@ import { ProgressBar } from '@adobe/spectrum-wc/components/progress-bar.js';
 
 import '@adobe/spectrum-wc/components/progress-bar/swc-progress-bar.js';
 
-import meta from '../stories/progress-bar.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/progress-bar.stories.js';
 import { Indeterminate, Overview } from '../stories/progress-bar.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Progress bar/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 /**
  * The WAI-ARIA `progressbar` role lives on the shadow `.swc-LinearProgress`
@@ -66,8 +66,8 @@ const getFillEl = (host: ProgressBar): HTMLElement => {
 // TEST: Role placement and default ARIA
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const progressBar = await getComponent<ProgressBar>(
       canvasElement,
@@ -98,14 +98,14 @@ export const OverviewTest: Story = {
       expect(roleEl.hasAttribute('aria-label')).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Indeterminate suppresses all value attrs + visible text
 // ──────────────────────────────────────────────────────────────
 
-export const IndeterminateTest: Story = {
-  ...Indeterminate,
+export const IndeterminateTest = meta.story({
+  ...Indeterminate.input,
   play: async ({ canvasElement, step }) => {
     const progressBar = await getComponent<ProgressBar>(
       canvasElement,
@@ -130,13 +130,13 @@ export const IndeterminateTest: Story = {
       ).toBeNull();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Determinate → indeterminate toggle clears value attrs
 // ──────────────────────────────────────────────────────────────
 
-export const ToggleIndeterminateTest: Story = {
+export const ToggleIndeterminateTest = meta.story({
   render: () => html`
     <swc-progress-bar value="50">
       <span slot="label">Processing</span>
@@ -182,13 +182,13 @@ export const ToggleIndeterminateTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Custom minValue/maxValue clamps value and feeds ARIA + fill
 // ──────────────────────────────────────────────────────────────
 
-export const CustomRangeClampTest: Story = {
+export const CustomRangeClampTest = meta.story({
   render: () => html`
     <swc-progress-bar min-value="0" max-value="10" value="3">
       <span slot="label">Steps completed</span>
@@ -223,13 +223,13 @@ export const CustomRangeClampTest: Story = {
       expect(getFillEl(progressBar).style.inlineSize).toBe('0%');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: accessible-label fallback vs label slot
 // ──────────────────────────────────────────────────────────────
 
-export const AccessibleLabelTest: Story = {
+export const AccessibleLabelTest = meta.story({
   render: () => html`
     <swc-progress-bar
       value="60"
@@ -251,13 +251,13 @@ export const AccessibleLabelTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: description slot → aria-describedby present/absent
 // ──────────────────────────────────────────────────────────────
 
-export const DescriptionPresentTest: Story = {
+export const DescriptionPresentTest = meta.story({
   render: () => html`
     <swc-progress-bar value="40">
       <span slot="label">Files uploaded</span>
@@ -294,13 +294,13 @@ export const DescriptionPresentTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: value-label overrides formatted text; suppressed in indeterminate
 // ──────────────────────────────────────────────────────────────
 
-export const ValueLabelOverrideTest: Story = {
+export const ValueLabelOverrideTest = meta.story({
   render: () => html`
     <swc-progress-bar value="2" max-value="5" value-label="2 of 5 files">
       <span slot="label">Files uploaded</span>
@@ -342,13 +342,13 @@ export const ValueLabelOverrideTest: Story = {
       ).toBeNull();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Missing accessible-name DEBUG warning
 // ──────────────────────────────────────────────────────────────
 
-export const MissingAccessibleNameTest: Story = {
+export const MissingAccessibleNameTest = meta.story({
   // The no-accessible-name warning is one-shot per instance (guarded by an
   // internal flag in the mixin) and fires on the first render when DEBUG is
   // enabled. Mount a fresh element *inside* the warning spy so the spy
@@ -414,13 +414,13 @@ export const MissingAccessibleNameTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Enum DEBUG warnings link to the progress bar docs
 // ──────────────────────────────────────────────────────────────
 
-export const EnumWarningDocsLinkTest: Story = {
+export const EnumWarningDocsLinkTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -452,7 +452,7 @@ export const EnumWarningDocsLinkTest: Story = {
         })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Static-color reflection (restores coverage for the
@@ -460,7 +460,7 @@ export const EnumWarningDocsLinkTest: Story = {
 // the decorator gradient).
 // ──────────────────────────────────────────────────────────────
 
-export const StaticColorsTest: Story = {
+export const StaticColorsTest = meta.story({
   render: () => html`
     <swc-progress-bar static-color="white" value="50">
       <span slot="label">Static white</span>
@@ -481,4 +481,4 @@ export const StaticColorsTest: Story = {
       expect(colors).toEqual(['white', 'black']);
     });
   },
-};
+});

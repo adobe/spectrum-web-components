@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
   getComponent,
@@ -29,29 +28,31 @@ import {
 
 import '@adobe/spectrum-wc/components/thumbnail/swc-thumbnail.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/thumbnail.stories.js';
+import {
   Fit,
   Overview,
   Playground,
   Sizes,
 } from '../stories/thumbnail.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Thumbnail/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const PlaygroundTest: Story = {
-  ...Playground,
+export const PlaygroundTest = meta.story({
+  ...Playground.input,
   play: async ({ canvasElement, step }) => {
     const thumbnail = await getComponent<Thumbnail>(
       canvasElement,
@@ -70,10 +71,10 @@ export const PlaygroundTest: Story = {
       expect(image, 'slotted image').toBeTruthy();
     });
   },
-};
+});
 
-export const SizeAttributeSetByFirstUpdatedTest: Story = {
-  ...Overview,
+export const SizeAttributeSetByFirstUpdatedTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const thumbnail = await getComponent<Thumbnail>(
       canvasElement,
@@ -95,10 +96,10 @@ export const SizeAttributeSetByFirstUpdatedTest: Story = {
       }
     );
   },
-};
+});
 
-export const FitAttributeSetByFirstUpdatedTest: Story = {
-  ...Overview,
+export const FitAttributeSetByFirstUpdatedTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const thumbnail = await getComponent<Thumbnail>(
       canvasElement,
@@ -118,9 +119,9 @@ export const FitAttributeSetByFirstUpdatedTest: Story = {
       }
     );
   },
-};
+});
 
-export const DefaultAttributesReflectTest: Story = {
+export const DefaultAttributesReflectTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     await step(
@@ -139,14 +140,14 @@ export const DefaultAttributesReflectTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const SizeReflectionTest: Story = {
-  ...Overview,
+export const SizeReflectionTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const thumbnail = await getComponent<Thumbnail>(
       canvasElement,
@@ -163,10 +164,10 @@ export const SizeReflectionTest: Story = {
       expect(thumbnail.size, 'size property after mutation').toBe(300);
     });
   },
-};
+});
 
-export const InvalidSizeTest: Story = {
-  ...Overview,
+export const InvalidSizeTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const thumbnail = await getComponent<Thumbnail>(
       canvasElement,
@@ -213,9 +214,9 @@ export const InvalidSizeTest: Story = {
         })
     );
   },
-};
+});
 
-export const InvalidSizeInMarkupTest: Story = {
+export const InvalidSizeInMarkupTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -254,10 +255,10 @@ export const InvalidSizeInMarkupTest: Story = {
         })
     );
   },
-};
+});
 
-export const FitReflectionTest: Story = {
-  ...Overview,
+export const FitReflectionTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const thumbnail = await getComponent<Thumbnail>(
       canvasElement,
@@ -283,10 +284,10 @@ export const FitReflectionTest: Story = {
       }
     );
   },
-};
+});
 
-export const InvalidFitTest: Story = {
-  ...Overview,
+export const InvalidFitTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const thumbnail = await getComponent<Thumbnail>(
       canvasElement,
@@ -329,9 +330,9 @@ export const InvalidFitTest: Story = {
         })
     );
   },
-};
+});
 
-export const AuthoredAttributesArePreservedTest: Story = {
+export const AuthoredAttributesArePreservedTest = meta.story({
   render: () => html`
     <swc-thumbnail size="100" fit="cover">
       <img src="a.png" alt="Preview" />
@@ -353,10 +354,10 @@ export const AuthoredAttributesArePreservedTest: Story = {
       );
     });
   },
-};
+});
 
-export const DroppedLegacyPropertiesTest: Story = {
-  ...Overview,
+export const DroppedLegacyPropertiesTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const thumbnail = await getComponent<Thumbnail>(
       canvasElement,
@@ -381,13 +382,13 @@ export const DroppedLegacyPropertiesTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Slots
 // ──────────────────────────────────────────────────────────────
 
-export const NonImageContentHiddenTest: Story = {
+export const NonImageContentHiddenTest = meta.story({
   render: () => html`
     <swc-thumbnail>
       <img src="a.png" alt="Preview" />
@@ -412,14 +413,14 @@ export const NonImageContentHiddenTest: Story = {
       ).toBe('none');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     const thumbnails = await getComponents<Thumbnail>(
       canvasElement,
@@ -455,10 +456,10 @@ export const SizesTest: Story = {
       }
     });
   },
-};
+});
 
-export const FitOptionsTest: Story = {
-  ...Fit,
+export const FitOptionsTest = meta.story({
+  ...Fit.input,
   play: async ({ canvasElement, step }) => {
     const thumbnails = await getComponents<Thumbnail>(
       canvasElement,
@@ -491,13 +492,13 @@ export const FitOptionsTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessibility
 // ──────────────────────────────────────────────────────────────
 
-export const DecorativeToggleTest: Story = {
+export const DecorativeToggleTest = meta.story({
   render: () => html`
     <swc-thumbnail decorative><img src="a.png" alt="" /></swc-thumbnail>
   `,
@@ -523,9 +524,9 @@ export const DecorativeToggleTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const DecorativeRetoggleTest: Story = {
+export const DecorativeRetoggleTest = meta.story({
   render: () => html`
     <swc-thumbnail decorative><img src="a.png" alt="" /></swc-thumbnail>
   `,
@@ -555,9 +556,9 @@ export const DecorativeRetoggleTest: Story = {
       }
     );
   },
-};
+});
 
-export const DecorativeAltFallbackTest: Story = {
+export const DecorativeAltFallbackTest = meta.story({
   render: () => html`
     <swc-thumbnail decorative><img src="a.png" /></swc-thumbnail>
   `,
@@ -578,9 +579,9 @@ export const DecorativeAltFallbackTest: Story = {
       }
     );
   },
-};
+});
 
-export const DecorativeToggleRemovesAppliedAltTest: Story = {
+export const DecorativeToggleRemovesAppliedAltTest = meta.story({
   render: () => html`
     <swc-thumbnail decorative><img src="a.png" /></swc-thumbnail>
   `,
@@ -605,9 +606,9 @@ export const DecorativeToggleRemovesAppliedAltTest: Story = {
       }
     );
   },
-};
+});
 
-export const DecorativeToggleKeepsConsumerAltTest: Story = {
+export const DecorativeToggleKeepsConsumerAltTest = meta.story({
   render: () => html`
     <swc-thumbnail decorative><img src="a.png" /></swc-thumbnail>
   `,
@@ -637,9 +638,9 @@ export const DecorativeToggleKeepsConsumerAltTest: Story = {
         })
     );
   },
-};
+});
 
-export const DecorativeImageSwapKeepsConsumerAltTest: Story = {
+export const DecorativeImageSwapKeepsConsumerAltTest = meta.story({
   render: () => html`
     <swc-thumbnail decorative><img src="a.png" /></swc-thumbnail>
   `,
@@ -665,10 +666,10 @@ export const DecorativeImageSwapKeepsConsumerAltTest: Story = {
       }
     );
   },
-};
+});
 
-export const NotFocusableTest: Story = {
-  ...Overview,
+export const NotFocusableTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const thumbnail = await getComponent<Thumbnail>(
       canvasElement,
@@ -710,13 +711,13 @@ export const NotFocusableTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const MissingAltWarningTest: Story = {
+export const MissingAltWarningTest = meta.story({
   render: () => '',
   parameters: {
     // reason: an img with no alt and no decorative, so axe's `image-alt` fails by design.
@@ -740,9 +741,9 @@ export const MissingAltWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const DecorativeNoWarningTest: Story = {
+export const DecorativeNoWarningTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     await step(
@@ -767,9 +768,9 @@ export const DecorativeNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const SizeRemovedNoWarningTest: Story = {
+export const SizeRemovedNoWarningTest = meta.story({
   render: () => html`
     <swc-thumbnail size="100"><img src="a.png" alt="Preview" /></swc-thumbnail>
   `,
@@ -793,9 +794,9 @@ export const SizeRemovedNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const FitRemovedNoWarningTest: Story = {
+export const FitRemovedNoWarningTest = meta.story({
   render: () => html`
     <swc-thumbnail fit="cover"><img src="a.png" alt="Preview" /></swc-thumbnail>
   `,
@@ -818,9 +819,9 @@ export const FitRemovedNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const NoSlottedImageWarningTest: Story = {
+export const NoSlottedImageWarningTest = meta.story({
   render: () => html`
     <swc-thumbnail></swc-thumbnail>
   `,
@@ -843,9 +844,9 @@ export const NoSlottedImageWarningTest: Story = {
       });
     });
   },
-};
+});
 
-export const EmptyAltNoWarningTest: Story = {
+export const EmptyAltNoWarningTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     await step(
@@ -866,9 +867,9 @@ export const EmptyAltNoWarningTest: Story = {
         })
     );
   },
-};
+});
 
-export const AccessibleNameNoWarningTest: Story = {
+export const AccessibleNameNoWarningTest = meta.story({
   render: () => '',
   play: async ({ canvasElement, step }) => {
     const expectedName = 'Layer 1 preview';
@@ -917,4 +918,4 @@ export const AccessibleNameNoWarningTest: Story = {
       );
     }
   },
-};
+});

@@ -11,20 +11,20 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../../swc/.storybook/preview';
 import { resolveEnum } from '../../utils.js';
 
-export default {
+const meta = preview.meta({
   title: 'Utils/Resolve enum/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
-export const ResolveEnumTest: Story = {
+export const ResolveEnumTest = meta.story({
   play: async ({ step }) => {
     const directions = ['horizontal', 'vertical'] as const;
 
@@ -51,4 +51,4 @@ export const ResolveEnumTest: Story = {
       expect(resolveEnum('xxl', ['s', 'm'], undefined)).toBeUndefined();
     });
   },
-};
+});

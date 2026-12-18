@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
 import { ACTION_BUTTON_VALID_SIZES } from '@adobe/spectrum-wc-core/components/action-button/ActionButton.types.js';
@@ -22,6 +21,7 @@ import '@adobe/spectrum-wc-icons/swc-icon-settings.js';
 import '@adobe/spectrum-wc-icons/swc-icon-upload.js';
 
 import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -33,7 +33,7 @@ import { SIZE_LABELS } from '../../../.storybook/helpers/index.js';
  * available on `swc-button`. For navigation, [use a link with global action
  * button styles](/docs/guides-customization-global-element-styling--docs) instead.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Action button',
   component: 'swc-action-button',
   args: {
@@ -56,9 +56,9 @@ const meta: Meta = {
     },
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -70,31 +70,31 @@ const settingsIcon = `<swc-icon-settings></swc-icon-settings>`;
 //    PLAYGROUND STORY
 // ──────────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     'default-slot': 'Settings',
     'icon-slot': settingsIcon,
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     'default-slot': 'Settings',
     'icon-slot': settingsIcon,
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => html`
     <swc-action-button size=${args.size} @click=${args['click-event']}>
       Label only
@@ -109,13 +109,13 @@ export const Anatomy: Story = {
   `,
   tags: ['anatomy'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     ${ACTION_BUTTON_VALID_SIZES.map(
       (size) => html`
@@ -128,9 +128,9 @@ export const Sizes: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
-export const Quiet: Story = {
+export const Quiet = meta.story({
   render: (args) => html`
     <swc-action-button size=${args.size} @click=${args['click-event']}>
       Default
@@ -143,9 +143,10 @@ export const Quiet: Story = {
   `,
   tags: ['options'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
-export const StaticColors: Story = {
+export const StaticColors = meta.story({
+  name: 'Static colors',
   render: (args) => html`
     <div style="display: flex; gap: 16px; flex-wrap: wrap;">
       <swc-action-button
@@ -190,14 +191,13 @@ export const StaticColors: Story = {
   parameters: {
     staticColorsDemo: true,
   },
-};
-StaticColors.storyName = 'Static colors';
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const States: Story = {
+export const States = meta.story({
   render: (args) => html`
     <swc-action-button size=${args.size} @click=${args['click-event']}>
       Default
@@ -214,9 +214,9 @@ export const States: Story = {
   `,
   tags: ['states'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});
 
-export const Pending: Story = {
+export const Pending = meta.story({
   render: (args) => {
     let pending = false;
 
@@ -259,27 +259,27 @@ export const Pending: Story = {
     `;
   },
   tags: ['states', '!test'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const IconOnly: Story = {
+export const IconOnly = meta.story({
+  name: 'Icon only',
   render: (args) => html`
     <swc-action-button size=${args.size} accessible-label="Edit">
       <swc-icon-edit slot="icon"></swc-icon-edit>
     </swc-action-button>
   `,
   tags: ['behaviors'],
-};
-IconOnly.storyName = 'Icon only';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: (args) => html`
     <swc-action-button size=${args.size} @click=${args['click-event']}>
       Format
@@ -298,4 +298,4 @@ export const Accessibility: Story = {
   `,
   tags: ['a11y'],
   parameters: { flexLayout: 'row-wrap' },
-};
+});

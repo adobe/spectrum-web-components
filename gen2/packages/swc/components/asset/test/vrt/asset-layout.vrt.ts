@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
 
@@ -21,16 +20,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Asset/Asset VRT',
   component: 'swc-asset',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -107,7 +105,7 @@ const layoutContent = () => html`
 // An asset is a media frame, so its host box should match the rendered frame
 // in every flex and grid context an app is likely to place it in, whether the
 // frame is sized or takes its size from its content.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

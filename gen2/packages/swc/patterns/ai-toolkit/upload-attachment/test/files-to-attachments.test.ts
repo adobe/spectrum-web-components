@@ -11,16 +11,16 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, spyOn } from 'storybook/test';
 
+import preview from '../../../../.storybook/preview';
 import {
   filesToAttachments,
   revokeAttachment,
   revokeAttachments,
 } from '../files-to-attachments.js';
 
-export default {
+const meta = preview.meta({
   title: 'AI Toolkit/Upload attachment/Helper tests',
   // Storybook's render type doesn't accept `nothing`.
   // eslint-disable-next-line lit/prefer-nothing
@@ -29,7 +29,7 @@ export default {
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 /** Creates a file and overrides its size without allocating the bytes. */
 function fileOfSize(name: string, size: number, type = ''): File {
@@ -38,7 +38,7 @@ function fileOfSize(name: string, size: number, type = ''): File {
   return file;
 }
 
-export const ImageAndNonImageFiles: Story = {
+export const ImageAndNonImageFiles = meta.story({
   play: async ({ step }) => {
     const png = new File(['png'], 'photo.png', { type: 'image/png' });
     const jpgWithoutType = new File(['jpg'], 'scan.JPG');
@@ -81,9 +81,9 @@ export const ImageAndNonImageFiles: Story = {
       revokeAttachments(attachments);
     }
   },
-};
+});
 
-export const BadgeLabels: Story = {
+export const BadgeLabels = meta.story({
   play: async ({ step }) => {
     const badgeFor = (name: string, type = ''): string | undefined =>
       filesToAttachments([new File([''], name, { type })])[0].badgeLabel;
@@ -120,9 +120,9 @@ export const BadgeLabels: Story = {
       expect(badgeFor('blob', 'application/octet-stream')).toBeUndefined();
     });
   },
-};
+});
 
-export const SizeLabels: Story = {
+export const SizeLabels = meta.story({
   play: async ({ step }) => {
     const sizeLabelFor = (size: number, locale = 'en-US'): string =>
       filesToAttachments([fileOfSize('file.bin', size)], { locale })[0]
@@ -152,18 +152,18 @@ export const SizeLabels: Story = {
       expect(normalize(sizeLabelFor(1_500_000, 'fr-FR'))).toBe('1,5 Mo');
     });
   },
-};
+});
 
-export const EmptyInput: Story = {
+export const EmptyInput = meta.story({
   play: async ({ step }) => {
     await step('returns an empty array for no files', async () => {
       expect(filesToAttachments([])).toEqual([]);
       expect(filesToAttachments(new DataTransfer().files)).toEqual([]);
     });
   },
-};
+});
 
-export const UniqueIds: Story = {
+export const UniqueIds = meta.story({
   play: async ({ step }) => {
     await step('ids are unique across many calls', async () => {
       const file = new File(['txt'], 'notes.txt', { type: 'text/plain' });
@@ -176,9 +176,9 @@ export const UniqueIds: Story = {
       expect(ids.size).toBe(600);
     });
   },
-};
+});
 
-export const FailedConversionCreatesNoObjectUrls: Story = {
+export const FailedConversionCreatesNoObjectUrls = meta.story({
   play: async ({ step }) => {
     await step(
       'an invalid locale throws before any object URL is created',
@@ -194,9 +194,9 @@ export const FailedConversionCreatesNoObjectUrls: Story = {
       }
     );
   },
-};
+});
 
-export const IdempotentRevoke: Story = {
+export const IdempotentRevoke = meta.story({
   play: async ({ step }) => {
     const revokeSpy = spyOn(URL, 'revokeObjectURL');
     const [image, document] = filesToAttachments([
@@ -225,4 +225,4 @@ export const IdempotentRevoke: Story = {
       expect(spy).not.toHaveBeenCalled();
     });
   },
-};
+});

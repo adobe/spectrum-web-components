@@ -27,16 +27,16 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
 import './demo-hosts.js';
 
+import preview from '../../../../swc/.storybook/preview';
 import type {
   DemoSlotPresenceHost,
   DemoSlotPresenceMultiHost,
 } from './demo-hosts.js';
-import presenceMeta from './slot-presence-controller.stories.js';
+import { meta as presenceMeta } from './slot-presence-controller.stories.js';
 
 // ─────────────────────────
 //     HELPERS
@@ -58,21 +58,22 @@ function makeIcon(): SVGElement {
 //     META
 // ─────────────────────────
 
-export default {
-  ...presenceMeta,
+const meta = preview.meta({
+  ...presenceMeta.input,
   title: 'Controllers/Slot presence controller/Tests',
   parameters: {
-    ...presenceMeta.parameters,
+    ...presenceMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Presence reflects initial content and reacts to DOM changes
 // ──────────────────────────────────────────────────────────────────────────
 
-export const SingleSelectorTest: Story = {
+export const SingleSelectorTest = meta.story({
+  name: 'Single selector reactivity',
   render: () => html`
     <demo-slot-presence-host>Verified</demo-slot-presence-host>
   `,
@@ -122,14 +123,14 @@ export const SingleSelectorTest: Story = {
       expect(status()).toBe('Icon present: no');
     });
   },
-};
-SingleSelectorTest.storyName = 'Single selector reactivity';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Multiple selectors tracked independently
 // ──────────────────────────────────────────────────────────────────────────
 
-export const MultipleSelectorsTest: Story = {
+export const MultipleSelectorsTest = meta.story({
+  name: 'Multiple selectors',
   render: () => html`
     <demo-slot-presence-multi-host>
       <span slot="label">Uploading</span>
@@ -161,14 +162,14 @@ export const MultipleSelectorsTest: Story = {
       expect(host.hasDescription, 'description presence now true').toBe(true);
     });
   },
-};
-MultipleSelectorsTest.storyName = 'Multiple selectors';
+});
 
 // ──────────────────────────────────────────────────────────────────────────
 //     Guard errors
 // ──────────────────────────────────────────────────────────────────────────
 
-export const GuardErrorsTest: Story = {
+export const GuardErrorsTest = meta.story({
+  name: 'Guard errors',
   render: () => html`
     <demo-slot-presence-multi-host>
       <span slot="label">Uploading</span>
@@ -189,5 +190,4 @@ export const GuardErrorsTest: Story = {
       expect(() => controller.getPresence('[slot="unknown"]')).toThrow();
     });
   },
-};
-GuardErrorsTest.storyName = 'Guard errors';
+});

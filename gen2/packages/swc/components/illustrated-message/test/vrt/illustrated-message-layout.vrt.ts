@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
 
@@ -21,16 +20,15 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Illustrated message/Illustrated message VRT',
   component: 'swc-illustrated-message',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -77,7 +75,7 @@ const layoutContent = () => html`
 // An illustrated message is a fluid, block-level container, so its host box
 // should match the rendered message in every flex and grid context an app is
 // likely to place it in.
-export const LayoutContexts: Story = {
+export const LayoutContexts = meta.story({
   render: () => theme(layoutContent(), 'light', 'ltr'),
   parameters: vrtParameters,
-};
+});

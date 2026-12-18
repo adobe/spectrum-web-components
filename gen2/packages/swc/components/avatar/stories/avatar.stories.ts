@@ -11,12 +11,13 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { AVATAR_VALID_SIZES } from '@adobe/spectrum-wc-core/components/avatar/Avatar.types.js';
 
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -25,7 +26,7 @@ import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 /**
  * An avatar displays a circular profile image representing a person or entity.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Avatar',
   component: 'swc-avatar',
   args: {
@@ -41,9 +42,9 @@ const meta: Meta = {
     flexLayout: 'row-wrap',
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -57,7 +58,7 @@ const PLACEHOLDER_SRC = './images/avatar-preview.png';
 
 // The outline variant gets a dark backdrop from a decorator, so the outline
 // stays visible.
-export const Playground: Story = {
+export const Playground = meta.story({
   decorators: [
     (story, { args }) => html`
       <div
@@ -77,25 +78,25 @@ export const Playground: Story = {
     outline: false,
     disabled: false,
   },
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORIES
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
   args: {
     src: PLACEHOLDER_SRC,
     alt: 'Jane Doe',
   },
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: (args) => html`
     <swc-avatar
       src=${args.src}
@@ -109,13 +110,13 @@ export const Anatomy: Story = {
     size: '500',
   },
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: (args) => html`
     ${AVATAR_VALID_SIZES.map(
       (size) => html`
@@ -134,9 +135,9 @@ export const Sizes: Story = {
     flexLayout: 'row-wrap',
   },
   tags: ['options'],
-};
+});
 
-export const Decorative: Story = {
+export const Decorative = meta.story({
   render: (args) => html`
     <swc-avatar
       src=${args.src}
@@ -151,9 +152,9 @@ export const Decorative: Story = {
     size: '500',
   },
   tags: ['options'],
-};
+});
 
-export const Outline: Story = {
+export const Outline = meta.story({
   render: (args) => html`
     <div
       style="display:inline-flex;gap:8px;align-items:center;padding:16px;background:linear-gradient(to right,rgb(15,23,42),rgb(51,65,85));border-radius:8px;"
@@ -177,13 +178,13 @@ export const Outline: Story = {
     alt: 'Jane Doe',
   },
   tags: ['options'],
-};
+});
 
 // ──────────────────────────────
 //    STATES STORIES
 // ──────────────────────────────
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   render: (args) => html`
     <swc-avatar
       src=${args.src}
@@ -198,13 +199,13 @@ export const Disabled: Story = {
     size: '500',
   },
   tags: ['states'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const InActionButton: Story = {
+export const InActionButton = meta.story({
   render: (args) => html`
     <swc-action-button>
       <swc-avatar slot="icon" src=${args.src} alt="" decorative></swc-avatar>
@@ -228,13 +229,13 @@ export const InActionButton: Story = {
   parameters: {
     flexLayout: 'row-wrap',
   },
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: (args) => html`
     <swc-avatar src=${args.src} alt="Jane Doe" size=${args.size}></swc-avatar>
     <swc-avatar src=${args.src} alt="" size=${args.size}></swc-avatar>
@@ -244,4 +245,4 @@ export const Accessibility: Story = {
     size: '500',
   },
   tags: ['a11y'],
-};
+});

@@ -12,7 +12,6 @@
 
 import { html, nothing } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
 import '@adobe/spectrum-wc/components/text-field/swc-text-field.js';
@@ -29,19 +28,18 @@ import {
   verifyCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import customElementsManifest from '../../../../dist/custom-elements.json';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Text field/Text field VRT',
   component: 'swc-text-field',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // ────────────────
 //    HELPERS
@@ -188,8 +186,8 @@ const verifyCoverage = async ({
 //    VRT STORIES
 // ────────────────
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () => theme(modPropertiesContent(), 'light', 'ltr'),
   parameters: vrtParameters,
   play: verifyCoverage,
-};
+});

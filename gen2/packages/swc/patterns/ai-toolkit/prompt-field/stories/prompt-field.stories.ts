@@ -14,7 +14,7 @@ import type { PropertyValues } from 'lit';
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
-import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
+import type { Args } from '@storybook/web-components';
 
 import '../../upload-attachment/swc-upload-attachment.js';
 import '@adobe/spectrum-wc/components/asset/swc-asset.js';
@@ -22,6 +22,7 @@ import '@adobe/spectrum-wc/components/badge/swc-badge.js';
 import '../swc-prompt-field.js';
 
 import { renderFromArgs } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import {
   filesToAttachments,
   revokeAttachment,
@@ -138,7 +139,7 @@ function renderPromptField(
  * Uses an uncontrolled-with-mirror model: it updates internal draft state first,
  * then emits events so consumers can mirror or override that state.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Prompt field',
   component: 'swc-prompt-field',
   args: {
@@ -165,16 +166,15 @@ const meta: Meta = {
   },
   excludeStories: ['meta'],
   tags: ['migrated'],
-};
+});
 
 export { meta };
-export default meta;
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   // The canvas shows the field inside the behavior demo, which keeps the
   // typed value and adds uploaded and dropped files as attachments. The
   // story's own render, the field from args, is what the Code panel shows.
@@ -197,26 +197,26 @@ export const Playground: Story = {
     },
   },
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   render: renderFromArgs,
   args: {
     placeholder: defaultPlaceholder,
     value: '',
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORY
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:24px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -228,13 +228,13 @@ export const Anatomy: Story = {
     </div>
   `,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Variant: Story = {
+export const Variant = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:32px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -273,9 +273,9 @@ export const Variant: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:32px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -303,9 +303,9 @@ export const Sizes: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
-export const Layout: Story = {
+export const Layout = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:32px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -326,9 +326,9 @@ export const Layout: Story = {
       </div>
     </div>
   `,
-};
+});
 
-export const Attachment: Story = {
+export const Attachment = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:32px;">
       <p
@@ -428,7 +428,7 @@ export const Attachment: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
 // Distinct color pairs stand in for real thumbnails; rendered as inline SVG
 // gradients (valid `swc-asset` content) so each scroll tile stays visually
@@ -486,7 +486,7 @@ const multiAttachmentScrollCards = [
   ['Legal review notes', 'PDF'],
 ] as const;
 
-export const MultiAttachmentScroll: Story = {
+export const MultiAttachmentScroll = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:32px;inline-size:100%;">
       <p class="swc-Detail swc-Detail--sizeS" style="margin:0;">
@@ -547,13 +547,13 @@ export const MultiAttachmentScroll: Story = {
     </div>
   `,
   tags: ['options'],
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const States: Story = {
+export const States = meta.story({
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:32px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -590,7 +590,7 @@ export const States: Story = {
     </div>
   `,
   tags: ['states'],
-};
+});
 
 // ──────────────────────────
 //    BEHAVIORS STORIES
@@ -747,15 +747,16 @@ class PromptFieldBehaviorDemo extends LitElement {
 }
 void PromptFieldBehaviorDemo;
 
-export const HandlingEvents: Story = {
+export const HandlingEvents = meta.story({
+  name: 'Handling events',
   render: () => html`
     <swc-prompt-field-behavior-demo></swc-prompt-field-behavior-demo>
   `,
   tags: ['behaviors'],
-};
-HandlingEvents.storyName = 'Handling events';
+});
 
-export const AnimateLoader: Story = {
+export const AnimateLoader = meta.story({
+  name: 'Animate loader',
   render: () => html`
     <div style="display:flex;flex-direction:column;gap:32px;">
       <div style="display:flex;flex-direction:column;gap:8px;">
@@ -784,25 +785,24 @@ export const AnimateLoader: Story = {
     </div>
   `,
   tags: ['behaviors'],
-};
-AnimateLoader.storyName = 'Animate loader';
+});
 
-export const DragAndDrop: Story = {
+export const DragAndDrop = meta.story({
+  name: 'Drag and drop',
   render: () => html`
     <swc-prompt-field-behavior-demo></swc-prompt-field-behavior-demo>
   `,
   tags: ['behaviors'],
-};
-DragAndDrop.storyName = 'Drag and drop';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORY
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   args: {
     placeholder: defaultPlaceholder,
     value: '',
   },
   tags: ['a11y'],
-};
+});

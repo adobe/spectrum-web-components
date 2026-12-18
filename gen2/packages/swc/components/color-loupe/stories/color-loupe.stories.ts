@@ -11,9 +11,10 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/color-loupe/swc-color-loupe.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -25,7 +26,7 @@ import '@adobe/spectrum-wc/components/color-loupe/swc-color-loupe.js';
  * visual-only companion to color selection components such as color area,
  * color slider, and color wheel. Visibility is controlled by a parent component such as `<swc-color-handle>`.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Color loupe',
   component: 'swc-color-loupe',
   args: {
@@ -57,9 +58,9 @@ const meta: Meta = {
     ></swc-color-loupe>
   `,
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -98,42 +99,42 @@ const labeledLoupe = (
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   args: {
     open: true,
     color: 'rgba(0, 128, 255, 0.7)',
   },
   tags: ['dev'],
-};
+});
 
 // ────────────────────
 //    OVERVIEW STORY
 // ────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   args: {
     open: true,
     color: 'rgba(0, 128, 255, 0.7)',
   },
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => html`
     <swc-color-loupe open color="rgba(255, 0, 0, 0.5)"></swc-color-loupe>
   `,
   tags: ['anatomy'],
-};
+});
 
 // ──────────────────────────
 //    OPTIONS STORIES
 // ──────────────────────────
 
-export const Colors: Story = {
+export const Colors = meta.story({
   render: () => html`
     ${COLOR_FORMATS.map(({ label, color }) =>
       labeledLoupe(label, { open: true, color })
@@ -143,13 +144,14 @@ export const Colors: Story = {
   parameters: {
     flexLayout: 'row-wrap',
   },
-};
+});
 
 // ──────────────────────────
 //    STATES STORIES
 // ──────────────────────────
 
-export const OpenAndClosedStates: Story = {
+export const OpenAndClosedStates = meta.story({
+  name: 'Open and closed states',
   render: () => html`
     ${labeledLoupe('Open', {
       open: true,
@@ -164,14 +166,14 @@ export const OpenAndClosedStates: Story = {
   parameters: {
     flexLayout: 'row-wrap',
   },
-};
-OpenAndClosedStates.storyName = 'Open and closed states';
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const ParentDrivenVisibility: Story = {
+export const ParentDrivenVisibility = meta.story({
+  name: 'Parent-driven visibility',
   loaders: [() => import('@adobe/spectrum-wc/components/button/swc-button.js')],
   render: () => {
     const toggle = (event: MouseEvent) => {
@@ -216,10 +218,10 @@ export const ParentDrivenVisibility: Story = {
       'min-block-size': '240px',
     },
   },
-};
-ParentDrivenVisibility.storyName = 'Parent-driven visibility';
+});
 
-export const AdaptiveContrast: Story = {
+export const AdaptiveContrast = meta.story({
+  name: 'Adaptive contrast',
   render: () => html`
     ${labeledLoupe('White', {
       open: true,
@@ -237,17 +239,16 @@ export const AdaptiveContrast: Story = {
   `,
   tags: ['behaviors'],
   parameters: { flexLayout: 'row-wrap' },
-};
-AdaptiveContrast.storyName = 'Adaptive contrast';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   args: {
     open: true,
     color: 'rgba(0, 128, 255, 0.7)',
   },
   tags: ['a11y'],
-};
+});

@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html, render } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
   getComponent,
@@ -26,31 +25,32 @@ import '@adobe/spectrum-wc/components/tabs/swc-tabs.js';
 import '@adobe/spectrum-wc/components/tabs/swc-tab.js';
 import '@adobe/spectrum-wc/components/tabs/swc-tab-panel.js';
 
+import preview from '../../../.storybook/preview';
 import {
   Anatomy,
   DensityVariants,
   Directions,
-  meta,
+  meta as storyMeta,
   Overview,
   States,
 } from '../stories/tabs.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Tabs/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const tabs = await getComponent<Tabs>(canvasElement, 'swc-tabs');
 
@@ -100,13 +100,13 @@ export const OverviewTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const DirectionPropertyTest: Story = {
+export const DirectionPropertyTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Direction test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -180,9 +180,9 @@ export const DirectionPropertyTest: Story = {
       }
     );
   },
-};
+});
 
-export const SelectedPropertyTest: Story = {
+export const SelectedPropertyTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Selection test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -219,9 +219,9 @@ export const SelectedPropertyTest: Story = {
       expect(tabs.selected, 'selected resets to empty').toBe('');
     });
   },
-};
+});
 
-export const DensityAndKeyboardActivationTest: Story = {
+export const DensityAndKeyboardActivationTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Density / activation test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -249,13 +249,13 @@ export const DensityAndKeyboardActivationTest: Story = {
       }
     );
   },
-};
+});
 
 /**
  * Vertical `.tablist` gap must follow `density` (same tokens as horizontal),
  * not override it with a fixed zero gap.
  */
-export const VerticalDensityTablistGapTest: Story = {
+export const VerticalDensityTablistGapTest = meta.story({
   render: () => html`
     <div>
       <swc-tabs
@@ -306,12 +306,12 @@ export const VerticalDensityTablistGapTest: Story = {
       }
     );
   },
-};
+});
 
 /**
  * Covers toggling `keyboard-activation` and `disabled` after mount.
  */
-export const HostAutoDisabledReactiveTest: Story = {
+export const HostAutoDisabledReactiveTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Reactive keyboard/disabled test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -415,13 +415,13 @@ export const HostAutoDisabledReactiveTest: Story = {
       }
     );
   },
-};
+});
 
 /**
  * `keyboard-activation` from markup must drive arrow-key selection (Storybook
  * uses the hyphenated attribute; this guards against args/render drift).
  */
-export const KeyboardActivationFromAttributeTest: Story = {
+export const KeyboardActivationFromAttributeTest = meta.story({
   render: () => html`
     <div>
       <swc-tabs
@@ -518,13 +518,13 @@ export const KeyboardActivationFromAttributeTest: Story = {
       expect(t2.selected, 'tab 2 selected').toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: ARIA roles, states, and properties
 // ──────────────────────────────────────────────────────────────
 
-export const AriaRolesTest: Story = {
+export const AriaRolesTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="ARIA test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -600,9 +600,9 @@ export const AriaRolesTest: Story = {
       }
     );
   },
-};
+});
 
-export const AriaOrientationTest: Story = {
+export const AriaOrientationTest = meta.story({
   render: () => html`
     <swc-tabs
       selected="1"
@@ -638,9 +638,9 @@ export const AriaOrientationTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const AriaDisabledTest: Story = {
+export const AriaDisabledTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" disabled accessible-label="Disabled test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -665,9 +665,9 @@ export const AriaDisabledTest: Story = {
       );
     });
   },
-};
+});
 
-export const DisabledTabAriaTest: Story = {
+export const DisabledTabAriaTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Disabled tab test">
       <swc-tab tab-id="1">Enabled</swc-tab>
@@ -689,13 +689,13 @@ export const DisabledTabAriaTest: Story = {
       ).toBe('true');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Roving tabindex
 // ──────────────────────────────────────────────────────────────
 
-export const RovingTabindexTest: Story = {
+export const RovingTabindexTest = meta.story({
   render: () => html`
     <swc-tabs selected="2" accessible-label="Roving tabindex test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -723,9 +723,9 @@ export const RovingTabindexTest: Story = {
       }
     );
   },
-};
+});
 
-export const TabindexFallbackTest: Story = {
+export const TabindexFallbackTest = meta.story({
   render: () => html`
     <swc-tabs accessible-label="Fallback tabindex test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -745,13 +745,13 @@ export const TabindexFallbackTest: Story = {
       ).toBe(0);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Panel visibility
 // ──────────────────────────────────────────────────────────────
 
-export const PanelVisibilityTest: Story = {
+export const PanelVisibilityTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Panel visibility test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -799,13 +799,13 @@ export const PanelVisibilityTest: Story = {
       expect(panel2.selected, 'panel 2 is now selected').toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Keyboard interaction
 // ──────────────────────────────────────────────────────────────
 
-export const ArrowKeyNavigationTest: Story = {
+export const ArrowKeyNavigationTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Arrow key test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -875,9 +875,9 @@ export const ArrowKeyNavigationTest: Story = {
       expect(document.activeElement, 'focus wrapped to tab 3').toBe(tab3);
     });
   },
-};
+});
 
-export const VerticalArrowKeyTest: Story = {
+export const VerticalArrowKeyTest = meta.story({
   render: () => html`
     <swc-tabs
       selected="1"
@@ -935,9 +935,9 @@ export const VerticalArrowKeyTest: Story = {
       expect(document.activeElement, 'focus moved to tab 1').toBe(tab1);
     });
   },
-};
+});
 
-export const HomeEndKeyTest: Story = {
+export const HomeEndKeyTest = meta.story({
   render: () => html`
     <swc-tabs selected="2" accessible-label="Home/End test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -976,9 +976,9 @@ export const HomeEndKeyTest: Story = {
       expect(document.activeElement, 'focus on last tab').toBe(tab3);
     });
   },
-};
+});
 
-export const EnterSpaceActivationTest: Story = {
+export const EnterSpaceActivationTest = meta.story({
   render: () => html`
     <swc-tabs
       selected="1"
@@ -1016,9 +1016,9 @@ export const EnterSpaceActivationTest: Story = {
       expect(tabs.selected, 'selected changed to 2').toBe('2');
     });
   },
-};
+});
 
-export const AutoActivationTest: Story = {
+export const AutoActivationTest = meta.story({
   render: () => html`
     <swc-tabs
       selected="1"
@@ -1054,13 +1054,13 @@ export const AutoActivationTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Automatic activation — mount keeps the pre-selected tab
 // ──────────────────────────────────────────────────────────────
 
-export const AutomaticActivationMountTest: Story = {
+export const AutomaticActivationMountTest = meta.story({
   render: () => html`
     <swc-tabs
       selected="2"
@@ -1090,13 +1090,13 @@ export const AutomaticActivationMountTest: Story = {
       expect(tab2.selected).toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Automatic activation — disable toggle keeps the selection
 // ──────────────────────────────────────────────────────────────
 
-export const AutomaticActivationDisableToggleTest: Story = {
+export const AutomaticActivationDisableToggleTest = meta.story({
   render: () => html`
     <swc-tabs
       selected="2"
@@ -1139,9 +1139,9 @@ export const AutomaticActivationDisableToggleTest: Story = {
       expect(changeCount, 'no change events from disable/enable').toBe(0);
     });
   },
-};
+});
 
-export const DisabledTabKeyboardTest: Story = {
+export const DisabledTabKeyboardTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Disabled tab keyboard test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -1185,9 +1185,9 @@ export const DisabledTabKeyboardTest: Story = {
       expect(tabs.selected, 'selection still on tab 1').toBe('1');
     });
   },
-};
+});
 
-export const DisabledContainerKeyboardTest: Story = {
+export const DisabledContainerKeyboardTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" disabled accessible-label="Disabled container test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -1206,13 +1206,13 @@ export const DisabledContainerKeyboardTest: Story = {
       expect(tabs.selected, 'selection unchanged').toBe('1');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Change event
 // ──────────────────────────────────────────────────────────────
 
-export const ChangeEventTest: Story = {
+export const ChangeEventTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Change event test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -1258,9 +1258,9 @@ export const ChangeEventTest: Story = {
       );
     });
   },
-};
+});
 
-export const ChangeHandlerSelectedStateTest: Story = {
+export const ChangeHandlerSelectedStateTest = meta.story({
   render: () => html`
     <swc-tabs
       selected="1"
@@ -1296,9 +1296,9 @@ export const ChangeHandlerSelectedStateTest: Story = {
       }
     );
   },
-};
+});
 
-export const AutoActivationDisabledTabTest: Story = {
+export const AutoActivationDisabledTabTest = meta.story({
   render: () => html`
     <swc-tabs
       selected="3"
@@ -1334,14 +1334,14 @@ export const AutoActivationDisabledTabTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Slots
 // ──────────────────────────────────────────────────────────────
 
-export const AnatomyTest: Story = {
-  ...Anatomy,
+export const AnatomyTest = meta.story({
+  ...Anatomy.input,
   play: async ({ canvasElement, step }) => {
     await step('renders tab and panel slot content', async () => {
       const tabElements = await getComponents<Tab>(canvasElement, 'swc-tab');
@@ -1363,13 +1363,13 @@ export const AnatomyTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Selection indicator
 // ──────────────────────────────────────────────────────────────
 
-export const SelectionIndicatorTest: Story = {
+export const SelectionIndicatorTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Indicator test">
       <swc-tab tab-id="1">Overview</swc-tab>
@@ -1426,9 +1426,9 @@ export const SelectionIndicatorTest: Story = {
       });
     });
   },
-};
+});
 
-export const SelectionIndicatorDirectionChangeTest: Story = {
+export const SelectionIndicatorDirectionChangeTest = meta.story({
   render: () => html`
     <div id="direction-wrapper" dir="ltr">
       <swc-tabs selected="2" accessible-label="Direction change indicator test">
@@ -1473,14 +1473,14 @@ export const SelectionIndicatorDirectionChangeTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const DensityVariantsTest: Story = {
-  ...DensityVariants,
+export const DensityVariantsTest = meta.story({
+  ...DensityVariants.input,
   play: async ({ canvasElement, step }) => {
     await step('renders regular and compact density examples', async () => {
       const tabGroups = await getComponents<Tabs>(canvasElement, 'swc-tabs');
@@ -1489,10 +1489,10 @@ export const DensityVariantsTest: Story = {
       expect(densities, 'includes compact').toContain('compact');
     });
   },
-};
+});
 
-export const DirectionsTest: Story = {
-  ...Directions,
+export const DirectionsTest = meta.story({
+  ...Directions.input,
   play: async ({ canvasElement, step }) => {
     await step('renders both direction values', async () => {
       const tabGroups = await getComponents<Tabs>(canvasElement, 'swc-tabs');
@@ -1503,10 +1503,10 @@ export const DirectionsTest: Story = {
       }
     });
   },
-};
+});
 
-export const StatesTest: Story = {
-  ...States,
+export const StatesTest = meta.story({
+  ...States.input,
   play: async ({ canvasElement, step }) => {
     const tabGroups = await getComponents<Tabs>(canvasElement, 'swc-tabs');
 
@@ -1524,13 +1524,13 @@ export const StatesTest: Story = {
       expect(disabledContainer, 'disabled container exists').toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const MissingLabelWarningTest: Story = {
+export const MissingLabelWarningTest = meta.story({
   render: () => html`
     <div id="warning-host"></div>
   `,
@@ -1554,9 +1554,9 @@ export const MissingLabelWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidDirectionWarningTest: Story = {
+export const InvalidDirectionWarningTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Warning test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -1579,9 +1579,9 @@ export const InvalidDirectionWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const InvalidDensityAndActivationTest: Story = {
+export const InvalidDensityAndActivationTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Fallback test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -1664,9 +1664,9 @@ export const InvalidDensityAndActivationTest: Story = {
         })
     );
   },
-};
+});
 
-export const ValidLabelNoWarningTest: Story = {
+export const ValidLabelNoWarningTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Has a label">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -1684,13 +1684,13 @@ export const ValidLabelNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Regression — tabId and accessible-label renames
 // ──────────────────────────────────────────────────────────────
 
-export const TabIdPropertyReflectionTest: Story = {
+export const TabIdPropertyReflectionTest = meta.story({
   render: () => html`
     <swc-tabs selected="alpha" accessible-label="Reflection test">
       <swc-tab tab-id="alpha">Alpha</swc-tab>
@@ -1728,9 +1728,9 @@ export const TabIdPropertyReflectionTest: Story = {
       expect(tabElements[0].selected, 'first tab re-selected').toBe(true);
     });
   },
-};
+});
 
-export const AccessibleLabelReflectionTest: Story = {
+export const AccessibleLabelReflectionTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Settings panel">
       <swc-tab tab-id="1">General</swc-tab>
@@ -1763,9 +1763,9 @@ export const AccessibleLabelReflectionTest: Story = {
       );
     });
   },
-};
+});
 
-export const IconOnlyTabAriaLabelTest: Story = {
+export const IconOnlyTabAriaLabelTest = meta.story({
   render: () => html`
     <swc-tabs selected="home" accessible-label="Navigation">
       <swc-tab tab-id="home" aria-label="Home">
@@ -1804,7 +1804,7 @@ export const IconOnlyTabAriaLabelTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Regression — slotted tabs added after the initial render
@@ -1836,7 +1836,7 @@ const settle = async (tabs: Tabs, elements: HTMLElement[]): Promise<void> => {
   await new Promise((r) => requestAnimationFrame(r));
 };
 
-export const ReplacedTabsSelectionTest: Story = {
+export const ReplacedTabsSelectionTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Replaced tabs test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -1890,9 +1890,9 @@ export const ReplacedTabsSelectionTest: Story = {
       );
     });
   },
-};
+});
 
-export const ReplacedTabsTemplateSwitchTest: Story = {
+export const ReplacedTabsTemplateSwitchTest = meta.story({
   render: () => html`
     <swc-tabs selected="a" accessible-label="Template switch test"></swc-tabs>
   `,
@@ -1934,9 +1934,9 @@ export const ReplacedTabsTemplateSwitchTest: Story = {
       expect(last.selected, 'new tab is selected').toBe(true);
     });
   },
-};
+});
 
-export const ReplacedTabsPanelLinkTest: Story = {
+export const ReplacedTabsPanelLinkTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Replaced tabs panel test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -1984,9 +1984,9 @@ export const ReplacedTabsPanelLinkTest: Story = {
       expect(panels[1].selected, 'panel 2 is visible').toBe(true);
     });
   },
-};
+});
 
-export const RemovedTabsPanelLabelTest: Story = {
+export const RemovedTabsPanelLabelTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Removed tab panel test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -2020,9 +2020,9 @@ export const RemovedTabsPanelLabelTest: Story = {
       expect(replacement.getAttribute('aria-controls')).toBe(panel.id);
     });
   },
-};
+});
 
-export const UnmatchedPanelLabelTest: Story = {
+export const UnmatchedPanelLabelTest = meta.story({
   render: () => html`
     <swc-tabs accessible-label="Unmatched panel test">
       <swc-tab-panel tab-id="missing" aria-labelledby="external-heading">
@@ -2037,9 +2037,9 @@ export const UnmatchedPanelLabelTest: Story = {
       expect(panel.getAttribute('aria-labelledby')).toBe('external-heading');
     });
   },
-};
+});
 
-export const ReplacedPanelsLinkTest: Story = {
+export const ReplacedPanelsLinkTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Replaced panels test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -2076,9 +2076,9 @@ export const ReplacedPanelsLinkTest: Story = {
       expect(panel2.selected, 'panel 2 is hidden').toBe(false);
     });
   },
-};
+});
 
-export const ReplacedTabsNoSelectionTest: Story = {
+export const ReplacedTabsNoSelectionTest = meta.story({
   render: () => html`
     <swc-tabs accessible-label="Replaced tabs without selection test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -2098,9 +2098,9 @@ export const ReplacedTabsNoSelectionTest: Story = {
       expect(tab2.tabIndex, 'tab 2 is not the tab stop').toBe(-1);
     });
   },
-};
+});
 
-export const ReplacedTabsKeyboardTest: Story = {
+export const ReplacedTabsKeyboardTest = meta.story({
   render: () => html`
     <swc-tabs
       selected="1"
@@ -2143,11 +2143,11 @@ export const ReplacedTabsKeyboardTest: Story = {
       expect(tab2.selected, 'tab 2 selected state').toBe(true);
     });
   },
-};
+});
 
 const CUSTOM_TAB_TAG = 'test-custom-tab';
 
-export const ReplacedCustomTagTabsTest: Story = {
+export const ReplacedCustomTagTabsTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Custom tag tabs test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -2186,9 +2186,9 @@ export const ReplacedCustomTagTabsTest: Story = {
       }
     );
   },
-};
+});
 
-export const PlainRoleTabPanelLinkTest: Story = {
+export const PlainRoleTabPanelLinkTest = meta.story({
   render: () => html`
     <swc-tabs accessible-label="Plain role tab test">
       <div role="tab" id="plain-tab" tab-id="plain">Plain tab</div>
@@ -2211,9 +2211,9 @@ export const PlainRoleTabPanelLinkTest: Story = {
       ).toBe('plain-tab');
     });
   },
-};
+});
 
-export const RemovedPanelTabControlsTest: Story = {
+export const RemovedPanelTabControlsTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Removed panel test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -2251,9 +2251,9 @@ export const RemovedPanelTabControlsTest: Story = {
       expect(tab2.getAttribute('aria-controls')).toBe(replacement.id);
     });
   },
-};
+});
 
-export const UnmatchedTabControlsTest: Story = {
+export const UnmatchedTabControlsTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Unmatched tab test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -2270,9 +2270,9 @@ export const UnmatchedTabControlsTest: Story = {
       expect(tab2.getAttribute('aria-controls')).toBe('external-region');
     });
   },
-};
+});
 
-export const ConsumerMatchingAriaTest: Story = {
+export const ConsumerMatchingAriaTest = meta.story({
   parameters: {
     // reason: renders swc-tab without its swc-tabs tablist (the play moves it out) to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
@@ -2311,9 +2311,9 @@ export const ConsumerMatchingAriaTest: Story = {
       expect(panel.getAttribute('aria-labelledby')).toBe('consumer-tab');
     });
   },
-};
+});
 
-export const ClearedTabIdRelinkTest: Story = {
+export const ClearedTabIdRelinkTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Cleared tab-id test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -2341,9 +2341,9 @@ export const ClearedTabIdRelinkTest: Story = {
       }
     );
   },
-};
+});
 
-export const ConsumerReplacedAriaTest: Story = {
+export const ConsumerReplacedAriaTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Consumer replaced ARIA test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -2371,9 +2371,9 @@ export const ConsumerReplacedAriaTest: Story = {
       }
     );
   },
-};
+});
 
-export const ReplacedTabsAndPanelsConsumerAriaTest: Story = {
+export const ReplacedTabsAndPanelsConsumerAriaTest = meta.story({
   parameters: {
     // reason: removes the panel the tab's consumer aria-controls points at, so axe's `aria-valid-attr-value` fails by design.
     a11y: { test: 'todo' },
@@ -2416,9 +2416,9 @@ export const ReplacedTabsAndPanelsConsumerAriaTest: Story = {
       }
     );
   },
-};
+});
 
-export const ConsumerChangedAriaTest: Story = {
+export const ConsumerChangedAriaTest = meta.story({
   render: () => html`
     <swc-tabs selected="1" accessible-label="Consumer changed ARIA test">
       <h2 id="external-heading">External heading</h2>
@@ -2475,9 +2475,9 @@ export const ConsumerChangedAriaTest: Story = {
       ).toBe('external-heading');
     });
   },
-};
+});
 
-export const MovedBetweenTabsAriaTest: Story = {
+export const MovedBetweenTabsAriaTest = meta.story({
   render: () => html`
     <swc-tabs id="group-a" selected="1" accessible-label="Group A">
       <swc-tab id="tab-a" tab-id="1">Tab A</swc-tab>
@@ -2522,13 +2522,13 @@ export const MovedBetweenTabsAriaTest: Story = {
       expect(panelB.getAttribute('aria-labelledby')).toBe('tab-b');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Registration
 // ──────────────────────────────────────────────────────────────
 
-export const DependenciesTest: Story = {
+export const DependenciesTest = meta.story({
   play: async ({ step }) => {
     await step('Tabs.define() also defines tabs and tab panels', () => {
       expect(Tabs.dependencies).toEqual(
@@ -2536,4 +2536,4 @@ export const DependenciesTest: Story = {
       );
     });
   },
-};
+});

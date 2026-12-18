@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
   getComponent,
@@ -24,7 +23,9 @@ import { AVATAR_VALID_SIZES } from '@adobe/spectrum-wc-core/components/avatar/Av
 
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/avatar.stories.js';
+import {
   Decorative,
   Disabled,
   Overview,
@@ -33,22 +34,22 @@ import meta, {
 
 const PLACEHOLDER_SRC = './images/avatar-preview.png';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Avatar/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const avatar = await getComponent<Avatar>(canvasElement, 'swc-avatar');
 
@@ -75,13 +76,13 @@ export const OverviewTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const SizeAttributeSetByFirstUpdatedTest: Story = {
+export const SizeAttributeSetByFirstUpdatedTest = meta.story({
   render: () => html`
     <swc-avatar src=${PLACEHOLDER_SRC} alt="Jane Doe"></swc-avatar>
   `,
@@ -99,10 +100,10 @@ export const SizeAttributeSetByFirstUpdatedTest: Story = {
       }
     );
   },
-};
+});
 
-export const SizeReflectionTest: Story = {
-  ...Overview,
+export const SizeReflectionTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const avatar = await getComponent<Avatar>(canvasElement, 'swc-avatar');
 
@@ -115,10 +116,10 @@ export const SizeReflectionTest: Story = {
       expect(avatar.size, 'size property after mutation').toBe(300);
     });
   },
-};
+});
 
-export const InvalidSizeTest: Story = {
-  ...Overview,
+export const InvalidSizeTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const avatar = await getComponent<Avatar>(canvasElement, 'swc-avatar');
     const renderedWidth = (): number =>
@@ -201,9 +202,9 @@ export const InvalidSizeTest: Story = {
         })
     );
   },
-};
+});
 
-export const InvalidSizeInMarkupTest: Story = {
+export const InvalidSizeInMarkupTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -243,9 +244,9 @@ export const InvalidSizeInMarkupTest: Story = {
         })
     );
   },
-};
+});
 
-export const AltAriaHiddenTest: Story = {
+export const AltAriaHiddenTest = meta.story({
   render: () => html`
     <swc-avatar src=${PLACEHOLDER_SRC} alt="Jane Doe"></swc-avatar>
   `,
@@ -291,10 +292,10 @@ export const AltAriaHiddenTest: Story = {
       }
     );
   },
-};
+});
 
-export const OutlineReflectionTest: Story = {
-  ...Overview,
+export const OutlineReflectionTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const avatar = await getComponent<Avatar>(canvasElement, 'swc-avatar');
 
@@ -326,10 +327,10 @@ export const OutlineReflectionTest: Story = {
       }
     );
   },
-};
+});
 
-export const DisabledTest: Story = {
-  ...Disabled,
+export const DisabledTest = meta.story({
+  ...Disabled.input,
   play: async ({ canvasElement, step }) => {
     const avatar = await getComponent<Avatar>(canvasElement, 'swc-avatar');
 
@@ -360,14 +361,14 @@ export const DisabledTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Variants / States
 // ──────────────────────────────────────────────────────────────
 
-export const SizesTest: Story = {
-  ...Sizes,
+export const SizesTest = meta.story({
+  ...Sizes.input,
   play: async ({ canvasElement, step }) => {
     const avatars = await getComponents<Avatar>(canvasElement, 'swc-avatar');
 
@@ -387,10 +388,10 @@ export const SizesTest: Story = {
       }
     });
   },
-};
+});
 
-export const DecorativeTest: Story = {
-  ...Decorative,
+export const DecorativeTest = meta.story({
+  ...Decorative.input,
   play: async ({ canvasElement, step }) => {
     const avatar = await getComponent<Avatar>(canvasElement, 'swc-avatar');
 
@@ -406,14 +407,14 @@ export const DecorativeTest: Story = {
       ).toBe('true');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessibility
 // ──────────────────────────────────────────────────────────────
 
-export const NotFocusableTest: Story = {
-  ...Overview,
+export const NotFocusableTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const avatar = await getComponent<Avatar>(canvasElement, 'swc-avatar');
 
@@ -432,13 +433,13 @@ export const NotFocusableTest: Story = {
       }
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Dev mode warnings
 // ──────────────────────────────────────────────────────────────
 
-export const MissingAltWarningOnFirstRenderTest: Story = {
+export const MissingAltWarningOnFirstRenderTest = meta.story({
   render: () => html`
     <div id="avatar-warning-container"></div>
   `,
@@ -468,9 +469,9 @@ export const MissingAltWarningOnFirstRenderTest: Story = {
         })
     );
   },
-};
+});
 
-export const MissingAltWarningOnUpdateTest: Story = {
+export const MissingAltWarningOnUpdateTest = meta.story({
   render: () => html`
     <swc-avatar src=${PLACEHOLDER_SRC} alt="Jane Doe"></swc-avatar>
   `,
@@ -495,9 +496,9 @@ export const MissingAltWarningOnUpdateTest: Story = {
         })
     );
   },
-};
+});
 
-export const AltProvidedNoWarningTest: Story = {
+export const AltProvidedNoWarningTest = meta.story({
   render: () => html`
     <swc-avatar src=${PLACEHOLDER_SRC} alt=""></swc-avatar>
   `,
@@ -513,9 +514,9 @@ export const AltProvidedNoWarningTest: Story = {
       })
     );
   },
-};
+});
 
-export const DecorativeNoWarningTest: Story = {
+export const DecorativeNoWarningTest = meta.story({
   render: () => html`
     <swc-avatar src=${PLACEHOLDER_SRC}></swc-avatar>
   `,
@@ -533,4 +534,4 @@ export const DecorativeNoWarningTest: Story = {
       })
     );
   },
-};
+});

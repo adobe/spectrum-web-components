@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
@@ -22,25 +21,26 @@ import {
   findMinAlpha,
 } from '@adobe/spectrum-wc-core/components/color-handle/color-contrast.js';
 
-import meta from '../stories/color-handle.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/color-handle.stories.js';
 import { anchoredHandle, Overview } from '../stories/color-handle.stories.js';
 
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Color handle/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults, role-less host, adaptive border variable
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const handle = await getComponent<ColorHandle>(
       canvasElement,
@@ -74,13 +74,13 @@ export const OverviewTest: Story = {
       expect(Number(alpha)).toBeGreaterThanOrEqual(COLOR_HANDLE_ALPHA_FLOOR);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Touch opens/closes the loupe; mouse does not
 // ──────────────────────────────────────────────────────────────
 
-export const TouchOpenCloseTest: Story = {
+export const TouchOpenCloseTest = meta.story({
   render: () => anchoredHandle('Touch open/close', {}),
   play: async ({ canvasElement, step }) => {
     const handle = await getComponent<ColorHandle>(
@@ -128,13 +128,13 @@ export const TouchOpenCloseTest: Story = {
       expect(handle.open).toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: disabled suppresses the loupe even when open
 // ──────────────────────────────────────────────────────────────
 
-export const DisabledSuppressesLoupeTest: Story = {
+export const DisabledSuppressesLoupeTest = meta.story({
   render: () => anchoredHandle('Disabled', { open: true, disabled: true }),
   play: async ({ canvasElement, step }) => {
     const handle = await getComponent<ColorHandle>(
@@ -158,13 +158,13 @@ export const DisabledSuppressesLoupeTest: Story = {
       expect(loupe().open).toBe(true);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: fill=false renders an outline-only handle
 // ──────────────────────────────────────────────────────────────
 
-export const OutlineOnlyTest: Story = {
+export const OutlineOnlyTest = meta.story({
   render: () => anchoredHandle('Outline only', { color: 'rgb(20, 115, 230)' }),
   play: async ({ canvasElement, step }) => {
     const handle = await getComponent<ColorHandle>(
@@ -196,13 +196,13 @@ export const OutlineOnlyTest: Story = {
       expect(getComputedStyle(inner).display).not.toBe('none');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: adaptive contrast helper (pure logic, no DOM)
 // ──────────────────────────────────────────────────────────────
 
-export const ContrastHelperTest: Story = {
+export const ContrastHelperTest = meta.story({
   render: () => html`
     <div></div>
   `,
@@ -266,4 +266,4 @@ export const ContrastHelperTest: Story = {
       expect(alpha).toBeLessThanOrEqual(1);
     });
   },
-};
+});

@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '../../swc-prompt-field.js';
 import '../../../upload-attachment/swc-upload-attachment.js';
@@ -27,20 +26,19 @@ import {
   theme,
   vrtParameters,
 } from '../../../../../.storybook/helpers/index.js';
+import preview from '../../../../../.storybook/preview';
 import type { PixelLoader } from '../../../pixel-loader.js';
 import type { PromptField } from '../../PromptField.js';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'AI Toolkit/Prompt field/Prompt field VRT',
   component: 'swc-prompt-field',
   tags: ['dev'],
   // Snapshot-only; without explicit argTypes the auto-generated controls also surface the component's private @state, so drop the panel.
   parameters: { controls: { disable: true } },
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -482,25 +480,25 @@ const forcePermutationStates = async (context: {
 
 // Light / LTR. Each theme has its own story: both in one snapshot exceed
 // Chromatic's 25,000,000 px limit.
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: vrtParameters,
   play: forcePermutationStates,
-};
+});
 
 // Dark / RTL: the same permutations, also covering RTL layout.
-export const PermutationsRtl: Story = {
+export const PermutationsRtl = meta.story({
+  name: 'Permutations RTL',
   render: () => theme(permutationContent(), 'dark', 'rtl'),
   parameters: vrtParameters,
   play: forcePermutationStates,
-};
-PermutationsRtl.storyName = 'Permutations RTL';
+});
 
 // Forced-colors replaces the whole palette, so it gets its own story:
 // checks the opaque card boundary the treatment falls back to when the
 // gradients are dropped.
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(variantRows(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
   play: pauseLoaders,
-};
+});

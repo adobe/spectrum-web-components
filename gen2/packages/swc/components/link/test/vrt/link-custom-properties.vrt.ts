@@ -11,7 +11,6 @@
  */
 
 import { html, nothing } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import type {
   CustomPropertyCase,
@@ -25,16 +24,15 @@ import {
   verifyDocumentedCustomPropertyCoverage,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import linkDocumentation from '../../link.mdx?raw';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Link/Link VRT',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -104,7 +102,7 @@ const forceStatesAndVerifyCoverage = async (
 
 // VRT stories
 
-export const CustomProperties: Story = {
+export const CustomProperties = meta.story({
   render: () =>
     theme(
       customPropertyRows(LINK_PROPERTY_CASES, modLinkProperty),
@@ -113,4 +111,4 @@ export const CustomProperties: Story = {
     ),
   parameters: vrtParameters,
   play: forceStatesAndVerifyCoverage,
-};
+});

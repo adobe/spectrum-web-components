@@ -11,12 +11,13 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 import '@adobe/spectrum-wc/components/menu-separator/swc-menu-separator.js';
+
+import preview from '../../../.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -25,7 +26,7 @@ import '@adobe/spectrum-wc/components/menu-separator/swc-menu-separator.js';
 /**
  * A menu separator is a visual and semantic break between groups of items in a menu.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Menu/Menu separator',
   component: 'swc-menu-separator',
   parameters: {
@@ -35,9 +36,9 @@ const meta: Meta = {
     flexLayout: 'column-stretch',
   },
   tags: ['migrated'],
-};
+});
 
-export default meta;
+export { meta };
 
 // ────────────────────
 //    HELPERS
@@ -65,28 +66,28 @@ const isolatedOpenDocs = {
   docs: { story: { inline: false, height: '340px' } },
 };
 
-export const Overview: Story = {
+export const Overview = meta.story({
   render: () => renderInMenu('overview'),
   parameters: isolatedOpenDocs,
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────
 //    ANATOMY STORIES
 // ──────────────────────────
 
-export const Anatomy: Story = {
+export const Anatomy = meta.story({
   render: () => renderInMenu('anatomy'),
   parameters: isolatedOpenDocs,
   tags: ['anatomy'],
-};
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = {
+export const Accessibility = meta.story({
   render: () => renderInMenu('accessibility'),
   parameters: isolatedOpenDocs,
   tags: ['a11y'],
-};
+});

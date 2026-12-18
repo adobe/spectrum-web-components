@@ -11,7 +11,6 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import {
   ICON_VALID_SIZES,
@@ -27,18 +26,17 @@ import {
   theme,
   vrtParameters,
 } from '../../../../.storybook/helpers/index.js';
+import preview from '../../../../.storybook/preview';
 import { UI_ICONS, type UiIconName } from '../../icon-set.js';
 import { DIRECTIONAL_UI_ICONS } from '../../ui-icon-direction.js';
 
 // Metadata
 
-const meta: Meta = {
+const meta = preview.meta({
   title: 'UI icons/UI icons VRT',
   component: 'swc-ui-icon',
   tags: ['dev'],
-};
-
-export default meta;
+});
 
 // Helpers
 
@@ -97,15 +95,15 @@ const permutationContent = () => html`
 
 // VRT stories
 
-export const Permutations: Story = {
+export const Permutations = meta.story({
   render: () => html`
     ${theme(permutationContent(), 'light', 'ltr')}
     ${theme(permutationContent(), 'dark', 'rtl')}
   `,
   parameters: vrtParameters,
-};
+});
 
-export const ForcedColors: Story = {
+export const ForcedColors = meta.story({
   render: () => theme(permutationContent(), 'light', 'ltr'),
   parameters: forcedColorsVrtParameters,
-};
+});

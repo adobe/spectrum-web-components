@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
 import type { IconBase } from '@adobe/spectrum-wc-core/components/icon/Icon.base.js';
@@ -20,9 +19,10 @@ import type { IconBase } from '@adobe/spectrum-wc-core/components/icon/Icon.base
 import '../src/swc-icon-alert-triangle.js';
 import '../src/swc-icon-star.js';
 
+import preview from '../../swc/.storybook/preview';
 import { WORKFLOW_ICONS } from '../src/manifest.js';
 import { Icon_Star } from '../src/Star.js';
-import meta from '../stories/workflow-icons.stories.js';
+import { meta as storyMeta } from '../stories/workflow-icons.stories.js';
 
 /** Query a rendered element and wait for its update to settle. */
 const getIcon = async (root: HTMLElement, tag: string): Promise<IconBase> => {
@@ -34,21 +34,21 @@ const getIcon = async (root: HTMLElement, tag: string): Promise<IconBase> => {
 };
 
 // Dev-only test stories that reuse the gallery story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Workflow icons/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Element renders the baked-in SVG
 // ──────────────────────────────────────────────────────────────
 
-export const RendersSvgTest: Story = {
+export const RendersSvgTest = meta.story({
   render: () => html`
     <swc-icon-star accessible-label="Favorite"></swc-icon-star>
   `,
@@ -63,13 +63,13 @@ export const RendersSvgTest: Story = {
       ).toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: size sets the box
 // ──────────────────────────────────────────────────────────────
 
-export const SizeSetsBoxTest: Story = {
+export const SizeSetsBoxTest = meta.story({
   render: () => html`
     <swc-icon-star size="xs" accessible-label="Favorite"></swc-icon-star>
     <swc-icon-star size="xl" accessible-label="Favorite"></swc-icon-star>
@@ -90,13 +90,13 @@ export const SizeSetsBoxTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: the SVG-string function substrate
 // ──────────────────────────────────────────────────────────────
 
-export const StringFunctionTest: Story = {
+export const StringFunctionTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -114,13 +114,13 @@ export const StringFunctionTest: Story = {
       expect(/\s(width|height)=/.test(svg), 'drops width/height').toBe(false);
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessibility (host owns semantics, inherited from IconBase)
 // ──────────────────────────────────────────────────────────────
 
-export const LabeledHostAccessibilityTest: Story = {
+export const LabeledHostAccessibilityTest = meta.story({
   render: () => html`
     <swc-icon-alert-triangle
       accessible-label="Warning"
@@ -141,9 +141,9 @@ export const LabeledHostAccessibilityTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const DecorativeHostAccessibilityTest: Story = {
+export const DecorativeHostAccessibilityTest = meta.story({
   render: () => html`
     <swc-icon-alert-triangle></swc-icon-alert-triangle>
   `,
@@ -161,13 +161,13 @@ export const DecorativeHostAccessibilityTest: Story = {
       );
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: the manifest matches the registered elements
 // ──────────────────────────────────────────────────────────────
 
-export const ManifestCoverageTest: Story = {
+export const ManifestCoverageTest = meta.story({
   render: () => html`
     <span></span>
   `,
@@ -189,4 +189,4 @@ export const ManifestCoverageTest: Story = {
       expect(new Set(tags).size, 'all tags are distinct').toBe(tags.length);
     });
   },
-};
+});

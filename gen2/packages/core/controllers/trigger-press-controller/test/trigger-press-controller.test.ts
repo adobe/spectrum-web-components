@@ -12,18 +12,18 @@
 
 import type { ReactiveElement } from 'lit';
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../swc/.storybook/preview';
 import { TriggerPressController } from '../../trigger-press-controller.js';
 
-export default {
+const meta = preview.meta({
   title: 'Controllers/Trigger press controller/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
 // A minimal host: the controller only calls `addController` in its
 // constructor and otherwise drives the trigger through its own methods.
@@ -49,7 +49,7 @@ function click(trigger: HTMLElement): void {
   trigger.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 }
 
-export const BasicToggleTest: Story = {
+export const BasicToggleTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const trigger = makeTrigger(canvasElement);
     const controller = new TriggerPressController(makeHost());
@@ -69,9 +69,9 @@ export const BasicToggleTest: Story = {
     controller.detach();
     trigger.remove();
   },
-};
+});
 
-export const ReopenGuardTest: Story = {
+export const ReopenGuardTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const trigger = makeTrigger(canvasElement);
     const controller = new TriggerPressController(makeHost());
@@ -110,9 +110,9 @@ export const ReopenGuardTest: Story = {
     controller.detach();
     trigger.remove();
   },
-};
+});
 
-export const NoteNativeDismissWithoutPressTest: Story = {
+export const NoteNativeDismissWithoutPressTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const trigger = makeTrigger(canvasElement);
     const controller = new TriggerPressController(makeHost());
@@ -131,9 +131,9 @@ export const NoteNativeDismissWithoutPressTest: Story = {
     controller.detach();
     trigger.remove();
   },
-};
+});
 
-export const TouchstartOpensGestureWindowTest: Story = {
+export const TouchstartOpensGestureWindowTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const trigger = makeTrigger(canvasElement);
     const controller = new TriggerPressController(makeHost());
@@ -159,7 +159,7 @@ export const TouchstartOpensGestureWindowTest: Story = {
     controller.detach();
     trigger.remove();
   },
-};
+});
 
 // A touch gesture fires both `touchstart` and `pointerdown` on the trigger
 // for the same physical press, so `onPressStart` runs twice before the
@@ -168,7 +168,7 @@ export const TouchstartOpensGestureWindowTest: Story = {
 // creating its own (rather than leaving that controller's document listeners
 // attached past this gesture, tied to a signal `pressEndAbort` no longer
 // references).
-export const DoublePressStartTest: Story = {
+export const DoublePressStartTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const trigger = makeTrigger(canvasElement);
     const controller = new TriggerPressController(makeHost());
@@ -274,9 +274,9 @@ export const DoublePressStartTest: Story = {
       trigger.remove();
     }
   },
-};
+});
 
-export const PressEndWithoutClickResetsTest: Story = {
+export const PressEndWithoutClickResetsTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const trigger = makeTrigger(canvasElement);
     const other = document.createElement('div');
@@ -311,9 +311,9 @@ export const PressEndWithoutClickResetsTest: Story = {
     trigger.remove();
     other.remove();
   },
-};
+});
 
-export const DismissDuringCancelledPressDoesNotLeakTest: Story = {
+export const DismissDuringCancelledPressDoesNotLeakTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const trigger = makeTrigger(canvasElement);
     const controller = new TriggerPressController(makeHost());
@@ -347,9 +347,9 @@ export const DismissDuringCancelledPressDoesNotLeakTest: Story = {
     controller.detach();
     trigger.remove();
   },
-};
+});
 
-export const AttachUpdatesCallbackTest: Story = {
+export const AttachUpdatesCallbackTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const trigger = makeTrigger(canvasElement);
     const controller = new TriggerPressController(makeHost());
@@ -373,9 +373,9 @@ export const AttachUpdatesCallbackTest: Story = {
     controller.detach();
     trigger.remove();
   },
-};
+});
 
-export const DetachRemovesListenersTest: Story = {
+export const DetachRemovesListenersTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const trigger = makeTrigger(canvasElement);
     const controller = new TriggerPressController(makeHost());
@@ -390,9 +390,9 @@ export const DetachRemovesListenersTest: Story = {
 
     trigger.remove();
   },
-};
+});
 
-export const HostDisconnectedDetachesTest: Story = {
+export const HostDisconnectedDetachesTest = meta.story({
   play: async ({ canvasElement, step }) => {
     const trigger = makeTrigger(canvasElement);
     const controller = new TriggerPressController(makeHost());
@@ -407,4 +407,4 @@ export const HostDisconnectedDetachesTest: Story = {
 
     trigger.remove();
   },
-};
+});

@@ -12,18 +12,18 @@
 
 import type { ReactiveElement } from 'lit';
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect } from 'storybook/test';
 
+import preview from '../../../../swc/.storybook/preview';
 import { PageScrollLockController } from '../../page-scroll-lock-controller.js';
 
-export default {
+const meta = preview.meta({
   title: 'Controllers/Page scroll lock controller/Tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
   `,
-} as Meta;
+});
 
 // A minimal host: the controller only calls `addController` in its constructor
 // and otherwise drives the document through its own methods.
@@ -31,7 +31,7 @@ function makeHost(): ReactiveElement {
   return { addController: () => undefined } as unknown as ReactiveElement;
 }
 
-export const PageScrollLockTest: Story = {
+export const PageScrollLockTest = meta.story({
   play: async ({ step }) => {
     const html = document.documentElement;
     const original = html.style.overflow;
@@ -100,4 +100,4 @@ export const PageScrollLockTest: Story = {
       html.style.overflow = original;
     }
   },
-};
+});

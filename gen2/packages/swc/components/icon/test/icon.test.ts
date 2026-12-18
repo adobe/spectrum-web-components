@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
@@ -18,19 +17,20 @@ import { Icon } from '@adobe/spectrum-wc/components/icon.js';
 
 import '@adobe/spectrum-wc/components/icon/swc-icon.js';
 
-import meta from '../stories/icon.stories.js';
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/icon.stories.js';
 import { Overview } from '../stories/icon.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Icon/Tests',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // A custom, non-Spectrum SVG slotted into the frame as the test fixture — the
 // frame's intended use. Follows the slotted-SVG contract: a single `<svg>` with a
@@ -48,8 +48,8 @@ const iconSvg = html`
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Overview,
+export const OverviewTest = meta.story({
+  ...Overview.input,
   play: async ({ canvasElement, step }) => {
     const icon = await getComponent<Icon>(canvasElement, 'swc-icon');
 
@@ -61,13 +61,13 @@ export const OverviewTest: Story = {
       expect(icon.shadowRoot, 'shadow root is attached').toBeTruthy();
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Properties / Attributes
 // ──────────────────────────────────────────────────────────────
 
-export const SizeAttributeTest: Story = {
+export const SizeAttributeTest = meta.story({
   render: () => html`
     <swc-icon size="xl" accessible-label="Search">${iconSvg}</swc-icon>
   `,
@@ -78,13 +78,13 @@ export const SizeAttributeTest: Story = {
       expect(icon.getAttribute('size'), 'size attribute is "xl"').toBe('xl');
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessibility (host owns semantics)
 // ──────────────────────────────────────────────────────────────
 
-export const LabeledHostAccessibilityTest: Story = {
+export const LabeledHostAccessibilityTest = meta.story({
   render: () => html`
     <swc-icon accessible-label="Search">${iconSvg}</swc-icon>
   `,
@@ -103,9 +103,9 @@ export const LabeledHostAccessibilityTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const NoLabelAriaHiddenTest: Story = {
+export const NoLabelAriaHiddenTest = meta.story({
   render: () => html`
     <swc-icon>${iconSvg}</swc-icon>
   `,
@@ -126,9 +126,9 @@ export const NoLabelAriaHiddenTest: Story = {
       ).toBe(false);
     });
   },
-};
+});
 
-export const LabelTogglingTest: Story = {
+export const LabelTogglingTest = meta.story({
   render: () => html`
     <swc-icon accessible-label="x">${iconSvg}</swc-icon>
   `,
@@ -173,4 +173,4 @@ export const LabelTogglingTest: Story = {
       }
     );
   },
-};
+});

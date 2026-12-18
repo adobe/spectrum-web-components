@@ -10,7 +10,6 @@
  * governing permissions and limitations under the License.
  */
 import { html } from 'lit';
-import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
   getComponent,
@@ -27,7 +26,9 @@ import {
 import '@adobe/spectrum-wc/components/radio-group/swc-radio-group.js';
 import '@adobe/spectrum-wc/components/radio-group/swc-radio.js';
 
-import meta, {
+import preview from '../../../.storybook/preview';
+import { meta as storyMeta } from '../stories/radio-group.stories.js';
+import {
   Invalid,
   NecessityIndicator,
   Playground,
@@ -45,22 +46,22 @@ const exposedDisabled = (item: Element): boolean =>
   item.getAttribute('aria-disabled') === 'true';
 
 // This file defines dev-only test stories that reuse the main story metadata.
-export default {
-  ...meta,
+const meta = preview.meta({
+  ...storyMeta.input,
   title: 'Radio group/Tests - radio group',
   parameters: {
-    ...meta.parameters,
+    ...storyMeta.input.parameters,
     docs: { disable: true, page: null },
   },
   tags: ['!autodocs', 'dev'],
-} as Meta;
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Defaults
 // ──────────────────────────────────────────────────────────────
 
-export const OverviewTest: Story = {
-  ...Playground,
+export const OverviewTest = meta.story({
+  ...Playground.input,
   play: async ({ canvasElement }) => {
     const radioGroup = await getComponent<RadioGroup>(
       canvasElement,
@@ -75,13 +76,13 @@ export const OverviewTest: Story = {
       'top'
     );
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: role="radiogroup" lives on the rendered outer element, not the host
 // ──────────────────────────────────────────────────────────────
 
-export const RoleWiringTest: Story = {
+export const RoleWiringTest = meta.story({
   render: () => html`
     <swc-radio-group>
       <span slot="label">Favorite color</span>
@@ -129,13 +130,13 @@ export const RoleWiringTest: Story = {
     expect(items.map((item) => item.posInSet)).toEqual([1, 2, 3]);
     expect(items.every((item) => item.setSize === 3)).toBe(true);
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: group label/description wiring precedence
 // ──────────────────────────────────────────────────────────────
 
-export const GroupLabelWiringTest: Story = {
+export const GroupLabelWiringTest = meta.story({
   render: () => html`
     <div>
       <span id="external-label">External label</span>
@@ -204,13 +205,13 @@ export const GroupLabelWiringTest: Story = {
       'accessible-labelledby (external reference) outranks a slotted label'
     ).toEqual([external]);
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: group labeling responds to name-source and slot changes
 // ──────────────────────────────────────────────────────────────
 
-export const GroupLabelLifecycleTest: Story = {
+export const GroupLabelLifecycleTest = meta.story({
   render: () => html`
     <div>
       <span id="dynamic-radio-label">External label</span>
@@ -252,10 +253,10 @@ export const GroupLabelLifecycleTest: Story = {
       expect(target.ariaLabelledByElements).toBeNull();
     });
   },
-};
+});
 
-export const NecessityIndicatorTest: Story = {
-  ...NecessityIndicator,
+export const NecessityIndicatorTest = meta.story({
+  ...NecessityIndicator.input,
   play: async ({ canvasElement, step }) => {
     const [requiredIcon, requiredLabel, optionalLabel] =
       canvasElement.querySelectorAll<RadioGroup>('swc-radio-group');
@@ -324,13 +325,13 @@ export const NecessityIndicatorTest: Story = {
       }
     });
   },
-};
+});
 
 // ──────────────────────────────────────────────────────────────
 // TEST: Invalid size
 // ──────────────────────────────────────────────────────────────
 
-export const InvalidSizeTest: Story = {
+export const InvalidSizeTest = meta.story({
   render: () => html`
     <swc-radio-group required necessity-indicator="icon">
       <span slot="label">Favorite sport</span>
@@ -373,10 +374,10 @@ export const InvalidSizeTest: Story = {
         })
     );
   },
-};
+});
 
-export const ErrorIconTest: Story = {
-  ...Invalid,
+export const ErrorIconTest = meta.story({
+  ...Invalid.input,
   play: async ({ canvasElement }) => {
     const group = await getComponent<RadioGroup>(
       canvasElement,
@@ -405,9 +406,9 @@ export const ErrorIconTest: Story = {
       group.shadowRoot?.querySelector('.swc-FormFieldErrorText-icon')
     ).toBeNull();
   },
-};
+});
 
-export const ErrorIconDisabledFieldsetTest: Story = {
+export const ErrorIconDisabledFieldsetTest = meta.story({
   render: () => html`
     <fieldset>
       <swc-radio-group name="a" field-status="invalid">
@@ -441,9 +442,9 @@ export const ErrorIconDisabledFieldsetTest: Story = {
     fieldset.disabled = false;
     await waitFor(() => expect(icon()).toBeTruthy());
   },
-};
+});
 
-export const ErrorIconWithoutErrorTextTest: Story = {
+export const ErrorIconWithoutErrorTextTest = meta.story({
   render: () => html`
     <swc-radio-group id="with-description" name="a" field-status="invalid">
       <span slot="label">With description</span>
@@ -509,9 +510,9 @@ export const ErrorIconWithoutErrorTextTest: Story = {
       withDescription.shadowRoot?.querySelector('slot[name="description"]')
     ).toBeTruthy();
   },
-};
+});
 
-export const GroupStateLifecycleTest: Story = {
+export const GroupStateLifecycleTest = meta.story({
   render: () => html`
     <swc-radio-group>
       <span slot="label">Favorite color</span>
@@ -557,9 +558,9 @@ export const GroupStateLifecycleTest: Story = {
       expect(target?.getAttribute(attribute)).toBe('false');
     }
   },
-};
+});
 
-export const DisabledCascadeTest: Story = {
+export const DisabledCascadeTest = meta.story({
   parameters: {
     // reason: the disabled group's label renders #c6c6c6 on white and only the radios expose `aria-disabled`, so axe can't apply the WCAG 1.4.3 inactive-component exemption and its `color-contrast` fails by design.
     a11y: { test: 'todo' },
@@ -595,9 +596,9 @@ export const DisabledCascadeTest: Story = {
       ).toBe(true);
     });
   },
-};
+});
 
-export const DisabledClickSuppressionTest: Story = {
+export const DisabledClickSuppressionTest = meta.story({
   render: () => html`
     <fieldset>
       <swc-radio-group name="color" field-status="disabled">
@@ -661,9 +662,9 @@ export const DisabledClickSuppressionTest: Story = {
       expect(group.selected).toBe('2');
     });
   },
-};
+});
 
-export const DisabledStateLifecycleTest: Story = {
+export const DisabledStateLifecycleTest = meta.story({
   render: () => html`
     <form>
       <fieldset>
@@ -790,9 +791,9 @@ export const DisabledStateLifecycleTest: Story = {
       });
     });
   },
-};
+});
 
-export const AuthoredDisabledWhileGroupDisabledTest: Story = {
+export const AuthoredDisabledWhileGroupDisabledTest = meta.story({
   render: () => html`
     <swc-radio-group field-status="disabled">
       <span slot="label">Shipping</span>
@@ -841,9 +842,9 @@ export const AuthoredDisabledWhileGroupDisabledTest: Story = {
       );
     });
   },
-};
+});
 
-export const SelectedItemDisabledRovingTabindexTest: Story = {
+export const SelectedItemDisabledRovingTabindexTest = meta.story({
   render: () => html`
     <swc-radio-group selected="standard">
       <span slot="label">Shipping</span>
@@ -875,9 +876,9 @@ export const SelectedItemDisabledRovingTabindexTest: Story = {
       expect([selected.tabIndex, next.tabIndex]).toEqual([-1, 0]);
     });
   },
-};
+});
 
-export const FieldsetDisabledValidityTest: Story = {
+export const FieldsetDisabledValidityTest = meta.story({
   render: () => html`
     <form>
       <fieldset disabled>
@@ -897,9 +898,9 @@ export const FieldsetDisabledValidityTest: Story = {
     expect(group.validity.valueMissing).toBe(false);
     expect(group.checkValidity()).toBe(true);
   },
-};
+});
 
-export const InvalidFormSubmissionTest: Story = {
+export const InvalidFormSubmissionTest = meta.story({
   parameters: {
     // reason: the disabled group's label renders #c6c6c6 on white and only the radios expose `aria-disabled`, so axe can't apply the WCAG 1.4.3 inactive-component exemption and its `color-contrast` fails by design.
     a11y: { test: 'todo' },
@@ -966,7 +967,7 @@ export const InvalidFormSubmissionTest: Story = {
       group.removeEventListener('invalid', invalid);
     }
   },
-};
+});
 
 const preventDefault = (event: Event): void => event.preventDefault();
 
@@ -974,7 +975,7 @@ const reportFormValidity = (event: Event): void => {
   (event.target as HTMLElement).closest('form')?.reportValidity();
 };
 
-export const InvalidSubmitFocusTest: Story = {
+export const InvalidSubmitFocusTest = meta.story({
   parameters: {
     // reason: the disabled group's label renders #c6c6c6 on white and only the radios expose `aria-disabled`, so axe can't apply the WCAG 1.4.3 inactive-component exemption and its `color-contrast` fails by design.
     a11y: { test: 'todo' },
@@ -1024,11 +1025,11 @@ export const InvalidSubmitFocusTest: Story = {
       before
     );
   },
-};
+});
 
 // With `novalidate` the browser skips validation on submit, so nothing blocks
 // the submit or moves focus; validity is only reported when called explicitly.
-export const InvalidSubmitNoValidateTest: Story = {
+export const InvalidSubmitNoValidateTest = meta.story({
   render: () => html`
     <form novalidate @submit=${preventDefault} @reset=${preventDefault}>
       <button type="button" id="before">Before</button>
@@ -1090,12 +1091,12 @@ export const InvalidSubmitNoValidateTest: Story = {
       group.removeEventListener('invalid', invalid);
     }
   },
-};
+});
 
 // With `error-text`, the validation message is its plain text while the group
 // is invalid; otherwise it is the standard fallback. There is no host
 // `setCustomValidity()`.
-export const ValidationMessageTest: Story = {
+export const ValidationMessageTest = meta.story({
   render: () => html`
     <swc-radio-group name="shipping" required field-status="invalid">
       <span slot="label">Shipping</span>
@@ -1186,11 +1187,11 @@ export const ValidationMessageTest: Story = {
       );
     });
   },
-};
+});
 
 // A native failure, selection changes, and `error-text` alone never set
 // `field-status` or show an error. The application does that.
-export const NoAutomaticErrorTest: Story = {
+export const NoAutomaticErrorTest = meta.story({
   render: () => html`
     <form novalidate>
       <swc-radio-group name="shipping" required>
@@ -1240,11 +1241,11 @@ export const NoAutomaticErrorTest: Story = {
       expect(hasErrorUi()).toBe(false);
     });
   },
-};
+});
 
 // Native constraints and authored `invalid` are separate sources. Clearing or
 // satisfying one never clears the other.
-export const IndependentValiditySourcesTest: Story = {
+export const IndependentValiditySourcesTest = meta.story({
   render: () => html`
     <swc-radio-group name="shipping" required field-status="invalid">
       <span slot="label">Shipping</span>
@@ -1281,11 +1282,11 @@ export const IndependentValiditySourcesTest: Story = {
       expect(group.checkValidity()).toBe(false);
     });
   },
-};
+});
 
 // Disabled and read-only groups are barred from constraint validation through
 // `field-status`, with no `disabled` or `readonly` attribute on the host.
-export const BarredStatusesValidityTest: Story = {
+export const BarredStatusesValidityTest = meta.story({
   render: () => html`
     <form>
       <swc-radio-group name="shipping" required>
@@ -1325,9 +1326,9 @@ export const BarredStatusesValidityTest: Story = {
       expect(group.validity.valueMissing).toBe(true);
     });
   },
-};
+});
 
-export const StatusFormDataTest: Story = {
+export const StatusFormDataTest = meta.story({
   render: () => html`
     <form>
       <swc-radio-group name="shipping" selected="standard" required>
@@ -1377,9 +1378,9 @@ export const StatusFormDataTest: Story = {
       }
     );
   },
-};
+});
 
-export const StatusKeptOnResetAndResubmitTest: Story = {
+export const StatusKeptOnResetAndResubmitTest = meta.story({
   render: () => html`
     <form @submit=${preventDefault}>
       <swc-radio-group name="shipping" required>
@@ -1426,9 +1427,10 @@ export const StatusKeptOnResetAndResubmitTest: Story = {
       expect(group.fieldStatus).toBeUndefined();
     });
   },
-};
+});
 
-export const StatusWarningsTest: Story = {
+export const StatusWarningsTest = meta.story({
+  name: 'Status validation warnings',
   play: async ({ step }) => {
     const statusWarnings = (calls: unknown[][]): unknown[][] =>
       calls.filter(([, message]) => String(message).includes('field-status'));
@@ -1488,10 +1490,9 @@ export const StatusWarningsTest: Story = {
       })
     );
   },
-};
-StatusWarningsTest.storyName = 'Status validation warnings';
+});
 
-export const SideLabelAlignmentTest: Story = {
+export const SideLabelAlignmentTest = meta.story({
   render: () => html`
     <swc-radio-group label-position="side">
       <span slot="label">Shipping method</span>
@@ -1511,9 +1512,9 @@ export const SideLabelAlignmentTest: Story = {
       expect(alignment()).toBe('start');
     });
   },
-};
+});
 
-export const ItemStylingAttributesTest: Story = {
+export const ItemStylingAttributesTest = meta.story({
   render: () => html`
     <swc-radio-group size="l" emphasized field-status="invalid">
       <span slot="label">Favorite color</span>
@@ -1554,9 +1555,9 @@ export const ItemStylingAttributesTest: Story = {
       expect(name in items[0], `${name} is not a radio property`).toBe(false);
     }
   },
-};
+});
 
-export const LateDefinedRadiosTest: Story = {
+export const LateDefinedRadiosTest = meta.story({
   render: () => html`
     <div></div>
   `,
@@ -1611,9 +1612,9 @@ export const LateDefinedRadiosTest: Story = {
       expect(group.selected).toBe('c');
     });
   },
-};
+});
 
-export const LateAddedSelectionTest: Story = {
+export const LateAddedSelectionTest = meta.story({
   render: () => html`
     <swc-radio-group selected="2">
       <span slot="label">Favorite color</span>
@@ -1644,9 +1645,9 @@ export const LateAddedSelectionTest: Story = {
       false
     );
   },
-};
+});
 
-export const InitialCheckedRadioTest: Story = {
+export const InitialCheckedRadioTest = meta.story({
   render: () => html`
     <swc-radio-group selected="1">
       <span slot="label" checked value="not-a-radio">Favorite color</span>
@@ -1669,9 +1670,9 @@ export const InitialCheckedRadioTest: Story = {
     await group.updateComplete;
     expect(group.selected).toBe('2');
   },
-};
+});
 
-export const FormStateRestoreTest: Story = {
+export const FormStateRestoreTest = meta.story({
   render: () => html`
     <form>
       <swc-radio-group name="color">
@@ -1713,9 +1714,9 @@ export const FormStateRestoreTest: Story = {
       expect(group.selected).toBe('1');
     });
   },
-};
+});
 
-export const FormStateRestoreBeforeFirstUpdateTest: Story = {
+export const FormStateRestoreBeforeFirstUpdateTest = meta.story({
   render: () => html`
     <form></form>
   `,
@@ -1743,10 +1744,10 @@ export const FormStateRestoreBeforeFirstUpdateTest: Story = {
     await group.updateComplete;
     expect(group.selected).toBe('1');
   },
-};
+});
 
-export const ReadOnlySelectionTest: Story = {
-  ...ReadOnly,
+export const ReadOnlySelectionTest = meta.story({
+  ...ReadOnly.input,
   play: async ({ canvasElement }) => {
     const group = await getComponent<RadioGroup>(
       canvasElement,
@@ -1780,9 +1781,9 @@ export const ReadOnlySelectionTest: Story = {
     press(items[1], 'ArrowRight');
     expect(group.selected).toBe('basketball');
   },
-};
+});
 
-export const KeyboardNavigationTest: Story = {
+export const KeyboardNavigationTest = meta.story({
   render: () => html`
     <swc-radio-group selected="1">
       <span slot="label">Shipping method</span>
@@ -1835,9 +1836,9 @@ export const KeyboardNavigationTest: Story = {
     );
     expect(group.selected).toBe('1');
   },
-};
+});
 
-export const FocusAndTabStopTest: Story = {
+export const FocusAndTabStopTest = meta.story({
   render: () => html`
     <form @reset=${preventDefault}>
       <swc-radio-group name="shipping">
@@ -1922,9 +1923,9 @@ export const FocusAndTabStopTest: Story = {
       expect(group.selected).toBe('2');
     });
   },
-};
+});
 
-export const ChangeCancellationTest: Story = {
+export const ChangeCancellationTest = meta.story({
   render: () => html`
     <swc-radio-group selected="1">
       <span slot="label">Shipping method</span>
@@ -1958,9 +1959,9 @@ export const ChangeCancellationTest: Story = {
     );
     expect(items.map((item) => item.checked)).toEqual([true, false]);
   },
-};
+});
 
-export const SingleChangeEventTest: Story = {
+export const SingleChangeEventTest = meta.story({
   render: () => html`
     <swc-radio-group selected="1">
       <span slot="label">Shipping method</span>
@@ -1995,9 +1996,9 @@ export const SingleChangeEventTest: Story = {
       }
     );
   },
-};
+});
 
-export const ChangeStateTimingTest: Story = {
+export const ChangeStateTimingTest = meta.story({
   render: () => html`
     <form>
       <swc-radio-group name="shipping" required>
@@ -2054,9 +2055,9 @@ export const ChangeStateTimingTest: Story = {
       });
     });
   },
-};
+});
 
-export const SubmittableSelectionTest: Story = {
+export const SubmittableSelectionTest = meta.story({
   render: () => html`
     <form>
       <swc-radio-group name="shipping" required>
@@ -2137,9 +2138,9 @@ export const SubmittableSelectionTest: Story = {
       expect(group.validity.valueMissing).toBe(true);
     });
   },
-};
+});
 
-export const FormParticipationTest: Story = {
+export const FormParticipationTest = meta.story({
   render: () => html`
     <form novalidate @submit=${preventDefault}>
       <swc-radio-group name="shipping" required>
@@ -2242,9 +2243,9 @@ export const FormParticipationTest: Story = {
       form.removeEventListener('submit', submit);
     }
   },
-};
+});
 
-export const DuplicateValueWarningTest: Story = {
+export const DuplicateValueWarningTest = meta.story({
   play: async () => {
     await withWarningSpy(async (warnCalls) => {
       const group = await fixture<RadioGroup>(html`
@@ -2269,9 +2270,9 @@ export const DuplicateValueWarningTest: Story = {
       group.parentElement?.remove();
     });
   },
-};
+});
 
-export const UniqueValueNoWarningTest: Story = {
+export const UniqueValueNoWarningTest = meta.story({
   play: async () => {
     await withWarningSpy(async (warnCalls) => {
       const group = await fixture<RadioGroup>(html`
@@ -2295,9 +2296,9 @@ export const UniqueValueNoWarningTest: Story = {
       group.parentElement?.remove();
     });
   },
-};
+});
 
-export const MultipleCheckedRadiosTest: Story = {
+export const MultipleCheckedRadiosTest = meta.story({
   play: async () => {
     const originalSwc = window.__swc;
     const warn = fn();
@@ -2332,9 +2333,9 @@ export const MultipleCheckedRadiosTest: Story = {
       window.__swc = originalSwc;
     }
   },
-};
+});
 
-export const ExternalCheckedWarningTest: Story = {
+export const ExternalCheckedWarningTest = meta.story({
   play: async ({ step }) => {
     await withWarningSpy(async (warnCalls) => {
       const group = await fixture<RadioGroup>(html`
@@ -2408,4 +2409,4 @@ export const ExternalCheckedWarningTest: Story = {
       }
     });
   },
-};
+});

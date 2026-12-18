@@ -11,9 +11,11 @@
  */
 
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
+import type { Meta } from '@storybook/web-components';
 
 import './demo-hosts.js';
+
+import preview from '../../../../swc/.storybook/preview';
 
 // ────────────────
 //    METADATA
@@ -66,7 +68,7 @@ const argTypes: Meta['argTypes'] = {
  * are unstyled harnesses that exercise the controller in isolation, not `swc-*`
  * components.
  */
-const meta: Meta = {
+const meta = preview.meta({
   title: 'Controllers/Field association controller',
   component: 'demo-field-text',
   args,
@@ -90,41 +92,40 @@ const meta: Meta = {
     layout: 'centered',
   },
   tags: ['migrated', 'controller'],
-};
+});
 
-export default meta;
-
-type Story = StoryObj;
+export { meta };
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
-export const Playground: Story = {
+export const Playground = meta.story({
   tags: ['dev'],
-};
+});
 
 // ──────────────────────────
 //    OVERVIEW STORY
 // ──────────────────────────
 
-export const Overview: Story = {
+export const Overview = meta.story({
   tags: ['overview'],
-};
+});
 
 // ──────────────────────────────
 //    BEHAVIORS STORIES
 // ──────────────────────────────
 
-export const Interactive: Story = {
+export const Interactive = meta.story({
+  name: 'Interactive demo',
   render: () => html`
     <demo-field-bench></demo-field-bench>
   `,
   tags: ['behaviors'],
-};
-Interactive.storyName = 'Interactive demo';
+});
 
-export const FormValue: Story = {
+export const FormValue = meta.story({
+  name: 'Form value',
   render: () => html`
     <form novalidate>
       <demo-field-text
@@ -136,10 +137,10 @@ export const FormValue: Story = {
     </form>
   `,
   tags: ['behaviors'],
-};
-FormValue.storyName = 'Form value';
+});
 
-export const Exclusion: Story = {
+export const Exclusion = meta.story({
+  name: 'Excluding a field',
   render: () => html`
     <form novalidate>
       <demo-field-combobox
@@ -150,10 +151,10 @@ export const Exclusion: Story = {
     </form>
   `,
   tags: ['behaviors'],
-};
-Exclusion.storyName = 'Excluding a field';
+});
 
-export const DefaultValueReset: Story = {
+export const DefaultValueReset = meta.story({
+  name: 'Default value and reset',
   render: () => html`
     <form novalidate>
       <demo-field-text
@@ -165,10 +166,10 @@ export const DefaultValueReset: Story = {
     </form>
   `,
   tags: ['behaviors'],
-};
-DefaultValueReset.storyName = 'Default value and reset';
+});
 
-export const DisabledCascade: Story = {
+export const DisabledCascade = meta.story({
+  name: 'Disabled cascade',
   render: () => html`
     <form novalidate>
       <fieldset disabled>
@@ -189,10 +190,10 @@ export const DisabledCascade: Story = {
     </form>
   `,
   tags: ['behaviors'],
-};
-DisabledCascade.storyName = 'Disabled cascade';
+});
 
-export const Validity: Story = {
+export const Validity = meta.story({
+  name: 'Validity pass-throughs',
   render: () => html`
     <form novalidate>
       <demo-field-text
@@ -204,10 +205,10 @@ export const Validity: Story = {
     </form>
   `,
   tags: ['behaviors'],
-};
-Validity.storyName = 'Validity pass-throughs';
+});
 
-export const FieldStatusBarring: Story = {
+export const FieldStatusBarring = meta.story({
+  name: 'Field status barring',
   render: () => html`
     <form novalidate>
       <demo-field-status
@@ -226,11 +227,10 @@ export const FieldStatusBarring: Story = {
     </form>
   `,
   tags: ['behaviors'],
-};
-FieldStatusBarring.storyName = 'Field status barring';
+});
 
 // ────────────────────────────────
 //    ACCESSIBILITY STORIES
 // ────────────────────────────────
 
-export const Accessibility: Story = { ...FormValue, tags: ['a11y'] };
+export const Accessibility = meta.story({ ...FormValue.input, tags: ['a11y'] });
