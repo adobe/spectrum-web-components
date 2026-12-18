@@ -39,6 +39,8 @@
 
 <!-- Document content (editable) -->
 
+Card-only requirements and verification expectations are maintained in the [draft Card DSDS](../../../../gen2/specs/components/card.dsds.yaml); [accessibility context](./component-accessibility-specification.md) records design disagreements and evidence limits. This family plan retains shared and sibling decisions, API planning, dependencies, and historical completion evidence. Its existing implementation/test status statements are historical records, not results rerun during DSDS authoring. Shared requirements remain here for the pending sibling work; the Card-only draft does not resolve Q1 or Q4, approve a role/naming mechanism, or specify CardView.
+
 > **SWC-2316** · Planning output for the `swc-card` family, covering the shared template/reusable-styles scaffold (SWC-2316) plus the three per-component follow-ups it unblocks. Not a 1st-gen migration — this is new work modeled primarily on React's existing card implementation, with `sp-card` (1st-gen) consulted only where it affects a future consumer migration guide. Must be reviewed before per-component implementation tickets begin.
 
 
@@ -181,6 +183,8 @@ Only `swc-product-card` and `swc-user-card` include a glyph slot, named `thumbna
 
 ## Accessibility decisions
 
+For `swc-card`, edit the [DSDS accessibility requirements and verification plan](../../../../gen2/specs/components/card.dsds.yaml), not a second contract here. The following original family analysis is retained for architectural rationale and still-pending sibling applicability; its implementation recipes and source-era availability statements are not new acceptance criteria. The [original revision](https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#accessibility-decisions) preserves extraction provenance.
+
 **Where this logic lives:** Card only owns behavior that Card itself is uniquely positioned to provide — its own attribute contracts (A11y-3's `title-as-link`/`selectable`). It does **not** re-validate labeling that a slotted sub-component already owns internally (A11y-1), and it does **not** manage relationships between two slots that the consumer already fully controls themselves (A11y-2). `Avatar` (`Avatar.base.ts`) already has its own `alt`/`decorative` property and a `_warnMissingAlt()` dev-mode check; `Thumbnail` (incoming) and `Asset` (planned) are expected to carry the equivalent contract for their own domains — Card duplicating that validation would be redundant at best, and technically wrong at worst (a raw-`<img>`-alt check doesn't even apply to a slotted `<swc-avatar>`). Where Card *does* own behavior, it's validation/behavior only, no rendering, and belongs in `CardBase`'s `SHARED API`/`IMPLEMENTATION` sections — following the `IllustratedMessageBase.handleHeadingSlotChange` precedent (validation lives in the base; concrete classes wire it to their own rendered `<slot>` elements).
 
 ### A11y-1: Labeling guidance for preview and glyph content
@@ -284,6 +288,8 @@ Both branches (`titleAsLink`'s proxy-click and `selectable`'s event dispatch) ru
 
 
 ## Test coverage
+
+Card's current acceptance plan is in the [DSDS verification steps](../../../../gen2/specs/components/card.dsds.yaml). The following inventory and completion claims are preserved historical evidence, including family branches that Card cannot exercise; test definitions, fixtures, and old pass reports do not establish current execution or full consumer-markup coverage.
 
 `swc-card` is now the test surface for the whole card family. Because `CardBase` is abstract and `renderCardTemplate()` is a plain function, both are exercised **transitively** through the real `swc-card` element rather than through throwaway fixtures. The earlier `test-card-base.ts` / `card-base.test.ts` fixtures were removed once `swc-card` existed to test through, per the project convention to test through a real component wherever one exists. Location: `swc/components/card/test/`.
 

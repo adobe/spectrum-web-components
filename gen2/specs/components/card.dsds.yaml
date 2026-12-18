@@ -1,0 +1,389 @@
+schemaVersion: '0.23.1'
+name: Spectrum Web Components
+
+entries:
+  - kind: component
+    id: card
+    name: Card
+    description: Review draft for swc-card, a surface grouping a preview and details about one object. Design guidance is reconciled with explicit SWC differences, not approval of unresolved selectable semantics or proof of accessibility compliance. CardView, User Card, and Product Card contracts are outside this entry.
+    sourceFiles:
+      - platform: web-component
+        file: gen2/packages/swc/components/card/Card.ts
+    refs:
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/card/component-accessibility-specification.md
+        rel: relates-to
+        role: Historical analysis, open questions, evidence limits, and legacy inventory
+      - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md
+        rel: relates-to
+        role: Existing family decisions, dependencies, and historical delivery evidence
+      - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design
+        rel: cites
+        role: Draft design overview; reviewed 2026-12-18
+      - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=usage
+        rel: cites
+        role: Usage and writing guidance; disagreements retained in context
+      - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=accessibility
+        rel: cites
+        role: Design accessibility outcomes, qualified by supported SWC modes
+      - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=specs
+        rel: cites
+        role: Design traits and default primary/medium visual-token table, not a complete visual audit
+      - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=implementations
+        rel: cites
+        role: Design profile and missing density mapping; not inspected Figma source
+      - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+        rel: cites
+        role: Explicit SWC deviations, keyboard behavior, and selectable naming limitation
+      - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=history
+        rel: cites
+        role: Quiet padding, logical-end actions, target-spacing correction, and SWC selection exclusions
+
+    traits:
+      - traitType: variant
+        kind: enum
+        id: variant
+        name: Variant
+        description: Visual surface style, independent of slot-driven layout.
+        values:
+          - { id: primary, description: Default elevated surface. }
+          - { id: secondary, description: Secondary surface background. }
+          - { id: tertiary, description: Transparent surface with a border. }
+          - {
+              id: quiet,
+              description: Media carries the elevation; content loses horizontal padding.,
+            }
+        refs:
+          - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/gen2/packages/core/components/card/Card.base.ts
+            rel: cites
+      - traitType: variant
+        kind: enum
+        id: size
+        name: Size
+        description: Scales maximum inline size, typography, padding, and action-control sizing. Extra-small cards hide actions.
+        values:
+          - { id: m, name: Medium, description: Default size. }
+          - {
+              id: xs,
+              name: Extra small,
+              description: Smallest card; actions are hidden.,
+            }
+          - {
+              id: s,
+              name: Small,
+              description: Smaller than the default medium card.,
+            }
+          - {
+              id: l,
+              name: Large,
+              description: Larger than the default medium card.,
+            }
+          - {
+              id: xl,
+              name: Extra large,
+              description: Largest supported card size.,
+            }
+        refs:
+          - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/gen2/packages/core/components/card/Card.types.ts
+            rel: cites
+      - traitType: variant
+        kind: enum
+        id: density
+        name: Density
+        description: Content and footer padding, not a selection or semantic mode. The design profile has no density property mapping yet.
+        values:
+          - { id: regular, description: Default spacing. }
+          - { id: compact, description: Less padding. }
+          - { id: spacious, description: More padding. }
+        refs:
+          - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/gen2/packages/core/components/card/Card.base.ts
+            rel: cites
+
+    sections:
+      - kind: guidelines
+        for: all
+        framing: when-to-use
+        title: Purpose and supported scope (draft)
+        items:
+          - id: component-purpose
+            level: should
+            statement: Use a card to preview one object, such as an asset or project, with enough information to recognize, compare, open, or act on it. It is not the object's full detail view.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=usage
+          - id: content-layout-choice
+            level: should
+            statement: Use preview and supporting content for an object, collection content when previewing several items in a set, and media-only gallery composition for image-led browsing. In SWC these are compositions of swc-card, not separate Asset Card or Collection Card elements. Prefer a list or table for long text-only sets; horizontal, user, and product card alternatives are separate design concepts, not capabilities promised by this entry.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#scope-and-component-boundaries
+          - id: collection-boundary
+            level: should
+            statement: Use a CardView-style collection owner when arrow navigation, multiple selection, or long-set coordination is required. SWC Card alone does not provide that container, selected state, checkbox selection, disabled mode, or group loading orchestration; selectable is activation groundwork, not selection.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+          - id: opening-and-secondary-actions
+            level: should
+            statement: For a card that opens an object, use a real title link and title-as-link to extend its target, keeping other controls independently operable. Avoid a redundant Open button when opening is the only action. For one different action, use an explicit footer button; where two or more actions include opening, the design recommends an explicit View or Open button instead of relying on the surface.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=usage
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+
+      - kind: guidelines
+        for: all
+        title: Consumer content advice (draft)
+        items:
+          - id: concise-content
+            level: should
+            statement: Keep content to what identifies the object and helps people choose. Use the object's recognizable name as a short title, put distinguishing words first, and keep the description to at most three lines. Long titles can wrap or be cut off depending on the surrounding layout; do not assume Card automatically implements truncation.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=usage
+          - id: logical-direction
+            level: should
+            statement: Mirror layout and horizontally directional movement icons for RTL. Keep header actions at logical end, which moves from right to left in RTL. Align the group of cards to the page's responsive column region rather than requiring each card to match a column.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=usage
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=history
+            checks: [{ to: card#resize-verification }]
+          - id: direct-anchor-fidelity
+            level: should
+            statement: Prefer the real anchor as the directly slotted title element for native modifier-click, middle-click, and context-menu fidelity across the stretched surface. A title anchor nested in a wrapper supports ordinary surface-click forwarding but not those native behaviors outside the visible anchor.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#a11y-3-whole-card-clickable-while-preserving-nested-interactive-targets
+            checks: [{ to: card#surface-verification }]
+
+      - kind: guidelines
+        for: all
+        title: Consumer accessibility requirements (draft)
+        items:
+          - id: card-identification
+            level: must
+            statement: Give a card an identifying title, except a gallery card without a visible title needs another appropriate identification, such as a meaningful preview text alternative. For an interactive target, verify that identification is actually its programmatic name; neither a title slot nor an image alternative automatically names the generic host.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=accessibility
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+            checks:
+              [
+                { to: card#tree-and-names-verification },
+                { to: card#screen-reader-verification },
+              ]
+          - id: meaningful-names
+            level: must
+            statement: Give each interactive target a programmatically determinable name. Use the visible title to name the real title link and include its visible text in its accessible name; independently name action and footer controls. A gallery without visible text needs an appropriate alternative for its meaningful image or interactive target. Slotted title text or an image alternative does not automatically name a selectable host; its role and naming strategy remain unresolved.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=accessibility
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+            checks:
+              [
+                { to: card#tree-and-names-verification },
+                { to: card#screen-reader-verification },
+              ]
+          - id: preview-alternatives
+            level: must
+            statement: Supply a text alternative for preview or collection imagery that conveys information not already supplied by text. Give raw images an alt attribute, using an empty alternative when decorative; use the slotted component's own decorative/labeling contract for other media. Card does not validate or synthesize these alternatives. Do not treat all previews as automatically hidden or automatically informative.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#a11y-1-labeling-guidance-for-preview-and-glyph-content
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+            checks:
+              [
+                { to: card#tree-and-names-verification },
+                { to: card#screen-reader-verification },
+              ]
+          - id: text-and-overlay-contrast
+            level: must
+            statement: Maintain text contrast of at least 4.5:1, or 3:1 for large text, with the source's disabled/decorative text exemptions. For text layered over the preview, preserve the design's explicit 4.5:1 minimum and at least 3:1 for informative icons against the actual image, not just a sample background.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=accessibility
+            checks: [{ to: card#visual-verification }]
+          - id: target-size-and-spacing
+            level: must
+            statement: Ensure pointer targets meet WCAG 2.5.8, normally at least 24 by 24 CSS pixels, or a documented applicable exception. When using the spacing exception, a 24 CSS-pixel-diameter circle centered on each undersized target must not intersect another target or the circle of another undersized target. Pay particular attention to small-card actions, whose propagated extra-small size may be below 24 pixels, and nearby footer controls. Extra-small cards hide actions; do not assume size propagation alone establishes compliance.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
+            checks: [{ to: card#target-verification }]
+          - id: text-resize-reflow-spacing
+            level: must
+            statement: Preserve content and functionality at 200% text resizing, at 320 CSS pixels wide without two-dimensional scrolling except genuinely two-dimensional content, and with line height 1.5 times font size, paragraph spacing 2 times font size, letter spacing 0.12em, and word spacing 0.16em. Test consumer content and controls, not only an empty card.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=accessibility
+            checks: [{ to: card#resize-verification }]
+          - id: preview-playback
+            level: must-not
+            statement: Do not start video or animated previews without the design's hover or explicit play interaction. Stop preview playback when the pointer leaves. This is a consumer-owned media policy, not a built-in Card player or proof that hover-only playback provides keyboard parity.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=accessibility
+            checks: [{ to: card#media-verification }]
+
+      - kind: guidelines
+        for: all
+        title: Contributor accessibility requirements (draft)
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: static-and-link-semantics
+            level: must
+            statement: Keep a plain card out of sequential focus navigation and without an added widget role. Preserve its meaningful slotted content in reading order. With title-as-link alone, expose the consumer anchor as the named link and tab stop, not an additional focusable host. Other interactive controls remain outside that anchor and retain their own roles, names, and focus.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#a11y-3-whole-card-clickable-while-preserving-nested-interactive-targets
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+            checks:
+              [
+                { to: card#tree-and-names-verification },
+                { to: card#keyboard-verification },
+                { to: card#screen-reader-verification },
+              ]
+          - id: native-link-and-independent-targets
+            level: must
+            statement: Preserve native Enter activation of the title anchor and the independent activation of nested controls. Support both directly slotted and wrapped title anchors for plain surface-click forwarding, with navigation remaining on the consumer's anchor rather than an href API on Card. For a directly slotted anchor, preserve native modifier-click, middle-click, and context-menu behavior across the stretched surface; the wrapped-anchor proxy does not provide those surface behaviors.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#a11y-3-whole-card-clickable-while-preserving-nested-interactive-targets
+              - href: https://www.w3.org/WAI/ARIA/apg/patterns/link/
+            checks:
+              [
+                { to: card#surface-verification },
+                { to: card#keyboard-verification },
+              ]
+          - id: surface-filtering
+            level: must
+            statement: Do not forward surface activation or emit the card activation event for a click in the actions slot, a qualifying nested focusable target, or a mouse click following active text selection. Preserve cross-shadow composed-event filtering. Keep actual target hit-testing distinct from synthetic click tests; tabindex="-1" outside actions is not treated as an interactive target by the recorded implementation.
+            evidence:
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#a11y-3-whole-card-clickable-while-preserving-nested-interactive-targets
+            checks: [{ to: card#surface-verification }]
+          - id: keyboard-operability
+            level: must
+            statement: Support keyboard access to every pointer operation through the appropriate target, logical forward and reverse focus order, and leaving the card without a trap. Enter follows the title link; Space does not act as link activation. Existing selectable behavior adds host focus and Enter/Space activation together and removes them together; it does not supply a selected state. Preserve nested controls' native keyboard behavior rather than interpreting their keys as card activation. Moving focus alone must not navigate, submit, or cause an unexpected context change.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#a11y-3-whole-card-clickable-while-preserving-nested-interactive-targets
+            checks: [{ to: card#keyboard-verification }]
+          - id: interactive-semantics-gate
+            level: must
+            statement: An interactive card target needs a programmatically determinable role and name before its accessibility contract can be considered satisfied. The existing selectable host has neither supplied by Card; keep Q4 unresolved rather than declaring role absence a compliant control, prescribing author-selected roles, or inferring naming from slot text. Static and title-link compositions do not require changing the host's role.
+            evidence:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+            checks: [{ to: card#selectable-semantics-verification }]
+          - id: visible-focus-and-forced-colors
+            level: must
+            statement: Show visible keyboard focus for each supported interactive target, with at least 3:1 contrast against adjacent colors and without the focused target being entirely obscured. Selectable quiet cards place the host focus outline on media; title-as-link alone uses the anchor's own focus indicator. Preserve a system-color border for surfaced cards in forced colors, where shadows/fills may disappear. Static cards need no host focus indicator. Decorative fill, shadow, and tertiary borders do not acquire a blanket 3:1 requirement.
+            evidence:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/gen2/packages/swc/stylesheets/_lit-styles/card-template.css
+            checks: [{ to: card#visual-verification }]
+
+      - kind: definitions
+        for: all
+        title: Recorded SWC composition and behavior boundaries
+        items:
+          - id: slot-layout
+            term: Slot-driven layout
+            definition: Card renders preview, collection, media overlay, title, actions, description, body, and footer slots. Preview and collection are independently optional. Collection shows up to three images; at xs with both preview and collection, preview joins the row and only two collection images show. With none of title, description, actions, footer, or meaningful body content, gallery styling applies. Card exposes no glyph slot and no explicit layout attribute.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/gen2/packages/swc/components/card/Card.ts
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/gen2/packages/swc/components/card/card.css
+                rel: cites
+          - id: activation-not-selection
+            term: Current activation, not selection
+            definition: title-as-link and selectable default to false and are independent. The former extends a consumer title anchor; the latter adds host tabindex 0 and dispatches swc-card-click for a qualifying click, Enter, or Space. Both branches can run for one surface activation when both options are set. No selected/checked state follows automatically. Q1 retains the event-name decision and Q4 retains the semantic decision; these observations do not approve either contract or introduce a role-switching API.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/gen2/packages/core/components/card/Card.base.ts
+                rel: cites
+          - id: visual-evidence
+            term: Design token evidence, not implementation equivalence
+            definition: The inspected default primary/m design table maps surface to background-layer-2-color, radius to corner-radius-default-l, shadow to drop-shadow-emphasized, preview to aspect-ratio-300, content padding to container-padding-m, content/header/footer gaps to base-gap-m, metadata gap to text-gap-m, and title/body to semantic composite typography. Quiet padding history removes inline and bottom content padding while retaining top spacing. SWC's plan instead records padding plus a margin reset without explicit title-description gap tokens; reconcile that difference before asserting token parity. No press, selected, disabled, or loading trait is introduced here.
+            refs:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=specs
+                rel: cites
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=history
+                rel: cites
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#styling-approach
+                rel: cites
+
+      - kind: steps
+        for: all
+        title: Contributor verification plan (not execution results)
+        ordered: false
+        $extensions:
+          com.adobe.swc: { visibility: internal, audience: contributors }
+        items:
+          - id: tree-and-names-verification
+            title: Static, linked, and gallery accessibility trees
+            description: In unit/Playwright and axe checks with authored content, confirm plain host role/tabindex absence, meaningful title/description/footer reading order, named title anchor, independently named actions, decorative image omission, informative alternatives, and no fabricated selection or disabled states. Cover collection overflow and xs-hidden actions so unavailable content is not a hidden focus stop. Current role/name tests cover only host role absence, visible text, and sample link/button role/name; they do not prove full reading order or selectable host naming.
+            refs:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+                rel: cites
+              - href: ../../packages/swc/components/card/test/card.a11y.spec.ts
+                rel: relates-to
+                role: Inspected partial assertions, not a passing execution
+          - id: surface-verification
+            title: Surface activation without swallowing independent targets
+            description: Exercise direct and wrapped title links, actions, content links, controls with their own shadow roots, tabindex -1 outside actions, active text selection, and combined title-as-link/selectable behavior. Pass when only qualifying surface input forwards activation, nested controls keep their own activation, and text selection does not activate the card. Verify stretched coverage and elevated controls through actual hit-testing, then use trusted browser input for middle-click, modifier-click, and context menus; only direct-anchor surfaces promise native fidelity. Existing synthetic click and elementFromPoint assertions are partial coverage, not trusted navigation results.
+            refs:
+              - href: https://github.com/adobe/spectrum-web-components/blob/ae8c64add2cdae954df71c7ff08111e0c62132fe/CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#a11y-3-whole-card-clickable-while-preserving-nested-interactive-targets
+                rel: cites
+              - href: ../../packages/swc/components/card/test/card.test.ts
+                rel: relates-to
+                role: Inspected proxy, filtering, text-selection, and hit-testing assertions
+          - id: keyboard-verification
+            title: Forward, reverse, and nested-control keyboard interaction
+            description: Use real Tab and Shift+Tab between controls before and after the card, its title anchor, actions, content controls, and footer. Plain hosts are skipped; title-as-link alone adds no host stop. Enter activates the link and Space does not. Selectable host Enter/Space produces activation, and disabling selectable removes its managed tabindex/listener. With both options, verify the recorded dual activation rather than selection. Test Enter/Space on nested native and shadow-root controls for exactly their own operation, with no prevented native default or extra card action. Focus alone must not navigate or submit, and focus must leave without a trap. Synthetic host keydown tests do not establish nested keyboard behavior.
+            refs:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+                rel: cites
+              - href: ../../packages/swc/components/card/test/card.a11y.spec.ts
+                rel: relates-to
+                role: Inspected limited forward-tab assertions
+              - href: ../../packages/swc/components/card/test/card.test.ts
+                rel: relates-to
+                role: Inspected synthetic host activation and tabindex mutation assertions
+          - id: selectable-semantics-verification
+            title: Resolve the selectable role and name before sign-off
+            description: After an explicit Q4 product decision, inspect the accessibility tree and manually verify the agreed name, role, applicable state, and activation. Until then record current role/name absence as an unresolved gap, not a passing acceptance result. Do not choose button, option, row, or gridcell as a testing convenience or infer an IDREF bridge across unrelated shadow roots.
+            refs:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/name-role-value.html
+                rel: cites
+              - href: ../../../CONTRIBUTOR-DOCS/03_project-planning/03_components/card/migration-plan.md#blockers-and-open-questions
+                rel: relates-to
+          - id: visual-verification
+            title: Measured contrast, focus visibility, and forced colors
+            description: Across supported sizes, densities, variants, light/dark, and RTL, measure text at 4.5:1 (3:1 for qualifying large text), overlay text at 4.5:1, informative overlay icons at 3:1, and focus indicators at 3:1 against adjacent colors. Check quiet/gallery media focus and title-anchor focus separately, including arbitrary preview imagery and overlays that could obscure focus. In forced colors, confirm surfaced-card edges remain visible and focus remains distinguishable. Decorative surface boundaries are not required to meet 3:1. Existing visual fixtures and historical plan reports are not contrast measurements or execution results.
+            refs:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=accessibility
+                rel: cites
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+                rel: cites
+          - id: target-verification
+            title: Action targets and neighboring undersized controls
+            description: Measure actual pointer hit areas, not just CSS button heights. Check 24 by 24 CSS-pixel targets or record the applicable WCAG exception. For small-card extra-small actions using spacing, draw the 24-pixel circle around each undersized target and confirm no intersection with another target or undersized-target circle, including footer neighbors. Verify xs-hidden actions are absent from focus navigation. Account for the stretched-link target behind nested controls instead of assuming spacing is adequate.
+            refs:
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html
+                rel: cites
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+                rel: cites
+          - id: resize-verification
+            title: Text resizing, reflow, spacing, and RTL
+            description: Use long titles, descriptions, body/footer controls, collection, and gallery examples. At 200% text size and 320 CSS pixels wide, preserve content and function without two-directional scrolling except applicable two-dimensional content. Apply line height 1.5, paragraph spacing 2 times font size, letter spacing 0.12em, and word spacing 0.16em without loss. In RTL verify logical reading/focus order, actions at logical end, and consumer directional-icon mirroring. Record any truncation or hidden content as a finding rather than assuming a short-title example proves reflow.
+            refs:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=accessibility
+                rel: cites
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=usage
+                rel: cites
+          - id: media-verification
+            title: Consumer playback and keyboard parity
+            description: Where animated/video media is composed, confirm playback does not start on its own, starts only on the documented hover/play interaction, and stops on pointer exit. Verify an equivalent keyboard-operable playback path and pause/stop behavior where applicable; hover alone does not establish keyboard access. Record reduced-motion handling and unresolved media-owner decisions rather than claiming Card implements a player, loading state, live region, or reduced-motion policy.
+            refs:
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=design&tab=accessibility
+                rel: cites
+              - href: https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html
+                rel: cites
+          - id: screen-reader-verification
+            title: Reading and operating representative cards
+            description: Follow the screen-reader guide with VoiceOver/Safari and NVDA/Firefox. Read static, title-link, collection, and gallery compositions using browse/document navigation, not just focus navigation; verify meaningful reading order, appropriate image alternatives, title-link name/role, and independent action/footer control announcements. Follow the design's Desert sunset link, More actions, reverse-focus, and Enter-opening flow using the actual title anchor. Treat announcement wording as approximate. Report selectable role/name failure or pending decisions explicitly; do not run the future CardView selection flow as if it were supported Card behavior.
+            refs:
+              - href: ../../packages/swc/.storybook/guides/accessibility-guides/screen_reader_testing.mdx
+                rel: cites
+              - href: https://fictional-adventure-eo8r8q5.pages.github.io/internal/components/web/card/?impl=swc&tab=implementations
+                rel: cites

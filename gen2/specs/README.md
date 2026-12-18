@@ -14,6 +14,7 @@ Start with the [experiment plan](experiment-plan.md) for proposed next steps and
 | [Status light](components/status-light.dsds.yaml)               | Status light traits and usage guidelines                                                                                       |
 | [Tabs](components/tabs.dsds.yaml)                               | Tabs, tab, and tab-panel entries, including keyboard and event definitions                                                     |
 | [Text field](components/text-field.dsds.yaml)                   | Accessibility and migration-plan extraction with usage, current decision precedence, and contributor verification expectations |
+| [Card](components/card.dsds.yaml)                               | Card-only design/SWC review draft, accessibility requirements, unresolved selectable semantics, and verification expectations  |
 | [Menu](components/menu.dsds.yaml)                               | Menu host requirements and verification plan; references child entries across their individual files                           |
 | [Menu item](components/menu-item.dsds.yaml)                     | Command-row contract, named content, disabled semantics, activation, and verification plan                                     |
 | [Menu group](components/menu-group.dsds.yaml)                   | Proposed named menu sections and parent-managed focus                                                                          |
@@ -36,6 +37,8 @@ The [parallel MDX drafts](mdx-drafts/README.md) try spec-derived prose for statu
 The [JSDoc and CEM findings](jsdoc-cem-findings.md) record the remaining Phase 4 audits: actual extraction results, duplication and display boundaries, reported user interests, and untested follow-ups. No annotation removals or metadata-enrichment changes are implemented.
 
 ## Planning documents
+
+The [Card accessibility context](../../CONTRIBUTOR-DOCS/03_project-planning/03_components/card/component-accessibility-specification.md) accompanies a review draft informed by the supplied Prism design tabs and explicit SWC deviations. It keeps selectable role/naming unresolved and excludes future CardView selection from Card's supported contract. The existing family plan retains shared/sibling decisions and historical delivery evidence; no runtime behavior or published documentation is changed.
 
 The reconciled Tabs, Text Field, and Menu-family accessibility context pages use only four sections: Historical analysis, Open questions, Evidence limits, and Legacy Jira inventories. Component purpose, usage, accessibility requirements, verification plans, and supporting standards belong in DSDS; historical sources stay beside the context they support.
 
