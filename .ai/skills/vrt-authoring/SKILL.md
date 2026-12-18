@@ -10,10 +10,11 @@ This skill is the quick reference. The authoritative guide is `CONTRIBUTOR-DOCS/
 ## Pattern
 
 - Put VRT stories in `gen2/packages/swc/components/<component>/test/vrt/*.vrt.ts` or `gen2/packages/swc/patterns/<pattern>/test/vrt/*.vrt.ts`.
+- Match the sidebar title convention `<Group>/<Component>/<Component> VRT` for nested sub-components (for example `Menu/Menu item link/Menu item link VRT`, matching `Menu/Menu item/Menu item VRT` and `Menu/Menu separator/Menu separator VRT`).
 - Keep docs stories for examples; keep `.vrt.ts` stories for dense visual coverage.
 - Aim for maximum meaningful coverage: include every size, variant, state, anatomy, theme, static-color, global-style, custom-property, and component-specific visual axis that can produce a useful visual difference. Cover CJK language rendering explicitly when text metrics can change, e.g. `lang="ja"` / `lang="ko"` / `lang="zh"` line-height, wrapping, or truncation. Skip only impossible, unsupported, or truly redundant combinations.
 - Don't cover a visual axis your component only forwards to a slotted or composed child with no CSS of its own for it (e.g. a layout component passing `static-color` through to its children); that's already covered by the child's own VRT file. Only cover it here if this component's own CSS does something with that state.
-- Use shared helpers from `.storybook/helpers`: `createPermutations`, `groupPermutationsBy`, `row`, `theme`, `staticColorBackground`, `forcePseudoStates` (and `forcePseudoState` for forcing state on individual slotted elements), `vrtParameters`, and `forcedColorsVrtParameters`.
+- Use shared helpers from `.storybook/helpers`: `createPermutations`, `groupPermutationsBy`, `row`, `theme`, `staticColorBackground`, `forcePseudoStates` (and `forcePseudoState` for forcing state on individual slotted elements), `vrtParameters`, and `forcedColorsVrtParameters`. For menu-family sub-components, reuse `createOpenPlay`, `menuVrtParameters`, and `vrtPage` from `menu/test/vrt/menu-vrt-helpers.ts` rather than duplicating popover setup.
 - Keep unit files data-driven: local case lists and renderers only. Move reusable mechanics to `.storybook/helpers`.
 
 ## Grouping permutations into rows
@@ -33,7 +34,7 @@ A single dense row of every permutation is hard to scan in a Chromatic diff. Use
 
 ## Story shape
 
-- `<component>.vrt.ts`: permutations for size, variant, state, anatomy, static-color, wrapping, and truncation.
+- `<component>.vrt.ts`: permutations for size, variant, state, anatomy, static-color, wrapping, and truncation. Condense stories to minimize Chromatic snapshot count: pack light sizes, dark, and RTL onto one `Permutations` story, light and dark interactive states onto one `States` story, and keep `ForcedColors` (`Forced colors`) separate rather than exporting separate `LightLtr` / `DarkLtr` / `LightRtl` stories.
 - `*-global-styles.vrt.ts`: plain global class coverage for `<a>` / `<button>` or equivalent elements.
 - `*-custom-properties.vrt.ts`: one reference/override row per public custom property.
 - `*-layout.vrt.ts`: one `LayoutContexts` story built with `layoutContexts()`, checking the host box in flex and grid parents. See the guide's [Layout contexts](../../../CONTRIBUTOR-DOCS/02_style-guide/04_testing/04_visual-regresssion-testing.md#layout-contexts) section.
