@@ -11,7 +11,7 @@
  */
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { IconBase } from '@adobe/spectrum-wc-core/components/icon';
+import { IconBase } from '@adobe/spectrum-wc-core/components/icon/Icon.base.js';
 
 import styles from '../../stylesheets/_lit-styles/icon-base.css';
 
@@ -21,6 +21,7 @@ import styles from '../../stylesheets/_lit-styles/icon-base.css';
  * art, use a workflow icon or a UI icon instead.
  *
  * @element swc-icon
+ * @status experimental
  * @since 2.0.0-beta.4
  *
  * @example

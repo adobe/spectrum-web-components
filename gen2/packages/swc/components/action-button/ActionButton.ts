@@ -20,10 +20,10 @@ import {
   ACTION_BUTTON_VALID_SIZES,
   type ActionButtonSize,
   type ActionButtonStaticColor,
-} from '@adobe/spectrum-wc-core/components/action-button';
-import { ButtonBase } from '@adobe/spectrum-wc-core/components/button';
-import { PendingMixin } from '@adobe/spectrum-wc-core/mixins';
-import { validateEnum } from '@adobe/spectrum-wc-core/utils';
+} from '@adobe/spectrum-wc-core/components/action-button/ActionButton.types.js';
+import { ButtonBase } from '@adobe/spectrum-wc-core/components/button/Button.base.js';
+import { PendingMixin } from '@adobe/spectrum-wc-core/mixins.js';
+import { validateEnum } from '@adobe/spectrum-wc-core/utils.js';
 
 import pendingSpinnerStyles from '../../stylesheets/_lit-styles/pending-spinner.css';
 import styles from './action-button.css';
@@ -32,6 +32,7 @@ import styles from './action-button.css';
  * A compact action button for toolbars, action groups, and icon-first chrome.
  *
  * @element swc-action-button
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @slot - Visible button label.

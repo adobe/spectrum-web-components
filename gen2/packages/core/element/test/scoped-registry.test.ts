@@ -19,7 +19,7 @@ import {
   ScopedRenderMixin,
   SpectrumElement,
   supportsScopedRegistries,
-} from '../index.js';
+} from '../../element.js';
 import { renderRootCreationScope } from '../scoped-registry.js';
 
 export default {

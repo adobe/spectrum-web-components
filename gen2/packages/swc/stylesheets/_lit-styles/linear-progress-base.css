@@ -25,7 +25,7 @@
   box-sizing: border-box;
   display: block;
   inline-size: 100%;
-  min-inline-size: token("progress-bar-minimum-width");
+  min-inline-size: token("bar-minimum-width-extra-large");
   max-inline-size: token("progress-bar-maximum-width");
   block-size: fit-content;
 }
@@ -39,7 +39,7 @@
    * `corner-radius-full` design token resolves to `50 %`, which renders
    * an ellipse on a non-square track; half-thickness gives a perfect
    * stadium pill at every size. */
-  --_swc-linear-progress-corner-radius: calc(var(--swc-linear-progress-thickness, token("progress-bar-thickness-medium")) / 2);
+  --_swc-linear-progress-corner-radius: calc(var(--swc-linear-progress-thickness, token("bar-thickness-medium")) / 2);
 
   display: grid;
   position: relative;
@@ -83,7 +83,7 @@
 .swc-LinearProgress-track {
   grid-area: track;
   inline-size: 100%;
-  block-size: var(--swc-linear-progress-thickness, token("progress-bar-thickness-medium"));
+  block-size: var(--swc-linear-progress-thickness, token("bar-thickness-medium"));
   background: var(--swc-linear-progress-track-color, token("track-color"));
   border-radius: var(--_swc-linear-progress-corner-radius);
   overflow: hidden;
@@ -97,7 +97,7 @@
    * radius; one thickness is the smallest width that still renders. ARIA is
    * unaffected — aria-valuenow stays at the real value. */
   min-inline-size: 3%;
-  block-size: var(--swc-linear-progress-thickness, token("progress-bar-thickness-medium"));
+  block-size: var(--swc-linear-progress-thickness, token("bar-thickness-medium"));
   background: var(--swc-linear-progress-fill-color, token("accent-content-color-default"));
   border: none;
   border-radius: var(--_swc-linear-progress-corner-radius);
@@ -114,19 +114,19 @@
 
 /* Sizes — exposed via `:host()` so consumers can re-target. */
 :host([size="s"]) {
-  --swc-linear-progress-thickness: token("progress-bar-thickness-small");
+  --swc-linear-progress-thickness: token("bar-thickness-small");
   --swc-linear-progress-font-size: token("font-size-75");
   --swc-linear-progress-top-to-text: token("base-padding-vertical-small");
 }
 
 :host([size="l"]) {
-  --swc-linear-progress-thickness: token("progress-bar-thickness-large");
+  --swc-linear-progress-thickness: token("bar-thickness-large");
   --swc-linear-progress-font-size: token("font-size-200");
   --swc-linear-progress-top-to-text: token("base-padding-vertical-large");
 }
 
 :host([size="xl"]) {
-  --swc-linear-progress-thickness: token("progress-bar-thickness-extra-large");
+  --swc-linear-progress-thickness: token("bar-thickness-extra-large");
   --swc-linear-progress-font-size: token("font-size-300");
   --swc-linear-progress-top-to-text: token("base-padding-vertical-extra-large");
 }
@@ -193,8 +193,8 @@
  * Honor `prefers-reduced-motion` (WCAG 2.3.3): collapse the fill
  * transition so the bar snaps to its new value instead of sweeping over
  * 1s when the user has opted out of animation. `transition-duration: 0ms`
- * (rather than `transition: none`) keeps the `transitionend` event firing
- * for any JS listening for it.
+ * (rather than `transition: none`) overrides only the timing, so the base
+ * transition stays intact.
  */
 @media (prefers-reduced-motion: reduce) {
   .swc-LinearProgress-fill {

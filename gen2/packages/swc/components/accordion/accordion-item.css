@@ -55,20 +55,14 @@
 /* ── Header button ──────────────────────────────────────────────────── */
 
 .swc-AccordionItem-header {
-  --_swc-accordion-item-padding-top: var(--swc-accordion-item-padding-top, token("base-padding-vertical-large"));
-  --_swc-accordion-item-padding-bottom: var(--swc-accordion-item-padding-bottom, token("base-padding-vertical-large"));
-  --_swc-accordion-item-disclosure-indicator-gap: var(--swc-accordion-item-disclosure-indicator-gap, token("base-gap-large"));
-  --_swc-accordion-item-edge-to-content-area: var(--swc-accordion-item-edge-to-content-area, token("container-padding-extra-small"));
-  --_swc-accordion-item-header-font-size: var(--swc-accordion-item-header-font-size, token("font-size-200"));
-
   display: flex;
-  gap: var(--_swc-accordion-item-disclosure-indicator-gap);
+  gap: var(--swc-accordion-item-disclosure-indicator-gap, token("base-gap-large"));
   align-items: center;
   inline-size: 100%;
-  padding-block: var(--_swc-accordion-item-padding-top) var(--_swc-accordion-item-padding-bottom);
-  padding-inline: var(--_swc-accordion-item-edge-to-content-area);
+  padding-block: var(--swc-accordion-item-padding-top, token("base-padding-vertical-large")) var(--swc-accordion-item-padding-bottom, token("base-padding-vertical-large"));
+  padding-inline: var(--swc-accordion-item-edge-to-content-area, token("container-padding-extra-small"));
   font-family: inherit;
-  font-size: var(--_swc-accordion-item-header-font-size);
+  font-size: var(--swc-accordion-item-header-font-size, token("font-size-200"));
   font-weight: token("bold-font-weight");
   line-height: token("line-height-100");
   color: var(--_swc-accordion-item-header-text-color);
@@ -128,7 +122,7 @@
 /* RTL + open: swc-ui-icon has already mirrored the chevron horizontally, so rotating
  * the same direction as LTR would point the wrong way; rotate the opposite direction
  * to still land on "pointing down" once open. */
-:host([open]):dir(rtl) .swc-AccordionItem-indicator {
+:host([open]:dir(rtl)) .swc-AccordionItem-indicator {
   rotate: -90deg;
 }
 
@@ -174,10 +168,8 @@
 /* Inner wrapper holds padding and typography. The outer container (.swc-AccordionItem-content)
    is padding-free so height: 0 collapses it cleanly in the @supports animation block. */
 .swc-AccordionItem-contentBody {
-  --_swc-accordion-item-content-padding-inline: var(--swc-accordion-item-content-padding-inline, token("container-padding-extra-small"));
-
   padding-block: token("container-padding-extra-small") token("container-padding-medium");
-  padding-inline: var(--_swc-accordion-item-content-padding-inline);
+  padding-inline: var(--swc-accordion-item-content-padding-inline, token("container-padding-extra-small"));
   font-size: token("font-size-100");
   font-weight: token("regular-font-weight");
   line-height: token("line-height-100");
@@ -250,7 +242,13 @@
 
   @media (prefers-reduced-motion: reduce) {
     .swc-AccordionItem-content {
-      transition: none;
+      transition-duration: 0ms;
     }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swc-AccordionItem-indicator {
+    transition-duration: 0ms;
   }
 }

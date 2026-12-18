@@ -13,7 +13,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { gotoStory } from '@swc-test-helpers/playwright';
 
-import type { TextField } from '@adobe/spectrum-wc/text-field';
+import type { TextField } from '@adobe/spectrum-wc/components/text-field.js';
 
 /**
  * Accessibility tests for the gen2 Text Field component.

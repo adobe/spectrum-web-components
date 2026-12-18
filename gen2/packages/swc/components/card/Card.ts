@@ -12,7 +12,7 @@
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { CardBase } from '@adobe/spectrum-wc-core/components/card';
+import { CardBase } from '@adobe/spectrum-wc-core/components/card/Card.base.js';
 
 import { renderCardTemplate } from './card-template.js';
 
@@ -21,6 +21,7 @@ import styles from './card.css';
 
 /**
  * @element swc-card
+ * @status experimental
  * @since 2.0.0
  *
  * @example

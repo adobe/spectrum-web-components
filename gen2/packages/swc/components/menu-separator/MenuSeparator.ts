@@ -12,7 +12,7 @@
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { MenuSeparatorBase } from '@adobe/spectrum-wc-core/components/menu-separator';
+import { MenuSeparatorBase } from '@adobe/spectrum-wc-core/components/menu-separator/MenuSeparator.base.js';
 
 import styles from './menu-separator.css';
 
@@ -28,6 +28,7 @@ import styles from './menu-separator.css';
  * </swc-menu>
  *
  * @element swc-menu-separator
+ * @status experimental
  * @since next
  */
 export class MenuSeparator extends MenuSeparatorBase {
