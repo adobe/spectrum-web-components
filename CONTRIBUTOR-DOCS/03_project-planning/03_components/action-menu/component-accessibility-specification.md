@@ -111,8 +111,8 @@ These items wait on a single product decision from design and accessibility:
 | --- | --- |
 | [Name, role, value (4.1.2)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value) | Trigger has button semantics and a name; menu and items are exposed per [Menu](../menu/component-accessibility-specification.md). Ellipses-only action menus still need a name. Disabled `swc-menu-item` rows use `aria-disabled="true"` when the row is disabled and cannot be activated, same as [Menu item — ARIA: Disabled row](../menu-item/component-accessibility-specification.md#aria-roles-states-and-properties) and [Menu — Guidelines that apply](../menu/component-accessibility-specification.md#guidelines-that-apply). |
 | [Focus order (2.4.3)](https://www.w3.org/WAI/WCAG22/Understanding/focus-order) / [Focus visible (2.4.7)](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible) | Open moves focus into the menu; Escape returns focus to the trigger; roving tabindex in the list (`FocusgroupNavigationController`). |
-| [Keyboard (2.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard) | All commands from the [menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) pattern; no pointer-only submenus (1st-gen [SWC-1332](https://jira.corp.adobe.com/browse/SWC-1332), [SWC-671](https://jira.corp.adobe.com/browse/SWC-671)). |
-| [Non-text contrast (1.4.11)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) | Focus indicators on items and submenu parents ([SWC-1517](https://jira.corp.adobe.com/browse/SWC-1517)). |
+| [Keyboard (2.1.1)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard) | All commands from the [menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) pattern; no pointer-only submenus (1st-gen SWC-1332, SWC-671). |
+| [Non-text contrast (1.4.11)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) | Focus indicators on items and submenu parents (SWC-1517). |
 
 **Bottom line:** `swc-action-menu` is a full menu-button host like `swc-menu` (trigger, `swc-popover`, `role="menu"` in shadow DOM, items / groups / separators in the menu slot). Submenus sit on `swc-menu-item` in its shadow tree, not a second `swc-menu` in the list. Row and submenu details are in the [menu item doc](../menu-item/component-accessibility-specification.md) and [menu doc](../menu/component-accessibility-specification.md). This doc centers ActionMenu trigger defaults, wiring, and tests. Tray and selectable rows follow [Migration scope](../menu/component-accessibility-specification.md#migration-scope-current).
 
@@ -122,23 +122,23 @@ These items wait on a single product decision from design and accessibility:
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 | --- | --- | --- | --- | --- |
-| [SWC-617](https://jira.corp.adobe.com/browse/SWC-617) | Bug | — | Fixed | Remove `aria-activedescendant`; roving tabindex / focus group |
-| [SWC-572](https://jira.corp.adobe.com/browse/SWC-572) | Bug | — | Fixed | Action menu / picker VoiceOver |
-| [SWC-1488](https://jira.corp.adobe.com/browse/SWC-1488) | Bug | — | Fixed | Safari crash ActionMenu + VoiceOver |
-| [SWC-1448](https://jira.corp.adobe.com/browse/SWC-1448) | Bug | — | Fixed | Refactor Picker / action menu split |
-| [SWC-230](https://jira.corp.adobe.com/browse/SWC-230) | Bug | — | Fixed | Arrow keys when opened by mouse |
-| [SWC-60](https://jira.corp.adobe.com/browse/SWC-60) | Bug | — | Fixed | Keyboard should start at first item |
-| [SWC-923](https://jira.corp.adobe.com/browse/SWC-923) | Bug | To Do | Unresolved | `menu-item` + `href` double link (see [Menu](../menu/component-accessibility-specification.md)) |
-| [SWC-1332](https://jira.corp.adobe.com/browse/SWC-1332) | Bug | To Do | Unresolved | Submenu custom content not keyboard accessible |
-| [SWC-1941](https://jira.corp.adobe.com/browse/SWC-1941) | Bug | To Do | Unresolved | Space/Enter on menu item in modal + popover |
-| [SWC-933](https://jira.corp.adobe.com/browse/SWC-933) / [SWC-932](https://jira.corp.adobe.com/browse/SWC-932) | Bug | Blocked / To Do | Unresolved | Picker arrow in popover list |
-| [SWC-686](https://jira.corp.adobe.com/browse/SWC-686) | Bug | — | Unresolved | iOS submenu + VoiceOver closes tray |
-| [SWC-671](https://jira.corp.adobe.com/browse/SWC-671) | Bug | Blocked | Unresolved | Submenus on mobile visibility |
-| [SWC-1517](https://jira.corp.adobe.com/browse/SWC-1517) | Bug | To Do | Unresolved | Submenu item focus on hover Safari |
-| [SWC-1174](https://jira.corp.adobe.com/browse/SWC-1174) | — | To Do | Unresolved | Picker visible label (Menu-related) |
-| [SWC-89](https://jira.corp.adobe.com/browse/SWC-89) | Story | — | Unresolved | Touch submenu UI |
-| [SWC-553](https://jira.corp.adobe.com/browse/SWC-553) | Bug | To Do | Unresolved | i18n strings (Picker + action menu context) |
-| [SWC-577](https://jira.corp.adobe.com/browse/SWC-577) | Story | — | Done | Research accessible menu navigation |
+| SWC-617 | Bug | — | Fixed | Remove `aria-activedescendant`; roving tabindex / focus group |
+| SWC-572 | Bug | — | Fixed | Action menu / picker VoiceOver |
+| SWC-1488 | Bug | — | Fixed | Safari crash ActionMenu + VoiceOver |
+| SWC-1448 | Bug | — | Fixed | Refactor Picker / action menu split |
+| SWC-230 | Bug | — | Fixed | Arrow keys when opened by mouse |
+| SWC-60 | Bug | — | Fixed | Keyboard should start at first item |
+| SWC-923 | Bug | To Do | Unresolved | `menu-item` + `href` double link (see [Menu](../menu/component-accessibility-specification.md)) |
+| SWC-1332 | Bug | To Do | Unresolved | Submenu custom content not keyboard accessible |
+| SWC-1941 | Bug | To Do | Unresolved | Space/Enter on menu item in modal + popover |
+| SWC-933 / SWC-932 | Bug | Blocked / To Do | Unresolved | Picker arrow in popover list |
+| SWC-686 | Bug | — | Unresolved | iOS submenu + VoiceOver closes tray |
+| SWC-671 | Bug | Blocked | Unresolved | Submenus on mobile visibility |
+| SWC-1517 | Bug | To Do | Unresolved | Submenu item focus on hover Safari |
+| SWC-1174 | — | To Do | Unresolved | Picker visible label (Menu-related) |
+| SWC-89 | Story | — | Unresolved | Touch submenu UI |
+| SWC-553 | Bug | To Do | Unresolved | i18n strings (Picker + action menu context) |
+| SWC-577 | Story | — | Done | Research accessible menu navigation |
 
 ---
 
@@ -183,7 +183,7 @@ Intentionally omitted. If popover open/close uses motion, treat it like other la
 
 ### Keyboard and focus
 
-- Open from the trigger per the [menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) (Arrow Up/Down, Space, Enter); in-menu navigation in the open internal `role="menu"` surface (`swc-menu` / `swc-action-menu` shadow tree, not the CE host; or a test harness) via [FocusgroupNavigationController](https://github.com/adobe/spectrum-web-components/pull/6129) (not `aria-activedescendant` in gen2; see [SWC-617](https://jira.corp.adobe.com/browse/SWC-617)). Use the same item-collection model as [`swc-menu`](../menu/component-accessibility-specification.md#keyboard-and-focus): the controller should look for `swc-menu-item` as direct list children and `swc-menu-item` under each direct `swc-menu-group`, e.g.:
+- Open from the trigger per the [menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) (Arrow Up/Down, Space, Enter); in-menu navigation in the open internal `role="menu"` surface (`swc-menu` / `swc-action-menu` shadow tree, not the CE host; or a test harness) via [FocusgroupNavigationController](https://github.com/adobe/spectrum-web-components/pull/6129) (not `aria-activedescendant` in gen2; see SWC-617). Use the same item-collection model as [`swc-menu`](../menu/component-accessibility-specification.md#keyboard-and-focus): the controller should look for `swc-menu-item` as direct list children and `swc-menu-item` under each direct `swc-menu-group`, e.g.:
 
   ```js
   this.querySelectorAll(':scope > swc-menu-item, :scope > swc-menu-group > swc-menu-item');
@@ -202,9 +202,9 @@ Intentionally omitted. If popover open/close uses motion, treat it like other la
 
 | Kind of test | What to check |
 | --- | --- |
-| aXe / Storybook | Open/closed; `aria-disabled` on disabled items as implemented ([Menu item — ARIA](../menu-item/component-accessibility-specification.md#aria-roles-states-and-properties), [Menu doc](../menu/component-accessibility-specification.md)); no duplicate link activation for `href` items ([SWC-923](https://jira.corp.adobe.com/browse/SWC-923)). |
-| Playwright / ARIA snapshots | Trigger plus internal `role="menu"` in shadow DOM, not the CE host ([SWC-1941](https://jira.corp.adobe.com/browse/SWC-1941), [SWC-230](https://jira.corp.adobe.com/browse/SWC-230), [SWC-60](https://jira.corp.adobe.com/browse/SWC-60)); cascading menu via `submenu` slot (trigger + `role="menu"` in `swc-menu-item` shadow) ([SWC-1332](https://jira.corp.adobe.com/browse/SWC-1332)). |
-| iOS / VoiceOver | Covered (see [SWC-686](https://jira.corp.adobe.com/browse/SWC-686), [SWC-1488](https://jira.corp.adobe.com/browse/SWC-1488), [SWC-572](https://jira.corp.adobe.com/browse/SWC-572)). |
+| aXe / Storybook | Open/closed; `aria-disabled` on disabled items as implemented ([Menu item — ARIA](../menu-item/component-accessibility-specification.md#aria-roles-states-and-properties), [Menu doc](../menu/component-accessibility-specification.md)); no duplicate link activation for `href` items (SWC-923). |
+| Playwright / ARIA snapshots | Trigger plus internal `role="menu"` in shadow DOM, not the CE host (SWC-1941, SWC-230, SWC-60); cascading menu via `submenu` slot (trigger + `role="menu"` in `swc-menu-item` shadow) (SWC-1332). |
+| iOS / VoiceOver | Covered (see SWC-686, SWC-1488, SWC-572). |
 
 ### Keyboard testing
 
@@ -217,24 +217,24 @@ Mirror test cases from 1st-gen defects in the Jira table; add gen2 stories for e
 ### Manual and screen reader testing
 
 - macOS + iOS VoiceOver, NVDA; follow [Keyboard testing](#keyboard-testing) and [Screen reader testing](../../../../gen2/packages/swc/.storybook/guides/accessibility-guides/screen_reader_testing.mdx) on a fully composed **`swc-action-menu`** (or equivalent **Menu** host) path (**trigger** + **`swc-popover`**, not the 1st-gen overlay stack).
-- Submenus and mobile/touch ([SWC-686](https://jira.corp.adobe.com/browse/SWC-686), [SWC-89](https://jira.corp.adobe.com/browse/SWC-89)): tray-related issues may not apply until tray is in scope; still verify popover-positioned menus on small viewports where relevant.
+- Submenus and mobile/touch (SWC-686, SWC-89): tray-related issues may not apply until tray is in scope; still verify popover-positioned menus on small viewports where relevant.
 
 Do not require checkbox or radio menu item stories or selection-mode coverage until [Menu migration scope](../menu/component-accessibility-specification.md#migration-scope-current) closes; the APG [editor menubar example](https://www.w3.org/WAI/ARIA/apg/patterns/menubar/examples/menubar-editor/) remains a future reference when that work ships.
 
 ### Submenu (submenu slot) tests
 
-If gen2 supports **cascading** **menus** via **`swc-menu-item`’s** **`submenu` slot** (see [Menu item — Testing](../menu-item/component-accessibility-specification.md#testing), [Menu: Testing](../menu/component-accessibility-specification.md#testing), and [SWC-671](https://jira.corp.adobe.com/browse/SWC-671) / [SWC-89](https://jira.corp.adobe.com/browse/SWC-89)), add ARIA and keyboard end-to-end tests for at least one two-level path (**submenu** **trigger** and **child** **`role="menu"`** in **`swc-menu-item`’s** **shadow** **DOM** + **popover** **anchoring** as **implemented**).
+If gen2 supports **cascading** **menus** via **`swc-menu-item`’s** **`submenu` slot** (see [Menu item — Testing](../menu-item/component-accessibility-specification.md#testing), [Menu: Testing](../menu/component-accessibility-specification.md#testing), and SWC-671 / SWC-89), add ARIA and keyboard end-to-end tests for at least one two-level path (**submenu** **trigger** and **child** **`role="menu"`** in **`swc-menu-item`’s** **shadow** **DOM** + **popover** **anchoring** as **implemented**).
 
 ---
 
 ## Summary checklist
 
-- [ ] ActionMenu trigger (ellipses, optional label) with a clear name on icon-only controls; keep separate from combobox / Picker stories ([SWC-1174](https://jira.corp.adobe.com/browse/SWC-1174)).
+- [ ] ActionMenu trigger (ellipses, optional label) with a clear name on icon-only controls; keep separate from combobox / Picker stories (SWC-1174).
 - [ ] Both `swc-menu` and `swc-action-menu` are full menu-button hosts; `role="menu"` is in shadow DOM, not the CE host ([Menu — Overview](../menu/component-accessibility-specification.md#overview)). Do not slot `swc-menu` / `swc-action-menu` as list children. Menu slot: only item, group, separator (check source). Submenus: `submenu` slot on `swc-menu-item` in shadow, not a nested `swc-menu` in the list.
 - [ ] Disabled `swc-menu-item` rows: `aria-disabled="true"` and no activation when disabled, aligned with [Menu item — ARIA: Disabled row](../menu-item/component-accessibility-specification.md#aria-roles-states-and-properties) and [Menu — Recommendations](../menu/component-accessibility-specification.md#recommendations-swc-menu).
 - [ ] Open/close and keyboard wiring (see [Menu doc](../menu/component-accessibility-specification.md); may split controller, `swc-popover`, menu hosts). `FocusgroupNavigationController` for in-list move; `swc-popover` anchors the layer. If implemented, [printable character navigation (not typeahead)](../menu/component-accessibility-specification.md#printable-character-navigation-optional-not-typeahead) on `swc-action-menu` and submenus matches `swc-menu`. Tray and item selection: [Migration scope](../menu/component-accessibility-specification.md#migration-scope-current).
 - [ ] Jira backlog (1st-gen table above) triaged alongside current migration work in Jira; tests for `swc-popover`-positioned menus (no tray branch in this scope).
-- [ ] iOS, touch, and submenus ([SWC-686](https://jira.corp.adobe.com/browse/SWC-686), [SWC-89](https://jira.corp.adobe.com/browse/SWC-89), [SWC-1332](https://jira.corp.adobe.com/browse/SWC-1332), [SWC-671](https://jira.corp.adobe.com/browse/SWC-671))—SWC-686 references 1st-gen tray; revalidate against `swc-popover` where applicable.
+- [ ] iOS, touch, and submenus (SWC-686, SWC-89, SWC-1332, SWC-671)—SWC-686 references 1st-gen tray; revalidate against `swc-popover` where applicable.
 
 ---
 

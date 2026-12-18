@@ -84,7 +84,7 @@ This doc describes how **`swc-button`** should behave for **accessibility** in g
 | [Target size (WCAG 2.5.8)](https://www.w3.org/TR/WCAG22/#target-size-minimum) | Hit targets for primary actions should meet **minimum target size** unless an exception applies. |
 | [Pause, stop, hide (WCAG 2.2.2)](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) | **Loading animation** on the control should respect **reduced motion** where the platform supports it; align with Spectrum motion tokens and product guidance. |
 | Loading UX (Spectrum / design guidance) | **~100 ms delay** before showing a progress indicator to avoid **flicker** on fast operations; place the indicator **near** the content it represents. |
-| **Pending** control during load ([SWC-459](https://jira.corp.adobe.com/browse/SWC-459)) | Use **`aria-disabled="true"`** on the inner **`<button>`** while keeping it **focusable** (do **not** use native **`disabled`** if that would drop the control from the path users need). This matches common **React** loading-button behavior and keeps the initiating control **discoverable** while signaling **not** actionable—pair with visible pending styling and **name** / live-region guidance below. |
+| **Pending** control during load (SWC-459) | Use **`aria-disabled="true"`** on the inner **`<button>`** while keeping it **focusable** (do **not** use native **`disabled`** if that would drop the control from the path users need). This matches common **React** loading-button behavior and keeps the initiating control **discoverable** while signaling **not** actionable—pair with visible pending styling and **name** / live-region guidance below. |
 
 **Bottom line:** **`swc-button`** = real **button** semantics only; **no** **`href`** / link-button hybrid (**deprecated** in 1st-gen, unchanged in intent for gen2). **Pending** = **`aria-disabled`** + **focusable** + **animated icon** + careful **announcements**, not a **progressbar** inside the action. **`aria-labelledby`** / **`aria-describedby`** across light and shadow DOM and **form-associated** **`submit`** / **`reset`** are **deferred** until **`ElementInternals`** and **axe-core** line up—see sections below.
 
@@ -96,21 +96,21 @@ Adobe Jira is authoritative for current status and resolution; refresh cells whe
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 | --- | --- | --- | --- | --- |
-| [SWC-1617](https://jira.corp.adobe.com/browse/SWC-1617) | Bug | To Do | — | `sp-button` disabled state has insufficient contrast between text and background |
-| [SWC-1139](https://jira.corp.adobe.com/browse/SWC-1139) | Bug | To Do | — | Control text lacks 4.5:1 contrast on hover or focus — `sp-button` (Outline, white) |
-| [SWC-1179](https://jira.corp.adobe.com/browse/SWC-1179) | Bug | To Do | — | Text content lacks 4.5:1 contrast — `sp-button` (Outline, white) |
-| [SWC-1333](https://jira.corp.adobe.com/browse/SWC-1333) | Bug | To Do | — | `sp-button` does not support `aria-label` |
-| [SWC-1369](https://jira.corp.adobe.com/browse/SWC-1369) | Bug | To Do | — | `Pending` button not visible in WHCM |
-| [SWC-459](https://jira.corp.adobe.com/browse/SWC-459) | Bug | To Do | — | `Pending` button has accessibility issues |
-| [SWC-598](https://jira.corp.adobe.com/browse/SWC-598) | Epic | Research | — | Consider refactoring ButtonBase, Action Button, and Button |
-| [SWC-48](https://jira.corp.adobe.com/browse/SWC-48) | Epic | To Do | — | ElementInternals RFC — form-associated custom elements (related to control semantics) |
-| [SWC-1255](https://jira.corp.adobe.com/browse/SWC-1255) | Bug | Done | Fixed | Pending state controller uses semantically incorrect progress circle |
-| [SWC-1119](https://jira.corp.adobe.com/browse/SWC-1119) | Bug | Done | Fixed | Progress circle missing appropriate role/attributes — `sp-button` (Pending) |
-| [SWC-1114](https://jira.corp.adobe.com/browse/SWC-1114) | Bug | Done | Fixed | Icon lacks 3:1 contrast — `sp-button` (Outline, white) |
-| [SWC-1185](https://jira.corp.adobe.com/browse/SWC-1185) | Bug | Done | Duplicate | Focus indicator lacks 3:1 contrast — `sp-button` (Outline, white) |
-| [SWC-227](https://jira.corp.adobe.com/browse/SWC-227) | Bug | Done | Fixed | Action-button with `href` cannot be activated by screen reader |
-| [SWC-1092](https://jira.corp.adobe.com/browse/SWC-1092) | Story | Done | Done | Author Buttons as Links RFC |
-| [SWC-1093](https://jira.corp.adobe.com/browse/SWC-1093) | Story | Done | Done | Buttons as Links RFC Review |
+| SWC-1617 | Bug | To Do | — | `sp-button` disabled state has insufficient contrast between text and background |
+| SWC-1139 | Bug | To Do | — | Control text lacks 4.5:1 contrast on hover or focus — `sp-button` (Outline, white) |
+| SWC-1179 | Bug | To Do | — | Text content lacks 4.5:1 contrast — `sp-button` (Outline, white) |
+| SWC-1333 | Bug | To Do | — | `sp-button` does not support `aria-label` |
+| SWC-1369 | Bug | To Do | — | `Pending` button not visible in WHCM |
+| SWC-459 | Bug | To Do | — | `Pending` button has accessibility issues |
+| SWC-598 | Epic | Research | — | Consider refactoring ButtonBase, Action Button, and Button |
+| SWC-48 | Epic | To Do | — | ElementInternals RFC — form-associated custom elements (related to control semantics) |
+| SWC-1255 | Bug | Done | Fixed | Pending state controller uses semantically incorrect progress circle |
+| SWC-1119 | Bug | Done | Fixed | Progress circle missing appropriate role/attributes — `sp-button` (Pending) |
+| SWC-1114 | Bug | Done | Fixed | Icon lacks 3:1 contrast — `sp-button` (Outline, white) |
+| SWC-1185 | Bug | Done | Duplicate | Focus indicator lacks 3:1 contrast — `sp-button` (Outline, white) |
+| SWC-227 | Bug | Done | Fixed | Action-button with `href` cannot be activated by screen reader |
+| SWC-1092 | Story | Done | Done | Author Buttons as Links RFC |
+| SWC-1093 | Story | Done | Done | Buttons as Links RFC Review |
 
 ---
 
@@ -176,7 +176,7 @@ gen2 should **replace** this with **native-first** architecture as described abo
 | --- | --- |
 | **`swc-button` — native mapping** | Render a **real** `<button>` (see **Form-associated buttons** for **`type`** scope). The **host must not** have **`role="button"`** or be the primary tab stop: use **`delegatesFocus: true`** (or an equivalent pattern) so **focus** and **activation** land on the **internal** `<button>`. Do **not** hide a focusable `<button>` behind a host that pretends to be the button. |
 | **`href` not supported** | **`href`** on **`sp-button`** was **deprecated** in 1st-gen with a **`DEBUG`** warning; **`swc-button`** **does not** accept **`href`**. Authors use **`swc-link`**, **native `<a>`**, or global anchor styling for navigation—**no** link-button hybrid. |
-| **`aria-disabled` on `<button>`** | For **pending** work, set **`aria-disabled="true"`** on the inner **`<button>`** and keep it **focusable** (**no** native **`disabled`** for that state unless product requires removing it from tab order). Align with **[SWC-459](https://jira.corp.adobe.com/browse/SWC-459)** and typical **React** loading-button behavior. Use native **`disabled`** when the control should **not** receive focus. Document both patterns in Storybook. |
+| **`aria-disabled` on `<button>`** | For **pending** work, set **`aria-disabled="true"`** on the inner **`<button>`** and keep it **focusable** (**no** native **`disabled`** for that state unless product requires removing it from tab order). Align with **SWC-459** and typical **React** loading-button behavior. Use native **`disabled`** when the control should **not** receive focus. Document both patterns in Storybook. |
 | **Pending / loading (visual)** | Use an **animated progress icon** (e.g. looping SVG) **without** **`role="progressbar"`** on that graphic unless it truly represents **measurable** progress. **Do not** embed **`swc-progress-circle`** for button pending—that component is for **progressbar** semantics ([progress circle a11y doc](../progress-circle/component-accessibility-specification.md)). |
 | **Pending / loading (name)** | Keep the control **named**: update **visible** label (“Saving…”), **`aria-label`**, or reflected **`aria-*`** mapped onto the shadow **`<button>`** when wiring exists. Prefer **specific** strings (“Uploading document…”) over generic “Loading” when context allows. Full **`aria-labelledby`** / **`aria-describedby`** from **light DOM** across shadow roots is **deferred**—see **Shadow DOM** below. |
 | **External completion / errors** | For status that completes **outside** the button surface, use **`role="status"`** or **`aria-live="polite"`** on a **single** concise region; **never** **`aria-live="assertive"`** for routine loading. Consolidate duplicate loaders to **one** announcement. Treat **`aria-busy`** on the icon wrapper as **usually unnecessary** if you are not mirroring a **document-level** busy region. |
@@ -184,18 +184,18 @@ gen2 should **replace** this with **native-first** architecture as described abo
 
 ### Shadow DOM and cross-root ARIA Issues
 
-**Deferred:** **`aria-labelledby`** and **`aria-describedby`** rely on **ID references** that **do not** cross **shadow root** boundaries when the **button** role lives in shadow DOM and **labels** / **descriptions** use **`id`** in light DOM. A robust story needs **`ElementInternals`** (and related platform behavior) **and** **axe-core** / tooling support to match. Treat **cross-root labeling** as a **future** feature once those pieces align; until then do **not** promise host **`aria-labelledby`** / **`aria-describedby`** mirroring beyond what tests and axe can enforce—track **[SWC-48](https://jira.corp.adobe.com/browse/SWC-48)** and tooling updates.
+**Deferred:** **`aria-labelledby`** and **`aria-describedby`** rely on **ID references** that **do not** cross **shadow root** boundaries when the **button** role lives in shadow DOM and **labels** / **descriptions** use **`id`** in light DOM. A robust story needs **`ElementInternals`** (and related platform behavior) **and** **axe-core** / tooling support to match. Treat **cross-root labeling** as a **future** feature once those pieces align; until then do **not** promise host **`aria-labelledby`** / **`aria-describedby`** mirroring beyond what tests and axe can enforce—track **SWC-48** and tooling updates.
 
 ### Form-associated buttons (`submit` / `reset`) — deferred
 
-**Deferred:** **`type="submit"`** and **`type="reset"`** on an internal **`<button>`** depend on **`ElementInternals`** / **form-associated custom elements**. **axe-core** and related tooling still have **gaps** for some **`ElementInternals`** scenarios. Ship **`submit`** / **`reset`** behavior as a **future** enhancement once platform support and **axe-core** (and CI rules) have a clear story—same dependency as cross-root **`aria-*`** above. **Track** [SWC-48](https://jira.corp.adobe.com/browse/SWC-48). Until then, document that **`swc-button`** defaults to **`type="button"`** (or equivalent) for the initial scope.
+**Deferred:** **`type="submit"`** and **`type="reset"`** on an internal **`<button>`** depend on **`ElementInternals`** / **form-associated custom elements**. **axe-core** and related tooling still have **gaps** for some **`ElementInternals`** scenarios. Ship **`submit`** / **`reset`** behavior as a **future** enhancement once platform support and **axe-core** (and CI rules) have a clear story—same dependency as cross-root **`aria-*`** above. **Track** SWC-48. Until then, document that **`swc-button`** defaults to **`type="button"`** (or equivalent) for the initial scope.
 
 ### Accessibility tree expectations
 
 **`swc-button`**
 
 - Role: **button**; name from subtree or **`aria-label`** on the **internal** `<button>` (full **`aria-labelledby`** / **`aria-describedby`** from light DOM deferred—see **Shadow DOM**).
-- State: native **`disabled`** when unfocusable; **`aria-disabled="true"`** when **pending** / busy but **still focusable** ([SWC-459](https://jira.corp.adobe.com/browse/SWC-459)); **`aria-busy`** only if product defines it.
+- State: native **`disabled`** when unfocusable; **`aria-disabled="true"`** when **pending** / busy but **still focusable** (SWC-459); **`aria-busy`** only if product defines it.
 
 **Pending state**
 
@@ -235,11 +235,11 @@ gen2 should **replace** this with **native-first** architecture as described abo
 
 - [ ] **No `href`** on **`swc-button`** (same deprecation stance as 1st-gen); navigation via **`swc-link`** / **native `<a>`**; **no** **`LikeAnchor`** revival (see [#6120](https://github.com/adobe/spectrum-web-components/pull/6120)).
 - [ ] **Hosts** do **not** use **`role="button"`**; **focus** targets the internal **native** `<button>` (delegation).
-- [ ] **Pending:** **`aria-disabled="true"`** on the inner **`<button>`**, **still focusable**—align with **[SWC-459](https://jira.corp.adobe.com/browse/SWC-459)** and **React**-style loading buttons; **animated icon**, not **`swc-progress-circle`**; **polite** / **status** announcements; **no assertive** live region for default loading.
+- [ ] **Pending:** **`aria-disabled="true"`** on the inner **`<button>`**, **still focusable**—align with **SWC-459** and **React**-style loading buttons; **animated icon**, not **`swc-progress-circle`**; **polite** / **status** announcements; **no assertive** live region for default loading.
 - [ ] **Reduced motion** / delay-before-show called out in docs where implementation exists.
 - [ ] Cross-links to [Figma — Loading animation discovery](https://www.figma.com/design/42VzvpW262EAUbYsadO4e8/Loading-animation-discovery) and [button rendering roadmap](./rendering-and-styling-migration-analysis.md).
 - [ ] Keyboard behavior matches [Keyboard testing](../../../../gen2/packages/swc/.storybook/guides/accessibility-guides/keyboard_testing.mdx): **`swc-button`** = Enter/Return or Space; **links** tested on **`swc-link`** / `<a>`.
-- [ ] **`aria-labelledby`** / **`aria-describedby`** across light + shadow DOM: **deferred** until **`ElementInternals`** + **axe-core** story is clear ([SWC-48](https://jira.corp.adobe.com/browse/SWC-48)).
+- [ ] **`aria-labelledby`** / **`aria-describedby`** across light + shadow DOM: **deferred** until **`ElementInternals`** + **axe-core** story is clear (SWC-48).
 - [ ] **`submit`** / **`reset`**: **deferred** until same **`ElementInternals`** + tooling path; document **`type="button"`** default for initial scope.
 
 ---
@@ -255,4 +255,4 @@ gen2 should **replace** this with **native-first** architecture as described abo
 - [Progress circle component accessibility specification](../progress-circle/component-accessibility-specification.md) (contrast with **pending icon**)
 - [Button migration roadmap](./rendering-and-styling-migration-analysis.md)
 - [spectrum-web-components PR #6120 — core migration; `like-anchor.ts` not moved](https://github.com/adobe/spectrum-web-components/pull/6120)
-- [SWC-48 — ElementInternals / form-associated custom elements (Jira)](https://jira.corp.adobe.com/browse/SWC-48)
+- SWC-48 — ElementInternals / form-associated custom elements (Jira)

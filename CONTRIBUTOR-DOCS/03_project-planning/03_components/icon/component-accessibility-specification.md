@@ -100,8 +100,8 @@ The [APG](https://www.w3.org/WAI/ARIA/apg/) does not define a named pattern for 
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 |------|------|-------------------|------------------------|---------|
-| [SWC-875](https://jira.corp.adobe.com/browse/SWC-875) | Epic | Done | Fixed | Update icon components for accessibility |
-| [SWC-1337](https://jira.corp.adobe.com/browse/SWC-1337) | Bug | To Do | Unresolved | Different icons depending on import path — may deliver different SVG shapes, which changes what assistive technology announces |
+| SWC-875 | Epic | Done | Fixed | Update icon components for accessibility |
+| SWC-1337 | Bug | To Do | Unresolved | Different icons depending on import path — may deliver different SVG shapes, which changes what assistive technology announces |
 
 ---
 

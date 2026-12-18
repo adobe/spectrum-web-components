@@ -66,14 +66,14 @@ This doc describes how **`swc-infield-button`** should behave for **accessibilit
 
 ### What it is not
 
-- **Not a position-attribute layout control:** **`block`** and **`inline`** are **not** part of gen2 **`swc-infield-button`**. They existed in 1st-gen to drive **border-radius** and padding for **stacked** stepper halves and **inline** edge attachment; S2 **stepper** and other patterns use **consistent** button rounding composed by the **field**—do **not** document **`block`** or **`inline`** in Storybook or migration guides; close or supersede audit findings tied only to **stacked** **`sp-infield-button`** layouts ([SWC-1130](https://jira.corp.adobe.com/browse/SWC-1130), [SWC-1197](https://jira.corp.adobe.com/browse/SWC-1197)).
+- **Not a position-attribute layout control:** **`block`** and **`inline`** are **not** part of gen2 **`swc-infield-button`**. They existed in 1st-gen to drive **border-radius** and padding for **stacked** stepper halves and **inline** edge attachment; S2 **stepper** and other patterns use **consistent** button rounding composed by the **field**—do **not** document **`block`** or **`inline`** in Storybook or migration guides; close or supersede audit findings tied only to **stacked** **`sp-infield-button`** layouts (SWC-1130, SWC-1197).
 - **Not a link:** **No** **`href`**, **no** **`LikeAnchor`** / anchor proxying ([Button component accessibility specification](../button/component-accessibility-specification.md)).
 - **Not its own pending / busy control:** **`swc-infield-button`** does **not** expose **`pending`** or **`pending-label`**. **Field** hosts handle **`pending`** for the composed control (disable in-field affordances, show field-level busy UI, update **input** / **field** accessible name)—same ownership model as **parent-driven** **`disabled`**. Standalone actions outside a field use **`swc-button`** **`pending`** ([Button component accessibility specification](../button/component-accessibility-specification.md)).
 - **Not a focus-group container:** **`swc-infield-button`** does **not** implement **`FocusgroupNavigationController`** or manage roving **`tabindex`** for **sibling** in-field buttons. The **field** host owns that composite keyboard behavior ([Focus management](../../../01_contributor-guides/14_focus-management.md)).
 
 ### Program (gen2, Jira snapshot)
 
-Planning and migration work is tracked in Adobe Jira with **`gen2`** labels (for example [SWC-2105](https://jira.corp.adobe.com/browse/SWC-2105) **epic**, [SWC-2106](https://jira.corp.adobe.com/browse/SWC-2106) accessibility recommendations, [SWC-2107](https://jira.corp.adobe.com/browse/SWC-2107) migration plan analysis, [SWC-2108](https://jira.corp.adobe.com/browse/SWC-2108) implementation). Shared **button** / **`ButtonBase`** work ([SWC-1873](https://jira.corp.adobe.com/browse/SWC-1873) **epic**, [SWC-1874](https://jira.corp.adobe.com/browse/SWC-1874) a11y recommendations) applies to **`swc-infield-button`** through **`ButtonBase`**. Those **`gen2`** items are **out of scope** for the **Related 1st-gen** table below.
+Planning and migration work is tracked in Adobe Jira with **`gen2`** labels (for example SWC-2105 **epic**, SWC-2106 accessibility recommendations, SWC-2107 migration plan analysis, SWC-2108 implementation). Shared **button** / **`ButtonBase`** work (SWC-1873 **epic**, SWC-1874 a11y recommendations) applies to **`swc-infield-button`** through **`ButtonBase`**. Those **`gen2`** items are **out of scope** for the **Related 1st-gen** table below.
 
 ---
 
@@ -92,7 +92,7 @@ Planning and migration work is tracked in Adobe Jira with **`gen2`** labels (for
 | [Name, role, value (WCAG 4.1.2)](https://www.w3.org/TR/WCAG22/#name-role-value) | **Role** **button** on the **focused** inner **`<button>`**; **name** from **`accessible-label`**; **`disabled`** on that target when applicable—not duplicated on a misleading **host** role. |
 | [Keyboard (WCAG 2.1.1)](https://www.w3.org/TR/WCAG22/#keyboard) | Each **`swc-infield-button`**: **Enter** / **Space** activates when focused. **Tab** and **arrow** movement among the **input**, in-field buttons, and other field parts are defined by the **parent host** ([Keyboard navigation inside components](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#keyboardnavigationinsidecomponents)). |
 | [Focus visible (WCAG 2.4.7)](https://www.w3.org/TR/WCAG22/#focus-visible) | **Visible** focus may appear on the **parent** field per S2; the **inner** **`<button>`** must still meet **focus visible** requirements when it holds focus—coordinate with field stories so testers do not report “missing” focus when focus is drawn on the **wrapper**. |
-| [Use of color (WCAG 1.4.1)](https://www.w3.org/TR/WCAG22/#use-of-color) | **Icon** and **background** states (**default**, **hover**, **down**, **disabled**) must not be the **only** cue for **purpose** or **state**—the **accessible name** carries meaning ([SWC-1130](https://jira.corp.adobe.com/browse/SWC-1130) called out **stacked** layouts; still applies to **hover** / **down** affordances). |
+| [Use of color (WCAG 1.4.1)](https://www.w3.org/TR/WCAG22/#use-of-color) | **Icon** and **background** states (**default**, **hover**, **down**, **disabled**) must not be the **only** cue for **purpose** or **state**—the **accessible name** carries meaning (SWC-1130 called out **stacked** layouts; still applies to **hover** / **down** affordances). |
 | [Non-text contrast (WCAG 1.4.11)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) | **Icon** and **focus** indicators meet **3:1** where applicable; **disabled** chrome uses **`disabled-content-color`** / **`disabled-background-color`** tokens per [S2 Token specs — In-field button (Figma)](https://www.figma.com/design/eoZHKJH9WZLbrCvGQf3GnsY/S2-Token-specs?node-id=814-8689). |
 | [Target size (WCAG 2.5.8)](https://www.w3.org/TR/WCAG22/#target-size-minimum) | Hit target sizes follow **`component-height-*`** / field metrics; document exceptions if **compact** sizes apply. |
 
@@ -102,17 +102,17 @@ Planning and migration work is tracked in Adobe Jira with **`gen2`** labels (for
 
 ## Related 1st-gen accessibility (Jira)
 
-Adobe Jira is authoritative for current status and resolution; refresh cells when you triage. **gen2**-labeled program tickets are omitted here (see **Program (gen2)** above). Audit epic **[SWC-872](https://jira.corp.adobe.com/browse/SWC-872)** is omitted per contributor-doc rules.
+Adobe Jira is authoritative for current status and resolution; refresh cells when you triage. **gen2**-labeled program tickets are omitted here (see **Program (gen2)** above). Audit epic **SWC-872** is omitted per contributor-doc rules.
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 | --- | --- | --- | --- | --- |
-| [SWC-1130](https://jira.corp.adobe.com/browse/SWC-1130) | Bug | To Do | Unresolved | Color alone conveys state — `sp-infield-button` (stacked buttons); **obsolete** for gen2 when **`block`** / **`inline`** are removed—verify no regression on **field-composed** disclosure / clear / stepper patterns |
-| [SWC-1197](https://jira.corp.adobe.com/browse/SWC-1197) | Bug | Done | Working As Designed | Target size — `sp-infield-button` (stacked buttons) |
-| [SWC-1039](https://jira.corp.adobe.com/browse/SWC-1039) | Bug | Done | Fixed | `button-base` / `aria-label` not updating on change — applies via **`ButtonBase`** |
-| [SWC-1333](https://jira.corp.adobe.com/browse/SWC-1333) | Bug | To Do | Unresolved | `sp-button` / `aria-label` support — superseded by **`accessible-label`** on **`ButtonBase`** |
-| [SWC-514](https://jira.corp.adobe.com/browse/SWC-514) | Story | Done | Working As Designed | S2 Foundations: In field button — updates to current SWC implementation |
-| [SWC-1218](https://jira.corp.adobe.com/browse/SWC-1218) | Story | Done | Fixed | docs(Field label, Help text, Picker button, In-field button, In-field progress circle): migration documentation |
-| [SWC-387](https://jira.corp.adobe.com/browse/SWC-387) | Story | Done | Won't Fix | docs(infield-button): audit documentation |
+| SWC-1130 | Bug | To Do | Unresolved | Color alone conveys state — `sp-infield-button` (stacked buttons); **obsolete** for gen2 when **`block`** / **`inline`** are removed—verify no regression on **field-composed** disclosure / clear / stepper patterns |
+| SWC-1197 | Bug | Done | Working As Designed | Target size — `sp-infield-button` (stacked buttons) |
+| SWC-1039 | Bug | Done | Fixed | `button-base` / `aria-label` not updating on change — applies via **`ButtonBase`** |
+| SWC-1333 | Bug | To Do | Unresolved | `sp-button` / `aria-label` support — superseded by **`accessible-label`** on **`ButtonBase`** |
+| SWC-514 | Story | Done | Working As Designed | S2 Foundations: In field button — updates to current SWC implementation |
+| SWC-1218 | Story | Done | Fixed | docs(Field label, Help text, Picker button, In-field button, In-field progress circle): migration documentation |
+| SWC-387 | Story | Done | Won't Fix | docs(infield-button): audit documentation |
 
 ---
 
@@ -139,7 +139,7 @@ Adobe Jira is authoritative for current status and resolution; refresh cells whe
 
 **`role="presentation"` on inner `<button>`:** Spectrum 2 CSS samples added **`role="presentation"`** on the **`<button>`** for styling integration—that **removes** **button** semantics from the node that receives events. **gen2** must keep **native** **button** role on the **focus target** (via **`ButtonBase`**), with **field-level** focus styling handled in CSS—not by stripping **role**.
 
-**Position-property audits:** [SWC-1130](https://jira.corp.adobe.com/browse/SWC-1130) and [SWC-1197](https://jira.corp.adobe.com/browse/SWC-1197) target **stacked** **`sp-infield-button`** layouts. Removing **`block`** and **`inline`** matches S2 **consistent corner radius**; re-test **field-composed** **disclosure** / **clear** / **stepper** / **quiet** patterns under [S2 Token specs — In-field button (Figma)](https://www.figma.com/design/eoZHKJH9WZLbrCvGQf3GnsY/S2-Token-specs?node-id=814-8689).
+**Position-property audits:** SWC-1130 and SWC-1197 target **stacked** **`sp-infield-button`** layouts. Removing **`block`** and **`inline`** matches S2 **consistent corner radius**; re-test **field-composed** **disclosure** / **clear** / **stepper** / **quiet** patterns under [S2 Token specs — In-field button (Figma)](https://www.figma.com/design/eoZHKJH9WZLbrCvGQf3GnsY/S2-Token-specs?node-id=814-8689).
 
 ---
 
@@ -159,15 +159,15 @@ Adobe Jira is authoritative for current status and resolution; refresh cells whe
 | **`pending` (parent host)** | **`swc-infield-button`** does **not** expose **`pending`** or **`pending-label`**. When the **field** is **pending**, the **parent** host (for example **`swc-textfield`**, **`swc-number-field`**) **must** coordinate: set **`disabled`** (or equivalent) on **`swc-infield-button`**, show **field-level** busy UI, and update **input** / **field** naming—**do not** put **`pending`** spinners or **`aria-disabled`** busy semantics on the in-field **button** itself. Document this in **field** a11y guides, not on **`swc-infield-button`** Storybook. |
 | **Focus group navigation (parent host)** | **`swc-infield-button`** does **not** ship **`FocusgroupNavigationController`**. The **parent field host** **must** own keyboard navigation among the **input**, **`swc-infield-button`** siblings, and other slotted controls—**Tab** sequence, optional **roving** **`tabindex`** / **arrow** keys for button groups (for example stepper pairs), and **`skipDisabled`** when affordances are inactive. Document and test on **field** components ([Focus management](../../../01_contributor-guides/14_focus-management.md), [Keyboard navigation inside components](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#keyboardnavigationinsidecomponents)). |
 | **`href` / link** | **Do not** ship on **`swc-infield-button`**. |
-| **Docs** | Storybook and [SWC-2111](https://jira.corp.adobe.com/browse/SWC-2111) consumer guide: **icon-only** + **`accessible-label`**, **parent** **`disabled`** and **parent** **`pending`** patterns, **no** **`block`** / **`inline`** / **`pending`** on **`swc-infield-button`**, **no** React Spectrum counterpart; link [S2 Token specs — In-field button (Figma)](https://www.figma.com/design/eoZHKJH9WZLbrCvGQf3GnsY/S2-Token-specs?node-id=814-8689) and [1st-gen Infield Button docs](https://opensource.adobe.com/spectrum-web-components/components/infield-button/) for **migration** only (note dropped **`block`**, **`inline`**, and **`pending`** vs 1st-gen). |
+| **Docs** | Storybook and SWC-2111 consumer guide: **icon-only** + **`accessible-label`**, **parent** **`disabled`** and **parent** **`pending`** patterns, **no** **`block`** / **`inline`** / **`pending`** on **`swc-infield-button`**, **no** React Spectrum counterpart; link [S2 Token specs — In-field button (Figma)](https://www.figma.com/design/eoZHKJH9WZLbrCvGQf3GnsY/S2-Token-specs?node-id=814-8689) and [1st-gen Infield Button docs](https://opensource.adobe.com/spectrum-web-components/components/infield-button/) for **migration** only (note dropped **`block`**, **`inline`**, and **`pending`** vs 1st-gen). |
 
 ### Shadow DOM and cross-root ARIA Issues
 
-**Deferred** for **`aria-labelledby`** / **`aria-describedby`** from **light DOM** to the inner **`<button>`**—same **`ButtonBase`** / **[SWC-48](https://jira.corp.adobe.com/browse/SWC-48)** / **[SWC-2033](https://jira.corp.adobe.com/browse/SWC-2033)** path as **`swc-button`** ([Button component accessibility specification](../button/component-accessibility-specification.md)). **`accessible-label`** on the host covers **icon-only** naming without cross-root **ID** refs.
+**Deferred** for **`aria-labelledby`** / **`aria-describedby`** from **light DOM** to the inner **`<button>`**—same **`ButtonBase`** / **SWC-48** / **SWC-2033** path as **`swc-button`** ([Button component accessibility specification](../button/component-accessibility-specification.md)). **`accessible-label`** on the host covers **icon-only** naming without cross-root **ID** refs.
 
 ### Form-associated buttons (`submit` / `reset`) — deferred
 
-**Does not apply** as a primary pattern for **`swc-infield-button`** (field adornments are **`type="button"`** actions). **`submit`** / **`reset`** on **`ButtonBase`** follow the same **deferred** **`ElementInternals`** story as **`swc-button`** if ever exposed—see [SWC-48](https://jira.corp.adobe.com/browse/SWC-48) and [SWC-2034](https://jira.corp.adobe.com/browse/SWC-2034).
+**Does not apply** as a primary pattern for **`swc-infield-button`** (field adornments are **`type="button"`** actions). **`submit`** / **`reset`** on **`ButtonBase`** follow the same **deferred** **`ElementInternals`** story as **`swc-button`** if ever exposed—see SWC-48 and SWC-2034.
 
 ### Accessibility tree expectations
 
@@ -214,13 +214,13 @@ Adobe Jira is authoritative for current status and resolution; refresh cells whe
 
 - [ ] **`swc-infield-button`** extends **`ButtonBase`**; inner **`<button>`** + **`delegatesFocus`**; **no** host-only **`role="button"`**.
 - [ ] **`accessible-label`** required for **icon-only**; dev warning matches **`ButtonBase`**.
-- [ ] **`block`** and **`inline`** **removed**; migration guide and Storybook **omit** position-attribute and 1st-gen **stacked** examples; triage [SWC-1130](https://jira.corp.adobe.com/browse/SWC-1130) / [SWC-1197](https://jira.corp.adobe.com/browse/SWC-1197) against **field-composed** S2 patterns.
+- [ ] **`block`** and **`inline`** **removed**; migration guide and Storybook **omit** position-attribute and 1st-gen **stacked** examples; triage SWC-1130 / SWC-1197 against **field-composed** S2 patterns.
 - [ ] **`disabled`** on **host** and **parent-driven** **`disabled`** documented and tested.
 - [ ] **No** **`pending`** / **`pending-label`** on **`swc-infield-button`**; **parent field host** owns **`pending`** and disables slotted in-field affordances while busy.
 - [ ] **No** **`href`**; **no** **`role="presentation"`** on the activatable element.
 - [ ] **Focus** story documented with **parent** field (**focus inheritance** vs inner **`<button>`** focus).
 - [ ] **No** **`FocusgroupNavigationController`** on **`swc-infield-button`**; **parent field host** owns navigation among **input** and in-field **button** siblings (document on **field** a11y guides).
-- [ ] Storybook / consumer guide ([SWC-2111](https://jira.corp.adobe.com/browse/SWC-2111)): **no** React Spectrum counterpart; link [S2 Token specs — In-field button (Figma)](https://www.figma.com/design/eoZHKJH9WZLbrCvGQf3GnsY/S2-Token-specs?node-id=814-8689).
+- [ ] Storybook / consumer guide (SWC-2111): **no** React Spectrum counterpart; link [S2 Token specs — In-field button (Figma)](https://www.figma.com/design/eoZHKJH9WZLbrCvGQf3GnsY/S2-Token-specs?node-id=814-8689).
 - [ ] Cross-links to [In-field button migration roadmap](./rendering-and-styling-migration-analysis.md) and [Button component accessibility specification](../button/component-accessibility-specification.md).
 
 ---
