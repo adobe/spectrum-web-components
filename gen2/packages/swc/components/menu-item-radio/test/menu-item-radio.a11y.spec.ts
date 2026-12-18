@@ -22,12 +22,18 @@ test.describe('swc-menu-item-radio — accessibility', () => {
     const menu = page.locator('swc-menu');
 
     await trigger.click();
-    await expect(menu).toHaveJSProperty('open', true);
+    await expect(menu, 'menu opens on trigger click').toHaveJSProperty(
+      'open',
+      true
+    );
 
     // Playwright's ARIA snapshot does not resolve IDL-only
     // `internals.ariaLabelledByElements`, so it falls back to name-from-contents
     // for rows with a description slot.
-    await expect(page.getByRole('menu')).toMatchAriaSnapshot(`
+    await expect(
+      page.getByRole('menu'),
+      'open menu exposes menuitemradio ARIA tree'
+    ).toMatchAriaSnapshot(`
       - menu:
         - menuitemradio "Name" [checked]
         - menuitemradio "Date Most recently modified"
@@ -46,43 +52,73 @@ test.describe('swc-menu-item-radio — accessibility', () => {
 
     await trigger.focus();
     await page.keyboard.press('Enter');
-    await expect(menu).toHaveJSProperty('open', true);
-    await expect(nameItem).toBeFocused();
+    await expect(menu, 'Enter on trigger opens menu').toHaveJSProperty(
+      'open',
+      true
+    );
+    await expect(nameItem, 'initial focus lands on checked row').toBeFocused();
 
     // Move to Date and select with Space: checks Date, unchecks Name, stays open, keeps focus.
     await page.keyboard.press('ArrowDown');
-    await expect(dateItem).toBeFocused();
+    await expect(dateItem, 'ArrowDown moves focus to Date').toBeFocused();
     await page.keyboard.press('Space');
 
-    await expect(dateItem).toHaveAttribute('aria-checked', 'true');
-    await expect(nameItem).toHaveAttribute('aria-checked', 'false');
-    await expect(menu).toHaveJSProperty('open', true);
-    await expect(dateItem).toBeFocused();
+    await expect(dateItem, 'Space checks Date').toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+    await expect(nameItem, 'Space unchecks Name').toHaveAttribute(
+      'aria-checked',
+      'false'
+    );
+    await expect(menu, 'Space keeps menu open').toHaveJSProperty('open', true);
+    await expect(dateItem, 'Space retains focus on Date').toBeFocused();
 
     // Space again on Date does not uncheck it.
     await page.keyboard.press('Space');
-    await expect(dateItem).toHaveAttribute('aria-checked', 'true');
-    await expect(menu).toHaveJSProperty('open', true);
+    await expect(
+      dateItem,
+      'Space on checked Date leaves it checked'
+    ).toHaveAttribute('aria-checked', 'true');
+    await expect(menu, 'menu stays open after second Space').toHaveJSProperty(
+      'open',
+      true
+    );
 
     // Escape dismisses without clearing selection and restores trigger focus.
     await page.keyboard.press('Escape');
-    await expect(menu).toHaveJSProperty('open', false);
-    await expect(trigger).toBeFocused();
+    await expect(menu, 'Escape closes menu').toHaveJSProperty('open', false);
+    await expect(trigger, 'Escape restores focus to trigger').toBeFocused();
 
     // Reopen: checked selection persists and Date receives initial focus.
     await page.keyboard.press('Enter');
-    await expect(menu).toHaveJSProperty('open', true);
-    await expect(dateItem).toBeFocused();
-    await expect(dateItem).toHaveAttribute('aria-checked', 'true');
-    await expect(nameItem).toHaveAttribute('aria-checked', 'false');
+    await expect(menu, 'Enter reopens menu').toHaveJSProperty('open', true);
+    await expect(
+      dateItem,
+      'reopening focuses the checked Date row'
+    ).toBeFocused();
+    await expect(dateItem, 'Date remains checked after reopen').toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+    await expect(
+      nameItem,
+      'Name remains unchecked after reopen'
+    ).toHaveAttribute('aria-checked', 'false');
 
     // Move to Name and press Enter: checks Name, unchecks Date, closes menu, restores trigger focus.
     await page.keyboard.press('ArrowUp');
-    await expect(nameItem).toBeFocused();
+    await expect(nameItem, 'ArrowUp moves focus to Name').toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(nameItem).toHaveAttribute('aria-checked', 'true');
-    await expect(dateItem).toHaveAttribute('aria-checked', 'false');
-    await expect(menu).toHaveJSProperty('open', false);
-    await expect(trigger).toBeFocused();
+    await expect(nameItem, 'Enter checks Name').toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+    await expect(dateItem, 'Enter unchecks Date').toHaveAttribute(
+      'aria-checked',
+      'false'
+    );
+    await expect(menu, 'Enter closes menu').toHaveJSProperty('open', false);
+    await expect(trigger, 'Enter restores focus to trigger').toBeFocused();
   });
 });
