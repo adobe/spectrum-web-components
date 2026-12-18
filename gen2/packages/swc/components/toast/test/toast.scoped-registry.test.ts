@@ -14,17 +14,17 @@ import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 
-import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast-container/ToastQueue.js';
+import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast/ToastQueue.js';
 import { supportsScopedRegistries } from '@adobe/spectrum-wc-core/element.js';
 
 import { Button } from '../../button/Button.js';
 import { CloseButton } from '../../close-button/CloseButton.js';
 import { Icon } from '../../icon/Icon.js';
 import { Toast } from '../Toast.js';
-import { ToastContainer } from '../ToastContainer.js';
+import { ToastRegion } from '../ToastRegion.js';
 
 export default {
-  title: 'Toast container/Scoped registry tests',
+  title: 'Toast region/Scoped registry tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>
@@ -34,7 +34,7 @@ export default {
 export const ClassImportTest: Story = {
   play: () => {
     for (const tag of [
-      'swc-toast-container',
+      'swc-toast-region',
       'swc-toast',
       'swc-button',
       'swc-close-button',
@@ -54,7 +54,7 @@ export const ScopedRegistryTest: Story = {
       return;
     }
     const registry = new CustomElementRegistry();
-    ToastContainer.define(registry);
+    ToastRegion.define(registry);
     const host = document.createElement('div');
     canvasElement.append(host);
     const root = host.attachShadow({
@@ -63,19 +63,17 @@ export const ScopedRegistryTest: Story = {
     });
     ToastQueue.clear();
     try {
-      root.innerHTML = '<swc-toast-container></swc-toast-container>';
-      const container = root.querySelector<ToastContainer>(
-        'swc-toast-container'
-      )!;
-      await container.updateComplete;
+      root.innerHTML = '<swc-toast-region></swc-toast-region>';
+      const region = root.querySelector<ToastRegion>('swc-toast-region')!;
+      await region.updateComplete;
       ToastQueue.add('File saved', {
         variant: 'positive',
         actionLabel: 'Undo',
       });
 
       await waitFor(async () => {
-        await container.updateComplete;
-        const toast = container.shadowRoot?.querySelector<Toast>('swc-toast');
+        await region.updateComplete;
+        const toast = region.shadowRoot?.querySelector<Toast>('swc-toast');
         expect(toast, 'queued toast').toBeInstanceOf(Toast);
         await toast?.updateComplete;
         expect(toast?.open, 'queued toast is open').toBe(true);

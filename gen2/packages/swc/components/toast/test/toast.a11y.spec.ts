@@ -21,15 +21,13 @@ import { gotoStory } from '@swc-test-helpers/playwright';
  * .storybook/test-runner.ts). Both are included in the `test:a11y` command.
  */
 
-// TODO(SWC-2654): add expanded-view snapshots.
-
 test.describe('Toast - ARIA Snapshots', () => {
   test('open toast exposes an alertdialog with an alert and close button', async ({
     page,
   }) => {
     const root = await gotoStory(
       page,
-      'components-toast-container--toast-playground',
+      'components-toast-region--toast-playground',
       'swc-toast'
     );
     await expect(root).toMatchAriaSnapshot(`
@@ -39,30 +37,28 @@ test.describe('Toast - ARIA Snapshots', () => {
     `);
   });
 
-  // Playwright computes names without ElementInternals, so snapshots show a labeled-icon host unnamed.
+  // Playwright computes names without ElementInternals, so snapshots show a host with a status label unnamed.
   // The host's real name, which assistive technology reads, is checked from Chrome's accessibility tree below.
   test('action renders a named button between the message and close', async ({
     page,
   }) => {
     const root = await gotoStory(
       page,
-      'components-toast-container--toast-anatomy',
+      'components-toast-region--toast-anatomy',
       'swc-toast'
     );
     await expect(root).toMatchAriaSnapshot(`
       - alertdialog:
-        - alert:
-          - img "Information"
-          - text: File archived
+        - alert: Information File archived
         - button "Undo"
         - button "Close"
     `);
   });
 
-  test('icon-label overrides the default icon label', async ({ page }) => {
+  test('icon-label overrides the default status label', async ({ page }) => {
     const root = await gotoStory(
       page,
-      'components-toast-container--toast-playground',
+      'components-toast-region--toast-playground',
       'swc-toast'
     );
     await page.evaluate(async () => {
@@ -75,9 +71,7 @@ test.describe('Toast - ARIA Snapshots', () => {
     });
     await expect(root).toMatchAriaSnapshot(`
       - alertdialog:
-        - alert:
-          - img "Nouvelle version"
-          - text: File saved
+        - alert: Nouvelle version File saved
         - button "Close"
     `);
   });
@@ -87,7 +81,7 @@ test.describe('Toast - ARIA Snapshots', () => {
   }) => {
     const root = await gotoStory(
       page,
-      'components-toast-container--toast-playground',
+      'components-toast-region--toast-playground',
       'swc-toast'
     );
     await page.evaluate(async () => {
@@ -105,7 +99,7 @@ test.describe('Toast - ARIA Snapshots', () => {
     `);
   });
 
-  // Focusing the host reads its name, so read Chrome's accessibility tree to check the icon's label leads it.
+  // Focusing the host reads its name, so read Chrome's accessibility tree to check the status label leads it.
   const hostNames = async (page: Page): Promise<(string | undefined)[]> => {
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Accessibility.enable');
@@ -115,12 +109,12 @@ test.describe('Toast - ARIA Snapshots', () => {
       .map((node) => node.name?.value);
   };
 
-  test('the icon label leads the host name for each variant', async ({
+  test('the status label leads the host name for each variant', async ({
     page,
   }) => {
     await gotoStory(
       page,
-      'components-toast-container--toast-variants',
+      'components-toast-region--toast-variants',
       'swc-toast'
     );
     expect(await hostNames(page)).toEqual([
@@ -136,7 +130,7 @@ test.describe('Toast - ARIA Snapshots', () => {
   }) => {
     await gotoStory(
       page,
-      'components-toast-container--toast-playground',
+      'components-toast-region--toast-playground',
       'swc-toast'
     );
     const setIconLabel = (value: string): Promise<void> =>
@@ -163,7 +157,7 @@ test.describe('Toast - ARIA Snapshots', () => {
   }) => {
     const root = await gotoStory(
       page,
-      'components-toast-container--toast-variants',
+      'components-toast-region--toast-variants',
       'swc-toast'
     );
     await expect(root).toMatchAriaSnapshot(`
@@ -171,19 +165,13 @@ test.describe('Toast - ARIA Snapshots', () => {
         - alert: Draft moved to archive
         - button "Close"
       - alertdialog:
-        - alert:
-          - img "Information"
-          - text: A new version is available
+        - alert: Information A new version is available
         - button "Close"
       - alertdialog:
-        - alert:
-          - img "Success"
-          - text: File saved
+        - alert: Success File saved
         - button "Close"
       - alertdialog:
-        - alert:
-          - img "Error"
-          - text: File could not be saved
+        - alert: Error File could not be saved
         - button "Close"
     `);
   });
@@ -204,7 +192,7 @@ test.describe('Toast - Keyboard', () => {
   }) => {
     await gotoStory(
       page,
-      'components-toast-container--toast-anatomy',
+      'components-toast-region--toast-anatomy',
       'swc-toast'
     );
     const toast = page.locator('swc-toast');
@@ -245,7 +233,7 @@ test.describe('Toast - Reduced motion', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await gotoStory(
       page,
-      'components-toast-container--toast-playground',
+      'components-toast-region--toast-playground',
       'swc-toast'
     );
     const toast = page.locator('swc-toast');
@@ -259,7 +247,7 @@ test.describe('Toast - Reduced motion', () => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await gotoStory(
       page,
-      'components-toast-container--toast-playground',
+      'components-toast-region--toast-playground',
       'swc-toast'
     );
     const toast = page.locator('swc-toast');
