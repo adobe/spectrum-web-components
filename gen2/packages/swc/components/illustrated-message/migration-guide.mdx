@@ -4,84 +4,31 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Illustrated message migration guide
 
-Replace `<sp-illustrated-message>` with `<swc-illustrated-message>`, move heading and description content into semantic slots, and declare illustration accessibility intent on your SVG.
+Replace `<sp-illustrated-message>` with `<swc-illustrated-message>` and move `heading` and `description` content into the `heading` and `description` slots, because the attributes are removed.
 
-## Installation
+- **For:** application developers using `<sp-illustrated-message>`
+- **Time:** about 10 minutes per component
+- **Journey:** Migrate from Gen1, phase 5 of 8
+- **Before you start:** finish phases 1 to 4 of [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs)
 
-```bash
-# Remove
-yarn remove @spectrum-web-components/illustrated-message
+## Review breaking changes
 
-# Add
-yarn add @adobe/spectrum-wc
-```
-
-Update your import:
-
-```js
-// Before
-import '@spectrum-web-components/illustrated-message/sp-illustrated-message.js';
-
-// After
-import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
-```
-
-> `@adobe/spectrum-wc` is a monolithic package. Importing via subpath (e.g., `@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js`) registers and loads only that component's bundle.
-
-## What changed
-
-### Renamed
-
-| Area                  | Spectrum 1                                                               | Spectrum 2                                                                     |
-| --------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| Tag name              | `sp-illustrated-message`                                                 | `swc-illustrated-message`                                                      |
-| Package               | `@spectrum-web-components/illustrated-message`                           | `@adobe/spectrum-wc`                                                           |
-| Import                | `@spectrum-web-components/illustrated-message/sp-illustrated-message.js` | `@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js` |
-| CSS custom properties | `--mod-illustrated-message-*`                                            | `--swc-illustrated-message-*`                                                  |
-
-### Added in Spectrum 2
-
-| Addition                | Notes                                                                          |
-| ----------------------- | ------------------------------------------------------------------------------ |
-| `size` attribute        | `'s'`, `'m'` (default), `'l'`: controls illustration size and typography scale |
-| `orientation` attribute | `'vertical'` (default), `'horizontal'`: controls layout direction              |
-
-### Removed in Spectrum 2
-
-| Removed                          | Replacement                                                |
-| -------------------------------- | ---------------------------------------------------------- |
-| `heading` property/attribute     | `<h2 slot="heading">` (or `h3`–`h6` to match page outline) |
-| `description` property/attribute | `<span slot="description">`                                |
-| Shadow DOM always renders `<h2>` | Consumer provides the heading element at the correct level |
+| What changed            | Before                                                                   | After                                                                          | Action                                                                  |
+| ----------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Tag                     | `<sp-illustrated-message>`                                               | `<swc-illustrated-message>`                                                    | Rename the tag                                                          |
+| Import path             | `@spectrum-web-components/illustrated-message/sp-illustrated-message.js` | `@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js` | Update the import                                                       |
+| `heading` attribute     | `heading="..."`                                                          | `<h2 slot="heading">`                                                          | Move the text into a heading element in the `heading` slot              |
+| `description` attribute | `description="..."`                                                      | `<span slot="description">`                                                    | Move the text into the `description` slot                               |
+| `heading` slot content  | Any element                                                              | A single `h2` to `h6`                                                          | Use the heading level that fits your page outline                       |
+| Custom properties       | `--mod-illustrated-message-*`                                            | `--swc-illustrated-message-*`                                                  | Replace each override with its `--swc-illustrated-message-*` equivalent |
 
 ## Update your code
 
-### 1. Update the import
-
-```ts
-// Before
-import '@spectrum-web-components/illustrated-message/sp-illustrated-message.js';
-
-// After
-import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
-```
-
-### 2. Rename the tag
-
 ```html
 <!-- Before -->
-<sp-illustrated-message>...</sp-illustrated-message>
-
-<!-- After -->
-<swc-illustrated-message>...</swc-illustrated-message>
-```
-
-### 3. Replace attributes with slots and provide a heading element
-
-The `heading` and `description` properties are removed. Move their content into named slots. The heading slot now requires a real heading element (`<h2>`–`<h6>`); choose the level that fits your page outline.
-
-```html
-<!-- Before (using deprecated attributes) -->
+<script type="module">
+  import '@spectrum-web-components/illustrated-message/sp-illustrated-message.js';
+</script>
 <sp-illustrated-message
   heading="No results found"
   description="Try adjusting your search or filters."
@@ -90,6 +37,9 @@ The `heading` and `description` properties are removed. Move their content into 
 </sp-illustrated-message>
 
 <!-- After -->
+<script type="module">
+  import '@adobe/spectrum-wc/components/illustrated-message/swc-illustrated-message.js';
+</script>
 <swc-illustrated-message>
   <svg aria-hidden="true">...</svg>
   <h2 slot="heading">No results found</h2>
@@ -97,116 +47,45 @@ The `heading` and `description` properties are removed. Move their content into 
 </swc-illustrated-message>
 ```
 
-If you were already using the `heading` slot with a non-heading element, replace it with the appropriate `<h2>`–`<h6>`:
+## Update style overrides
 
-```html
-<!-- Before (arbitrary element in heading slot) -->
-<sp-illustrated-message>
-  <span slot="heading">No results found</span>
-</sp-illustrated-message>
+> ⚠️ **Important:** `--mod-illustrated-message-*` overrides don't apply to `<swc-illustrated-message>`. Replace each one with its `--swc-illustrated-message-*` equivalent.
 
-<!-- After -->
-<swc-illustrated-message>
-  <h2 slot="heading">No results found</h2>
-</swc-illustrated-message>
-```
+| Spectrum 1 property                                 | Spectrum 2 property                                 |
+| --------------------------------------------------- | --------------------------------------------------- |
+| `--mod-illustrated-message-content-maximum-width`   | `--swc-illustrated-message-max-inline-size`         |
+| `--mod-illustrated-message-illustration-color`      | `--swc-illustrated-message-illustration-color`      |
+| `--mod-illustrated-message-title-font-size`         | `--swc-illustrated-message-heading-font-size`       |
+| `--mod-illustrated-message-title-line-height`       | `--swc-illustrated-message-heading-line-height`     |
+| `--mod-illustrated-message-description-font-size`   | `--swc-illustrated-message-description-font-size`   |
+| `--mod-illustrated-message-description-line-height` | `--swc-illustrated-message-description-line-height` |
+| Every other `--mod-illustrated-message-*`           | No replacement                                      |
 
-### 4. Declare accessibility intent on your SVG
+For details, see the API table on [Illustrated message](/docs/components-illustrated-message--docs). Do not style internal classes, `--_swc-illustrated-message-*` properties, or shadow DOM, because they change without notice.
 
-Spectrum 1 managed illustration accessibility internally. Spectrum 2 requires you to declare it on the element. Add `aria-hidden="true"` to decorative illustrations, or `role="img"` and `aria-label` to informative ones.
+## Check accessibility
 
-```html
-<!-- Before (no aria attributes needed) -->
-<sp-illustrated-message>
-  <svg>...</svg>
-</sp-illustrated-message>
+- Choose the heading level for your page outline, because the component no longer renders its own `<h2>`.
+- Add `aria-hidden="true"` to a decorative illustration, or `role="img"` and `aria-label` to an informative one.
+- Give any link or button in the description a visible label or `aria-label`.
 
-<!-- After (decorative illustration) -->
-<swc-illustrated-message>
-  <svg aria-hidden="true">...</svg>
-  <h2 slot="heading">No results found</h2>
-</swc-illustrated-message>
+## Adopt new features
 
-<!-- After (informative illustration, image conveys meaning beyond the text) -->
-<swc-illustrated-message>
-  <svg role="img" aria-label="A magnifying glass showing no results">...</svg>
-  <h2 slot="heading">No results found</h2>
-</swc-illustrated-message>
-```
+| Feature        | What it does                                          |
+| -------------- | ----------------------------------------------------- |
+| `size`         | Sets `s`, `m` (default), or `l`                       |
+| `orientation`  | Sets `vertical` (default) or `horizontal` layout      |
+| `actions` slot | Holds buttons or links, and passes its `size` to them |
 
-### 5. (Optional) Adopt `size` and `orientation`
+To use them, see [Illustrated message](/docs/components-illustrated-message--docs).
 
-```html
-<!-- Size: s | m (default) | l -->
-<swc-illustrated-message size="l">...</swc-illustrated-message>
+## Troubleshooting
 
-<!-- Orientation: vertical (default) | horizontal -->
-<swc-illustrated-message orientation="horizontal">...</swc-illustrated-message>
-```
+| Symptom                                    | Cause                                                       | Fix                                                      |
+| ------------------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------- |
+| The heading and description don't show     | `heading` and `description` attributes aren't read          | Move the text into the `heading` and `description` slots |
+| A warning says the heading slot is invalid | The `heading` slot holds an element other than `h2` to `h6` | Use a single `h2` to `h6`                                |
 
-## Accessibility
+## Next step
 
-- **Heading level:** Always provide a heading element at the level that matches your page outline; do not default to `<h2>` everywhere. See [step 3](#3-replace-attributes-with-slots-and-provide-a-heading-element).
-- **Illustration:** Every SVG must have either `aria-hidden="true"` (decorative) or `role="img"` plus `aria-label` (informative). Omitting both leaves the illustration with an ambiguous accessible role. See [step 4](#4-declare-accessibility-intent-on-your-svg).
-- **Description links and buttons:** Any interactive elements slotted into `description` must have a visible label or `aria-label`.
-
-## Styling
-
-Spectrum 2 uses a different custom property prefix. Your Spectrum 1 overrides will not apply.
-
-{/* @todo Replace the inline-styled callouts in this section with `<swc-inline-alert>` once it is migrated to Spectrum 2. */}
-
-<div
-  style={{
-    borderLeft: '4px solid #dba842',
-    background: 'rgba(219, 168, 66, 0.12)',
-    padding: '12px 16px',
-    margin: '16px 0',
-    borderRadius: '4px',
-  }}
->
-  <strong>⚠️ Breaking change.</strong> Spectrum 1{' '}
-  <code>{'--mod-illustrated-message-*'}</code> properties{' '}
-  <strong>do not apply</strong> to <code>{'<swc-illustrated-message>'}</code>.
-  Remove or replace every <code>{'--mod-illustrated-message-*'}</code> override
-  with the <code>{'--swc-illustrated-message-*'}</code> equivalents below. Not
-  every Spectrum 1 property has a 1:1 replacement, so read the list below
-  carefully.
-</div>
-
-| Custom property                                      | Description                                                   | Notes                                                                |
-| ---------------------------------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `--swc-illustrated-message-max-inline-size`          | Maximum inline size of the component                          |                                                                      |
-| `--swc-illustrated-message-illustration-size`        | Square size of the illustration (width and height)            | Defaults to 96px for `size="s"` and `size="m"`, 160px for `size="l"` |
-| `--swc-illustrated-message-illustration-inline-size` | Illustration inline size override                             | Falls back to `--swc-illustrated-message-illustration-size`          |
-| `--swc-illustrated-message-illustration-block-size`  | Illustration block size override                              | Falls back to `--swc-illustrated-message-illustration-size`          |
-| `--swc-illustrated-message-illustration-color`       | Color applied to the SVG illustration via `currentcolor`      |                                                                      |
-| `--swc-illustrated-message-illustration-to-content`  | Gap between the illustration and the heading/description area |                                                                      |
-| `--swc-illustrated-message-heading-font-size`        | Font size of the heading                                      |                                                                      |
-| `--swc-illustrated-message-heading-line-height`      | Line height of the heading                                    |                                                                      |
-| `--swc-illustrated-message-description-font-size`    | Font size of the description                                  |                                                                      |
-| `--swc-illustrated-message-description-line-height`  | Line height of the description                                |                                                                      |
-
-<div
-  style={{
-    borderLeft: '4px solid #e34850',
-    background: 'rgba(227, 72, 80, 0.10)',
-    padding: '12px 16px',
-    margin: '16px 0',
-    borderRadius: '4px',
-  }}
->
-  <strong>🚫 Do not target internals.</strong> Internal classes,{' '}
-  <code>{'--_swc-illustrated-message-*'}</code> private properties, and shadow
-  DOM are <strong>not public API</strong>. Styling applied to them will break
-  without warning on minor releases.
-</div>
-
-## Checklist
-
-- [ ] Remove `@spectrum-web-components/illustrated-message` and import from `@adobe/spectrum-wc` instead
-- [ ] Replace `sp-illustrated-message` with `swc-illustrated-message`
-- [ ] Replace `heading` and `description` attributes with `<h2>`–`<h6 slot="heading">` and `<span slot="description">`
-- [ ] Update any existing `heading` slot content from arbitrary elements to `<h2>`–`<h6>`
-- [ ] Add `aria-hidden="true"` (decorative) or `role="img"` + `aria-label` (informative) to every slotted SVG
-- [ ] Replace `--mod-illustrated-message-*` CSS overrides with `--swc-illustrated-message-*` equivalents
+Return to [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs) and replace your next component.
