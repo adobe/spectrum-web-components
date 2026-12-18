@@ -13,6 +13,51 @@
 import { expect, test } from '@playwright/test';
 import { gotoStory } from '@swc-test-helpers/playwright';
 
+test.describe('Radio group - Supporting text focus', () => {
+  for (const { slot, story, selector } of [
+    {
+      slot: 'description',
+      story: 'anatomy',
+      selector: '.swc-FormFieldDescription',
+    },
+    {
+      slot: 'error-text',
+      story: 'invalid',
+      selector: '.swc-FormFieldErrorText',
+    },
+  ]) {
+    test(`${slot} keeps wrapper focus without an outline and preserves link indicators`, async ({
+      page,
+    }) => {
+      const root = await gotoStory(
+        page,
+        `components-radio-group--${story}`,
+        'swc-radio-group'
+      );
+      const group = root.locator('swc-radio-group').first();
+      const message = group.locator(selector);
+      const content = group.locator(`[slot="${slot}"]`).first();
+      await content.evaluate((content) => {
+        const link = document.createElement('a');
+        link.href = '#supporting-help';
+        link.tabIndex = 0;
+        link.textContent = 'Supporting link';
+        content.append(' ', link);
+      });
+
+      await page.keyboard.press('Tab');
+      await message.focus();
+      await expect(message).toBeFocused();
+      await expect(message).toHaveCSS('outline-style', 'none');
+
+      await page.keyboard.press('Tab');
+      const link = content.getByRole('link', { name: 'Supporting link' });
+      await expect(link).toBeFocused();
+      await expect(link).not.toHaveCSS('outline-style', 'none');
+    });
+  }
+});
+
 test.describe('Radio group - ARIA snapshots', () => {
   test('group and radio items expose their accessible structure', async ({
     page,
