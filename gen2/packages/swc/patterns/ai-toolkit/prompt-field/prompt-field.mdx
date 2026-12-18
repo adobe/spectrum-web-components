@@ -41,6 +41,33 @@ Every layer derives from a single hue, so overriding `--swc-prompt-field-brand-c
 
 <Canvas of={PromptFieldStories.Variant} />
 
+### Outer ring
+
+Set `hide-outer-ring` (the `hideOuterRing` Boolean property) to remove only the decorative wrapper's padding, gradient background, and shadow. It defaults to `false`; omit the attribute or set the property to `false` to restore the variant's outer treatment, including the subtle variant's hover ring.
+
+This option does not change size. Medium retains its typography, card padding, action-button size, 24px card radius, background wash, and generating glow. Small already omits the outer ring and keeps its tighter radius and suppressed generating glow with either value. Focus, high-contrast and forced-colors boundaries, and file-drop feedback remain available.
+
+```html
+<swc-prompt-field
+  size="m"
+  variant="balanced"
+  hide-outer-ring
+  accessible-label="AI prompt"
+  value="Summarize the API changes in this branch."
+>
+  <p slot="legal" class="swc-Typography--links">
+    Responses are generated using AI, and may be inaccurate. Check before using.
+    <a
+      href="https://www.adobe.com/legal/licenses-terms/adobe-gen-ai-user-guidelines.html"
+    >
+      AI User Guidelines
+    </a>
+  </p>
+</swc-prompt-field>
+```
+
+<Canvas of={PromptFieldStories.OuterRing} />
+
 ### Status indicator
 
 A pixel loader sits at the start of the input row. It rests on a settled frame while idle and animates while **`generating`**. A single **`loader`** attribute sets its artwork, passed straight through to `swc-pixel-loader`:
