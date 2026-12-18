@@ -12,7 +12,7 @@
 
 import type { ReactiveController, ReactiveElement } from 'lit';
 
-import { focusableSelector } from '@adobe/spectrum-wc-core/utils/index.js';
+import { focusableSelector } from '@adobe/spectrum-wc-core/utils.js';
 
 /**
  * Whether `root` may hold a focusable element, looking into nested open
