@@ -276,6 +276,7 @@ test('an arrival while expanded exposes only its inner alert without moving focu
   await expect(
     dialog.getByRole('gridcell').first().getByRole('button', { name: 'Close' })
   ).toBeVisible();
+  await page.clock.resume();
   await dialog.getByRole('button', { name: 'Collapse' }).click();
   const collapsed = page.getByRole('region');
   await expect(collapsed.getByRole('alertdialog')).toHaveAttribute(
@@ -552,7 +553,7 @@ test.describe('Toast region - Motion', () => {
       sampleExpand(page),
       page.getByRole('button', { name: 'Show all' }).click(),
     ]);
-    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByRole('alertdialog')).toBeVisible();
     expect(sample.settled, 'the expand fades ran and finished').toBe(true);
     expect(sample.moved, 'toasts with a move animation on any frame').toBe(0);
   });

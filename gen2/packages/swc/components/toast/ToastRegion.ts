@@ -734,8 +734,14 @@ export class ToastRegion extends ToastRegionBase {
           ${repeat(
             this._toasts,
             ([key]) => key,
-            ([, toast]) => html`
-              <div class="swc-ToastRegion-row" role="row">${toast}</div>
+            ([key, toast]) => html`
+              <div
+                class="swc-ToastRegion-row"
+                role="row"
+                aria-hidden=${ToastQueue.isClosing(key) ? 'true' : nothing}
+              >
+                ${toast}
+              </div>
             `
           )}
         </div>

@@ -298,9 +298,13 @@
 .swc-ToastRegion-row {
   --swc-toast-focus-indicator-color: token("static-white-focus-indicator-color");
 
-  display: grid;
+  /* Keep the semantic row from changing the list's flex layout or motion measurements. */
+  display: contents;
+}
+
+.swc-ToastRegion-row > :where(swc-toast) {
   flex-shrink: 0;
-  align-self: stretch;
+  place-self: stretch;
   filter: none;
 
   /* Keeps a closing toast rendered for its slide out, as in the stack. */
@@ -310,12 +314,8 @@
 }
 
 /* While collapsing, the front toast takes the stack's elevated shadow, so the stack that replaces the view looks the same. */
-.swc-ToastRegion-list > :where(swc-toast.swc-ToastRegion-front) {
+.swc-ToastRegion-row > :where(swc-toast.swc-ToastRegion-front) {
   filter: drop-shadow(0 4px 12px token("drop-shadow-ambient-color")) drop-shadow(0 2px 6px token("drop-shadow-transition-color")) drop-shadow(0 0 2px token("drop-shadow-elevated-key-color"));
-}
-
-.swc-ToastRegion-row > :where(swc-toast) {
-  place-self: stretch;
 }
 
 .swc-ToastRegion-controls {
@@ -385,7 +385,7 @@
 
   /* Keeps a closing toast rendered for its fade out; nothing else transitions. */
   .swc-ToastRegion > :where(swc-toast),
-  .swc-ToastRegion-list > :where(swc-toast) {
+  .swc-ToastRegion-row > :where(swc-toast) {
     transition: display token("animation-duration-800") allow-discrete;
   }
 
