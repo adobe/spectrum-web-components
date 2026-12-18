@@ -57,3 +57,5 @@ Accumulated lessons from working sessions on this project. Grouped by category. 
 
 - **Reuse shared VRT helpers**: Before writing popover-opening or layout scaffolding in a component's `.vrt.ts` file, check sibling components for shared helpers (for example `gen2/packages/swc/components/menu/test/vrt/menu-vrt-helpers.ts`) and import `createOpenPlay`, `menuVrtParameters`, and `vrtPage` instead of duplicating them.
 - **Use section separators in `.test.ts` files**: Separate test helpers (`// ─── Test helpers ───`) and each exported test story (`// ──────\n// TEST: <Topic>\n// ──────`) to match existing gen2 suites such as `menu-item.test.ts`.
+- **Add failure messages to every `expect()` call**: In both `.test.ts` (Vitest/Storybook) and `.a11y.spec.ts` (Playwright) files, pass a clear second-argument failure message to every `expect(actual, 'description')` assertion.
+- **Query custom elements with `getComponent` / `getComponents`**: In `.test.ts` play functions, use `getComponent` and `getComponents` from `@swc-test-helpers/dom` instead of raw `canvasElement.querySelector` / `querySelectorAll` so every queried custom element awaits upgrade and `updateComplete`.
