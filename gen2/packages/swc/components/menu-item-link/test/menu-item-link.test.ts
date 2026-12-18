@@ -12,7 +12,11 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import {
+  getComponent,
+  getComponents,
+  withWarningSpy,
+} from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { Menu } from '@adobe/spectrum-wc/components/menu.js';
@@ -99,26 +103,61 @@ export const DefaultsAndSemanticsTest: Story = {
     await step(
       'places role="menuitem" on the internal anchor, not the host',
       () => {
-        expect(item.getAttribute('role')).toBeNull();
-        expect(item.getAttribute('tabindex')).toBeNull();
-        expect(anchor).toBeInstanceOf(HTMLAnchorElement);
-        expect(anchor.getAttribute('role')).toBe('menuitem');
-        expect(anchor.getAttribute('tabindex')).toBe('0');
+        expect(item.getAttribute('role'), 'host has no ARIA role').toBeNull();
+        expect(
+          item.getAttribute('tabindex'),
+          'host has no tabindex'
+        ).toBeNull();
+        expect(
+          anchor,
+          'focusElement is a native anchor element'
+        ).toBeInstanceOf(HTMLAnchorElement);
+        expect(
+          anchor.getAttribute('role'),
+          'internal anchor carries role="menuitem"'
+        ).toBe('menuitem');
+        expect(
+          anchor.getAttribute('tabindex'),
+          'first link anchor receives roving tabindex="0"'
+        ).toBe('0');
       }
     );
 
     await step('forwards native link attributes to the internal anchor', () => {
-      expect(item.size).toBe('m');
-      expect(item.disabled).toBe(false);
-      expect(item.current).toBe(false);
-      expect(item.hideLinkOutIcon).toBe(false);
-      expect(anchor.getAttribute('href')).toBe('#docs');
-      expect(anchor.getAttribute('target')).toBe('_blank');
-      expect(anchor.getAttribute('rel')).toBe('noopener noreferrer');
-      expect(anchor.getAttribute('download')).toBe('guide.pdf');
-      expect(anchor.getAttribute('referrerpolicy')).toBe('no-referrer');
-      expect(anchor.getAttribute('hreflang')).toBe('en');
-      expect(anchor.getAttribute('ping')).toBe('https://example.com/ping');
+      expect(item.size, 'default size is m').toBe('m');
+      expect(item.disabled, 'default disabled is false').toBe(false);
+      expect(item.current, 'default current is false').toBe(false);
+      expect(item.hideLinkOutIcon, 'default hideLinkOutIcon is false').toBe(
+        false
+      );
+      expect(
+        anchor.getAttribute('href'),
+        'href forwards to internal anchor'
+      ).toBe('#docs');
+      expect(
+        anchor.getAttribute('target'),
+        'target forwards to internal anchor'
+      ).toBe('_blank');
+      expect(
+        anchor.getAttribute('rel'),
+        'rel forwards to internal anchor'
+      ).toBe('noopener noreferrer');
+      expect(
+        anchor.getAttribute('download'),
+        'download forwards to internal anchor'
+      ).toBe('guide.pdf');
+      expect(
+        anchor.getAttribute('referrerpolicy'),
+        'referrerpolicy forwards to internal anchor'
+      ).toBe('no-referrer');
+      expect(
+        anchor.getAttribute('hreflang'),
+        'hreflang forwards to internal anchor'
+      ).toBe('en');
+      expect(
+        anchor.getAttribute('ping'),
+        'ping forwards to internal anchor'
+      ).toBe('https://example.com/ping');
     });
 
     await step('wires label and description references onto the anchor', () => {
@@ -129,9 +168,18 @@ export const DefaultsAndSemanticsTest: Story = {
         ariaLabelledByElements?: readonly Element[] | null;
         ariaDescribedByElements?: readonly Element[] | null;
       };
-      expect(refs.ariaLabelledByElements).toEqual([label]);
-      expect(refs.ariaDescribedByElements).toEqual([description, secondary]);
-      expect(item.labelText).toBe('Documentation');
+      expect(
+        refs.ariaLabelledByElements,
+        'anchor ariaLabelledByElements references label slot'
+      ).toEqual([label]);
+      expect(
+        refs.ariaDescribedByElements,
+        'anchor ariaDescribedByElements references description then secondary'
+      ).toEqual([description, secondary]);
+      expect(
+        item.labelText,
+        'labelText returns trimmed text of label slot'
+      ).toBe('Documentation');
     });
   },
 };
@@ -160,23 +208,37 @@ export const LinkOutAndCurrentTest: Story = {
     </swc-menu>
   `,
   play: async ({ canvasElement, step }) => {
-    const items = Array.from(
-      canvasElement.querySelectorAll<MenuItemLink>('swc-menu-item-link')
+    const [home, adobe, spectrum] = await getComponents<MenuItemLink>(
+      canvasElement,
+      'swc-menu-item-link'
     );
-    await Promise.all(items.map((el) => el.updateComplete));
-    const [home, adobe, spectrum] = items;
 
     await step(
       'sets aria-current="page" on the anchor when current is true',
       async () => {
-        expect(home.getAttribute('aria-current')).toBeNull();
-        expect(home.focusElement?.getAttribute('aria-current')).toBe('page');
-        expect(home.focusElement?.getAttribute('aria-checked')).toBeNull();
-        expect(home.focusElement?.getAttribute('aria-selected')).toBeNull();
+        expect(
+          home.getAttribute('aria-current'),
+          'host does not carry aria-current'
+        ).toBeNull();
+        expect(
+          home.focusElement?.getAttribute('aria-current'),
+          'anchor exposes aria-current="page" when current is true'
+        ).toBe('page');
+        expect(
+          home.focusElement?.getAttribute('aria-checked'),
+          'current link does not set aria-checked'
+        ).toBeNull();
+        expect(
+          home.focusElement?.getAttribute('aria-selected'),
+          'current link does not set aria-selected'
+        ).toBeNull();
 
         home.current = false;
         await home.updateComplete;
-        expect(home.focusElement?.getAttribute('aria-current')).toBeNull();
+        expect(
+          home.focusElement?.getAttribute('aria-current'),
+          'clearing current removes aria-current from anchor'
+        ).toBeNull();
       }
     );
 
@@ -184,19 +246,30 @@ export const LinkOutAndCurrentTest: Story = {
       'renders decorative link-out icon and accessible new-tab description for target="_blank"',
       async () => {
         expect(
-          home.shadowRoot?.querySelector('.swc-MenuItemLink-decorator')
+          home.shadowRoot?.querySelector('.swc-MenuItemLink-decorator'),
+          'same-tab link renders no link-out decorator'
         ).toBeNull();
 
         const decorator = adobe.shadowRoot?.querySelector(
           '.swc-MenuItemLink-decorator'
         );
-        expect(decorator).not.toBeNull();
-        expect(decorator?.getAttribute('aria-hidden')).toBe('true');
+        expect(
+          decorator,
+          'target="_blank" link renders link-out decorator'
+        ).not.toBeNull();
+        expect(
+          decorator?.getAttribute('aria-hidden'),
+          'link-out decorator is aria-hidden'
+        ).toBe('true');
         const icon = decorator?.querySelector('swc-ui-icon');
-        expect(icon?.getAttribute('icon')).toBe('link-out');
+        expect(
+          icon?.getAttribute('icon'),
+          'decorator uses link-out UI icon'
+        ).toBe('link-out');
 
         expect(
-          spectrum.shadowRoot?.querySelector('.swc-MenuItemLink-decorator')
+          spectrum.shadowRoot?.querySelector('.swc-MenuItemLink-decorator'),
+          'hide-link-out-icon suppresses decorator'
         ).toBeNull();
 
         const adobeRefs = adobe.focusElement as HTMLAnchorElement & {
@@ -206,26 +279,37 @@ export const LinkOutAndCurrentTest: Story = {
           ariaDescribedByElements?: readonly Element[] | null;
         };
         expect(
-          adobeRefs.ariaDescribedByElements?.map((el) => el.textContent?.trim())
+          adobeRefs.ariaDescribedByElements?.map((el) =>
+            el.textContent?.trim()
+          ),
+          'target="_blank" link wires accessible new-tab description'
         ).toEqual(['Opens in a new tab']);
         expect(
           spectrumRefs.ariaDescribedByElements?.map((el) =>
             el.textContent?.trim()
-          )
+          ),
+          'hide-link-out-icon link still exposes accessible new-tab description'
         ).toEqual(['Opens in a new tab']);
 
         adobe.hideLinkOutIcon = true;
         await adobe.updateComplete;
         expect(
-          adobe.shadowRoot?.querySelector('.swc-MenuItemLink-decorator')
+          adobe.shadowRoot?.querySelector('.swc-MenuItemLink-decorator'),
+          'toggling hideLinkOutIcon removes decorator'
         ).toBeNull();
         expect(
-          adobeRefs.ariaDescribedByElements?.map((el) => el.textContent?.trim())
+          adobeRefs.ariaDescribedByElements?.map((el) =>
+            el.textContent?.trim()
+          ),
+          'toggling hideLinkOutIcon keeps accessible new-tab description'
         ).toEqual(['Opens in a new tab']);
 
         adobe.target = '_self';
         await adobe.updateComplete;
-        expect(adobeRefs.ariaDescribedByElements).toBeNull();
+        expect(
+          adobeRefs.ariaDescribedByElements,
+          'changing target away from _blank clears new-tab description'
+        ).toBeNull();
       }
     );
   },
@@ -249,10 +333,14 @@ export const DisabledLinkTest: Story = {
   `,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
-    const items = Array.from(
-      canvasElement.querySelectorAll<MenuItemLink>('swc-menu-item-link')
+    const trigger = await getComponent<HTMLElement>(
+      canvasElement,
+      'swc-button'
     );
-    await Promise.all(items.map((el) => el.updateComplete));
+    const items = await getComponents<MenuItemLink>(
+      canvasElement,
+      'swc-menu-item-link'
+    );
     const disabledItem = items[1];
     const disabledAnchor = disabledItem.focusElement!;
 
@@ -270,20 +358,34 @@ export const DisabledLinkTest: Story = {
     await step(
       'exposes aria-disabled="true" and omits href on the anchor',
       () => {
-        expect(disabledItem.getAttribute('aria-disabled')).toBeNull();
-        expect(disabledAnchor.getAttribute('aria-disabled')).toBe('true');
-        expect(disabledAnchor.hasAttribute('href')).toBe(false);
+        expect(
+          disabledItem.getAttribute('aria-disabled'),
+          'host does not carry aria-disabled'
+        ).toBeNull();
+        expect(
+          disabledAnchor.getAttribute('aria-disabled'),
+          'disabled anchor exposes aria-disabled="true"'
+        ).toBe('true');
+        expect(
+          disabledAnchor.hasAttribute('href'),
+          'disabled anchor omits href'
+        ).toBe(false);
       }
     );
 
     await step(
       'stays discoverable via arrows but blocks click, auxclick, Enter, and Space',
       async () => {
-        await userEvent.click(canvasElement.querySelector('swc-button')!);
-        await waitFor(() => expect(menu.open).toBe(true));
+        await userEvent.click(trigger);
+        await waitFor(() =>
+          expect(menu.open, 'clicking trigger opens the menu').toBe(true)
+        );
 
         pressFromActiveElement('ArrowDown');
-        expect(getActiveElement()).toBe(disabledAnchor);
+        expect(
+          getActiveElement(),
+          'ArrowDown moves focus to the disabled link anchor'
+        ).toBe(disabledAnchor);
 
         disabledAnchor.click();
         const auxEvent = new MouseEvent('auxclick', {
@@ -296,12 +398,23 @@ export const DisabledLinkTest: Story = {
         const enterEvent = pressFromActiveElement('Enter');
         const spaceEvent = pressFromActiveElement(' ');
 
-        expect(auxEvent.defaultPrevented).toBe(true);
-        expect(enterEvent.defaultPrevented).toBe(true);
-        expect(spaceEvent.defaultPrevented).toBe(true);
-        expect(clicks).toBe(0);
-        expect(auxclicks).toBe(0);
-        expect(menu.open).toBe(true);
+        expect(
+          auxEvent.defaultPrevented,
+          'disabled link prevents default on auxclick'
+        ).toBe(true);
+        expect(
+          enterEvent.defaultPrevented,
+          'disabled link prevents default on Enter'
+        ).toBe(true);
+        expect(
+          spaceEvent.defaultPrevented,
+          'disabled link prevents default on Space'
+        ).toBe(true);
+        expect(clicks, 'disabled link blocks click listeners').toBe(0);
+        expect(auxclicks, 'disabled link blocks auxclick listeners').toBe(0);
+        expect(menu.open, 'activating disabled link keeps menu open').toBe(
+          true
+        );
       }
     );
 
@@ -310,8 +423,14 @@ export const DisabledLinkTest: Story = {
       async () => {
         disabledItem.disabled = false;
         await disabledItem.updateComplete;
-        expect(disabledAnchor.getAttribute('aria-disabled')).toBeNull();
-        expect(disabledAnchor.getAttribute('href')).toBe('#notes');
+        expect(
+          disabledAnchor.getAttribute('aria-disabled'),
+          're-enabling clears aria-disabled on anchor'
+        ).toBeNull();
+        expect(
+          disabledAnchor.getAttribute('href'),
+          're-enabling restores href on anchor'
+        ).toBe('#notes');
 
         disabledAnchor.dispatchEvent(
           new MouseEvent('auxclick', {
@@ -321,7 +440,10 @@ export const DisabledLinkTest: Story = {
             cancelable: true,
           })
         );
-        expect(auxclicks).toBe(1);
+        expect(
+          auxclicks,
+          'enabled link allows auxclick to reach listener'
+        ).toBe(1);
       }
     );
   },
@@ -346,16 +468,18 @@ export const ActivationAndMenuIntegrationTest: Story = {
   `,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
-    const trigger = canvasElement.querySelector('swc-button')!;
-    const commandItem = canvasElement.querySelector<MenuItem>('swc-menu-item')!;
-    const [docsLink, supportLink] = Array.from(
-      canvasElement.querySelectorAll<MenuItemLink>('swc-menu-item-link')
+    const trigger = await getComponent<HTMLElement>(
+      canvasElement,
+      'swc-button'
     );
-    await Promise.all([
-      commandItem.updateComplete,
-      docsLink.updateComplete,
-      supportLink.updateComplete,
-    ]);
+    const commandItem = await getComponent<MenuItem>(
+      canvasElement,
+      'swc-menu-item'
+    );
+    const [docsLink, supportLink] = await getComponents<MenuItemLink>(
+      canvasElement,
+      'swc-menu-item-link'
+    );
 
     let docsClicks = 0;
     docsLink.addEventListener('click', (event) => {
@@ -370,13 +494,16 @@ export const ActivationAndMenuIntegrationTest: Story = {
     });
 
     await step('propagates menu size onto link items', async () => {
-      expect(docsLink.size).toBe('l');
-      expect(supportLink.size).toBe('l');
+      expect(docsLink.size, 'docs link inherits initial menu size l').toBe('l');
+      expect(
+        supportLink.size,
+        'support link inherits initial menu size l'
+      ).toBe('l');
 
       for (const size of MENU_ITEM_VALID_SIZES) {
         menu.size = size;
         await menu.updateComplete;
-        expect(docsLink.size).toBe(size);
+        expect(docsLink.size, `docs link updates to size ${size}`).toBe(size);
       }
       menu.size = 'm';
       await menu.updateComplete;
@@ -386,22 +513,44 @@ export const ActivationAndMenuIntegrationTest: Story = {
       'roving tabindex and arrow navigation reach internal anchors alongside command items',
       async () => {
         await userEvent.click(trigger);
-        await waitFor(() => expect(menu.open).toBe(true));
-        await waitFor(() => expect(getActiveElement()).toBe(commandItem));
+        await waitFor(() =>
+          expect(menu.open, 'clicking trigger opens the menu').toBe(true)
+        );
+        await waitFor(() =>
+          expect(
+            getActiveElement(),
+            'opening menu focuses first command item'
+          ).toBe(commandItem)
+        );
 
         pressFromActiveElement('ArrowDown');
-        expect(getActiveElement()).toBe(docsLink.focusElement);
-        expect(docsLink.focusElement?.tabIndex).toBe(0);
-        expect(commandItem.tabIndex).toBe(-1);
+        expect(
+          getActiveElement(),
+          'ArrowDown moves focus to docs link anchor'
+        ).toBe(docsLink.focusElement);
+        expect(
+          docsLink.focusElement?.tabIndex,
+          'focused link anchor has roving tabIndex 0'
+        ).toBe(0);
+        expect(
+          commandItem.tabIndex,
+          'previous command item gets roving tabIndex -1'
+        ).toBe(-1);
 
         // Updating a reactive property must not reset the roving tabindex.
         docsLink.current = true;
         await docsLink.updateComplete;
-        expect(docsLink.focusElement?.tabIndex).toBe(0);
+        expect(
+          docsLink.focusElement?.tabIndex,
+          'reactive property update preserves roving tabIndex 0'
+        ).toBe(0);
 
         // Typeahead matches labelText and moves focus to Support's anchor.
         pressFromActiveElement('s');
-        expect(getActiveElement()).toBe(supportLink.focusElement);
+        expect(
+          getActiveElement(),
+          'typeahead focuses Support link anchor'
+        ).toBe(supportLink.focusElement);
       }
     );
 
@@ -409,9 +558,16 @@ export const ActivationAndMenuIntegrationTest: Story = {
       'Space prevents scroll, activates anchor once, and closes the menu',
       async () => {
         const spaceDown = pressFromActiveElement(' ');
-        expect(spaceDown.defaultPrevented).toBe(true);
-        expect(supportClicks).toBe(1);
-        await waitFor(() => expect(menu.open).toBe(false));
+        expect(
+          spaceDown.defaultPrevented,
+          'Space prevents page scrolling'
+        ).toBe(true);
+        expect(supportClicks, 'Space activates enabled link anchor once').toBe(
+          1
+        );
+        await waitFor(() =>
+          expect(menu.open, 'Space activation closes the menu').toBe(false)
+        );
       }
     );
 
@@ -419,19 +575,36 @@ export const ActivationAndMenuIntegrationTest: Story = {
       'Enter does not preventDefault on an enabled link anchor and does not synthesize a second click',
       async () => {
         await userEvent.click(trigger);
-        await waitFor(() => expect(menu.open).toBe(true));
-        await waitFor(() => expect(getActiveElement()).toBe(commandItem));
+        await waitFor(() =>
+          expect(menu.open, 'reopening menu sets open to true').toBe(true)
+        );
+        await waitFor(() =>
+          expect(
+            getActiveElement(),
+            'reopening menu focuses first command item'
+          ).toBe(commandItem)
+        );
 
         pressFromActiveElement('ArrowDown');
-        expect(getActiveElement()).toBe(docsLink.focusElement);
+        expect(getActiveElement(), 'ArrowDown focuses docs link anchor').toBe(
+          docsLink.focusElement
+        );
 
         const enterDown = pressFromActiveElement('Enter');
-        expect(enterDown.defaultPrevented).toBe(false);
-        expect(docsClicks).toBe(0);
+        expect(
+          enterDown.defaultPrevented,
+          'Enter does not preventDefault on an enabled link anchor'
+        ).toBe(false);
+        expect(
+          docsClicks,
+          'synthetic Enter does not dispatch an extra synthetic click'
+        ).toBe(0);
 
         docsLink.focusElement!.click();
-        expect(docsClicks).toBe(1);
-        await waitFor(() => expect(menu.open).toBe(false));
+        expect(docsClicks, 'anchor click activates link once').toBe(1);
+        await waitFor(() =>
+          expect(menu.open, 'anchor click closes the menu').toBe(false)
+        );
       }
     );
 
@@ -439,17 +612,30 @@ export const ActivationAndMenuIntegrationTest: Story = {
       'pointermove sets pointer-focus on the row host and keydown clears it',
       async () => {
         await userEvent.click(trigger);
-        await waitFor(() => expect(menu.open).toBe(true));
+        await waitFor(() =>
+          expect(menu.open, 'opening menu sets open to true').toBe(true)
+        );
 
         docsLink.focusElement!.dispatchEvent(
           new PointerEvent('pointermove', { bubbles: true, composed: true })
         );
-        expect(docsLink.hasAttribute('pointer-focus')).toBe(true);
-        expect(getActiveElement()).toBe(docsLink.focusElement);
+        expect(
+          docsLink.hasAttribute('pointer-focus'),
+          'pointermove sets pointer-focus on link host'
+        ).toBe(true);
+        expect(getActiveElement(), 'pointermove focuses link anchor').toBe(
+          docsLink.focusElement
+        );
 
         pressFromActiveElement('ArrowDown');
-        expect(docsLink.hasAttribute('pointer-focus')).toBe(false);
-        expect(getActiveElement()).toBe(supportLink.focusElement);
+        expect(
+          docsLink.hasAttribute('pointer-focus'),
+          'ArrowDown clears pointer-focus from previous link host'
+        ).toBe(false);
+        expect(
+          getActiveElement(),
+          'ArrowDown moves focus to support link anchor'
+        ).toBe(supportLink.focusElement);
       }
     );
   },
@@ -528,14 +714,30 @@ export const ShadowRootCompositionTest: Story = {
       'typeahead matches label slot on both command and link rows inside a shadow root',
       async () => {
         await userEvent.click(trigger);
-        await waitFor(() => expect(menu.open).toBe(true));
-        await waitFor(() => expect(getActiveElement()).toBe(alpha));
+        await waitFor(() =>
+          expect(
+            menu.open,
+            'clicking trigger inside shadow root opens menu'
+          ).toBe(true)
+        );
+        await waitFor(() =>
+          expect(
+            getActiveElement(),
+            'opening shadow-root menu focuses first command item'
+          ).toBe(alpha)
+        );
 
         pressFromActiveElement('b');
-        expect(getActiveElement()).toBe(bravo);
+        expect(
+          getActiveElement(),
+          'typeahead matches Bravo label slot inside shadow root'
+        ).toBe(bravo);
 
         pressFromActiveElement('ArrowDown');
-        expect(getActiveElement()).toBe(charlie.focusElement);
+        expect(
+          getActiveElement(),
+          'ArrowDown moves focus to Charlie link anchor inside shadow root'
+        ).toBe(charlie.focusElement);
       }
     );
 
@@ -545,15 +747,30 @@ export const ShadowRootCompositionTest: Story = {
         bravo.dispatchEvent(
           new PointerEvent('pointermove', { bubbles: true, composed: true })
         );
-        expect(bravo.hasAttribute('pointer-focus')).toBe(true);
-        expect(outerHost.hasAttribute('pointer-focus')).toBe(false);
+        expect(
+          bravo.hasAttribute('pointer-focus'),
+          'pointermove sets pointer-focus on command row host'
+        ).toBe(true);
+        expect(
+          outerHost.hasAttribute('pointer-focus'),
+          'pointermove never sets pointer-focus on outer shadow host'
+        ).toBe(false);
 
         charlie.focusElement!.dispatchEvent(
           new PointerEvent('pointermove', { bubbles: true, composed: true })
         );
-        expect(charlie.hasAttribute('pointer-focus')).toBe(true);
-        expect(bravo.hasAttribute('pointer-focus')).toBe(false);
-        expect(outerHost.hasAttribute('pointer-focus')).toBe(false);
+        expect(
+          charlie.hasAttribute('pointer-focus'),
+          'pointermove sets pointer-focus on link row host'
+        ).toBe(true);
+        expect(
+          bravo.hasAttribute('pointer-focus'),
+          'pointermove clears pointer-focus from previous command row host'
+        ).toBe(false);
+        expect(
+          outerHost.hasAttribute('pointer-focus'),
+          'pointermove on link never sets pointer-focus on outer shadow host'
+        ).toBe(false);
       }
     );
   },
