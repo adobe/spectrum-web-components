@@ -51,6 +51,7 @@
     - [Button group migration plan](button-group/migration-plan.md)
     - [Button Group migration roadmap](button-group/rendering-and-styling-migration-analysis.md)
 - Card
+    - [Card component accessibility specification](card/component-accessibility-specification.md)
     - [Card family plan](card/migration-plan.md)
 - Checkbox
     - [Checkbox component accessibility specification](checkbox/component-accessibility-specification.md)
