@@ -76,11 +76,14 @@ See [Toast region behaviors](../?path=/docs/components-toast-region--docs#behavi
 
 ### Features
 
-An open toast has `role="alertdialog"`, `aria-modal="false"`, and `tabindex="0"`. Opening does not move focus. The message and visually hidden variant label supply its accessible name; the icon itself is decorative. The region creates the message wrapper and opens the toast after connection so its live region is exposed before the content appears.
+An open toast in the collapsed region has `role="alertdialog"`, `aria-modal="false"`, and `tabindex="0"`. In the expanded region, toast hosts become named `gridcell` elements with one shared Tab stop and no `aria-modal` attribute. Opening a toast does not move focus. The message and visually hidden variant label supply its accessible name; the icon itself is decorative. The region creates the message wrapper and opens the toast after connection so its arrival alert is exposed before the content appears. Expanding does not announce previously shown messages again.
 
 <kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> reach the host and buttons.
 <kbd>Enter</kbd> and <kbd>Space</kbd> activate buttons. The region supplies
-landmark shortcuts and expanded-view focus handling.
+landmark shortcuts and expanded-view grid navigation with <kbd>ArrowUp</kbd> and
+<kbd>ArrowDown</kbd>. See [Toast region
+accessibility](../?path=/docs/components-toast-region--docs#accessibility) for
+the full keyboard behavior.
 
 The host's focus indicator uses `--swc-toast-focus-indicator-color`, defaulting to `focus-indicator-color`. The region sets `static-white-focus-indicator-color` in the expanded list for contrast against the scrim. Private motion properties are not styling API.
 

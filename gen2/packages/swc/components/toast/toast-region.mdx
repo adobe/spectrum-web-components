@@ -133,11 +133,11 @@ The same rules apply when a new toast is added in front of the focused one.
 
 When two or more toasts are queued, the front toast shows a Show all control. Selecting it, or clicking anywhere on the stack other than a button, opens the expanded view: a modal list of every queued toast over a scrim, with Clear all and Collapse controls. Each toast in the list is a full toast with its own close button and action.
 
-- Focus moves to the front toast when the view opens, and stays inside the view while it is open. <kbd>Tab</kbd> moves through each toast and its buttons, then Clear all and Collapse.
+- Focus moves to the front toast when the view opens, and stays inside the view while it is open. See [Accessibility](#accessibility) for grid navigation and control focus.
 - Collapse, <kbd>Escape</kbd>, or a click on the scrim closes the view and moves focus to the region. Clear all removes every toast, and the view closes on its own when the queue is empty.
 - No toast auto-dismisses while the view is open. When the view closes, the front toast's timeout starts again from the full duration.
 - The page does not scroll while the view is open.
-- Toasts that are shown only in the list are not announced again. A toast added while the view is open is announced as usual.
+- Expanding does not announce previously shown messages again. A toast added while the view is open is announced through its inner `role="alert"`.
 
 The newest toast stays nearest the anchored edge. The list scrolls when its content exceeds the viewport. Adding a toast while expanded leaves focus on the current control. Closing a focused toast moves focus to the adjacent newer toast, or the adjacent older toast if no newer one remains.
 
@@ -243,20 +243,24 @@ region.addEventListener('swc-close', (event) => {
 
 ### Features
 
-While collapsed, the region has `role="region"` and an accessible name that reads "1 notification." or "N notifications." based on the number of queued toasts. To localize it, set the `getRegionLabel` property on `<swc-toast-region>` to a function that takes the count and returns the label, for example `region.getRegionLabel = (count) => ...`. A function lets you handle plural forms for your language. It is a property only, not an attribute. The region has `tabindex="-1"`, so it can receive focus from script but is not part of the normal <kbd>Tab</kbd> sequence. While expanded, a modal dialog carries the same count label.
+While collapsed, the region has `role="region"` and an accessible name that reads "1 notification." or "N notifications." based on the number of queued toasts. To localize it, set the `getRegionLabel` property on `<swc-toast-region>` to a function that takes the count and returns the label, for example `region.getRegionLabel = (count) => ...`. A function lets you handle plural forms for your language. It is a property only, not an attribute. The region has `tabindex="-1"`, so it can receive focus from script but is not part of the normal <kbd>Tab</kbd> sequence. While expanded, a native modal `alertdialog` carries the same count label and contains a grid with one row and a named toast `gridcell` per notification.
 
 While a collapsed toast is showing, <kbd>F6</kbd> and <kbd>Shift</kbd> + <kbd>F6</kbd> move focus into the region from anywhere on the page. Pressing either key again returns focus to where it was, if the element is still connected. The shortcuts do not move focus outside the expanded modal view. Both keys keep their normal browser behavior when no toast is showing.
 
-<kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> reach toast hosts and their
-action, Show all, and close controls. In the expanded view, they cycle through
-all toast hosts and buttons, then Clear all and Collapse, without reaching the
-background page. <kbd>Enter</kbd> and <kbd>Space</kbd> activate buttons.
-<kbd>Escape</kbd> collapses the expanded view when it is the topmost dismissible
-surface.
+<kbd>Tab</kbd> and <kbd>Shift</kbd> + <kbd>Tab</kbd> reach the collapsed toast
+host and its action, Show all, and close controls. In the expanded grid, one
+toast host is a Tab stop. <kbd>ArrowUp</kbd> and <kbd>ArrowDown</kbd> move
+between toast hosts in visual order and wrap at either end; arrow keys on a
+toast's buttons do not move between toasts. Focusing a toast or one of its
+buttons makes that toast the grid's Tab stop. <kbd>Tab</kbd> reaches the action
+and close controls, Clear all, and Collapse without reaching the background
+page; the native dialog provides focus containment, without a custom Tab loop.
+<kbd>Enter</kbd> and <kbd>Space</kbd> activate buttons. <kbd>Esc</kbd> collapses
+the expanded view when it is the topmost dismissible surface.
 
-Decorative layers have no message or focusable descendants and do not announce waiting entries independently. Only the front toast is a live region, including while expanded. Reduced motion replaces positional animation with fades. The host focus indicator uses `--swc-toast-focus-indicator-color`, defaulting to `focus-indicator-color`; the region uses `static-white-focus-indicator-color` for the expanded list.
+Decorative layers have no message or focusable descendants and do not announce waiting entries independently. Expanding removes live-region roles from previously announced toasts and hides their message bodies from the accessibility tree, while their gridcell names and action and close controls remain available. A new arrival while expanded retains its inner `role="alert"` until another arrival takes the front position. Reduced motion replaces positional animation with fades. The host focus indicator uses `--swc-toast-focus-indicator-color`, defaulting to `focus-indicator-color`; the region uses `static-white-focus-indicator-color` for the expanded list.
 
-Each `<swc-toast>` has `role="alertdialog"`, `aria-modal="false"`, and `tabindex="0"`, with an inner `role="alert"` wrapper so screen readers announce the message. The region reveals the message shortly after the toast opens, so assistive technology registers the live region first. The toast's accessible name comes from its message. For `info`, `positive`, and `negative` toasts, the icon is decorative and its label (for example, "Error") is visually hidden text before the message, so it's announced once. Chrome and Edge with VoiceOver read a labeled image twice in a live region, so the label isn't the icon's own name. The toast's name also starts with that label (for example, "Error File could not be saved"), so a screen reader reads it when focus moves onto the toast. The toast gets that name through `ElementInternals`, which test tooling such as Playwright ARIA snapshots cannot see, so it shows these toasts without a name. Safari does not include the label in an `ElementInternals` name, so there the toast sets an `aria-label` with the label followed by the message text instead. An `aria-label` that you set on the toast yourself is never replaced.
+Each collapsed `<swc-toast>` has `role="alertdialog"`, `aria-modal="false"`, and `tabindex="0"`. Expanded toast hosts instead have `role="gridcell"`, omit `aria-modal`, and share one roving Tab stop. A toast's arrival uses an inner `role="alert"` wrapper so screen readers announce the message. The region reveals the message shortly after the toast opens, so assistive technology registers the live region first. The toast's accessible name comes from its message. For `info`, `positive`, and `negative` toasts, the icon is decorative and its label (for example, "Error") is visually hidden text before the message, so it's announced once. Chrome and Edge with VoiceOver read a labeled image twice in a live region, so the label isn't the icon's own name. The toast's name also starts with that label (for example, "Error File could not be saved"), so a screen reader reads it when focus moves onto the toast. The toast gets that name through `ElementInternals`, which test tooling such as Playwright ARIA snapshots cannot see, so it shows these toasts without a name. Safari does not include the label in an `ElementInternals` name, so there the toast sets an `aria-label` with the label followed by the message text instead. An `aria-label` that you set on the toast yourself is never replaced.
 
 ### Best practices
 
