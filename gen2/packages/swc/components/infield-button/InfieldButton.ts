@@ -28,6 +28,7 @@ import styles from './infield-button.css';
  * The parent field owns all keyboard behavior and provides the visible focus ring.
  *
  * @element swc-infield-button
+ * @status experimental
  * @since 2.0.0
  *
  * @slot icon - Icon to display inside the button.

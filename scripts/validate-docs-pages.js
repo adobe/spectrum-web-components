@@ -623,8 +623,52 @@ function checkMdx(absPath) {
 //   Public API
 // ────────────────────────────────────────────────────────────────────────────
 
+// ────────────────────────────────────────────────────────────────────────────
+//   Guide pages (warn-only)
+// ────────────────────────────────────────────────────────────────────────────
+
+const GUIDE_ROOTS = [
+  'gen2/packages/swc/.storybook/learn-about-swc',
+  'gen2/packages/swc/.storybook/guides',
+  'gen2/packages/swc/.storybook/resources',
+];
+
+const GUIDE_PAGE_TYPES = ['tutorial', 'how-to', 'reference', 'explanation'];
+
+/**
+ * Warn when a guide page omits its page-type declaration or its closing
+ * "Next step" link. Reference pages may omit the link per the guides standard.
+ */
+function checkGuidePage(absPath) {
+  const warnings = [];
+  const relPath = path.relative(repoRoot, absPath);
+  const content = fs.readFileSync(absPath, 'utf8');
+
+  const typeMatch = content.match(/\{\/\*\s*page-type:\s*([a-z-]+)\s*\*\/\}/);
+  const pageType = typeMatch ? typeMatch[1] : null;
+  if (!pageType) {
+    warnings.push(
+      `${relPath}: missing {/* page-type: ... */} declaration (expected one of: ${GUIDE_PAGE_TYPES.join(', ')})`
+    );
+  } else if (!GUIDE_PAGE_TYPES.includes(pageType)) {
+    warnings.push(
+      `${relPath}: unknown page-type "${pageType}" (expected one of: ${GUIDE_PAGE_TYPES.join(', ')})`
+    );
+  }
+
+  const hasNextStep = /^## (Next step|Choose your path)$/m.test(content);
+  if (pageType !== 'reference' && !hasNextStep) {
+    warnings.push(
+      `${relPath}: missing "## Next step" section with one link (reference pages may omit it)`
+    );
+  }
+
+  return warnings;
+}
+
 export function validateDocsPages() {
   const errors = [];
+  const warnings = [];
   const files = findMdxFiles();
   let checkedCount = 0;
   for (const file of files) {
@@ -635,7 +679,21 @@ export function validateDocsPages() {
     checkedCount++;
     errors.push(...result.errors);
   }
-  return { errors, fileCount: checkedCount };
+
+  const guideFiles = [];
+  for (const root of GUIDE_ROOTS) {
+    walk(path.join(repoRoot, root), (p) => p.endsWith('.mdx'), guideFiles);
+  }
+  for (const file of guideFiles.sort()) {
+    warnings.push(...checkGuidePage(file));
+  }
+
+  return {
+    errors,
+    fileCount: checkedCount,
+    warnings,
+    guideFileCount: guideFiles.length,
+  };
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -647,13 +705,25 @@ const invokedDirectly =
   path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (invokedDirectly) {
-  const { errors, fileCount } = validateDocsPages();
+  const { errors, fileCount, warnings, guideFileCount } = validateDocsPages();
   const RED = '\x1b[31m';
+  const YELLOW = '\x1b[33m';
   const GREEN = '\x1b[32m';
   const RESET = '\x1b[0m';
   const BOLD = '\x1b[1m';
 
   console.log(`Checked ${fileCount} per-unit MDX file(s).`);
+  console.log(`Checked ${guideFileCount} guide MDX file(s).`);
+  if (warnings.length > 0) {
+    for (const w of warnings) {
+      console.log(`${YELLOW}⚠${RESET} ${w}`);
+    }
+    console.log('');
+    console.log(
+      `${YELLOW}${BOLD}${warnings.length} guide-page warning(s). Warnings do not fail the check.${RESET}`
+    );
+    console.log('');
+  }
   if (errors.length > 0) {
     for (const e of errors) {
       console.log(`${RED}✖${RESET} ${e}`);

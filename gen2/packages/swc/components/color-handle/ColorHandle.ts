@@ -27,6 +27,7 @@ import styles from './color-handle.css';
  * accessibility is owned by the parent color picker.
  *
  * @element swc-color-handle
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @example

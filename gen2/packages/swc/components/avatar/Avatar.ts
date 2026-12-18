@@ -23,6 +23,7 @@ import styles from './avatar.css';
  * technology.
  *
  * @element swc-avatar
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @example
