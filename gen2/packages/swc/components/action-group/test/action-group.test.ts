@@ -512,19 +512,18 @@ export const IndividuallyDisabledChildTest: Story = {
     );
 
     await step(
-      'arrowing toward the disabled boundary child is a safe no-op',
+      'arrowing toward the disabled first child steps over it and wraps',
       async () => {
         buttons[1].focus();
         await userEvent.keyboard('{ArrowLeft}');
         expect(
           document.activeElement,
-          'focus does not move onto the disabled child'
-        ).toBe(buttons[1]);
+          'focus skips the disabled child, which cannot take focus'
+        ).toBe(buttons[2]);
         const tabbable = buttons.filter((b) => b.tabIndex === 0);
-        expect(
-          tabbable.length,
-          'still exactly one tab stop after the no-op arrow press'
-        ).toBe(1);
+        expect(tabbable, 'exactly one tab stop, on the focused child').toEqual([
+          buttons[2],
+        ]);
       }
     );
 
@@ -546,6 +545,25 @@ export const IndividuallyDisabledChildTest: Story = {
         ).toBe(0);
       }
     );
+
+    await step('arrow keys step over a disabled middle child', async () => {
+      buttons[1].disabled = true;
+      await buttons[1].updateComplete;
+      await new Promise((r) => requestAnimationFrame(r));
+
+      buttons[0].focus();
+      await userEvent.keyboard('{ArrowRight}');
+      expect(
+        document.activeElement,
+        'ArrowRight moves past the disabled child'
+      ).toBe(buttons[2]);
+
+      await userEvent.keyboard('{ArrowLeft}');
+      expect(
+        document.activeElement,
+        'ArrowLeft moves back past the disabled child'
+      ).toBe(buttons[0]);
+    });
   },
 };
 

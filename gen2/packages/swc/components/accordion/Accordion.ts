@@ -43,7 +43,7 @@ export class Accordion extends AccordionBase {
   protected override render(): TemplateResult {
     return html`
       <div class="swc-Accordion">
-        <slot @slotchange=${this.syncAccordionItems}></slot>
+        <slot @slotchange=${this.handleItemsSlotChange}></slot>
       </div>
     `;
   }

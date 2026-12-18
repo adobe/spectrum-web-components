@@ -52,6 +52,20 @@ const DEFAULT_FORMAT_OPTIONS: Intl.NumberFormatOptions = { style: 'percent' };
 const LABEL_SLOT_SELECTOR = '[slot="label"]';
 const DESCRIPTION_SLOT_SELECTOR = '[slot="description"]';
 
+/** The position of `value` in `[min, max]` as a fraction, `0` for an empty range. */
+function rangeFraction(value: number, min: number, max: number): number {
+  if (max === min) {
+    return 0;
+  }
+  const span = max - min;
+  if (Number.isFinite(span)) {
+    return (value - min) / span;
+  }
+  // Bounds near ±Number.MAX_VALUE overflow the span to Infinity, and
+  // Infinity / Infinity is NaN. Halving each term keeps it finite.
+  return (value / 2 - min / 2) / (max / 2 - min / 2);
+}
+
 export interface LinearProgressInterface {
   value: number;
   minValue: number;
@@ -260,12 +274,11 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
      * @internal
      */
     public get fillPercent(): number {
-      const min = this.sanitizedMin;
-      const max = this.sanitizedMax;
-      if (max === min) {
-        return 0;
-      }
-      const fraction = (this.clampedValue - min) / (max - min);
+      const fraction = rangeFraction(
+        this.clampedValue,
+        this.sanitizedMin,
+        this.sanitizedMax
+      );
       return Math.min(100, Math.max(0, fraction * 100));
     }
 
@@ -276,8 +289,6 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
       if (this.valueLabel) {
         return this.valueLabel;
       }
-      const min = this.sanitizedMin;
-      const max = this.sanitizedMax;
       // Treat anything that is not a plain options object (null, undefined,
       // empty string from Storybook helpers, etc.) as "no override" and
       // fall back to the percent default.
@@ -294,9 +305,9 @@ export function LinearProgressMixin<T extends Constructor<ReactiveElement>>(
       // Percent style consumes a fraction; every other style consumes the
       // raw value.
       if (providedOptions.style === 'percent') {
-        const fraction =
-          max === min ? 0 : (this.clampedValue - min) / (max - min);
-        return formatter.format(fraction);
+        return formatter.format(
+          rangeFraction(this.clampedValue, this.sanitizedMin, this.sanitizedMax)
+        );
       }
       return formatter.format(this.clampedValue);
     }
