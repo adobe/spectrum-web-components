@@ -49,6 +49,11 @@ export const MENU_PLACEMENTS = [
 ] as const satisfies readonly Placement[];
 
 /**
+ * Tag name for the section container accepted inside `swc-menu`.
+ */
+export const MENU_SECTION_TAG = 'swc-menu-section' as const;
+
+/**
  * Menu row tag names recognized by `swc-menu`. Additional row components
  * (`swc-menu-item-checkbox`, `swc-menu-item-radio`, `swc-menu-item-link`)
  * append here as they land.
@@ -56,11 +61,11 @@ export const MENU_PLACEMENTS = [
 export const MENU_ITEM_TAGS = ['swc-menu-item'] as const;
 
 /**
- * Tag names `swc-menu` accepts in its default slot this phase. `swc-menu-group`
- * joins in a later migration phase.
+ * Tag names `swc-menu` accepts in its default slot.
  */
 export const MENU_ALLOWED_CHILDREN = [
   ...MENU_ITEM_TAGS,
+  MENU_SECTION_TAG,
   'swc-menu-separator',
 ] as const;
 
