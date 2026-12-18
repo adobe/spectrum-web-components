@@ -12,10 +12,8 @@
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
-import {
-  TOAST_VARIANTS,
-  ToastQueue,
-} from '@adobe/spectrum-wc-core/components/toast/index.js';
+import { TOAST_VARIANTS } from '@adobe/spectrum-wc-core/components/toast/Toast.types.js';
+import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast/ToastQueue.js';
 
 import RegionMeta, {
   Overview as RegionOverview,
