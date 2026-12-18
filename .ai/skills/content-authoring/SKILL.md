@@ -103,6 +103,7 @@ A behavior is how the component works out of the box, such as text wrapping or t
 ### Implementation details
 
 - Document the current gen2 elements (`swc-*`). Do not add 1st-gen differences or migration notes to docs pages or stories JSDoc; they belong only in the consumer migration guide.
+- Omit internal implementation details and rationale (CSS grid area names, `aria-hidden="true"` on decorative elements, `ElementInternals`, `ariaLabelledByElements`, or why a slot is named a certain way) from consumer `.mdx` pages — describe only what consumers author and what users experience.
 - Link to the API table instead of restating it.
 
 ### Guides and patterns
