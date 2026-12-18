@@ -14,210 +14,128 @@ import {
   HeaderMdx,
   Markdown,
   type Of,
-  Source,
   useOf,
 } from '@storybook/addon-docs/blocks';
-import React, { Fragment } from 'react';
+import type {
+  CustomElementDeclaration,
+  Package,
+} from 'custom-elements-manifest/schema';
+import React from 'react';
 
 import customElements from '../../dist/custom-elements.json' with { type: 'json' };
 
-interface GuidanceBlockProps {
-  of?: Of;
-  member?: string; // Property/method name
-  tag?: string; // Specific tag name
-  title?: string; // Custom title
+/** One entry that `guidancePlugin` in `cem.config.js` writes to the CEM. */
+interface GuidanceEntry {
+  title?: string;
+  description: string;
 }
 
 /**
- * Custom doc block that renders guidance from CEM custom tags.
- *
- * Auto-detects guidance tags on component or member and renders them.
- *
- * @example Class-level guidance
- * <GuidanceBlock />
- *
- * @example Member-level guidance
- * <GuidanceBlock member="size" />
- *
- * @example Specific tag
- * <GuidanceBlock tag="a11yFeature" title="Features" />
+ * CEM declaration keys that `guidancePlugin` writes, mapped to the JSDoc tag
+ * that fills each one and the heading the block renders above it. Keep in
+ * sync with `GUIDANCE_TAGS` in `cem.config.js`.
  */
-export const GuidanceBlock = ({
-  of,
-  member,
-  tag,
-  title,
-}: GuidanceBlockProps) => {
-  const resolvedOf = useOf(of || 'meta', ['meta']);
-  const componentName = resolvedOf.csfFile.meta?.parameters?.componentName;
+const GUIDANCE_TAG_NAMES = {
+  usageGuidelines: { tag: 'usageGuideline', heading: 'Usage guidelines' },
+  contentStandards: { tag: 'contentStandard', heading: 'Content standards' },
+} as const;
 
-  // Find the component in CEM
-  const component = customElements.modules
-    .flatMap((m: any) => m.declarations || [])
-    .find((d: any) => d.tagName === componentName);
+type GuidanceKey = keyof typeof GUIDANCE_TAG_NAMES;
 
-  if (!component) {
-    console.warn(`Component ${componentName} not found in CEM`);
-    return null;
-  }
+type GuidanceDeclaration = CustomElementDeclaration &
+  Partial<Record<GuidanceKey, GuidanceEntry[]>>;
 
-  // Determine where to look for guidance
-  let source = component;
+interface GuidanceBlockProps {
+  of?: Of;
+  /** Render only this section. Renders every section with entries if unset. */
+  section?: GuidanceKey;
+}
 
-  if (member) {
-    // Look for guidance on specific member
-    const memberData = component.members?.find((m: any) => m.name === member);
-    if (!memberData) {
-      console.warn(
-        `Member '${member}' not found on component ${componentName}`
-      );
-      return null;
+const slugify = (text: string): string =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '');
+
+const findDeclaration = (tagName: string): GuidanceDeclaration | undefined => {
+  for (const mod of (customElements as unknown as Package).modules ?? []) {
+    const declaration = (mod.declarations ?? []).find(
+      (d) => 'tagName' in d && d.tagName === tagName
+    );
+    if (declaration) {
+      return declaration as GuidanceDeclaration;
     }
-    source = memberData;
   }
-
-  // Get guidance tags
-  const guidanceTags = extractGuidanceTags(source, tag);
-
-  if (guidanceTags.length === 0) {
-    return null;
-  }
-
-  return (
-    <div className="guidance-block" data-member={member}>
-      {title && (
-        <HeaderMdx
-          as="h3"
-          id={title
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/(^-|-$)/g, '')}
-        >
-          {title}
-        </HeaderMdx>
-      )}
-      {guidanceTags.map((guidance, index) => (
-        <div key={index} data-guidance-type={guidance.tag}>
-          {renderGuidanceContent(guidance.content)}
-        </div>
-      ))}
-    </div>
-  );
+  return undefined;
 };
 
 /**
- * Known guidance tag names to look for
+ * Renders usage guidance from the component's class JSDoc, read from the
+ * Custom Elements Manifest. Each section renders as a `##` heading with one
+ * `###` heading per entry, so MDX pages don't declare these headings
+ * themselves.
+ *
+ * The component class declares guidance with repeatable tags:
+ *
+ * ```ts
+ * /**
+ *  * @usageGuideline Use icons only when necessary - Icons can be used …
+ *  * @contentStandard Be concise - Button text should be concise …
+ *  *\/
+ * ```
+ *
+ * @example All sections
+ * <GuidanceBlock />
+ *
+ * @example One section
+ * <GuidanceBlock section="contentStandards" />
  */
-const GUIDANCE_TAG_NAMES = [
-  'sizeGuidance',
-  'variantGuidance',
-  'a11yFeature',
-  'bestPractice',
-  'behavior',
-  'migration',
-  'anatomy',
-  'example',
-];
-
-/**
- * Extract all guidance tags from a source object (component or member)
- */
-function extractGuidanceTags(
-  source: any,
-  specificTag?: string
-): Array<{ tag: string; content: string }> {
-  const tags: Array<{ tag: string; content: string }> = [];
-
-  if (specificTag) {
-    // Only get the specific tag
-    if (source[specificTag]) {
-      tags.push({ tag: specificTag, content: source[specificTag] });
-    }
-  } else {
-    // Get all guidance tags
-    GUIDANCE_TAG_NAMES.forEach((tagName) => {
-      if (source[tagName]) {
-        tags.push({ tag: tagName, content: source[tagName] });
-      }
-    });
+export const GuidanceBlock = ({ of, section }: GuidanceBlockProps) => {
+  const resolvedOf = useOf(of || 'meta', ['meta']);
+  const componentTag = resolvedOf.preparedMeta?.component;
+  if (typeof componentTag !== 'string') {
+    return null;
   }
 
-  return tags;
-}
+  const declaration = findDeclaration(componentTag);
+  if (!declaration) {
+    console.warn(`[GuidanceBlock] ${componentTag} is not in the CEM.`);
+    return null;
+  }
 
-/**
- * Render guidance content with markdown and code blocks
- */
-function renderGuidanceContent(content: string) {
-  // Split content into text and code blocks
-  const parts = splitContentAndCode(content);
+  const keys = section
+    ? [section]
+    : (Object.keys(GUIDANCE_TAG_NAMES) as GuidanceKey[]);
+  const sections = keys
+    .map((key) => ({ key, entries: declaration[key] ?? [] }))
+    .filter(({ entries }) => entries.length > 0);
+
+  if (sections.length === 0) {
+    return null;
+  }
 
   return (
-    <Fragment>
-      {parts.map((part, index) => {
-        if (part.type === 'text') {
-          return <Markdown key={index}>{part.content}</Markdown>;
-        } else {
-          return (
-            <Source
-              key={index}
-              language={part.language}
-              code={part.content}
-              dark={true}
-            />
-          );
-        }
+    <>
+      {sections.map(({ key, entries }) => {
+        const { heading } = GUIDANCE_TAG_NAMES[key];
+        return (
+          <section key={key} className="guidance-block" data-guidance={key}>
+            <HeaderMdx as="h2" id={slugify(heading)}>
+              {heading}
+            </HeaderMdx>
+            {entries.map(({ title, description }, index) => (
+              <div key={index}>
+                {title && (
+                  <HeaderMdx as="h3" id={slugify(`${heading}-${title}`)}>
+                    {title}
+                  </HeaderMdx>
+                )}
+                <Markdown>{description}</Markdown>
+              </div>
+            ))}
+          </section>
+        );
       })}
-    </Fragment>
+    </>
   );
-}
-
-/**
- * Split content into text and code blocks
- */
-function splitContentAndCode(content: string) {
-  const parts: Array<{
-    type: 'text' | 'code';
-    content: string;
-    language?: string;
-  }> = [];
-  const codeBlockRegex = /```(\w+)?\n([\s\S]*?)```/g;
-
-  let lastIndex = 0;
-  let match;
-
-  while ((match = codeBlockRegex.exec(content)) !== null) {
-    // Add text before code block
-    if (match.index > lastIndex) {
-      const textContent = content.substring(lastIndex, match.index).trim();
-      if (textContent) {
-        parts.push({
-          type: 'text',
-          content: textContent,
-        });
-      }
-    }
-
-    // Add code block
-    parts.push({
-      type: 'code',
-      content: match[2].trim(),
-      language: match[1] || 'html',
-    });
-
-    lastIndex = match.index + match[0].length;
-  }
-
-  // Add remaining text
-  if (lastIndex < content.length) {
-    const textContent = content.substring(lastIndex).trim();
-    if (textContent) {
-      parts.push({
-        type: 'text',
-        content: textContent,
-      });
-    }
-  }
-
-  return parts;
-}
+};
