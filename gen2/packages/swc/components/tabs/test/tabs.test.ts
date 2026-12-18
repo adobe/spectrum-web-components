@@ -1372,74 +1372,59 @@ export const AnatomyTest: Story = {
 export const SelectionIndicatorTest: Story = {
   render: () => html`
     <swc-tabs selected="1" accessible-label="Indicator test">
-      <swc-tab tab-id="1">Tab 1</swc-tab>
-      <swc-tab tab-id="2">Tab 2</swc-tab>
+      <swc-tab tab-id="1">Overview</swc-tab>
+      <swc-tab tab-id="2">Technical specifications</swc-tab>
       <swc-tab-panel tab-id="1"><p>Panel 1</p></swc-tab-panel>
       <swc-tab-panel tab-id="2"><p>Panel 2</p></swc-tab-panel>
     </swc-tabs>
   `,
   play: async ({ canvasElement, step }) => {
     const tabs = await getComponent<Tabs>(canvasElement, 'swc-tabs');
-
-    await step('selection indicator exists in shadow DOM', async () => {
-      const indicator = tabs.shadowRoot?.querySelector('.selection-indicator');
-      expect(indicator, 'indicator element exists').toBeTruthy();
-    });
-
-    await step(
-      'indicator has transform style when a tab is selected',
-      async () => {
-        await new Promise((r) => requestAnimationFrame(r));
-        await tabs.updateComplete;
-
-        const indicator = tabs.shadowRoot?.querySelector(
-          '.selection-indicator'
-        ) as HTMLElement;
-        const style = indicator.getAttribute('style') || '';
-        expect(
-          style.includes('transform'),
-          'indicator style contains transform'
-        ).toBe(true);
-      }
+    const indicator = tabs.shadowRoot?.querySelector<HTMLElement>(
+      '.selection-indicator'
     );
+    const firstTab = tabs.querySelector<Tab>('swc-tab[tab-id="1"]');
+    const secondTab = tabs.querySelector<Tab>('swc-tab[tab-id="2"]');
+    if (!indicator || !firstTab || !secondTab) {
+      throw new Error('Expected the selection indicator and tabs 1 and 2');
+    }
+
+    const expectIndicatorAlignedWith = async (tab: Tab): Promise<void> => {
+      await waitFor(() => {
+        const actual = indicator.getBoundingClientRect();
+        const expected = tab.getBoundingClientRect();
+        expect(actual.width, 'indicator has nonzero width').toBeGreaterThan(0);
+        expect(
+          Math.abs(actual.left - expected.left),
+          `tab ${tab.tabId} indicator left: expected ${expected.left}px, actual ${actual.left}px`
+        ).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(actual.width - expected.width),
+          `tab ${tab.tabId} indicator width: expected ${expected.width}px, actual ${actual.width}px`
+        ).toBeLessThanOrEqual(1);
+      });
+    };
+
+    await step('indicator aligns with the initially selected tab', async () => {
+      await expectIndicatorAlignedWith(firstTab);
+    });
 
     await step(
       'indicator updates position when selection changes',
       async () => {
-        const indicator = tabs.shadowRoot?.querySelector(
-          '.selection-indicator'
-        ) as HTMLElement;
-        const styleBefore = indicator.getAttribute('style') || '';
-
         tabs.selected = '2';
-        await tabs.updateComplete;
-        await new Promise((r) => requestAnimationFrame(r));
-        await tabs.updateComplete;
-
-        const styleAfter = indicator.getAttribute('style') || '';
-        expect(
-          styleBefore !== styleAfter,
-          'indicator style changed after selection change'
-        ).toBe(true);
+        await expectIndicatorAlignedWith(secondTab);
       }
     );
 
-    await step(
-      'indicator has first-position class initially then removes it',
-      async () => {
-        const indicator = tabs.shadowRoot?.querySelector(
-          '.selection-indicator'
-        ) as HTMLElement;
-        await tabs.updateComplete;
-        await new Promise((r) => setTimeout(r, 200));
-        await tabs.updateComplete;
-
+    await step('indicator eventually enables transitions', async () => {
+      await waitFor(() => {
         expect(
-          !indicator.classList.contains('first-position'),
+          indicator.classList.contains('first-position'),
           'first-position class removed after initial render'
-        ).toBe(true);
-      }
-    );
+        ).toBe(false);
+      });
+    });
   },
 };
 
