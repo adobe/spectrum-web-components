@@ -28,6 +28,7 @@ import styles from './popover.css';
  * and the shadow-DOM element getters the base reads.
  *
  * @element swc-popover
+ * @status experimental
  * @since 2.0.0-beta.2
  *
  * @slot - Popover content.

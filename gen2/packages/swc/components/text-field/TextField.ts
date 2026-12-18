@@ -47,6 +47,7 @@ const PREFIX_AVATAR_SIZE = {
  * A single-line text field for entering and editing text.
  *
  * @element swc-text-field
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @fires {InputEvent} input - Fires during user edits, after the value, form data, and validity update. Bubbles and crosses shadow boundaries; not cancelable.
