@@ -30,6 +30,7 @@ import styles from './tabs.css';
  * `aria-orientation` are co-located on the same inner element.
  *
  * @element swc-tabs
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @slot - Tab items (`swc-tab` elements)
