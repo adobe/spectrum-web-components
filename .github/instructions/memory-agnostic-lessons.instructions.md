@@ -31,6 +31,8 @@ Accumulated lessons from working sessions on this project. Grouped by category. 
 
 - **`.internal.stories.ts` files don't need `migrated` tag**: Files named `*.internal.stories.ts` (for example, `icon.internal.stories.ts`) are dev-only and are exempt from the `tags: ['migrated']` requirement on the meta object.
 - **`utility` is a valid meta tag**: The `typography` component uses `tags: ['migrated', 'utility']` on its meta — `utility` is a legitimate tag alongside `migrated`.
+- **Add new core controllers to the shared-resources inventory**: Whenever adding a new controller under `gen2/packages/core/controllers/`, add a row for it in `CONTRIBUTOR-DOCS/01_contributor-guides/16_gen2-shared-resources.md` under `## Controllers`.
+- **Keep controller fields on `*Base` classes non-public**: Reactive controller fields on `*Base` classes should be `private` (when referenced internally) or annotated with `/** @internal */` when `protected` (for subclass access or to satisfy `noUnusedLocals` when instantiated purely for host side effects).
 
 ---
 

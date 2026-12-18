@@ -67,6 +67,10 @@ export {
   type VirtualTrigger,
 } from './controllers/placement-controller.js';
 export {
+  PressController,
+  type PressControllerOptions,
+} from './controllers/press-controller.js';
+export {
   SlotAttributePropagationController,
   type SlotAttributePropagationControllerOptions,
 } from './controllers/slot-attribute-propagation-controller.js';

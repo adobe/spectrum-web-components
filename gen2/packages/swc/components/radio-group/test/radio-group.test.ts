@@ -2409,3 +2409,150 @@ export const ExternalCheckedWarningTest: Story = {
     });
   },
 };
+
+export const KeyboardPressedStateTest: Story = {
+  render: () => html`
+    <swc-radio-group>
+      <span slot="label">Shipping method</span>
+      <swc-radio value="standard"><span slot="label">Standard</span></swc-radio>
+      <swc-radio value="disabled" disabled>
+        <span slot="label">Unavailable</span>
+      </swc-radio>
+    </swc-radio-group>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const group = await getComponent<RadioGroup>(
+      canvasElement,
+      'swc-radio-group'
+    );
+    const [enabled, disabled] = await getComponents<Radio>(group, 'swc-radio');
+    const buttonOf = (radio: Radio): HTMLElement =>
+      radio.shadowRoot!.querySelector('.swc-Radio-button') as HTMLElement;
+    const keyEvent = (
+      type: 'keydown' | 'keyup',
+      key: string,
+      init: KeyboardEventInit = {}
+    ): KeyboardEvent =>
+      new KeyboardEvent(type, {
+        key,
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+        ...init,
+      });
+
+    await step(
+      'Space sets :state(pressed) on keydown and clears on keyup',
+      () => {
+        enabled.focus();
+        enabled.dispatchEvent(keyEvent('keydown', ' '));
+        expect(
+          enabled.matches(':state(pressed)'),
+          'radio matches :state(pressed) during Space press'
+        ).toBe(true);
+        expect(
+          getComputedStyle(buttonOf(enabled)).transform,
+          'down-state press transform applies'
+        ).not.toBe('none');
+
+        enabled.dispatchEvent(keyEvent('keyup', ' '));
+        expect(
+          enabled.matches(':state(pressed)'),
+          'radio clears :state(pressed) on keyup'
+        ).toBe(false);
+      }
+    );
+
+    await step(
+      'Enter and modified Space do not trigger pressed state on a radio',
+      async () => {
+        group.selected = '';
+        await group.updateComplete;
+        await enabled.updateComplete;
+
+        enabled.dispatchEvent(keyEvent('keydown', 'Enter'));
+        expect(enabled.matches(':state(pressed)')).toBe(false);
+
+        enabled.dispatchEvent(keyEvent('keydown', ' ', { shiftKey: true }));
+        expect(enabled.matches(':state(pressed)')).toBe(false);
+        enabled.dispatchEvent(keyEvent('keyup', ' ', { shiftKey: true }));
+        expect(
+          enabled.checked,
+          'modified Space does not select the radio'
+        ).toBe(false);
+
+        // Modifier released before Space (Ctrl+Space keydown, then unmodified
+        // Space keyup) must also not select the radio.
+        enabled.dispatchEvent(keyEvent('keydown', ' ', { ctrlKey: true }));
+        enabled.dispatchEvent(keyEvent('keyup', ' '));
+        expect(
+          enabled.checked,
+          'Space keyup after modified keydown does not select the radio'
+        ).toBe(false);
+      }
+    );
+
+    await step('blur clears :state(pressed) mid-press', () => {
+      enabled.focus();
+      enabled.dispatchEvent(keyEvent('keydown', ' '));
+      expect(enabled.matches(':state(pressed)')).toBe(true);
+
+      enabled.blur();
+      expect(enabled.matches(':state(pressed)')).toBe(false);
+    });
+
+    await step(
+      'disabled and group-disabled radios suppress :state(pressed)',
+      async () => {
+        disabled.dispatchEvent(keyEvent('keydown', ' '));
+        expect(disabled.matches(':state(pressed)')).toBe(false);
+
+        group.fieldStatus = 'disabled';
+        await group.updateComplete;
+        await enabled.updateComplete;
+
+        enabled.dispatchEvent(keyEvent('keydown', ' '));
+        expect(enabled.matches(':state(pressed)')).toBe(false);
+
+        group.fieldStatus = undefined;
+        await group.updateComplete;
+      }
+    );
+
+    await step(
+      'connected-upgrade radios show :state(pressed) and activate on Space',
+      async () => {
+        const tagName = `upgrade-radio-${Math.random().toString(36).slice(2, 8)}`;
+        const upgradeGroup = document.createElement(
+          'swc-radio-group'
+        ) as RadioGroup;
+        upgradeGroup.innerHTML = `
+          <span slot="label">Upgrade test</span>
+          <${tagName} value="one"><span slot="label">One</span></${tagName}>
+        `;
+        canvasElement.append(upgradeGroup);
+        await upgradeGroup.updateComplete;
+
+        customElements.define(tagName, class extends Radio {});
+        const upgraded = upgradeGroup.querySelector<Radio>(tagName)!;
+        await upgraded.updateComplete;
+
+        upgraded.focus();
+        upgraded.dispatchEvent(keyEvent('keydown', ' '));
+        expect(
+          upgraded.matches(':state(pressed)'),
+          'upgraded radio matches :state(pressed)'
+        ).toBe(true);
+
+        upgraded.dispatchEvent(keyEvent('keyup', ' '));
+        expect(upgraded.matches(':state(pressed)')).toBe(false);
+        expect(
+          upgradeGroup.selected,
+          'upgraded radio selects on Space keyup'
+        ).toBe('one');
+
+        upgradeGroup.remove();
+      }
+    );
+  },
+};
