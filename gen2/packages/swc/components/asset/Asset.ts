@@ -24,6 +24,7 @@ import styles from './asset.css';
  * an `<img>` or `<svg>`).
  *
  * @element swc-asset
+ * @status experimental
  * @slot - a single `<img>` or `<svg>` element to display
  *
  * @cssprop --swc-asset-aspect-ratio - Fallback aspect ratio applied when

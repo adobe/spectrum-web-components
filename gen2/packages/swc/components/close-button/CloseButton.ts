@@ -33,6 +33,7 @@ import styles from './close-button.css';
  * decorative (`aria-hidden="true"`).
  *
  * @element swc-close-button
+ * @status experimental
  * @since 2.0.0-beta.2
  *
  * @example
