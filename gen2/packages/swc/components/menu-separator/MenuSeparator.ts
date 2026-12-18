@@ -28,6 +28,7 @@ import styles from './menu-separator.css';
  * </swc-menu>
  *
  * @element swc-menu-separator
+ * @status experimental
  * @since next
  */
 export class MenuSeparator extends MenuSeparatorBase {

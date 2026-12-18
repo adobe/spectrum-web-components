@@ -21,6 +21,7 @@ import styles from './card.css';
 
 /**
  * @element swc-card
+ * @status experimental
  * @since 2.0.0
  *
  * @example
