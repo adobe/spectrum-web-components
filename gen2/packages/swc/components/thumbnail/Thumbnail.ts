@@ -21,6 +21,7 @@ import styles from './thumbnail.css';
  * panel, in a consistent checkerboard-backed frame.
  *
  * @element swc-thumbnail
+ * @status experimental
  * @since 2.0.0-beta.5
  *
  * @cssprop --swc-thumbnail-size - Size (inline and block) of the thumbnail. Defaults to the token matching the `size` attribute.

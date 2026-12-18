@@ -32,6 +32,7 @@ import styles from './menu.css';
  * overrides.
  *
  * @element swc-menu
+ * @status experimental
  * @since 2.0.0-beta.4
  *
  * @example
