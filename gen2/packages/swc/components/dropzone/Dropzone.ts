@@ -28,6 +28,7 @@ import styles from './dropzone.css';
  * or `aria-labelledby` so assistive technology can announce the upload purpose.
  *
  * @element swc-dropzone
+ * @status experimental
  * @since 2.0.0
  *
  * @slot - Slot for the illustrated message and browse control. Hidden automatically when

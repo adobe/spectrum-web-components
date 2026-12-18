@@ -31,6 +31,7 @@ import uiIconSizeStyles from './ui-icon-sizes.css';
  * controls and available directly from `@adobe/spectrum-wc`.
  *
  * @element swc-ui-icon
+ * @status experimental
  * @since 2.0.0-beta.5
  *
  * @example

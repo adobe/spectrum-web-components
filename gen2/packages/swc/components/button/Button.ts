@@ -35,6 +35,7 @@ import baseStyles from './button-base.css';
  * A button component that triggers an action when activated.
  *
  * @element swc-button
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @slot - Visible button label.
