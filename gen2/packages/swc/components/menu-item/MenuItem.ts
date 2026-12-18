@@ -27,6 +27,7 @@ import styles from './menu-item.css';
  * this class supplies the styles and the render template.
  *
  * @element swc-menu-item
+ * @status experimental
  * @since 2.0.0-beta.7
  *
  * @example

@@ -30,6 +30,7 @@ import styles from './action-group.css';
  * section for the full key list.
  *
  * @element swc-action-group
+ * @status experimental
  * @since 2.0.0
  *
  * @slot - One or more `swc-action-button` or `swc-action-menu` elements.

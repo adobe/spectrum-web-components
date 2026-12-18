@@ -26,6 +26,7 @@ import styles from './progress-bar.css';
  * wrapper; the host carries no ARIA role.
  *
  * @element swc-progress-bar
+ * @status experimental
  * @since 2.0.0-beta.2
  *
  * @example
