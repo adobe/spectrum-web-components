@@ -4,233 +4,78 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Button group migration guide
 
-Replace `<sp-button-group>` with `<swc-button-group>`, update the import, and replace the `vertical` boolean with `orientation="vertical"`.
+Replace `<sp-button-group>` with `<swc-button-group>` and replace the `vertical` attribute with `orientation="vertical"`, because `vertical` is no longer read.
 
-## Installation
+- **For:** application developers using `<sp-button-group>`
+- **Time:** about 10 minutes per component
+- **Journey:** Migrate from Gen1, phase 5 of 8
+- **Before you start:** finish phases 1 to 4 of [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs)
 
-```bash
-# Remove
-yarn remove @spectrum-web-components/button-group
+## Review breaking changes
 
-# Add
-yarn add @adobe/spectrum-wc
-```
-
-Update your import:
-
-```js
-// Before
-import '@spectrum-web-components/button-group/sp-button-group.js';
-
-// After
-import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
-```
-
-> `@adobe/spectrum-wc` is a monolithic package. Importing via subpath (e.g., `@adobe/spectrum-wc/components/button-group/swc-button-group.js`) registers and loads only that component's bundle.
-
-## What changed
-
-### Renamed
-
-| Area             | Spectrum 1 (`sp-button-group`)          | Spectrum 2 (`swc-button-group`)                                  |
-| ---------------- | --------------------------------------- | ---------------------------------------------------------------- |
-| Tag              | `sp-button-group`                       | `swc-button-group`                                               |
-| Import path      | `@spectrum-web-components/button-group` | `@adobe/spectrum-wc/components/button-group/swc-button-group.js` |
-| Orientation      | `vertical` boolean attribute            | `orientation="horizontal\|vertical"` string attribute            |
-| CSS custom props | `--mod-buttongroup-*`                   | `--swc-button-group-*` (see [Styling](#styling))                 |
-| Default `size`   | No default (`noDefaultSize`)            | `'m'` (the `size` attribute is reflected by default)             |
-
-### Added in Spectrum 2
-
-| Addition               | Notes                                                                                        |
-| ---------------------- | -------------------------------------------------------------------------------------------- |
-| `align` attribute      | `start` (default), `center`, `end` — main-axis alignment                                     |
-| `disabled` attribute   | Disables all slotted buttons at once; propagated to children                                 |
-| `role="group"` on host | Set automatically; provide `aria-label` on every group (see [Accessibility](#accessibility)) |
-| `xl` size              | Supports `s`, `m`, `l`, `xl`                                                                 |
-
-### Removed in Spectrum 2
-
-| Removed                                | Replacement                          |
-| -------------------------------------- | ------------------------------------ |
-| `vertical` boolean attribute           | `orientation="vertical"`             |
-| `--mod-buttongroup-spacing-horizontal` | `--swc-button-group-gap`             |
-| `--mod-buttongroup-spacing-vertical`   | `--swc-button-group-gap`             |
-| `--mod-buttongroup-spacing`            | `--swc-button-group-gap`             |
-| `--mod-buttongroup-justify-content`    | `--swc-button-group-justify-content` |
-| `--mod-buttongroup-flex-wrap`          | No replacement (removed)             |
+| What changed      | Before                                                     | After                                                            | Action                                                           |
+| ----------------- | ---------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Tag               | `<sp-button-group>`                                        | `<swc-button-group>`                                             | Rename the tag                                                   |
+| Import path       | `@spectrum-web-components/button-group/sp-button-group.js` | `@adobe/spectrum-wc/components/button-group/swc-button-group.js` | Update the import                                                |
+| Layout direction  | `vertical`                                                 | `orientation="vertical"`. The default is `horizontal`.           | Replace `vertical` with `orientation="vertical"`                 |
+| Default `size`    | No default                                                 | `m`, propagated to every slotted button                          | Set `size` on the group, not on individual buttons               |
+| Slotted buttons   | `<sp-button>`                                              | `<swc-button>`                                                   | Rename each slotted button                                       |
+| Custom properties | `--mod-buttongroup-*`                                      | `--swc-button-group-gap`, `--swc-button-group-justify-content`   | Replace each override with its `--swc-button-group-*` equivalent |
 
 ## Update your code
 
-### 1. Update the import
-
-```js
-// Before
-import '@spectrum-web-components/button-group/sp-button-group.js';
-
-// After
-import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
-```
-
-### 2. Rename the tag
-
 ```html
 <!-- Before -->
-<sp-button-group>
-  <sp-button>Save</sp-button>
-  <sp-button>Cancel</sp-button>
-</sp-button-group>
-
-<!-- After -->
-<swc-button-group>
-  <swc-button>Save</swc-button>
-  <swc-button>Cancel</swc-button>
-</swc-button-group>
-```
-
-### 3. Replace `vertical` with `orientation`
-
-The `vertical` boolean attribute is removed. Use `orientation="vertical"` instead.
-
-```html
-<!-- Before -->
+<script type="module">
+  import '@spectrum-web-components/button-group/sp-button-group.js';
+</script>
 <sp-button-group vertical>
-  <sp-button>Button 1</sp-button>
-  <sp-button>Button 2</sp-button>
+  <sp-button size="l">Save</sp-button>
+  <sp-button size="l">Cancel</sp-button>
 </sp-button-group>
 
 <!-- After -->
-<swc-button-group orientation="vertical">
-  <swc-button>Button 1</swc-button>
-  <swc-button>Button 2</swc-button>
-</swc-button-group>
-```
-
-Horizontal is the default — omit the attribute or set `orientation="horizontal"` explicitly.
-
-### 4. Replace CSS custom properties
-
-```css
-/* Before */
-sp-button-group {
-  --mod-buttongroup-spacing-horizontal: 16px;
-  --mod-buttongroup-justify-content: flex-end;
-}
-
-/* After */
-swc-button-group {
-  --swc-button-group-gap: 16px;
-  --swc-button-group-justify-content: flex-end;
-}
-```
-
-Both `--mod-buttongroup-spacing-horizontal` and `--mod-buttongroup-spacing-vertical` map to the single `--swc-button-group-gap` property.
-
-### 5. Check default size behavior
-
-`swc-button-group` defaults to `size="m"` and always propagates its size to slotted children, overriding any `size` attribute set directly on individual buttons. If you previously relied on buttons managing their own individual sizes, set the desired size on the group instead.
-
-```html
-<!-- Before (no default size; buttons kept their own sizes) -->
-<sp-button-group>
-  <sp-button size="l">Large</sp-button>
-</sp-button-group>
-
-<!-- After (group defaults to "m" and propagates to children) -->
-<swc-button-group size="l">
-  <swc-button>Large</swc-button>
-</swc-button-group>
-```
-
-### 6. (Optional) Adopt new features
-
-Use group-level `disabled` to disable all buttons at once. Individual buttons can still be disabled independently when the group itself is not disabled:
-
-```html
-<!-- Before -->
-<sp-button-group>
-  <sp-button disabled>Save</sp-button>
-  <sp-button disabled>Cancel</sp-button>
-</sp-button-group>
-
-<!-- After -->
-<swc-button-group disabled>
+<script type="module">
+  import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';
+</script>
+<swc-button-group orientation="vertical" size="l" aria-label="Document actions">
   <swc-button>Save</swc-button>
   <swc-button>Cancel</swc-button>
 </swc-button-group>
 ```
 
-Use `align` for main-axis alignment (dialog footers, toolbars):
+## Update style overrides
 
-```html
-<swc-button-group align="end">
-  <swc-button>Cancel</swc-button>
-  <swc-button>Save</swc-button>
-</swc-button-group>
-```
+> ⚠️ **Important:** `--mod-buttongroup-*` overrides don't apply to `<swc-button-group>`. Replace each one with its `--swc-button-group-*` equivalent.
 
-## Accessibility
+| Spectrum 1 property                                                                                       | Spectrum 2 property                  |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `--mod-buttongroup-spacing`, `--mod-buttongroup-spacing-horizontal`, `--mod-buttongroup-spacing-vertical` | `--swc-button-group-gap`             |
+| `--mod-buttongroup-justify-content`                                                                       | `--swc-button-group-justify-content` |
 
-- `role="group"` is set automatically on the host. No consumer action is needed.
-- Add `aria-label` to every button group so assistive technology announces the group's purpose:
+For details, see the API table on [Button group](/docs/components-button-group--docs). Do not style internal classes, `--_swc-button-group-*` properties, or shadow DOM, because they change without notice.
 
-```html
-<swc-button-group aria-label="Document actions">
-  <swc-button>Save</swc-button>
-  <swc-button>Cancel</swc-button>
-</swc-button-group>
-```
+## Check accessibility
 
-- Standard tab order applies — buttons receive focus sequentially. No roving tabindex is used.
+- Add `aria-label` to every group whose purpose isn't clear from the surrounding content. The host gets `role="group"` automatically.
 
-## Styling
+## Adopt new features
 
-{/* @todo Replace the inline-styled callouts in this section with `<swc-inline-alert>` once it is migrated to Spectrum 2. */}
+| Feature     | What it does                                                                                     |
+| ----------- | ------------------------------------------------------------------------------------------------ |
+| `align`     | Aligns buttons along the main axis with `start` (default), `center`, or `end`                    |
+| `disabled`  | Disables every slotted button; buttons you disabled individually stay disabled when it's removed |
+| `size="xl"` | Adds an extra-large size alongside `s`, `m`, and `l`                                             |
 
-<div
-  style={{
-    borderLeft: '4px solid #dba842',
-    background: 'rgba(219, 168, 66, 0.12)',
-    padding: '12px 16px',
-    margin: '16px 0',
-    borderRadius: '4px',
-  }}
->
-  <strong>⚠️ Breaking change.</strong> Spectrum 1{' '}
-  <code>{'--mod-buttongroup-*'}</code> properties <strong>do not apply</strong>{' '}
-  to <code>{'<swc-button-group>'}</code>. Remove or replace every{' '}
-  <code>{'--mod-buttongroup-*'}</code> override with the{' '}
-  <code>{'--swc-button-group-*'}</code> equivalents below. Not every Spectrum 1
-  property has a 1:1 replacement, so read the list below carefully.
-</div>
+To use them, see [Button group](/docs/components-button-group--docs).
 
-| Custom property                      | Description                                                                                           |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| `--swc-button-group-gap`             | Space between buttons in the group.                                                                   |
-| `--swc-button-group-justify-content` | Alignment of buttons along the main axis. Prefer use of the `align` property to adjust the alignment. |
+## Troubleshooting
 
-<div
-  style={{
-    borderLeft: '4px solid #e34850',
-    background: 'rgba(227, 72, 80, 0.10)',
-    padding: '12px 16px',
-    margin: '16px 0',
-    borderRadius: '4px',
-  }}
->
-  <strong>🚫 Do not target internals.</strong> Internal classes,{' '}
-  <code>{'--_swc-button-group-*'}</code> private properties, and shadow DOM are{' '}
-  <strong>not public API</strong>. Styling applied to them will break without
-  warning on minor releases.
-</div>
+| Symptom                                   | Cause                                                       | Fix                          |
+| ----------------------------------------- | ----------------------------------------------------------- | ---------------------------- |
+| The group lays out horizontally           | `vertical` is no longer read                                | Set `orientation="vertical"` |
+| Buttons ignore the `size` you set on them | The group propagates its own `size` to every slotted button | Set `size` on the group      |
 
-## Checklist
+## Next step
 
-- [ ] Update imports to `@adobe/spectrum-wc/components/button-group/swc-button-group.js`
-- [ ] Rename all `<sp-button-group>` to `<swc-button-group>`
-- [ ] Rename slotted `<sp-button>` to `<swc-button>`
-- [ ] Replace `vertical` attribute with `orientation="vertical"`
-- [ ] Replace `--mod-buttongroup-*` CSS overrides with `--swc-button-group-*`
-- [ ] Verify size behavior — group defaults to `size="m"` and propagates to children
-- [ ] Add `aria-label` to button groups for screen reader context
-- [ ] Optionally adopt `align` and `disabled` properties
+Return to [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs) and replace your next component.

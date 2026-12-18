@@ -4,232 +4,98 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Button migration guide
 
-Replace `<sp-button>` with `<swc-button>`, update the import, and migrate renamed attributes.
+Replace `<sp-button>` with `<swc-button>`, set `variant` on every button because the default changed from `accent` to `primary`, and replace `href` buttons with native `<a>` elements.
 
-## Installation
+- **For:** application developers using `<sp-button>`
+- **Time:** about 10 minutes per component
+- **Journey:** Migrate from Gen1, phase 5 of 8
+- **Before you start:** finish phases 1 to 4 of [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs)
 
-```bash
-# Remove
-yarn remove @spectrum-web-components/button
+## Review breaking changes
 
-# Add
-yarn add @adobe/spectrum-wc
-```
-
-Update your import:
-
-```js
-// Before
-import '@spectrum-web-components/button/sp-button.js';
-
-// After
-import '@adobe/spectrum-wc/components/button/swc-button.js';
-```
-
-> `@adobe/spectrum-wc` is a monolithic package. Importing via subpath (e.g., `@adobe/spectrum-wc/components/button/swc-button.js`) registers and loads only that component's bundle.
-
-## What changed
-
-### Renamed
-
-| Area                        | Spectrum 1 (`sp-button`)                       | Spectrum 2 (`swc-button`)                            |
-| --------------------------- | ---------------------------------------------- | ---------------------------------------------------- |
-| Tag                         | `sp-button`                                    | `swc-button`                                         |
-| Import path                 | `@spectrum-web-components/button/sp-button.js` | `@adobe/spectrum-wc/components/button/swc-button.js` |
-| Visual treatment            | `treatment="fill"` / `treatment="outline"`     | `fill-style="fill"` / `fill-style="outline"`         |
-| Accessible name (icon-only) | `label="..."`                                  | `accessible-label="..."`                             |
-| Text truncation             | `no-wrap`                                      | `truncate`                                           |
-| CSS custom props            | `--mod-button-*` / `--spectrum-button-*`       | `--swc-button-*` (see [Styling](#styling))           |
-
-### Added in Spectrum 2
-
-| Addition                      | Notes                                                                                                                                               |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `justified` boolean attribute | Stretches the button to fill its container's inline size. The container must allow the element to grow.                                             |
-| `pending-label` derivation    | When `pending` is set and no `pending-label` is provided, the accessible name is automatically derived as `"[label], busy"` (e.g., `"Save, busy"`). |
-
-### Removed in Spectrum 2
-
-| Removed                                                    | Replacement                                                              |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `href`, `target`, `download`, `referrerpolicy`, `rel`      | Use a native `<a>` element with global button styles (see step 5 below). |
-| `quiet` boolean attribute                                  | Use `fill-style="outline"` instead.                                      |
-| Variant aliases: `cta`, `overBackground`, `white`, `black` | Use `variant` + `static-color` (see step 3 below).                       |
-| `label` attribute                                          | Use `accessible-label` instead.                                          |
-| `--mod-button-*` custom properties                         | Use `--swc-button-*` equivalents (see [Styling](#styling)).              |
+| What changed                | Before                                                | After                                                 | Action                                                                             |
+| --------------------------- | ----------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Tag                         | `<sp-button>`                                         | `<swc-button>`                                        | Rename the tag                                                                     |
+| Import path                 | `@spectrum-web-components/button/sp-button.js`        | `@adobe/spectrum-wc/components/button/swc-button.js`  | Update the import                                                                  |
+| Default `variant`           | `accent`                                              | `primary`                                             | Set `variant="accent"` on every button that relied on the default                  |
+| Visual treatment            | `treatment="fill"`, `treatment="outline"`, `quiet`    | `fill-style="fill"` (default), `fill-style="outline"` | Rename `treatment` to `fill-style` and replace `quiet` with `fill-style="outline"` |
+| Variant aliases             | `cta`, `overBackground`, `white`, `black`             | `variant` with `static-color`                         | Replace each alias with its canonical combination                                  |
+| Accessible name (icon-only) | `label`                                               | `accessible-label`                                    | Rename the attribute                                                               |
+| Text truncation             | `no-wrap`                                             | `truncate`                                            | Rename the attribute                                                               |
+| Link buttons                | `href`, `target`, `download`, `referrerpolicy`, `rel` | Removed                                               | Use a native `<a class="swc-Button">` with the global button stylesheet            |
+| Custom properties           | `--mod-button-*`                                      | `--swc-button-*`                                      | Replace each override with its `--swc-button-*` equivalent                         |
 
 ## Update your code
 
-### 1. Update the import
-
-```js
-// Before
-import '@spectrum-web-components/button/sp-button.js';
-// After
-import '@adobe/spectrum-wc/components/button/swc-button.js';
-```
-
-### 2. Rename the tag and `treatment` attribute
-
 ```html
 <!-- Before -->
-<sp-button variant="primary" treatment="fill">Save</sp-button>
+<script type="module">
+  import '@spectrum-web-components/button/sp-button.js';
+</script>
+<sp-button>Save</sp-button>
 <sp-button variant="primary" treatment="outline">Cancel</sp-button>
-<sp-button variant="primary" quiet>Cancel</sp-button>
-<!-- After -->
-<swc-button variant="primary" fill-style="fill">Save</swc-button>
-<swc-button variant="primary" fill-style="outline">Cancel</swc-button>
-<swc-button variant="primary" fill-style="outline">Cancel</swc-button>
-```
-
-`fill-style="fill"` is the default and may be omitted.
-
-### 3. Replace deprecated variant aliases
-
-The deprecated aliases `cta`, `overBackground`, `white`, and `black` are removed. Migrate to canonical `variant` + `static-color` combinations:
-
-```html
-<!-- Before -->
-<sp-button variant="cta">Save</sp-button>
-<sp-button variant="overBackground">Action</sp-button>
-<sp-button variant="white">Action</sp-button>
-<sp-button variant="black">Action</sp-button>
-<!-- After -->
-<swc-button variant="accent">Save</swc-button>
-<swc-button variant="primary" static-color="white">Action</swc-button>
-<swc-button variant="primary" static-color="white">Action</swc-button>
-<swc-button variant="primary" static-color="black">Action</swc-button>
-```
-
-`static-color` is only supported with `primary` and `secondary` variants.
-
-### 4. Rename `label` to `accessible-label`
-
-```html
-<!-- Before -->
-<sp-button label="Add item">
+<sp-button variant="primary" quiet>Skip</sp-button>
+<sp-button variant="cta">Publish</sp-button>
+<sp-button variant="overBackground">Learn more</sp-button>
+<sp-button label="Add item" no-wrap>
   <svg slot="icon">...</svg>
 </sp-button>
+<sp-button href="/dashboard">Go to dashboard</sp-button>
+
 <!-- After -->
-<swc-button accessible-label="Add item">
+<script type="module">
+  import '@adobe/spectrum-wc/components/button/swc-button.js';
+  import '@adobe/spectrum-wc/global-button.css';
+</script>
+<swc-button variant="accent">Save</swc-button>
+<swc-button variant="primary" fill-style="outline">Cancel</swc-button>
+<swc-button variant="primary" fill-style="outline">Skip</swc-button>
+<swc-button variant="accent">Publish</swc-button>
+<swc-button variant="primary" fill-style="outline" static-color="white">
+  Learn more
+</swc-button>
+<swc-button accessible-label="Add item" truncate>
   <svg slot="icon">...</svg>
 </swc-button>
-```
-
-### 5. Migrate link-mode usage to native anchors
-
-`<sp-button href="...">` is removed. Use a native `<a>` element with [global button styles](/docs/guides-customization-global-element-styling--docs) instead:
-
-```html
-<!-- Before -->
-<sp-button href="/dashboard" variant="primary">Go to dashboard</sp-button>
-<!-- After -->
 <a href="/dashboard" class="swc-Button">Go to dashboard</a>
 ```
 
-Import the global button stylesheet:
+`static-color` works only with the `primary` and `secondary` variants, so `white` and `black` become `variant="primary"` with `static-color="white"` or `static-color="black"`. For the global stylesheet, see [Global element styling](/docs/guides-customization-global-element-styling--docs).
 
-```js
-import '@adobe/spectrum-wc/global-button.css';
-```
+## Update style overrides
 
-### 6. Rename `no-wrap` to `truncate`
+> ⚠️ **Important:** `--mod-button-*` overrides don't apply to `<swc-button>`. Replace each one with its `--swc-button-*` equivalent. Not every Spectrum 1 property has a replacement.
 
-```html
-<!-- Before -->
-<sp-button no-wrap>Long label that should not wrap</sp-button>
-<!-- After -->
-<swc-button truncate>Long label that should not wrap</swc-button>
-```
+| Spectrum 1 property | Spectrum 2 property |
+| ------------------- | ------------------- |
+| `--mod-button-*`    | `--swc-button-*`    |
 
-## Accessibility
+For every public custom property, see the API table on [Button](/docs/components-button--docs). Do not style internal classes, `--_swc-button-*` properties, or shadow DOM, because they change without notice.
 
-- **Icon-only buttons** must have `accessible-label` on the host. See [step 4](#4-rename-label-to-accessible-label).
-- **Pending state**: when `pending` is set, the button announces as `"[label], busy"` by default. Supply `pending-label` to override with a more specific description of the in-progress operation.
-- **Disabled vs. pending**: use `pending` to keep the button focusable while an operation is in progress. Use `disabled` to remove it from the tab order entirely. Do not set both at the same time.
-- **Navigation**: do not use `<swc-button>` for navigation. Buttons activate on both <kbd>Enter</kbd> and <kbd>Space</kbd>; links activate on <kbd>Enter</kbd> only. Use a native `<a>` with global button styles instead (see [step 5](#5-migrate-link-mode-usage-to-native-anchors)).
-- **Form submission**: `<swc-button>` behaves as `type="button"` only. For `submit` and `reset`, use a native `<button>` with [global button styles](/docs/guides-customization-global-element-styling--docs) until form-associated behavior is added in a future release.
+## Check accessibility
 
-## Styling
+- Add `accessible-label` to every icon-only button.
+- Don't set `pending` and `disabled` together. A pending button stays focusable, and a disabled button doesn't.
+- Use a native `<a>` for navigation, because buttons activate on both <kbd>Enter</kbd> and <kbd>Space</kbd>, and links activate on <kbd>Enter</kbd> only.
+- Use a native `<button>` with the global button stylesheet for `submit` and `reset`, because `<swc-button>` behaves as `type="button"` only.
 
-Spectrum 2 exposes a new set of public CSS custom properties on `<swc-button>`.
+## Adopt new features
 
-{/* @todo Replace the inline-styled callouts in this section with `<swc-inline-alert>` once it is migrated to Spectrum 2. */}
+| Feature         | What it does                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
+| `justified`     | Stretches the button to fill its container's inline size, if the container allows it to grow                   |
+| `pending-label` | Overrides the pending accessible name, which defaults to the button's name plus `, busy`, such as `Save, busy` |
 
-<div
-  style={{
-    borderLeft: '4px solid #dba842',
-    background: 'rgba(219, 168, 66, 0.12)',
-    padding: '12px 16px',
-    margin: '16px 0',
-    borderRadius: '4px',
-  }}
->
-  <strong>⚠️ Breaking change.</strong> Spectrum 1{' '}
-  <code>{'--mod-button-*'}</code> properties <strong>do not apply</strong> to{' '}
-  <code>{'<swc-button>'}</code>. Remove or replace every{' '}
-  <code>{'--mod-button-*'}</code> override with the{' '}
-  <code>{'--swc-button-*'}</code> equivalents below. Not every Spectrum 1
-  property has a 1:1 replacement, so read the list below carefully.
-</div>
+To use them, see [Button](/docs/components-button--docs).
 
-Public custom properties:
+## Troubleshooting
 
-{/* @todo Replace the Description column with the `@cssproperty` JSDoc descriptions from `<swc-button>`'s CEM entry once they are added in a follow-up PR. */}
+| Symptom                                   | Cause                                     | Fix                                     |
+| ----------------------------------------- | ----------------------------------------- | --------------------------------------- |
+| Buttons look neutral instead of accent    | The default `variant` is now `primary`    | Set `variant="accent"`                  |
+| A link button no longer navigates         | `href` is removed                         | Use `<a href="..." class="swc-Button">` |
+| A button doesn't submit or reset its form | `<swc-button>` behaves as `type="button"` | Use a native `<button type="submit">`   |
 
-| Custom property                          | Description                                                    |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| `--swc-button-min-block-size`            | Minimum block size of the button.                              |
-| `--swc-button-border-radius`             | Corner radius. Defaults to half the height (pill shape).       |
-| `--swc-button-padding-vertical`          | Block padding (adjusted for border width).                     |
-| `--swc-button-edge-to-text`              | Inline padding from edge to text.                              |
-| `--swc-button-edge-to-visual`            | Inline padding from edge to icon when a label is also present. |
-| `--swc-button-edge-to-visual-only`       | Inline padding from edge to icon when no label is present.     |
-| `--swc-button-font-size`                 | Font size of the button label.                                 |
-| `--swc-button-gap`                       | Gap between icon and label.                                    |
-| `--swc-button-icon-size`                 | Size (inline and block) of the slotted icon.                   |
-| `--swc-button-icon-inline-size`          | Inline size override for the slotted icon.                     |
-| `--swc-button-icon-block-size`           | Block size override for the slotted icon.                      |
-| `--swc-button-focus-indicator-color`     | Color of the focus ring outline.                               |
-| `--swc-button-background-color-default`  | Background color in the default state.                         |
-| `--swc-button-border-color-default`      | Border color in the default state.                             |
-| `--swc-button-content-color-default`     | Text and icon color in the default state.                      |
-| `--swc-button-background-color-hover`    | Background color on hover.                                     |
-| `--swc-button-border-color-hover`        | Border color on hover.                                         |
-| `--swc-button-content-color-hover`       | Text and icon color on hover.                                  |
-| `--swc-button-background-color-focus`    | Background color when focused.                                 |
-| `--swc-button-border-color-focus`        | Border color when focused.                                     |
-| `--swc-button-content-color-focus`       | Text and icon color when focused.                              |
-| `--swc-button-background-color-down`     | Background color when pressed.                                 |
-| `--swc-button-border-color-down`         | Border color when pressed.                                     |
-| `--swc-button-content-color-down`        | Text and icon color when pressed.                              |
-| `--swc-button-background-color-disabled` | Background color when disabled or pending.                     |
-| `--swc-button-border-color-disabled`     | Border color when disabled or pending.                         |
-| `--swc-button-content-color-disabled`    | Text and icon color when disabled or pending.                  |
+## Next step
 
-<div
-  style={{
-    borderLeft: '4px solid #e34850',
-    background: 'rgba(227, 72, 80, 0.10)',
-    padding: '12px 16px',
-    margin: '16px 0',
-    borderRadius: '4px',
-  }}
->
-  <strong>🚫 Do not target internals.</strong> Internal classes,{' '}
-  <code>{'--_swc-button-*'}</code> private properties, and shadow DOM are{' '}
-  <strong>not public API</strong>. Styling applied to them will break without
-  warning on minor releases.
-</div>
-
-## Checklist
-
-- [ ] Update imports from `@spectrum-web-components/button/sp-button.js` to `@adobe/spectrum-wc/components/button/swc-button.js`
-- [ ] Rename all `<sp-button>` to `<swc-button>`
-- [ ] Rename `treatment` attribute to `fill-style`
-- [ ] Replace `quiet` with `fill-style="outline"`
-- [ ] Replace deprecated variant aliases (`cta`, `overBackground`, `white`, `black`) with `variant` + `static-color`
-- [ ] Rename `label` to `accessible-label` on icon-only buttons
-- [ ] Migrate `href` usage to native `<a>` with global button styles
-- [ ] Rename `no-wrap` to `truncate`
-- [ ] Replace `--mod-button-*` CSS overrides with `--swc-button-*` equivalents
+Return to [Migrate from Gen1](/docs/resources-migrate-from-gen1--docs) and replace your next component.
