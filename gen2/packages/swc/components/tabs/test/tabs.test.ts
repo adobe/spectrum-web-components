@@ -1372,8 +1372,8 @@ export const AnatomyTest: Story = {
 export const SelectionIndicatorTest: Story = {
   render: () => html`
     <swc-tabs selected="1" accessible-label="Indicator test">
-      <swc-tab tab-id="1">Tab 1</swc-tab>
-      <swc-tab tab-id="2">Tab 2</swc-tab>
+      <swc-tab tab-id="1">Overview</swc-tab>
+      <swc-tab tab-id="2">Technical specifications</swc-tab>
       <swc-tab-panel tab-id="1"><p>Panel 1</p></swc-tab-panel>
       <swc-tab-panel tab-id="2"><p>Panel 2</p></swc-tab-panel>
     </swc-tabs>
@@ -1417,7 +1417,7 @@ export const SelectionIndicatorTest: Story = {
       }
     );
 
-    await step('indicator removes the first-position class', async () => {
+    await step('indicator eventually enables transitions', async () => {
       await waitFor(() => {
         expect(
           indicator.classList.contains('first-position'),
