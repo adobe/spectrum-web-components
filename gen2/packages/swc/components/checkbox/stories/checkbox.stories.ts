@@ -14,11 +14,11 @@ import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
-import type { Checkbox } from '@adobe/spectrum-wc/checkbox';
+import type { Checkbox } from '@adobe/spectrum-wc/components/checkbox.js';
 import {
   CHECKBOX_STATUSES,
   CHECKBOX_VALID_SIZES,
-} from '@adobe/spectrum-wc-core/components/checkbox';
+} from '@adobe/spectrum-wc-core/components/checkbox/Checkbox.types.js';
 
 import '@adobe/spectrum-wc/components/checkbox/swc-checkbox.js';
 import '@adobe/spectrum-wc/components/button-group/swc-button-group.js';

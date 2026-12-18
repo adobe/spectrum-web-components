@@ -21,14 +21,14 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect, waitFor } from 'storybook/test';
 
-import { Checkbox } from '@adobe/spectrum-wc/checkbox';
-import { Icon } from '@adobe/spectrum-wc/icon';
-import { UiIcon } from '@adobe/spectrum-wc/ui-icons';
+import { Checkbox } from '@adobe/spectrum-wc/components/checkbox.js';
+import { Icon } from '@adobe/spectrum-wc/components/icon.js';
+import { UiIcon } from '@adobe/spectrum-wc/components/ui-icons.js';
 import {
   CHECKBOX_STATUSES,
   CHECKBOX_VALID_SIZES,
   type CheckboxSize,
-} from '@adobe/spectrum-wc-core/components/checkbox';
+} from '@adobe/spectrum-wc-core/components/checkbox/Checkbox.types.js';
 
 import '@adobe/spectrum-wc/components/checkbox/swc-checkbox.js';
 

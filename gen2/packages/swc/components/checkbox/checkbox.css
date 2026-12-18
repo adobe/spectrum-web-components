@@ -28,10 +28,9 @@
    ───────────────────────────────────────────────────────────────────────────── */
 
 .swc-Checkbox {
-  --_swc-checkbox-control-size: var(--swc-checkbox-control-size, token("checkbox-control-size-medium"));
+  --_swc-checkbox-control-size: var(--swc-checkbox-control-size, token("control-size-medium"));
   --_swc-checkbox-down-transform: perspective(token("component-size-minimum-perspective-down")) translateZ(token("component-size-difference-down"));
   --_swc-checkbox-background-color: token("gray-25");
-  --_swc-checkbox-checkmark-color: var(--_swc-checkbox-background-color);
   --_swc-checkbox-focus-indicator-color: token("focus-indicator-color");
   --_swc-checkbox-transition-duration: token("animation-duration-100");
   --_swc-checkbox-transition-timing-function: token("animation-ease-in-out");
@@ -108,7 +107,8 @@
 
 .swc-Checkbox-checkmark,
 .swc-Checkbox-dash {
-  --swc-icon-color: var(--_swc-checkbox-checkmark-color);
+  /* The checkmark and dash are knocked out of the fill in the box's background color. */
+  --swc-icon-color: var(--_swc-checkbox-background-color);
 
   position: absolute;
   opacity: 0;
@@ -134,24 +134,22 @@
   transition-property: color;
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   SIZES
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── Sizes ─────────────────────────────────────────── */
 
 :host([size="s"]) {
-  --swc-checkbox-control-size: token("checkbox-control-size-small");
+  --swc-checkbox-control-size: token("control-size-small");
   --swc-checkbox-corner-radius: token("corner-radius-small-size-small");
   --swc-checkbox-text-to-control: token("form-item-gap-small");
 }
 
 :host([size="l"]) {
-  --swc-checkbox-control-size: token("checkbox-control-size-large");
+  --swc-checkbox-control-size: token("control-size-large");
   --swc-checkbox-corner-radius: token("corner-radius-small-size-large");
   --swc-checkbox-text-to-control: token("form-item-gap-large");
 }
 
 :host([size="xl"]) {
-  --swc-checkbox-control-size: token("checkbox-control-size-extra-large");
+  --swc-checkbox-control-size: token("control-size-extra-large");
   --swc-checkbox-corner-radius: token("corner-radius-small-size-extra-large");
   --swc-checkbox-text-to-control: token("form-item-gap-extra-large");
 }
@@ -168,9 +166,7 @@
   --swc-checkbox-selected-color-focus: token("accent-content-color-key-focus");
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   STATES
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── States ────────────────────────────────────────── */
 
 .swc-Checkbox-control:hover {
   --_swc-checkbox-border-color: var(--swc-checkbox-border-color-hover, token("neutral-content-color-hover"));
@@ -230,13 +226,15 @@
   color: var(--swc-checkbox-content-color-disabled, token("disabled-content-color"));
 }
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   REDUCED MOTION
-   ───────────────────────────────────────────────────────────────────────────── */
+/* ── Reduced motion ────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .swc-Checkbox {
-    --_swc-checkbox-transition-duration: 0ms;
+  .swc-Checkbox-box,
+  .swc-Checkbox-box::before,
+  .swc-Checkbox-checkmark,
+  .swc-Checkbox-dash,
+  .swc-FormFieldLabel {
+    transition-duration: 0ms;
   }
 }
 

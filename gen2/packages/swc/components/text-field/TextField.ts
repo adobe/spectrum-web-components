@@ -15,11 +15,9 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
 
-import {
-  TextFieldBase,
-  type TextFieldSize,
-} from '@adobe/spectrum-wc-core/components/text-field';
-import { SlotAttributePropagationController } from '@adobe/spectrum-wc-core/controllers/index.js';
+import { TextFieldBase } from '@adobe/spectrum-wc-core/components/text-field/TextField.base.js';
+import { type TextFieldSize } from '@adobe/spectrum-wc-core/components/text-field/TextField.types.js';
+import { SlotAttributePropagationController } from '@adobe/spectrum-wc-core/controllers.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 
 import { Icon } from '../icon/Icon.js';
@@ -49,6 +47,7 @@ const PREFIX_AVATAR_SIZE = {
  * A single-line text field for entering and editing text.
  *
  * @element swc-text-field
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @fires {InputEvent} input - Fires during user edits, after the value, form data, and validity update. Bubbles and crosses shadow boundaries; not cancelable.

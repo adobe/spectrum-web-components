@@ -15,12 +15,12 @@
   min-inline-size: 0;
 }
 
-:host([hidden]) {
-  display: none;
-}
-
 * {
   box-sizing: border-box;
+}
+
+:host([hidden]) {
+  display: none;
 }
 
 .swc-ThreadAlert {
@@ -28,7 +28,7 @@
   flex-wrap: wrap;
   row-gap: var(--swc-thread-alert-gap, token("base-gap-medium"));
   align-items: center;
-  min-block-size: var(--swc-thread-alert-min-block-size, token("component-height-100"));
+  min-block-size: var(--swc-thread-alert-min-block-size, token("base-height-medium"));
   padding-block: var(--swc-thread-alert-padding-block, token("base-padding-vertical-small"));
   padding-inline-start: var(--swc-thread-alert-padding-inline-start, token("spacing-100"));
   padding-inline-end: var(--swc-thread-alert-padding-inline-end, token("accessory-item-padding-medium"));
@@ -75,10 +75,6 @@
   overflow-wrap: anywhere;
 }
 
-slot {
-  display: contents;
-}
-
 .swc-ThreadAlert-content ::slotted(*) {
   margin: 0;
 }
@@ -93,10 +89,9 @@ slot {
 }
 
 @media (forced-colors: active) {
+  /* Forced colors keep the background's transparency; make it opaque. */
   .swc-ThreadAlert {
-    color: CanvasText;
     background-color: Canvas;
-    border-color: CanvasText;
   }
 
   .swc-ThreadAlert-icon {

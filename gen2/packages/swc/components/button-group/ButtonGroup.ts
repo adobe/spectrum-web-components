@@ -12,7 +12,7 @@
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
 
-import { ButtonGroupBase } from '@adobe/spectrum-wc-core/components/button-group';
+import { ButtonGroupBase } from '@adobe/spectrum-wc-core/components/button-group/ButtonGroup.base.js';
 
 import styles from './button-group.css';
 
@@ -21,6 +21,7 @@ import styles from './button-group.css';
  * spacing, sizing, and orientation.
  *
  * @element swc-button-group
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @slot - One or more `swc-button` elements.

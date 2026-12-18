@@ -16,11 +16,11 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
 import { action } from 'storybook/actions';
 
-import type { Dropzone } from '@adobe/spectrum-wc/dropzone';
+import type { Dropzone } from '@adobe/spectrum-wc/components/dropzone.js';
 import {
   DROPZONE_VALID_SIZES,
   type DropzoneSize,
-} from '@adobe/spectrum-wc-core/components/dropzone';
+} from '@adobe/spectrum-wc-core/components/dropzone/Dropzone.types.js';
 
 import '@adobe/spectrum-wc/components/badge/swc-badge.js';
 import '@adobe/spectrum-wc/components/button/swc-button.js';

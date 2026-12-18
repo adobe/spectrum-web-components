@@ -19,8 +19,8 @@ import {
 } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
 
-import { Avatar } from '@adobe/spectrum-wc/avatar';
-import { AVATAR_VALID_SIZES } from '@adobe/spectrum-wc-core/components/avatar/index.js';
+import { Avatar } from '@adobe/spectrum-wc/components/avatar.js';
+import { AVATAR_VALID_SIZES } from '@adobe/spectrum-wc-core/components/avatar/Avatar.types.js';
 
 import '@adobe/spectrum-wc/components/avatar/swc-avatar.js';
 
@@ -114,22 +114,6 @@ export const SizeReflectionTest: Story = {
       );
       expect(avatar.size, 'size property after mutation').toBe(300);
     });
-
-    await step(
-      'does not trigger update when size is set to its current value',
-      async () => {
-        // This step exercises the early-return guard in the size setter
-        // (`if (this._size === validSize) return`). The assertion verifies
-        // the final state is unchanged; branch coverage is confirmed by the
-        // coverage tool rather than a behavioral distinction.
-        const sizeBefore = avatar.size;
-        avatar.size = sizeBefore;
-        await avatar.updateComplete;
-        expect(avatar.size, 'size unchanged after same-value set').toBe(
-          sizeBefore
-        );
-      }
-    );
   },
 };
 

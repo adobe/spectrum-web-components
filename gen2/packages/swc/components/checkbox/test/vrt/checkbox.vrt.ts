@@ -17,7 +17,7 @@ import {
   CHECKBOX_VALID_SIZES,
   type CheckboxSize,
   type CheckboxStatus,
-} from '@adobe/spectrum-wc-core/components/checkbox';
+} from '@adobe/spectrum-wc-core/components/checkbox/Checkbox.types.js';
 
 import '@adobe/spectrum-wc/components/checkbox/swc-checkbox.js';
 

@@ -10,8 +10,8 @@
  * governing permissions and limitations under the License.
  */
 
-import type { ElementSize } from '@adobe/spectrum-wc-core/mixins/index.js';
-import type { FieldStatus } from '@adobe/spectrum-wc-core/types/index.js';
+import type { ElementSize } from '@adobe/spectrum-wc-core/mixins.js';
+import type { FieldStatus } from '@adobe/spectrum-wc-core/types.js';
 
 // ──────────────────
 //     SHARED

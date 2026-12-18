@@ -138,11 +138,12 @@ export const DocsListItem = ({
 );
 
 /**
- * Wraps a markdown table in a Spectrum-styled container. When the table is
+ * Wraps a documentation table in a Spectrum-styled container. When the table is
  * wider than the page, the container becomes a focusable, named scroll
  * region so keyboard users can scroll it.
  */
 export const DocsTable = ({
+  'aria-label': label,
   className,
   ...props
 }: ComponentPropsWithoutRef<'table'>) => {
@@ -157,7 +158,13 @@ export const DocsTable = ({
 
     const update = () => {
       const overflows = wrapper.scrollWidth > wrapper.clientWidth;
-      setScrollLabel(overflows ? getScrollRegionLabel(wrapper) : undefined);
+      setScrollLabel(
+        overflows
+          ? label
+            ? `${label} table`
+            : getScrollRegionLabel(wrapper)
+          : undefined
+      );
     };
 
     update();
@@ -167,7 +174,7 @@ export const DocsTable = ({
       observer.observe(wrapper.firstElementChild);
     }
     return () => observer.disconnect();
-  }, []);
+  }, [label]);
 
   return (
     <div
@@ -178,6 +185,7 @@ export const DocsTable = ({
         : {})}
     >
       <table
+        aria-label={label}
         className={classNames('swc-DocsTable-table', 'sb-unstyled', className)}
         {...props}
       />

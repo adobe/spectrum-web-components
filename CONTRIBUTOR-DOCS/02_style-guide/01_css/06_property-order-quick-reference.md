@@ -61,24 +61,23 @@ From [badge.css](../../../gen2/packages/swc/components/badge/badge.css):
 .swc-Badge {
   /* Custom properties first (definitions) */
   --_swc-badge-border-width: token("border-width-200");
-  --_swc-badge-padding-block: var(--swc-badge-padding-block, token("component-padding-vertical-100"));
-  --_swc-badge-padding-inline-start: var(--swc-badge-padding-inline-start, var(--swc-badge-padding-inline, token("component-edge-to-text-100")));
-  --_swc-badge-padding-inline: var(--swc-badge-padding-inline, token("component-edge-to-text-100"));
-  --_swc-badge-line-height: var(--swc-badge-line-height, token("line-height-font-size-100"));
+  --_swc-badge-padding-block: var(--swc-badge-padding-block, token("base-padding-vertical-medium"));
+  --_swc-badge-padding-inline-start: var(--swc-badge-padding-inline-start, var(--swc-badge-padding-inline, token("base-padding-horizontal-medium")));
+  --_swc-badge-padding-inline: var(--swc-badge-padding-inline, token("base-padding-horizontal-medium"));
 
   /* Display */
   display: inline-flex;
   /* Alignment */
-  gap: var(--swc-badge-gap, token("text-to-visual-100"));
+  gap: var(--swc-badge-gap, token("base-gap-medium"));
   align-items: center;
   /* Dimensions */
-  min-block-size: var(--swc-badge-height, token("component-height-100"));
+  min-block-size: var(--swc-badge-height, token("base-height-medium"));
   /* Spacing */
   padding-block: calc(var(--_swc-badge-padding-block) - var(--_swc-badge-border-width));
   padding-inline-start: calc(var(--_swc-badge-padding-inline-start) - var(--_swc-badge-border-width));
   padding-inline-end: calc(var(--_swc-badge-padding-inline) - var(--_swc-badge-border-width));
   /* Typography */
-  color: var(--swc-badge-label-icon-color, token("white"));
+  color: var(--swc-badge-label-icon-color, token("transparent-static-white-1000"));
   /* Decoration */
   background: var(--swc-badge-background-color, token("neutral-subdued-background-color-default"));
   border: var(--_swc-badge-border-width) solid var(--swc-badge-border-color, transparent);
@@ -96,7 +95,7 @@ From [status-light.css](../../../gen2/packages/swc/components/status-light/statu
 ```css
 .swc-StatusLight::before {
   /* Custom properties */
-  --_swc-status-light-dot-size: var(--swc-status-light-dot-size, token("status-light-dot-size-medium"));
+  --_swc-status-light-dot-size: var(--swc-status-light-dot-size, token("ui-icon-medium"));
   /* Flex/Grid */
   flex-grow: 0;
   flex-shrink: 0;

@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import type { FieldStatus } from '../../../types/index.js';
+import type { FieldStatus } from '../../../types.js';
 
 // ─────────────────────────
 //     TYPES

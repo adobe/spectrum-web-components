@@ -128,7 +128,7 @@ All code examples must be accessible:
 2. **Field labels**: Use `<sp-field-label for="id">` paired with the component's `id`
 3. **Icon-only buttons**: Must have `label` attribute on the button or icon
 4. **SVG icons**: Include `aria-hidden="true" role="img"` or provide `label`
-5. **Unique IDs**: Use unique `id` values (e.g., `picker-m`, `picker-l` for size variants)
+5. **Unique IDs**: Use unique `id` values (for example, `picker-m`, `picker-l` for size variants)
 
 Good example:
 
@@ -159,7 +159,7 @@ The accessibility section must include:
 5. **Development notes**: Cross-root ARIA issues or other implementation details
 
 Use `<sp-table>` for keyboard actions when documenting keyboard interactions.
-Use `<kbd>` tags for keyboard keys (e.g., `<kbd>Tab</kbd>`, `<kbd>Enter</kbd>`).
+Use `<kbd>` tags for keyboard keys (for example, `<kbd>Tab</kbd>`, `<kbd>Enter</kbd>`).
 
 Link to related component accessibility sections:
 

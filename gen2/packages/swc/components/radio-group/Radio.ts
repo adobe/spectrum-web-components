@@ -12,7 +12,7 @@
 
 import { CSSResultArray, html, nothing, TemplateResult } from 'lit';
 
-import { RadioBase } from '@adobe/spectrum-wc-core/components/radio-group';
+import { RadioBase } from '@adobe/spectrum-wc-core/components/radio-group/Radio.base.js';
 
 import styles from './radio.css';
 
@@ -20,6 +20,7 @@ import styles from './radio.css';
  * A single option within `swc-radio-group`. Size and emphasis come from the group.
  *
  * @element swc-radio
+ * @status experimental
  * @since 2.0.0-beta.8
  *
  * @slot label - Visible label content.
