@@ -24,12 +24,19 @@ test.describe('swc-menu-section — accessibility', () => {
     const menu = page.locator('swc-menu');
 
     await trigger.click();
-    await expect(menu).toHaveJSProperty('open', true);
+    await expect(menu, 'clicking trigger should open menu').toHaveJSProperty(
+      'open',
+      true
+    );
 
     await expect(
-      page.getByRole('group', { name: 'Account actions' })
+      page.getByRole('group', { name: 'Account actions' }),
+      'headerless section should be exposed as a named group'
     ).toBeVisible();
-    await expect(page.getByRole('menu')).toMatchAriaSnapshot(`
+    await expect(
+      page.getByRole('menu'),
+      'menu ARIA tree should expose both groups and separator'
+    ).toMatchAriaSnapshot(`
       - menu:
         - group:
           - text: Export Save to your device
@@ -52,26 +59,50 @@ test.describe('swc-menu-section — accessibility', () => {
 
     await trigger.focus();
     await page.keyboard.press('Enter');
-    await expect(menu).toHaveJSProperty('open', true);
-    await expect(items.nth(0)).toBeFocused();
+    await expect(
+      menu,
+      'pressing Enter on trigger should open menu'
+    ).toHaveJSProperty('open', true);
+    await expect(
+      items.nth(0),
+      'first item in Export section should receive focus on open'
+    ).toBeFocused();
 
     await page.keyboard.press('ArrowDown');
-    await expect(items.nth(1)).toBeFocused();
+    await expect(
+      items.nth(1),
+      'ArrowDown should move to second item in Export section'
+    ).toBeFocused();
 
     // Cross separator and headerless section into Account actions.
     await page.keyboard.press('ArrowDown');
-    await expect(items.nth(2)).toBeFocused();
+    await expect(
+      items.nth(2),
+      'ArrowDown should cross separator into Account actions section'
+    ).toBeFocused();
 
     await page.keyboard.press('ArrowDown');
-    await expect(items.nth(3)).toBeFocused();
+    await expect(
+      items.nth(3),
+      'ArrowDown should move to last item in Account actions section'
+    ).toBeFocused();
 
     // Wrap back to the first item in the Export section.
     await page.keyboard.press('ArrowDown');
-    await expect(items.nth(0)).toBeFocused();
+    await expect(
+      items.nth(0),
+      'ArrowDown on last item should wrap back to first item'
+    ).toBeFocused();
 
     // Enter activates command row, closes menu, and restores trigger focus.
     await page.keyboard.press('Enter');
-    await expect(menu).toHaveJSProperty('open', false);
-    await expect(trigger).toBeFocused();
+    await expect(
+      menu,
+      'pressing Enter on command row should close menu'
+    ).toHaveJSProperty('open', false);
+    await expect(
+      trigger,
+      'closing menu via Enter should restore focus to trigger'
+    ).toBeFocused();
   });
 });

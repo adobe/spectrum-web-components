@@ -12,7 +12,11 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import {
+  getComponent,
+  getComponents,
+  withWarningSpy,
+} from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { Menu } from '@adobe/spectrum-wc/components/menu/Menu.js';
@@ -97,16 +101,25 @@ const sectionedMenuTemplate = (id: string) => html`
 export const DefaultsAndSemanticsTest: Story = {
   render: () => sectionedMenuTemplate('sec-defaults-trigger'),
   play: async ({ canvasElement, step }) => {
-    const sections = Array.from(
-      canvasElement.querySelectorAll<MenuSection>('swc-menu-section')
+    const sections = await getComponents<MenuSection>(
+      canvasElement,
+      'swc-menu-section'
     );
-    await Promise.all(sections.map((section) => section.updateComplete));
 
     await step('exposes group role and default size', async () => {
-      expect(sections[0].getAttribute('role')).toBe('group');
-      expect(sections[0].size).toBe('m');
-      expect(sections[1].getAttribute('role')).toBe('group');
-      expect(sections[1].getAttribute('aria-label')).toBe('Account actions');
+      expect(
+        sections[0].getAttribute('role'),
+        'labeled section should have role="group"'
+      ).toBe('group');
+      expect(sections[0].size, 'default section size should be m').toBe('m');
+      expect(
+        sections[1].getAttribute('role'),
+        'headerless section should have role="group"'
+      ).toBe('group');
+      expect(
+        sections[1].getAttribute('aria-label'),
+        'headerless section should preserve its aria-label'
+      ).toBe('Account actions');
     });
 
     await step(
@@ -121,16 +134,34 @@ export const DefaultsAndSemanticsTest: Story = {
         const desc0 = sections[0].shadowRoot?.querySelector(
           '.swc-MenuSection-description'
         );
-        expect(header0?.hasAttribute('hidden')).toBe(false);
-        expect(label0?.getAttribute('role')).toBe('presentation');
-        expect(label0?.hasAttribute('hidden')).toBe(false);
-        expect(desc0?.getAttribute('role')).toBe('presentation');
-        expect(desc0?.hasAttribute('hidden')).toBe(false);
+        expect(
+          header0?.hasAttribute('hidden'),
+          'header container should be visible when label/description is slotted'
+        ).toBe(false);
+        expect(
+          label0?.getAttribute('role'),
+          'label wrapper should have role="presentation"'
+        ).toBe('presentation');
+        expect(
+          label0?.hasAttribute('hidden'),
+          'label wrapper should be visible when label is slotted'
+        ).toBe(false);
+        expect(
+          desc0?.getAttribute('role'),
+          'description wrapper should have role="presentation"'
+        ).toBe('presentation');
+        expect(
+          desc0?.hasAttribute('hidden'),
+          'description wrapper should be visible when description is slotted'
+        ).toBe(false);
 
         const header1 = sections[1].shadowRoot?.querySelector(
           '.swc-MenuSection-header'
         );
-        expect(header1?.hasAttribute('hidden')).toBe(true);
+        expect(
+          header1?.hasAttribute('hidden'),
+          'header container should be hidden when no label or description is slotted'
+        ).toBe(true);
       }
     );
 
@@ -143,14 +174,26 @@ export const DefaultsAndSemanticsTest: Story = {
           sections[0] as unknown as { internals: ElementInternals }
         ).internals;
 
-        expect(internals.ariaLabelledByElements).toEqual([labelEl]);
-        expect(internals.ariaDescribedByElements).toEqual([descEl]);
+        expect(
+          internals.ariaLabelledByElements,
+          'labeled section should wire internals.ariaLabelledByElements to label slot'
+        ).toEqual([labelEl]);
+        expect(
+          internals.ariaDescribedByElements,
+          'labeled section should wire internals.ariaDescribedByElements to description slot'
+        ).toEqual([descEl]);
 
         const internals1 = (
           sections[1] as unknown as { internals: ElementInternals }
         ).internals;
-        expect(internals1.ariaLabelledByElements).toBeNull();
-        expect(internals1.ariaDescribedByElements).toBeNull();
+        expect(
+          internals1.ariaLabelledByElements,
+          'headerless section should leave internals.ariaLabelledByElements null'
+        ).toBeNull();
+        expect(
+          internals1.ariaDescribedByElements,
+          'headerless section should leave internals.ariaDescribedByElements null'
+        ).toBeNull();
       }
     );
   },
@@ -164,49 +207,79 @@ export const KeyboardAndFocusAcrossSectionsTest: Story = {
   render: () => sectionedMenuTemplate('sec-keyboard-trigger'),
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
-    const trigger = canvasElement.querySelector(
+    const trigger = await getComponent<HTMLElement>(
+      canvasElement,
       '#sec-keyboard-trigger'
-    ) as HTMLElement;
-    const items = Array.from(
-      canvasElement.querySelectorAll<MenuItem>('swc-menu-item')
     );
+    const items = await getComponents<MenuItem>(canvasElement, 'swc-menu-item');
 
     await userEvent.click(trigger);
-    await waitFor(() => expect(menu.open).toBe(true));
+    await waitFor(() =>
+      expect(menu.open, 'clicking trigger should open menu').toBe(true)
+    );
 
     await step('opening focuses first enabled row', async () => {
-      await waitFor(() => expect(document.activeElement).toBe(items[0]));
+      await waitFor(() =>
+        expect(
+          document.activeElement,
+          'first enabled row should receive focus on open'
+        ).toBe(items[0])
+      );
     });
 
     await step(
       'ArrowDown and ArrowUp cross section boundaries and wrap without stopping on headers',
       async () => {
         pressFromActiveRow('ArrowDown');
-        expect(document.activeElement).toBe(items[1]);
+        expect(
+          document.activeElement,
+          'ArrowDown should move to second item in first section'
+        ).toBe(items[1]);
 
         pressFromActiveRow('ArrowDown');
-        expect(document.activeElement).toBe(items[2]);
+        expect(
+          document.activeElement,
+          'ArrowDown should cross separator into first item of second section'
+        ).toBe(items[2]);
 
         pressFromActiveRow('ArrowDown');
-        expect(document.activeElement).toBe(items[3]);
+        expect(
+          document.activeElement,
+          'ArrowDown should move to last item in second section'
+        ).toBe(items[3]);
 
         pressFromActiveRow('ArrowDown');
-        expect(document.activeElement).toBe(items[0]);
+        expect(
+          document.activeElement,
+          'ArrowDown on last item should wrap to first item'
+        ).toBe(items[0]);
 
         pressFromActiveRow('ArrowUp');
-        expect(document.activeElement).toBe(items[3]);
+        expect(
+          document.activeElement,
+          'ArrowUp on first item should wrap to last item'
+        ).toBe(items[3]);
 
         pressFromActiveRow('Home');
-        expect(document.activeElement).toBe(items[0]);
+        expect(
+          document.activeElement,
+          'Home should move focus to first item'
+        ).toBe(items[0]);
 
         pressFromActiveRow('End');
-        expect(document.activeElement).toBe(items[3]);
+        expect(
+          document.activeElement,
+          'End should move focus to last item'
+        ).toBe(items[3]);
       }
     );
 
     await step('typeahead searches rows across sections', async () => {
       pressFromActiveRow('v');
-      expect(document.activeElement).toBe(items[1]);
+      expect(
+        document.activeElement,
+        'typing "v" should focus Video row across sections'
+      ).toBe(items[1]);
     });
   },
 };
@@ -237,35 +310,51 @@ export const HiddenSectionSkippedInNavigationTest: Story = {
   `,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
-    const trigger = canvasElement.querySelector(
+    const trigger = await getComponent<HTMLElement>(
+      canvasElement,
       '#sec-hidden-trigger'
-    ) as HTMLElement;
-    const sections = Array.from(
-      canvasElement.querySelectorAll<MenuSection>('swc-menu-section')
     );
-    const items = Array.from(
-      canvasElement.querySelectorAll<MenuItem>('swc-menu-item')
+    const sections = await getComponents<MenuSection>(
+      canvasElement,
+      'swc-menu-section'
     );
+    const items = await getComponents<MenuItem>(canvasElement, 'swc-menu-item');
 
     await userEvent.click(trigger);
-    await waitFor(() => expect(menu.open).toBe(true));
+    await waitFor(() =>
+      expect(menu.open, 'clicking trigger should open menu').toBe(true)
+    );
 
     await step(
       'skips rows inside hidden section on open and during arrow-key wrap',
       async () => {
-        await waitFor(() => expect(document.activeElement).toBe(items[1]));
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            'opening should skip hidden section and focus first visible row'
+          ).toBe(items[1])
+        );
 
         pressFromActiveRow('ArrowDown');
-        expect(document.activeElement).toBe(items[2]);
+        expect(
+          document.activeElement,
+          'ArrowDown should move to second visible row'
+        ).toBe(items[2]);
 
         pressFromActiveRow('ArrowDown');
-        expect(document.activeElement).toBe(items[1]);
+        expect(
+          document.activeElement,
+          'ArrowDown should wrap past hidden section back to first visible row'
+        ).toBe(items[1]);
       }
     );
 
     await step('typeahead ignores rows inside a hidden section', async () => {
       pressFromActiveRow('s');
-      expect(document.activeElement).toBe(items[1]);
+      expect(
+        document.activeElement,
+        'typing "s" should not focus hidden Share row'
+      ).toBe(items[1]);
     });
 
     await step(
@@ -275,7 +364,10 @@ export const HiddenSectionSkippedInNavigationTest: Story = {
         await sections[0].updateComplete;
 
         pressFromActiveRow('ArrowUp');
-        expect(document.activeElement).toBe(items[0]);
+        expect(
+          document.activeElement,
+          'ArrowUp should reach newly unhidden section row'
+        ).toBe(items[0]);
       }
     );
 
@@ -283,7 +375,12 @@ export const HiddenSectionSkippedInNavigationTest: Story = {
       'hiding the currently focused section repairs focus to a visible row',
       async () => {
         sections[0].hidden = true;
-        await waitFor(() => expect(document.activeElement).toBe(items[1]));
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            'hiding focused section should move focus to next visible row'
+          ).toBe(items[1])
+        );
       }
     );
 
@@ -291,8 +388,18 @@ export const HiddenSectionSkippedInNavigationTest: Story = {
       'hiding all remaining sections closes the menu and restores trigger focus',
       async () => {
         sections[1].hidden = true;
-        await waitFor(() => expect(menu.open).toBe(false));
-        await waitFor(() => expect(document.activeElement).toBe(trigger));
+        await waitFor(() =>
+          expect(
+            menu.open,
+            'menu should close when all sections become hidden'
+          ).toBe(false)
+        );
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            'trigger should regain focus when menu closes after hiding all sections'
+          ).toBe(trigger)
+        );
       }
     );
   },
@@ -316,28 +423,28 @@ export const SizePropagationAndDynamicSlotTest: Story = {
   `,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
-    const section =
-      canvasElement.querySelector<MenuSection>('swc-menu-section')!;
-    const item = canvasElement.querySelector<MenuItem>('swc-menu-item')!;
-    await Promise.all([
-      menu.updateComplete,
-      section.updateComplete,
-      item.updateComplete,
-    ]);
+    const section = await getComponent<MenuSection>(
+      canvasElement,
+      'swc-menu-section'
+    );
+    const item = await getComponent<MenuItem>(canvasElement, 'swc-menu-item');
 
     await step(
       'propagates menu size through section to slotted items',
       async () => {
-        expect(section.size).toBe('l');
-        expect(item.size).toBe('l');
+        expect(section.size, 'section should inherit initial size l').toBe('l');
+        expect(
+          item.size,
+          'slotted item should inherit initial size l from section'
+        ).toBe('l');
 
         menu.size = 's';
         await menu.updateComplete;
         await section.updateComplete;
         await item.updateComplete;
 
-        expect(section.size).toBe('s');
-        expect(item.size).toBe('s');
+        expect(section.size, 'section should update to size s').toBe('s');
+        expect(item.size, 'slotted item should update to size s').toBe('s');
       }
     );
 
@@ -351,17 +458,33 @@ export const SizePropagationAndDynamicSlotTest: Story = {
         added.append(label);
         section.append(added);
 
-        await waitFor(() => expect(added.size).toBe('s'));
+        await waitFor(() =>
+          expect(
+            added.size,
+            'dynamically inserted item should receive section size s'
+          ).toBe('s')
+        );
 
-        const trigger = canvasElement.querySelector(
+        const trigger = await getComponent<HTMLElement>(
+          canvasElement,
           '#sec-size-trigger'
-        ) as HTMLElement;
+        );
         await userEvent.click(trigger);
-        await waitFor(() => expect(menu.open).toBe(true));
-        await waitFor(() => expect(document.activeElement).toBe(item));
+        await waitFor(() =>
+          expect(menu.open, 'clicking trigger should open menu').toBe(true)
+        );
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            'first item should be focused on open'
+          ).toBe(item)
+        );
 
         pressFromActiveRow('ArrowDown');
-        expect(document.activeElement).toBe(added);
+        expect(
+          document.activeElement,
+          'ArrowDown should move focus to dynamically inserted item'
+        ).toBe(added);
       }
     );
   },
@@ -376,7 +499,9 @@ export const MixedSectionsAndValidationTest: Story = {
     <div id="sec-validation-host"></div>
   `,
   play: async ({ canvasElement, step }) => {
-    const host = canvasElement.querySelector('#sec-validation-host')!;
+    const host = canvasElement.querySelector<HTMLElement>(
+      '#sec-validation-host'
+    )!;
 
     await step(
       'separate sections emit no warnings when slotting valid items',
@@ -396,14 +521,12 @@ export const MixedSectionsAndValidationTest: Story = {
               </swc-menu-section>
             </swc-menu>
           `;
-          const menu = host.querySelector<Menu>('swc-menu')!;
-          await menu.updateComplete;
-          await Promise.all(
-            Array.from(
-              host.querySelectorAll<MenuSection>('swc-menu-section')
-            ).map((s) => s.updateComplete)
-          );
-          expect(warnCalls).toHaveLength(0);
+          await getComponent<Menu>(host, 'swc-menu');
+          await getComponents<MenuSection>(host, 'swc-menu-section');
+          expect(
+            warnCalls,
+            'valid separate sections should emit no dev warnings'
+          ).toHaveLength(0);
         });
       }
     );
@@ -418,9 +541,11 @@ export const MixedSectionsAndValidationTest: Story = {
               <swc-menu-item><span slot="label">Show grid</span></swc-menu-item>
             </swc-menu-section>
           `;
-          const section = host.querySelector<MenuSection>('swc-menu-section')!;
-          await section.updateComplete;
-          const items = section.querySelectorAll<MenuItem>('swc-menu-item');
+          const section = await getComponent<MenuSection>(
+            host,
+            'swc-menu-section'
+          );
+          const items = await getComponents<MenuItem>(section, 'swc-menu-item');
           items[1].setAttribute('role', 'menuitemcheckbox');
           const added = document.createElement('swc-menu-item');
           const label = document.createElement('span');
@@ -432,7 +557,8 @@ export const MixedSectionsAndValidationTest: Story = {
             expect(
               warnCalls.some((call) =>
                 String(call[1]).includes('mixed menu item selection types')
-              )
+              ),
+              'mixing selection kinds in one section should emit mixed-selection warning'
             ).toBe(true)
           );
         });
@@ -451,9 +577,13 @@ export const MixedSectionsAndValidationTest: Story = {
               <swc-menu-separator></swc-menu-separator>
             </swc-menu-section>
           `;
-          const outer = host.querySelector<MenuSection>('swc-menu-section')!;
-          await outer.updateComplete;
-          await waitFor(() => expect(warnCalls.length).toBeGreaterThan(0));
+          await getComponent<MenuSection>(host, 'swc-menu-section');
+          await waitFor(() =>
+            expect(
+              warnCalls.length,
+              'nesting a section or separator inside a section should emit dev warnings'
+            ).toBeGreaterThan(0)
+          );
         });
       }
     );
@@ -465,13 +595,13 @@ export const MixedSectionsAndValidationTest: Story = {
             <swc-menu-item><span slot="label">Item</span></swc-menu-item>
           </swc-menu-section>
         `;
-        const section = host.querySelector<MenuSection>('swc-menu-section')!;
-        await section.updateComplete;
+        await getComponent<MenuSection>(host, 'swc-menu-section');
         await waitFor(() =>
           expect(
             warnCalls.some((call) =>
               String(call[1]).includes('requires an accessible name')
-            )
+            ),
+            'unnamed section should emit accessible-name dev warning'
           ).toBe(true)
         );
       });
