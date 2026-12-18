@@ -22,12 +22,18 @@ test.describe('swc-menu-item-checkbox — accessibility', () => {
     const menu = page.locator('swc-menu');
 
     await trigger.click();
-    await expect(menu).toHaveJSProperty('open', true);
+    await expect(menu, 'clicking trigger opens menu').toHaveJSProperty(
+      'open',
+      true
+    );
 
     // Playwright's ARIA snapshot does not resolve IDL-only
     // `internals.ariaLabelledByElements`, so it falls back to name-from-contents
     // for rows with a description slot.
-    await expect(page.getByRole('menu')).toMatchAriaSnapshot(`
+    await expect(
+      page.getByRole('menu'),
+      'menu exposes menuitemcheckbox rows with checked and disabled states'
+    ).toMatchAriaSnapshot(`
       - menu:
         - menuitemcheckbox "Show rulers" [checked]
         - menuitemcheckbox "Show grid Displays a 16px alignment grid"
@@ -46,35 +52,53 @@ test.describe('swc-menu-item-checkbox — accessibility', () => {
 
     await trigger.focus();
     await page.keyboard.press('Enter');
-    await expect(menu).toHaveJSProperty('open', true);
-    await expect(rulers).toBeFocused();
+    await expect(menu, 'Enter on trigger opens menu').toHaveJSProperty(
+      'open',
+      true
+    );
+    await expect(rulers, 'first checked row receives focus').toBeFocused();
 
     // Move to Show grid and toggle with Space: stays open, keeps focus.
     await page.keyboard.press('ArrowDown');
-    await expect(grid).toBeFocused();
+    await expect(grid, 'ArrowDown focuses second row').toBeFocused();
     await page.keyboard.press('Space');
 
-    await expect(grid).toHaveAttribute('aria-checked', 'true');
-    await expect(rulers).toHaveAttribute('aria-checked', 'true');
-    await expect(menu).toHaveJSProperty('open', true);
-    await expect(grid).toBeFocused();
+    await expect(grid, 'Space checks second row').toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+    await expect(rulers, 'first row stays checked').toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+    await expect(menu, 'Space keeps menu open').toHaveJSProperty('open', true);
+    await expect(grid, 'focus stays on toggled row').toBeFocused();
 
     // Escape dismisses without clearing checked states and restores trigger focus.
     await page.keyboard.press('Escape');
-    await expect(menu).toHaveJSProperty('open', false);
-    await expect(trigger).toBeFocused();
+    await expect(menu, 'Escape closes menu').toHaveJSProperty('open', false);
+    await expect(trigger, 'Escape restores focus to trigger').toBeFocused();
 
     // Reopen: both checked states persist.
     await page.keyboard.press('Enter');
-    await expect(menu).toHaveJSProperty('open', true);
-    await expect(rulers).toBeFocused();
-    await expect(rulers).toHaveAttribute('aria-checked', 'true');
-    await expect(grid).toHaveAttribute('aria-checked', 'true');
+    await expect(menu, 'Enter reopens menu').toHaveJSProperty('open', true);
+    await expect(rulers, 'reopening focuses first checked row').toBeFocused();
+    await expect(rulers, 'first row checked state persists').toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
+    await expect(grid, 'second row checked state persists').toHaveAttribute(
+      'aria-checked',
+      'true'
+    );
 
     // Enter toggles Show rulers off, closes the menu, and restores trigger focus.
     await page.keyboard.press('Enter');
-    await expect(rulers).toHaveAttribute('aria-checked', 'false');
-    await expect(menu).toHaveJSProperty('open', false);
-    await expect(trigger).toBeFocused();
+    await expect(rulers, 'Enter unchecks focused row').toHaveAttribute(
+      'aria-checked',
+      'false'
+    );
+    await expect(menu, 'Enter closes menu').toHaveJSProperty('open', false);
+    await expect(trigger, 'Enter restores focus to trigger').toBeFocused();
   });
 });

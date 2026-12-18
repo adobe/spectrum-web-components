@@ -12,7 +12,11 @@
 
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import {
+  getComponent,
+  getComponents,
+  withWarningSpy,
+} from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { Menu } from '@adobe/spectrum-wc/components/menu.js';
@@ -63,8 +67,10 @@ const pressFromActiveRow = (
   return down;
 };
 
-const getCheckboxItems = (root: ParentNode): MenuItemCheckbox[] =>
-  Array.from(root.querySelectorAll<MenuItemCheckbox>('swc-menu-item-checkbox'));
+const getCheckboxItems = (
+  canvasElement: HTMLElement
+): Promise<MenuItemCheckbox[]> =>
+  getComponents<MenuItemCheckbox>(canvasElement, 'swc-menu-item-checkbox');
 
 const checkboxMenuTemplate = (id: string) => html`
   <swc-button id=${id}>View</swc-button>
@@ -90,20 +96,34 @@ const checkboxMenuTemplate = (id: string) => html`
 export const DefaultsAndSemanticsTest: Story = {
   render: () => checkboxMenuTemplate('cb-defaults-trigger'),
   play: async ({ canvasElement, step }) => {
-    const items = getCheckboxItems(canvasElement);
-    await Promise.all(items.map((item) => item.updateComplete));
+    const items = await getCheckboxItems(canvasElement);
 
     await step('exposes fixed menuitemcheckbox role and defaults', async () => {
-      expect(items[0].getAttribute('role')).toBe('menuitemcheckbox');
-      expect(items[0].checked).toBe(true);
-      expect(items[0].getAttribute('aria-checked')).toBe('true');
-      expect(items[0].size).toBe('m');
+      expect(
+        items[0].getAttribute('role'),
+        'first row exposes fixed menuitemcheckbox role'
+      ).toBe('menuitemcheckbox');
+      expect(items[0].checked, 'first row starts checked').toBe(true);
+      expect(
+        items[0].getAttribute('aria-checked'),
+        'checked row sets aria-checked="true"'
+      ).toBe('true');
+      expect(items[0].size, 'default size is m').toBe('m');
 
-      expect(items[1].getAttribute('role')).toBe('menuitemcheckbox');
-      expect(items[1].checked).toBe(false);
-      expect(items[1].getAttribute('aria-checked')).toBe('false');
-      expect(items[1].disabled).toBe(false);
-      expect(items[1].getAttribute('aria-disabled')).toBeNull();
+      expect(
+        items[1].getAttribute('role'),
+        'second row exposes fixed menuitemcheckbox role'
+      ).toBe('menuitemcheckbox');
+      expect(items[1].checked, 'second row starts unchecked').toBe(false);
+      expect(
+        items[1].getAttribute('aria-checked'),
+        'unchecked row sets aria-checked="false"'
+      ).toBe('false');
+      expect(items[1].disabled, 'second row is enabled by default').toBe(false);
+      expect(
+        items[1].getAttribute('aria-disabled'),
+        'enabled row omits aria-disabled'
+      ).toBeNull();
     });
 
     await step(
@@ -115,10 +135,22 @@ export const DefaultsAndSemanticsTest: Story = {
         const uncheckedBox = items[1].shadowRoot?.querySelector(
           '.swc-MenuItemCheckbox-box'
         );
-        expect(checkedBox?.getAttribute('aria-hidden')).toBe('true');
-        expect(checkedBox?.querySelector('swc-ui-icon')).not.toBeNull();
-        expect(uncheckedBox?.querySelector('swc-ui-icon')).toBeNull();
-        expect(items[0].shadowRoot?.querySelector('input')).toBeNull();
+        expect(
+          checkedBox?.getAttribute('aria-hidden'),
+          'checkbox indicator is decorative'
+        ).toBe('true');
+        expect(
+          checkedBox?.querySelector('swc-ui-icon'),
+          'checked row renders checkmark icon'
+        ).not.toBeNull();
+        expect(
+          uncheckedBox?.querySelector('swc-ui-icon'),
+          'unchecked row omits checkmark icon'
+        ).toBeNull();
+        expect(
+          items[0].shadowRoot?.querySelector('input'),
+          'row does not nest a native input'
+        ).toBeNull();
       }
     );
 
@@ -131,12 +163,22 @@ export const DefaultsAndSemanticsTest: Story = {
         items[1].checked = true;
         await items[1].updateComplete;
 
-        expect(items[1].hasAttribute('checked')).toBe(true);
-        expect(items[1].getAttribute('aria-checked')).toBe('true');
         expect(
-          items[1].shadowRoot?.querySelector('swc-ui-icon')
+          items[1].hasAttribute('checked'),
+          'checked property reflects to host attribute'
+        ).toBe(true);
+        expect(
+          items[1].getAttribute('aria-checked'),
+          'aria-checked updates to true'
+        ).toBe('true');
+        expect(
+          items[1].shadowRoot?.querySelector('swc-ui-icon'),
+          'checkmark icon appears when checked'
         ).not.toBeNull();
-        expect(changeCount).toBe(0);
+        expect(
+          changeCount,
+          'programmatic checked assignment does not fire change'
+        ).toBe(0);
       }
     );
   },
@@ -150,13 +192,13 @@ export const IndependentPointerToggleTest: Story = {
   render: () => checkboxMenuTemplate('cb-pointer-trigger'),
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
-    const trigger = canvasElement.querySelector(
-      '#cb-pointer-trigger'
-    ) as HTMLElement;
-    const items = getCheckboxItems(canvasElement);
+    const trigger = await getComponent(canvasElement, '#cb-pointer-trigger');
+    const items = await getCheckboxItems(canvasElement);
 
     await userEvent.click(trigger);
-    await waitFor(() => expect(menu.open).toBe(true));
+    await waitFor(() =>
+      expect(menu.open, 'clicking trigger opens menu').toBe(true)
+    );
 
     await step(
       'clicking an unchecked item checks it, fires change, and keeps menu open',
@@ -169,14 +211,20 @@ export const IndependentPointerToggleTest: Story = {
         await userEvent.click(items[1]);
         await items[1].updateComplete;
 
-        expect(items[1].checked).toBe(true);
-        expect(items[1].getAttribute('aria-checked')).toBe('true');
+        expect(items[1].checked, 'clicked item becomes checked').toBe(true);
+        expect(
+          items[1].getAttribute('aria-checked'),
+          'clicked item updates aria-checked to true'
+        ).toBe('true');
         expect(items[0].checked, 'sibling remains checked').toBe(true);
         expect(menu.open, 'menu stays open on pointer click').toBe(true);
-        expect(receivedEvent).not.toBeNull();
-        expect(receivedEvent!.bubbles).toBe(true);
-        expect(receivedEvent!.composed).toBe(true);
-        expect(receivedEvent!.cancelable).toBe(false);
+        expect(receivedEvent, 'change event is dispatched').not.toBeNull();
+        expect(receivedEvent!.bubbles, 'change event bubbles').toBe(true);
+        expect(receivedEvent!.composed, 'change event is composed').toBe(true);
+        expect(
+          receivedEvent!.cancelable,
+          'change event is non-cancelable'
+        ).toBe(false);
       }
     );
 
@@ -186,10 +234,13 @@ export const IndependentPointerToggleTest: Story = {
         await userEvent.click(items[0]);
         await items[0].updateComplete;
 
-        expect(items[0].checked).toBe(false);
-        expect(items[0].getAttribute('aria-checked')).toBe('false');
+        expect(items[0].checked, 'checked item unchecks on click').toBe(false);
+        expect(
+          items[0].getAttribute('aria-checked'),
+          'unchecked item sets aria-checked="false"'
+        ).toBe('false');
         expect(items[1].checked, 'other item stays checked').toBe(true);
-        expect(menu.open).toBe(true);
+        expect(menu.open, 'menu remains open after unchecking').toBe(true);
       }
     );
   },
@@ -203,21 +254,33 @@ export const KeyboardActivationAndNavigationTest: Story = {
   render: () => checkboxMenuTemplate('cb-keyboard-trigger'),
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
-    const trigger = canvasElement.querySelector(
-      '#cb-keyboard-trigger'
-    ) as HTMLElement;
-    const items = getCheckboxItems(canvasElement);
+    const trigger = await getComponent(canvasElement, '#cb-keyboard-trigger');
+    const items = await getCheckboxItems(canvasElement);
 
     await userEvent.click(trigger);
-    await waitFor(() => expect(document.activeElement).toBe(items[0]));
+    await waitFor(() =>
+      expect(
+        document.activeElement,
+        'opening focuses first enabled checked row'
+      ).toBe(items[0])
+    );
 
     await step(
       'arrow keys and Home/End move focus without changing checked state',
       async () => {
         pressFromActiveRow('ArrowDown');
-        expect(document.activeElement).toBe(items[1]);
-        expect(items[0].checked).toBe(true);
-        expect(items[1].checked).toBe(false);
+        expect(
+          document.activeElement,
+          'ArrowDown moves focus to second row'
+        ).toBe(items[1]);
+        expect(
+          items[0].checked,
+          'first row stays checked after ArrowDown'
+        ).toBe(true);
+        expect(
+          items[1].checked,
+          'second row stays unchecked after ArrowDown'
+        ).toBe(false);
 
         pressFromActiveRow('ArrowDown');
         expect(
@@ -226,10 +289,14 @@ export const KeyboardActivationAndNavigationTest: Story = {
         ).toBe(items[2]);
 
         pressFromActiveRow('Home');
-        expect(document.activeElement).toBe(items[0]);
+        expect(document.activeElement, 'Home moves focus to first row').toBe(
+          items[0]
+        );
 
         pressFromActiveRow('End');
-        expect(document.activeElement).toBe(items[2]);
+        expect(document.activeElement, 'End moves focus to last row').toBe(
+          items[2]
+        );
       }
     );
 
@@ -237,7 +304,10 @@ export const KeyboardActivationAndNavigationTest: Story = {
       'Space toggles checked, fires change, keeps menu open, and retains focus',
       async () => {
         pressFromActiveRow('ArrowUp');
-        expect(document.activeElement).toBe(items[1]);
+        expect(
+          document.activeElement,
+          'ArrowUp moves focus back to second row'
+        ).toBe(items[1]);
 
         let changeCount = 0;
         items[1].addEventListener('change', () => changeCount++);
@@ -246,9 +316,12 @@ export const KeyboardActivationAndNavigationTest: Story = {
         await items[1].updateComplete;
 
         expect(down.defaultPrevented, 'Space prevents page scroll').toBe(true);
-        expect(items[1].checked).toBe(true);
-        expect(items[1].getAttribute('aria-checked')).toBe('true');
-        expect(changeCount).toBe(1);
+        expect(items[1].checked, 'Space checks focused row').toBe(true);
+        expect(
+          items[1].getAttribute('aria-checked'),
+          'aria-checked updates to true on Space'
+        ).toBe('true');
+        expect(changeCount, 'Space dispatches one change event').toBe(1);
         expect(menu.open, 'Space keeps menu open').toBe(true);
         expect(document.activeElement, 'focus stays on toggled row').toBe(
           items[1]
@@ -264,8 +337,13 @@ export const KeyboardActivationAndNavigationTest: Story = {
         pressFromActiveRow(' ', { repeat: true });
         await items[1].updateComplete;
 
-        expect(items[1].checked).toBe(true);
-        expect(menu.open).toBe(true);
+        expect(
+          items[1].checked,
+          'modified and repeat presses do not toggle checked'
+        ).toBe(true);
+        expect(menu.open, 'modified and repeat presses do not close menu').toBe(
+          true
+        );
       }
     );
 
@@ -273,9 +351,14 @@ export const KeyboardActivationAndNavigationTest: Story = {
       pressFromActiveRow('Enter');
       await items[1].updateComplete;
 
-      expect(items[1].checked).toBe(false);
-      expect(items[1].getAttribute('aria-checked')).toBe('false');
-      await waitFor(() => expect(menu.open).toBe(false));
+      expect(items[1].checked, 'Enter unchecks focused row').toBe(false);
+      expect(
+        items[1].getAttribute('aria-checked'),
+        'aria-checked updates to false on Enter'
+      ).toBe('false');
+      await waitFor(() =>
+        expect(menu.open, 'Enter closes the menu').toBe(false)
+      );
     });
 
     await step(
@@ -288,7 +371,9 @@ export const KeyboardActivationAndNavigationTest: Story = {
         await Promise.all([items[0].updateComplete, items[1].updateComplete]);
 
         await userEvent.click(trigger);
-        await waitFor(() => expect(menu.open).toBe(true));
+        await waitFor(() =>
+          expect(menu.open, 'trigger reopens the menu').toBe(true)
+        );
         await waitFor(() =>
           expect(
             document.activeElement,
@@ -296,8 +381,8 @@ export const KeyboardActivationAndNavigationTest: Story = {
           ).toBe(items[1])
         );
 
-        expect(items[0].checked).toBe(false);
-        expect(items[1].checked).toBe(true);
+        expect(items[0].checked, 'first row remains unchecked').toBe(false);
+        expect(items[1].checked, 'second row remains checked').toBe(true);
       }
     );
   },
@@ -318,20 +403,31 @@ export const DisabledCheckboxItemTest: Story = {
   `,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
-    const trigger = canvasElement.querySelector(
-      '#cb-disabled-trigger'
-    ) as HTMLElement;
-    const item = getCheckboxItems(canvasElement)[0];
+    const trigger = await getComponent(canvasElement, '#cb-disabled-trigger');
+    const item = (await getCheckboxItems(canvasElement))[0];
 
     await userEvent.click(trigger);
-    await waitFor(() => expect(menu.open).toBe(true));
-    await waitFor(() => expect(document.activeElement).toBe(item));
+    await waitFor(() =>
+      expect(menu.open, 'clicking trigger opens disabled-item menu').toBe(true)
+    );
+    await waitFor(() =>
+      expect(
+        document.activeElement,
+        'menu of only disabled rows focuses the first row'
+      ).toBe(item)
+    );
 
     await step(
       'preserves aria-checked alongside aria-disabled and blocks all activation',
       async () => {
-        expect(item.getAttribute('aria-disabled')).toBe('true');
-        expect(item.getAttribute('aria-checked')).toBe('true');
+        expect(
+          item.getAttribute('aria-disabled'),
+          'disabled row sets aria-disabled="true"'
+        ).toBe('true');
+        expect(
+          item.getAttribute('aria-checked'),
+          'disabled row preserves aria-checked="true"'
+        ).toBe('true');
 
         let changeCount = 0;
         item.addEventListener('change', () => changeCount++);
@@ -341,9 +437,12 @@ export const DisabledCheckboxItemTest: Story = {
         pressFromActiveRow('Enter');
         await item.updateComplete;
 
-        expect(item.checked).toBe(true);
-        expect(item.getAttribute('aria-checked')).toBe('true');
-        expect(changeCount).toBe(0);
+        expect(item.checked, 'disabled row does not toggle checked').toBe(true);
+        expect(
+          item.getAttribute('aria-checked'),
+          'disabled row keeps aria-checked="true"'
+        ).toBe('true');
+        expect(changeCount, 'disabled row fires no change events').toBe(0);
         expect(menu.open, 'disabled row does not close menu').toBe(true);
       }
     );
@@ -365,24 +464,38 @@ export const SizePropagationAndMixedWarningTest: Story = {
   `,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
-    const item = getCheckboxItems(canvasElement)[0];
+    const item = (await getCheckboxItems(canvasElement))[0];
 
     await step('propagates menu size onto checkbox rows', async () => {
-      await waitFor(() => expect(item.size).toBe('l'));
+      await waitFor(() =>
+        expect(
+          item.size,
+          'initial menu size l propagates to checkbox row'
+        ).toBe('l')
+      );
       const icon = item.shadowRoot?.querySelector('swc-ui-icon');
-      expect(icon?.getAttribute('size')).toBe('m');
+      expect(
+        icon?.getAttribute('size'),
+        'large checkbox row renders medium checkmark icon'
+      ).toBe('m');
 
       menu.size = 's';
       await menu.updateComplete;
-      await waitFor(() => expect(item.size).toBe('s'));
+      await waitFor(() =>
+        expect(
+          item.size,
+          'updated menu size s propagates to checkbox row'
+        ).toBe('s')
+      );
       await item.updateComplete;
       expect(
-        item.shadowRoot?.querySelector('swc-ui-icon')?.getAttribute('size')
+        item.shadowRoot?.querySelector('swc-ui-icon')?.getAttribute('size'),
+        'small checkbox row renders extra-small checkmark icon'
       ).toBe('xs');
     });
 
     await step(
-      'warns in dev mode when mixing menu item types without swc-menu-group',
+      'warns in dev mode when mixing menu item types without swc-menu-section',
       async () => {
         await withWarningSpy(async (warnCalls) => {
           const plainItem = document.createElement('swc-menu-item');
@@ -427,10 +540,8 @@ export const ScrollCheckedIntoViewAndSpaceCloseGuardTest: Story = {
   `,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
-    const trigger = canvasElement.querySelector(
-      '#cb-scroll-trigger'
-    ) as HTMLElement;
-    const items = getCheckboxItems(canvasElement);
+    const trigger = await getComponent(canvasElement, '#cb-scroll-trigger');
+    const items = await getCheckboxItems(canvasElement);
     const surface = menu.shadowRoot!.querySelector('.swc-Menu') as HTMLElement;
     surface.style.maxBlockSize = '120px';
 
@@ -438,14 +549,30 @@ export const ScrollCheckedIntoViewAndSpaceCloseGuardTest: Story = {
       'opening scrolls a checked row below the fold into view within the menu surface',
       async () => {
         await userEvent.click(trigger);
-        await waitFor(() => expect(menu.open).toBe(true));
-        await waitFor(() => expect(document.activeElement).toBe(items[11]));
+        await waitFor(() =>
+          expect(menu.open, 'clicking trigger opens scrollable menu').toBe(true)
+        );
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            'opening focuses checked row below the fold'
+          ).toBe(items[11])
+        );
 
         const surfaceRect = surface.getBoundingClientRect();
         const itemRect = items[11].getBoundingClientRect();
-        expect(surface.scrollTop).toBeGreaterThan(0);
-        expect(itemRect.top).toBeGreaterThanOrEqual(surfaceRect.top - 1);
-        expect(itemRect.bottom).toBeLessThanOrEqual(surfaceRect.bottom + 1);
+        expect(
+          surface.scrollTop,
+          'menu surface scrolls down to reveal focused row'
+        ).toBeGreaterThan(0);
+        expect(
+          itemRect.top,
+          'focused row top is within visible scrollport'
+        ).toBeGreaterThanOrEqual(surfaceRect.top - 1);
+        expect(
+          itemRect.bottom,
+          'focused row bottom is within visible scrollport'
+        ).toBeLessThanOrEqual(surfaceRect.bottom + 1);
       }
     );
 
@@ -458,7 +585,12 @@ export const ScrollCheckedIntoViewAndSpaceCloseGuardTest: Story = {
 
         const target = document.activeElement as HTMLElement;
         target.dispatchEvent(keyEvent('keydown', ' '));
-        await waitFor(() => expect(menu.open).toBe(false));
+        await waitFor(() =>
+          expect(
+            menu.open,
+            'consumer change handler closes menu on Space'
+          ).toBe(false)
+        );
 
         // Simulate trigger receiving the keyup/click of the same Space press
         // before release clears the guard.
