@@ -21,6 +21,11 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { Menu } from '@adobe/spectrum-wc/components/menu.js';
 import {
+  selectionKindForRow,
+  shouldCloseOnActivate,
+  warnIfMixedSelection,
+} from '@adobe/spectrum-wc-core/components/menu/Menu.base.js';
+import {
   MENU_PLACEMENTS,
   MENU_VALID_SIZES,
 } from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
@@ -1538,5 +1543,238 @@ export const SharedOverlayMotionTest: Story = {
       menu.open = false;
       await menu.updateComplete;
     });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Shared selection and activation helpers
+// ──────────────────────────────────────────────────────────────
+
+export const SharedMenuSelectionHelpersTest: Story = {
+  render: () => html`
+    <div></div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const host = canvasElement.querySelector('div') as HTMLElement;
+    const makeRow = (tag: string, role?: string): HTMLElement => {
+      const el = document.createElement(tag);
+      if (role) {
+        el.setAttribute('role', role);
+      }
+      return el;
+    };
+
+    await step(
+      'selectionKindForRow classifies by role and tag fallback',
+      () => {
+        expect(selectionKindForRow(makeRow('swc-menu-item', 'menuitem'))).toBe(
+          'menuitem'
+        );
+        expect(
+          selectionKindForRow(makeRow('swc-menu-item-link', 'menuitem'))
+        ).toBe('menuitem');
+        expect(selectionKindForRow(makeRow('swc-menu-item-link'))).toBe(
+          'menuitem'
+        );
+        expect(
+          selectionKindForRow(
+            makeRow('swc-menu-item-checkbox', 'menuitemcheckbox')
+          )
+        ).toBe('menuitemcheckbox');
+        expect(selectionKindForRow(makeRow('swc-menu-item-checkbox'))).toBe(
+          'menuitemcheckbox'
+        );
+        expect(
+          selectionKindForRow(makeRow('swc-menu-item-radio', 'menuitemradio'))
+        ).toBe('menuitemradio');
+        expect(selectionKindForRow(makeRow('swc-menu-item-radio'))).toBe(
+          'menuitemradio'
+        );
+      }
+    );
+
+    await step(
+      'warnIfMixedSelection stays quiet for compatible rows and warns on mixed roles',
+      () =>
+        withWarningSpy(async (warnCalls) => {
+          warnIfMixedSelection(
+            host,
+            [
+              makeRow('swc-menu-item', 'menuitem'),
+              makeRow('swc-menu-item-link', 'menuitem'),
+            ],
+            'https://example.com'
+          );
+          expect(
+            warnCalls.length,
+            'command and link rows share menuitem role'
+          ).toBe(0);
+
+          warnIfMixedSelection(
+            host,
+            [
+              makeRow('swc-menu-item', 'menuitem'),
+              makeRow('swc-menu-item-checkbox', 'menuitemcheckbox'),
+            ],
+            'https://example.com'
+          );
+          expect(
+            warnCalls.length,
+            'mixing menuitem and menuitemcheckbox warns'
+          ).toBe(1);
+          expect(String(warnCalls[0][1])).toContain('mixed menu item');
+        })
+    );
+
+    await step('shouldCloseOnActivate applies per-role dismissal rules', () => {
+      const command = makeRow('swc-menu-item', 'menuitem');
+      const checkbox = makeRow('swc-menu-item-checkbox', 'menuitemcheckbox');
+      const radio = makeRow('swc-menu-item-radio', 'menuitemradio');
+
+      expect(shouldCloseOnActivate(command, 'enter')).toBe(true);
+      expect(shouldCloseOnActivate(command, 'space')).toBe(true);
+      expect(shouldCloseOnActivate(command, 'pointer')).toBe(true);
+
+      expect(shouldCloseOnActivate(checkbox, 'enter')).toBe(true);
+      expect(shouldCloseOnActivate(checkbox, 'space')).toBe(false);
+      expect(shouldCloseOnActivate(checkbox, 'pointer')).toBe(false);
+
+      expect(shouldCloseOnActivate(radio, 'enter')).toBe(true);
+      expect(shouldCloseOnActivate(radio, 'space')).toBe(false);
+      expect(shouldCloseOnActivate(radio, 'pointer')).toBe(true);
+    });
+  },
+};
+
+export const CheckedFirstFocusAndScrollTest: Story = {
+  render: () => html`
+    <div style="padding-top: 240px;">
+      <swc-button id="checked-scroll-trigger">Options</swc-button>
+      <swc-menu for="checked-scroll-trigger">
+        ${Array.from(
+          { length: 40 },
+          (_, index) => html`
+            <swc-menu-item
+              ?hidden=${index === 1}
+              aria-checked=${index === 1 || index === 35 ? 'true' : 'false'}
+            >
+              <span slot="label">Option ${index}</span>
+            </swc-menu-item>
+          `
+        )}
+      </swc-menu>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector(
+      '#checked-scroll-trigger'
+    ) as HTMLElement;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const surface = menu.shadowRoot?.querySelector('.swc-Menu') as HTMLElement;
+    const rows = getItems(canvasElement);
+
+    await step(
+      'skips hidden checked row, focuses visible checked row, and scrolls it into the constrained surface',
+      async () => {
+        await userEvent.click(trigger);
+        await waitFor(() => expect(isMenuOpen(menu)).toBe(true));
+        await waitFor(() =>
+          expect(menu.hasAttribute('actual-placement')).toBe(true)
+        );
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            'focus skips hidden checked row 1 and lands on visible checked row 35'
+          ).toBe(rows[35])
+        );
+        expect(
+          getComputedStyle(rows[1]).display,
+          'hidden row is not rendered'
+        ).toBe('none');
+        expect(
+          rows[1].tabIndex,
+          'hidden row is demoted out of the tab order'
+        ).toBe(-1);
+
+        await waitFor(() => {
+          const surfaceRect = surface.getBoundingClientRect();
+          const rowRect = rows[35].getBoundingClientRect();
+          expect(
+            rowRect.top,
+            'checked row top is inside surface'
+          ).toBeGreaterThanOrEqual(surfaceRect.top - 1);
+          expect(
+            rowRect.bottom,
+            'checked row bottom is inside surface'
+          ).toBeLessThanOrEqual(surfaceRect.bottom + 1);
+        });
+
+        menu.open = false;
+        await menu.updateComplete;
+      }
+    );
+  },
+};
+
+export const HiddenDelegatingRowSkippedTest: Story = {
+  render: () => html`
+    <swc-button id="delegating-hidden-trigger">Links</swc-button>
+    <swc-menu for="delegating-hidden-trigger">
+      <swc-menu-item hidden><span slot="label">Hidden</span></swc-menu-item>
+      <swc-menu-item><span slot="label">Docs</span></swc-menu-item>
+      <swc-menu-item><span slot="label">Support</span></swc-menu-item>
+    </swc-menu>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector(
+      '#delegating-hidden-trigger'
+    ) as HTMLElement;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const rows = getItems(canvasElement);
+
+    const anchors = rows.map((row) => {
+      const anchor = document.createElement('a');
+      anchor.setAttribute('role', 'menuitem');
+      anchor.href = '#';
+      anchor.textContent = row.textContent?.trim() ?? '';
+      row.shadowRoot?.append(anchor);
+      Object.defineProperty(row, 'focusElement', {
+        configurable: true,
+        get: () => anchor,
+      });
+      return anchor;
+    });
+
+    await step(
+      'skips hidden delegating row and focuses the first visible focusElement',
+      async () => {
+        await userEvent.click(trigger);
+        await waitFor(() => expect(isMenuOpen(menu)).toBe(true));
+
+        await waitFor(() => {
+          expect(
+            anchors[0].tabIndex,
+            'hidden delegating row anchor is demoted out of the tab order'
+          ).toBe(-1);
+          expect(
+            anchors[1].getAttribute('tabindex'),
+            'first visible delegating row holds tabindex=0'
+          ).toBe('0');
+          expect(
+            rows[1].shadowRoot?.activeElement,
+            'focus lands on the first visible focusElement'
+          ).toBe(anchors[1]);
+        });
+
+        anchors[1].dispatchEvent(keyEvent('keydown', 'ArrowDown'));
+        expect(
+          rows[2].shadowRoot?.activeElement,
+          'ArrowDown moves to the next visible delegating row'
+        ).toBe(anchors[2]);
+
+        menu.open = false;
+        await menu.updateComplete;
+      }
+    );
   },
 };

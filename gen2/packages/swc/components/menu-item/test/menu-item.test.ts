@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, render } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
@@ -18,12 +18,15 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import { Menu } from '@adobe/spectrum-wc/components/menu.js';
 import { MenuItem } from '@adobe/spectrum-wc/components/menu-item.js';
 import { MENU_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
+import { blockClickWhenDisabled } from '@adobe/spectrum-wc-core/components/menu-item/MenuItem.base.js';
 import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu-item/MenuItem.types.js';
+import { MenuItemSelectableBase } from '@adobe/spectrum-wc-core/components/menu-item/MenuItemSelectable.base.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 
+import { renderMenuItemContent } from '../menu-item-template.js';
 import meta from '../stories/menu-item.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
@@ -1489,6 +1492,136 @@ export const ItemRestingFillTest: Story = {
           'focused row is opaque'
         ).toBeGreaterThan(0)
       );
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Shared selectable base and template helpers
+// ──────────────────────────────────────────────────────────────
+
+const TEST_SELECTABLE_TAG = 'test-swc-menu-item-selectable';
+
+class TestSelectableMenuItem extends MenuItemSelectableBase {
+  public allowToggle = true;
+
+  protected override get itemRole(): string {
+    return 'menuitemcheckbox';
+  }
+
+  protected override toggle(): boolean {
+    if (!this.allowToggle) {
+      return false;
+    }
+    this.checked = !this.checked;
+    return true;
+  }
+
+  protected override render() {
+    return renderMenuItemContent({
+      hasThumbnail: false,
+      hasDescription: false,
+      onTextSlotChange: this.handleTextSlotChange,
+    });
+  }
+}
+
+if (!customElements.get(TEST_SELECTABLE_TAG)) {
+  customElements.define(TEST_SELECTABLE_TAG, TestSelectableMenuItem);
+}
+
+export const SharedSelectableBaseAndTemplateTest: Story = {
+  parameters: {
+    // reason: exercises MenuItemSelectableBase and renderMenuItemContent in isolation without a menu parent.
+    a11y: { test: 'todo' },
+  },
+  render: () => html`
+    <div></div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const host = canvasElement.querySelector('div') as HTMLElement;
+
+    await step(
+      'MenuItemSelectableBase syncs aria-checked and dispatches non-cancelable change',
+      async () => {
+        const item = document.createElement(
+          TEST_SELECTABLE_TAG
+        ) as TestSelectableMenuItem;
+        item.append(labelSpan('Word wrap'));
+        host.append(item);
+        await item.updateComplete;
+
+        expect(item.getAttribute('role')).toBe('menuitemcheckbox');
+        expect(item.getAttribute('aria-checked')).toBe('false');
+
+        const events: Event[] = [];
+        item.addEventListener('change', (event) => events.push(event));
+
+        item.click();
+        expect(item.checked, 'click toggles checked').toBe(true);
+        expect(item.getAttribute('aria-checked')).toBe('true');
+        expect(events.length).toBe(1);
+        expect(events[0].bubbles).toBe(true);
+        expect(events[0].composed).toBe(true);
+        expect(events[0].cancelable).toBe(false);
+
+        item.allowToggle = false;
+        item.click();
+        expect(
+          events.length,
+          'no change event when toggle() returns false'
+        ).toBe(1);
+
+        item.allowToggle = true;
+        item.disabled = true;
+        await item.updateComplete;
+        item.click();
+        expect(item.checked, 'disabled click does not toggle').toBe(true);
+        expect(events.length).toBe(1);
+
+        item.remove();
+      }
+    );
+
+    await step(
+      'renderMenuItemContent renders layout classes and slot order',
+      () => {
+        const container = document.createElement('div');
+        render(
+          renderMenuItemContent({
+            hasThumbnail: true,
+            hasDescription: true,
+            onTextSlotChange: () => {},
+          }),
+          container
+        );
+        const content = container.querySelector('.swc-MenuItem-content');
+        expect(
+          content?.classList.contains('swc-MenuItem-content--hasThumbnail')
+        ).toBe(true);
+        expect(
+          content?.classList.contains('swc-MenuItem-content--hasDescription')
+        ).toBe(true);
+        const slotNames = Array.from(container.querySelectorAll('slot')).map(
+          (slot) => slot.name
+        );
+        expect(slotNames).toEqual([
+          'visual',
+          'label',
+          'description',
+          'secondary',
+        ]);
+      }
+    );
+
+    await step('blockClickWhenDisabled blocks only when disabled', () => {
+      const enabledEvent = new MouseEvent('click', { cancelable: true });
+      expect(blockClickWhenDisabled(enabledEvent, false)).toBe(false);
+      expect(enabledEvent.defaultPrevented).toBe(false);
+
+      const disabledEvent = new MouseEvent('click', { cancelable: true });
+      expect(blockClickWhenDisabled(disabledEvent, true)).toBe(true);
+      expect(disabledEvent.defaultPrevented).toBe(true);
     });
   },
 };

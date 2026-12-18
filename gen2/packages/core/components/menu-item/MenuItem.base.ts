@@ -40,6 +40,64 @@ export const isMenuActivationKey = (event: KeyboardEvent): boolean => {
 };
 
 /**
+ * Reads the flattened text of a menu row's `label` slot, or returns an empty
+ * string when no label is slotted. Shared with non-`MenuItemBase` rows such as
+ * `MenuItemLinkBase`.
+ */
+export const getMenuItemLabelText = (
+  labelSlot: HTMLSlotElement | null | undefined
+): string =>
+  labelSlot
+    ?.assignedElements({ flatten: true })
+    .map((el) => el.textContent?.trim() ?? '')
+    .filter((text) => text !== '')
+    .join(' ') ?? '';
+
+export interface MenuItemTextSlots {
+  label?: HTMLSlotElement | null;
+  description?: HTMLSlotElement | null;
+  secondary?: HTMLSlotElement | null;
+}
+
+export interface ResolvedMenuItemTextSlots {
+  label: Element[];
+  description: Element[];
+}
+
+/**
+ * Resolves the flattened assigned elements for a menu row's `label` slot and
+ * combined `description` + `secondary` slots. Shared with `MenuItemLinkBase`.
+ */
+export const resolveMenuItemTextSlots = ({
+  label: labelSlot,
+  description: descriptionSlot,
+  secondary: secondarySlot,
+}: MenuItemTextSlots): ResolvedMenuItemTextSlots => ({
+  label: labelSlot?.assignedElements({ flatten: true }) ?? [],
+  description: [
+    ...(descriptionSlot?.assignedElements({ flatten: true }) ?? []),
+    ...(secondarySlot?.assignedElements({ flatten: true }) ?? []),
+  ],
+});
+
+/**
+ * Capture-phase click guard for disabled menu rows. `aria-disabled` keeps a
+ * row focusable and therefore clickable unless clicks are swallowed here.
+ * Returns `true` when the click was blocked.
+ */
+export const blockClickWhenDisabled = (
+  event: Event,
+  disabled: boolean
+): boolean => {
+  if (!disabled) {
+    return false;
+  }
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  return true;
+};
+
+/**
  * Base class for a menu row. Implements the row half of the
  * {@link https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/ | menu button}
  * pattern: `role="menuitem"` on the host, with the owning `swc-menu` driving
@@ -121,13 +179,15 @@ export abstract class MenuItemBase extends SizedMixin(SpectrumElement, {
    * would otherwise prefix what typeahead searches.
    */
   public get labelText(): string {
-    return (
-      this.labelSlot
-        ?.assignedElements({ flatten: true })
-        .map((el) => el.textContent?.trim() ?? '')
-        .filter((text) => text !== '')
-        .join(' ') ?? ''
-    );
+    return getMenuItemLabelText(this.labelSlot);
+  }
+
+  /**
+   * ARIA role applied to the host on connect. Subclasses such as checkbox and
+   * radio menu items override this with `menuitemcheckbox` or `menuitemradio`.
+   */
+  protected get itemRole(): string {
+    return 'menuitem';
   }
 
   // ──────────────────────
@@ -145,9 +205,8 @@ export abstract class MenuItemBase extends SizedMixin(SpectrumElement, {
   public override connectedCallback(): void {
     super.connectedCallback();
     // Set here, not in render(): `swc-menu` collects rows on `slotchange`,
-    // which can run first. Always `menuitem`; selection rows ship as their
-    // own components rather than as a role swap on this one.
-    this.setAttribute('role', 'menuitem');
+    // which can run first.
+    this.setAttribute('role', this.itemRole);
     this.addEventListener('keydown', this.handleKeyDown);
     this.addEventListener('keyup', this.handleKeyUp);
   }
@@ -190,11 +249,7 @@ export abstract class MenuItemBase extends SizedMixin(SpectrumElement, {
   };
 
   private readonly handleClickCapture = (event: Event): void => {
-    if (!this.disabled) {
-      return;
-    }
-    event.preventDefault();
-    event.stopImmediatePropagation();
+    blockClickWhenDisabled(event, this.disabled);
   };
 
   // `slotchange` never fires for a slot that starts empty, so the first render
@@ -216,12 +271,11 @@ export abstract class MenuItemBase extends SizedMixin(SpectrumElement, {
   protected handleTextSlotChange(): void {
     // Flattened, so a row whose slots are forwarded through another
     // component still resolves to the elements that actually render.
-    const label = this.labelSlot?.assignedElements({ flatten: true }) ?? [];
-    // Secondary text, such as a shortcut, is announced after the description.
-    const description = [
-      ...(this.descriptionSlot?.assignedElements({ flatten: true }) ?? []),
-      ...(this.secondarySlot?.assignedElements({ flatten: true }) ?? []),
-    ];
+    const { label, description } = resolveMenuItemTextSlots({
+      label: this.labelSlot,
+      description: this.descriptionSlot,
+      secondary: this.secondarySlot,
+    });
     // `menuitem` names from contents, so without explicit references the
     // description is folded into the name rather than announced as one.
     this.internals.ariaLabelledByElements = label.length > 0 ? label : null;
