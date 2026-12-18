@@ -14,6 +14,7 @@
   display: block;
   position: relative;
   max-inline-size: 100%;
+  block-size: fit-content;
   border-radius: token("corner-radius-medium-default");
 }
 
@@ -84,6 +85,8 @@
 }
 
 .swc-UploadAttachment {
+  /* Contain the card surface's focus-ring margins inside the host box. */
+  display: flow-root;
   position: relative;
   inline-size: 100%;
   block-size: 100%;
