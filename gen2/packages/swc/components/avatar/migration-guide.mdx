@@ -48,11 +48,13 @@ Replace `<sp-avatar>` with `<swc-avatar>`, rename `label` to `alt`, and wrap the
 
 > ⚠️ **Important:** `--mod-avatar-*` overrides don't apply to `<swc-avatar>`. Replace each one with its `--swc-avatar-*` equivalent.
 
-| Spectrum 1 property         | Spectrum 2 property          |
-| --------------------------- | ---------------------------- |
-| `--mod-avatar-size`         | `--swc-avatar-size`          |
-| `--mod-avatar-border-color` | `--swc-avatar-outline-color` |
-| `--mod-avatar-border-width` | `--swc-avatar-outline-width` |
+| Spectrum 1 property                                      | Spectrum 2 property                  |
+| -------------------------------------------------------- | ------------------------------------ |
+| `--mod-avatar-inline-size` and `--mod-avatar-block-size` | `--swc-avatar-size`                  |
+| `--mod-avatar-color-opacity-disabled`                    | `--swc-avatar-opacity-disabled`      |
+| Other `--mod-avatar-*` properties                        | No replacement. Remove the override. |
+
+Spectrum 1 avatars have no outline properties, so the new `--swc-avatar-outline-color` and `--swc-avatar-outline-width` have no Spectrum 1 equivalent. They apply only when the `outline` attribute is set.
 
 For every public custom property, see the API table on [Avatar](/docs/components-avatar--docs). Do not style internal classes, `--_swc-avatar-*` properties, or shadow DOM, because they change without notice.
 
@@ -74,10 +76,24 @@ To use them, see [Avatar](/docs/components-avatar--docs).
 
 ## Troubleshooting
 
-| Symptom                               | Cause                       | Fix                      |
-| ------------------------------------- | --------------------------- | ------------------------ |
-| Avatars render larger than before     | Spectrum 2 sizes are larger | Lower `size` by one step |
-| An avatar renders at the default size | `size="600"` is removed     | Use `500` or `700`       |
+| Symptom                                  | Cause                                                     | Fix                                             |
+| ---------------------------------------- | --------------------------------------------------------- | ----------------------------------------------- |
+| Avatars render at a different pixel size | Spectrum 2 sizes don't map one to one to Spectrum 1 sizes | Pick `size` by pixel value. See the table below |
+| An avatar renders at the default size    | `size="600"` is removed                                   | Use `500` or `700`                              |
+
+Pixel sizes from the Spectrum 1 and Spectrum 2 avatar CSS:
+
+| Spectrum 1 `size` | Spectrum 1 size | Closest Spectrum 2 `size` | Spectrum 2 size |
+| ----------------- | --------------- | ------------------------- | --------------- |
+| `50`              | `16px`          | `50`                      | `16px`          |
+| `75`              | `18px`          | `75`                      | `20px`          |
+| `100`             | `20px`          | `75`                      | `20px`          |
+| `200`             | `22px`          | `100`                     | `24px`          |
+| `300`             | `26px`          | `200`                     | `28px`          |
+| `400`             | `28px`          | `200`                     | `28px`          |
+| `500`             | `32px`          | `300`                     | `32px`          |
+| `600`             | `36px`          | `400`                     | `36px`          |
+| `700`             | `40px`          | `500`                     | `40px`          |
 
 ## Next step
 

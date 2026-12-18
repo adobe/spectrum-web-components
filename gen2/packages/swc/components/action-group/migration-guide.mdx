@@ -30,6 +30,7 @@ Replace `<sp-action-group>` with `<swc-action-group>`, rename `vertical` to `ori
 <!-- Before -->
 <script type="module">
   import '@spectrum-web-components/action-group/sp-action-group.js';
+  import '@spectrum-web-components/action-button/sp-action-button.js';
 </script>
 <sp-action-group vertical emphasized label="Image adjustments">
   <sp-action-button>Crop</sp-action-button>
@@ -38,6 +39,7 @@ Replace `<sp-action-group>` with `<swc-action-group>`, rename `vertical` to `ori
 <!-- After -->
 <script type="module">
   import '@adobe/spectrum-wc/components/action-group/swc-action-group.js';
+  import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
 </script>
 <swc-action-group orientation="vertical" accessible-label="Image adjustments">
   <swc-action-button>Crop</swc-action-button>
@@ -48,9 +50,10 @@ Replace `<sp-action-group>` with `<swc-action-group>`, rename `vertical` to `ori
 
 > ⚠️ **Important:** `--mod-actiongroup-*` overrides don't apply to `<swc-action-group>`. Replace the gap override with `--swc-action-group-gap`, and remove the rest.
 
-| Spectrum 1 property   | Spectrum 2 property      |
-| --------------------- | ------------------------ |
-| `--mod-actiongroup-*` | `--swc-action-group-gap` |
+| Spectrum 1 property                                                                                                                    | Spectrum 2 property                  |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `--mod-actiongroup-horizontal-spacing-regular`, `--mod-actiongroup-vertical-spacing-regular`, and `--mod-actiongroup-gap-size-compact` | `--swc-action-group-gap`             |
+| Other `--mod-actiongroup-*` properties                                                                                                 | No replacement. Remove the override. |
 
 `--swc-action-group-gap` is the only public custom property. For its details, see the API table on [Action group](/docs/components-action-group--docs). Do not style internal classes, `--_swc-action-group-*` properties, or shadow DOM, because they change without notice.
 

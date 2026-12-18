@@ -65,18 +65,18 @@ Replace `<sp-accordion>` and `<sp-accordion-item>` with `<swc-accordion>` and `<
 
 > ⚠️ **Important:** `--mod-accordion-*` overrides don't apply to `<swc-accordion>`. Replace each one with its `--swc-accordion-item-*` equivalent.
 
-| Spectrum 1 property                                | Spectrum 2 property                                                                                                                 |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `--mod-accordion-divider-color`                    | `--swc-accordion-item-divider-color`                                                                                                |
-| `--mod-accordion-component-edge-to-text`           | `--swc-accordion-item-content-padding-inline`                                                                                       |
-| `--mod-accordion-edge-to-content-area`             | `--swc-accordion-item-edge-to-content-area`                                                                                         |
-| `--mod-accordion-disclosure-indicator-to-text`     | `--swc-accordion-item-disclosure-indicator-gap`                                                                                     |
-| `--mod-accordion-item-header-top-to-text-space`    | `--swc-accordion-item-padding-top`                                                                                                  |
-| `--mod-accordion-item-header-bottom-to-text-space` | `--swc-accordion-item-padding-bottom`                                                                                               |
-| `--mod-accordion-item-header-font-size`            | `--swc-accordion-item-header-font-size`                                                                                             |
-| `--mod-accordion-corner-radius`                    | `--swc-accordion-item-focus-indicator-corner-radius` for the focus ring, `--swc-accordion-item-header-corner-radius` for the header |
-| `--mod-accordion-item-width`                       | No replacement. Set `min-inline-size` on `<swc-accordion>`.                                                                         |
-| Other `--mod-accordion-*` properties               | No replacement. Spectrum 2 tokens drive color, typography, icon size, and divider thickness.                                        |
+| Spectrum 1 property                                  | Spectrum 2 property                                                                                                                 |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `--mod-accordion-divider-color`                      | `--swc-accordion-item-divider-color`                                                                                                |
+| `--mod-accordion-component-edge-to-text`             | `--swc-accordion-item-content-padding-inline`                                                                                       |
+| `--mod-accordion-edge-to-text-space`                 | `--swc-accordion-item-edge-to-content-area`                                                                                         |
+| `--mod-accordion-disclosure-indicator-to-text-space` | `--swc-accordion-item-disclosure-indicator-gap`                                                                                     |
+| `--mod-accordion-item-header-top-to-text-space`      | `--swc-accordion-item-padding-top`                                                                                                  |
+| `--mod-accordion-item-header-bottom-to-text-space`   | `--swc-accordion-item-padding-bottom`                                                                                               |
+| `--mod-accordion-item-header-font-size`              | `--swc-accordion-item-header-font-size`                                                                                             |
+| `--mod-accordion-corner-radius`                      | `--swc-accordion-item-focus-indicator-corner-radius` for the focus ring, `--swc-accordion-item-header-corner-radius` for the header |
+| `--mod-accordion-item-width`                         | No replacement. Set `min-inline-size` on `<swc-accordion>`.                                                                         |
+| Other `--mod-accordion-*` properties                 | No replacement. Spectrum 2 tokens drive color, typography, icon size, and divider thickness.                                        |
 
 Set an item property on `<swc-accordion>` to apply it to every item. For every public custom property, see the API table on [Accordion](/docs/components-accordion--docs). Do not style internal classes, `--_swc-accordion-*` properties, or shadow DOM, because they change without notice.
 
