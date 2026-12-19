@@ -40,7 +40,7 @@
 
 ## Overview
 
-This doc describes how **`swc-close-button`** should behave for **accessibility** in gen2, targeting **WCAG 2.2 Level AA**. **`sp-close-button`** lives in the **`button`** package and extends **`StyledButton`** → **`ButtonBase`** in 1st-gen (alongside **`sp-button`**); gen2 semantics should stay aligned with [Button migration plan](../button/migration-plan.md) for shared **`ButtonBase`** / **core** sequencing, **`aria-label`** / **`label`** reflection, and other **`swc-button`** outcomes tracked there (**e.g.** [SWC-1333](https://jira.corp.adobe.com/browse/SWC-1333)). It aligns with [Button component accessibility specification](../button/component-accessibility-specification.md) and the same **native button**, **focus delegation**, and **naming** expectations as compact **chrome** controls in [Action button migration roadmap](../action-button/rendering-and-styling-migration-analysis.md): a **real** **`<button type="button">`**, **delegated focus**, a **discernible name**, and **no** duplicate host **`role="button"`** when an inner button is the focus target. **`swc-close-button`** is the **dismiss** affordance for dialogs, banners, action bars, and similar surfaces—authors must not ship it **icon-only** without an explicit **accessible name** that matches the **action** (for example **Close** vs **Clear selection**). For **how** **close** differs from **default button** and **clear**, see [Button, close button, and clear button (compared)](#button-close-button-and-clear-button-compared).
+This doc describes how **`swc-close-button`** should behave for **accessibility** in gen2, targeting **WCAG 2.2 Level AA**. **`sp-close-button`** lives in the **`button`** package and extends **`StyledButton`** → **`ButtonBase`** in 1st-gen (alongside **`sp-button`**); gen2 semantics should stay aligned with [Button migration plan](../button/migration-plan.md) for shared **`ButtonBase`** / **core** sequencing, **`aria-label`** / **`label`** reflection, and other **`swc-button`** outcomes tracked there (**e.g.** SWC-1333). It aligns with [Button component accessibility specification](../button/component-accessibility-specification.md) and the same **native button**, **focus delegation**, and **naming** expectations as compact **chrome** controls in [Action button migration roadmap](../action-button/rendering-and-styling-migration-analysis.md): a **real** **`<button type="button">`**, **delegated focus**, a **discernible name**, and **no** duplicate host **`role="button"`** when an inner button is the focus target. **`swc-close-button`** is the **dismiss** affordance for dialogs, banners, action bars, and similar surfaces—authors must not ship it **icon-only** without an explicit **accessible name** that matches the **action** (for example **Close** vs **Clear selection**). For **how** **close** differs from **default button** and **clear**, see [Button, close button, and clear button (compared)](#button-close-button-and-clear-button-compared).
 
 ### Also read
 
@@ -55,7 +55,7 @@ All three are **`role="button"`** surfaces in Spectrum: **native** **`<button ty
 | **Primary job** | General **commit** actions: submit, open dialog, toggle UI, choose variant, etc. | **Dismiss** or **close** a **container** or chrome region (dialog, popover, toast, action bar, banner). | **Clear** or **reset** a **value** in an **input** or similar control (search field, text field, tag)—the **parent** surface usually **stays** open. |
 | **Typical context** | Forms, pages, dialogs (primary actions), toolbars. | **Chrome** on overlays and layout regions that **end** when dismissed. | **Adornments** on **fields** and **compact** controls ([Search](../search/rendering-and-styling-migration-analysis.md) patterns show **`sp-clear-button`**). |
 | **Visual / emphasis** | Full **button** scale and variants (fill, outline, pending, …). | **Compact** **cross**-forward **dismiss** styling. | **Compact** **cross**-forward **clear** styling (often **quiet**). |
-| **Accessible name** | From visible label, **`aria-label`**, or reflected props—breadth of Spectrum **button** content. | **Must** describe **dismiss** in context (**Close**, **Dismiss**, …)—not a bare cross ([SWC-1150](https://jira.corp.adobe.com/browse/SWC-1150)). **Do not** label a **close** control as if it **cleared** a selection when it actually **closes** the bar ([SWC-550](https://jira.corp.adobe.com/browse/SWC-550)). | **Must** describe **clearing** the value (**Clear**, **Clear search**, **Clear text**, …)—not **Close**. In 1st-gen, **`label`** is **required** and maps to **`aria-label`** only (not visually rendered by default); see snippet below. |
+| **Accessible name** | From visible label, **`aria-label`**, or reflected props—breadth of Spectrum **button** content. | **Must** describe **dismiss** in context (**Close**, **Dismiss**, …)—not a bare cross (SWC-1150). **Do not** label a **close** control as if it **cleared** a selection when it actually **closes** the bar (SWC-550). | **Must** describe **clearing** the value (**Clear**, **Clear search**, **Clear text**, …)—not **Close**. In 1st-gen, **`label`** is **required** and maps to **`aria-label`** only (not visually rendered by default); see snippet below. |
 | **Pending / loading** | Full **`swc-button`** **pending** contract ([Button component accessibility specification](../button/component-accessibility-specification.md)). | Not a typical **close** surface; if product adds async dismiss, align with **`swc-button`** **pending** guidance. | Same as **close**—not the primary **pending** surface. |
 | **`href` / link** | **No** **`href`** on **`swc-button`** (navigation on **`swc-link`** / **`<a>`**). | **No** **`href`**. | **No** **`href`**. |
 | **gen2 a11y doc** | [Button component accessibility specification](../button/component-accessibility-specification.md) | This doc. | **Dedicated** **`swc-clear-button`** component accessibility specification **when** that component is migrated—until then, apply the same **name** / **keyboard** / **delegation** rules here and in field composite docs. |
@@ -84,8 +84,8 @@ All three are **`role="button"`** surfaces in Spectrum: **native** **`<button ty
 
 ### What it is not
 
-- **Not an unnamed icon:** A bare **cross** with **no** **`label`**, **no** slotted text, and **no** **`aria-label`** fails **WCAG 4.1.2** ([SWC-1150](https://jira.corp.adobe.com/browse/SWC-1150)).
-- **Not a misleading name:** The **accessible name** must match the **real** action (**Close** vs **Clear selection**, etc.—see [SWC-550](https://jira.corp.adobe.com/browse/SWC-550)).
+- **Not an unnamed icon:** A bare **cross** with **no** **`label`**, **no** slotted text, and **no** **`aria-label`** fails **WCAG 4.1.2** (SWC-1150).
+- **Not a misleading name:** The **accessible name** must match the **real** action (**Close** vs **Clear selection**, etc.—see SWC-550).
 
 ---
 
@@ -105,7 +105,7 @@ All three are **`role="button"`** surfaces in Spectrum: **native** **`<button ty
 | [Focus visible (WCAG 2.4.7)](https://www.w3.org/TR/WCAG22/#focus-visible) | Focus ring on the **inner** **`<button>`** when using delegation. |
 | [Target size (WCAG 2.5.8)](https://www.w3.org/TR/WCAG22/#target-size-minimum) | Hit target meets **minimum** size or documented **exception** (compact chrome). |
 | [Non-text contrast (WCAG 1.4.11)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) | **Cross** icon and **focus** ring meet **3:1** against adjacent colors where applicable (shared **button** token work). |
-| [Content on hover or focus (WCAG 1.4.13)](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus) | If a **Tooltip** is paired with **`swc-close-button`**, follow overlay dismissal and **keyboard** parity ([Tooltip component accessibility specification](../tooltip/component-accessibility-specification.md); [SWC-600](https://jira.corp.adobe.com/browse/SWC-600)). |
+| [Content on hover or focus (WCAG 1.4.13)](https://www.w3.org/TR/WCAG22/#content-on-hover-or-focus) | If a **Tooltip** is paired with **`swc-close-button`**, follow overlay dismissal and **keyboard** parity ([Tooltip component accessibility specification](../tooltip/component-accessibility-specification.md); SWC-600). |
 
 **Bottom line:** **`swc-close-button`** is a **named** **dismiss** **button** with the same **focus** and **delegation** expectations as **`swc-button`**; **label** strings must match **user-visible** intent in context.
 
@@ -113,17 +113,17 @@ All three are **`role="button"`** surfaces in Spectrum: **native** **`<button ty
 
 ## Related 1st-gen accessibility (Jira)
 
-Adobe Jira is authoritative for current status and resolution; refresh cells when you triage. Rows below omit issues labeled **`gen2`** / **`gen-2`** from the shared **Button / ButtonBase / Close button** query and omit **audit** epic **[SWC-872](https://jira.corp.adobe.com/browse/SWC-872)** (cross-cutting audit).
+Adobe Jira is authoritative for current status and resolution; refresh cells when you triage. Rows below omit issues labeled **`gen2`** / **`gen-2`** from the shared **Button / ButtonBase / Close button** query and omit **audit** epic **SWC-872** (cross-cutting audit).
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 | --- | --- | --- | --- | --- |
-| [SWC-1150](https://jira.corp.adobe.com/browse/SWC-1150) | Bug | Done | Fixed | Button does not have a name — **`sp-close-button`** (Label, Disabled region) |
-| [SWC-550](https://jira.corp.adobe.com/browse/SWC-550) | Bug | Done | Duplicate | Action Bar close button is labelled clear selection |
-| [SWC-600](https://jira.corp.adobe.com/browse/SWC-600) | Story | To Do | Unresolved | Should we allow tooltips on Close and Clear buttons? |
-| [SWC-1039](https://jira.corp.adobe.com/browse/SWC-1039) | Bug | Done | Fixed | **`button-base`** **`aria-label`** not updating on change |
-| [SWC-1333](https://jira.corp.adobe.com/browse/SWC-1333) | Bug | To Do | Unresolved | **`sp-button`** does not support **`aria-label`** — track **`ButtonBase`** / attribute reflection; **`swc-close-button`** must mirror whatever **`swc-button`** ships |
-| [SWC-48](https://jira.corp.adobe.com/browse/SWC-48) | Epic | To Do | — | ElementInternals RFC — form-associated custom elements |
-| [SWC-598](https://jira.corp.adobe.com/browse/SWC-598) | Epic | In Progress | — | Consider refactoring ButtonBase, Action Button, and Button |
+| SWC-1150 | Bug | Done | Fixed | Button does not have a name — **`sp-close-button`** (Label, Disabled region) |
+| SWC-550 | Bug | Done | Duplicate | Action Bar close button is labelled clear selection |
+| SWC-600 | Story | To Do | Unresolved | Should we allow tooltips on Close and Clear buttons? |
+| SWC-1039 | Bug | Done | Fixed | **`button-base`** **`aria-label`** not updating on change |
+| SWC-1333 | Bug | To Do | Unresolved | **`sp-button`** does not support **`aria-label`** — track **`ButtonBase`** / attribute reflection; **`swc-close-button`** must mirror whatever **`swc-button`** ships |
+| SWC-48 | Epic | To Do | — | ElementInternals RFC — form-associated custom elements |
+| SWC-598 | Epic | In Progress | — | Consider refactoring ButtonBase, Action Button, and Button |
 
 ---
 
@@ -159,7 +159,7 @@ Adobe Jira is authoritative for current status and resolution; refresh cells whe
 
 ### Shadow DOM and cross-root ARIA Issues
 
-**Deferred:** Same **`aria-labelledby`** / **`aria-describedby`** **ID** limits across **shadow** roots as **`swc-button`** until **`ElementInternals`** and **axe-core** coverage mature — track **[SWC-48](https://jira.corp.adobe.com/browse/SWC-48)**.
+**Deferred:** Same **`aria-labelledby`** / **`aria-describedby`** **ID** limits across **shadow** roots as **`swc-button`** until **`ElementInternals`** and **axe-core** coverage mature — track **SWC-48**.
 
 ### Form-associated buttons (`submit` / `reset`)
 
@@ -168,7 +168,7 @@ Adobe Jira is authoritative for current status and resolution; refresh cells whe
 ### Accessibility tree expectations
 
 - **Role:** **button**.
-- **Name:** From **`label`**, visible/slot text piped to the **button**, or **`aria-label`**—must **update** when authors change attributes ([SWC-1039](https://jira.corp.adobe.com/browse/SWC-1039)).
+- **Name:** From **`label`**, visible/slot text piped to the **button**, or **`aria-label`**—must **update** when authors change attributes (SWC-1039).
 - **State:** Native **`disabled`** when removed from interaction; **`aria-disabled="true"`** only when product explicitly keeps dismiss **focusable** but inactive.
 
 ### Live regions, loading, and announcements
@@ -191,20 +191,20 @@ Adobe Jira is authoritative for current status and resolution; refresh cells whe
 | --- | --- |
 | **Unit** | Inner **`<button>`**; **delegated focus**; **`label`** / **`aria-label`** reflected; **no** unnamed icon-only default. |
 | **aXe + Storybook** | Default, **`disabled`**, **`static-color`**, sizes, and **in-context** stories (dialog, action bar, alert banner). |
-| **Playwright ARIA snapshots** | **button** role and **name**; regression for **[SWC-1150](https://jira.corp.adobe.com/browse/SWC-1150)**. |
+| **Playwright ARIA snapshots** | **button** role and **name**; regression for **SWC-1150**. |
 | **Playwright keyboard** | **Enter** / **Space** activation. |
-| **Integration** | **Action bar** string matches action ([SWC-550](https://jira.corp.adobe.com/browse/SWC-550)); tooltip pairing if **[SWC-600](https://jira.corp.adobe.com/browse/SWC-600)** resolves to supported API. |
+| **Integration** | **Action bar** string matches action (SWC-550); tooltip pairing if **SWC-600** resolves to supported API. |
 
 ---
 
 ## Summary checklist
 
 - [ ] **Inner** **`<button type="button">`** with **focus delegation**; **host** does **not** fake a second **button** in the tab order.
-- [ ] **Every** instance has a **correct** **accessible name** (**Close** vs **Clear selection**, etc.) — [SWC-1150](https://jira.corp.adobe.com/browse/SWC-1150), [SWC-550](https://jira.corp.adobe.com/browse/SWC-550).
-- [ ] **`aria-label`** / **`label`** updates propagate to the focus target — [SWC-1039](https://jira.corp.adobe.com/browse/SWC-1039); align with **[SWC-1333](https://jira.corp.adobe.com/browse/SWC-1333)** **`swc-button`** outcome.
-- [ ] **Tooltip** usage (if allowed) matches [Tooltip component accessibility specification](../tooltip/component-accessibility-specification.md) — [SWC-600](https://jira.corp.adobe.com/browse/SWC-600).
-- [ ] Cross-root **`aria-labelledby`** / **`aria-describedby`** **deferred** per **`swc-button`** — [SWC-48](https://jira.corp.adobe.com/browse/SWC-48).
-- [ ] **`ButtonBase`** / shared **button** core alignment — [SWC-598](https://jira.corp.adobe.com/browse/SWC-598); follow [Button migration plan](../button/migration-plan.md) for sequencing with **`swc-button`**.
+- [ ] **Every** instance has a **correct** **accessible name** (**Close** vs **Clear selection**, etc.) — SWC-1150, SWC-550.
+- [ ] **`aria-label`** / **`label`** updates propagate to the focus target — SWC-1039; align with **SWC-1333** **`swc-button`** outcome.
+- [ ] **Tooltip** usage (if allowed) matches [Tooltip component accessibility specification](../tooltip/component-accessibility-specification.md) — SWC-600.
+- [ ] Cross-root **`aria-labelledby`** / **`aria-describedby`** **deferred** per **`swc-button`** — SWC-48.
+- [ ] **`ButtonBase`** / shared **button** core alignment — SWC-598; follow [Button migration plan](../button/migration-plan.md) for sequencing with **`swc-button`**.
 - [ ] Docs and Storybook distinguish **`swc-close-button`** (**dismiss** surface) from **`swc-clear-button`** (**clear** value) and from default **`swc-button`** (**general** commit)—[Button, close button, and clear button (compared)](#button-close-button-and-clear-button-compared).
 
 ---

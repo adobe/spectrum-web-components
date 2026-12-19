@@ -49,7 +49,7 @@ This document sets accessibility expectations for gen2 **Popover** in Spectrum W
 
 ### Also read
 
-[Popover migration roadmap](./rendering-and-styling-migration-analysis.md) for the 1st-gen / gen2 split (styles vs positioning), deprecation, and consumer migration ([SWC-2003](https://jira.corp.adobe.com/browse/SWC-2003)).
+[Popover migration roadmap](./rendering-and-styling-migration-analysis.md) for the 1st-gen / gen2 split (styles vs positioning), deprecation, and consumer migration (SWC-2003).
 
 ### What popover is (gen2)
 
@@ -121,7 +121,7 @@ The surface carries `role="dialog"` in both modes (see the amendment above); thi
 
 | Idea | Plain meaning |
 | --- | --- |
-| [Non-text contrast (1.4.11)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) | Shared popover **chrome** (border, tip, drop shadow) should be distinguishable on typical backgrounds. Do not reintroduce 1st-gen **placement** issues such as [SWC-917](https://jira.corp.adobe.com/browse/SWC-917) (RTL tip) in gen2. |
+| [Non-text contrast (1.4.11)](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast) | Shared popover **chrome** (border, tip, drop shadow) should be distinguishable on typical backgrounds. Do not reintroduce 1st-gen **placement** issues such as SWC-917 (RTL tip) in gen2. |
 | [Focus order (2.4.3)](https://www.w3.org/WAI/WCAG22/Understanding/focus-order) and [focus visible (2.4.7)](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible) | The `swc-popover` host does not define tab order. **Modals and dialogs** (popover **styles** on the surface, no `swc-popover` host) and **combobox** / **menu** (with `swc-popover`) each follow their own **focus** pattern. |
 | [Name, role, value (4.1.2)](https://www.w3.org/WAI/WCAG22/Understanding/name-role-value) | Belongs in focusable, labeled content (listbox, menu, dialog body), not unlabeled chrome—whether that is the `swc-popover` host or a **modal** **surface** that only uses **shared** **popover** **styles**. |
 | [Animation from interactions (2.3.3)](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions) (if open or placement transitions) | If the layer adds entry/exit motion, respect `prefers-reduced-motion` (or equivalent). |
@@ -134,10 +134,10 @@ The surface carries `role="dialog"` in both modes (see the amendment above); thi
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary |
 | --- | --- | --- | --- | --- |
-| [SWC-933](https://jira.corp.adobe.com/browse/SWC-933) / [SWC-932](https://jira.corp.adobe.com/browse/SWC-932) | Bug | Blocked / To Do | Unresolved | Picker: arrow navigation in list when popover is the overlay |
-| [SWC-917](https://jira.corp.adobe.com/browse/SWC-917) | Bug | To Do | Unresolved | Popover: tip placement in RTL |
-| [SWC-1227](https://jira.corp.adobe.com/browse/SWC-1227) | Story | To Do | Unresolved | docs: migration documentation (Popover, Picker, Combobox, Coach mark, etc.) |
-| [SWC-1994](https://jira.corp.adobe.com/browse/SWC-1994) | Story | To Do | Unresolved | A11y(popover): recommendations for gen2 migration |
+| SWC-933 / SWC-932 | Bug | Blocked / To Do | Unresolved | Picker: arrow navigation in list when popover is the overlay |
+| SWC-917 | Bug | To Do | Unresolved | Popover: tip placement in RTL |
+| SWC-1227 | Story | To Do | Unresolved | docs: migration documentation (Popover, Picker, Combobox, Coach mark, etc.) |
+| SWC-1994 | Story | To Do | Unresolved | A11y(popover): recommendations for gen2 migration |
 
 ---
 
@@ -212,8 +212,8 @@ The template one-sentence *“Not focusable. Keyboard navigation should skip thi
 
 ## Summary checklist
 
-- [ ] Consumer guide and 1st-gen deprecation ([SWC-2003](https://jira.corp.adobe.com/browse/SWC-2003), [SWC-1227](https://jira.corp.adobe.com/browse/SWC-1227)) explain shared **popover styles** vs `swc-popover`, and what accessibility the product still owns.
-- [ ] [SWC-1994](https://jira.corp.adobe.com/browse/SWC-1994) and Storybook ([SWC-2002](https://jira.corp.adobe.com/browse/SWC-2002) if used) state **no** default ARIA / focus / keyboard on `swc-popover`, and link to the [Semantic HTML and ARIA](../../../../gen2/packages/swc/.storybook/guides/accessibility-guides/semantic_html_aria.mdx) and APG-aligned **composed** examples.
+- [ ] Consumer guide and 1st-gen deprecation (SWC-2003, SWC-1227) explain shared **popover styles** vs `swc-popover`, and what accessibility the product still owns.
+- [ ] SWC-1994 and Storybook (SWC-2002 if used) state **no** default ARIA / focus / keyboard on `swc-popover`, and link to the [Semantic HTML and ARIA](../../../../gen2/packages/swc/.storybook/guides/accessibility-guides/semantic_html_aria.mdx) and APG-aligned **composed** examples.
 - [ ] Visual and RTL **tip** placement (SWC-917) does not regress in gen2.
 
 ## References

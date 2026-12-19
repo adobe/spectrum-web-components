@@ -107,12 +107,12 @@ This doc explains how **`swc-color-handle`** should work for **accessibility**. 
 
 | Jira | Type | Status (snapshot) | Resolution (snapshot) | Summary | Notes |
 |------|------|-------------------|-------------------------|---------|-------|
-| [SWC-1134](https://jira.corp.adobe.com/browse/SWC-1134) | Bug | Done | Working As Designed | [Accessibility] Focus indicator lacks 3:1 contrast ratio — `sp-color-area` (Anatomy section), `sp-color-handle` | **Focused** handle **ring** / **borders** on **variable** backgrounds |
-| [SWC-1135](https://jira.corp.adobe.com/browse/SWC-1135) | Bug | To Do | Unresolved | [Accessibility] Visible label missing — `sp-color-area` | **Parent** owns **label**; handle is **not** standalone |
-| [SWC-1132](https://jira.corp.adobe.com/browse/SWC-1132) | Bug | To Do | Unresolved | [Accessibility] Visible label missing — `sp-color-slider` (Default, Vertical section) | **Parent** owns **`label`** / **`aria-label`** on internal range input |
-| [SWC-1166](https://jira.corp.adobe.com/browse/SWC-1166) | Bug | Done | Working As Designed | [Accessibility] Color alone is used to convey info — `sp-color-area` (Anatomy and Accessible Label section) | **Fill** is **visual**; **parent** **sliders** announce **values** |
-| [RSP-2021](https://jira.corp.adobe.com/browse/RSP-2021) | — | — | — | Adaptive border contrast for color area handle | Specification for the dual-border adaptive opacity approach that resolves 1.4.11 on spectrum tracks; see Known 1st-gen issues |
-| [SDS-16402](https://jira.corp.adobe.com/browse/SDS-16402) | — | — | — | Non-text contrast — color area handle adaptive border specification | Spectrum Design System design decision for adaptive border opacity; drives the gen2 implementation |
+| SWC-1134 | Bug | Done | Working As Designed | [Accessibility] Focus indicator lacks 3:1 contrast ratio — `sp-color-area` (Anatomy section), `sp-color-handle` | **Focused** handle **ring** / **borders** on **variable** backgrounds |
+| SWC-1135 | Bug | To Do | Unresolved | [Accessibility] Visible label missing — `sp-color-area` | **Parent** owns **label**; handle is **not** standalone |
+| SWC-1132 | Bug | To Do | Unresolved | [Accessibility] Visible label missing — `sp-color-slider` (Default, Vertical section) | **Parent** owns **`label`** / **`aria-label`** on internal range input |
+| SWC-1166 | Bug | Done | Working As Designed | [Accessibility] Color alone is used to convey info — `sp-color-area` (Anatomy and Accessible Label section) | **Fill** is **visual**; **parent** **sliders** announce **values** |
+| RSP-2021 | — | — | — | Adaptive border contrast for color area handle | Specification for the dual-border adaptive opacity approach that resolves 1.4.11 on spectrum tracks; see Known 1st-gen issues |
+| SDS-16402 | — | — | — | Non-text contrast — color area handle adaptive border specification | Spectrum Design System design decision for adaptive border opacity; drives the gen2 implementation |
 
 ---
 
@@ -184,7 +184,7 @@ Does not apply. The handle does **not** own **value** announcements. **Parents**
 
 1st-gen `<sp-color-handle>` uses a static dark border at 42% opacity (with a second dark border on the focused handle) against whatever gradient color underlies the thumb. This frequently fails the 3:1 non-text contrast threshold required by WCAG 2.2 SC 1.4.11 on bright, saturated, or light gradient areas. SWC-1134 was closed "Working As Designed" under the Adobe Accessibility [essential presentations](https://accessibility.corp.adobe.com/docs/visual_design/color/#essential-presentations) rationale.
 
-**Resolution for gen2 (RSP-2021, SDS-16402):** An adaptive dual-border approach has been specified and prototyped ([color-area-adaptive-borders.zip](https://jira.corp.adobe.com/secure/attachment/18750666/18750666_color-area-adaptive-borders.zip)) that achieves 3:1 across every color in the HSV cube without breaking the visual character of the control. The prototype demonstrates four border modes — the current static 42% opacity, a 100% static mode, and two adaptive modes (white-first and live α) — alongside live contrast readouts, keyboard- and drag-movable handles, and a drag-anywhere color area. The two adaptive modes are the reference for gen2:
+**Resolution for gen2 (RSP-2021, SDS-16402):** An adaptive dual-border approach has been specified and prototyped (color-area-adaptive-borders.zip, attached to SDS-16402) that achieves 3:1 across every color in the HSV cube without breaking the visual character of the control. The prototype demonstrates four border modes — the current static 42% opacity, a 100% static mode, and two adaptive modes (white-first and live α) — alongside live contrast readouts, keyboard- and drag-movable handles, and a drag-anywhere color area. The two adaptive modes are the reference for gen2:
 
 1. **Sample** the 5px ring surrounding the handle. Classify each sample as gradient adjacency or page-background adjacency (when the handle overhangs a gradient edge).
 2. **Dark border check (drives α):** composite rgba(0,0,0,α) over the adjacency color, then measure contrast. Start α at the floor (42%) and increase until 3:1 is reached for the gradient adjacency.
@@ -198,7 +198,7 @@ gen2 should implement adaptive border opacity following this specification. The 
 
 ## Implementation: adaptive dual-border algorithm
 
-This section translates the prototype in [color-area-adaptive-borders.zip](https://jira.corp.adobe.com/secure/attachment/18750666/18750666_color-area-adaptive-borders.zip) into the steps a gen2 implementer needs to follow. The loupe rendering variant is described below in [Loupe SVG rendering](#loupe-svg-rendering); the sampling and alpha computation are shared.
+This section translates the prototype in color-area-adaptive-borders.zip (attached to SDS-16402) into the steps a gen2 implementer needs to follow. The loupe rendering variant is described below in [Loupe SVG rendering](#loupe-svg-rendering); the sampling and alpha computation are shared.
 
 ### Contrast utilities
 
@@ -433,6 +433,6 @@ For gen2, evaluate whether strict mode should be the default based on how often 
 - [Opacity checkerboard component accessibility specification](../opacity-checkerboard/component-accessibility-specification.md)
 - [S2 color handle documentation](https://s2.spectrum.corp.adobe.com/page/color-handle/)
 - [S2 color handle — Figma (Web Desktop scale)](https://www.figma.com/design/Mngz9H7WZLbrCvGQf3GnsY/S2---Web--Desktop-scale-?node-id=13065-162)
-- [RSP-2021](https://jira.corp.adobe.com/browse/RSP-2021) (Adobe internal Jira — adaptive border contrast specification for color handle)
-- [SDS-16402](https://jira.corp.adobe.com/browse/SDS-16402) (Adobe internal Jira — Spectrum Design System adaptive border specification)
-- [color-area-adaptive-borders.zip](https://jira.corp.adobe.com/secure/attachment/18750666/18750666_color-area-adaptive-borders.zip) — interactive prototype demonstrating all four border modes with live contrast readouts
+- RSP-2021 (Adobe internal Jira — adaptive border contrast specification for color handle)
+- SDS-16402 (Adobe internal Jira — Spectrum Design System adaptive border specification)
+- color-area-adaptive-borders.zip (attached to SDS-16402) — interactive prototype demonstrating all four border modes with live contrast readouts

@@ -58,7 +58,7 @@ gen2 must implement:
 - `heading-level` property (attribute `heading-level`): integers `2`–`6`, default `2`. The shadow tree renders exactly one `<h2>` … `<h6>` matching that value. Values outside `2`–`6` (including `1`) must be clamped or coerced to `2`–`6` (for example `1` → `2`), or rejected in types with a documented default—pick one policy and document it in Storybook.
 - `heading` slot: accepts a `span` only (or equivalent documented phrasing: a single `span` wrapper as the slotted node). Do not allow slotted `<h1>`–`<h6>`; authors must not put heading elements in light DOM for this slot. Implementation may validate in dev and warn or ignore invalid slotted tags.
 
-This differs from putting a real heading in the slot (as in accordion item titles) and from 1st-gen, which always wraps the slot in `<h2>` with no level control. Accordion still allows `level` `1`–`6` on the parent ([SWC-1466](https://jira.corp.adobe.com/browse/SWC-1466), [PR #5969](https://github.com/adobe/spectrum-web-components/pull/5969)); illustrated message uses `heading-level` `2`–`6` only (no `h1`).
+This differs from putting a real heading in the slot (as in accordion item titles) and from 1st-gen, which always wraps the slot in `<h2>` with no level control. Accordion still allows `level` `1`–`6` on the parent (SWC-1466, [PR #5969](https://github.com/adobe/spectrum-web-components/pull/5969)); illustrated message uses `heading-level` `2`–`6` only (no `h1`).
 
 Documentation and Storybook must tell authors to set `heading-level` from document outline, not from visual preference alone.
 
@@ -158,4 +158,4 @@ Typical open state
 - [Understanding headings and labels (2.4.6)](https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html)
 - [feat(accordion): add `level` property for controlling title heading (PR #5969)](https://github.com/adobe/spectrum-web-components/pull/5969) — precedent for a numeric heading level on a parent; illustrated message uses `heading-level` `2`–`6`, span-only title slot, and shadow-owned heading tag (SWC-1466).
 - [Illustrated message migration roadmap](./rendering-and-styling-migration-analysis.md)
-- [SWC-1466](https://jira.corp.adobe.com/browse/SWC-1466) (Adobe internal Jira): accordion heading level; analogous motivation for configurable `heading-level` on illustrated message.
+- SWC-1466 (Adobe internal Jira): accordion heading level; analogous motivation for configurable `heading-level` on illustrated message.

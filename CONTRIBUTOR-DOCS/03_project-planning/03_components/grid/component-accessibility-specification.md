@@ -101,7 +101,7 @@ Add **`gen2`** program tickets here when filed (**`swc-grid`**, **`swc-card-view
 
 ## Related 1st-gen accessibility (Jira)
 
-Adobe Jira is authoritative for current status and resolution; refresh cells when you triage. **gen2**-labeled tickets belong in **Program (gen2)** above, not here. Audit epic **[SWC-872](https://jira.corp.adobe.com/browse/SWC-872)** is omitted per contributor-doc rules.
+Adobe Jira is authoritative for current status and resolution; refresh cells when you triage. **gen2**-labeled tickets belong in **Program (gen2)** above, not here. Audit epic **SWC-872** is omitted per contributor-doc rules.
 
 No **`sp-grid`** / **Grid** component accessibility rows were available in the migration brief at authoring time—**add rows** when you file or discover 1st-gen issues (for example keyboard, virtualization focus loss, selection announcements).
 
