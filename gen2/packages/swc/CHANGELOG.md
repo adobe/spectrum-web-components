@@ -1,5 +1,67 @@
 # @adobe/spectrum-wc
 
+## 2.0.0-beta.9
+
+### Minor Changes
+
+- **gen2**:
+  - [#6812](https://github.com/adobe/spectrum-web-components/pull/6812) [`fe68124`](https://github.com/adobe/spectrum-web-components/commit/fe68124c836f9cefacb9381605b2cbecae19a19b) Thanks [@rubencarvalho](https://github.com/rubencarvalho)! - **fix(gen2):** Package import paths now always end in `.js`, and every subpath export points at a file that exists in the published package. Several import paths change (breaking).
+    - Barrels are sibling files instead of `index.js` files inside a folder. Import `@adobe/spectrum-wc/components/badge.js` (previously `@adobe/spectrum-wc/badge` or `@adobe/spectrum-wc/components/badge`) and `@adobe/spectrum-wc/patterns/ai-toolkit/response-status.js`.
+    - Core components have no barrel. Import each component file directly, for example `@adobe/spectrum-wc-core/components/badge/Badge.base.js` and `@adobe/spectrum-wc-core/components/badge/Badge.types.js` (previously `@adobe/spectrum-wc-core/components/badge`).
+    - Core folders use the same form: `@adobe/spectrum-wc-core/element.js`, `mixins.js`, `utils.js`, `controllers.js`, `directives.js`, and one file for each controller or directive, such as `controllers/placement-controller.js` and `directives/pending-spinner.js`.
+    - The focus group navigation controller is exported as `@adobe/spectrum-wc-core/controllers/focusgroup-navigation-controller.js`. The previous `controllers/focus-group-navigation-controller.js` export pointed at a file that did not exist.
+    - Class files and registration modules keep their paths, for example `@adobe/spectrum-wc/components/badge/Badge.js` and `@adobe/spectrum-wc/components/badge/swc-badge.js`.
+    - Extensionless subpaths (such as `@adobe/spectrum-wc/badge` and `@adobe/spectrum-wc-core/element`) and `/index.js` subpaths no longer work. Use the `.js` forms above.
+    - Core no longer exports individual files inside its other folders (such as `element/define-element.js` or `utils/capitalize.js`); import them from the folder barrel. The internal warning helpers in `element/spectrum-element.js` are no longer public.
+    - `@adobe/spectrum-wc` no longer exports `utils/*` or component CSS modules (`*.css.js`), and `@adobe/spectrum-wc-icons` no longer exports `stylesheets/*`.
+    - `@adobe/spectrum-wc` and `@adobe/spectrum-wc-core` have no package root export, `main`, or `module` field. Core no longer ships `typesVersions`, so TypeScript consumers need `moduleResolution` set to `node16`, `nodenext`, or `bundler`.
+
+- [#7022](https://github.com/adobe/spectrum-web-components/pull/7022) [`5d9f994`](https://github.com/adobe/spectrum-web-components/commit/5d9f994299cf382888626d2470bdbd19de9cee76) Thanks [@5t3ph](https://github.com/5t3ph)! - Update to `@adobe/spectrum-tokens` 15.9.1 and the Spectrum 2 size token taxonomy.
+  - **Removed**: `<swc-avatar>` sizes `600`, `800`, `1100`, `1300` and `1500`, and `<swc-thumbnail>` sizes `600` and `800`, which aren't steps on the Spectrum 2 size scale. Use the nearest supported size; each component's migration guide lists them.
+  - **Removed**: Component-specific token custom properties that Spectrum replaced with shared size tokens, such as `--swc-component-height-*` (now `--swc-base-height-*`) and `--swc-avatar-size-*` and `--swc-thumbnail-size-*` (now `--swc-visual-size-*`). Update any direct references in your own CSS.
+  - **Changed**: `<swc-status-light>` dot sizes follow the UI icon scale; the extra-large dot is `16px`, up from `14px`.
+  - **Changed**: `<swc-radio>` controls are `2px` larger at every size (`14px`, `16px`, `18px` and `20px` for sizes `s` through `xl`), following the shared `control-size-*` scale.
+  - **Changed**: `<swc-accordion>` has a `192px` minimum width, down from `200px`.
+  - **Changed**: `<swc-illustrated-message>` maximum widths are `352px` vertical and `512px` horizontal, down from `380px` and `535px`.
+  - **Changed**: `<swc-text-field>` default widths follow the shared `field-width-*` scale (`144px`, `192px`, `240px` and `288px` for sizes `s` through `xl`).
+  - **Changed**: `<swc-tooltip>` has a `144px` maximum width, down from `160px`, and its tip height is `4px`, down from `5px`.
+  - **Changed**: A horizontal `<swc-divider>` has a `16px` minimum width, down from `200px`. Set `--swc-divider-minimum-inline-size` to keep a larger minimum.
+
+### Patch Changes
+
+- **ai-button**:
+  - [#6998](https://github.com/adobe/spectrum-web-components/pull/6998) [`ef51f0c`](https://github.com/adobe/spectrum-web-components/commit/ef51f0ca10025ddc3ec449e6c2f197ae971aff89) Thanks [@rubencarvalho](https://github.com/rubencarvalho)! - **fix(ai-button):** Updated `<swc-ai-button>` to use a regular (`400`) label weight and a stronger bottom glow color to align with the Spectrum 2 design, while preserving rendered contrast over dark and light backdrops.
+
+- **menu, popover, tooltip**:
+  - [#6922](https://github.com/adobe/spectrum-web-components/pull/6922) [`f4fed72`](https://github.com/adobe/spectrum-web-components/commit/f4fed72c2ae20cc97bd07cbddc4bf8aef41a65d7) Thanks [@rubencarvalho](https://github.com/rubencarvalho)! - **fix(menu, popover, tooltip):** Changed the open and close animation of `<swc-menu>`, `<swc-popover>`, and `<swc-tooltip>` to match React Spectrum S2: all three now fade and slide over 200 ms, opening with `ease` and closing with ease-in, so a closing surface no longer drops out abruptly.
+
+- [#7017](https://github.com/adobe/spectrum-web-components/pull/7017) [`d52c1fa`](https://github.com/adobe/spectrum-web-components/commit/d52c1faaa4f4486af74c6256eb4f18d2b9639f76) Thanks [@5t3ph](https://github.com/5t3ph)! - - **Fixed**: `<swc-illustrated-message>` places its actions 24px below the description, per the design spec, and no longer adds an empty gap when there's no description.
+  - **Added**: `--swc-illustrated-message-content-to-actions` on `<swc-illustrated-message>` sets the gap above the actions. `<swc-dropzone>` overrides it for a reduced value.
+  - **Fixed**: `<swc-badge>` now applies the CJK line height to Chinese, Japanese, and Korean text. Previously the CJK rule had no effect.
+  - **Fixed**: `<swc-status-light>` respects a `--swc-status-light-line-height` override for CJK text.
+  - **Fixed**: `<swc-suggestion-group>` keeps its heading styles when the page styles headings globally. Add a class to the slotted heading to style it yourself.
+  - **Fixed**: `<swc-close-button>`, `<swc-color-handle>`, `<swc-color-loupe>`, `<swc-infield-button>`, `<swc-radio>`, `<swc-tabs>`, `<swc-message-sources>`, and the chevrons in `<swc-accordion-item>` and `<swc-response-status>` turn off their motion when the user prefers reduced motion.
+  - **Added**: `--swc-tabs-gap` on `<swc-tabs>` sets the space between tabs.
+  - **Fixed**: `<swc-tabs>` sets compact density from the host, so consumer overrides of `--swc-tabs-gap`, `--swc-tab-height`, `--swc-tab-padding-block`, and `--swc-tab-padding-block-end` now apply. A disabled tab list always shows the disabled indicator color, even when `--swc-tabs-indicator-color` is overridden.
+  - **Fixed**: An open `<swc-accordion-item>` in a right-to-left layout now correctly points its chevron down.
+
+- [#6980](https://github.com/adobe/spectrum-web-components/pull/6980) [`79c94fa`](https://github.com/adobe/spectrum-web-components/commit/79c94fac11bc149dfc4d64d1ccd335d36e0644c1) Thanks [@rubencarvalho](https://github.com/rubencarvalho)! - Fix a tooltip staying open when the pointer briefly crosses another tooltip's trigger after leaving its own. Each tooltip now closes on its own timer without changing the shared hover warm-up behavior.
+
+- [#6979](https://github.com/adobe/spectrum-web-components/pull/6979) [`aa3331b`](https://github.com/adobe/spectrum-web-components/commit/aa3331b14a7d9e6e2949b13957b79bbf048cb38c) Thanks [@Rajdeepc](https://github.com/Rajdeepc)! - Move `swc-menu-item` into its own component folder, matching `swc-menu-separator` and every other gen2 component.
+
+  `MenuItem` and `MenuItemBase` previously lived inside the `menu` folder, so the row had no docs page, no stories, and no element folder of its own. They now sit in `components/menu-item` in both packages, with their own Storybook docs page, stories, tests, and accessibility spec.
+
+  Import paths change for anyone reaching past the package entry points:
+  - `@adobe/spectrum-wc/components/menu.js` no longer re-exports `MenuItem`; import it from `@adobe/spectrum-wc/components/menu-item.js`.
+  - `@adobe/spectrum-wc/components/menu/swc-menu-item.js` moves to `@adobe/spectrum-wc/components/menu-item/swc-menu-item.js`.
+  - `MenuItemBase` moves from `@adobe/spectrum-wc-core/components/menu/MenuItem.base.js` to `@adobe/spectrum-wc-core/components/menu-item/MenuItem.base.js`.
+  - `MENU_ITEM_VALID_SIZES` and the `MenuItemSize` type move from `@adobe/spectrum-wc-core/components/menu/MenuItem.types.js` to `@adobe/spectrum-wc-core/components/menu-item/MenuItem.types.js`.
+
+  The element's tag name, API, styling, and behavior are unchanged, and `swc-menu` still registers `swc-menu-item` as a dependency, so markup that only uses `<swc-menu>` and `<swc-menu-item>` needs no change.
+
+- Updated dependencies [[`fe68124`](https://github.com/adobe/spectrum-web-components/commit/fe68124c836f9cefacb9381605b2cbecae19a19b), [`96f209a`](https://github.com/adobe/spectrum-web-components/commit/96f209ad26084ff566206f0f9839027a34aed6bb)]:
+  - @adobe/spectrum-wc-icons@2.0.0-beta.9
+
 ## 2.0.0-beta.8
 
 ### Major Changes
