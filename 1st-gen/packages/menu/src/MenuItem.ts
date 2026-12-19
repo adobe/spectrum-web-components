@@ -361,8 +361,10 @@ export class MenuItem extends LikeAnchor(
       return false;
     }
 
-    if (this.shouldProxyClick()) {
-      return;
+    // A click through the link already activates it. Proxy only clicks outside it.
+    const anchor = this.anchorElement;
+    if (anchor && !event.composedPath().includes(anchor)) {
+      anchor.click();
     }
   }
 
@@ -375,15 +377,6 @@ export class MenuItem extends LikeAnchor(
   private proxyFocus = (): void => {
     this.focus();
   };
-
-  private shouldProxyClick(): boolean {
-    let handled = false;
-    if (this.anchorElement) {
-      this.anchorElement.click();
-      handled = true;
-    }
-    return handled;
-  }
 
   protected breakItemChildrenCache(): void {
     this._itemChildren = undefined;
