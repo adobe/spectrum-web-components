@@ -9,7 +9,7 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { html, type PropertyValues } from 'lit';
+import { html, type PropertyValues, type TemplateResult } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   fixture,
@@ -843,6 +843,99 @@ export const BindingsTest: Story = {
   },
 };
 BindingsTest.storyName = 'Bindings';
+
+export const KeyboardModalityTest: Story = {
+  render: () => html`
+    <button>Move focus to the field</button>
+    <swc-text-field accessible-label="Username"></swc-text-field>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const field = await getComponent<TextField>(
+      canvasElement,
+      'swc-text-field'
+    );
+    const input = field.roleElement;
+    const button = within(canvasElement).getByRole('button');
+    if (!input) {
+      throw new Error('Keyboard modality test requires a native input');
+    }
+
+    await step(
+      'typing after a pointer click keeps the ring hidden',
+      async () => {
+        await userEvent.click(input);
+        await userEvent.keyboard('a');
+        expect(field.matches(':state(keyboard-focused)')).toBe(false);
+      }
+    );
+
+    await step(
+      'an arrow key outside the input restores keyboard modality',
+      async () => {
+        await userEvent.click(button);
+        await userEvent.keyboard('{ArrowDown}');
+        input.focus();
+        expect(field.matches(':state(keyboard-focused)')).toBe(true);
+      }
+    );
+  },
+};
+KeyboardModalityTest.storyName = 'Keyboard modality';
+
+class FocusObservationTextField extends TextField {
+  protected override render(): TemplateResult {
+    return html`
+      <input id="input" />
+      <button>Other control</button>
+    `;
+  }
+}
+if (!customElements.get('test-text-field-focus-observation')) {
+  customElements.define(
+    'test-text-field-focus-observation',
+    FocusObservationTextField
+  );
+}
+
+export const FocusObservationTest: Story = {
+  render: () => html`
+    <test-text-field-focus-observation
+      accessible-label="Username"
+    ></test-text-field-focus-observation>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const field = await getComponent<FocusObservationTextField>(
+      canvasElement,
+      'test-text-field-focus-observation'
+    );
+    const input = field.roleElement;
+    const button = field.shadowRoot?.querySelector('button');
+    if (!input || !button) {
+      throw new Error('Focus observation test requires an input and button');
+    }
+
+    await step('input focus is tracked without template bindings', () => {
+      input.focus();
+      expect(field.matches(':state(keyboard-focused)')).toBe(true);
+    });
+
+    await step('other controls do not set the input focus state', () => {
+      button.focus();
+      expect(field.matches(':state(keyboard-focused)')).toBe(false);
+      button.blur();
+      expect(field.matches(':state(keyboard-focused)')).toBe(false);
+    });
+
+    await step(
+      'pointer focus stays hidden without template bindings',
+      async () => {
+        await userEvent.click(input);
+        expect(field.matches(':state(keyboard-focused)')).toBe(false);
+      }
+    );
+  },
+};
+FocusObservationTest.storyName = 'Base focus observation';
 
 // ──────────────────────────────────────────────────────────────
 // TEST: native keyboard and autofill hints
