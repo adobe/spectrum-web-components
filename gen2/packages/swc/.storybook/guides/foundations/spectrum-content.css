@@ -1,0 +1,95 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+/* Layout for guidance mirrored from spectrum.adobe.com by SpectrumContent. */
+
+.swc-SpectrumContent img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  border-radius: token("corner-radius-medium-default");
+}
+
+.swc-SpectrumContent .swc-SpectrumContent-icon {
+  inline-size: token("spacing-800");
+  block-size: token("spacing-800");
+  border-radius: 0;
+}
+
+.swc-SpectrumContent hr {
+  margin-block: token("spacing-600");
+  border: none;
+  border-block-start: token("border-width-100") solid token("gray-200");
+}
+
+.swc-SpectrumContent-notice {
+  padding: token("spacing-300") token("spacing-400");
+  margin-block-end: token("spacing-400");
+  background-color: token("informative-subtle-background-color-default");
+  border-inline-start: token("border-width-400") solid token("informative-visual-color");
+  border-radius: token("corner-radius-small-default");
+}
+
+.swc-SpectrumContent-notice p {
+  margin: 0;
+}
+
+.swc-SpectrumContent-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: token("spacing-400");
+  margin-block: token("spacing-300");
+}
+
+.swc-SpectrumContent-columns--gap-xl {
+  gap: token("spacing-700");
+}
+
+.swc-SpectrumContent-usage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: token("spacing-400");
+  margin-block: token("spacing-500");
+}
+
+.swc-SpectrumContent-examples {
+  display: grid;
+  gap: token("spacing-300");
+}
+
+.swc-SpectrumContent-example {
+  margin: 0;
+}
+
+.swc-SpectrumContent-example figcaption {
+  display: flex;
+  gap: token("spacing-75");
+  align-items: center;
+  padding-block-start: token("spacing-100");
+  margin-block-start: token("spacing-100");
+  font-weight: token("bold-font-weight");
+  border-block-start: token("border-width-400") solid token("gray-300");
+}
+
+.swc-SpectrumContent-example--do figcaption {
+  border-block-start-color: token("positive-visual-color");
+}
+
+.swc-SpectrumContent-example--dont figcaption {
+  border-block-start-color: token("negative-visual-color");
+}
+
+@media (forced-colors: active) {
+  .swc-SpectrumContent-example figcaption {
+    border-block-start-color: CanvasText;
+  }
+}
