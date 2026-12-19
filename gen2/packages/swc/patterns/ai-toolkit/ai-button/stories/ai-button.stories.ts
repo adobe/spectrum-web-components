@@ -119,7 +119,7 @@ const backgroundTile = (
 // ────────────────────
 
 export const Playground: Story = {
-  tags: ['autodocs', 'dev'],
+  tags: ['dev'],
   args: {
     size: 'm',
     'default-slot': 'Ask AI',
@@ -199,6 +199,55 @@ export const Icons: Story = {
   `,
   parameters: { flexLayout: 'row-wrap' },
   tags: ['options'],
+};
+
+// ──────────────────────────
+//    STATES STORY
+// ──────────────────────────
+
+export const States: Story = {
+  args: {
+    size: 'm',
+  },
+  render: (args) => html`
+    ${captioned(
+      html`
+        <swc-ai-button size=${args.size || nothing}>
+          ${args['default-slot']}
+        </swc-ai-button>
+      `,
+      'Default'
+    )}
+    ${captioned(
+      html`
+        <swc-ai-button size=${args.size || nothing} disabled>
+          ${args['default-slot']}
+        </swc-ai-button>
+      `,
+      'Disabled'
+    )}
+    ${captioned(
+      html`
+        <swc-ai-button
+          size=${args.size || nothing}
+          accessible-label="Ask AI"
+        ></swc-ai-button>
+      `,
+      'Default (icon only)'
+    )}
+    ${captioned(
+      html`
+        <swc-ai-button
+          size=${args.size || nothing}
+          accessible-label="Ask AI"
+          disabled
+        ></swc-ai-button>
+      `,
+      'Disabled (icon only)'
+    )}
+  `,
+  parameters: { flexLayout: 'row-wrap' },
+  tags: ['states'],
 };
 
 // ──────────────────────────────
