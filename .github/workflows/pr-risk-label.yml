@@ -1,0 +1,76 @@
+name: PR risk label
+#
+# Assigns every pull request to main a risk score from 0 to 5 and applies it as
+# a `risk:N` label. The score describes the potential impact of the change; it
+# is advisory and does not review code or affect merging.
+#
+# Security: `pull_request_target` gives fork PRs access to the model secret and
+# permission to label. This workflow only checks out trusted scripts from the
+# base branch and reads the PR diff with `git diff`. It must never check out or
+# execute code from the pull request. The GitHub API is used only for labels.
+#
+# Configuration:
+#   secrets.AZURE_OPENAI_API_KEY
+#   vars.AZURE_OPENAI_ENDPOINT    e.g. https://<resource>.openai.azure.com/
+#   vars.AZURE_OPENAI_DEPLOYMENT  e.g. gpt-5-mini-deployment-15865
+#
+
+on:
+  pull_request_target:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - edited
+
+permissions:
+  contents: read
+
+concurrency:
+  group: '${{ github.workflow }} @ ${{ github.event.pull_request.number }}'
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  label:
+    name: Score and label PR risk
+    # Skip title and description edits; rescore only when the base branch changes.
+    if: ${{ vars.AZURE_OPENAI_ENDPOINT != '' && (github.event.action != 'edited' || github.event.changes.base) }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+
+    steps:
+      - name: Check out trusted scripts from the base branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+          # History is needed to find the PR merge base; file contents are
+          # fetched lazily, only for the files the diff reads.
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Score and label
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          AZURE_OPENAI_ENDPOINT: ${{ vars.AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_DEPLOYMENT: ${{ vars.AZURE_OPENAI_DEPLOYMENT }}
+          AZURE_OPENAI_API_KEY: ${{ secrets.AZURE_OPENAI_API_KEY }}
+        run: node .github/scripts/pr-risk-score.js
