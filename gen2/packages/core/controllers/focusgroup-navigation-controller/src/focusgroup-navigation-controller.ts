@@ -12,6 +12,14 @@
 
 import type { ReactiveController, ReactiveElement } from 'lit';
 
+import {
+  arrowDelta,
+  gridMove,
+  pageGrid,
+  pageIndex,
+  stepIndex,
+} from './index-math.js';
+
 // ─────────────────────────
 //     TYPES
 // ─────────────────────────
@@ -1066,6 +1074,10 @@ export class FocusgroupNavigationController implements ReactiveController {
     return Math.abs(n);
   }
 
+  private get wrap(): boolean {
+    return this.options.wrap ?? false;
+  }
+
   /**
    * Target for **Page Up** / **Page Down** when {@link getEffectivePageMagnitude} is set.
    *
@@ -1098,14 +1110,7 @@ export class FocusgroupNavigationController implements ReactiveController {
     if (idx < 0 || items.length === 0) {
       return null;
     }
-    let nextIdx = idx + deltaIdx;
-    if (this.options.wrap) {
-      const len = items.length;
-      nextIdx = ((nextIdx % len) + len) % len;
-    } else {
-      nextIdx = Math.max(0, Math.min(items.length - 1, nextIdx));
-    }
-    return items[nextIdx] ?? null;
+    return items[pageIndex(idx, deltaIdx, items.length, this.wrap)] ?? null;
   }
 
   /**
@@ -1123,20 +1128,13 @@ export class FocusgroupNavigationController implements ReactiveController {
     if (!pos) {
       return null;
     }
-    const { row, col } = pos;
-    let nextRow = row + rowDelta;
-    if (this.options.wrap) {
-      const n = grid.length;
-      nextRow = ((nextRow % n) + n) % n;
-    } else {
-      nextRow = Math.max(0, Math.min(grid.length - 1, nextRow));
-    }
-    const targetRow = grid[nextRow];
-    if (!targetRow?.length) {
-      return null;
-    }
-    const clampedCol = Math.min(col, targetRow.length - 1);
-    return targetRow[clampedCol] ?? null;
+    const next = pageGrid(
+      pos,
+      rowDelta,
+      grid.map((row) => row.length),
+      this.wrap
+    );
+    return next ? (grid[next.row]?.[next.col] ?? null) : null;
   }
 
   /**
@@ -1161,32 +1159,12 @@ export class FocusgroupNavigationController implements ReactiveController {
       return null;
     }
 
-    let delta = 0;
-    if (mode === 'horizontal') {
-      if (key === 'ArrowLeft') {
-        delta = rtl ? 1 : -1;
-      } else if (key === 'ArrowRight') {
-        delta = rtl ? -1 : 1;
-      }
-    } else {
-      if (key === 'ArrowUp') {
-        delta = -1;
-      } else if (key === 'ArrowDown') {
-        delta = 1;
-      }
-    }
-
+    const delta = arrowDelta(key, mode, rtl);
     if (delta === 0) {
       return null;
     }
-
-    let nextIdx = idx + delta;
-    if (this.options.wrap) {
-      nextIdx = (nextIdx + items.length) % items.length;
-    } else if (nextIdx < 0 || nextIdx >= items.length) {
-      return null;
-    }
-    return items[nextIdx] ?? null;
+    const nextIdx = stepIndex(idx, delta, items.length, this.wrap);
+    return nextIdx === null ? null : (items[nextIdx] ?? null);
   }
 
   /**
@@ -1211,28 +1189,12 @@ export class FocusgroupNavigationController implements ReactiveController {
       return null;
     }
 
-    let delta = 0;
-    if (key === 'ArrowLeft') {
-      delta = rtl ? 1 : -1;
-    } else if (key === 'ArrowRight') {
-      delta = rtl ? -1 : 1;
-    } else if (key === 'ArrowUp') {
-      delta = -1;
-    } else if (key === 'ArrowDown') {
-      delta = 1;
-    }
-
+    const delta = arrowDelta(key, 'both', rtl);
     if (delta === 0) {
       return null;
     }
-
-    let nextIdx = idx + delta;
-    if (this.options.wrap) {
-      nextIdx = (nextIdx + items.length) % items.length;
-    } else if (nextIdx < 0 || nextIdx >= items.length) {
-      return null;
-    }
-    return items[nextIdx] ?? null;
+    const nextIdx = stepIndex(idx, delta, items.length, this.wrap);
+    return nextIdx === null ? null : (items[nextIdx] ?? null);
   }
 
   /**
@@ -1255,53 +1217,14 @@ export class FocusgroupNavigationController implements ReactiveController {
     if (!pos) {
       return null;
     }
-    const { row, col } = pos;
-    const rowItems = grid[row] ?? [];
-    let nextRow = row;
-    let nextCol = col;
-
-    switch (key) {
-      case 'ArrowLeft':
-        nextCol = rtl ? col + 1 : col - 1;
-        break;
-      case 'ArrowRight':
-        nextCol = rtl ? col - 1 : col + 1;
-        break;
-      case 'ArrowUp':
-        nextRow = row - 1;
-        break;
-      case 'ArrowDown':
-        nextRow = row + 1;
-        break;
-      default:
-        return null;
-    }
-
-    if (key === 'ArrowLeft' || key === 'ArrowRight') {
-      if (nextCol >= 0 && nextCol < rowItems.length) {
-        return rowItems[nextCol] ?? null;
-      }
-      if (this.options.wrap && rowItems.length > 0) {
-        const wrappedCol = (nextCol + rowItems.length) % rowItems.length;
-        return rowItems[wrappedCol] ?? null;
-      }
-      return null;
-    }
-
-    if (nextRow < 0 || nextRow >= grid.length) {
-      if (this.options.wrap && grid.length > 0) {
-        nextRow = (nextRow + grid.length) % grid.length;
-      } else {
-        return null;
-      }
-    }
-
-    const targetRow = grid[nextRow];
-    if (!targetRow?.length) {
-      return null;
-    }
-    const clampedCol = Math.min(col, targetRow.length - 1);
-    return targetRow[clampedCol] ?? null;
+    const next = gridMove(
+      pos,
+      key,
+      rtl,
+      grid.map((row) => row.length),
+      this.wrap
+    );
+    return next ? (grid[next.row]?.[next.col] ?? null) : null;
   }
 
   /**
