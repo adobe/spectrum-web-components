@@ -775,3 +775,64 @@ export const ShadowRootCompositionTest: Story = {
     );
   },
 };
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Link-out icon color isolation from --swc-icon-color
+// ──────────────────────────────────────────────────────────────
+
+export const LinkOutIconColorIsolationTest: Story = {
+  render: () => html`
+    <div
+      style="
+        --swc-icon-color: rgb(255, 0, 0);
+        --swc-menu-item-link-out-icon-color-default: rgb(0, 128, 0);
+        --swc-menu-item-link-out-icon-color-disabled: rgb(128, 128, 128);
+      "
+    >
+      <swc-button id="link-color-isolation-trigger">Help</swc-button>
+      <swc-menu for="link-color-isolation-trigger">
+        <swc-menu-item-link
+          style="--swc-icon-color: rgb(255, 0, 0);"
+          href="https://example.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span slot="label">External docs</span>
+        </swc-menu-item-link>
+      </swc-menu>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const item = await getComponent<MenuItemLink>(
+      canvasElement,
+      'swc-menu-item-link'
+    );
+    const uiIcon = item.shadowRoot!.querySelector<
+      HTMLElement & { updateComplete: Promise<boolean> }
+    >('.swc-MenuItemLink-decorator swc-ui-icon')!;
+    await uiIcon.updateComplete;
+    const path = uiIcon.shadowRoot!.querySelector('path')!;
+
+    await step(
+      'default state uses --swc-menu-item-link-out-icon-color-default instead of inherited --swc-icon-color',
+      () => {
+        expect(
+          getComputedStyle(path).fill,
+          'link-out icon fill follows --swc-menu-item-link-out-icon-color-default'
+        ).toBe('rgb(0, 128, 0)');
+      }
+    );
+
+    await step(
+      'disabled state switches to --swc-menu-item-link-out-icon-color-disabled',
+      async () => {
+        item.disabled = true;
+        await item.updateComplete;
+        expect(
+          getComputedStyle(path).fill,
+          'disabled link-out icon fill follows --swc-menu-item-link-out-icon-color-disabled'
+        ).toBe('rgb(128, 128, 128)');
+      }
+    );
+  },
+};

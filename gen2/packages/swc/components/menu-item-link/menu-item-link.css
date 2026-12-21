@@ -41,6 +41,8 @@
 /* ── External link indicator ─────────────────────── */
 
 .swc-MenuItemLink-decorator {
+  --swc-icon-color: currentcolor;
+
   display: inline-flex;
   grid-area: decorator;
   align-items: center;
