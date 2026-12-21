@@ -29,7 +29,7 @@ Translate Spectrum CSS **values**, not its **structure**. Token choices, sizes, 
 Read these in order before writing CSS. Read large files by section; a truncated read is not a read.
 
 1. **Component sources** — `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-plan.md` (scope authority: visual scope, custom-property decisions, divergences, deferrals) and `rendering-and-styling-migration-analysis.md` in the same folder (component detail).
-2. **[Phase 5 workflow](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#phase-5-styling)** — the steps, common problems, and quality gate.
+2. **[Phase 5 workflow](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/05_phase-5-styling.md)** — the steps, common problems, and quality gate.
 3. **[TL;DR](references/tldr-component-css-guidelines.md)** — the rules at a glance, with links into the full guides.
 4. **[Spectrum CSS to SWC migration](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/04_spectrum-swc-migration.md)** — the conversion steps.
 5. **[Custom properties](../../../CONTRIBUTOR-DOCS/02_style-guide/01_css/02_custom-properties.md)** — read fully. Exposure decisions come from here.

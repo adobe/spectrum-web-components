@@ -799,7 +799,7 @@ gen2/packages/swc/components/tabs/
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [CSS style guide — Custom properties](../../../02_style-guide/01_css/02_custom-properties.md)
 - [1st-gen source](../../../../1st-gen/packages/tabs/src/)
 - [1st-gen tests](../../../../1st-gen/packages/tabs/test/)

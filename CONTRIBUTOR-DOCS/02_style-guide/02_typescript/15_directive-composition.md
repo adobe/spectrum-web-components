@@ -246,9 +246,17 @@ style=${styleMap({
 
 ## Custom directives
 
-gen2 has one custom directive so far: `renderPendingSpinner` (`core/directives/pending-spinner/`), which renders the busy-state spinner and is called via `PendingController.renderPendingState()` (used by `PendingMixin`, and in turn by `button`/`action-button`). See [gen2 shared resources](../../01_contributor-guides/16_gen2-shared-resources.md#directives).
+gen2 has three render helpers in `core/directives/`, the only place in core that may import `html` or return templates:
 
-For anything else, prefer Lit's built-in directives. A new custom directive should follow Lit's custom directive pattern:
+| Helper | Folder | What it renders | Used by |
+| --- | --- | --- | --- |
+| `renderPendingSpinner` | `core/directives/pending-spinner/` | The busy-state spinner | `PendingController.renderPendingState()`, and through `PendingMixin` the button family |
+| `renderFieldLabel` | `core/directives/render-label/` | The field label with its necessity indicator | `LabellingMixin`, form fields such as text field and radio group |
+| `renderFieldDescription` | `core/directives/render-field-description/` | Help text and error text | `FieldDescriptionMixin`, form fields |
+
+They are plain functions that return a `TemplateResult` (or `nothing`), not `Directive` subclasses. Put a new render helper here only when more than one component uses it; otherwise keep the template in the component's `render()`. See [gen2 shared resources](../../01_contributor-guides/16_gen2-shared-resources.md#directives).
+
+For anything else, prefer Lit's built-in directives. A new stateful custom directive (one that needs a `Directive` subclass) should follow Lit's custom directive pattern:
 
 1. Extend the `Directive` class from `lit/directive.js`
 2. Implement the `render()` method

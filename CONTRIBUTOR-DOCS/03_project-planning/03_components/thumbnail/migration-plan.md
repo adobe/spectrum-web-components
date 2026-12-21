@@ -298,7 +298,7 @@ The published [Spectrum 2 design guidelines](https://s2.spectrum.corp.adobe.com/
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
 
 | Layer    | Path                                            | Contains                                                                                                                                                                                                                                          |
 | -------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -457,7 +457,7 @@ Rendering shape (implemented in the API/accessibility phases):
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md)
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)
@@ -469,7 +469,7 @@ Rendering shape (implemented in the API/accessibility phases):
 - [Spectrum 2 design guidelines: Thumbnail](https://s2.spectrum.corp.adobe.com/page/thumbnail/) (internal): authoritative source for anatomy, component options, supported states, and behaviors; confirms React Spectrum is "Not available" for this component, and is the source for [Decision log](#decision-log) C3 and Q4
 - React Spectrum S2 Thumbnail: N/A; no dedicated Thumbnail component exists in React Spectrum. Checked [`@react-spectrum/s2/src/Card.tsx`](https://github.com/adobe/react-spectrum/blob/main/packages/%40react-spectrum/s2/src/Card.tsx) (`ProductCard`) and [`@react-spectrum/ai/src/AttachmentList.tsx`](https://github.com/adobe/react-spectrum/blob/main/packages/%40react-spectrum/ai/src/AttachmentList.tsx): both use a plain `<Image slot="thumbnail">` with card/list-scoped outline styling, not a component with `layer`/`background`/`cover`/checkerboard semantics. See [Migration sequencing](#migration-sequencing-and-prerequisites).
 - [Spectrum CSS: `spectrum-two` branch, Thumbnail](https://github.com/adobe/spectrum-css/tree/spectrum-two/components/thumbnail/index.css): reviewed via sibling checkout at `../spectrum-css/components/thumbnail/index.css`
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - [Avatar migration plan](../avatar/migration-plan.md) and [`Avatar.base.ts`](../../../../gen2/packages/core/components/avatar/Avatar.base.ts): precedent for the numeric `size` decision (see [Decision log](#decision-log) Q2)
 - [Asset component plan](../asset/component-plan.md): source for the `fit` (`'cover' | 'contain'`) property naming and DEBUG-warning pattern Thumbnail's `cover` → `fit` decision mirrors, and for the `layer`/`disabled`/`focused`/`selected` consumer-owned styling precedent (see [Decision log](#decision-log) C6–C8)
 - [Avatar gen2 migration PR #6113](https://github.com/adobe/spectrum-web-components/pull/6113): checked for explicit rationale on the numeric-vs-`SizedMixin` choice; none recorded in the description or review comments beyond the type-level comment in `Avatar.types.ts`

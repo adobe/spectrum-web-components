@@ -538,7 +538,7 @@ Use the full URL of the element's Storybook docs page:
 'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs';
 ```
 
-In code that more than one element uses (a mixin, or a base class with several subclasses), use `componentDocsHref(this.localName)` from `@adobe/spectrum-wc-core/utils`, so each element links to its own page. The page ID comes from the story title, not from the tag name, so make sure the page exists. For example, `<swc-dropzone>` is documented at `components-drop-zone--docs`.
+In code that more than one element uses (a mixin, or a base class with several subclasses), use `componentDocsHref(this.localName)` from `@adobe/spectrum-wc-core/utils.js`, so each element links to its own page. The page ID comes from the story title, not from the tag name, so make sure the page exists. For example, `<swc-dropzone>` is documented at `components-drop-zone--docs`.
 
 ## Known limitations
 

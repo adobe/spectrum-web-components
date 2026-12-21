@@ -1,6 +1,6 @@
 ---
 name: session-handoff
-description: "Creates comprehensive handoff documents for seamless AI agent session transfers. Triggered when: (1) user requests handoff/memory/context save, (2) context window approaches capacity, (3) major task milestone completed, (4) work session ending, (5) user says 'save state', 'create handoff', 'I need to pause', 'context is getting full', (6) resuming work with 'load handoff', 'resume from', 'continue where we left off'. Proactively suggests handoffs after substantial work (multiple file edits, complex debugging, architecture decisions). Solves long-running agent context exhaustion by enabling fresh agents to continue with zero ambiguity."
+description: "Writes or loads a handoff document so another agent session can continue the work. Use only when the user asks to hand off, save state, pause, or resume (for example 'create handoff', 'save state', 'load handoff', 'continue where we left off'), or when the context window is close to full. For lessons that should outlive the task, use session-retrospective instead."
 ---
 
 # Handoff
@@ -23,11 +23,7 @@ Determine which mode applies:
 
 - Follow: RESUME Workflow below
 
-**Proactive suggestion?** After substantial work (5+ file edits, complex debugging, major decisions), suggest:
-
-> "We've made significant progress. Consider creating a handoff document to preserve this context for future sessions. Say 'create handoff' when ready."
-
-## CREATE Workflow
+## CREATE workflow
 
 ### Step 1: Generate Scaffold
 

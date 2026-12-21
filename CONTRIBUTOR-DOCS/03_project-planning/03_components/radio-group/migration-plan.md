@@ -341,7 +341,7 @@ Implementation reference: this migration plan and `radio/migration-plan.md`'s Q1
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
 
 | Layer    | Path                                                  | Contains                                                                                                                                                                                                                                                                              |
 | -------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -549,7 +549,7 @@ Resolved decisions from planning, kept here as a historical record so [Blockers 
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md) — authored before Q12; see banner and [Decision log](#decision-log) for where this plan supersedes it
 - [Radio migration plan](../radio/migration-plan.md) — the coordinated item's plan; priority source for this plan per the banner
@@ -564,7 +564,7 @@ Resolved decisions from planning, kept here as a historical record so [Blockers 
 - [1st-gen README](../../../../1st-gen/packages/radio/README.md)
 - [React Spectrum RadioGroup](https://react-spectrum.adobe.com/RadioGroup)
 - [Spectrum CSS — `spectrum-two` branch, `components/fieldgroup/index.css`](https://github.com/adobe/spectrum-css/tree/spectrum-two/components/fieldgroup): reviewed via a sibling checkout; no distinct `radio-group` CSS component exists
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - Epic: SWC-2348, Radio migration epic (covers both `swc-radio` and `swc-radio-group`)
 - SWC-2546, "[Radio Group] Analyze component and create migration plan" — **this document is its deliverable**
 - SWC-2470, `RadioGroupController` research spike — subticket of SWC-2546, tracked in [Blockers and open questions](#blockers-and-open-questions) as Q4

@@ -294,7 +294,7 @@ Initial expectation for [Component] is a small reviewed set.
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
 
 <!-- Use the prescribed table format below; do not convert this section to bullets or another schema. -->
 
@@ -405,7 +405,9 @@ Retain this section for any components with visual rendering, modifying as neede
 <!-- These should be stable across components -->
 
 - [ ] `yarn lint:gen2` passes (ESLint, Stylelint, Prettier)
+- [ ] `yarn type-check:gen2` passes
 - [ ] Status table in workstream doc updated
+- [ ] PR has the `run_vrt` label (or `skip_vrt` when nothing visual changed)
 - [ ] PR created with description referencing Epic SWC-####
 - [ ] Peer engineer sign-off
 
@@ -475,7 +477,7 @@ Rules:
 <!-- IMPORTANT: Use as references for compiling data and details and informing decisions for all other sections of this plan. -->
 <!-- Do not leave this section sparse. Include the analysis docs, 1st-gen implementation references, relevant design references, and any bug tickets that informed decisions. -->
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md) - include only if available, otherwise mark as TODO and leave as plain text
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)
@@ -487,7 +489,7 @@ Rules:
 - [1st-gen README](../../../../1st-gen/packages/[component]/README.md) — include only if a README exists
 - [React Spectrum S2 [Component]](https://react-spectrum.adobe.com/[Component]) — confirm the URL slug matches the actual React Spectrum docs page
 - [Spectrum CSS — `spectrum-two` branch](https://github.com/adobe/spectrum-css/tree/spectrum-two) — S2 styling source of truth for the component. Replace this generic repo link with the explicit component source you reviewed when possible, typically `spectrum-css/components/[component]/index.css` from a sibling checkout on **`spectrum-two`** (not `/dist`). See the [Setup](#setup) checklist.
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - Epic: SWC-#### - [Component] epic
 
 <!-- Include in the list bug tickets with summary if applicable, ex. "SWC-459: pending state a11y criteria" -->

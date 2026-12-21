@@ -557,7 +557,7 @@ The computed placement is **not** exposed as a public, writable property — the
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core / SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core / SWC split.
 
 | Layer | Path | Contains |
 | ----- | ---- | -------- |
@@ -870,7 +870,7 @@ During drafting, this section tracks active blockers and open questions. None ar
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md) — needs amendment per Q4
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)
@@ -883,7 +883,7 @@ During drafting, this section tracks active blockers and open questions. None ar
 - [1st-gen `PlacementController`](../../../../1st-gen/packages/overlay/src/PlacementController.ts) — extraction target
 - [React Spectrum S2 Popover](https://react-spectrum.adobe.com/Popover) — product alignment
 - [Spectrum CSS — `components/popover/index.css` on `spectrum-two` branch](../../../../../spectrum-css/components/popover/index.css)
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - [`ariaDescribedByElements` cross-root POC (CodePen)](https://codepen.io/spectrum-css/pen/pvNEVda?editors=0010) — the same Baseline Apr-2025 ARIA-IDL surface (`ariaControlsElements`) validated with NVDA and VoiceOver
 - Overlay strategy RFC — Propose Next Gen Approach to Overlay (internal, SWC-1674)
 - Epic: SWC-1993 — Popover migration umbrella

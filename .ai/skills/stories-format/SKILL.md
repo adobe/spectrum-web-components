@@ -126,7 +126,7 @@ Only wire `argTypes.<prop>.options` when you need something the type does not ex
 
 **Defaults.** The API table's Default column comes from the manifest, including properties exposed through a getter/setter pair, so don't restate a default in `argTypes.<prop>.table.defaultValue` just to make it show up: set it in the component instead. Starting `args` are separate: Storybook doesn't turn manifest defaults into args, so set in `meta.args` every starting value a story reads (for example `args.size` in a size row). The component applies its own default to anything left unset.
 
-If a control or default is missing, treat it as a manifest bug rather than a story problem. Run `yarn analyze` and read the summary: `cem.config.js` names every property whose type it could not expand into a select, and `CEM_VERBOSE=1 yarn analyze` lists the raw type-parser bails behind it.
+If a control or default is missing, treat it as a manifest bug rather than a story problem. Run `yarn workspace @adobe/spectrum-wc analyze` and read the summary: `cem.config.js` names every property whose type it could not expand into a select, and `CEM_VERBOSE=1 yarn workspace @adobe/spectrum-wc analyze` lists the raw type-parser bails behind it.
 
 ### Internal attributes: hide them from Controls
 
@@ -206,17 +206,11 @@ For static color stories, use `staticColorsDemo: true`. The decorator displays t
 When the camelCase export name does not produce a readable display name — for example, `TextWrapping` for a story that should appear as "Text wrapping" — set the display name via `storyName` assigned after the export:
 
 ```typescript
-/**
- * When the pointer moves from the trigger into the popover bubble, the popover stays
- * open...
- */
 export const TextWrapping: Story = {
   tags: ['behaviors'],
 };
 TextWrapping.storyName = 'Text wrapping';
 ```
-
-Do **not** use a `### Heading` at the top of a JSDoc comment as a proxy for the story's display name. JSDoc H3 headings are only appropriate for sub-sections within the documentation body (for example, `### Features` and `### Best practices` inside an Accessibility story).
 
 ## Story ordering
 
@@ -225,6 +219,8 @@ Section ordering is hand-authored in each component's per-component MDX file (`<
 Do not use a `section-order` parameter on stories. The previous `section-order` workaround is retired now that MDX is the source of truth for documentation layout.
 
 ## Tags
+
+The allowed tags live in `.ai/scripts/validate-story-tags.js`. This section explains what each tag means. If the two disagree, the validator wins; fix this section.
 
 ### Required tags
 
@@ -243,6 +239,7 @@ Do not use a `section-order` parameter on stories. The previous `section-order` 
 ### Optional tags
 
 - `'upcoming'` - Story demonstrates a feature or variant that is not yet available
+- `'utility'` - On the meta object, next to `'migrated'`, for utility units such as Typography
 
 > The previous `'description-only'` tag is retired. Prose-only sections live in the per-component MDX (`<component>.mdx`) as Markdown without a `<Canvas>` reference, not as story exports.
 
@@ -253,11 +250,11 @@ Do not use a `section-order` parameter on stories. The previous `section-order` 
 
 ## Story types
 
-> Story-level JSDoc comments are **not** authored above story exports. Long-form prose lives in the per-unit MDX file. The only JSDoc that remains is the **meta-level JSDoc** above the `const meta: Meta = { ... }` declaration — that prose is read by the `<Description />` block at the top of the docs page (rendered via `<DocsHeader />`).
+> Story prose lives in the per-unit MDX; see the `stories-format` rule.
 
 ### Playground
 
-First story after meta. No story-level JSDoc. Set args to the most common use case — this appears as the Playground/Controls preview.
+First story after meta. Set args to the most common use case, this appears as the Playground/Controls preview.
 
 ```typescript
 export const Playground: Story = {
@@ -276,7 +273,7 @@ export const Playground: Story = {
 
 ### Overview
 
-Quick introduction showing the component in its most common use case. No story-level JSDoc. Rendered into the docs page header by `<OverviewStory />` inside `<DocsHeader />`.
+Quick introduction showing the component in its most common use case. Rendered into the docs page header by `<OverviewStory />` inside `<DocsHeader />`.
 
 ```typescript
 export const Overview: Story = {
@@ -502,11 +499,17 @@ export const Accessibility: Story = {
 
 The Accessibility features list and best practices for the unit live in `## Accessibility` in the per-unit MDX, not above this story export.
 
+## Sub-components of a parent
+
+A component that is only valid inside another one (`swc-menu-item` and `swc-menu-separator` inside `swc-menu`) still gets its own folder, docs page, stories, and tests. Three things differ:
+
+- **Nest it in the sidebar through the story `title`, not a nested directory.** The folder stays a direct child of `components/`, and the title carries the path: `title: 'Menu/Menu item'`. A VRT file needs the full path too (`'Menu/Menu item/Menu item VRT'`); the usual `'<Component>/<Component> VRT'` shape only nests correctly for a top-level component.
+- **No Playground story.** A sub-component is not independently configurable, so its Playground would only duplicate the parent's. Keep the interactive Playground on the parent, which already renders the children.
+- **Render every story inside the parent.** A bare sub-component renders as an unstyled fragment and reads as a bug. Use a local `renderInMenu`-style helper so each story mounts it in context.
+
 ## JSDoc requirements
 
 Only the **meta-level JSDoc** above the `const meta: Meta = { ... }` declaration is authored. It is rendered by the `<Description />` block at the top of the docs page (inside `<DocsHeader />`). It should describe the component's purpose, primary use case, and link to related components.
-
-Do **not** add JSDoc comments above any individual `export const Foo: Story = ...` declaration. Story prose lives in the per-unit MDX file alongside the corresponding `<Canvas of={Stories.Foo} />` reference.
 
 ```typescript
 /**
@@ -560,47 +563,14 @@ export const Sizes: Story = {
 
 ## Image assets
 
-When stories require placeholder images, use the [picsum.photos](https://picsum.photos/) API instead of local image assets. This keeps the repository lightweight and provides consistent, high-quality images.
-
-### Use static IDs for VRT consistency
-
-**Always use static image IDs** to ensure visual regression tests (VRTs) produce consistent snapshots. Random images cause false positives in VRT comparisons.
-
-**URL format**: `https://picsum.photos/id/{ID}/{WIDTH}/{HEIGHT}`
+Use checked-in local images, never a third-party image service. Remote images change, rate-limit, or disappear, which breaks visual regression snapshots and offline Storybook builds. Shared images live in `gen2/packages/swc/public/images/`, which Storybook serves at `./images/`.
 
 ```typescript
-// ✅ Good - static ID ensures consistent VRT snapshots
-'default-slot': `<img src="https://picsum.photos/id/64/80/80" alt="User avatar" />`
+// ✅ Good - checked-in local asset with meaningful alt text
+'default-slot': `<img src="./images/card-preview.jpg" alt="Preview of background" />`
 
-// ✅ Good - with blur effect
-'default-slot': `<img src="https://picsum.photos/id/56/80/80/?blur=2" alt="Background preview" />`
-
-// ❌ Bad - random image causes VRT failures
-'default-slot': `<img src="https://picsum.photos/80/80" alt="Random image" />`
+// ❌ Bad - third-party image service
+'default-slot': `<img src="https://images.example.com/avatar.jpg" alt="User avatar" />`
 ```
 
-### Recommended static IDs
-
-Use these IDs for common use cases:
-
-| ID  | Description        | Example URL                          |
-| --- | ------------------ | ------------------------------------ |
-| 64  | Portrait/avatar    | `https://picsum.photos/id/64/80/80`  |
-| 56  | Background/texture | `https://picsum.photos/id/56/80/80`  |
-| 823 | Person/profile     | `https://picsum.photos/id/823/80/80` |
-
-### Example usage
-
-```typescript
-export const Anatomy: Story = {
-  render: () => html`
-    <swc-asset variant="file" label="README.md"></swc-asset>
-    <swc-asset label="User avatar">
-      <img src="https://picsum.photos/id/64/80/80" alt="User avatar preview" />
-    </swc-asset>
-  `,
-  tags: ['anatomy'],
-};
-```
-
-See `asset.stories.ts` for complete examples.
+Reuse an existing image when one fits. Add a new image to `public/images/` only when no existing one works, and keep it small. See `asset.stories.ts` and `avatar.stories.ts` for examples.

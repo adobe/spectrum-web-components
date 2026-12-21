@@ -72,11 +72,12 @@ export abstract class ProgressBarBase extends LinearProgressMixin(
 
 **Slot observation is a controller, not a mixin:**
 
-Slot presence/text observation used to be handled by `ObserveSlotPresence`/`ObserveSlotText` mixins, which pushed some base classes past the depth-2 target when combined with `SizedMixin`. They were replaced by `SlotPresenceController`/`SlotTextController` (see [Controller composition](14_controller-composition.md)), composed as instance fields rather than nested in `extends`:
+In gen1, slot presence and text observation are mixins, which push base classes past the depth-2 target when combined with `SizedMixin`. gen2 uses `SlotPresenceController` and `SlotTextController` instead (see [Controller composition](14_controller-composition.md)), composed as instance fields rather than nested in `extends`:
 
 ```ts
 export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
-  noDefaultSize: true,
+  validSizes: BADGE_VALID_SIZES,
+  defaultSize: 's',
 }) {
   protected slotPresence = new SlotPresenceController(this, '[slot="icon"]');
   protected slotText = new SlotTextController(this);

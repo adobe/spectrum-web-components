@@ -225,7 +225,7 @@ class SpButton extends DisabledMixin(SpectrumElement) {
 
 // GOOD: host receives focus directly, no delegation needed
 class SpButton extends DisabledMixin(SpectrumElement) {
-  // No delegatesFocus — the host is the focus target
+  // No delegatesFocus: the host is the focus target
 }
 ```
 
@@ -235,7 +235,7 @@ class SpButton extends DisabledMixin(SpectrumElement) {
 
 ### When to use
 
-Any interactive component that can be disabled — buttons, inputs, links, menu items, sliders, etc. Most components that use `delegatesFocus` or `FocusgroupNavigationController` will also use `DisabledMixin`.
+Any interactive component that can be disabled: buttons, inputs, links, menu items, sliders, etc. Most components that use `delegatesFocus` or `FocusgroupNavigationController` will also use `DisabledMixin`.
 
 ### How to use
 
@@ -564,7 +564,7 @@ class SpTextfield extends DisabledMixin(SpectrumElement) {
 }
 ```
 
-> **⚠️ `aria-disabled` does not block click events.** Unlike the native `disabled` attribute used in 1st-gen's `Focusable`, `DisabledMixin` uses `aria-disabled` which leaves the element interactive at the DOM level. Every interaction handler must explicitly guard with `if (this.disabled) return;`. This is the most common migration mistake — in 1st-gen, the native `disabled` attribute on inner elements blocked clicks automatically; in gen2, you must guard them yourself.
+> **⚠️ `aria-disabled` does not block click events.** Unlike the native `disabled` attribute used in 1st-gen's `Focusable`, `DisabledMixin` uses `aria-disabled` which leaves the element interactive at the DOM level. Every interaction handler must explicitly guard with `if (this.disabled) return;`. This is the most common migration mistake: in 1st-gen, the native `disabled` attribute on inner elements blocked clicks automatically; in gen2, you must guard them yourself.
 
 ### Replacing focusElement getter
 
@@ -634,9 +634,9 @@ When submitting a PR that affects focus management, you must verify:
 
 ## Resources
 
-- [Focus Management Strategy RFC](../03_project-planning/05_strategies/focus-management-strategy-rfc.md) — Full technical rationale
-- [WAI-ARIA Roving Tabindex](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#kbd_roving_tabindex) — The pattern `FocusgroupNavigationController` implements
-- [Open UI Focusgroup Explainer](https://open-ui.org/components/focusgroup.explainer/) — The emerging standard the controller aligns with
-- [Shadow DOM delegatesFocus](https://frontendmasters.com/blog/shadow-dom-focus-delegation-getting-delegatesfocus-right/) — Implementation deep-dive
-- [On disabled and aria-disabled](https://kittygiraudel.com/2024/03/29/on-disabled-and-aria-disabled-attributes/) — Why `DisabledMixin` uses `aria-disabled`
-- [Accessibility Testing Guide](09_accessibility-testing.md) — Automated and manual a11y testing
+- [Focus Management Strategy RFC](../03_project-planning/05_strategies/focus-management-strategy-rfc.md): Full technical rationale
+- [WAI-ARIA Roving Tabindex](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/#kbd_roving_tabindex): The pattern `FocusgroupNavigationController` implements
+- [Open UI Focusgroup Explainer](https://open-ui.org/components/focusgroup.explainer/): The emerging standard the controller aligns with
+- [Shadow DOM delegatesFocus](https://frontendmasters.com/blog/shadow-dom-focus-delegation-getting-delegatesfocus-right/): Implementation deep-dive
+- [On disabled and aria-disabled](https://kittygiraudel.com/2024/03/29/on-disabled-and-aria-disabled-attributes/): Why `DisabledMixin` uses `aria-disabled`
+- [Accessibility Testing Guide](09_accessibility-testing.md): Automated and manual a11y testing
