@@ -228,7 +228,6 @@
   --_swc-ai-button-glow-start: color-mix(in srgb, token("fuchsia-700") 80%, token("fuchsia-600"));
   --_swc-ai-button-glow-end: color-mix(in srgb, token("orange-600") 67%, token("red-700"));
 
-  inset-inline: var(--_swc-ai-button-glow-hover-inset-inline);
   block-size: var(--_swc-ai-button-glow-hover-block-size);
   opacity: var(--_swc-ai-button-glow-hover-opacity);
   transition: opacity token("animation-duration-100") token("animation-ease-in-out");
