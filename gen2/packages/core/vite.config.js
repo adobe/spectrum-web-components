@@ -124,45 +124,62 @@ function getEntries() {
   return entries;
 }
 
-export default defineConfig({
-  plugins: [
-    dts({
-      include: ['**/*.ts'],
-      exclude: ['**/*.test.ts', '**/*.stories.ts'],
+// Two builds share `dist/`. The default (production) build replaces
+// `process.env.NODE_ENV` with "production", so dev-mode code is removed and the
+// output never references `process`. `--mode development` writes `*.dev.js`
+// files that keep dev-mode warnings, and the `development` export condition in
+// package.json selects them (see the dev mode warnings guide).
+export default defineConfig(({ mode }) => {
+  const development = mode === 'development';
+  const suffix = development ? '.dev' : '';
+  return {
+    define: {
+      'process.env.NODE_ENV': JSON.stringify(
+        development ? 'development' : 'production'
+      ),
+    },
+    plugins: development
+      ? []
+      : [
+          dts({
+            include: ['**/*.ts'],
+            exclude: ['**/*.test.ts', '**/*.stories.ts'],
+            outDir: 'dist',
+          }),
+        ],
+    build: {
+      lib: {
+        entry: getEntries(),
+        formats: ['es'],
+      },
+      rollupOptions: {
+        external: (id) => {
+          return (
+            id === 'lit' ||
+            id.startsWith('lit/') ||
+            id.startsWith('@lit/') ||
+            id.startsWith('@lit-labs/') ||
+            id.startsWith('@floating-ui/') ||
+            id === 'colorjs.io' ||
+            id.startsWith('colorjs.io/') ||
+            id.startsWith('@adobe/spectrum-wc-core/')
+          );
+        },
+        output: {
+          preserveModules: true,
+          preserveModulesRoot: '.',
+          entryFileNames: `[name]${suffix}.js`,
+          chunkFileNames: `[name]${suffix}.js`,
+        },
+      },
+      target: 'es2018',
+      sourcemap: true,
+      // The development build runs second and adds to the production output.
+      emptyOutDir: !development,
       outDir: 'dist',
-    }),
-  ],
-  build: {
-    lib: {
-      entry: getEntries(),
-      formats: ['es'],
     },
-    rollupOptions: {
-      external: (id) => {
-        return (
-          id === 'lit' ||
-          id.startsWith('lit/') ||
-          id.startsWith('@lit/') ||
-          id.startsWith('@lit-labs/') ||
-          id.startsWith('@floating-ui/') ||
-          id === 'colorjs.io' ||
-          id.startsWith('colorjs.io/') ||
-          id.startsWith('@adobe/spectrum-wc-core/')
-        );
-      },
-      output: {
-        preserveModules: true,
-        preserveModulesRoot: '.',
-        entryFileNames: '[name].js',
-        chunkFileNames: '[name].js',
-      },
+    esbuild: {
+      target: 'es2018',
     },
-    target: 'es2018',
-    sourcemap: true,
-    emptyOutDir: true,
-    outDir: 'dist',
-  },
-  esbuild: {
-    target: 'es2018',
-  },
+  };
 });

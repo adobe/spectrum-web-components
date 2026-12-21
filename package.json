@@ -69,6 +69,7 @@
     "validate": "run-p --continue-on-error --aggregate-output \"validate:*\"",
     "validate:changesets": "node scripts/lint-prose.js --changesets",
     "validate:docs-pages": "node scripts/validate-docs-pages.js",
+    "validate:exports": "node --test scripts/test/package-exports.test.js && node scripts/package-exports.js",
     "validate:layout": "node scripts/validate-layout.js",
     "validate:plans": "node scripts/validate-plans.js",
     "validate:prose": "node scripts/lint-prose.js",
