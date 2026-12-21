@@ -21,6 +21,14 @@ import React, { Fragment } from 'react';
 
 import customElements from '../../dist/custom-elements.json' with { type: 'json' };
 
+/** A CEM declaration or member, with any custom guidance tags. */
+type GuidanceSource = Record<string, unknown> & { name?: string };
+
+interface CemDeclaration extends GuidanceSource {
+  tagName?: string;
+  members?: GuidanceSource[];
+}
+
 interface GuidanceBlockProps {
   of?: Of;
   member?: string; // Property/method name
@@ -52,9 +60,12 @@ export const GuidanceBlock = ({
   const componentName = resolvedOf.csfFile.meta?.parameters?.componentName;
 
   // Find the component in CEM
-  const component = customElements.modules
-    .flatMap((m: any) => m.declarations || [])
-    .find((d: any) => d.tagName === componentName);
+  const modules = customElements.modules as {
+    declarations?: CemDeclaration[];
+  }[];
+  const component = modules
+    .flatMap((m) => m.declarations || [])
+    .find((d) => d.tagName === componentName);
 
   if (!component) {
     console.warn(`Component ${componentName} not found in CEM`);
@@ -62,11 +73,11 @@ export const GuidanceBlock = ({
   }
 
   // Determine where to look for guidance
-  let source = component;
+  let source: GuidanceSource = component;
 
   if (member) {
     // Look for guidance on specific member
-    const memberData = component.members?.find((m: any) => m.name === member);
+    const memberData = component.members?.find((m) => m.name === member);
     if (!memberData) {
       console.warn(
         `Member '${member}' not found on component ${componentName}`
@@ -123,21 +134,23 @@ const GUIDANCE_TAG_NAMES = [
  * Extract all guidance tags from a source object (component or member)
  */
 function extractGuidanceTags(
-  source: any,
+  source: GuidanceSource,
   specificTag?: string
 ): Array<{ tag: string; content: string }> {
   const tags: Array<{ tag: string; content: string }> = [];
 
   if (specificTag) {
     // Only get the specific tag
-    if (source[specificTag]) {
-      tags.push({ tag: specificTag, content: source[specificTag] });
+    const content = source[specificTag];
+    if (typeof content === 'string' && content) {
+      tags.push({ tag: specificTag, content });
     }
   } else {
     // Get all guidance tags
     GUIDANCE_TAG_NAMES.forEach((tagName) => {
-      if (source[tagName]) {
-        tags.push({ tag: tagName, content: source[tagName] });
+      const content = source[tagName];
+      if (typeof content === 'string' && content) {
+        tags.push({ tag: tagName, content });
       }
     });
   }

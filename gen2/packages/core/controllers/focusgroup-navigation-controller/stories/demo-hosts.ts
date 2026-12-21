@@ -73,9 +73,9 @@ export class DemoFocusgroupPlayground extends LitElement {
       gap: 4px;
       max-width: 14rem;
       padding: 8px;
-      border: 1px solid var(--spectrum-gray-300, #ddd);
+      border: 1px solid var(--swc-gray-300, #ddd);
       border-radius: 4px;
-      background: var(--spectrum-gray-50, #fff);
+      background: var(--swc-gray-50, #fff);
     }
     .grid {
       display: grid;
@@ -89,8 +89,8 @@ export class DemoFocusgroupPlayground extends LitElement {
       font: inherit;
       padding: 8px 12px;
       border-radius: 4px;
-      border: 1px solid var(--spectrum-gray-400, #ccc);
-      background: var(--spectrum-gray-75, #f5f5f5);
+      border: 1px solid var(--swc-gray-400, #ccc);
+      background: var(--swc-gray-75, #f5f5f5);
       cursor: pointer;
     }
     .vertical button {
@@ -99,13 +99,13 @@ export class DemoFocusgroupPlayground extends LitElement {
       background: transparent;
     }
     .vertical button:hover:not([disabled]):not([aria-disabled='true']) {
-      background: var(--spectrum-gray-200, #e8e8e8);
+      background: var(--swc-gray-200, #e8e8e8);
     }
     .grid button {
       height: 3rem;
     }
     button:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 2px;
     }
     .vertical button:focus-visible {
@@ -315,12 +315,12 @@ export class DemoFocusgroupHorizontal extends LitElement {
       font: inherit;
       padding: 8px 12px;
       border-radius: 4px;
-      border: 1px solid var(--spectrum-gray-400, #ccc);
-      background: var(--spectrum-gray-75, #f5f5f5);
+      border: 1px solid var(--swc-gray-400, #ccc);
+      background: var(--swc-gray-75, #f5f5f5);
       cursor: pointer;
     }
     button:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 2px;
     }
   `;
@@ -377,12 +377,12 @@ export class DemoFocusgroupBothAxes extends LitElement {
       font: inherit;
       padding: 8px 12px;
       border-radius: 4px;
-      border: 1px solid var(--spectrum-gray-400, #ccc);
-      background: var(--spectrum-gray-75, #f5f5f5);
+      border: 1px solid var(--swc-gray-400, #ccc);
+      background: var(--swc-gray-75, #f5f5f5);
       cursor: pointer;
     }
     button:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 2px;
     }
   `;
@@ -437,9 +437,9 @@ export class DemoFocusgroupVertical extends LitElement {
       gap: 4px;
       max-width: 14rem;
       padding: 8px;
-      border: 1px solid var(--spectrum-gray-300, #ddd);
+      border: 1px solid var(--swc-gray-300, #ddd);
       border-radius: 4px;
-      background: var(--spectrum-gray-50, #fff);
+      background: var(--swc-gray-50, #fff);
     }
     button {
       font: inherit;
@@ -451,10 +451,10 @@ export class DemoFocusgroupVertical extends LitElement {
       cursor: pointer;
     }
     button:hover {
-      background: var(--spectrum-gray-200, #e8e8e8);
+      background: var(--swc-gray-200, #e8e8e8);
     }
     button:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 0;
     }
     button[aria-disabled='true'] {
@@ -550,9 +550,9 @@ export class DemoFocusgroupSkipDisabled extends LitElement {
       gap: 4px;
       max-width: 16rem;
       padding: 8px;
-      border: 1px solid var(--spectrum-gray-300, #ddd);
+      border: 1px solid var(--swc-gray-300, #ddd);
       border-radius: 4px;
-      background: var(--spectrum-gray-50, #fff);
+      background: var(--swc-gray-50, #fff);
     }
     button {
       font: inherit;
@@ -564,10 +564,10 @@ export class DemoFocusgroupSkipDisabled extends LitElement {
       cursor: pointer;
     }
     button:hover:not([disabled]):not([aria-disabled='true']) {
-      background: var(--spectrum-gray-200, #e8e8e8);
+      background: var(--swc-gray-200, #e8e8e8);
     }
     button:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 0;
     }
     button[disabled],
@@ -653,12 +653,12 @@ export class DemoFocusgroupGrid extends LitElement {
       font: inherit;
       height: 3rem;
       border-radius: 4px;
-      border: 1px solid var(--spectrum-gray-400, #ccc);
-      background: var(--spectrum-gray-75, #f5f5f5);
+      border: 1px solid var(--swc-gray-400, #ccc);
+      background: var(--swc-gray-75, #f5f5f5);
       cursor: pointer;
     }
     button:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 2px;
     }
   `;
@@ -734,12 +734,12 @@ export class DemoFocusgroupProgrammatic extends LitElement {
       font: inherit;
       padding: 8px 12px;
       border-radius: 4px;
-      border: 1px solid var(--spectrum-gray-400, #ccc);
-      background: var(--spectrum-gray-75, #f5f5f5);
+      border: 1px solid var(--swc-gray-400, #ccc);
+      background: var(--swc-gray-75, #f5f5f5);
       cursor: pointer;
     }
     .demo-trigger:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 2px;
     }
     .row {
@@ -751,12 +751,12 @@ export class DemoFocusgroupProgrammatic extends LitElement {
       font: inherit;
       padding: 8px 12px;
       border-radius: 4px;
-      border: 1px solid var(--spectrum-gray-400, #ccc);
-      background: var(--spectrum-gray-75, #f5f5f5);
+      border: 1px solid var(--swc-gray-400, #ccc);
+      background: var(--swc-gray-75, #f5f5f5);
       cursor: pointer;
     }
     button:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 2px;
     }
   `;
@@ -868,9 +868,9 @@ export class DemoFocusgroupTextPrefix extends LitElement {
       gap: 4px;
       width: 100%;
       padding: 8px;
-      border: 1px solid var(--spectrum-gray-300, #ddd);
+      border: 1px solid var(--swc-gray-300, #ddd);
       border-radius: 4px;
-      background: var(--spectrum-gray-50, #fff);
+      background: var(--swc-gray-50, #fff);
     }
     .menu button {
       font: inherit;
@@ -882,10 +882,10 @@ export class DemoFocusgroupTextPrefix extends LitElement {
       cursor: pointer;
     }
     .menu button:hover {
-      background: var(--spectrum-gray-200, #e8e8e8);
+      background: var(--swc-gray-200, #e8e8e8);
     }
     .menu button:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 0;
     }
     .menu button.typeahead-icon {
@@ -901,12 +901,12 @@ export class DemoFocusgroupTextPrefix extends LitElement {
       font: inherit;
       padding: 8px 12px;
       border-radius: 4px;
-      border: 1px solid var(--spectrum-gray-400, #ccc);
-      background: var(--spectrum-gray-75, #f5f5f5);
+      border: 1px solid var(--swc-gray-400, #ccc);
+      background: var(--swc-gray-75, #f5f5f5);
       cursor: pointer;
     }
     .demo-trigger:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 2px;
     }
   `;
@@ -1066,12 +1066,12 @@ export class DemoFocusgroupDynamic extends LitElement {
       font: inherit;
       padding: 8px 12px;
       border-radius: 4px;
-      border: 1px solid var(--spectrum-gray-400, #ccc);
-      background: var(--spectrum-gray-75, #f5f5f5);
+      border: 1px solid var(--swc-gray-400, #ccc);
+      background: var(--swc-gray-75, #f5f5f5);
       cursor: pointer;
     }
     button:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 2px;
     }
   `;
@@ -1143,12 +1143,12 @@ export class DemoFocusgroupEventTracker extends LitElement {
       font: inherit;
       padding: 8px 12px;
       border-radius: 4px;
-      border: 1px solid var(--spectrum-gray-400, #ccc);
-      background: var(--spectrum-gray-75, #f5f5f5);
+      border: 1px solid var(--swc-gray-400, #ccc);
+      background: var(--swc-gray-75, #f5f5f5);
       cursor: pointer;
     }
     button:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 2px;
     }
   `;
@@ -1236,12 +1236,12 @@ export class DemoFocusgroupDisabledHost extends DisabledMixin(LitElement) {
       font: inherit;
       padding: 8px 12px;
       border-radius: 4px;
-      border: 1px solid var(--spectrum-gray-400, #ccc);
-      background: var(--spectrum-gray-75, #f5f5f5);
+      border: 1px solid var(--swc-gray-400, #ccc);
+      background: var(--swc-gray-75, #f5f5f5);
       cursor: pointer;
     }
     button:focus-visible {
-      outline: 2px solid var(--spectrum-blue-800, #0265dc);
+      outline: 2px solid var(--swc-blue-800, #0265dc);
       outline-offset: 2px;
     }
   `;

@@ -562,6 +562,9 @@ export abstract class PopoverBase extends SpectrumElement {
           dialog.showModal();
           shown = true;
         } catch {
+          // `showModal()` throws when the dialog is disconnected or already open
+          // as a non-modal popover; skip the open side effects below. `open`
+          // stays true (known bug F6, see the agent-reliability audit).
           shown = false;
         }
         window.scrollTo(scrollX, scrollY);
@@ -589,6 +592,9 @@ export abstract class PopoverBase extends SpectrumElement {
           element.showPopover();
           shown = true;
         } catch {
+          // `showPopover()` throws when the element is disconnected or already
+          // open as a modal; skip the open side effects below. `open` stays
+          // true (known bug F6, see the agent-reliability audit).
           this._suppressOpenEvent = false;
           shown = false;
         }

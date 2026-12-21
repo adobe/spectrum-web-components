@@ -14,10 +14,6 @@ import { html, nothing, type TemplateResult } from 'lit';
 import type { Args, Meta, StoryObj as Story } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
-import '@adobe/spectrum-wc/components/accordion/swc-accordion.js';
-import '@adobe/spectrum-wc/components/accordion/swc-accordion-item.js';
-import '@adobe/spectrum-wc/components/button/swc-button.js';
-
 import {
   ACCORDION_DENSITIES,
   ACCORDION_VALID_SIZES,
@@ -26,7 +22,12 @@ import {
   SWC_ACCORDION_ITEM_CLOSE_EVENT,
   SWC_ACCORDION_ITEM_OPEN_EVENT,
   SWC_ACCORDION_ITEM_TOGGLE_EVENT,
-} from '../../../../core/components/accordion/Accordion.types.js';
+} from '@adobe/spectrum-wc-core/components/accordion/Accordion.types.js';
+
+import '@adobe/spectrum-wc/components/accordion/swc-accordion.js';
+import '@adobe/spectrum-wc/components/accordion/swc-accordion-item.js';
+import '@adobe/spectrum-wc/components/button/swc-button.js';
+
 import {
   cssPropertyArgTypes,
   renderFromArgs,

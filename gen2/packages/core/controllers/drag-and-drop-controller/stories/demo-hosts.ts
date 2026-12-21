@@ -35,26 +35,26 @@ export class DemoDragAndDropHost extends LitElement {
       display: grid;
       gap: 8px;
       padding: 24px;
-      border: 2px dashed var(--spectrum-gray-500, #909090);
+      border: 2px dashed var(--swc-gray-500, #909090);
       border-radius: 12px;
-      color: var(--spectrum-gray-800, #4b4b4b);
+      color: var(--swc-gray-800, #4b4b4b);
       text-align: center;
     }
 
     :host([dragged]) .dropzone {
-      border-color: var(--spectrum-blue-900, #1473e6);
-      background: var(--spectrum-blue-100, #e5f2ff);
+      border-color: var(--swc-blue-900, #1473e6);
+      background: var(--swc-blue-100, #e5f2ff);
     }
 
     .hint,
     .status {
-      color: var(--spectrum-gray-700, #6d6d6d);
+      color: var(--swc-gray-700, #6d6d6d);
       font-size: 14px;
     }
 
     .payload {
       margin-block-start: 8px;
-      color: var(--spectrum-blue-900, #1473e6);
+      color: var(--swc-blue-900, #1473e6);
       cursor: grab;
       text-decoration: underline;
     }

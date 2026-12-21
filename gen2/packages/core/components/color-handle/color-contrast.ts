@@ -104,6 +104,7 @@ function parseToRgb255(color: string): Rgb | null {
       Math.max(0, Math.min(255, Math.round(c * 255)));
     return [clamp(r), clamp(g), clamp(b)];
   } catch {
+    // colorjs.io throws on unparseable input; the caller falls back to the floor.
     return null;
   }
 }

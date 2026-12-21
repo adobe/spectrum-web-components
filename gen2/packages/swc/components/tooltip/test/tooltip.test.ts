@@ -22,15 +22,15 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import type { Button } from '@adobe/spectrum-wc/components/button.js';
 import type { Popover } from '@adobe/spectrum-wc/components/popover.js';
 import { Tooltip } from '@adobe/spectrum-wc/components/tooltip.js';
+import {
+  TOOLTIP_PLACEMENTS,
+  TOOLTIP_VARIANTS,
+} from '@adobe/spectrum-wc-core/components/tooltip/Tooltip.types.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/popover/swc-popover.js';
 import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';
 
-import {
-  TOOLTIP_PLACEMENTS,
-  TOOLTIP_VARIANTS,
-} from '../../../../core/components/tooltip/Tooltip.types.js';
 import meta, {
   Overview,
   Placements,

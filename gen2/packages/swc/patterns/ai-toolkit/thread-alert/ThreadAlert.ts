@@ -51,6 +51,16 @@ import styles from './thread-alert.css';
  * @cssprop --swc-thread-alert-font-size - Message font size.
  * @cssprop --swc-thread-alert-font-weight - Message font weight.
  * @cssprop --swc-thread-alert-line-height - Message line height.
+ *
+ * @example
+ * <swc-thread-alert variant="positive">
+ *   Your request is ready.
+ *   <swc-close-button
+ *     slot="dismiss"
+ *     size="s"
+ *     accessible-label="Dismiss message"
+ *   ></swc-close-button>
+ * </swc-thread-alert>
  */
 export class ThreadAlert extends SpectrumElement {
   public static override readonly tagName = 'swc-thread-alert';

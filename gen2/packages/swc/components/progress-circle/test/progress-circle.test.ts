@@ -85,6 +85,21 @@ export const SizesTest: Story = {
         circles.map((circle) => circle.getAttribute('size')).sort()
       ).toEqual(['l', 'm', 's']);
     });
+
+    await step('each size renders larger than the previous one', async () => {
+      const widths = PROGRESS_CIRCLE_VALID_SIZES.map(
+        (size) =>
+          circles
+            .find((circle) => circle.getAttribute('size') === size)
+            ?.getBoundingClientRect().width ?? 0
+      );
+      widths.slice(1).forEach((width, index) => {
+        expect(
+          width,
+          `${PROGRESS_CIRCLE_VALID_SIZES[index + 1]} is wider than ${PROGRESS_CIRCLE_VALID_SIZES[index]}`
+        ).toBeGreaterThan(widths[index]);
+      });
+    });
   },
 };
 

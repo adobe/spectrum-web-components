@@ -24,18 +24,18 @@ import {
   Accordion,
   AccordionItem,
 } from '@adobe/spectrum-wc/components/accordion.js';
-
-import '@adobe/spectrum-wc/components/accordion/swc-accordion.js';
-import '@adobe/spectrum-wc/components/accordion/swc-accordion-item.js';
-import '@adobe/spectrum-wc/components/button/swc-button.js';
-
 import {
   SWC_ACCORDION_ITEM_AFTER_CLOSE_EVENT,
   SWC_ACCORDION_ITEM_AFTER_OPEN_EVENT,
   SWC_ACCORDION_ITEM_CLOSE_EVENT,
   SWC_ACCORDION_ITEM_OPEN_EVENT,
   SWC_ACCORDION_ITEM_TOGGLE_EVENT,
-} from '../../../../core/components/accordion/Accordion.types.js';
+} from '@adobe/spectrum-wc-core/components/accordion/Accordion.types.js';
+
+import '@adobe/spectrum-wc/components/accordion/swc-accordion.js';
+import '@adobe/spectrum-wc/components/accordion/swc-accordion-item.js';
+import '@adobe/spectrum-wc/components/button/swc-button.js';
+
 import meta, {
   AllowMultiple,
   Anatomy,

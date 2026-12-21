@@ -132,6 +132,7 @@ export const StaticColors: Story = {
       @click=${args['click-event']}
     ></swc-close-button>
   `,
+  // test-exempt: docs-only static color showcase; static colors are covered by test/vrt/close-button.vrt.ts
   tags: ['options', '!test'],
   parameters: {
     flexLayout: false,
@@ -190,7 +191,7 @@ export const Accessibility: Story = {
       </section>
 
       <section
-        style="padding: 16px; border: 1px solid var(--spectrum-gray-300, #ccc); border-radius: 4px;"
+        style="padding: 16px; border: 1px solid var(--swc-gray-300, #ccc); border-radius: 4px;"
       >
         <div
           style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;"
