@@ -296,3 +296,11 @@ export function isPublicMember(member) {
 export function typeText(entry) {
   return entry.parsedType?.text ?? entry.type?.text;
 }
+
+// `yarn validate` runs this once before its checks run in parallel, so they
+// read fresh manifests instead of each starting `yarn analyze` on the same
+// output file.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  loadGen2Manifest();
+  loadGen1Manifest();
+}

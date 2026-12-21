@@ -69,7 +69,7 @@
     "tokens:update": "yarn tokens:test && yarn workspace swc-vscode-token tokens && yarn workspace @adobe/spectrum-wc stylesheet:tokens && yarn workspace @adobe/spectrum-wc stylesheet:typography",
     "type-check": "yarn type-check:gen2",
     "type-check:gen2": "tsc -b gen2/packages/core gen2/packages/icons gen2/packages/swc --pretty false",
-    "validate": "run-p --continue-on-error --aggregate-output \"validate:*\"",
+    "validate": "node gen2/packages/swc/scripts/manifest.js && run-p --continue-on-error --aggregate-output \"validate:*\"",
     "validate:api-report": "node gen2/packages/swc/scripts/api-report.js",
     "validate:changesets": "node scripts/lint-prose.js --changesets",
     "validate:cssprops": "node gen2/packages/swc/scripts/check-cssprops.js",
