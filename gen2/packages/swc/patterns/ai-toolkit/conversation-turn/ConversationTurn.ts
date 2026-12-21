@@ -83,11 +83,13 @@ export class ConversationTurn extends SpectrumElement {
   }
 
   protected override update(changedProperties: PropertyValues<this>): void {
-    validateEnum(this, {
-      property: 'type',
-      valid: CONVERSATION_TURN_TYPES,
-      url: docsUrl('patterns-ai-toolkit-conversation-turn'),
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      validateEnum(this, {
+        property: 'type',
+        valid: CONVERSATION_TURN_TYPES,
+        url: docsUrl('patterns-ai-toolkit-conversation-turn'),
+      });
+    }
     super.update(changedProperties);
   }
 

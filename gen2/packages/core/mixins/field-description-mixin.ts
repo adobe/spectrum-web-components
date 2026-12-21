@@ -199,6 +199,9 @@ export function FieldDescriptionMixin<T extends Constructor<ReactiveElement>>(
      * resolves to no element (a silent failure otherwise).
      */
     private _warnUnresolvedDescribedby(): void {
+      if (process.env.NODE_ENV === 'production') {
+        return;
+      }
       const root = this.getRootNode() as Document | ShadowRoot;
       const unresolved = this._describedbyIds.filter(
         (id) => !(root.getElementById?.(id) ?? null)
@@ -220,6 +223,8 @@ export function FieldDescriptionMixin<T extends Constructor<ReactiveElement>>(
             "reference elements that share the field's root (document or shadow root), and",
             'ensure they exist before the field renders (ids are resolved once per render).',
           ],
+          code: 'SWC-IDREF-UNRESOLVED',
+          subject: 'accessible-describedby',
         }
       );
     }

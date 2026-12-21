@@ -50,13 +50,15 @@ export class UserMessage extends SpectrumElement {
   }
 
   protected override update(changedProperties: PropertyValues<this>): void {
-    // A removed `type` attribute renders as `copy`.
-    if (this.type) {
-      validateEnum(this, {
-        property: 'type',
-        valid: USER_MESSAGE_TYPES,
-        url: docsUrl('patterns-ai-toolkit-user-message'),
-      });
+    if (process.env.NODE_ENV !== 'production') {
+      // A removed `type` attribute renders as `copy`.
+      if (this.type) {
+        validateEnum(this, {
+          property: 'type',
+          valid: USER_MESSAGE_TYPES,
+          url: docsUrl('patterns-ai-toolkit-user-message'),
+        });
+      }
     }
     super.update(changedProperties);
   }

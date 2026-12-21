@@ -47,6 +47,17 @@ function releasePageScrollLock(): void {
 }
 
 /**
+ * How many hosts hold the page scroll lock of this copy of core, for the
+ * dev-mode invariant checks (`utils/dev-invariants.ts`). Reading it changes
+ * nothing.
+ *
+ * @internal
+ */
+export function getPageScrollLockCount(): number {
+  return lockCount;
+}
+
+/**
  * Locks page scroll behind a blocking surface (a modal popover, dialog, or tray)
  * by setting `overflow: hidden` on the document element. A component's shadow
  * stylesheet cannot reach `<html>`, so this is done in JS.

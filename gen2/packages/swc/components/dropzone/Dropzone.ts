@@ -179,19 +179,22 @@ export class Dropzone extends DropzoneBase {
       return;
     }
     this._hasWarnedNoAccessibleName = true;
-    warnIf(
-      this,
-      true,
-      `<${this.localName}> requires an accessible name describing the upload purpose.`,
-      docsUrl('components-drop-zone'),
-      {
-        type: 'accessibility',
-        issues: [
-          'add aria-label="Upload files" (or a purpose-specific label) to <swc-dropzone>, or',
-          'add aria-labelledby referencing a visible heading that describes the drop zone.',
-        ],
-      }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        true,
+        `<${this.localName}> requires an accessible name describing the upload purpose.`,
+        docsUrl('components-drop-zone'),
+        {
+          type: 'accessibility',
+          issues: [
+            'add aria-label="Upload files" (or a purpose-specific label) to <swc-dropzone>, or',
+            'add aria-labelledby referencing a visible heading that describes the drop zone.',
+          ],
+          code: 'SWC-ACCESSIBLE-NAME-MISSING',
+        }
+      );
+    }
   }
 
   protected override render(): TemplateResult {

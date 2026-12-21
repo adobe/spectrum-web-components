@@ -101,8 +101,8 @@ type LooseColorObject = {
 // RGB color formats
 const RGB_REG_EXP_ARRAY = [
   // With commas
-  /rgba\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d*\.?\d+)\s*\)/i, // rgba(r, g, b, a)
-  /rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)/i, // rgb(r, g, b)
+  /^rgba\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d*\.?\d+)\s*\)$/i, // rgba(r, g, b, a)
+  /^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/i, // rgb(r, g, b)
 
   // With spaces
   /^rgba\s+(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s+(0|0?\.\d+|1)\s*$/i, // rgba r g b a
@@ -113,15 +113,15 @@ const RGB_REG_EXP_ARRAY = [
   /^rgb\(\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s*\)$/i, // rgb(r g b)
 
   // Percentage values
-  /rgb\(\s*(100|[0-9]{1,2}%)\s*,\s*(100|[0-9]{1,2}%)\s*,\s*(100|[0-9]{1,2}%)\s*\)/i, // rgb(r%, g%, b%)
-  /rgba\(\s*(100|[0-9]{1,2})%\s*,\s*(100|[0-9]{1,2})%\s*,\s*(100|[0-9]{1,2})%\s*,\s*(\d*\.?\d+)\s*\)/i, // rgba(r%, g%, b%, a)
+  /^rgb\(\s*(100|[0-9]{1,2}%)\s*,\s*(100|[0-9]{1,2}%)\s*,\s*(100|[0-9]{1,2}%)\s*\)$/i, // rgb(r%, g%, b%)
+  /^rgba\(\s*(100|[0-9]{1,2})%\s*,\s*(100|[0-9]{1,2})%\s*,\s*(100|[0-9]{1,2})%\s*,\s*(\d*\.?\d+)\s*\)$/i, // rgba(r%, g%, b%, a)
 ] as const;
 
 // HSL color formats
 const HSL_REG_EXP_ARRAY = [
   // With commas
-  /hsla\(\s*(\d{1,3})\s*,\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*,\s*(\d*\.?\d+)\s*\)/i, // hsla(h, s, l, a)
-  /hsl\(\s*(\d{1,3})\s*,\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*\)/i, // hsl(h, s, l)
+  /^hsla\(\s*(\d{1,3})\s*,\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*,\s*(\d*\.?\d+)\s*\)$/i, // hsla(h, s, l, a)
+  /^hsl\(\s*(\d{1,3})\s*,\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*\)$/i, // hsl(h, s, l)
 
   // With spaces
   /^hsla\s+(\d{1,3})\s+(\d{1,3}%?)\s+(\d{1,3}%?)\s+(\d*\.?\d+)\s*$/i, // hsla h s l a
@@ -135,8 +135,8 @@ const HSL_REG_EXP_ARRAY = [
 // HSV color formats
 const HSV_REG_EXP_ARRAY = [
   // With commas
-  /hsva\(\s*(\d{1,3})\s*,\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*,\s*(\d*\.?\d+)\s*\)/i, // hsva(h, s, v, a)
-  /hsv\(\s*(\d{1,3})\s*,\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*\)/i, // hsv(h, s, v)
+  /^hsva\(\s*(\d{1,3})\s*,\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*,\s*(\d*\.?\d+)\s*\)$/i, // hsva(h, s, v, a)
+  /^hsv\(\s*(\d{1,3})\s*,\s*(\d{1,3}%?)\s*,\s*(\d{1,3}%?)\s*\)$/i, // hsv(h, s, v)
 
   // With spaces
   /^hsva\s+(\d{1,3})\s+(\d{1,3}%?)\s+(\d{1,3}%?)\s+(\d*\.?\d+)\s*$/i, // hsva h s v a
@@ -171,12 +171,14 @@ function debugWarn(
   message: string,
   error: unknown
 ): void {
-  if (!isDebug()) {
+  if (process.env.NODE_ENV === 'production' || !isDebug()) {
     return;
   }
   // eslint-disable-next-line swc/no-direct-dev-warning -- `host` can be undefined here, and `warnIf()` needs an element
   window.__swc?.warn(host, message, COLOR_PARSE_HELP_URL, {
     issues: [error instanceof Error ? error.message : 'Unknown error'],
+    code: 'SWC-COLOR-INVALID',
+    subject: message,
   });
 }
 
@@ -486,15 +488,19 @@ export class ColorController {
         try {
           Color.parse(color);
         } catch (error) {
-          debugWarn(this.host, `Failed to parse color: ${color}`, error);
+          if (process.env.NODE_ENV !== 'production') {
+            debugWarn(this.host, `Failed to parse color: ${color}`, error);
+          }
           try {
             newColor = new Color(`#${color}`);
           } catch (error) {
-            debugWarn(
-              this.host,
-              `Failed to parse color as hex: ${color}`,
-              error
-            );
+            if (process.env.NODE_ENV !== 'production') {
+              debugWarn(
+                this.host,
+                `Failed to parse color as hex: ${color}`,
+                error
+              );
+            }
             return;
           }
         }
@@ -641,13 +647,15 @@ export class ColorController {
       try {
         ({ spaceId } = new Color(this._colorOrigin as DefaultColorTypes));
       } catch (error) {
-        debugWarn(
-          this.host,
-          `Failed to parse color as default color types: ${JSON.stringify(
-            this._colorOrigin
-          )}`,
-          error
-        );
+        if (process.env.NODE_ENV !== 'production') {
+          debugWarn(
+            this.host,
+            `Failed to parse color as default color types: ${JSON.stringify(
+              this._colorOrigin
+            )}`,
+            error
+          );
+        }
         spaceId = spaceIdFromColorObject(this._colorOrigin as LooseColorObject);
       }
     } else {

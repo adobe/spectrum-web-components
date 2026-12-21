@@ -21,6 +21,8 @@ import {
   size,
 } from '@floating-ui/dom';
 
+import { validateFinite } from '../../../utils/dev-validation.js';
+import { componentDocsHref } from '../../../utils/docs-href.js';
 import { getFallbackPlacements } from './fallback-placements.js';
 import {
   fromFloatingPlacement,
@@ -507,6 +509,23 @@ export class PlacementController implements ReactiveController {
     if (visualViewport && session.isWebKit) {
       translateX -= visualViewport.offsetLeft;
       translateY -= visualViewport.offsetTop;
+    }
+    if (process.env.NODE_ENV !== 'production') {
+      const root = floating.getRootNode();
+      const owner =
+        root instanceof ShadowRoot ? (root.host as HTMLElement) : floating;
+      validateFinite(
+        owner,
+        'placement x',
+        translateX,
+        componentDocsHref(owner)
+      );
+      validateFinite(
+        owner,
+        'placement y',
+        translateY,
+        componentDocsHref(owner)
+      );
     }
 
     Object.assign(floating.style, {
