@@ -32,7 +32,7 @@
 6. **Dev-warning tests:** For every dev-warning check added in Phase 3/4, add a pair of test cases (fires for the invalid/missing case, silent for the valid case) using `withWarningSpy` from `@swc-test-helpers/dom`. See the **Testing deprecation warnings** pattern in [Debug and validation](../../../../../02_style-guide/02_typescript/17_debug-validation.md#testing-deprecation-warnings), which applies to all warning categories, not just deprecations.
 
 7. **Run the tests:** `yarn test:gen2`. The tests need the Custom Elements Manifest; see the [Verification table in the root `AGENTS.md`](../../../../../../AGENTS.md#verification).
-8. **Conformance pass:** as the last step of this phase, run the `conformance` skill on the changed files. It runs the linters and the type-check first, then checks the items that no linter covers.
+8. **Conformance pass:** as the last step of this phase, run the `conformance` skill on the changed files. It runs `yarn verify` first, then checks the items that no linter covers.
 
 Follow the two-file layout (`test/<component>.test.ts`, `test/<component>.a11y.spec.ts`). See the [gen2 testing conventions](../../../../../01_contributor-guides/11_gen2_testing.md) and reference implementations in `link/test/`, `checkbox/test/`, `badge/test/`, etc.
 

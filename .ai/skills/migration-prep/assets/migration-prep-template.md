@@ -404,7 +404,7 @@ Retain this section for any components with visual rendering, modifying as neede
 
 <!-- These should be stable across components -->
 
-- [ ] `yarn lint:gen2` passes (ESLint, Stylelint, Prettier)
+- [ ] `yarn verify` passes (lint, type-check, CEM, tests; see the Verification table in the root `AGENTS.md`)
 - [ ] `yarn type-check:gen2` passes
 - [ ] Status table regenerated with `yarn validate:status --write`
 - [ ] PR has the `run_vrt` label (or `skip_vrt` when nothing visual changed)
