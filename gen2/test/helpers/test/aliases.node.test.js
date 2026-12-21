@@ -31,11 +31,13 @@ const aliases = {
 test('DOM helpers retain their exports through individual modules', () => {
   const helpers = {
     ensureDocumentHasFocus: 'ensure-document-has-focus',
+    finishTransitions: 'finish-transitions',
     fixture: 'fixture',
     getComponent: 'get-component',
     getComponents: 'get-components',
     getSwcTestGlobals: 'get-swc-test-globals',
     setupSwcWarningSpy: 'setup-swc-warning-spy',
+    skipTestIf: 'skip-test-if',
     takeStoryProblems: 'take-story-problems',
     waitForEvent: 'wait-for-event',
     withWarningSpy: 'with-warning-spy',

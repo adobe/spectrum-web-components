@@ -599,11 +599,12 @@ export const IllustrationAccessibilityTest: Story = {
       'first component has a decorative illustration (aria-hidden)',
       async () => {
         const [first] = elements;
-        const decorativeSvg = first?.querySelector('svg[aria-hidden="true"]');
+        const svg = first?.querySelector('svg');
         expect(
-          decorativeSvg,
-          'decorative svg with aria-hidden="true" in first component'
-        ).not.toBeNull();
+          svg?.getAttribute('aria-hidden'),
+          'the first illustration is hidden from assistive technology'
+        ).toBe('true');
+        expect(svg?.hasAttribute('aria-label'), 'and has no name').toBe(false);
       }
     );
 
@@ -619,7 +620,11 @@ export const IllustrationAccessibilityTest: Story = {
         expect(
           informativeSvg?.getAttribute('aria-label'),
           'informative svg has aria-label'
-        ).not.toBeNull();
+        ).toBe('Cloud storage illustration');
+        expect(
+          informativeSvg?.hasAttribute('aria-hidden'),
+          'an informative illustration is not hidden'
+        ).toBe(false);
       }
     );
   },

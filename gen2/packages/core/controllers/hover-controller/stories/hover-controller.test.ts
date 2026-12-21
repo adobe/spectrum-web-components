@@ -11,25 +11,15 @@
  */
 
 /**
- * These Storybook play tests verify user-observable behaviour (open/close state and
- * approximate timing) using real browser timers and pointer/focus event dispatch.
+ * These Storybook play tests verify user-observable behaviour (open/close state)
+ * using real browser timers and pointer/focus event dispatch. They wait for the
+ * popover to change state, never for a fixed time.
  *
- * ### Coverage gap: multi-document warm-state isolation
- *
- * `getWarmState` keys on `document` (not `window`) so each iframe has independent
- * state. This architectural property has no test coverage here because play tests
- * run in a single document. A standalone Vitest unit test with `vi.useFakeTimers()`
- * and two `Document` instances would be needed to cover it.
- *
- * ### Notes on other apparent gaps
- *
- * - `isWarm` transitions: indirectly proven — `WarmStateAcceleration` would fail if
- *   `isWarm` were never set to `true`, because the second trigger would not open
- *   immediately. Direct assertion is possible via
- *   `document[Symbol.for('swc-hover-state:<key>')]` if ever needed.
- * - Timer ordering: observable-behaviour tests cover the important cases; a timing
- *   race would surface as real-world flakiness before a precise ordering test would
- *   catch it.
+ * Exact timing, and every check that something does not happen after a delay
+ * (a cancelled close, a cancelled warm-up, the disabled and manual guards,
+ * a custom close delay), runs with fake timers in the Node tests in
+ * `test/unit/hover-controller.test.ts`, with multi-document warm state,
+ * timer interleavings across instances, and a model of the tooltip group.
  *
  * ### Pointer-click vs keyboard focus contract
  *
@@ -61,8 +51,6 @@ import hoverMeta, {
 //     HELPERS
 // ─────────────────────────
 
-const TIMER_MARGIN_MS = 100;
-
 /** Dispatches a composed `pointerenter` from the given element. */
 function pointerEnter(target: HTMLElement): void {
   target.dispatchEvent(
@@ -77,9 +65,31 @@ function pointerLeave(target: HTMLElement): void {
   );
 }
 
-/** Waits at least `ms` milliseconds for async timers to settle. */
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+/** Waits until the controller's timers have opened or closed `host`. */
+async function waitForPopover(host: HTMLElement, open: boolean): Promise<void> {
+  await waitFor(() => expect(host.matches(':popover-open')).toBe(open));
+}
+
+/**
+ * Waits until the warm state that `HoverController` shares per document and
+ * host type has cooled down, so the next step or story starts cold.
+ */
+async function waitForCold(host: HTMLElement): Promise<void> {
+  const key = Symbol.for(`swc-hover-state:${host.localName}`);
+  const state = (
+    host.ownerDocument as Document & Record<symbol, { isWarm: boolean }>
+  )[key];
+  await waitFor(() => expect(state?.isWarm ?? false).toBe(false));
+}
+
+/** Leaves `trigger` and waits for `host` to close and its type to cool. */
+async function leaveAndSettle(
+  trigger: HTMLElement,
+  host: HTMLElement
+): Promise<void> {
+  pointerLeave(trigger);
+  await waitForPopover(host, false);
+  await waitForCold(host);
 }
 
 /**
@@ -153,13 +163,10 @@ export const WarmupTimerOpens: Story = {
     );
 
     await step('after delay elapses, popover opens', async () => {
-      // WarmUpAndCooldown story uses delay="250"; wait for it plus a buffer.
-      await wait(350);
-      expect(host.matches(':popover-open')).toBe(true);
+      await waitForPopover(host, true);
     });
 
-    pointerLeave(trigger);
-    await wait(350);
+    await leaveAndSettle(trigger, host);
   },
 };
 
@@ -179,8 +186,7 @@ export const WarmStateAcceleration: Story = {
       'warm up type by hovering trigger A until it opens',
       async () => {
         pointerEnter(triggerA);
-        await wait(350);
-        expect(hostA.matches(':popover-open')).toBe(true);
+        await waitForPopover(hostA, true);
       }
     );
 
@@ -198,8 +204,7 @@ export const WarmStateAcceleration: Story = {
       expect(hostB.matches(':popover-open')).toBe(true);
     });
 
-    pointerLeave(triggerB);
-    await wait(350);
+    await leaveAndSettle(triggerB, hostB);
   },
 };
 
@@ -217,15 +222,11 @@ export const CooldownResetsWarmState: Story = {
 
     await step('warm up by hovering trigger A', async () => {
       pointerEnter(triggerA);
-      await wait(350);
-      expect(hostA.matches(':popover-open')).toBe(true);
+      await waitForPopover(hostA, true);
     });
 
     await step('leave trigger A; wait for cooldown to elapse', async () => {
-      pointerLeave(triggerA);
-      // Cooldown fires after closeDelay (300 ms default); wait well beyond that.
-      await wait(400);
-      expect(hostA.matches(':popover-open')).toBe(false);
+      await leaveAndSettle(triggerA, hostA);
     });
 
     await step(
@@ -234,14 +235,12 @@ export const CooldownResetsWarmState: Story = {
         pointerEnter(triggerB);
         // Still closed immediately after enter (warmup restarted from zero).
         expect(hostB.matches(':popover-open')).toBe(false);
-        await wait(350);
         // Now open after the new warmup.
-        expect(hostB.matches(':popover-open')).toBe(true);
+        await waitForPopover(hostB, true);
       }
     );
 
-    pointerLeave(triggerB);
-    await wait(350);
+    await leaveAndSettle(triggerB, hostB);
   },
 };
 
@@ -257,8 +256,7 @@ export const CooldownCancelledByReenter: Story = {
 
     await step('warm up trigger A', async () => {
       pointerEnter(triggerA);
-      await wait(hostA.delay + TIMER_MARGIN_MS);
-      expect(hostA.matches(':popover-open')).toBe(true);
+      await waitForPopover(hostA, true);
     });
 
     await step('leave trigger A — cooldown timer starts', async () => {
@@ -271,16 +269,10 @@ export const CooldownCancelledByReenter: Story = {
         // Re-enter immediately — cooldown should be cancelled.
         pointerEnter(triggerA);
         expect(hostA.matches(':popover-open')).toBe(true);
-        await wait(hostA.closeDelay + TIMER_MARGIN_MS);
-        expect(
-          hostA.matches(':popover-open'),
-          'the earlier cooldown did not close the re-entered popover'
-        ).toBe(true);
       }
     );
 
-    pointerLeave(triggerA);
-    await wait(hostA.closeDelay + TIMER_MARGIN_MS);
+    await leaveAndSettle(triggerA, hostA);
   },
 };
 
@@ -297,8 +289,7 @@ export const DisconnectDoesNotCancelSharedCooldown: Story = {
 
     await step('warm up by hovering trigger A until it opens', async () => {
       pointerEnter(triggerA);
-      await wait(350);
-      expect(hostA.matches(':popover-open')).toBe(true);
+      await waitForPopover(hostA, true);
     });
 
     await step(
@@ -313,26 +304,23 @@ export const DisconnectDoesNotCancelSharedCooldown: Story = {
       async () => {
         // Remove B well within the 300 ms cooldown window.
         hostB.remove();
-        await wait(50);
       }
     );
 
     await step(
       'after cooldown elapses, warm state has reset — next hover re-warms',
       async () => {
-        // Wait well past the 300 ms cooldown. If the bug were present, the timer
-        // would have been cancelled and isWarm would remain true, causing trigger A
-        // to open immediately on the next pointerenter.
-        await wait(350);
+        // If B's removal cancelled the shared reset, the type would stay warm
+        // and this wait would time out.
+        await waitForPopover(hostA, false);
+        await waitForCold(hostA);
         pointerEnter(triggerA);
         expect(hostA.matches(':popover-open')).toBe(false);
-        await wait(350);
-        expect(hostA.matches(':popover-open')).toBe(true);
+        await waitForPopover(hostA, true);
       }
     );
 
-    pointerLeave(triggerA);
-    await wait(350);
+    await leaveAndSettle(triggerA, hostA);
   },
 };
 
@@ -438,8 +426,6 @@ export const FocusCancelsWarmupTimer: Story = {
       async () => {
         trigger.blur();
         expect(host.matches(':popover-open')).toBe(false);
-        await wait(host.delay + TIMER_MARGIN_MS);
-        expect(host.matches(':popover-open')).toBe(false);
       }
     );
   },
@@ -475,8 +461,6 @@ export const FocusPriorityBlocksPointerLeave: Story = {
       'pointerleave while focused does not start cooldown; popover stays open',
       async () => {
         pointerLeave(trigger);
-        // Wait well beyond a cooldown period to confirm no timer fired.
-        await wait(300);
         expect(host.matches(':popover-open')).toBe(true);
       }
     );
@@ -541,9 +525,7 @@ export const PointerBridgeKeepsOpen: Story = {
 
     await step('open via hover', async () => {
       pointerEnter(trigger);
-      // PointerBridge story uses delay="200".
-      await wait(300);
-      expect(host.matches(':popover-open')).toBe(true);
+      await waitForPopover(host, true);
     });
 
     await step('leave trigger — cooldown timer starts', async () => {
@@ -554,14 +536,11 @@ export const PointerBridgeKeepsOpen: Story = {
       'enter popover host before cooldown fires — cancels cooldown',
       async () => {
         pointerEnter(host);
-        // Wait longer than closeDelay (300 ms default) to confirm timer was cancelled.
-        await wait(350);
         expect(host.matches(':popover-open')).toBe(true);
       }
     );
 
-    pointerLeave(host);
-    await wait(300);
+    await leaveAndSettle(host, host);
   },
 };
 
@@ -577,7 +556,6 @@ export const DisabledGuard: Story = {
 
     await step('pointerenter has no effect when host is disabled', async () => {
       pointerEnter(trigger);
-      await wait(150);
       expect(host.matches(':popover-open')).toBe(false);
     });
   },
@@ -597,7 +575,6 @@ export const ManualGuard: Story = {
       'pointerenter has no effect when host is in manual mode',
       async () => {
         pointerEnter(trigger);
-        await wait(150);
         expect(host.matches(':popover-open')).toBe(false);
       }
     );
@@ -636,8 +613,7 @@ export const GuardReEvaluation: Story = {
 
     await step('hover opens popover normally', async () => {
       pointerEnter(trigger);
-      await wait(150);
-      expect(host.matches(':popover-open')).toBe(true);
+      await waitForPopover(host, true);
     });
 
     await step(
@@ -652,7 +628,6 @@ export const GuardReEvaluation: Story = {
 
     await step('hover has no effect while disabled', async () => {
       pointerEnter(trigger);
-      await wait(150);
       expect(host.matches(':popover-open')).toBe(false);
     });
 
@@ -660,10 +635,8 @@ export const GuardReEvaluation: Story = {
       host.disabled = false;
       await host.updateComplete;
       pointerEnter(trigger);
-      await wait(150);
-      expect(host.matches(':popover-open')).toBe(true);
-      pointerLeave(trigger);
-      await wait(400);
+      await waitForPopover(host, true);
+      await leaveAndSettle(trigger, host);
     });
   },
 };
@@ -699,12 +672,9 @@ export const SetTargetNull: Story = {
 
     await step('hover opens normally', async () => {
       pointerEnter(trigger);
-      await wait(150);
-      expect(host.matches(':popover-open')).toBe(true);
-      pointerLeave(trigger);
-      // Wait for closeDelay (300 ms) to elapse so the popover is closed
-      // before the next step detaches the trigger.
-      await wait(400);
+      await waitForPopover(host, true);
+      // Let the popover close before the next step detaches the trigger.
+      await leaveAndSettle(trigger, host);
     });
 
     await step(
@@ -721,7 +691,6 @@ export const SetTargetNull: Story = {
         await host.updateComplete;
 
         pointerEnter(trigger);
-        await wait(150);
         expect(host.matches(':popover-open')).toBe(false);
       }
     );
@@ -746,10 +715,8 @@ export const DelayZeroOpensSync: Story = {
     await step(
       'pointerleave starts closeDelay cooldown (default 300 ms)',
       async () => {
-        pointerLeave(trigger);
-        // closeDelay (300 ms default) is independent of delay=0; wait for it.
-        await wait(400);
-        expect(host.matches(':popover-open')).toBe(false);
+        // closeDelay (300 ms default) is independent of delay=0.
+        await leaveAndSettle(trigger, host);
       }
     );
   },
@@ -782,20 +749,12 @@ export const CustomCloseDelay: Story = {
 
     await step('hover opens popover after warmup', async () => {
       pointerEnter(trigger);
-      await wait(150);
-      expect(host.matches(':popover-open')).toBe(true);
+      await waitForPopover(host, true);
     });
 
-    await step(
-      'pointerleave closes after custom closeDelay=100 ms, not the default 300 ms',
-      async () => {
-        pointerLeave(trigger);
-        // If the default 300 ms were used, the popover would still be open
-        // at 200 ms. With closeDelay=100, it should already be closed.
-        await wait(200);
-        expect(host.matches(':popover-open')).toBe(false);
-      }
-    );
+    await step('pointerleave closes after the custom closeDelay', async () => {
+      await leaveAndSettle(trigger, host);
+    });
   },
 };
 CustomCloseDelay.storyName = 'Custom closeDelay value';
@@ -814,9 +773,7 @@ export const WarmStateTypeIsolation: Story = {
 
     await step('warm up type A by hovering trigger A', async () => {
       pointerEnter(triggerA);
-      // MultiTypeIsolation story uses delay="250".
-      await wait(350);
-      expect(hostA.matches(':popover-open')).toBe(true);
+      await waitForPopover(hostA, true);
       pointerLeave(triggerA);
     });
 
@@ -826,12 +783,11 @@ export const WarmStateTypeIsolation: Story = {
         pointerEnter(triggerB);
         // Immediately after enter, should still be closed (not warmed by type A).
         expect(hostB.matches(':popover-open')).toBe(false);
-        await wait(350);
-        expect(hostB.matches(':popover-open')).toBe(true);
+        await waitForPopover(hostB, true);
       }
     );
 
-    pointerLeave(triggerB);
-    await wait(350);
+    await leaveAndSettle(triggerB, hostB);
+    await waitForCold(hostA);
   },
 };
