@@ -1,11 +1,15 @@
 {
   "@adobe/postcss-token": {
-    "files": 1,
-    "tests": 19
+    "files": 2,
+    "tests": 20
+  },
+  "@adobe/spectrum-wc:core-unit": {
+    "files": 12,
+    "tests": 88
   },
   "@adobe/spectrum-wc:storybook": {
-    "files": 167,
-    "tests": 1513
+    "files": 168,
+    "tests": 1516
   },
   "@adobe/swc-tokens": {
     "files": 3,
@@ -16,16 +20,16 @@
     "tests": 60
   },
   "node:test (@adobe/spectrum-wc)": {
-    "files": 8,
-    "tests": 59
+    "files": 9,
+    "tests": 67
   },
   "node:test (@adobe/spectrum-wc-icons)": {
     "files": 2,
     "tests": 5
   },
   "node:test (root)": {
-    "files": 17,
-    "tests": 187
+    "files": 18,
+    "tests": 192
   },
   "swc-vscode-token": {
     "files": 3,

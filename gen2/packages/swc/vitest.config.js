@@ -19,6 +19,13 @@ import { BaseSequencer } from 'vitest/node';
 
 import viteConfig from './vite.config.ts';
 
+const coverageThresholds = JSON.parse(
+  fs.readFileSync(
+    new URL('./coverage-thresholds.json', import.meta.url),
+    'utf8'
+  )
+);
+
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
@@ -120,76 +127,44 @@ export default mergeConfig(
         : ['default'],
       coverage: {
         provider: 'v8',
-        reporter: ['text', 'json', 'html'],
+        reporter: ['text', 'json', 'html', 'json-summary'],
         allowExternal: true,
         reportOnFailure: true,
+        // Vitest finds the files that no test loads by globbing from this
+        // package, where `**` doesn't cross `..`, so core needs its relative
+        // path too. It then matches each file's absolute path against the
+        // whole list, which the `**/packages/core/...` forms match.
         include: [
           'components/**/*.{ts,js}',
-          '**/packages/core/components/**/*.{ts,js}',
-          '**/packages/core/controllers/**/*.{ts,js}',
-          '**/packages/core/element/*.{ts,js}',
-          '**/packages/core/mixins/*.{ts,js}',
-          '**/packages/core/utils/*.{ts,js}',
+          'patterns/**/*.{ts,js}',
+          ...[
+            'components/**/*.{ts,js}',
+            'controllers/**/*.{ts,js}',
+            'directives/**/*.{ts,js}',
+            'element/*.{ts,js}',
+            'mixins/*.{ts,js}',
+            'utils/*.{ts,js}',
+          ].flatMap((glob) => [`../core/${glob}`, `**/packages/core/${glob}`]),
         ],
         exclude: [
-          '**/test/helpers/**',
+          '**/packages/icons/**',
+          '**/*.json',
+          '**/test/**',
+          '**/stories/**',
           '**/*.test.ts',
           '**/*.stories.ts',
           '**/*.vrt.ts',
-          '**/test/vrt/**',
           '**/.storybook/**',
-          '**/utils/**',
           '**/node_modules/**',
           '**/dist/**',
           '**/*.d.ts',
         ],
-        thresholds: {
-          // Automatically ratchet thresholds upward when coverage improves.
-          // Uses Math.floor to avoid noisy decimal diffs in the config.
-          autoUpdate: (value) => Math.floor(value),
-
-          // SWC component implementations
-          'components/**/*.{ts,js}': {
-            lines: 99,
-            functions: 99,
-            statements: 99,
-          },
-
-          // Threshold globs match paths relative to this package's root, so
-          // core files resolve as `../core/...`. A `**/packages/core/...` glob
-          // matches nothing and passes silently.
-
-          // Core component logic
-          '../core/components/**/*.{ts,js}': {
-            lines: 95,
-            functions: 94,
-            statements: 95,
-          },
-
-          // Shared controllers, element, mixins, and utils
-          '../core/controllers/**/*.{ts,js}': {
-            lines: 87,
-            functions: 85,
-            statements: 87,
-          },
-          '../core/element/*.{ts,js}': {
-            lines: 94,
-            functions: 100,
-            statements: 94,
-          },
-          // The warning helpers return early in production builds, and the
-          // tests run the development build, so those returns never run.
-          '../core/mixins/*.{ts,js}': {
-            lines: 92,
-            functions: 97,
-            statements: 92,
-          },
-          '../core/utils/*.{ts,js}': {
-            lines: 70,
-            functions: 70,
-            statements: 70,
-          },
-        },
+        // Aggregate thresholds per area, with branches. Values live in
+        // coverage-thresholds.json, which `scripts/check-coverage.mjs` also
+        // reads after the run to check per-file minimums and that every
+        // glob matches files. Raise them with
+        // `node scripts/check-coverage.mjs --update` after coverage improves.
+        thresholds: coverageThresholds.globs,
       },
       projects: [
         {
@@ -239,7 +214,6 @@ export default mergeConfig(
           },
           test: {
             name: 'storybook',
-            setupFiles: ['./.storybook/vitest.setup.ts'],
             // .vrt.ts stories are authored for Chromatic snapshots, which
             // runs their play functions itself; keep them out of Vitest.
             // `**` doesn't match `..`, so sibling packages (icons) need
@@ -248,6 +222,12 @@ export default mergeConfig(
               ...configDefaults.exclude,
               '**/*.vrt.ts',
               '../**/*.vrt.ts',
+            ],
+            globalSetup: ['./utils/fast-check-global-setup.ts'],
+            setupFiles: [
+              './.storybook/vitest.setup.ts',
+              './utils/fast-check-setup.ts',
+              './utils/vitest-context-setup.ts',
             ],
             browser: {
               enabled: true,
@@ -271,33 +251,8 @@ export default mergeConfig(
             globals: true,
           },
         },
-        // Below is what AI recommended but I noticed all of our tools also use
-        // a node environment for their tests. So I wanted to leave this here to
-        // modify so all our tools and utils can use a node environment for their tests.
-        //
-        // Slot for pure-logic Node tests in `@adobe/spectrum-wc-core`
-        // (controllers, mixins, utils) that do not need a browser. These are
-        // ~100x cheaper to run than the storybook project and are the right
-        // home for any test that does not render Lit elements or dispatch DOM
-        // events. The `include` glob is intentionally narrow so the project
-        // is inert until a `__unit__/` directory exists alongside the source
-        // being tested.
-        //
-        // Run a subset with: `vitest --project core-unit`
-        //
-        // To activate, drop a test at e.g.
-        //   gen2/packages/core/utils/test/__unit__/language-resolution.test.ts
-        // and uncomment this block.
-        //
-        // {
-        //   extends: true,
-        //   test: {
-        //     name: 'core-unit',
-        //     environment: 'node',
-        //     include: ['../core/**/test/__unit__/*.test.ts'],
-        //     browser: { enabled: false },
-        //   },
-        // },
+        // Node tests for core logic; see vitest.unit.config.js.
+        './vitest.unit.config.js',
       ],
     },
     compilerOptions: {

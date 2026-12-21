@@ -20,11 +20,17 @@
     "gen2/packages/core": {
       // Core stories and tests run in the swc Storybook, which provides the
       // Storybook packages. The trigger-press demo host renders swc buttons.
+      // The Node tests in `test/unit/` run in the swc `core-unit` Vitest
+      // project, which provides Vitest, fast-check, and happy-dom.
       "ignoreDependencies": [
         "@adobe/spectrum-wc",
         "@storybook/addon-docs",
         "@storybook/web-components",
         "storybook",
+        "@swc-test-helpers/unit",
+        "fast-check",
+        "happy-dom",
+        "vitest",
       ],
     },
     "gen2/packages/icons": {

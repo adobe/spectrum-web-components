@@ -128,10 +128,12 @@ const CORE_AND_CONTRIBUTOR_DOCS = [
   },
 ];
 
+// Core `test/unit/` folders hold Node-only tests for the `core-unit` Vitest
+// project, not stories, so core reads only `test/` and `stories/` folders.
 const TEST_FIXTURES = [
   { ...COMPONENT_STORIES, files: '**/*.test.ts' },
   { ...PATTERN_STORIES, files: '**/*.test.ts' },
-  { ...CORE_STORIES, files: '**/*.test.ts' },
+  { ...CORE_STORIES, files: '**/{test,stories}/*.test.ts' },
   { ...ICONS_STORIES, files: '**/*.test.ts' },
   { ...STYLESHEET_STORIES, files: '**/*.test.ts' },
   {
