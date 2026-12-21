@@ -352,6 +352,14 @@ for (const { name, code, messages: expected, location } of manifestCases) {
 test('reports errors for TypeScript components in the repository config', async () => {
   const eslint = new ESLint({
     cwd: fileURLToPath(new URL('../../../', import.meta.url)),
+    // With `CI=true`, typescript-eslint builds its programs once from the
+    // files on disk, so the seeded text below would be linted against the
+    // real Tab.ts AST.
+    overrideConfig: {
+      languageOptions: {
+        parserOptions: { disallowAutomaticSingleRunInference: true },
+      },
+    },
   });
   const [result] = await eslint.lintText(
     '/** @cssprop --first\n * @slot content */\n/** @cssprop --first\n * @slot content */\nexport class Example {}',
