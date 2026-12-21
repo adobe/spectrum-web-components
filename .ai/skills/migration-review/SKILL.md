@@ -1,11 +1,11 @@
 ---
 name: migration-review
-description: Phase 8 of gen1 to gen2 component migration. Use to run final checks (lint, type-check, tests, Storybook), update the workstream status table, and open a PR.
+description: Phase 8 of gen1 to gen2 component migration. Use to run final checks (lint, type-check, tests, Storybook), regenerate the workstream status table, and open a PR.
 ---
 
 # Migration review (Phase 8)
 
-Phase 8 of the gen1 to gen2 component migration. The goal is final checks, then updating the workstream status table and opening a PR.
+Phase 8 of the gen1 to gen2 component migration. The goal is final checks, then regenerating the workstream status table and opening a PR.
 
 Start with the [migration plan contract](../migration-prep/references/migration-plan-contract.md). Review against the plan: verify that the implemented API, behavior, breaking changes, docs, and tests still match it, and treat undocumented drift as a review issue.
 
@@ -43,4 +43,5 @@ Also verify that:
 - Any drift from the plan is corrected or called out for review
 - Open questions were not silently decided in code
 - Any new or newly consumed shared core resource (controller, mixin, utility, directive) is in [`16_gen2-shared-resources.md`](../../../CONTRIBUTOR-DOCS/01_contributor-guides/16_gen2-shared-resources.md). This is the last gate before merge, so treat it as blocking.
+- The status table is regenerated with `yarn validate:status --write`, not edited by hand
 - The PR has the `run_vrt` label (or `skip_vrt` when nothing visual changed), so Chromatic runs

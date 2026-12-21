@@ -16,14 +16,23 @@
  * Generates tool-specific files from the canonical `.ai/` sources.
  *
  * Inputs:
- *   .ai/rules/<name>.md   → .github/instructions/<name>.instructions.md  (Copilot)
+ *   .ai/rules/<name>.md   → .github/instructions/<name>.instructions.md  (Copilot, with
+ *                                                                          `applyTo` and `paths`)
+ *                         → .claude/rules/<name>.md                      (Claude Code; a symlink
+ *                                                                          to the Copilot file)
  *                         → .cursor/rules/<name>.mdc                     (Cursor)
  *   .ai/memory/<name>.md  → the same targets, named memory-<name>        (only with frontmatter)
  *   skill and rule frontmatter → the catalog block in .ai/README.md, between
  *                                <!-- ai:catalog:start --> and <!-- ai:catalog:end -->
+ *   .ai/facts.json        → any <!-- ai:facts:<key>:start --> ... <!-- ai:facts:<key>:end -->
+ *                           block in tracked `.ai/` Markdown (keys: FACT_BLOCKS below)
  *
- * Claude Code reads `.ai/rules` directly through the `.claude/rules` symlink, so it needs
- * no generated copy.
+ * `.claude/rules/` holds one symlink per generated Copilot file, so Claude Code reads the
+ * rules and the memory lessons, and the Copilot CLI, which reads both `.github/instructions/`
+ * and `.claude/rules/` but resolves symlinks to one file, lists each instruction once.
+ *
+ * A lesson bullet that ends its first line with `<!-- enforcedBy: <check> -->` is enforced
+ * by a linter or validator, so the generated copies drop it; the source keeps it.
  *
  * Usage:
  *   node .ai/scripts/sync.js          Write generated files (`yarn ai:sync`)
@@ -41,6 +50,7 @@ import {
   readdirSync,
   readFileSync,
   readlinkSync,
+  symlinkSync,
   unlinkSync,
   writeFileSync,
 } from 'fs';
@@ -56,8 +66,11 @@ import {
   isVisible,
   listInstructionSources,
   listSkills,
+  readFacts,
   rel,
   ROOT,
+  splitFrontmatter,
+  trackedFiles,
 } from './ai-files.js';
 
 const README = path.join(AI_DIR, 'README.md');
@@ -75,7 +88,47 @@ async function formatMarkdown(text, filepath) {
   return prettier.format(text, { ...options, filepath, parser: 'markdown' });
 }
 
-/** Copilot: `.github/instructions/<target>.instructions.md` with `applyTo`. */
+const ENFORCED_BY = /<!--\s*enforcedBy:\s*(.+?)\s*-->/;
+
+/**
+ * Remove list items whose first line carries an `enforcedBy` marker, with their continuation
+ * lines. A check enforces them, so agents don't need them in context.
+ */
+export function dropEnforcedLessons(body) {
+  const out = [];
+  let skipIndent = null;
+  // Blank lines inside a dropped item: dropped if an indented continuation follows.
+  let blanks = [];
+  for (const line of body.split('\n')) {
+    const indent = line.match(/^\s*/)[0].length;
+    if (skipIndent !== null && !line.trim()) {
+      blanks.push(line);
+      continue;
+    }
+    if (skipIndent !== null && indent > skipIndent) {
+      blanks = [];
+      continue;
+    }
+    out.push(...blanks);
+    blanks = [];
+    skipIndent = null;
+    const item = line.match(/^(\s*)[-*+]\s/);
+    if (item && ENFORCED_BY.test(line)) {
+      skipIndent = item[1].length;
+      continue;
+    }
+    out.push(line);
+  }
+  out.push(...blanks);
+  return out.join('\n');
+}
+
+const generatedBody = (source) => dropEnforcedLessons(source.body).trimStart();
+
+/**
+ * Copilot: `.github/instructions/<target>.instructions.md` with `applyTo`. The file also
+ * carries Claude Code's `paths`, because `.claude/rules/<target>.md` links to it.
+ */
 const copilotTarget = {
   dir: '.github/instructions',
   file: (source) => `${source.target}.instructions.md`,
@@ -83,14 +136,22 @@ const copilotTarget = {
     const data = {
       description: source.data.description,
       applyTo: source.data.paths.join(','),
+      paths: source.data.paths,
     };
     if (source.data.excludeAgent) {
       data.excludeAgent = source.data.excludeAgent;
     }
-    const text = `${yamlBlock(data)}\n${header(source)}\n\n${source.body.trimStart()}`;
+    const text = `${yamlBlock(data)}\n${header(source)}\n\n${generatedBody(source)}`;
     return formatMarkdown(text, filepath);
   },
 };
+
+/** Claude Code: `.claude/rules/<target>.md`, a symlink to the generated Copilot file. */
+export const CLAUDE_RULES_DIR = '.claude/rules';
+const claudeLink = (source) => ({
+  path: path.join(ROOT, CLAUDE_RULES_DIR, `${source.target}.md`),
+  target: `../../${copilotTarget.dir}/${copilotTarget.file(source)}`,
+});
 
 /**
  * Cursor: `.cursor/rules/<target>.mdc`. Cursor reads `globs` as one comma-separated string,
@@ -103,7 +164,7 @@ const cursorTarget = {
     const description = String(source.data.description).replace(/\s+/g, ' ');
     const text =
       `---\ndescription: ${description}\nglobs: ${source.data.paths.join(',')}\nalwaysApply: false\n---\n\n` +
-      `${header(source)}\n\n${source.body.trimStart()}`;
+      `${header(source)}\n\n${generatedBody(source)}`;
     return `${text.trimEnd()}\n`;
   },
 };
@@ -157,6 +218,55 @@ function renderCatalog(sources, skills) {
   return lines.join('\n');
 }
 
+/**
+ * Generated fact blocks. A tracked `.ai/` Markdown file opts in with
+ * `<!-- ai:facts:<key>:start -->` and `<!-- ai:facts:<key>:end -->`.
+ */
+const code = (values) => values.map((v) => `\`${v}\``).join(', ');
+export const FACT_BLOCKS = {
+  'story-tags': (facts) =>
+    [
+      `- Section tags (each needs a \`<Canvas>\` in the MDX page): ${code(facts.storyTags.section)}`,
+      `- Story tags: ${code(facts.storyTags.story)}`,
+      `- Meta tags: ${code(facts.storyTags.meta)}`,
+      `- Exclusion tags: ${code(facts.storyTags.exclusion)}`,
+      `- Required meta tag by folder: ${facts.storyScopes.map((s) => `\`${s.dir}\` → \`${s.metaTag}\``).join(', ')}`,
+    ].join('\n'),
+  'docs-sections': (facts) =>
+    [
+      `- Components, patterns, and internal components: ${facts.docsSections.component.join(' → ')}`,
+      `- Controllers and mixins: ${facts.docsSections.controller.join(' → ')}`,
+    ].join('\n'),
+};
+
+/** Replace every fact block in `text`. Returns `{ text, errors }`. */
+export function renderFactBlocks(text, facts) {
+  const errors = [];
+  let result = text;
+  for (const [key, render] of Object.entries(FACT_BLOCKS)) {
+    const start = `<!-- ai:facts:${key}:start -->`;
+    const end = `<!-- ai:facts:${key}:end -->`;
+    const starts = count(result, start);
+    const ends = count(result, end);
+    if (starts === 0 && ends === 0) {
+      continue;
+    }
+    if (
+      starts !== 1 ||
+      ends !== 1 ||
+      result.indexOf(end) < result.indexOf(start)
+    ) {
+      errors.push(`expected one ${start} before one ${end}`);
+      continue;
+    }
+    result =
+      result.slice(0, result.indexOf(start) + start.length) +
+      `\n\n_Generated by \`yarn ai:sync\` from \`.ai/facts.json\`._\n\n${render(facts)}\n\n` +
+      result.slice(result.indexOf(end));
+  }
+  return { text: result, errors };
+}
+
 const count = (text, needle) => text.split(needle).length - 1;
 
 /**
@@ -196,9 +306,39 @@ export async function syncAi({ write = false, readme = README } = {}) {
     (s) => inScope(s.file) && s.data && !s.error && Array.isArray(s.data.paths)
   );
 
+  // Refresh fact blocks in `.ai/` sources first, so the generated copies render from the
+  // refreshed text and one sync leaves no copy stale.
   const expected = new Map();
+  const facts = readFacts();
+  const factFiles = trackedFiles().filter(
+    (f) => f.startsWith('.ai/') && f.endsWith('.md')
+  );
+  const refreshFacts = async (filepath, current) => {
+    if (!current.includes('<!-- ai:facts:')) {
+      return;
+    }
+    const rendered = renderFactBlocks(current, facts);
+    errors.push(
+      ...rendered.errors.map((error) => `${rel(filepath)}: ${error}`)
+    );
+    if (!rendered.errors.length && rendered.text !== current) {
+      expected.set(filepath, await formatMarkdown(rendered.text, filepath));
+    }
+  };
+  for (const file of factFiles) {
+    const filepath = path.join(ROOT, file);
+    if (filepath !== readme && existsSync(filepath)) {
+      await refreshFacts(filepath, readFileSync(filepath, 'utf8'));
+    }
+  }
+  const renderSources = sources.map((source) =>
+    expected.has(source.file)
+      ? { ...source, body: splitFrontmatter(expected.get(source.file)).body }
+      : source
+  );
+
   for (const target of TARGETS) {
-    for (const source of sources) {
+    for (const source of renderSources) {
       const filepath = path.join(ROOT, target.dir, target.file(source));
       expected.set(filepath, await target.render(source, filepath));
     }
@@ -225,6 +365,13 @@ export async function syncAi({ write = false, readme = README } = {}) {
     }
   }
 
+  const readmeText =
+    expected.get(readme) ??
+    (existsSync(readme) ? readFileSync(readme, 'utf8') : null);
+  if (readmeText !== null && factFiles.includes(rel(readme))) {
+    await refreshFacts(readme, readmeText);
+  }
+
   for (const [filepath, content] of expected) {
     const exists = existsSync(filepath) || isDanglingLink(filepath);
     const isLink = exists && lstatSync(filepath).isSymbolicLink();
@@ -245,6 +392,8 @@ export async function syncAi({ write = false, readme = README } = {}) {
       writeFileSync(filepath, content);
     }
   }
+
+  syncClaudeLinks({ sources, write, inScope, changes });
 
   // Remove generated files whose source no longer exists.
   for (const target of TARGETS) {
@@ -270,6 +419,68 @@ export async function syncAi({ write = false, readme = README } = {}) {
     );
   }
   return { errors, changes, fileCount: expected.size };
+}
+
+/**
+ * Keep `.claude/rules/` a real directory with one symlink per generated Copilot file.
+ * Replaces the legacy `.claude/rules → ../.ai/rules` directory symlink.
+ */
+function syncClaudeLinks({ sources, write, inScope, changes }) {
+  const dir = path.join(ROOT, CLAUDE_RULES_DIR);
+  if (
+    isDanglingLink(dir) ||
+    (existsSync(dir) && lstatSync(dir).isSymbolicLink())
+  ) {
+    changes.push(`${CLAUDE_RULES_DIR}: is a legacy directory symlink`);
+    if (!write) {
+      return;
+    }
+    unlinkSync(dir);
+  }
+  if (write) {
+    mkdirSync(dir, { recursive: true });
+  }
+  const expectedLinks = new Map(
+    sources.map((source) => {
+      const link = claudeLink(source);
+      return [link.path, link.target];
+    })
+  );
+  for (const [linkPath, target] of expectedLinks) {
+    const present = existsSync(linkPath) || isDanglingLink(linkPath);
+    const isLink = present && lstatSync(linkPath).isSymbolicLink();
+    if (isLink && readlinkSync(linkPath) === target) {
+      continue;
+    }
+    changes.push(
+      `${rel(linkPath)}: ${!present ? 'missing' : isLink ? 'points elsewhere' : 'is not a symlink'}`
+    );
+    if (write) {
+      if (present) {
+        unlinkSync(linkPath);
+      }
+      symlinkSync(target, linkPath);
+    }
+  }
+  if (!existsSync(dir)) {
+    return;
+  }
+  for (const name of readdirSync(dir)) {
+    const linkPath = path.join(dir, name);
+    if (expectedLinks.has(linkPath) || !inScope(linkPath)) {
+      continue;
+    }
+    const stat = lstatSync(linkPath);
+    if (
+      stat.isSymbolicLink() &&
+      readlinkSync(linkPath).includes('.github/instructions/')
+    ) {
+      changes.push(`${rel(linkPath)}: orphaned (source removed)`);
+      if (write) {
+        unlinkSync(linkPath);
+      }
+    }
+  }
 }
 
 function isDanglingLink(filepath) {

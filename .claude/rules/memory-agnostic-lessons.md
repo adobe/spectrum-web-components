@@ -1,0 +1,1 @@
+../../.github/instructions/memory-agnostic-lessons.instructions.md

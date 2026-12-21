@@ -1,0 +1,1 @@
+../../.github/instructions/component-accessibility-specification.instructions.md
