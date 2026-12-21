@@ -900,6 +900,14 @@ export const ModalLifecycleTest: Story = {
 };
 
 export const ModalScrollLockTest: Story = {
+  parameters: {
+    invariants: {
+      disable: {
+        'INV-FOCUS':
+          'Opens a modal with no trigger while <body> has focus, so focus returns to <body>.',
+      },
+    },
+  },
   render: () => html`
     <swc-popover modal accessible-label="Settings">Modal content</swc-popover>
   `,
