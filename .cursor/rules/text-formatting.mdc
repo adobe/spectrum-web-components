@@ -177,11 +177,11 @@ fill-only; fill-style="outline" is not supported
 
 ## Internal references
 
-### No Jira ticket references in documentation
+### Jira IDs
 
-Do not include Jira ticket numbers (for example, `SWC-1139`, `SWC-2034`) in documentation files, JSDoc comments, or MDX guides. They are internal tracking IDs that add no value to readers outside the team and become stale or inaccessible over time. Describe the factual constraint or behavior instead.
+Jira IDs (for example, `SWC-1234` or `@todo SWC-1234`) are allowed in code, code comments, CONTRIBUTOR-DOCS, migration plans, and component accessibility specifications. Write them as plain, unlinked text.
 
-**Exception:** the "Related 1st-gen accessibility (Jira)" table in a component accessibility specification (`CONTRIBUTOR-DOCS/**/component-accessibility-specification.md`) lists Jira keys as plain, unlinked text, such as `SWC-1234`. Keep keys out of the rest of those docs.
+Keep them out of consumer-facing gen2 docs: per-unit MDX pages, migration guides, guide pages, story subtitles and meta JSDoc, and changesets. The `content-authoring` rule covers that prose. There, describe the factual constraint or behavior instead:
 
 ```markdown
 <!-- ❌ Bad -->
