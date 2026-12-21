@@ -25,16 +25,23 @@ import { waitForCustomElement } from './wait-for-custom-element.js';
  * @param page - Playwright page object
  * @param storyId - Storybook story ID (e.g., 'components-badge--sizes')
  * @param elementSelector - CSS selector for the main element to wait for
+ * @param options - Navigation options
+ * @param options.baseURL - The Storybook origin, for a test that visits a
+ *   second Storybook. Defaults to the project's `baseURL`.
  * @returns The `#storybook-root` locator containing all rendered elements
  */
 export async function gotoStory(
   page: Page,
   storyId: string,
-  elementSelector: string
+  elementSelector: string,
+  options: { baseURL?: string } = {}
 ): Promise<Locator> {
-  await page.goto(`/iframe.html?id=${storyId}&viewMode=story`, {
-    waitUntil: 'domcontentloaded',
-  });
+  await page.goto(
+    `${options.baseURL ?? ''}/iframe.html?id=${storyId}&viewMode=story`,
+    {
+      waitUntil: 'domcontentloaded',
+    }
+  );
 
   return waitForStoryReadyWithRetries(page, async () => {
     await page.waitForFunction(() => {

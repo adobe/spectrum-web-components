@@ -914,11 +914,15 @@ export default defineConfig([
       'swc/require-element-example': 'error',
     },
   },
-  // The package tool scripts compare gen2 with gen1 (docs claims, default
-  // parity, custom property prefixes), so they name `sp-*` elements and
-  // `--mod-*`/`--spectrum-*` properties on purpose. They don't ship.
+  // The package tool scripts and the gen1 parity specs compare gen2 with gen1
+  // (docs claims, default parity, custom property prefixes, rendered
+  // behavior), so they name `sp-*` elements and `--mod-*`/`--spectrum-*`
+  // properties on purpose. They don't ship.
   {
-    files: ['gen2/packages/*/scripts/**/*.{js,mjs}'],
+    files: [
+      'gen2/packages/*/scripts/**/*.{js,mjs}',
+      'gen2/packages/swc/test/parity/**/*.ts',
+    ],
     rules: {
       'swc/no-legacy-spectrum-names': 'off',
     },
