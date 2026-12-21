@@ -132,7 +132,10 @@ import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils.js';
 // Group 4: Relative imports
 import {
   BADGE_VALID_SIZES,
+  BADGE_VARIANTS,
+  BADGE_VARIANTS_COLOR,
   BADGE_VARIANTS_SEMANTIC,
+  type BadgeColorVariant,
   type BadgeSize,
   type BadgeVariant,
   FIXED_VALUES,
@@ -151,12 +154,6 @@ import { when } from 'lit/directives/when.js';
 
 // Group 2: Internal packages
 import { BadgeBase } from '@adobe/spectrum-wc-core/components/badge/Badge.base.js';
-import {
-  BADGE_VALID_SIZES,
-  BADGE_VARIANTS,
-  BADGE_VARIANTS_COLOR,
-  type BadgeVariant,
-} from '@adobe/spectrum-wc-core/components/badge/Badge.types.js';
 
 // Group 5: Style imports
 import styles from './badge.css';

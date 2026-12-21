@@ -60,6 +60,8 @@
 
 ## Summary
 
+> **Status update:** `DisabledMixin`, proposed in [4.1](#41-disabledmixin), shipped and was later removed from core. No component adopted it, and its host `tabindex` handling conflicts with `FocusgroupNavigationController`. Components declare `disabled` themselves; see [Focus management](../../01_contributor-guides/14_focus-management.md#disabled-state). The rest of this RFC is kept as written.
+
 This proposal redesigns focus management for gen2 Spectrum Web Components. The core change is moving from a **deep inheritance chain** to a lean strategy built on two primitives: **native `delegatesFocus`** for host-to-inner-element focus delegation, and **`FocusgroupNavigationController`** for keyboard navigation within composite widgets. A new **`DisabledMixin`** handles disabled state as a separate concern. The controller is aligned with the emerging [Open UI `focusgroup` attribute](https://open-ui.org/components/focusgroup.explainer/) so that it can deprecate gracefully as browsers ship native support.
 
 > **Scope:** Core infrastructure and standard components only. Overlay, dialog, and dropdown focus concerns (focus trapping, focus restoration, overlay stacking) are **out of scope** and will be addressed when those components are migrated.
