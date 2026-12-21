@@ -684,13 +684,21 @@ export const AttachmentScrollPaginationTest: Story = {
       expect(scrollEl?.classList.contains('has-scroll-next')).toBe(true);
       // The fade animations are declared inside
       // `@supports (animation-timeline: scroll())`, so they exist exactly
-      // where scroll-driven animations are supported.
+      // where scroll-driven animations are supported. Other animations and
+      // transitions run on the document timeline and don't count.
       const scrollDriven = CSS.supports('animation-timeline: scroll()');
       const viewport = el.shadowRoot!.querySelector<HTMLElement>(
         '.swc-PromptField-attachments-viewport'
       )!;
-      expect(viewport.getAnimations().length > 0).toBe(scrollDriven);
-      expect(scrollEl!.getAnimations().length > 0).toBe(scrollDriven);
+      const hasScrollDrivenAnimation = (element: Element): boolean =>
+        element
+          .getAnimations()
+          .some(
+            ({ timeline }) =>
+              timeline !== null && !(timeline instanceof DocumentTimeline)
+          );
+      expect(hasScrollDrivenAnimation(viewport)).toBe(scrollDriven);
+      expect(hasScrollDrivenAnimation(scrollEl!)).toBe(scrollDriven);
     });
 
     await step(
