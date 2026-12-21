@@ -121,18 +121,16 @@ export const NameSourcePrecedence: Story = {
   tags: ['behaviors'],
   parameters: {
     a11y: {
-      // reason: axe-core cannot read the ARIA element-reflection API
-      // (`ariaLabelledByElements`), which is how `LabellingMixin` resolves
-      // `accessible-labelledby`. It only inspects attributes, so it reports a
-      // false "Form element does not have a label" ("label" rule) violation
-      // on this host even though the name resolves correctly in real
-      // browsers and assistive technology. Remove once axe-core adds
-      // ARIAMixin element-reference support (review quarterly). The host is
-      // excluded from every axe rule, not only `label`: axe-core has no
-      // per-rule exclusion, and a rule `selector` override replaces the
-      // rule's built-in selector.
+      // Remove once axe-core adds ARIAMixin element-reference support
+      // (review quarterly). The host is excluded from every axe rule, not
+      // only `label`: axe-core has no per-rule exclusion, and a rule
+      // `selector` override replaces the rule's built-in selector.
       context: {
         exclude: ['#labelling-mixin-labelledby-host'],
+      },
+      reasons: {
+        exclude:
+          'axe-core cannot read the ariaLabelledByElements reflection that LabellingMixin uses for accessible-labelledby, so it reports a missing label (the "label" rule) that browsers and assistive technology resolve.',
       },
     },
   },
@@ -177,14 +175,15 @@ export const ConflictingLabelSources: Story = {
   parameters: {
     expectedWarnings: ['SWC-ATTRIBUTE-CONFLICT'],
     a11y: {
-      // reason: same axe-core / ariaLabelledByElements limitation as
-      // `NameSourcePrecedence` above. These hosts resolve their accessible
-      // name via `accessible-labelledby`, which axe-core cannot read.
       context: {
         exclude: [
           '#labelling-mixin-conflict-labelledby-host',
           '#labelling-mixin-conflict-labelledby-slot-host',
         ],
+      },
+      reasons: {
+        exclude:
+          'These hosts resolve their accessible name through accessible-labelledby, and axe-core cannot read the ariaLabelledByElements reflection behind it (see NameSourcePrecedence).',
       },
     },
   },
@@ -276,10 +275,7 @@ export const OtherDevWarnings: Story = {
       'SWC-IDREF-UNRESOLVED',
     ],
     a11y: {
-      // reason: each example intentionally triggers a `LabellingMixin`
-      // dev-mode warning, so axe-core's "Form element does not have a label"
-      // rule fires by design. The stories exist to surface those warnings;
-      // scope the axe exclusion to just these hosts.
+      // Scoped to just these hosts.
       context: {
         exclude: [
           '#labelling-mixin-warn-missing-name',
@@ -287,6 +283,10 @@ export const OtherDevWarnings: Story = {
           '#labelling-mixin-warn-host-aria',
           '#labelling-mixin-warn-unresolved-labelledby',
         ],
+      },
+      reasons: {
+        exclude:
+          'Each example is unlabelled on purpose to show a LabellingMixin dev-mode warning, so the axe "label" rule fires by design.',
       },
     },
   },

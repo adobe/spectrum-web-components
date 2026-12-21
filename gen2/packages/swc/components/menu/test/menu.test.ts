@@ -1396,6 +1396,15 @@ export const DismissibleStackTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const DisconnectCleanupTest: Story = {
+  parameters: {
+    a11y: {
+      config: { rules: [{ id: 'target-size', enabled: false }] },
+      reasons: {
+        'target-size':
+          'The unstyled native buttons are test triggers for the disconnect cleanup, not part of the menu.',
+      },
+    },
+  },
   render: () => html`
     <button id="disconnect-trigger">Edit</button>
     <div id="disconnect-mount"></div>

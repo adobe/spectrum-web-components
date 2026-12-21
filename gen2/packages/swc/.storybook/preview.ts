@@ -19,6 +19,7 @@ import { withFlexLayout, withStaticColorsDemo } from './decorators/index.js';
 import { withLanguageWrapper } from './decorators/language.js';
 import { withStaticColorPlayground } from './decorators/static-color-playground.js';
 import DocumentTemplate from './DocumentTemplate.mdx';
+import { a11yReasonsBeforeEach } from './helpers/a11y-exceptions.js';
 import { renderFromArgs } from './helpers/render-from-args.js';
 import {
   storyChecksAfterEach,
@@ -144,15 +145,26 @@ const preview = {
       },
     },
     a11y: {
-      // Fail a story on any WCAG 2.0/2.1 A or AA violation. Deliberate
-      // negative fixtures opt out per story with `a11y: { test: 'todo' }`.
+      // Fail a story on any WCAG 2.0, 2.1, or 2.2 A or AA violation. axe has
+      // no `wcag22a` rules today; the tag is listed so new ones apply.
+      // Deliberate negative fixtures opt out per story with
+      // `a11y: { test: 'todo' }`. A story that turns off or scopes a rule
+      // (`config.rules`) or excludes elements (`context.exclude`) also sets
+      // `a11y.reasons`; see `helpers/a11y-exceptions.ts`.
       // Firefox reports violations without failing until a CI run confirms
       // it matches Chromium and WebKit, which were measured with this setup.
       test: navigator.userAgent.includes('Firefox') ? 'todo' : 'error',
       options: {
         runOnly: {
           type: 'tag',
-          values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+          values: [
+            'wcag2a',
+            'wcag2aa',
+            'wcag21a',
+            'wcag21aa',
+            'wcag22a',
+            'wcag22aa',
+          ],
         },
       },
     },
@@ -222,9 +234,10 @@ const preview = {
   // each Storybook upgrade.
   tags: ['!autodocs', '!dev'],
   loaders: [FontLoader],
-  // Fail a story on an undeclared dev warning or a broken dev-mode invariant.
-  // See `helpers/story-checks.ts` and the dev mode warnings guide.
-  beforeEach: [storyChecksBeforeEach],
+  // Fail a story on an undeclared dev warning or a broken dev-mode invariant
+  // (`helpers/story-checks.ts` and the dev mode warnings guide), or on an axe
+  // exception without a reason (`helpers/a11y-exceptions.ts`).
+  beforeEach: [a11yReasonsBeforeEach, storyChecksBeforeEach],
   // Storybook runs afterEach hooks in reverse: animations settle first, so
   // axe (addon-a11y) and the story checks never measure an overlay or
   // transition mid-fade.
