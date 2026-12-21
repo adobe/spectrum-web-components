@@ -162,7 +162,7 @@ Husky installs three hooks when you run `yarn install`:
 
 - **pre-commit** runs lint-staged on staged files (ESLint, Prettier, and Stylelint, including JSON, Markdown, and MDX), regenerates the AI instruction files, contributor docs navigation, and global element CSS when their sources are staged, and validates gen2 docs pages.
 - **commit-msg** checks the message with commitlint (conventional commits, lowercase subject, body lines of 100 characters or fewer). CI checks the pull request title the same way.
-- **pre-push** blocks the push when `yarn ai:sync` output is stale or when `node scripts/verify.mjs --changed --skip cem,tests` fails (ESLint, Stylelint, Prettier, type-check, and `yarn validate` on changed files).
+- **pre-push** blocks the push when `yarn ai:sync` output is stale or when `node scripts/verify.mjs --changed --skip cem,tests` fails (ESLint, Stylelint, Prettier, type-check, `yarn lint:lit`, and `yarn validate` on changed files).
 
 Hooks run in a non-interactive shell, so a Node version manager that only loads in your interactive shell profile isn't available to them. Husky sources `~/.config/husky/init.sh` before each hook; with nvm, put this in that file:
 

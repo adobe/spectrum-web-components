@@ -195,10 +195,11 @@ Linting runs automatically on staged files when you commit via `lint-staged`. Th
 
 - **CSS files**: Stylelint with autofix, then Prettier
 - **TypeScript and JavaScript files** (including `.tsx`): ESLint with autofix, then Prettier
-- **gen2 core and swc TypeScript**: `yarn lint:lit` over all of gen2, because a template can break when another element's API changes
 - **Other files**: Prettier only
 
 If the pre-commit hook fails, fix the reported issues and commit again.
+
+`yarn lint:lit` checks all of gen2, because a template can break when another element's API changes. It takes a few seconds, so it runs before a push (when gen2 core or swc TypeScript changed) and in CI, not at commit.
 
 ## IDE setup
 
