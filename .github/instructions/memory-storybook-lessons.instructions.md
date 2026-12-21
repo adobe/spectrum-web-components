@@ -46,12 +46,6 @@ Lessons for the gen2 docs site in `gen2/packages/swc/.storybook/`. Group by cate
 
 ---
 
-## CI / build
-
-- **`yarn type-check` skips most of `.storybook`**: `gen2/packages/swc/tsconfig.json` includes only `helpers`, `decorators`, and `utils/color-scheme.ts`, so `blocks/*.tsx` and `preview.ts` aren't type-checked.
-
----
-
 ## Verification
 
 - **Check forced colors with Playwright**: Open a page with `browser.newPage({ forcedColors: 'active' })` and screenshot the docs iframe (`iframe.html?viewMode=docs&id=<id>`). SVG fills keep author colors in forced colors, so set `--swc-icon-color: CanvasText`.

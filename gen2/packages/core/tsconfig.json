@@ -5,7 +5,13 @@
     // tsc writes declarations outside dist/, which Vite owns and which ships,
     // so a type check can't replace or add published files.
     "emitDeclarationOnly": true,
+    // An optional property that may be set to `undefined` says so.
+    "exactOptionalPropertyTypes": true,
     "noEmit": false,
+    // Index access may be `undefined`; `tsconfig.test.json` turns these off
+    // for tests and stories.
+    "noPropertyAccessFromIndexSignature": true,
+    "noUncheckedIndexedAccess": true,
     "outDir": "../../../node_modules/.cache/tsc/core",
     "paths": {
       "@swc-test-helpers/dom": ["../../test/helpers/dom/index.ts"],

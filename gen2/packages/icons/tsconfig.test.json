@@ -1,0 +1,19 @@
+{
+  // Type-checks the icon VRT stories and Playwright specs, which the emitting
+  // project excludes. Nothing is written.
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "emitDeclarationOnly": false,
+    "noEmit": true
+  },
+  "exclude": ["node_modules", "dist"],
+  "extends": "./tsconfig.json",
+  "include": ["**/*.d.ts", "**/*.vrt.ts", "**/*.a11y.spec.ts"],
+  // The VRT stories use the swc Storybook helpers.
+  "references": [
+    { "path": "../../test/helpers" },
+    { "path": "./tsconfig.json" },
+    { "path": "../swc" }
+  ]
+}
