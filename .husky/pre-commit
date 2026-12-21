@@ -1,4 +1,4 @@
-yarn lint-staged --allow-empty --concurrent false
+yarn lint-staged --allow-empty
 
 # If any .ai/ sources or AGENTS.md files are staged, regenerate the Copilot and Cursor
 # instruction files from them and stage the results (yarn ai:sync).
