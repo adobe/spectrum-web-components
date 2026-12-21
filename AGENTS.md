@@ -18,6 +18,20 @@ Edit only `.ai/` sources. The pre-commit hook runs `yarn ai:sync`; run `yarn lin
 
 - **Branch names:** follow the `branch-naming` skill (`<username>/<type>-<description>[-swc-<issue>]`). Branches that the Copilot app creates for its own sessions are exempt.
 - **Commits:** conventional commits with a lowercase subject, enforced by commitlint. See the `conventional-commits` skill.
+- **Generations:** gen1 (`1st-gen/`) and gen2 are independent. No gen1 package imports `@adobe/spectrum-wc-core`, so a fix in gen2 core doesn't fix gen1. For where gen2 code goes, see the [`gen2-placement`](./.ai/rules/gen2-placement.md) rule.
+
+## Verification
+
+Claim only what a command proved. Use the command in this table for each claim, and report the exact command and its result.
+
+| Claim                                         | Command that proves it                                                                                                                                                                                                                             |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Types are correct                             | `yarn type-check:gen2`. `yarn build:gen2` uses esbuild, doesn't type-check, and skips `*.vrt.ts` files, so a green build is not type evidence                                                                                                      |
+| gen2 tests pass                               | `yarn test:gen2`. The tests need the Custom Elements Manifest: run `yarn workspace @adobe/spectrum-wc analyze` first if `dist/custom-elements.json` is missing, otherwise every test file fails with "Failed to fetch dynamically imported module" |
+| Per-unit MDX docs pages conform               | `yarn lint:docs-pages`                                                                                                                                                                                                                             |
+| `.ai/` sources and generated copies are valid | `yarn lint:ai`                                                                                                                                                                                                                                     |
+
+Skills and rules point to this table. Don't copy it into them.
 
 ## Non-trivial changes
 

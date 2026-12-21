@@ -11,12 +11,15 @@ swc/
 │   └── badge/
 │       ├── Badge.ts       # Concrete class — extends core base, adds render() and CSS
 │       ├── badge.css      # Component styles (token-based)
+│       ├── badge.mdx      # Per-unit docs page
 │       ├── swc-badge.ts   # Registers <swc-badge> and its dependencies
 │       ├── stories/
 │       └── test/
-├── stylesheets/       # Generated design tokens and typography (do not edit by hand)
-├── utils/             # test-utils.ts, a11y-helpers.ts
-└── .storybook/        # Storybook config, decorators, custom addons
+├── patterns/          # Composed patterns (forms, ai-toolkit)
+├── registry/          # Scoped registry entry point
+├── stylesheets/       # Design tokens, typography, global element CSS (generated files: don't edit by hand)
+├── utils/             # id.ts (ID generation), test-setup.ts (Vitest setup)
+└── .storybook/        # Storybook config, decorators, blocks, guides
 ```
 
 Use [Badge](./components/badge/) as the reference implementation.
@@ -39,12 +42,9 @@ Storybook 11 runs from this package; run its CLI here.
 - Write stories with the `stories-format` skill, and test the ones a change affects with the `test-stories` skill.
 - After a change people can see, tell the user they can check it in Storybook with the `ui-review` skill.
 
-## Does NOT belong here
+## Placement
 
-- Shared logic, validation, or lifecycle hooks — goes in the core base class
-- Type definitions or const arrays — goes in `Component.types.ts` in core
-- `abstract` class definitions — goes in core
-- Anything 1st-gen also needs — goes in core
+Shared logic, validation, lifecycle, types, const arrays, and `abstract` classes go in core. The [`gen2-placement`](../../../.ai/rules/gen2-placement.md) rule has the full list.
 
 ## Where to look next
 

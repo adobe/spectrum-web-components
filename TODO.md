@@ -1,7 +1,0 @@
-- load tokens in storybook
-- Add exports generation from component index files
-- Fix stylelint header process.cwd() path resolution https://github.com/castastrophe/stylelint-header/blob/main/index.js#L79
-- Set up barebones gen2 testing
-  - Including A11Y testing
-- Set up barebones gen2 Spectrum 2 token ingestion
-- Write barebones gen2 Badge tests
