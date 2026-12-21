@@ -34,7 +34,7 @@ import {
 } from '@adobe/spectrum-wc/patterns/ai-toolkit/upload-attachment/files-to-attachments.js';
 ```
 
-The helpers are also exported from `@adobe/spectrum-wc/patterns/ai-toolkit/upload-attachment`. Prefer the `files-to-attachments.js` path in server-rendered apps: it doesn't load element code, so importing it outside the browser doesn't throw. The helpers only touch the DOM through `URL.createObjectURL()` and `URL.revokeObjectURL()`, so call them in the browser.
+The helpers are also exported from `@adobe/spectrum-wc/patterns/ai-toolkit/upload-attachment.js`. Prefer the `files-to-attachments.js` path in server-rendered apps: it doesn't load element code, so importing it outside the browser doesn't throw. The helpers only touch the DOM through `URL.createObjectURL()` and `URL.revokeObjectURL()`, so call them in the browser.
 
 #### Functions
 
