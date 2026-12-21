@@ -5,10 +5,12 @@
     "composite": false,
     "declaration": false,
     "emitDeclarationOnly": false,
+    "incremental": true,
     "noEmit": true,
     // Tests and stories don't use the index-access flags yet.
     "noPropertyAccessFromIndexSignature": false,
     "noUncheckedIndexedAccess": false,
+    "tsBuildInfoFile": "../../../node_modules/.cache/tsc/core-test.tsbuildinfo",
     "types": ["@vitest/browser-playwright"]
   },
   "exclude": ["node_modules", "dist"],

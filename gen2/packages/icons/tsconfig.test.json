@@ -5,7 +5,9 @@
     "composite": false,
     "declaration": false,
     "emitDeclarationOnly": false,
-    "noEmit": true
+    "incremental": true,
+    "noEmit": true,
+    "tsBuildInfoFile": "../../../node_modules/.cache/tsc/icons-test.tsbuildinfo"
   },
   "exclude": ["node_modules", "dist"],
   "extends": "./tsconfig.json",

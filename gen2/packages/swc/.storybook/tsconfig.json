@@ -10,10 +10,12 @@
     "emitDeclarationOnly": false,
     // React's DOM prop types aren't written for it.
     "exactOptionalPropertyTypes": false,
+    "incremental": true,
     "jsx": "react",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "noEmit": true,
     "rootDir": "../../..",
+    "tsBuildInfoFile": "../../../../node_modules/.cache/tsc/swc-storybook.tsbuildinfo",
     "types": ["mdx", "node"]
   },
   "exclude": ["helpers/**", "decorators/**", "utils/color-scheme.ts"],

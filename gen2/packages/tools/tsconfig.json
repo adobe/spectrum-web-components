@@ -5,9 +5,11 @@
   "compilerOptions": {
     // The token tests import the JavaScript sources; infer their types.
     "allowJs": true,
+    "incremental": true,
     "lib": ["ES2022"],
     "noEmit": true,
     "rootDir": "./",
+    "tsBuildInfoFile": "../../../node_modules/.cache/tsc/tools.tsbuildinfo",
     "types": ["node", "vscode"]
   },
   "exclude": ["**/node_modules/**", "**/dist/**", "**/out/**"],

@@ -6,9 +6,11 @@
     "composite": false,
     "declaration": false,
     "emitDeclarationOnly": false,
+    "incremental": true,
     "noEmit": true,
     "noPropertyAccessFromIndexSignature": true,
-    "noUncheckedIndexedAccess": true
+    "noUncheckedIndexedAccess": true,
+    "tsBuildInfoFile": "../../../node_modules/.cache/tsc/swc-src.tsbuildinfo"
   },
   "exclude": [
     "node_modules",
