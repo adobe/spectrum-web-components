@@ -13,7 +13,7 @@ For more information, visit the [Spectrum Web Components repository](https://git
 ```text
 core/
   element/      # SpectrumElement, defineElement, scoped registry helpers, version tracking
-  mixins/       # DisabledMixin, FieldDescriptionMixin, LabellingMixin, LinearProgressMixin, PendingMixin, SizedMixin
+  mixins/       # FieldDescriptionMixin, LabellingMixin, LinearProgressMixin, PendingMixin, SizedMixin
   controllers/  # Reactive controllers (field association, focus group navigation, placement, slot presence and text, …)
   utils/        # Pure helpers (dev validation, label extraction, focus and dismissal helpers, …)
   directives/   # Shared Lit render helpers (pending spinner, field label, field description)

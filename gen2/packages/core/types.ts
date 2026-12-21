@@ -11,3 +11,10 @@
  */
 
 export { FIELD_STATUSES, type FieldStatus } from './types/field-status.js';
+export {
+  DEFAULT_NECESSITY_INDICATOR_TEXT,
+  FIELD_LABEL_POSITIONS,
+  FIELD_NECESSITY_INDICATORS,
+  type FieldLabelPosition,
+  type FieldNecessityIndicator,
+} from './types/form-field.js';

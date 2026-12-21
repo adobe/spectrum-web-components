@@ -15,7 +15,11 @@ import { property, state } from 'lit/decorators.js';
 
 import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
-import { resolveEnum, validateEnum } from '@adobe/spectrum-wc-core/utils.js';
+import {
+  docsUrl,
+  resolveEnum,
+  validateEnum,
+} from '@adobe/spectrum-wc-core/utils.js';
 
 import {
   ACCORDION_DEFAULT_HEADING_LEVEL,
@@ -261,10 +265,9 @@ export abstract class AccordionItemBase extends SpectrumElement {
     // `size` is optional; unset means the chevron renders its default.
     if (this.size) {
       validateEnum(this, {
-        prop: 'size',
-        value: this.size,
+        property: 'size',
         valid: ACCORDION_VALID_SIZES,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-accordion--docs',
+        url: docsUrl('components-accordion'),
       });
     }
     super.update(changedProperties);

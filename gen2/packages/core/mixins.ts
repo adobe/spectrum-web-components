@@ -11,10 +11,6 @@
  */
 
 export {
-  DisabledMixin,
-  type DisabledInterface,
-} from './mixins/disabled-mixin.js';
-export {
   FieldDescriptionMixin,
   type FieldDescriptionInterface,
 } from './mixins/field-description-mixin.js';

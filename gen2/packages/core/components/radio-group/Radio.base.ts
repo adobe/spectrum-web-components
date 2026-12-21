@@ -14,10 +14,9 @@ import { property } from 'lit/decorators.js';
 
 import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
-import { warnIf } from '@adobe/spectrum-wc-core/utils.js';
+import { docsUrl, warnIf } from '@adobe/spectrum-wc-core/utils.js';
 
-const DOCS_URL =
-  'https://spectrum-web-components.adobe.com/?path=/docs/components-radio-group--docs';
+const DOCS_URL = docsUrl('components-radio-group');
 
 /**
  * A single selectable option within a `swc-radio-group`. Rendering lives in `swc-radio`.
