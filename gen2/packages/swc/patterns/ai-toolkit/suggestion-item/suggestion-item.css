@@ -20,6 +20,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 /* The chip is a restyled `swc-button` (secondary variant). The secondary
    variant already supplies the gray-100 / gray-200 state colors, the focus
    ring, and the press animation, so only the chip-specific geometry is

@@ -41,6 +41,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 .swc-ProgressCircle {
   --_swc-progress-circle-size: var(--swc-progress-circle-size, token("visual-size-300"));
   --_swc-progress-circle-thickness: var(--swc-progress-circle-thickness, token("progress-circle-thickness-medium"));

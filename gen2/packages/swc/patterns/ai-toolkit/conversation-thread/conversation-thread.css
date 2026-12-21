@@ -21,6 +21,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 /* Flex on the wrapper; the slot is `display: contents` so slotted turns are the flex items. */
 .swc-ConversationThread {
   display: flex;

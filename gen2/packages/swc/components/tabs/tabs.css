@@ -24,9 +24,13 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 /* ── Tablist container ─────────────────────────────────── */
 
-.tablist {
+.swc-Tabs-tablist {
   display: flex;
   position: relative;
   gap: var(--swc-tabs-gap, token("spacing-500"));
@@ -53,7 +57,7 @@
   gap: token("tab-gap-horizontal-medium");
 }
 
-:host([direction="vertical"]) .tablist {
+:host([direction="vertical"]) .swc-Tabs-tablist {
   flex-direction: column;
   align-items: flex-start;
   padding-inline-start: token("base-padding-horizontal-medium");
@@ -61,7 +65,7 @@
 
 /* ── Selection indicator ───────────────────────────────── */
 
-.selection-indicator {
+.swc-Tabs-selectionIndicator {
   position: absolute;
   z-index: 1;
   background-color: var(--swc-tabs-indicator-color, token("neutral-content-color-default"));
@@ -70,11 +74,11 @@
   transition: transform 130ms ease-in-out;
 }
 
-.selection-indicator:where(.first-position) {
+.swc-Tabs-selectionIndicator:where(.swc-Tabs-selectionIndicator--firstPosition) {
   transition: none;
 }
 
-:host(:not([direction="vertical"])) .selection-indicator {
+:host(:not([direction="vertical"])) .swc-Tabs-selectionIndicator {
   inset-block-end: 0;
   inset-inline-start: 0;
   inline-size: 100px;
@@ -82,7 +86,7 @@
   transform-origin: left center;
 }
 
-:host([direction="vertical"]) .selection-indicator {
+:host([direction="vertical"]) .swc-Tabs-selectionIndicator {
   inset-block-start: 0;
   inset-inline-start: 0;
   inline-size: token("border-width-200");
@@ -96,7 +100,7 @@
   pointer-events: none;
 }
 
-:host([disabled]) .selection-indicator {
+:host([disabled]) .swc-Tabs-selectionIndicator {
   background-color: token("disabled-border-color");
 }
 
@@ -106,12 +110,12 @@
 
 /* ── RTL ───────────────────────────────────────────────── */
 
-:host(:not([direction="vertical"]):dir(rtl)) .selection-indicator {
+:host(:not([direction="vertical"]):dir(rtl)) .swc-Tabs-selectionIndicator {
   transform-origin: right center;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .selection-indicator {
+  .swc-Tabs-selectionIndicator {
     transition-duration: 0ms;
   }
 }
@@ -119,12 +123,11 @@
 /* ── High contrast ─────────────────────────────────────── */
 
 @media (forced-colors: active) {
-  .selection-indicator {
-    /* stylelint-disable-next-line scale-unlimited/declaration-strict-value */
+  .swc-Tabs-selectionIndicator {
     background-color: Highlight;
   }
 
-  :host([disabled]) .selection-indicator {
+  :host([disabled]) .swc-Tabs-selectionIndicator {
     background-color: GrayText;
   }
 

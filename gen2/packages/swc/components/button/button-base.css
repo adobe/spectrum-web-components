@@ -28,6 +28,13 @@
   box-sizing: border-box;
 }
 
+/* @global-exclude: only the custom element host needs this; in the global stylesheet it would become an unused --hidden modifier class */
+:host([hidden]) {
+  display: none;
+}
+
+/* @global-exclude-end */
+
 .swc-Button {
   -webkit-tap-highlight-color: transparent;
   display: inline-flex;

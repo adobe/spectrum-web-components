@@ -22,6 +22,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 /* ── Base wrapper, default (medium) size ─────────── */
 
 .swc-Dropzone {

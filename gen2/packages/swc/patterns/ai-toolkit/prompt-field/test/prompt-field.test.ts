@@ -1973,7 +1973,7 @@ export const DragAndDropTest: Story = {
       async () => {
         el.dispatchEvent(makeDragEvent('dragover', makeFileDataTransfer()));
         await el.updateComplete;
-        expect(outerBorder?.classList.contains('dragged')).toBe(true);
+        expect(outerBorder?.classList.contains('is-dragged')).toBe(true);
 
         const box = el.shadowRoot?.querySelector('.swc-PromptField-box');
         const gloss = el.shadowRoot?.querySelector('.swc-PromptField-gloss');
@@ -1997,7 +1997,7 @@ export const DragAndDropTest: Story = {
 
         el.generating = true;
         await el.updateComplete;
-        expect(outerBorder?.classList.contains('dragged')).toBe(true);
+        expect(outerBorder?.classList.contains('is-dragged')).toBe(true);
         expect(getComputedStyle(box!).outlineStyle).toBe('solid');
       }
     );
@@ -2007,10 +2007,10 @@ export const DragAndDropTest: Story = {
       async () => {
         el.dispatchEvent(makeDragEvent('dragleave'));
         await waitFor(() =>
-          expect(outerBorder?.classList.contains('dragged')).toBe(false)
+          expect(outerBorder?.classList.contains('is-dragged')).toBe(false)
         );
         await el.updateComplete;
-        expect(outerBorder?.classList.contains('dragged')).toBe(false);
+        expect(outerBorder?.classList.contains('is-dragged')).toBe(false);
       }
     );
 
@@ -2037,7 +2037,7 @@ export const DragAndDropTest: Story = {
 
         expect(detail?.files.length).toBe(1);
         expect(detail?.files[0].name).toBe('hello.txt');
-        expect(outerBorder?.classList.contains('dragged')).toBe(false);
+        expect(outerBorder?.classList.contains('is-dragged')).toBe(false);
       }
     );
 
@@ -2074,7 +2074,7 @@ export const DragAndDropTest: Story = {
       await el.updateComplete;
 
       expect(event.dataTransfer?.dropEffect).toBe('none');
-      expect(outerBorder?.classList.contains('dragged')).toBe(false);
+      expect(outerBorder?.classList.contains('is-dragged')).toBe(false);
     });
 
     await step('disabled field rejects the drag entirely', async () => {
@@ -2086,14 +2086,14 @@ export const DragAndDropTest: Story = {
       await el.updateComplete;
 
       expect(event.dataTransfer?.dropEffect).toBe('none');
-      expect(outerBorder?.classList.contains('dragged')).toBe(false);
+      expect(outerBorder?.classList.contains('is-dragged')).toBe(false);
 
       el.disabled = false;
       await el.updateComplete;
 
       el.dispatchEvent(makeDragEvent('dragover', makeFileDataTransfer()));
       await el.updateComplete;
-      expect(outerBorder?.classList.contains('dragged')).toBe(true);
+      expect(outerBorder?.classList.contains('is-dragged')).toBe(true);
 
       let fired = false;
       el.addEventListener('swc-prompt-field-drop', () => (fired = true), {
@@ -2105,7 +2105,7 @@ export const DragAndDropTest: Story = {
       await el.updateComplete;
 
       expect(fired).toBe(false);
-      expect(outerBorder?.classList.contains('dragged')).toBe(false);
+      expect(outerBorder?.classList.contains('is-dragged')).toBe(false);
     });
   },
 };

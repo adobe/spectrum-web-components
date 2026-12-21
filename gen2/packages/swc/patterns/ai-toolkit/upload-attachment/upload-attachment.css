@@ -23,6 +23,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 /* Figma focus-order spec (node 243-9156, §9): thumbnail and Close button use a
  * dedicated ring color, distinct from the S2 default ring used elsewhere in the
  * strip (chevrons, textarea, Add/Send). No matching design token exists yet.

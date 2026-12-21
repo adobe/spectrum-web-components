@@ -75,7 +75,7 @@ export class Tabs extends TabsBase {
     return html`
       <div
         role="tablist"
-        class="tablist"
+        class="swc-Tabs-tablist"
         aria-label=${this.accessibleLabel || nothing}
         aria-orientation=${ifDefined(
           this.resolvedDirection === 'vertical' ? 'vertical' : undefined
@@ -86,9 +86,9 @@ export class Tabs extends TabsBase {
       >
         <slot @slotchange=${this.handleTabSlotChange}></slot>
         <div
-          class="selection-indicator ${this.shouldAnimate
+          class="swc-Tabs-selectionIndicator ${this.shouldAnimate
             ? ''
-            : 'first-position'}"
+            : 'swc-Tabs-selectionIndicator--firstPosition'}"
           style=${this.selectionIndicatorStyle}
           role="presentation"
         ></div>

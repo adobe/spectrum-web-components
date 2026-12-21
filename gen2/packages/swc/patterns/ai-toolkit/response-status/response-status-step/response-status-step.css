@@ -23,6 +23,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 :host(:last-of-type) {
   animation:
     swc-response-status-step-enter-opacity 650ms cubic-bezier(0.45, 0, 0.4, 1),

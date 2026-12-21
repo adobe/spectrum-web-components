@@ -25,6 +25,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 /* ── Outer wrapper — status + body + suggestions ─── */
 
 .swc-SystemMessage {

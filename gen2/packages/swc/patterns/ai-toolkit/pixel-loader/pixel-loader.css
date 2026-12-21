@@ -20,6 +20,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 .swc-PixelLoader {
   /* Size is not a public attribute; consumers override the rendered size by
      setting the --swc-pixel-loader-size custom property in their own CSS. */
