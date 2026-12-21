@@ -63,7 +63,7 @@
   margin-inline-end: var(--_swc-menu-item-gap);
 }
 
-:where(.swc-MenuItem:has(.swc-MenuItem-content--hasThumbnail:not(.swc-MenuItem-content--hasDescription))) .swc-MenuItem-selection {
+:where(.swc-MenuItem:has(.swc-MenuItem-content--hasThumbnail)) .swc-MenuItem-selection {
   align-self: center;
   margin-block-start: 0;
 }
