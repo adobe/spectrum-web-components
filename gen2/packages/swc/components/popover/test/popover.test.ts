@@ -599,10 +599,12 @@ export const CloseDuringEntranceKeepsPositionTest: Story = {
           }
         }
         const visibleFrames = frames.filter(({ opacity }) => opacity > 0);
+        // Without the CSS `overlay` property (Firefox, WebKit), the surface
+        // leaves the top layer at once, so only Chromium renders a fade-out.
         expect(
-          visibleFrames.length,
-          'the surface was still fading out after the close'
-        ).toBeGreaterThan(0);
+          visibleFrames.length > 0,
+          'the surface fades out after the close where CSS overlay is supported'
+        ).toBe(CSS.supports('overlay', 'auto'));
         expect(
           visibleFrames.filter(({ translate }) => translate === ''),
           'every visible frame keeps its position'
