@@ -27,7 +27,7 @@ import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 import '@adobe/spectrum-wc/components/menu-item-checkbox/swc-menu-item-checkbox.js';
 
-import meta from '../stories/menu-item-checkbox.stories.js';
+import meta, { Selection } from '../stories/menu-item-checkbox.stories.js';
 
 export default {
   ...meta,
@@ -600,6 +600,48 @@ export const ScrollCheckedIntoViewAndSpaceCloseGuardTest: Story = {
         );
 
         document.dispatchEvent(keyEvent('keyup', ' '));
+      }
+    );
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Selection story live summary
+// ──────────────────────────────────────────────────────────────
+
+export const SelectionStorySummaryTest: Story = {
+  ...Selection,
+  play: async ({ canvasElement, step }) => {
+    const trigger = await getComponent(
+      canvasElement,
+      '#checkbox-selection-trigger'
+    );
+    const items = await getCheckboxItems(canvasElement);
+    const output = canvasElement.querySelector(
+      '[data-selection-output]'
+    ) as HTMLElement;
+
+    await userEvent.click(trigger);
+
+    await step(
+      'updates summary synchronously when checking a second row',
+      async () => {
+        await userEvent.click(items[1]);
+        expect(
+          output.textContent?.trim(),
+          'summary includes both Show rulers and Show grid immediately on change'
+        ).toBe('Current selection: Show rulers, Show grid');
+      }
+    );
+
+    await step(
+      'updates summary synchronously when unchecking the first row',
+      async () => {
+        await userEvent.click(items[0]);
+        expect(
+          output.textContent?.trim(),
+          'summary drops Show rulers and shows only Show grid immediately on change'
+        ).toBe('Current selection: Show grid');
       }
     );
   },

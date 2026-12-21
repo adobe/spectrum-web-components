@@ -152,10 +152,11 @@ export const Selection: Story = {
         return;
       }
       const selected = Array.from(
-        menu.querySelectorAll<HTMLElement & { labelText?: string }>(
-          'swc-menu-item-checkbox[checked]'
-        )
+        menu.querySelectorAll<
+          HTMLElement & { checked?: boolean; labelText?: string }
+        >('swc-menu-item-checkbox')
       )
+        .filter((item) => item.checked)
         .map((item) => item.labelText || item.textContent?.trim() || '')
         .filter(Boolean);
       output.textContent = `Current selection: ${selected.length > 0 ? selected.join(', ') : 'none'}`;
