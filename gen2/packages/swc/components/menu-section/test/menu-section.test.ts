@@ -448,10 +448,16 @@ export const SizePropagationAndDynamicSlotTest: Story = {
       }
     );
 
+    const trigger = await getComponent<HTMLElement>(
+      canvasElement,
+      '#sec-size-trigger'
+    );
+    let added!: MenuItem;
+
     await step(
       'dynamically inserted item receives section size and joins roving focus',
       async () => {
-        const added = document.createElement('swc-menu-item') as MenuItem;
+        added = document.createElement('swc-menu-item') as MenuItem;
         const label = document.createElement('span');
         label.slot = 'label';
         label.textContent = 'PDF';
@@ -465,10 +471,6 @@ export const SizePropagationAndDynamicSlotTest: Story = {
           ).toBe('s')
         );
 
-        const trigger = await getComponent<HTMLElement>(
-          canvasElement,
-          '#sec-size-trigger'
-        );
         await userEvent.click(trigger);
         await waitFor(() =>
           expect(menu.open, 'clicking trigger should open menu').toBe(true)
@@ -485,6 +487,56 @@ export const SizePropagationAndDynamicSlotTest: Story = {
           document.activeElement,
           'ArrowDown should move focus to dynamically inserted item'
         ).toBe(added);
+      }
+    );
+
+    let third!: MenuItem;
+
+    await step(
+      'removing the currently focused row restores focus to a remaining row and keeps ArrowDown working',
+      async () => {
+        third = document.createElement('swc-menu-item') as MenuItem;
+        const label = document.createElement('span');
+        label.slot = 'label';
+        label.textContent = 'SVG';
+        third.append(label);
+        section.append(third);
+        await third.updateComplete;
+
+        added.remove();
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            'removing the focused row should move DOM focus to a remaining row'
+          ).toBe(item)
+        );
+
+        pressFromActiveRow('ArrowDown');
+        expect(
+          document.activeElement,
+          'ArrowDown should continue navigating remaining rows after focus repair'
+        ).toBe(third);
+      }
+    );
+
+    await step(
+      'removing the last remaining focused row closes the menu and restores trigger focus',
+      async () => {
+        item.remove();
+        third.remove();
+
+        await waitFor(() =>
+          expect(
+            menu.open,
+            'menu should close when the last remaining row is removed'
+          ).toBe(false)
+        );
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            'trigger should regain focus when menu closes after removing the last row'
+          ).toBe(trigger)
+        );
       }
     );
   },

@@ -745,9 +745,31 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this._interactiveElement?.focus({ preventScroll: true });
   };
 
+  private refreshNavigationAndRepairFocus(): void {
+    const focusedRowRemoved =
+      this.open &&
+      this._focusedRow !== null &&
+      !this.getMenuItems().includes(this._focusedRow) &&
+      !this.isFocusWithin();
+    this.focusNavigation.refresh();
+    if (!focusedRowRemoved) {
+      return;
+    }
+    this._focusedRow = null;
+    const nextRow = this.focusNavigation.getActiveItem();
+    if (nextRow) {
+      this.focusRowInSurface(nextRow);
+    } else {
+      // No eligible rows remain; close and return focus to the trigger so focus
+      // is not stranded on document.body.
+      this._hide();
+      this._interactiveElement?.focus({ preventScroll: true });
+    }
+  }
+
   private readonly handleSectionSlotChange = (event: Event): void => {
     event.stopPropagation();
-    this.focusNavigation.refresh();
+    this.refreshNavigationAndRepairFocus();
   };
 
   // Wired once for the connected lifetime; the handlers no-op when closed.
@@ -948,7 +970,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       ),
       DOCS_URL
     );
-    this.focusNavigation.refresh();
+    this.refreshNavigationAndRepairFocus();
     this._sizePropagation.propagate();
   }
 
@@ -1084,6 +1106,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this.stopObservingRowVisibility();
     this.clearTypeahead();
     this.clearActivationInput();
+    this._focusedRow = null;
     this._pendingInitialScrollRow = null;
     if (restoreFocusToTrigger) {
       this._interactiveElement?.focus({ preventScroll: true });
@@ -1159,6 +1182,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this.releaseActivationKeyNow();
     this.clearTypeahead();
     this.clearActivationInput();
+    this._focusedRow = null;
     this._pendingInitialScrollRow = null;
   }
 }
