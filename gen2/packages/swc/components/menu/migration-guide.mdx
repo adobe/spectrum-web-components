@@ -293,12 +293,13 @@ Menu items expose 19 public properties, covering part of the `--mod-menu-item-*`
 ## Checklist
 
 - [ ] Update imports
-- [ ] Rename all `<sp-menu>` to `<swc-menu>` and `<sp-menu-item>` to `<swc-menu-item>`
+- [ ] Rename all `<sp-menu>` to `<swc-menu>` and `<sp-menu-item>` to `<swc-menu-item>` (or `<swc-menu-item-radio>` in single-selection menus)
 - [ ] Author a button as the trigger and reference it via `for` or `triggerElement`
 - [ ] Move the accessible name from `label` to the trigger element
 - [ ] Move each item's text into a `label` slot, and rename `icon` slots to `visual` and `value` slots to `secondary`
 - [ ] Rename `<sp-menu-divider>` to `<swc-menu-separator>`, drop its `size`, and move it out of any menu group
 - [ ] Replace `close` event listeners with `swc-close`
-- [ ] Remove `active`, `focused`, `selected`, `value`, `no-wrap`, `has-submenu`, `open`, and `submenu` usage on items, and any `sp-menu-item-added` listeners
+- [ ] For `<sp-menu selects="single">`, drop `selects="single"`, replace `<sp-menu-item>` with `<swc-menu-item-radio>`, and rename `selected` to `checked`
+- [ ] Remove `active`, `focused`, `value`, `no-wrap`, `has-submenu`, `open`, and `submenu` usage on items (and `selected` on non-radio items), plus any `sp-menu-item-added` listeners
 - [ ] Remove any `--mod-menu-*` and `--mod-divider-*` overrides, and replace `--mod-menu-item-*` with `--swc-menu-item-*` where an equivalent exists
-- [ ] Hold off migrating menus that use selection, link items, or the mobile drilldown tray; none of these have shipped in Spectrum 2 yet
+- [ ] Hold off migrating menus that use multi-selection (`selects="multiple"` or `selects="inherit"`), link items, or the mobile drilldown tray; none of these have shipped in Spectrum 2 yet

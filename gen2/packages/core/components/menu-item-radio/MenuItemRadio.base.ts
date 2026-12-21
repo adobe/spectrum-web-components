@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { PropertyValues } from 'lit';
+import { PropertyDeclaration } from 'lit';
 
 import { MenuItemSelectableBase } from '../menu-item/MenuItemSelectable.base.js';
 
@@ -76,13 +76,16 @@ export abstract class MenuItemRadioBase extends MenuItemSelectableBase {
       return false;
     }
     this.checked = true;
-    this.uncheckSiblings();
     return true;
   }
 
-  protected override update(changedProperties: PropertyValues): void {
-    super.update(changedProperties);
-    if (changedProperties.has('checked') && this.checked) {
+  public override requestUpdate(
+    name?: PropertyKey,
+    oldValue?: unknown,
+    options?: PropertyDeclaration
+  ): void {
+    super.requestUpdate(name, oldValue, options);
+    if (name === 'checked' && this.checked && !oldValue) {
       this.uncheckSiblings();
     }
   }

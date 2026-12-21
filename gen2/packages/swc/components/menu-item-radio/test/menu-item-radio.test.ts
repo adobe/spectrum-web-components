@@ -192,6 +192,51 @@ export const DefaultsAndSemanticsTest: Story = {
     );
 
     await step(
+      'batched synchronous programmatic checked assignments preserve the last selection',
+      async () => {
+        const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+        const first = document.createElement(
+          'swc-menu-item-radio'
+        ) as MenuItemRadio;
+        const firstLabel = document.createElement('span');
+        firstLabel.slot = 'label';
+        firstLabel.textContent = 'First';
+        first.append(firstLabel);
+
+        const second = document.createElement(
+          'swc-menu-item-radio'
+        ) as MenuItemRadio;
+        const secondLabel = document.createElement('span');
+        secondLabel.slot = 'label';
+        secondLabel.textContent = 'Second';
+        second.append(secondLabel);
+
+        menu.append(first, second);
+        await Promise.all([first.updateComplete, second.updateComplete]);
+
+        first.checked = true;
+        second.checked = true;
+        await Promise.all([first.updateComplete, second.updateComplete]);
+
+        expect(first.checked, 'earlier batched item is unchecked').toBe(false);
+        expect(
+          first.getAttribute('aria-checked'),
+          'earlier batched item aria-checked'
+        ).toBe('false');
+        expect(second.checked, 'later batched item remains checked').toBe(true);
+        expect(
+          second.getAttribute('aria-checked'),
+          'later batched item aria-checked'
+        ).toBe('true');
+
+        first.remove();
+        second.remove();
+        items[1].checked = true;
+        await items[1].updateComplete;
+      }
+    );
+
+    await step(
       'moving an already-rendered checked item into another menu reconciles mutual exclusion',
       async () => {
         const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
