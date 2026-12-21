@@ -41,6 +41,7 @@ See [Step 2](../02_factor-rendering-out-of-1st-gen-component.md) and [Step 3](..
 - [ ] SWC class extends the core base (e.g. `extends BadgeBase`).
 - [ ] SWC class declares `tagName`, and `dependencies` lists every SWC element it renders or requires.
 - [ ] Imports resolve; build passes with minimal or stub implementation.
+- [ ] `yarn validate:exports` and `yarn validate:package-specifiers` pass.
 
 ## Common problems and solutions
 

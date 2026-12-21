@@ -42,6 +42,7 @@ For templates, `render()`, icons (inline SVG), and detailed examples, see [Step 
 - [ ] Follows the [full migration steps](../../../../../02_style-guide/01_css/04_spectrum-swc-migration.md).
 - [ ] Adheres to the [component styling guidelines](../../../../../02_style-guide/01_css/01_component-css.md).
 - [ ] **gen2 CSS passes stylelint:** No errors or warnings in the component’s `.css` file (run `LINT_PATH=gen2/packages/swc/components/[component] yarn lint:styles`).
+- [ ] `yarn validate:cssprops` passes: every `--swc-*` custom property the CSS reads is documented with `@cssprop`, and every private property is set and read.
 
 ## Common problems and solutions
 
