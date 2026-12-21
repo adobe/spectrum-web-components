@@ -30,9 +30,9 @@
  * - every JavaScript export lists the `source` condition first, pointing at a
  *   TypeScript file (or pattern) that exists, so TypeScript, Vite, Vitest, and
  *   Storybook resolve the same subpaths consumers do;
- * - every JavaScript export of core, which has a development build, lists a
- *   `development` condition before `import` that points at the `*.dev.js`
- *   twin of its production file;
+ * - every JavaScript export of core and swc, which have a development build,
+ *   lists a `development` condition before `import` (or `default`) that
+ *   points at the `*.dev.js` twin of its production file;
  * - the lifecycle scripts that strip `source` before packing are in place.
  */
 
@@ -59,7 +59,10 @@ import {
 const BACKUP = 'package.json.backup';
 const DEVELOPMENT_CONDITION = 'development';
 /** Packages built twice, with `*.dev.js` files for the `development` condition. */
-export const DEV_BUILD_PACKAGES = new Set(['@adobe/spectrum-wc-core']);
+export const DEV_BUILD_PACKAGES = new Set([
+  '@adobe/spectrum-wc-core',
+  '@adobe/spectrum-wc',
+]);
 const SCRIPT = 'node ../../../scripts/package-exports.js';
 export const LIFECYCLE_SCRIPTS = {
   prepack: `${SCRIPT} prepack`,
@@ -101,12 +104,13 @@ export function checkPackage({ name, dir, pkg, root = repoRoot }) {
       const production = resolveExport({ '.': target }, '.', ['import']);
       const expected = production.replace(/\.js$/, '.dev.js');
       const index = conditions.indexOf(DEVELOPMENT_CONDITION);
+      const runtime = 'import' in target ? 'import' : 'default';
       if (
         target[DEVELOPMENT_CONDITION] !== expected ||
-        index > conditions.indexOf('import')
+        index > conditions.indexOf(runtime)
       ) {
         problems.push(
-          `\`exports["${key}"]\` must list \`"${DEVELOPMENT_CONDITION}": "${expected}"\` before \`import\`.`
+          `\`exports["${key}"]\` must list \`"${DEVELOPMENT_CONDITION}": "${expected}"\` before \`${runtime}\`.`
         );
       }
     }

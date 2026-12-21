@@ -87,11 +87,22 @@ const sourceFiles = (pattern: string, options: { ignore?: string[] } = {}) =>
 const barrels = (pattern: string) =>
   sourceFiles(pattern).filter((file) => existsSync(file.replace(/\.ts$/, '')));
 
-export default defineConfig(async ({ command }) => {
+// `yarn build` runs two library builds into `dist/`, as core does. The default
+// (production) build replaces `process.env.NODE_ENV` with "production", so
+// dev-mode warning calls and their messages are removed and the output never
+// references `process`. `--mode development` then adds `*.dev.js` files that
+// keep them, and the `development` export condition selects them. Storybook
+// (its CLI sets `STORYBOOK`) and Vitest keep `process.env.NODE_ENV` as is.
+export default defineConfig(async ({ command, mode }) => {
   const isBuild = command === 'build';
+  const libBuild = isBuild && !process.env.STORYBOOK;
+  const development = libBuild && mode === 'development';
+  const suffix = development ? '.dev' : '';
   const buildOnlyPlugins: PluginOption[] = [];
 
-  if (isBuild) {
+  // The development build only adds `*.dev.js` files; the stylesheets,
+  // declarations, and global element CSS come from the production build.
+  if (isBuild && !development) {
     const { default: dts } = await import('vite-plugin-dts');
     buildOnlyPlugins.push(
       processStylesheets(),
@@ -118,13 +129,26 @@ export default defineConfig(async ({ command }) => {
   }
 
   const config: UserConfig = {
+    ...(libBuild
+      ? {
+          define: {
+            'process.env.NODE_ENV': JSON.stringify(
+              development ? 'development' : 'production'
+            ),
+          },
+        }
+      : {}),
     plugins: [
-      globalElementCSS({
-        elements: [
-          { component: 'button', textElements: ['label'] },
-          { component: 'action-button', textElements: ['label'] },
-        ],
-      }),
+      ...(development
+        ? []
+        : [
+            globalElementCSS({
+              elements: [
+                { component: 'button', textElements: ['label'] },
+                { component: 'action-button', textElements: ['label'] },
+              ],
+            }),
+          ]),
       litCss({
         exclude: [
           './stylesheets/*.css',
@@ -204,15 +228,16 @@ export default defineConfig(async ({ command }) => {
           // same-named `.ts` module (which would yield `<name>2.js`).
           entryFileNames: ({ facadeModuleId }) =>
             facadeModuleId?.split('?')[0].endsWith('.css')
-              ? '[name].css.js'
-              : '[name].js',
-          chunkFileNames: '[name].js',
+              ? `[name].css${suffix}.js`
+              : `[name]${suffix}.js`,
+          chunkFileNames: `[name]${suffix}.js`,
         },
       },
       target: 'es2018',
       cssMinify: 'esbuild',
       sourcemap: true,
-      emptyOutDir: true,
+      // The development build runs second and adds to the production output.
+      emptyOutDir: !development,
       outDir: 'dist',
     },
     resolve: {
