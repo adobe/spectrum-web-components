@@ -16,7 +16,12 @@ import { property } from 'lit/decorators.js';
 import { ActionGroupBase } from '@adobe/spectrum-wc-core/components/action-group/ActionGroup.base.js';
 import { type ActionGroupStaticColor } from '@adobe/spectrum-wc-core/components/action-group/ActionGroup.types.js';
 import { FocusgroupNavigationController } from '@adobe/spectrum-wc-core/controllers.js';
-import { resolveEnum, validateEnum } from '@adobe/spectrum-wc-core/utils.js';
+import {
+  constructorOf,
+  docsUrl,
+  resolveEnum,
+  validateEnum,
+} from '@adobe/spectrum-wc-core/utils.js';
 
 import styles from './action-group.css';
 
@@ -203,10 +208,9 @@ export class ActionGroup extends ActionGroupBase {
     // `static-color` is optional; unset means children render their default.
     if (this.staticColor) {
       validateEnum(this, {
-        prop: 'static-color',
-        value: this.staticColor,
-        valid: (this.constructor as typeof ActionGroup).STATIC_COLORS,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-action-group--docs',
+        property: 'staticColor',
+        valid: constructorOf(this, ActionGroup).STATIC_COLORS,
+        url: docsUrl('components-action-group'),
       });
     }
     super.update(changed);
@@ -241,8 +245,7 @@ export class ActionGroup extends ActionGroupBase {
   private get resolvedStaticColor(): ActionGroupStaticColor | undefined {
     return resolveEnum(
       this.staticColor,
-      (this.constructor as typeof ActionGroup)
-        .STATIC_COLORS as readonly ActionGroupStaticColor[],
+      constructorOf(this, ActionGroup).STATIC_COLORS,
       undefined
     );
   }

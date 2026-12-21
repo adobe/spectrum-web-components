@@ -34,6 +34,9 @@ import styles from './menu-separator.css';
 export class MenuSeparator extends MenuSeparatorBase {
   public static override readonly tagName = 'swc-menu-separator';
 
+  /** @internal */
+  static override readonly docsSlug = 'components-menu-menu-separator';
+
   // ──────────────────────────────
   //     RENDERING & STYLING
   // ──────────────────────────────

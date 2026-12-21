@@ -15,10 +15,7 @@ import { property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
 import { MeterBase } from '@adobe/spectrum-wc-core/components/meter/Meter.base.js';
-import {
-  METER_VARIANTS,
-  type MeterVariant,
-} from '@adobe/spectrum-wc-core/components/meter/Meter.types.js';
+import { type MeterVariant } from '@adobe/spectrum-wc-core/components/meter/Meter.types.js';
 import { stringAttribute } from '@adobe/spectrum-wc-core/utils.js';
 
 import sharedStyles from '../../stylesheets/_lit-styles/linear-progress-base.css';
@@ -58,11 +55,6 @@ export class Meter extends MeterBase {
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────
-
-  /**
-   * @internal
-   */
-  static override readonly VARIANTS = METER_VARIANTS;
 
   // Re-declare so the `reflect: true` setting from the base is honored on
   // the concrete element class (ES2022 class-field semantics).

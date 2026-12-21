@@ -48,6 +48,9 @@ import styles from './system-message.css';
 export class SystemMessage extends SpectrumElement {
   public static override readonly tagName = 'swc-system-message';
 
+  /** @internal */
+  static override readonly docsSlug = 'patterns-ai-toolkit-system-message';
+
   public static override get styles(): CSSResultArray {
     return [styles];
   }
