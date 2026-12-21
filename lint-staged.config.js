@@ -31,6 +31,7 @@ export default {
   '{1st-gen,gen2}/.changeset/*.md': [
     'node 1st-gen/scripts/escape-changelog-tags.js',
   ],
+  '*.{md,mdx}': ['node scripts/lint-prose.js'],
   '!(*.css|*.ts|*.tsx)': [
     'prettier --cache --no-error-on-unmatched-pattern --ignore-unknown --log-level silent --write',
   ],

@@ -43,7 +43,7 @@ export interface DragAndDropControllerOptions {
    */
   shouldAccept?: (event: DragEvent) => boolean;
 
-  /** Called once when an accepted drag enters — not on every `dragover` tick. Set `isDragged`'s backing flag to `true` here. */
+  /** Called once when an accepted drag enters, not on every `dragover` tick. Set `isDragged`'s backing flag to `true` here. */
   onDragEnter?: (event: DragEvent) => void;
 
   /** Called once the accepted drag leaves or becomes rejected. Set `isDragged`'s backing flag to `false` here. */

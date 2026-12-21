@@ -16,7 +16,8 @@
  * It wraps `@changesets/changelog-github`, which still renders every entry
  * (PR link, commit link, body), and only changes how the entries of one
  * release are laid out: entries whose first line names a component
- * (`**fix(menu):**`, `fix(menu):`, `` `Menu` — ``, or `**Menu** —`) are nested
+ * (`**fix(menu):**`, `fix(menu):`, `` `Menu`: ``, or `**Menu**:`; older entries
+ * may use a dash instead of the colon) are nested
  * under `- **menu**:`, sorted alphabetically. Other entries stay ungrouped,
  * after the groups, in their original order.
  *
