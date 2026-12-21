@@ -119,6 +119,7 @@ export const AccessibleLabelMutationTest: Story = {
     <swc-close-button accessible-label="Close"></swc-close-button>
   `,
   parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'],
     // reason: the play clears accessible-label, leaving the button unnamed, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
@@ -170,6 +171,7 @@ export const LightDomTextIgnoredTest: Story = {
     <swc-close-button>Dismiss</swc-close-button>
   `,
   parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'],
     // reason: light DOM text with no accessible-label, which the button ignores, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
@@ -194,6 +196,7 @@ export const LightDomTextIgnoredTest: Story = {
 };
 
 export const InvalidSizeTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-close-button size="XL" accessible-label="Close"></swc-close-button>
@@ -406,6 +409,7 @@ export const MissingAccessibleLabelWarningTest: Story = {
     <swc-close-button></swc-close-button>
   `,
   parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'],
     // reason: a close button with no accessible-label, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },

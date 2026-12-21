@@ -11,8 +11,7 @@
  */
 
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
-import { gotoStory } from '@swc-test-helpers/playwright';
+import { expect, gotoStory, test } from '@swc-test-helpers/playwright';
 
 const contrastRatio = (foreground: string, background: string): number => {
   const read = (color: string): [number, number, number, number] => {

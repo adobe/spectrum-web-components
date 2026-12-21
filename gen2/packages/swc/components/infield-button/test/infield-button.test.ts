@@ -210,6 +210,7 @@ export const AccessibleLabelTest: Story = {
     </swc-infield-button>
   `,
   parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'],
     // reason: an icon-only button that starts and ends with no accessible-label, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
@@ -533,6 +534,7 @@ export const IconOnlyMissingLabelWarningTest: Story = {
     </swc-infield-button>
   `,
   parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'],
     // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },

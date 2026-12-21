@@ -175,6 +175,7 @@ export const ConflictingLabelSources: Story = {
   `,
   tags: ['behaviors'],
   parameters: {
+    expectedWarnings: ['SWC-ATTRIBUTE-CONFLICT'],
     a11y: {
       // reason: same axe-core / ariaLabelledByElements limitation as
       // `NameSourcePrecedence` above. These hosts resolve their accessible
@@ -268,6 +269,12 @@ export const OtherDevWarnings: Story = {
   `,
   tags: ['behaviors'],
   parameters: {
+    expectedWarnings: [
+      'SWC-ACCESSIBLE-NAME-MISSING',
+      'SWC-ACCESSIBLE-NAME-PLACEHOLDER',
+      'SWC-ATTRIBUTE-IGNORED',
+      'SWC-IDREF-UNRESOLVED',
+    ],
     a11y: {
       // reason: each example intentionally triggers a `LabellingMixin`
       // dev-mode warning, so axe-core's "Form element does not have a label"

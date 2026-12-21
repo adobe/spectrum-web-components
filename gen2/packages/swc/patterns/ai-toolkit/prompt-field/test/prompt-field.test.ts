@@ -45,6 +45,8 @@ export default {
   parameters: {
     ...meta.parameters,
     docs: { disable: true, page: null },
+    // Most fixtures leave the legal slot empty to keep the markup short.
+    expectedWarnings: ['SWC-SLOT-REQUIRED'],
   },
   tags: ['!autodocs', 'dev'],
 } as Meta;

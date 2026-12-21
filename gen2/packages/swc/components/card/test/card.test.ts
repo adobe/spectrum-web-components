@@ -85,6 +85,7 @@ export const DefaultsTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const PropertyMutationTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ATTRIBUTE-IGNORED'] },
   render: () => html`
     <swc-card></swc-card>
   `,
@@ -540,6 +541,7 @@ export const XsMergedLayoutTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const TitleAsLinkClickProxyTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ATTRIBUTE-IGNORED'] },
   render: () => html`
     <swc-card title-as-link></swc-card>
   `,
@@ -597,6 +599,7 @@ export const TitleAsLinkClickProxyTest: Story = {
 };
 
 export const ActionsSizePropagationTest: Story = {
+  parameters: { expectedWarnings: ['SWC-SLOT-CONTENT-INVALID'] },
   render: () => html`
     <swc-card size="l">
       <button slot="actions" type="button">Edit</button>

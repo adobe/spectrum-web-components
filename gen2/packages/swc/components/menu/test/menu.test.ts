@@ -512,6 +512,12 @@ export const TriggerSwapClearsOldAriaTest: Story = {
 };
 
 export const ForIdNotFoundWarningTest: Story = {
+  parameters: {
+    expectedWarnings: ['SWC-IDREF-UNRESOLVED'],
+    invariants: {
+      disable: { 'INV-IDREF': 'Tests a for ID that resolves to nothing.' },
+    },
+  },
   render: () => html`
     <swc-menu for="does-not-exist">${defaultItems}</swc-menu>
   `,

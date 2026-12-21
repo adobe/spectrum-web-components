@@ -116,6 +116,7 @@ export const OverviewTest: Story = {
 
 export const PropertyMutationTest: Story = {
   ...Overview,
+  parameters: { expectedWarnings: ['SWC-ATTRIBUTE-CONFLICT'] },
   play: async ({ canvasElement, step }) => {
     const button = await getComponent<Button>(canvasElement, 'swc-button');
 
@@ -311,6 +312,7 @@ export const PendingAriaAttributesTest: Story = {
 };
 
 export const InvalidSizeTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-button size="M">Uppercase</swc-button>
@@ -955,6 +957,7 @@ export const StaticColorUnsupportedVariantWarningTest: Story = {
 };
 
 export const PendingAndDisabledWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ATTRIBUTE-CONFLICT'] },
   render: () => html`
     <swc-button pending disabled>Label</swc-button>
   `,
@@ -988,6 +991,7 @@ export const IconOnlyMissingLabelWarningTest: Story = {
     </swc-button>
   `,
   parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'],
     // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },

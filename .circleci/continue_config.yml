@@ -407,6 +407,9 @@ jobs:
   # Build the ci-a11y Storybook once; the ARIA snapshot job attaches it. Uses the
   # prebuilt gen2 CEM from build-gen2 and skips contributor-docs generation
   # (unused in ci-a11y mode).
+  # It builds with NODE_ENV=development so dev mode stays in: the Playwright
+  # specs fail on undeclared dev warnings and broken invariants, and need those
+  # checks.
   build-gen2-storybook:
     executor: node
     steps:
@@ -414,7 +417,7 @@ jobs:
       - run:
           name: Build gen2 Storybook (ARIA snapshots — ci-a11y mode)
           command: |
-            NODE_ENV=production SWC_STORYBOOK_MODE=ci-a11y yarn workspace @adobe/spectrum-wc exec storybook build
+            NODE_ENV=development SWC_STORYBOOK_MODE=ci-a11y yarn workspace @adobe/spectrum-wc exec storybook build
       - persist_to_workspace:
           root: .
           paths:

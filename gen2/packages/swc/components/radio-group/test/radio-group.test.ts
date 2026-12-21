@@ -211,6 +211,13 @@ export const GroupLabelWiringTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const GroupLabelLifecycleTest: Story = {
+  parameters: {
+    expectedWarnings: [
+      'SWC-ACCESSIBLE-NAME-MISSING',
+      'SWC-ATTRIBUTE-CONFLICT',
+      'SWC-IDREF-UNRESOLVED',
+    ],
+  },
   render: () => html`
     <div>
       <span id="dynamic-radio-label">External label</span>

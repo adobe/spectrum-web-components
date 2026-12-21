@@ -586,6 +586,7 @@ export const DecorativeToggleRemovesAppliedAltTest: Story = {
     <swc-thumbnail decorative><img src="a.png" /></swc-thumbnail>
   `,
   parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'],
     // reason: the play unsets decorative, leaving the img with no alt, so axe's `image-alt` fails by design.
     a11y: { test: 'todo' },
   },

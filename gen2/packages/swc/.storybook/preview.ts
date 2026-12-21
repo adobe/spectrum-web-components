@@ -20,6 +20,10 @@ import { withLanguageWrapper } from './decorators/language.js';
 import { withStaticColorPlayground } from './decorators/static-color-playground.js';
 import DocumentTemplate from './DocumentTemplate.mdx';
 import { renderFromArgs } from './helpers/render-from-args.js';
+import {
+  storyChecksAfterEach,
+  storyChecksBeforeEach,
+} from './helpers/story-checks.js';
 import { FontLoader } from './loaders/font-loader.js';
 import { transformDocsSource } from './utils/docs-source-transform.js';
 import { settleAnimations } from './utils/settle-animations.js';
@@ -218,9 +222,13 @@ const preview = {
   // each Storybook upgrade.
   tags: ['!autodocs', '!dev'],
   loaders: [FontLoader],
-  // Runs before addon-a11y's axe scan (Storybook runs afterEach hooks in
-  // reverse), so axe never measures an overlay or transition mid-fade.
-  afterEach: [settleAnimations],
+  // Fail a story on an undeclared dev warning or a broken dev-mode invariant.
+  // See `helpers/story-checks.ts` and the dev mode warnings guide.
+  beforeEach: [storyChecksBeforeEach],
+  // Storybook runs afterEach hooks in reverse: animations settle first, so
+  // axe (addon-a11y) and the story checks never measure an overlay or
+  // transition mid-fade.
+  afterEach: [storyChecksAfterEach, settleAnimations],
 };
 
 export default preview;
