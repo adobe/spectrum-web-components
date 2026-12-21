@@ -205,10 +205,15 @@ async function collect() {
   const uncollected = SEARCH_ROOTS.flatMap((pattern) =>
     globSync(pattern, {
       cwd: ROOT,
+      // Vitest browser mode saves failure screenshots under
+      // `__screenshots__/<test file name>/`, so skip that folder too.
       exclude: (name) =>
-        ['node_modules', 'dist', 'storybook-static'].includes(
-          path.basename(typeof name === 'string' ? name : name.name)
-        ),
+        [
+          'node_modules',
+          'dist',
+          'storybook-static',
+          '__screenshots__',
+        ].includes(path.basename(typeof name === 'string' ? name : name.name)),
     })
   )
     .filter((file) => TEST_FILE.test(file))
