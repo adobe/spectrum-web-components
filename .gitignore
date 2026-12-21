@@ -187,3 +187,7 @@ gen2/packages/icons/icon-source/*.svg
 # StrykerJS mutation testing (gen2/packages/swc)
 .stryker-tmp/
 gen2/packages/swc/reports/mutation/
+
+# Agent eval results and transcripts (evals/run.mjs)
+evals/results/
+!evals/lib/
