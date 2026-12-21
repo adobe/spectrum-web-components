@@ -146,7 +146,16 @@ async function vitestFiles(directory) {
   const name = JSON.parse(
     readFileSync(path.join(ROOT, directory, 'package.json'), 'utf8')
   ).name;
-  return JSON.parse(stdout.slice(stdout.indexOf('['))).map((entry) => ({
+  // Storybook can log warnings to stdout first, some with ANSI color codes
+  // such as `\u001b[34m`, so the list starts at the first line that opens a
+  // JSON array.
+  const start = stdout.search(/^\[\s*[{\]]/m);
+  if (start === -1) {
+    throw new Error(
+      `No JSON file list in the output of vitest list:\n${stdout}`
+    );
+  }
+  return JSON.parse(stdout.slice(start)).map((entry) => ({
     file: path.relative(ROOT, entry.file),
     // Browser projects are named `<project> (<browser>)`.
     project: entry.projectName
