@@ -2520,6 +2520,45 @@ export const KeyboardPressedStateTest: Story = {
     );
 
     await step(
+      'disabling and re-enabling or reconnecting mid-press disarms Space activation',
+      async () => {
+        group.selected = '';
+        await group.updateComplete;
+        await enabled.updateComplete;
+
+        enabled.focus();
+        enabled.dispatchEvent(keyEvent('keydown', ' '));
+        expect(enabled.matches(':state(pressed)')).toBe(true);
+
+        enabled.disabled = true;
+        await enabled.updateComplete;
+        expect(enabled.matches(':state(pressed)')).toBe(false);
+
+        enabled.disabled = false;
+        await enabled.updateComplete;
+        enabled.dispatchEvent(keyEvent('keyup', ' '));
+        expect(
+          enabled.checked,
+          'disabling mid-press disarms Space activation on release'
+        ).toBe(false);
+
+        enabled.focus();
+        enabled.dispatchEvent(keyEvent('keydown', ' '));
+        expect(enabled.matches(':state(pressed)')).toBe(true);
+
+        enabled.remove();
+        group.append(enabled);
+        await group.updateComplete;
+        await enabled.updateComplete;
+        enabled.dispatchEvent(keyEvent('keyup', ' '));
+        expect(
+          enabled.checked,
+          'disconnecting mid-press disarms Space activation on release'
+        ).toBe(false);
+      }
+    );
+
+    await step(
       'connected-upgrade radios show :state(pressed) and activate on Space',
       async () => {
         const tagName = `upgrade-radio-${Math.random().toString(36).slice(2, 8)}`;

@@ -35,10 +35,29 @@ class TestSpaceOnlyPressHost extends LitElement {
   @property({ type: Boolean, reflect: true })
   public locked = false;
 
+  public cancelCount = 0;
+
   public readonly internals = this.attachInternals();
   public readonly press = new PressController(this, this.internals, {
     keys: [' '],
     isDisabled: () => this.locked,
+    onCancel: () => {
+      this.cancelCount += 1;
+    },
+  });
+
+  protected override render() {
+    return html`
+      <button id="shadow-child" type="button">Shadow child</button>
+      <slot></slot>
+    `;
+  }
+}
+
+class TestLetterPressHost extends LitElement {
+  public readonly internals = this.attachInternals();
+  public readonly press = new PressController(this, this.internals, {
+    keys: ['a'],
   });
 
   protected override render() {
@@ -54,6 +73,10 @@ if (!customElements.get('test-press-host')) {
 
 if (!customElements.get('test-space-only-press-host')) {
   customElements.define('test-space-only-press-host', TestSpaceOnlyPressHost);
+}
+
+if (!customElements.get('test-letter-press-host')) {
+  customElements.define('test-letter-press-host', TestLetterPressHost);
 }
 
 function keyEvent(
@@ -312,6 +335,9 @@ export const CustomOptionsAndNestedTargetTest: Story = {
         expect(host.press.pressed, 'Space triggers pressed').toBe(true);
         host.dispatchEvent(keyEvent('keyup', ' '));
         expect(host.press.pressed).toBe(false);
+        expect(host.cancelCount, 'normal keyup does not invoke onCancel').toBe(
+          0
+        );
       }
     );
 
@@ -332,6 +358,39 @@ export const CustomOptionsAndNestedTargetTest: Story = {
         host.locked = true;
         await host.updateComplete;
         expect(host.press.pressed).toBe(false);
+        expect(host.cancelCount, 'disabling mid-press invokes onCancel').toBe(
+          1
+        );
+      }
+    );
+
+    await step(
+      'onCancel fires on blur, window blur, Meta keyup, and disconnect',
+      async () => {
+        host.locked = false;
+        await host.updateComplete;
+        host.cancelCount = 0;
+
+        host.focus();
+        host.dispatchEvent(keyEvent('keydown', ' '));
+        host.blur();
+        expect(host.cancelCount, 'host blur invokes onCancel').toBe(1);
+
+        host.focus();
+        host.dispatchEvent(keyEvent('keydown', ' '));
+        window.dispatchEvent(new Event('blur'));
+        expect(host.cancelCount, 'window blur invokes onCancel').toBe(2);
+
+        host.dispatchEvent(keyEvent('keydown', ' '));
+        host.dispatchEvent(keyEvent('keyup', 'Meta'));
+        expect(host.cancelCount, 'Meta keyup invokes onCancel').toBe(3);
+
+        host.dispatchEvent(keyEvent('keydown', ' '));
+        host.remove();
+        expect(host.cancelCount, 'disconnect invokes onCancel').toBe(4);
+
+        canvasElement.appendChild(host);
+        await host.updateComplete;
       }
     );
 
@@ -344,6 +403,50 @@ export const CustomOptionsAndNestedTargetTest: Story = {
         nestedButton.dispatchEvent(keyEvent('keydown', ' '));
         expect(host.press.pressed).toBe(false);
         expect(host.matches(':state(pressed)')).toBe(false);
+      }
+    );
+
+    await step(
+      'keydown from a shadow-root child does not press the host',
+      () => {
+        const shadowChild = host.shadowRoot!.querySelector(
+          '#shadow-child'
+        ) as HTMLButtonElement;
+        shadowChild.dispatchEvent(keyEvent('keydown', ' '));
+        expect(host.press.pressed).toBe(false);
+        expect(host.matches(':state(pressed)')).toBe(false);
+      }
+    );
+
+    await step(
+      'custom key releases by event.code when a modifier changes event.key',
+      async () => {
+        const letterHost = document.createElement(
+          'test-letter-press-host'
+        ) as TestLetterPressHost;
+        letterHost.tabIndex = 0;
+        canvasElement.appendChild(letterHost);
+        await letterHost.updateComplete;
+
+        letterHost.dispatchEvent(keyEvent('keydown', 'a', { code: 'KeyA' }));
+        expect(letterHost.press.pressed).toBe(true);
+        expect(letterHost.matches(':state(pressed)')).toBe(true);
+
+        letterHost.dispatchEvent(
+          keyEvent('keyup', 'A', { code: 'KeyA', shiftKey: true })
+        );
+        expect(letterHost.press.pressed).toBe(false);
+        expect(letterHost.matches(':state(pressed)')).toBe(false);
+
+        letterHost.dispatchEvent(keyEvent('keydown', 'a', { code: 'KeyA' }));
+        expect(
+          letterHost.press.pressed,
+          'subsequent press works after code-matched release'
+        ).toBe(true);
+        letterHost.dispatchEvent(keyEvent('keyup', 'a', { code: 'KeyA' }));
+        expect(letterHost.press.pressed).toBe(false);
+
+        letterHost.remove();
       }
     );
 

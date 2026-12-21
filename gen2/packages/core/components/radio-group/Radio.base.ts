@@ -43,7 +43,6 @@ export abstract class RadioBase extends SpectrumElement {
     this.addEventListener('click', this.handleActivate);
     this.addEventListener('keydown', this.handleKeydown);
     this.addEventListener('keyup', this.handleKeyup);
-    this.addEventListener('blur', this.handleBlur);
   }
 
   /**
@@ -108,6 +107,9 @@ export abstract class RadioBase extends SpectrumElement {
   protected readonly press = new PressController(this, this.internals, {
     keys: [' '],
     isDisabled: () => this.effectiveDisabled,
+    onCancel: () => {
+      this.spacePressArmed = false;
+    },
   });
 
   /**
@@ -146,7 +148,8 @@ export abstract class RadioBase extends SpectrumElement {
       !event.shiftKey
     ) {
       event.preventDefault();
-      if (!event.repeat && !this.effectiveDisabled && event.target === this) {
+      const origin = event.composedPath?.()[0] ?? event.target;
+      if (!event.repeat && !this.effectiveDisabled && origin === this) {
         this.spacePressArmed = true;
       }
     }
@@ -158,10 +161,6 @@ export abstract class RadioBase extends SpectrumElement {
       this.spacePressArmed = false;
       this.handleActivate();
     }
-  };
-
-  private readonly handleBlur = (): void => {
-    this.spacePressArmed = false;
   };
 
   protected override firstUpdated(changedProperties: PropertyValues): void {

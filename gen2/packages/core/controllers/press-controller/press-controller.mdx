@@ -87,10 +87,11 @@ Pass `keys` to restrict which keys enter `:state(pressed)`—for example, `keys:
 
 ### Options
 
-| Option       | Type                | Default                                           | Description                                                             |
-| ------------ | ------------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
-| `keys`       | `readonly string[]` | `['Enter', ' ']`                                  | Keyboard `event.key` values that enter `:state(pressed)`.               |
-| `isDisabled` | `() => boolean`     | Checks `host.disabled` and `aria-disabled="true"` | Returns whether the host is currently disabled and must ignore presses. |
+| Option       | Type                | Default                                           | Description                                                                                             |
+| ------------ | ------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `keys`       | `readonly string[]` | `['Enter', ' ']`                                  | Keyboard `event.key` values that enter `:state(pressed)`.                                               |
+| `isDisabled` | `() => boolean`     | Checks `host.disabled` and `aria-disabled="true"` | Returns whether the host is currently disabled and must ignore presses.                                 |
+| `onCancel`   | `() => void`        | —                                                 | Called when an active press is cancelled before its matching `keyup` (blur, disconnect, disable, Meta). |
 
 ### Members
 

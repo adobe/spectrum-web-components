@@ -35,6 +35,13 @@ export interface PressControllerOptions {
    * `aria-disabled="true"` attribute.
    */
   isDisabled?: () => boolean;
+
+  /**
+   * Called when an active press is cancelled before its matching `keyup`
+   * (for example on host/window blur, disconnect, becoming disabled, or
+   * macOS `Meta` keyup). Not called for normal matching key releases.
+   */
+  onCancel?: () => void;
 }
 
 // ─────────────────────────
@@ -69,8 +76,10 @@ export class PressController implements ReactiveController {
   private readonly internals: ElementInternals;
   private readonly keys: ReadonlySet<string>;
   private readonly isDisabledOption?: () => boolean;
+  private readonly onCancelOption?: () => void;
 
   private activeKey: string | null = null;
+  private activeCode = '';
   private _pressed = false;
   private isAttached = false;
   private windowBlurAbort: AbortController | null = null;
@@ -84,6 +93,7 @@ export class PressController implements ReactiveController {
     this.internals = internals;
     this.keys = new Set(options.keys ?? DEFAULT_PRESS_KEYS);
     this.isDisabledOption = options.isDisabled;
+    this.onCancelOption = options.onCancel;
     host.addController(this);
     if (host.isConnected) {
       this.attach();
@@ -98,6 +108,7 @@ export class PressController implements ReactiveController {
   /** Clears the pressed state immediately. Safe to call when not pressed. */
   public release(): void {
     this.activeKey = null;
+    this.activeCode = '';
     this.windowBlurAbort?.abort();
     this.windowBlurAbort = null;
     if (!this._pressed) {
@@ -113,12 +124,12 @@ export class PressController implements ReactiveController {
 
   public hostDisconnected(): void {
     this.detach();
-    this.release();
+    this.cancel();
   }
 
   public hostUpdated(): void {
     if (this._pressed && this.isDisabled()) {
-      this.release();
+      this.cancel();
     }
   }
 
@@ -156,9 +167,18 @@ export class PressController implements ReactiveController {
     );
   }
 
+  private cancel(): void {
+    if (!this._pressed) {
+      return;
+    }
+    this.release();
+    this.onCancelOption?.();
+  }
+
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
+    const origin = event.composedPath?.()[0] ?? event.target;
     if (
-      event.target !== this.host ||
+      origin !== this.host ||
       event.repeat ||
       event.altKey ||
       event.ctrlKey ||
@@ -171,6 +191,7 @@ export class PressController implements ReactiveController {
       return;
     }
     this.activeKey = event.key;
+    this.activeCode = event.code;
     this._pressed = true;
     this.internals.states.add('pressed');
     this.windowBlurAbort?.abort();
@@ -183,17 +204,24 @@ export class PressController implements ReactiveController {
   };
 
   private readonly handleKeyUp = (event: KeyboardEvent): void => {
-    // Also release on `Meta` keyup: on macOS, releasing a key while Cmd is held
-    // suppresses that key's own `keyup`, leaving only `Meta`'s `keyup`.
+    if (!this._pressed) {
+      return;
+    }
     if (
-      this._pressed &&
-      (event.key === this.activeKey || event.key === 'Meta')
+      event.key === this.activeKey ||
+      (this.activeCode !== '' && event.code === this.activeCode)
     ) {
       this.release();
+      return;
+    }
+    // Also cancel on `Meta` keyup: on macOS, releasing a key while Cmd is held
+    // suppresses that key's own `keyup`, leaving only `Meta`'s `keyup`.
+    if (event.key === 'Meta') {
+      this.cancel();
     }
   };
 
   private readonly handleBlur = (): void => {
-    this.release();
+    this.cancel();
   };
 }
