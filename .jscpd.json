@@ -21,6 +21,7 @@
     "gen2/packages/swc/stylesheets/typography.css",
     "gen2/packages/core/element/version.ts"
   ],
+  "ignorePattern": [":host\\(\\[hidden\\]\\)"],
   "path": ["gen2/packages/core", "gen2/packages/swc"],
   "reporters": ["console"],
   "threshold": 3.7

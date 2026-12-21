@@ -1262,6 +1262,237 @@ const noSingleUsePrivateProperty = defineRule(
   }
 );
 
+/* ── swc/host-hidden ───────────────────────────────── */
+
+const HIDDEN_SELECTOR = ':host([hidden])';
+
+const parseOneSelector = (selector) => {
+  try {
+    return selectorParser().astSync(selector.trim()).nodes[0];
+  } catch {
+    // Unparseable selectors are reported by stylelint's own syntax rules.
+    return undefined;
+  }
+};
+
+const compareSpecificity = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+
+// Specificity as [ids, classes, types]. `:host(x)` counts as one pseudo-class
+// plus the specificity of `x`.
+const specificityOfNode = (node) => {
+  const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+  const max = (list) =>
+    list.reduce(
+      (best, value) => (compareSpecificity(value, best) > 0 ? value : best),
+      [0, 0, 0]
+    );
+  switch (node.type) {
+    case 'selector':
+      return node.nodes.reduce(
+        (sum, child) => add(sum, specificityOfNode(child)),
+        [0, 0, 0]
+      );
+    case 'id':
+      return [1, 0, 0];
+    case 'class':
+    case 'attribute':
+      return [0, 1, 0];
+    case 'tag':
+      return [0, 0, 1];
+    case 'pseudo': {
+      const value = node.value.toLowerCase();
+      if (value.startsWith('::')) {
+        return [0, 0, 1];
+      }
+      const args = max(node.nodes.map(specificityOfNode));
+      if (value === ':where') {
+        return [0, 0, 0];
+      }
+      if ([':is', ':not', ':has', ':matches'].includes(value)) {
+        return args;
+      }
+      return add([0, 1, 0], value.startsWith(':host') ? args : [0, 0, 0]);
+    }
+    default:
+      return [0, 0, 0];
+  }
+};
+
+const specificityOf = (selector) => {
+  const parsed = parseOneSelector(selector);
+  return parsed ? specificityOfNode(parsed) : [0, 0, 0];
+};
+
+const HIDDEN_SPECIFICITY = specificityOf(HIDDEN_SELECTOR);
+
+const isDisplayDecl = (node) =>
+  node.type === 'decl' && node.prop.toLowerCase() === 'display';
+
+const isDisplayNone = (decl) => decl.value.trim().toLowerCase() === 'none';
+
+const sourceOffset = (node, edge = 'start') => node.source?.[edge]?.offset ?? 0;
+
+// Whether `decl` keeps the host displayed over a `display: none` rule with the
+// hidden selector's specificity at `hidden.offset`.
+const displayWins = (decl, hostSpecificity, hidden) => {
+  if (Boolean(decl.important) !== hidden.important) {
+    return Boolean(decl.important);
+  }
+  const order = compareSpecificity(hostSpecificity, HIDDEN_SPECIFICITY);
+  return order > 0 || (order === 0 && sourceOffset(decl) > hidden.offset);
+};
+
+const isHiddenSelector = (selector) =>
+  selector.replace(/\s+/g, '') === HIDDEN_SELECTOR;
+
+const hostHiddenName = 'swc/host-hidden';
+
+const hostHiddenMessages = ruleMessages(hostHiddenName, {
+  missing: (value) =>
+    `":host" sets "display: ${value}", which overrides the hidden attribute. Add ":host([hidden]) { display: none; }" after the "*" rule, outside any at-rule.`,
+  overridden: (value) =>
+    `This ":host(...)" rule sets "display: ${value}" and wins over ":host([hidden])" (higher specificity, "!important", or a later rule). Move ":host([hidden])" below it, or use "display: none !important" there.`,
+});
+
+// An author `display` on :host beats the user agent's `[hidden] { display:
+// none }`, so without this rule the hidden attribute stops hiding the element.
+const hostHidden = createPlugin(hostHiddenName, (primary) => (root, result) => {
+  if (!validateOptions(result, hostHiddenName, { actual: primary })) {
+    return;
+  }
+
+  const displays = [];
+  root.walkRules((rule) => {
+    const hostSelectors = resolvedSelectors(rule).filter(
+      (selector) => isOnHost(selector) && !/\[hidden\]/.test(selector)
+    );
+    if (hostSelectors.length === 0) {
+      return;
+    }
+    const hostSpecificity = hostSelectors
+      .map(specificityOf)
+      .reduce((best, value) =>
+        compareSpecificity(value, best) > 0 ? value : best
+      );
+    rule.each((node) => {
+      if (isDisplayDecl(node) && !isDisplayNone(node)) {
+        displays.push({ decl: node, specificity: hostSpecificity });
+      }
+    });
+  });
+
+  if (displays.length === 0) {
+    return;
+  }
+
+  // The last top-level `:host([hidden]) { display: none }`; no media,
+  // support, or container query can switch it off.
+  let hidden;
+  root.each((rule) => {
+    if (rule.type !== 'rule' || !rule.selectors.some(isHiddenSelector)) {
+      return;
+    }
+    rule.each((node) => {
+      if (isDisplayDecl(node) && isDisplayNone(node)) {
+        hidden = {
+          important: Boolean(node.important),
+          offset: sourceOffset(rule),
+        };
+      }
+    });
+  });
+
+  if (hidden) {
+    for (const { decl, specificity } of displays) {
+      if (displayWins(decl, specificity, hidden)) {
+        report({
+          ruleName: hostHiddenName,
+          result,
+          node: decl,
+          word: decl.prop,
+          message: hostHiddenMessages.overridden(decl.value),
+        });
+      }
+    }
+    return;
+  }
+
+  const firstDisplay = displays[0].decl;
+  report({
+    ruleName: hostHiddenName,
+    result,
+    node: firstDisplay,
+    word: firstDisplay.prop,
+    message: hostHiddenMessages.missing(firstDisplay.value),
+    fix: () => {
+      // Insert after the `*` reset (swc/component-rule-order wants it right
+      // after the base :host), or after a later top-level rule that sets
+      // display on the host.
+      let anchor = displays.at(-1).decl.parent;
+      while (anchor.parent && anchor.parent.type !== 'root') {
+        anchor = anchor.parent;
+      }
+      const universal = root.nodes.find(
+        (node) =>
+          node.type === 'rule' &&
+          node.selectors.some((selector) => selector.trim() === '*')
+      );
+      if (
+        universal &&
+        (anchor.type !== 'rule' ||
+          sourceOffset(anchor) < sourceOffset(universal))
+      ) {
+        anchor = universal;
+      }
+      const position = {
+        important: false,
+        offset: sourceOffset(anchor, 'end'),
+      };
+      const important = displays.some(({ decl, specificity }) =>
+        displayWins(decl, specificity, position)
+      );
+      anchor.after(
+        `\n\n${HIDDEN_SELECTOR} {\n  display: none${important ? ' !important' : ''};\n}`
+      );
+      // postcss drops `source` from inserted nodes; other rules need it.
+      const inserted = anchor.next();
+      inserted.source = anchor.source;
+      inserted.walk((node) => {
+        node.source = anchor.source;
+      });
+    },
+  });
+});
+hostHidden.ruleName = hostHiddenName;
+hostHidden.messages = hostHiddenMessages;
+hostHidden.rule.meta = {
+  url: `${DOCS_URL}/01_component-css.md#rule-order`,
+  fixable: true,
+};
+
+/* ── swc/no-invalid-attribute-selector ─────────────── */
+
+// `[.swc-A--x]` and `[#id]` parse as attribute selectors and never match.
+const noInvalidAttributeSelector = defineRule(
+  'swc/no-invalid-attribute-selector',
+  {
+    rejected: (attribute) =>
+      `"[${attribute}]" is an attribute selector, so it never matches a ${attribute.startsWith('.') ? 'class' : 'ID'}. Use "${attribute}" without brackets.`,
+  },
+  `${DOCS_URL}/01_component-css.md`,
+  (root, report) => {
+    root.walkRules((rule) => {
+      for (const selector of rule.selectors) {
+        parseOneSelector(selector)?.walkAttributes((attribute) => {
+          if (/^[.#]/.test(attribute.attribute)) {
+            report(rule, 'rejected', attribute.attribute);
+          }
+        });
+      }
+    });
+  }
+);
+
 export default [
   validToken,
   noPrivateOnHost,
@@ -1280,4 +1511,6 @@ export default [
   sizeVariantSetsCustomProperties,
   exposedPropertyOnHost,
   noSingleUsePrivateProperty,
+  hostHidden,
+  noInvalidAttributeSelector,
 ];

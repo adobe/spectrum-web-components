@@ -26,7 +26,8 @@
     "index.js"
   ],
   "scripts": {
-    "clean": "echo 'No build output to clean'"
+    "clean": "echo 'No build output to clean'",
+    "test": "node --test test/*.test.js"
   },
   "peerDependencies": {
     "stylelint": "17.1.1"

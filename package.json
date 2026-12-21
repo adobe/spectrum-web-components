@@ -57,7 +57,7 @@
     "test:a11y:ui": "playwright test --config=playwright.a11y.config.ts --ui",
     "test:gen2": "yarn test:helper && yarn workspace @spectrum-web-components/gen2 test",
     "test:helper": "node --test gen2/test/helpers/test/*.test.js",
-    "test:linters": "yarn workspace @spectrum-web-components/eslint-plugin test && node --test linters/test/*.test.js",
+    "test:linters": "yarn workspaces foreach --all --include '@spectrum-web-components/{eslint-plugin,stylelint-header-plugin}' run test && node --test linters/test/*.test.js",
     "test:tools": "node scripts/verify.mjs --only tools",
     "test:verify": "node --test scripts/verify.test.mjs",
     "tokens:diff": "yarn workspace @adobe/swc-tokens diff:versions",

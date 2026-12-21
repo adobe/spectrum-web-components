@@ -2,7 +2,7 @@
   "name": "@spectrum-web-components/eslint-plugin",
   "version": "1.12.2",
   "private": true,
-  "description": "ESLint plugin for Spectrum Web Components (prevent-argument-names, document-active-element, no-duplicate-cssprop)",
+  "description": "ESLint plugin for Spectrum Web Components conventions, dependency boundaries, and test quality checks",
   "license": "Apache-2.0",
   "author": "Adobe",
   "homepage": "https://spectrum-web-components.adobe.com/",
