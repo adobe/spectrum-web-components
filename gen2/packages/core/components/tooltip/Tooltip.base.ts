@@ -17,6 +17,7 @@ import {
   constructorOf,
   docsUrl,
   isTopDismissible,
+  physicalSide,
   registerDismissible,
   stringAttribute,
   unregisterDismissible,
@@ -280,9 +281,11 @@ export abstract class TooltipBase
     const trigger = this.resolveTrigger();
     const direction =
       trigger && getComputedStyle(trigger).direction === 'rtl' ? 'rtl' : 'ltr';
-    const side = fromFloatingPlacement(
-      toFloatingPlacement(this.placement as ControllerPlacement, direction)
-    ).split('-')[0];
+    const side = physicalSide(
+      fromFloatingPlacement(
+        toFloatingPlacement(this.placement as ControllerPlacement, direction)
+      )
+    );
     this.setAttribute('actual-placement', side);
   }
 
@@ -299,7 +302,7 @@ export abstract class TooltipBase
       shouldFlip: this.shouldFlip,
       tipElement: this.tipElement ?? undefined,
       onPlacementChange: (resolvedPlacement: ControllerPlacement) => {
-        this.setAttribute('actual-placement', resolvedPlacement.split('-')[0]);
+        this.setAttribute('actual-placement', physicalSide(resolvedPlacement));
       },
     });
   }

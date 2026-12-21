@@ -145,6 +145,7 @@ CombinedSubmissionTest.storyName = 'Controls contribute to one submission';
 
 export const ExternalFormAssociationTest: Story = {
   render: () => html`
+    <!-- @ts-ignore: lit-analyzer does not know the form attribute of form-associated custom elements. -->
     <swc-text-field
       form="external-account-form"
       name="email"

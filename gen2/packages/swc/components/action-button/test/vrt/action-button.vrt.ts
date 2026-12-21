@@ -17,6 +17,8 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   ACTION_BUTTON_STATIC_COLORS,
   ACTION_BUTTON_VALID_SIZES,
+  type ActionButtonSize,
+  type ActionButtonStaticColor,
 } from '@adobe/spectrum-wc-core/components/action-button/ActionButton.types.js';
 
 import '@adobe/spectrum-wc/components/action-button/swc-action-button.js';
@@ -90,9 +92,10 @@ const renderActionButtonPermutation = (
   permutation: Record<string, unknown>
 ) => html`
   <swc-action-button
-    size=${(permutation.size as string | undefined) ?? nothing}
-    static-color=${(permutation['static-color'] as string | undefined) ??
-    nothing}
+    size=${(permutation.size as ActionButtonSize | undefined) ?? nothing}
+    static-color=${(permutation['static-color'] as
+      | ActionButtonStaticColor
+      | undefined) ?? nothing}
     ?quiet=${Boolean(permutation.quiet)}
     ?disabled=${Boolean(permutation.disabled)}
     ?pending=${Boolean(permutation.pending)}

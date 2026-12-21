@@ -50,13 +50,13 @@ type RadioCase = {
   size?: (typeof RADIO_VALID_SIZES)[number];
   selected?: boolean;
   emphasized?: boolean;
-  disabled?: boolean;
-  forceState?: ForcedPseudoState;
+  disabled?: boolean | undefined;
+  forceState?: ForcedPseudoState | undefined;
   label?: string;
   description?: string | null;
   lang?: string;
   inlineSize?: string;
-  style?: string;
+  style?: string | undefined;
 };
 
 const renderRadio = ({

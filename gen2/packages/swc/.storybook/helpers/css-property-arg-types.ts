@@ -43,7 +43,7 @@ export const cssPropertyArgTypes = (
     (declaration?.cssProperties ?? []).map(({ name, description }) => [
       name,
       {
-        description,
+        ...(description === undefined ? {} : { description }),
         control: { type: name.includes('color') ? 'color' : 'text' },
         table: { category },
       },

@@ -149,7 +149,7 @@ type ActiveSession = {
  * ```
  */
 export class PlacementController implements ReactiveController {
-  private cleanup?: () => void;
+  private cleanup?: (() => void) | undefined;
   private session: ActiveSession | null = null;
 
   /**
@@ -180,7 +180,7 @@ export class PlacementController implements ReactiveController {
    * used as the baseline that determines whether subsequent computes are
    * clamping content. Cleared on `stop()`.
    */
-  private initialHeight?: number;
+  private initialHeight?: number | undefined;
 
   /**
    * Last placement handed to `onPlacementChange`. `actualPlacement` is refreshed
@@ -189,11 +189,13 @@ export class PlacementController implements ReactiveController {
    * not re-notify consumers. `undefined` until the first compute (and after
    * `stop`), so the first compute of a session always notifies.
    */
-  private lastEmittedPlacement?: Placement;
+  private lastEmittedPlacement?: Placement | undefined;
 
   /** Last session's floating and tip elements, kept past `stop()`. */
-  private styledElements: { floating: HTMLElement; tip?: HTMLElement } | null =
-    null;
+  private styledElements: {
+    floating: HTMLElement;
+    tip?: HTMLElement | undefined;
+  } | null = null;
 
   /**
    * Registers this controller on `host` via `addController`.
@@ -235,7 +237,7 @@ export class PlacementController implements ReactiveController {
     // controller owns geometry only and just repositions on every event;
     // the caller decides whether ancestor scroll should close the surface.
     const autoUpdateCleanup = autoUpdate(trigger, floating, () => {
-      this.computePlacement();
+      void this.computePlacement();
     });
 
     // iOS WebKit `visualViewport` recompute channel. Floating UI's
@@ -261,7 +263,7 @@ export class PlacementController implements ReactiveController {
           if (cancelled) {
             return;
           }
-          this.computePlacement();
+          void this.computePlacement();
         });
       };
       visualViewport.addEventListener('resize', onViewportChange, {
@@ -288,7 +290,7 @@ export class PlacementController implements ReactiveController {
     // recompute when it changes.
     const directionSource = trigger instanceof HTMLElement ? trigger : floating;
     const directionObserver = new MutationObserver(() => {
-      this.computePlacement();
+      void this.computePlacement();
     });
     const observeDir = (node: Element | null | undefined) => {
       if (node) {
@@ -353,7 +355,7 @@ export class PlacementController implements ReactiveController {
    * `start` has not been called.
    */
   public recompute() {
-    this.computePlacement();
+    void this.computePlacement();
   }
 
   /**

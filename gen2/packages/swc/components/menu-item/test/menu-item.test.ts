@@ -381,7 +381,7 @@ export const ItemMissingLabelWarningTest: Story = {
       withWarningSpy(async (warnCalls) => {
         const row = document.createElement('swc-menu-item');
         host.append(row);
-        await (row as MenuItem).updateComplete;
+        await row.updateComplete;
 
         expect(warnCalls.length, 'warns on an empty row').toBeGreaterThan(0);
         expect(String(warnCalls[0][1]), 'names the label slot').toContain(
@@ -401,7 +401,7 @@ export const ItemMissingLabelWarningTest: Story = {
           })
         );
         host.append(row);
-        await (row as MenuItem).updateComplete;
+        await row.updateComplete;
 
         // Count is not pinned: the handler runs on first render and again on
         // the description slot's `slotchange`, and the spy bypasses the
@@ -416,7 +416,7 @@ export const ItemMissingLabelWarningTest: Story = {
         const row = document.createElement('swc-menu-item');
         row.append(labelSpan('Cut'));
         host.append(row);
-        await (row as MenuItem).updateComplete;
+        await row.updateComplete;
 
         expect(warnCalls.length, 'no warning for a labelled row').toBe(0);
         row.remove();
@@ -1275,7 +1275,7 @@ export const ItemSizeCascadeTest: Story = {
       menu.size = 'l';
       await menu.updateComplete;
 
-      const row = document.createElement('swc-menu-item') as MenuItem;
+      const row = document.createElement('swc-menu-item');
       row.setAttribute('size', 's');
       row.append(labelSpan('Late arrival'));
       menu.append(row);

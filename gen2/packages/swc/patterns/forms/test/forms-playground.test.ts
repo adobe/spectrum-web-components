@@ -70,7 +70,7 @@ const getExample = async (canvasElement: HTMLElement) => {
 // ────────────────────
 
 export const Playground: Story = {
-  render: FormBehavior.render,
+  render: FormBehavior.render!,
   decorators: [
     (story) => html`
       <div
@@ -135,7 +135,7 @@ export const Playground: Story = {
 };
 
 export const DisabledSubmissionTest: Story = {
-  render: FormBehavior.render,
+  render: FormBehavior.render!,
   play: async ({ canvasElement }) => {
     const { canvas, email, accountType, fieldset, submit, output } =
       await getExample(canvasElement);
@@ -180,7 +180,7 @@ export const DisabledSubmissionTest: Story = {
 DisabledSubmissionTest.storyName = 'Disabled submission preserves errors';
 
 export const ResetTest: Story = {
-  render: FormBehavior.render,
+  render: FormBehavior.render!,
   play: async ({ canvasElement }) => {
     const {
       canvas,

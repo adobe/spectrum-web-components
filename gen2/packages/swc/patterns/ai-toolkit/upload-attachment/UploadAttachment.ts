@@ -136,7 +136,7 @@ export class UploadAttachment extends SpectrumElement {
    * 1s after upload starts, so a fast upload doesn't flash the loading state.
    */
   @property({ type: Number, reflect: true })
-  public progress?: number;
+  public progress?: number | undefined;
 
   @query('slot[name="title"]')
   private _titleSlot?: HTMLSlotElement;
@@ -356,7 +356,7 @@ export class UploadAttachment extends SpectrumElement {
                 class="swc-UploadAttachment-progress"
                 slot="media"
                 size="s"
-                progress=${this.progress}
+                progress=${ifDefined(this.progress)}
                 label=${this.progressLabel}
               ></swc-progress-circle>
             `

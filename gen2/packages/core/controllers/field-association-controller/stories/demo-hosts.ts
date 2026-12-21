@@ -366,7 +366,7 @@ export class DemoFieldStatus extends LitElement {
   public required = false;
 
   @property({ type: String, attribute: 'field-status', reflect: true })
-  public fieldStatus?: FieldStatus;
+  public fieldStatus?: FieldStatus | undefined;
 
   protected internals = this.attachInternals();
 

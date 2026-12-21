@@ -16,6 +16,8 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   STATUS_LIGHT_VALID_SIZES,
   STATUS_LIGHT_VARIANTS,
+  type StatusLightSize,
+  type StatusLightVariant,
 } from '@adobe/spectrum-wc-core/components/status-light/StatusLight.types.js';
 
 import '@adobe/spectrum-wc/components/status-light/swc-status-light.js';
@@ -56,8 +58,8 @@ const renderStatusLightPermutation = (
   permutation: Record<string, unknown>
 ) => html`
   <swc-status-light
-    variant=${permutation.variant as string}
-    size=${permutation.size as string}
+    variant=${permutation.variant as StatusLightVariant}
+    size=${permutation.size as StatusLightSize}
   >
     Status light
   </swc-status-light>

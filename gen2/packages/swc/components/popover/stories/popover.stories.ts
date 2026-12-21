@@ -361,8 +361,9 @@ const triggered = (
     @swc-close=${popoverArgs['swc-close-event']}
     @swc-after-close=${popoverArgs['swc-after-close-event']}
     accessible-label=${popoverArgs['accessible-label'] as string}
-    placement=${(popoverArgs.placement as string | undefined) ?? nothing}
-    size=${(popoverArgs.size as string | undefined) ?? nothing}
+    placement=${(popoverArgs.placement as Popover['placement'] | undefined) ??
+    nothing}
+    size=${(popoverArgs.size as Popover['size']) ?? nothing}
     ?hide-arrow=${Boolean(popoverArgs['hide-arrow'])}
     ?modal=${Boolean(popoverArgs.modal)}
     for=${id}

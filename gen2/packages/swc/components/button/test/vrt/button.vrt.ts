@@ -18,6 +18,10 @@ import {
   BUTTON_STATIC_COLORS,
   BUTTON_VALID_SIZES,
   BUTTON_VARIANTS,
+  type ButtonFillStyle,
+  type ButtonSize,
+  type ButtonStaticColor,
+  type ButtonVariant,
 } from '@adobe/spectrum-wc-core/components/button/Button.types.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
@@ -124,11 +128,13 @@ const arrowIcon = () => html`
 // plain label rather than spelling out its permutation.
 const renderButtonPermutation = (permutation: Record<string, unknown>) => html`
   <swc-button
-    variant=${(permutation.variant as string | undefined) ?? nothing}
-    fill-style=${(permutation['fill-style'] as string | undefined) ?? nothing}
-    size=${(permutation.size as string | undefined) ?? nothing}
-    static-color=${(permutation['static-color'] as string | undefined) ??
+    variant=${(permutation.variant as ButtonVariant | undefined) ?? nothing}
+    fill-style=${(permutation['fill-style'] as ButtonFillStyle | undefined) ??
     nothing}
+    size=${(permutation.size as ButtonSize | undefined) ?? nothing}
+    static-color=${(permutation['static-color'] as
+      | ButtonStaticColor
+      | undefined) ?? nothing}
     ?disabled=${Boolean(permutation.disabled)}
     ?pending=${Boolean(permutation.pending)}
     data-force-state=${(permutation['data-force-state'] as

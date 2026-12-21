@@ -35,7 +35,7 @@ type DescribedByTarget = Element & {
 
 /** The API {@link FieldDescriptionMixin} adds to its host. */
 export interface FieldDescriptionInterface {
-  accessibleDescribedby?: string;
+  accessibleDescribedby?: string | undefined;
   readonly hasDescriptionSlotContent: boolean;
   readonly hasErrorTextSlotContent: boolean;
 
@@ -59,7 +59,7 @@ export interface FieldDescriptionInterface {
    */
   renderFieldDescription(options?: {
     invalid?: boolean;
-    errorIcon?: TemplateResult;
+    errorIcon?: TemplateResult | undefined;
   }): RenderFieldDescriptionResult;
 }
 
@@ -90,7 +90,7 @@ export function FieldDescriptionMixin<T extends Constructor<ReactiveElement>>(
      * Combines with the visible description or error text.
      */
     @property({ attribute: 'accessible-describedby' })
-    public accessibleDescribedby?: string;
+    public accessibleDescribedby?: string | undefined;
 
     /** @internal */
     private _descriptionElement: Element | undefined;
@@ -174,7 +174,7 @@ export function FieldDescriptionMixin<T extends Constructor<ReactiveElement>>(
     /** @internal */
     public renderFieldDescription(options?: {
       invalid?: boolean;
-      errorIcon?: TemplateResult;
+      errorIcon?: TemplateResult | undefined;
     }): RenderFieldDescriptionResult {
       return renderFieldDescription({
         hasDescriptionSlotContent: this.hasDescriptionSlotContent,

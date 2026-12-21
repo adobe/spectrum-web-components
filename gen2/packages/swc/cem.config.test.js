@@ -161,6 +161,19 @@ describe('cem.config.js', () => {
     );
   });
 
+  test('lists `undefined` once for a field that declares it', () => {
+    const progressBar = element('swc-progress-bar');
+    const texts = [
+      field(progressBar, 'staticColor')?.type?.text,
+      attribute(progressBar, 'value-label')?.type?.text,
+      ...(JSON.stringify(manifest).match(/undefined \| undefined/g) ?? []),
+    ];
+    assert.deepEqual(texts, [
+      'LinearProgressStaticColor | undefined',
+      'string | undefined',
+    ]);
+  });
+
   test('gives each attribute the parsedType of the field it reflects', () => {
     assert.equal(
       attribute(element('swc-action-button'), 'size')?.parsedType?.text,

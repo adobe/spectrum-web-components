@@ -76,7 +76,7 @@ function captioned(
 // Storybook's built-in render sets `value` and `placeholder` as properties,
 // which text field doesn't reflect, so stories that set them render the
 // element here to keep them as attributes.
-const optional = (value: unknown) =>
+const optional = <T>(value: T): T | typeof nothing =>
   value == null || value === '' ? nothing : value;
 
 const slotText = (name: string, text: unknown) =>

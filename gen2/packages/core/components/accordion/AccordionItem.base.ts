@@ -102,7 +102,7 @@ export abstract class AccordionItemBase extends SpectrumElement {
    * Invalid values are kept as set, warn in dev mode, and render the default.
    */
   @property({ type: String, reflect: true })
-  public size?: AccordionSize;
+  public size?: AccordionSize | undefined;
 
   private _open = false;
 

@@ -18,6 +18,7 @@ import {
   BADGE_VARIANTS,
   BADGE_VARIANTS_SEMANTIC,
   type BadgeSize,
+  type BadgeVariant,
   FIXED_VALUES,
 } from '@adobe/spectrum-wc-core/components/badge/Badge.types.js';
 
@@ -73,8 +74,8 @@ const isSubtlePermutation = (permutation: Record<string, unknown>) =>
 // repeating its own variant name.
 const renderBadgePermutation = (permutation: Record<string, unknown>) => html`
   <swc-badge
-    variant=${permutation.variant as string}
-    size=${permutation.size as string}
+    variant=${permutation.variant as BadgeVariant}
+    size=${permutation.size as BadgeSize}
     ?outline=${Boolean(permutation.outline)}
     ?subtle=${Boolean(permutation.subtle)}
   >

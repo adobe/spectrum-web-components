@@ -13,7 +13,10 @@
 import { html, type TemplateResult } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
-import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu-item/MenuItem.types.js';
+import {
+  MENU_ITEM_VALID_SIZES,
+  type MenuItemSize,
+} from '@adobe/spectrum-wc-core/components/menu-item/MenuItem.types.js';
 
 import '@adobe/spectrum-wc-icons/swc-icon-copy.js';
 import '@adobe/spectrum-wc-icons/swc-icon-cut.js';
@@ -72,7 +75,11 @@ const renderInMenu = (
     open = false,
     size,
     triggerLabel = 'Edit',
-  }: { open?: boolean; size?: string; triggerLabel?: string } = {}
+  }: {
+    open?: boolean;
+    size?: MenuItemSize;
+    triggerLabel?: string;
+  } = {}
 ): TemplateResult => html`
   <swc-button id="${id}-trigger">${triggerLabel}</swc-button>
   <swc-menu ?open=${open} size=${size ?? 'm'} for="${id}-trigger">

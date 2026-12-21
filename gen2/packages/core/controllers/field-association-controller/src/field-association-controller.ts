@@ -86,8 +86,10 @@ function isTextContentClick(event: Event, host: HTMLElement): boolean {
  */
 export class FieldAssociationController {
   private readonly _internals: ElementInternals;
-  private readonly _onDisabledChange?: (disabled: boolean) => void;
-  private readonly _getStatus?: () => FieldStatus | undefined;
+  private readonly _onDisabledChange?:
+    | ((disabled: boolean) => void)
+    | undefined;
+  private readonly _getStatus?: (() => FieldStatus | undefined) | undefined;
 
   private _formDisabled = false;
 

@@ -147,6 +147,7 @@ export const FixedClearingTest: Story = {
 
 export const InvalidSizeTest: Story = {
   render: () => html`
+    <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
     <swc-badge size="M">Uppercase</swc-badge>
     <swc-badge>Default</swc-badge>
     <swc-badge size="m">Medium</swc-badge>
@@ -211,9 +212,9 @@ export const SemanticVariantsTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders all semantic variant values', async () => {
       for (const variant of BADGE_VARIANTS_SEMANTIC) {
-        const badge = canvasElement.querySelector(
+        const badge = canvasElement.querySelector<Badge>(
           `swc-badge[variant="${variant}"]`
-        ) as Badge | null;
+        );
         expect(
           badge,
           `badge with variant="${variant}" is rendered`
@@ -234,9 +235,9 @@ export const OutlineTest: Story = {
       'reflects outline attribute on all semantic variants',
       async () => {
         for (const variant of BADGE_VARIANTS_SEMANTIC) {
-          const badge = canvasElement.querySelector(
+          const badge = canvasElement.querySelector<Badge>(
             `swc-badge[variant="${variant}"]`
-          ) as Badge | null;
+          );
           expect(
             badge,
             `badge with variant="${variant}" is rendered`
@@ -263,9 +264,9 @@ export const SizesTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders all valid sizes', async () => {
       for (const size of BADGE_VALID_SIZES) {
-        const badge = canvasElement.querySelector(
+        const badge = canvasElement.querySelector<Badge>(
           `swc-badge[size="${size}"]`
-        ) as Badge | null;
+        );
         expect(badge, `badge with size="${size}" is rendered`).toBeTruthy();
         await badge?.updateComplete;
         expect(badge?.size, `badge size property is "${size}"`).toBe(size);
@@ -279,9 +280,9 @@ export const SubtleTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('reflects subtle attribute on all variants', async () => {
       for (const variant of BADGE_VARIANTS) {
-        const badge = canvasElement.querySelector(
+        const badge = canvasElement.querySelector<Badge>(
           `swc-badge[variant="${variant}"]`
-        ) as Badge | null;
+        );
         expect(
           badge,
           `badge with variant="${variant}" is rendered`
@@ -301,9 +302,9 @@ export const FixedTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('reflects fixed attribute for each valid value', async () => {
       for (const value of FIXED_VALUES) {
-        const badge = canvasElement.querySelector(
+        const badge = canvasElement.querySelector<Badge>(
           `swc-badge[fixed="${value}"]`
-        ) as Badge | null;
+        );
         expect(badge, `badge with fixed="${value}" is rendered`).toBeTruthy();
         await badge?.updateComplete;
         expect(badge?.fixed, `badge fixed property is "${value}"`).toBe(value);
@@ -317,9 +318,9 @@ export const NonSemanticVariantsTest: Story = {
   play: async ({ canvasElement, step }) => {
     await step('renders all color variant values', async () => {
       for (const variant of BADGE_VARIANTS_COLOR) {
-        const badge = canvasElement.querySelector(
+        const badge = canvasElement.querySelector<Badge>(
           `swc-badge[variant="${variant}"]`
-        ) as Badge | null;
+        );
         expect(
           badge,
           `badge with variant="${variant}" is rendered`

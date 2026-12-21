@@ -28,7 +28,7 @@ const makeDragEvent = (type: string, dt?: DataTransfer): DragEvent =>
     cancelable: true,
     bubbles: true,
     composed: true,
-    dataTransfer: dt,
+    dataTransfer: dt ?? null,
   });
 
 const makeFileDataTransfer = (): DataTransfer => {
@@ -436,6 +436,7 @@ export const InvalidSizeWarningTest: Story = {
     await withWarningSpy(async (warnCalls) => {
       render(
         html`
+          <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
           <swc-prompt-field size="S" accessible-label="AI prompt">
             <p slot="legal">Approved legal copy.</p>
           </swc-prompt-field>
@@ -776,7 +777,7 @@ export const AttachmentScrollPaginationTest: Story = {
           .getBoundingClientRect();
         const firstRect = expectedFirst.getBoundingClientRect();
         expect(firstRect.left).toBeGreaterThanOrEqual(prevRect.right);
-        const previousTile = tiles[tiles.indexOf(expectedFirst) - 1]!;
+        const previousTile = tiles[tiles.indexOf(expectedFirst) - 1];
         expect(previousTile.getBoundingClientRect().left).toBeLessThan(
           scrollRect.left
         );
@@ -828,7 +829,7 @@ export const AttachmentScrollMultipleFieldsTest: Story = {
     render(
       html`
         <div style="inline-size:480px;">
-          <swc-prompt-field label="Media" value="Review frames.">
+          <swc-prompt-field accessible-label="Media" value="Review frames.">
             ${Array.from(
               { length: 12 },
               (_, index) => html`
@@ -842,7 +843,7 @@ export const AttachmentScrollMultipleFieldsTest: Story = {
               `
             )}
           </swc-prompt-field>
-          <swc-prompt-field label="Cards" value="Use these files.">
+          <swc-prompt-field accessible-label="Cards" value="Use these files.">
             ${Array.from(
               { length: 6 },
               (_, index) => html`
@@ -1020,7 +1021,7 @@ export const AttachmentScrollNarrowCardsTest: Story = {
         const tiles = Array.from(
           el.querySelectorAll<HTMLElement>('[slot="attachment"]')
         );
-        const dismiss = tiles[tiles.length - 1]!.shadowRoot!.querySelector(
+        const dismiss = tiles[tiles.length - 1].shadowRoot!.querySelector(
           '.swc-UploadAttachment-dismiss'
         )!;
         // focus-ring-gap + focus-indicator-thickness, outside the button.
@@ -1039,7 +1040,7 @@ export const AttachmentScrollNarrowCardsTest: Story = {
         );
         const dismiss = tiles[
           tiles.length - 1
-        ]!.shadowRoot!.querySelector<HTMLElement>(
+        ].shadowRoot!.querySelector<HTMLElement>(
           '.swc-UploadAttachment-dismiss'
         )!;
         dismiss.focus();
@@ -1246,17 +1247,17 @@ export const AttachmentFocusOrderTest: Story = {
     });
 
     await step('second Tab reveals the tile’s Close button', async () => {
-      const event = dispatchKeydown(attachments[0]!, 'Tab');
+      const event = dispatchKeydown(attachments[0], 'Tab');
       await el.updateComplete;
 
       expect(event.defaultPrevented).toBe(true);
-      expect(focusedControl()).toBe(getDismissButton(attachments[0]!));
+      expect(focusedControl()).toBe(getDismissButton(attachments[0]));
     });
 
     await step(
       'Shift+Tab from the Close button returns focus to the tile',
       async () => {
-        const dismiss = getDismissButton(attachments[0]!)!;
+        const dismiss = getDismissButton(attachments[0])!;
         const event = dispatchKeydown(dismiss, 'Tab', { shiftKey: true });
         await el.updateComplete;
 
@@ -1267,7 +1268,7 @@ export const AttachmentFocusOrderTest: Story = {
 
     await step('Arrow Right moves the roving tab stop one tile', async () => {
       attachments[0]?.focus();
-      dispatchKeydown(attachments[0]!, 'ArrowRight');
+      dispatchKeydown(attachments[0], 'ArrowRight');
       await el.updateComplete;
 
       expect(attachments[0]?.tabIndex).toBe(-1);
@@ -1278,18 +1279,18 @@ export const AttachmentFocusOrderTest: Story = {
     await step(
       'Tab from any active tile (not just the first) reveals its Close button',
       async () => {
-        const event = dispatchKeydown(attachments[1]!, 'Tab');
+        const event = dispatchKeydown(attachments[1], 'Tab');
         await el.updateComplete;
 
         expect(event.defaultPrevented).toBe(true);
-        expect(focusedControl()).toBe(getDismissButton(attachments[1]!));
+        expect(focusedControl()).toBe(getDismissButton(attachments[1]));
       }
     );
 
     await step(
       'Tab from the Close button reaches the ">" button when more content is scrolled out of view',
       async () => {
-        const dismiss = getDismissButton(attachments[1]!)!;
+        const dismiss = getDismissButton(attachments[1])!;
         dismiss.focus();
         const event = dispatchKeydown(dismiss, 'Tab');
         await el.updateComplete;
@@ -1317,7 +1318,7 @@ export const AttachmentFocusOrderTest: Story = {
       'Shift+Tab from any active tile exits the strip to native default, not the Close button',
       async () => {
         attachments[3]?.focus();
-        const event = dispatchKeydown(attachments[3]!, 'Tab', {
+        const event = dispatchKeydown(attachments[3], 'Tab', {
           shiftKey: true,
         });
         await el.updateComplete;
@@ -1352,7 +1353,7 @@ export const AttachmentFocusOrderTest: Story = {
     await step(
       'dismissing a focused attachment restores focus to the nearest tile',
       async () => {
-        const active = attachments[1]!;
+        const active = attachments[1];
         const dismiss = getDismissButton(active)!;
         el.addEventListener(
           'swc-upload-attachment-dismiss',
@@ -1437,7 +1438,7 @@ export const AttachmentArrowKeyScrollTest: Story = {
     await step(
       'Arrow Right scrolls each focused card fully into view',
       async () => {
-        attachments[0]!.focus();
+        attachments[0].focus();
         await waitForScrollStopped(scrollEl);
         for (const tile of attachments.slice(1)) {
           await moveFocus('ArrowRight', tile);
@@ -1556,7 +1557,7 @@ export const AttachmentChevronPagingFocusTest: Story = {
         const nextButton = getNextButton()!;
         const currentlyVisible = visibleTiles();
         expect(
-          currentlyVisible.includes(attachments[0]!),
+          currentlyVisible.includes(attachments[0]),
           'sanity check: paging actually moved past the first tile'
         ).toBe(false);
 
@@ -1720,7 +1721,7 @@ export const AttachmentChevronPagingTabStopTest: Story = {
       'a tile whose edge only reaches the lighter half of an edge fade still becomes the Tab stop',
       async () => {
         // Put tile 5's start edge 4px into the start fade, as paging back can.
-        const tile = attachments[4]!;
+        const tile = attachments[4];
         const clearance = parseFloat(
           getComputedStyle(scrollEl).scrollPaddingLeft
         );
@@ -1860,7 +1861,7 @@ export const AttachmentAddScrollTest: Story = {
 
     await step('a tile added at the start scrolls into view', async () => {
       const tile = createTile('first-upload.png');
-      el.insertBefore(tile, tiles()[0]!);
+      el.insertBefore(tile, tiles()[0]);
       await settle();
       expect(isTileFullyVisible(el, tile)).toBe(true);
     });
@@ -1868,7 +1869,7 @@ export const AttachmentAddScrollTest: Story = {
     await step(
       'while focus is in the strip, adding a tile does not move the strip',
       async () => {
-        const focused = tiles()[1]!;
+        const focused = tiles()[1];
         focused.focus();
         await settle();
         const before = scrollEl.scrollLeft;

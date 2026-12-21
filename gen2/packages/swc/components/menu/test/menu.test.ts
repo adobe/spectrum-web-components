@@ -273,7 +273,7 @@ export const StartsOpenNoPhantomEventTest: Story = {
       'does not dispatch swc-open when the menu starts already open',
       async () => {
         let openFired = false;
-        const menu = document.createElement('swc-menu') as Menu;
+        const menu = document.createElement('swc-menu');
         menu.addEventListener('swc-open', () => (openFired = true));
         menu.setAttribute('for', 'starts-open-trigger');
         menu.open = true;
@@ -593,7 +593,7 @@ export const ShadowRootScopeTest: Story = {
     trigger.id = 'sr-menu-trigger';
     trigger.textContent = 'Trigger';
 
-    const menu = document.createElement('swc-menu') as Menu;
+    const menu = document.createElement('swc-menu');
     menu.innerHTML =
       '<swc-menu-item><span slot="label">Cut</span></swc-menu-item>';
 
@@ -1381,7 +1381,7 @@ export const DisconnectCleanupTest: Story = {
     const mount = canvasElement.querySelector(
       '#disconnect-mount'
     ) as HTMLElement;
-    const menu = document.createElement('swc-menu') as Menu;
+    const menu = document.createElement('swc-menu');
     menu.setAttribute('for', 'disconnect-trigger');
     menu.innerHTML =
       '<swc-menu-item><span slot="label">Cut</span></swc-menu-item>';
@@ -1421,7 +1421,7 @@ export const DisconnectCleanupTest: Story = {
         trigger2.textContent = 'Edit 2';
         canvasElement.appendChild(trigger2);
 
-        const menu2 = document.createElement('swc-menu') as Menu;
+        const menu2 = document.createElement('swc-menu');
         menu2.setAttribute('for', 'disconnect-trigger-2');
         menu2.innerHTML =
           '<swc-menu-item><span slot="label">Cut</span></swc-menu-item>';
@@ -1456,7 +1456,7 @@ export const DisconnectCleanupTest: Story = {
         trigger3.textContent = 'Edit 3';
         canvasElement.appendChild(trigger3);
 
-        const menu3 = document.createElement('swc-menu') as Menu;
+        const menu3 = document.createElement('swc-menu');
         menu3.setAttribute('for', 'disconnect-trigger-3');
         menu3.innerHTML =
           '<swc-menu-item><span slot="label">Cut</span></swc-menu-item>';

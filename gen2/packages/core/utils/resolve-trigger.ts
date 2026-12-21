@@ -15,7 +15,7 @@
  */
 export interface ResolveTriggerOptions {
   /** ID of the trigger element in the host's tree root. */
-  for?: string;
+  for?: string | undefined;
   /** Direct trigger reference; overrides `for` when set. */
   triggerElement?: HTMLElement | null;
 }

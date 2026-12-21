@@ -69,8 +69,9 @@ const TABULAR_PLACEMENTS: TooltipPlacement[] = [
 const tooltipFor = (tooltipArgs: Record<string, unknown>, id: string) => html`
   <swc-tooltip
     for=${id}
-    variant=${(tooltipArgs.variant as string | undefined) ?? nothing}
-    placement=${(tooltipArgs.placement as string | undefined) ?? nothing}
+    variant=${(tooltipArgs.variant as TooltipVariant | undefined) ?? nothing}
+    placement=${(tooltipArgs.placement as TooltipPlacement | undefined) ??
+    nothing}
     ?disabled=${Boolean(tooltipArgs.disabled)}
     ?manual=${Boolean(tooltipArgs.manual)}
     ?labeling=${Boolean(tooltipArgs.labeling)}

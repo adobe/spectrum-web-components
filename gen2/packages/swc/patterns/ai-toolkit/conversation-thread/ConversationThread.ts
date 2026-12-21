@@ -82,10 +82,11 @@ export class ConversationThread extends SpectrumElement {
    */
   private _setActiveToLast(): void {
     const turns = this._getItemsFromSlot();
-    if (!turns.length) {
+    const lastTurn = turns[turns.length - 1];
+    if (!lastTurn) {
       return;
     }
-    this.focusgroupNavigationController.setActiveItem(turns[turns.length - 1]);
+    this.focusgroupNavigationController.setActiveItem(lastTurn);
   }
 
   private _getItemsFromSlot(): HTMLElement[] {
@@ -95,14 +96,13 @@ export class ConversationThread extends SpectrumElement {
   private _syncRovingFocusTarget(setLatestAsTabStop = false): void {
     this.focusgroupNavigationController.refresh();
     const turns = this._getItemsFromSlot();
-    if (!turns.length) {
+    const lastTurn = turns[turns.length - 1];
+    if (!lastTurn) {
       return;
     }
 
     if (setLatestAsTabStop) {
-      this.focusgroupNavigationController.setActiveItem(
-        turns[turns.length - 1]
-      );
+      this.focusgroupNavigationController.setActiveItem(lastTurn);
     }
   }
 

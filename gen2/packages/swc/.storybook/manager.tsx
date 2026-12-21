@@ -114,8 +114,8 @@ addons.register('swc/outline', () => {
   addons.add('swc/outline/tool', {
     type: types.TOOL,
     title: 'Outline',
-    match: ({ storyId, tabId, viewMode }) =>
-      viewMode === 'story' && !tabId && !!storyId?.endsWith('--playground'),
+    match: ({ storyId, viewMode }) =>
+      viewMode === 'story' && !!storyId?.endsWith('--playground'),
     render: () => <OutlineTool />,
   });
 });

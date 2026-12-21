@@ -19,6 +19,7 @@ import '../../upload-attachment/swc-upload-attachment.js';
 import '../swc-user-message.js';
 
 import { renderAttachmentPreview } from '../../stories/attachment-preview.js';
+import type { UserMessageType } from '../UserMessage.js';
 
 // ────────────────
 //    METADATA
@@ -88,7 +89,9 @@ const renderWithAttachments = (
   const message = storyArgs['default-slot'] as string | undefined;
   const thumbnails = storyArgs['thumbnail-slot'] as string | undefined;
   return html`
-    <swc-user-message type=${storyArgs.type ?? nothing}>
+    <swc-user-message
+      type=${(storyArgs.type as UserMessageType | undefined) ?? nothing}
+    >
       ${message ? unsafeHTML(message) : nothing}
       ${thumbnails ? unsafeHTML(thumbnails) : nothing}
       ${thumbnails || !storyArgs.type || storyArgs.type === 'copy'
@@ -115,7 +118,7 @@ export const Playground: Story = {
 // ──────────────────────────
 
 export const Overview: Story = {
-  args: Playground.args,
+  args: Playground.args!,
   tags: ['overview'],
 };
 
@@ -124,7 +127,7 @@ export const Overview: Story = {
 // ──────────────────────────
 
 export const Anatomy: Story = {
-  args: Playground.args,
+  args: Playground.args!,
   render: (args) => html`
     ${renderWithAttachments({ ...args, type: 'card' }, attachments('card', 2))}
     <swc-user-message type="copy">
@@ -189,7 +192,7 @@ export const Overflow: Story = {
 // ────────────────────────────────
 
 export const Accessibility: Story = {
-  args: Overflow.args,
-  render: Overflow.render,
+  args: Overflow.args!,
+  render: Overflow.render!,
   tags: ['a11y'],
 };

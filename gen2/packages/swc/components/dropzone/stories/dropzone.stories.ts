@@ -18,6 +18,7 @@ import { action } from 'storybook/actions';
 
 import type { Dropzone } from '@adobe/spectrum-wc/components/dropzone.js';
 import {
+  type DropEffect,
   DROPZONE_VALID_SIZES,
   type DropzoneSize,
 } from '@adobe/spectrum-wc-core/components/dropzone/Dropzone.types.js';
@@ -146,10 +147,10 @@ interface FilledStateOptions {
   size?: DropzoneSize;
   dragged?: boolean;
   filled?: boolean;
-  dropEffect?: string;
-  draggedMessage?: string;
-  filledMessage?: string;
-  replaceMessage?: string;
+  dropEffect?: DropEffect | undefined;
+  draggedMessage?: string | undefined;
+  filledMessage?: string | undefined;
+  replaceMessage?: string | undefined;
   // Extra inline declarations, such as `--swc-*` custom properties.
   style?: string;
 }
@@ -274,7 +275,9 @@ export const Playground: Story = {
       size: args.size as DropzoneSize,
       dragged: args.dragged as boolean,
       filled: args.filled as boolean,
-      dropEffect: argValue(args, 'dropEffect', 'drop-effect'),
+      dropEffect: argValue(args, 'dropEffect', 'drop-effect') as
+        | DropEffect
+        | undefined,
       draggedMessage: argValue(args, 'draggedMessage', 'dragged-message'),
       filledMessage: argValue(args, 'filledMessage', 'filled-message'),
       replaceMessage: argValue(args, 'replaceMessage', 'replace-message'),

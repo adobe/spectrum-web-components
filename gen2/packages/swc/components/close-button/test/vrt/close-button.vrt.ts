@@ -16,6 +16,8 @@ import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   BUTTON_STATIC_COLORS,
   BUTTON_VALID_SIZES,
+  type ButtonSize,
+  type ButtonStaticColor,
 } from '@adobe/spectrum-wc-core/components/button/Button.types.js';
 
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
@@ -48,9 +50,10 @@ const renderCloseButtonPermutation = (
   permutation: Record<string, unknown>
 ) => html`
   <swc-close-button
-    size=${(permutation.size as string | undefined) ?? nothing}
-    static-color=${(permutation['static-color'] as string | undefined) ??
-    nothing}
+    size=${(permutation.size as ButtonSize | undefined) ?? nothing}
+    static-color=${(permutation['static-color'] as
+      | ButtonStaticColor
+      | undefined) ?? nothing}
     ?disabled=${Boolean(permutation.disabled)}
     data-force-state=${(permutation['data-force-state'] as
       | string
