@@ -78,6 +78,7 @@ render: () => html`<swc-progress-circle progress="50" label="50% progress"></swc
 
 // Bad: random content
 render: () => html`<swc-progress-circle progress="${Math.random(100)}" label="In progress"></swc-progress-circle>`
+```
 
 ## Isolate test state
 

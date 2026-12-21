@@ -249,7 +249,7 @@ Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-mi
 ### Review
 
 - [ ] `yarn lint:gen2` passes (ESLint, Stylelint, Prettier)
-- [ ] Status table in workstream doc updated
+- [ ] Status table regenerated with `yarn validate:status --write`
 - [ ] PR created with description referencing SWC-1834
 - [ ] Peer engineer sign-off
 

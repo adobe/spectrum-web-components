@@ -42,7 +42,7 @@ This document covers the accessibility requirements and recommendations for **`<
 
 ### Also read
 
-[Icon migration roadmap](./rendering-and-styling-migration-analysis.md) for layout, CSS, and DOM changes.
+The icon migration roadmap (`rendering-and-styling-migration-analysis.md` in this folder, not written yet) will cover layout, CSS, and DOM changes.
 
 ### The generic frame (`swc-icon`)
 
@@ -221,5 +221,5 @@ See the **Browse mode (document/scan mode)** section of the [gen2 Storybook scre
 - [Using ARIA (read this first)](https://www.w3.org/WAI/ARIA/apg/practices/read-me-first/)
 - [Non-text content (WCAG 1.1.1)](https://www.w3.org/TR/WCAG22/#non-text-content)
 - [Non-text contrast (WCAG 1.4.11)](https://www.w3.org/TR/WCAG22/#non-text-contrast)
-- [Icon migration roadmap](./rendering-and-styling-migration-analysis.md)
+- Icon migration roadmap (not written yet)
 - [gen2 Storybook: Screen reader testing](../../../../gen2/packages/swc/.storybook/guides/accessibility-guides/screen_reader_testing.mdx)

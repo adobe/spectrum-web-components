@@ -82,7 +82,7 @@ The following controllers exist in 1st-gen and may be recreated in gen2 core (us
 
 | Controller | 1st-gen location | Purpose |
 |-----------|-----------------|---------|
-| `RovingTabindexController` | `1st-gen/packages/shared/` | Keyboard navigation (superseded by `FocusgroupNavigationController` in gen2) |
+| `RovingTabindexController` | `1st-gen/tools/reactive-controllers/` | Keyboard navigation (superseded by `FocusgroupNavigationController` in gen2) |
 | `MatchMediaController` | `1st-gen/packages/picker/` | Device-adaptive behavior |
 | `InteractionController` (base) | `1st-gen/packages/overlay/` | Base for trigger behavior |
 | `ClickController` | `1st-gen/packages/overlay/` | Click-to-open overlay |

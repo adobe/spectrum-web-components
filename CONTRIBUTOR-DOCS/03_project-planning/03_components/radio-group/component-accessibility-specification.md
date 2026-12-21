@@ -44,7 +44,7 @@ This doc tells you how **`swc-radio-group`** should work for **accessibility**, 
 
 ### Also read
 
-- [Radio group migration roadmap](./rendering-and-styling-migration-analysis.md) for layout, CSS, and DOM (not yet written as of this doc).
+- Radio group migration roadmap for layout, CSS, and DOM (not yet written as of this doc).
 - [Radio component accessibility specification](../radio/component-accessibility-specification.md) for the individual item this component coordinates.
 - [Forms Strategy: gen2 Proposal](../../05_strategies/forms-strategy-rfc.md), specifically the "grouped selection" row of its [naming table](../../05_strategies/forms-strategy-rfc.md#4-naming-table) and its [open questions](../../05_strategies/forms-strategy-rfc.md#6-open-questions) on the `RadioGroupController` decision.
 
@@ -239,6 +239,6 @@ Use [`FocusgroupNavigationController`](../../../../gen2/packages/core/controller
 - [`FocusgroupNavigationController` (this repo)](../../../../gen2/packages/core/controllers/focusgroup-navigation-controller/focusgroup-navigation-controller.mdx)
 - [`SlotAttributePropagationController` (this repo)](../../../../gen2/packages/core/controllers/slot-attribute-propagation-controller/slot-attribute-propagation-controller.mdx)
 - 1st-gen: [`sp-radio`/`sp-radio-group`](../../../../1st-gen/packages/radio/README.md), [`sp-field-group`](../../../../1st-gen/packages/field-group/README.md), [`sp-help-text`](../../../../1st-gen/packages/help-text/README.md)
-- [Radio group migration roadmap (this repo)](./rendering-and-styling-migration-analysis.md) (not yet written)
+- Radio group migration roadmap (this repo, not yet written)
 - [Radio component accessibility specification (this repo)](../radio/component-accessibility-specification.md)
 - Jira: [SWC-2348](https://jira.corp.adobe.com/browse/SWC-2348) (epic), [SWC-2349](https://jira.corp.adobe.com/browse/SWC-2349) (this research ticket), [SWC-2470](https://jira.corp.adobe.com/browse/SWC-2470) (`RadioGroupController` research spike), [SWC-2466](https://jira.corp.adobe.com/browse/SWC-2466) (`LabellingMixin`), [SWC-2467](https://jira.corp.adobe.com/browse/SWC-2467) (`FieldAssociationController`), [SWC-1888](https://jira.corp.adobe.com/browse/SWC-1888) (RFC: form field strategy for gen2 migration)

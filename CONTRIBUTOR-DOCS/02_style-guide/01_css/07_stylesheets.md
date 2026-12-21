@@ -17,7 +17,7 @@
     - [App setup](#app-setup)
     - [Component replacements](#component-replacements)
     - [Global element styles (`global/`)](#global-element-styles-global)
-    - [Shared Lit CSS fragments (`_lit-styles/`)](#shared-lit-css-fragments-lit-styles)
+    - [Shared Lit CSS fragments (`_lit-styles/`)](#shared-lit-css-fragments-_lit-styles)
 - [Adding new files](#adding-new-files)
     - [Adding a component replacement](#adding-a-component-replacement)
     - [Adding a global element stylesheet](#adding-a-global-element-stylesheet)
