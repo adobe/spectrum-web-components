@@ -108,7 +108,8 @@ export const OverlayClosePaths: Story = {
 
 // Icon-only action buttons in an action group, each named by its accessible
 // label and described by a tooltip. The tooltips follow the group, so they
-// aren't items of its roving tab stop.
+// aren't items of its roving tab stop. The button after the toolbar gives Tab
+// a target: past the last tab stop, Firefox wraps focus back to the first one.
 export const ToolbarWithTooltips: Story = {
   render: () => html`
     <div role="toolbar" aria-label="Clipboard">
@@ -127,5 +128,6 @@ export const ToolbarWithTooltips: Story = {
       <swc-tooltip id="copy-tooltip" for="copy">Copy</swc-tooltip>
       <swc-tooltip id="delete-tooltip" for="delete">Delete</swc-tooltip>
     </div>
+    <swc-button id="outside">Outside</swc-button>
   `,
 };

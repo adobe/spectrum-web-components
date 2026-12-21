@@ -107,9 +107,7 @@ test('Tab leaves the group, closes the tooltip, and Shift+Tab returns to the las
   await expectState(page, 'copy', ['copy-tooltip'], 'after ArrowRight');
 
   await page.keyboard.press('Tab');
-  await expect
-    .poll(() => openTooltips(page), { message: 'open tooltips after Tab' })
-    .toEqual([]);
+  await expectState(page, 'outside', [], 'after Tab');
 
   await page.keyboard.press('Shift+Tab');
   await expectState(page, 'copy', ['copy-tooltip'], 'after Shift+Tab');
