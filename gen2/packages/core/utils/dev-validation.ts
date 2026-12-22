@@ -115,7 +115,7 @@ function attributeNameOf(element: HTMLElement, property: string): string {
  * validateEnum(this, {
  *   property: 'variant',
  *   valid: BADGE_VARIANTS,
- *   url: componentDocsHref(this.localName),
+ *   url: componentDocsHref(this),
  * });
  * ```
  */
