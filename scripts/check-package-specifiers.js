@@ -15,7 +15,7 @@
 /**
  * Checks that every `@adobe/spectrum-wc-core/...`, `@adobe/spectrum-wc/...`,
  * and `@adobe/spectrum-wc-icons/...` specifier in gen2 source, stories, tests,
- * docs, `.ai/`, and `CONTRIBUTOR-DOCS/` is exported by its package, and that
+ * docs, `.ai/`, `CONTRIBUTOR-DOCS/`, and `linters/` is exported by its package, and that
  * the export points at a source file that exists. Run with
  * `yarn validate:package-specifiers`.
  *
@@ -43,12 +43,12 @@ import {
   splitSpecifier,
 } from './gen2-packages.js';
 
-export const SCAN_PATHS = ['gen2', '.ai', 'CONTRIBUTOR-DOCS'];
+export const SCAN_PATHS = ['gen2', '.ai', 'CONTRIBUTOR-DOCS', 'linters'];
 const EXTENSIONS = /\.(?:[cm]?[jt]s|mdx?|css|html)$/;
 // Release history describes what shipped then, not what resolves now.
 // Tests of the repository tooling seed unresolvable specifiers on purpose.
 const SKIPPED =
-  /(?:^|\/)(?:CHANGELOG\.md|\.changeset\/|dist\/|node_modules\/|scripts\/(?:.+\/)?[^/]+\.test\.js$)/;
+  /(?:^|\/)(?:CHANGELOG\.md|\.changeset\/|dist\/|node_modules\/|(?:scripts|linters)\/(?:.+\/)?[^/]+\.test\.js$)/;
 
 const SPECIFIER =
   /@adobe\/spectrum-wc(?:-core|-icons)?(?![\w-])(?:\/[^\s'"`()<>{}[\],;:*$\\|]*)?/g;
@@ -125,6 +125,9 @@ export function checkSpecifier(specifier, manifests, root = repoRoot) {
   // The build flattens `stylesheets/**/*.css` (not `_lit-styles/`) into `dist/`.
   if (target.endsWith('.css')) {
     const file = basename(target);
+    if (target !== `./dist/${file}`) {
+      return `"${subpath}" matches \`exports["${matched.key}"]\`, but stylesheets are published at the package top level, so nothing builds ${target}.`;
+    }
     const sources = globSync(`stylesheets/**/${file}`, {
       cwd: packageDir,
     }).filter((path) => !path.split(sep).includes('_lit-styles'));
@@ -136,7 +139,10 @@ export function checkSpecifier(specifier, manifests, root = repoRoot) {
   if (!target.endsWith('.ts')) {
     return null;
   }
-  if (/\.(?:stories|test|spec|vrt)\.ts$/.test(target)) {
+  if (
+    /\/(?:stories|test)\//.test(target) ||
+    /\.(?:stories|test|spec|vrt)\.ts$/.test(target)
+  ) {
     return `"${subpath}" matches \`exports["${matched.key}"]\`, but resolves to ${target}, a story or test module that isn't published.`;
   }
   if (!existsSync(join(packageDir, target))) {

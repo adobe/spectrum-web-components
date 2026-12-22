@@ -65,6 +65,8 @@ before(() => {
   });
   write('gen2/packages/swc/components/badge/index.ts', 'export {};\n');
   write('gen2/packages/swc/components/badge/badge.stories.ts', 'export {};\n');
+  write('gen2/packages/swc/components/badge/stories/host.ts', 'export {};\n');
+  write('gen2/packages/swc/components/badge/test/helpers.ts', 'export {};\n');
   write('gen2/packages/swc/stylesheets/swc.css', ':root {}\n');
   write('gen2/packages/swc/stylesheets/_lit-styles/lit.css', ':host {}\n');
   write('gen2/packages/icons/package.json', {
@@ -117,12 +119,22 @@ Load \`@adobe/spectrum-wc/swc.css\`.
     }
   });
 
+  it('reports a nested CSS subpath, because the build flattens stylesheets', () => {
+    for (const css of ['stylesheets/swc.css', 'components/badge/swc.css']) {
+      const { problems } = check(`Load \`@adobe/spectrum-wc/${css}\`.\n`);
+      assert.equal(problems.length, 1, css);
+      assert.match(problems[0], /package top level/);
+    }
+  });
+
   it('reports a pattern match that resolves to a story or test module', () => {
-    const { problems } = check(
-      "import '@adobe/spectrum-wc/components/badge/badge.stories.js';\n"
-    );
-    assert.equal(problems.length, 1);
-    assert.match(problems[0], /story or test module/);
+    for (const file of ['badge.stories', 'stories/host', 'test/helpers']) {
+      const { problems } = check(
+        `import '@adobe/spectrum-wc/components/badge/${file}.js';\n`
+      );
+      assert.equal(problems.length, 1, file);
+      assert.match(problems[0], /story or test module/);
+    }
   });
 
   it('reports a subpath that exports blocks with null', () => {
