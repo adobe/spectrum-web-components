@@ -138,7 +138,7 @@ export class AccordionItem extends AccordionItemBase {
           role="region"
           aria-labelledby="header"
           aria-hidden=${ifDefined(this.open ? undefined : 'true')}
-          .inert=${this.disabled || this.parentDisabled}
+          ?inert=${!this.open || this.disabled || this.parentDisabled}
         >
           <div class="swc-AccordionItem-contentBody">
             <slot></slot>

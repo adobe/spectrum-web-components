@@ -1391,6 +1391,179 @@ export const AriaHiddenClosedPanelTest: Story = {
   },
 };
 
+export const ClosedPanelFocusTest: Story = {
+  render: () => html`
+    <swc-accordion density="regular">
+      <swc-accordion-item>
+        <span slot="label">Item 1</span>
+        <a href="#inside" id="inner-link">Link inside</a>
+        <button id="inner-button">Button inside</button>
+      </swc-accordion-item>
+    </swc-accordion>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const item = await getComponent<AccordionItem>(
+      canvasElement,
+      'swc-accordion-item'
+    );
+    const focusable = ['#inner-link', '#inner-button'].map(
+      (selector) => canvasElement.querySelector(selector) as HTMLElement
+    );
+    // user-event's simulated Tab ignores `inert`, so check whether the browser
+    // lets each element take focus. The Playwright spec presses the real key.
+    const expectFocusable = (expected: boolean) => {
+      expect(getContentPanel(item).inert, 'panel inert').toBe(!expected);
+      for (const element of focusable) {
+        element.focus();
+        expect(
+          document.activeElement === element,
+          `#${element.id} can take focus`
+        ).toBe(expected);
+        element.blur();
+      }
+    };
+
+    await step('closed item: panel content cannot take focus', async () => {
+      expectFocusable(false);
+    });
+
+    await step('open item: panel content can take focus', async () => {
+      item.open = true;
+      await item.updateComplete;
+      expectFocusable(true);
+    });
+
+    await step(
+      'item closed again: panel content cannot take focus',
+      async () => {
+        item.open = false;
+        await item.updateComplete;
+        expectFocusable(false);
+      }
+    );
+
+    await step('disabled open item: panel content stays inert', async () => {
+      item.open = true;
+      item.disabled = true;
+      await item.updateComplete;
+      expectFocusable(false);
+    });
+  },
+};
+
+export const CloseReturnsFocusTest: Story = {
+  render: () => html`
+    <button id="outside">Outside</button>
+    <swc-accordion density="regular">
+      <swc-accordion-item open>
+        <span slot="label">Item 1</span>
+        <swc-button slot="actions">Action</swc-button>
+        <a href="#inside" id="inner-link">Link inside</a>
+        <swc-button id="inner-button">Button inside</swc-button>
+      </swc-accordion-item>
+    </swc-accordion>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const item = await getComponent<AccordionItem>(
+      canvasElement,
+      'swc-accordion-item'
+    );
+    const closeWithFocusOn = async (selector: string) => {
+      item.open = true;
+      await item.updateComplete;
+      const element = canvasElement.querySelector(selector) as HTMLElement;
+      element.focus();
+      expect(document.activeElement, `${selector} starts focused`).toBe(
+        element
+      );
+      item.open = false;
+      await item.updateComplete;
+      return element;
+    };
+
+    for (const selector of ['#inner-link', '#inner-button']) {
+      await step(`focus on ${selector} moves to the header`, async () => {
+        await closeWithFocusOn(selector);
+        expect(document.activeElement).toBe(item);
+        expect(item.shadowRoot?.activeElement).toBe(getHeader(item));
+      });
+    }
+
+    await step('header is already collapsed when it gets focus', async () => {
+      let expanded: string | null = null;
+      item.addEventListener(
+        'focus',
+        () => {
+          expanded = getHeader(item).getAttribute('aria-expanded');
+        },
+        { once: true }
+      );
+      await closeWithFocusOn('#inner-link');
+      expect(expanded).toBe('false');
+    });
+
+    await step('focus survives a heading level change', async () => {
+      item.open = true;
+      await item.updateComplete;
+      (canvasElement.querySelector('#inner-link') as HTMLElement).focus();
+      item.setManagedHeading(4);
+      item.open = false;
+      await item.updateComplete;
+      expect(item.shadowRoot?.activeElement).toBe(getHeader(item));
+    });
+
+    for (const selector of ['#outside', '[slot="actions"]']) {
+      await step(`focus on ${selector} stays there`, async () => {
+        const element = await closeWithFocusOn(selector);
+        expect(document.activeElement).toBe(element);
+      });
+    }
+
+    await step('toggling closed moves focus to the header', async () => {
+      item.open = true;
+      await item.updateComplete;
+      (canvasElement.querySelector('#inner-link') as HTMLElement).focus();
+      item.click();
+      // Force layout before the item renders, as app code can.
+      item.getBoundingClientRect();
+      await item.updateComplete;
+      expect(item.open).toBe(false);
+      expect(item.shadowRoot?.activeElement).toBe(getHeader(item));
+    });
+
+    await step('focus moved by a close listener stays there', async () => {
+      item.open = true;
+      await item.updateComplete;
+      (canvasElement.querySelector('#inner-link') as HTMLElement).focus();
+      const outside = canvasElement.querySelector('#outside') as HTMLElement;
+      item.addEventListener(
+        SWC_ACCORDION_ITEM_CLOSE_EVENT,
+        () => outside.focus(),
+        { once: true }
+      );
+      item.click();
+      await item.updateComplete;
+      expect(document.activeElement).toBe(outside);
+    });
+
+    await step('a canceled close keeps focus in the panel', async () => {
+      item.open = true;
+      await item.updateComplete;
+      const link = canvasElement.querySelector('#inner-link') as HTMLElement;
+      link.focus();
+      item.addEventListener(
+        SWC_ACCORDION_ITEM_TOGGLE_EVENT,
+        (event) => event.preventDefault(),
+        { once: true }
+      );
+      item.click();
+      await item.updateComplete;
+      expect(item.open).toBe(true);
+      expect(document.activeElement).toBe(link);
+    });
+  },
+};
+
 export const AriaControlsRegionTest: Story = {
   render: () => html`
     <swc-accordion density="regular">

@@ -134,6 +134,8 @@ The `<swc-accordion>` and `<swc-accordion-item>` elements implement the
   behavior)
 - <kbd>Space</kbd>: Toggles the focused item and prevents page scroll
 
+If focus is inside a panel when its item closes, focus moves to that item's header button.
+
 #### ARIA implementation
 
 1. **Heading wrapper**: Each header button is wrapped in an `h2`–`h6` element matching
@@ -145,7 +147,7 @@ The `<swc-accordion>` and `<swc-accordion-item>` elements implement the
 5. **`aria-disabled`**: Set on the header button (not the native `disabled` attribute)
    so disabled items remain keyboard-reachable
 6. **`aria-hidden`**: Set to `"true"` on closed panels to remove them from the accessibility tree
-7. **`inert`**: Added to disabled-item panels to block interaction with their contents
+7. **`inert`**: Added to closed panels and disabled-item panels, so their contents can't take focus or be activated
 
 #### Method delegation
 

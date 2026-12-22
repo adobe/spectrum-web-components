@@ -177,7 +177,7 @@ Pick one mechanism per state. **Do not** mix `tabindex="-1"` sweeps with the val
 | Item state | Mechanism on the panel | Why |
 |---|---|---|
 | Open + enabled | Visible; in flow; in tab and AT order. | Normal interaction. |
-| **Closed** + enabled | **`aria-hidden="true"`** on `#content`, plus CSS collapse (`display: none` by default; **`height: 0`** + **`overflow: hidden`** where **`calc-size()`** animation is supported). **Not** HTML **`hidden`**: **`hidden`** breaks height transitions. See [migration plan — Closed panel hiding (B5)](./migration-plan.md#closed-panel-hiding-b5). | Hides from AT; removes from layout/focus via CSS (and **`display: none`** in non-animated browsers). |
+| **Closed** + enabled | **`inert`** and **`aria-hidden="true"`** on `#content`, plus CSS collapse (`display: none` by default; **`height: 0`** + **`overflow: hidden`** where **`calc-size()`** animation is supported). **Not** HTML **`hidden`**: **`hidden`** breaks height transitions. See [migration plan — Closed panel hiding (B5)](./migration-plan.md#closed-panel-hiding-b5). | Hides from AT and keeps the content out of the tab order. CSS alone isn't enough: a panel collapsed with **`height: 0`** still takes focus. |
 | Open or closed + **disabled** | **`inert`** on the panel node. | `inert` applies to the element and its flat-tree descendants—no focus, no AT activation—without removing it from layout if the design needs it visible. |
 
 **Disabled item**
@@ -187,7 +187,8 @@ Pick one mechanism per state. **Do not** mix `tabindex="-1"` sweeps with the val
 
 **Collapsed panels**
 
-- Content **hidden** from **both** sight and accessibility when closed: **`aria-hidden="true"`** plus CSS collapse (see [migration plan — Closed panel hiding (B5)](./migration-plan.md#closed-panel-hiding-b5)).
+- Content **hidden** from **both** sight and accessibility when closed: **`inert`** and **`aria-hidden="true"`** plus CSS collapse (see [migration plan — Closed panel hiding (B5)](./migration-plan.md#closed-panel-hiding-b5)).
+- If focus is inside the panel when the item closes, move it to that item's header button. **`inert`** would otherwise drop focus to the document body.
 
 ### Keyboard and focus
 

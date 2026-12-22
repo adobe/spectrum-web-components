@@ -187,3 +187,37 @@ test.describe('Accordion - ARIA Snapshots', () => {
     `);
   });
 });
+
+test.describe('Accordion - Keyboard', () => {
+  test('should tab past the content of a closed item', async ({ page }) => {
+    const root = await gotoStory(
+      page,
+      'components-accordion--overview',
+      'swc-accordion'
+    );
+    const closedItem = root.locator('swc-accordion-item').first();
+    await closedItem.evaluate((item) => {
+      item.insertAdjacentHTML(
+        'beforeend',
+        '<a href="#inside">Link inside</a><button>Button inside</button>'
+      );
+    });
+
+    const header = root.getByRole('button', { name: 'Personal information' });
+    const nextHeader = root.getByRole('button', { name: 'Billing address' });
+
+    await header.focus();
+    await page.keyboard.press('Tab');
+    await expect(nextHeader).toBeFocused();
+
+    await header.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(root.getByRole('link', { name: 'Link inside' })).toBeFocused();
+
+    await header.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await expect(nextHeader).toBeFocused();
+  });
+});
