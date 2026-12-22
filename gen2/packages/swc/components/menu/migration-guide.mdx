@@ -25,6 +25,7 @@ import '@spectrum-web-components/menu/sp-menu.js';
 // After
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
+import '@adobe/spectrum-wc/components/menu-item-radio/swc-menu-item-radio.js';
 import '@adobe/spectrum-wc/components/menu-separator/swc-menu-separator.js';
 ```
 
@@ -48,41 +49,43 @@ import '@adobe/spectrum-wc/components/menu-separator/swc-menu-separator.js';
 
 ### Added in Spectrum 2
 
-| Addition                             | Notes                                                                                                                              |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `for` / `triggerElement`             | References an externally-authored trigger; required, see [step 2](#2-author-and-reference-a-trigger)                               |
-| `placement`                          | 12 values covering all six sides with two alignments each; default `'bottom-start'`                                                |
-| `should-flip`                        | Reposition to the opposite side when the requested side doesn't fit; default `true`                                                |
-| `open`                               | Reflected boolean controlling visibility                                                                                           |
-| `xl` size                            | Joins `s` / `m` / `l`                                                                                                              |
-| `swc-open` / `swc-after-open` events | Fire as the menu opens                                                                                                             |
-| Item name and description wiring     | An item's `label` slot provides its accessible name, and `description` then `secondary` its description. Spectrum 1 wired neither. |
-| Item `description` slot              | Supporting text below the label                                                                                                    |
-| `swc-thumbnail` in `visual`          | Thumbnails are sized separately from icons, so an item keeps its proportions at every size                                         |
-| `--swc-menu-item-*`                  | Public theming hooks for items, including per-state background colors                                                              |
+| Addition                             | Notes                                                                                                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `for` / `triggerElement`             | References an externally-authored trigger; required, see [step 2](#2-author-and-reference-a-trigger)                                                                            |
+| `placement`                          | 12 values covering all six sides with two alignments each; default `'bottom-start'`                                                                                             |
+| `should-flip`                        | Reposition to the opposite side when the requested side doesn't fit; default `true`                                                                                             |
+| `open`                               | Reflected boolean controlling visibility                                                                                                                                        |
+| `xl` size                            | Joins `s` / `m` / `l`                                                                                                                                                           |
+| `swc-open` / `swc-after-open` events | Fire as the menu opens                                                                                                                                                          |
+| Item name and description wiring     | An item's `label` slot provides its accessible name, and `description` then `secondary` its description. Spectrum 1 wired neither.                                              |
+| Item `description` slot              | Supporting text below the label                                                                                                                                                 |
+| `swc-thumbnail` in `visual`          | Thumbnails are sized separately from icons, so an item keeps its proportions at every size                                                                                      |
+| `swc-menu-item-radio`                | Dedicated single-selection row (`role="menuitemradio"`) with `checked` (`aria-checked="true" \| "false"`), direct-sibling mutual exclusion, and a non-cancelable `change` event |
+| `--swc-menu-item-*`                  | Public theming hooks for items, including per-state background colors                                                                                                           |
+| `--swc-menu-item-radio-*`            | Public theming hooks for the single-selection checkmark indicator (`--swc-menu-item-radio-size`, `--swc-menu-item-radio-checkmark-color-*`)                                     |
 
 ### Removed in Spectrum 2
 
-| Removed                                                                                     | Replacement                                                                                                                                                   |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label` property                                                                            | No replacement on the menu itself. Add an accessible name to your trigger element instead, see [step 2](#2-author-and-reference-a-trigger).                   |
-| `ignore` property                                                                           | No replacement.                                                                                                                                               |
-| `getNeighboringFocusableElement()` method                                                   | No public replacement; arrow-key navigation is handled internally.                                                                                            |
-| `role="menu"` on the host element                                                           | Moved to the shadow-internal surface. Do not select `sp-menu[role="menu"]`-style host selectors.                                                              |
-| `setRole()` on menu items                                                                   | No replacement. A row is always `role="menuitem"`; checkbox and radio rows arrive as dedicated components.                                                    |
-| `mobile-view` / `mobile-back-label` (mobile drilldown tray)                                 | No replacement. Not currently planned.                                                                                                                        |
-| `selects` / `value` / `selectedItems` / `selectOrToggleItem()` / `change` event (selection) | Not yet available in Spectrum 2.                                                                                                                              |
-| `selected` on menu items                                                                    | Not yet available. Item selection has not shipped in Spectrum 2.                                                                                              |
-| `value` property on menu items                                                              | No replacement. This is the property, not the `value` slot, which is renamed to `secondary`. Track the chosen item from the menu's `click` event.             |
-| Link items (`href`, `target`, `download`, `rel`, `referrerpolicy` on menu items)            | Not yet available. Navigate from the menu's `click` event, and do not slot an anchor element, which is an invalid child of ARIA role `menuitem`.              |
-| `--mod-menu-*` custom properties                                                            | No replacement. `<swc-menu>` exposes one public property, `--swc-menu-item-padding-inline` (see [Styling](#styling)).                                         |
-| `active` / `focused` on menu items                                                          | No replacement. The menu tracks focus with a roving tabindex.                                                                                                 |
-| `no-wrap` on menu items                                                                     | No replacement. Long items wrap within the menu's maximum width.                                                                                              |
-| `has-submenu` / `open` / `submenu` slot on menu items                                       | Not yet available. Submenus have not shipped.                                                                                                                 |
-| `sp-menu-item-added` event                                                                  | No replacement. `swc-menu` discovers its items itself.                                                                                                        |
-| `--mod-menu-item-*` custom properties                                                       | `--swc-menu-item-*`, but only in part. Spectrum 1 exposed 45 of these hooks and Spectrum 2 exposes 19, so some have no replacement (see [Styling](#styling)). |
-| `size` attribute and `--mod-divider-*` on `sp-menu-divider`                                 | No replacement. Thickness, color, and block spacing come from Spectrum 2 tokens; inline inset follows `--swc-menu-item-padding-inline` on `swc-menu`.         |
-| Dividers placed inside menu groups                                                          | Place `<swc-menu-separator>` as a direct child of `<swc-menu>` (see [step 5](#5-replace-dividers-with-separators)).                                           |
+| Removed                                                                               | Replacement                                                                                                                                                            |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label` property                                                                      | No replacement on the menu itself. Add an accessible name to your trigger element instead, see [step 2](#2-author-and-reference-a-trigger).                            |
+| `ignore` property                                                                     | No replacement.                                                                                                                                                        |
+| `getNeighboringFocusableElement()` method                                             | No public replacement; arrow-key navigation is handled internally.                                                                                                     |
+| `role="menu"` on the host element                                                     | Moved to the shadow-internal surface. Do not select `sp-menu[role="menu"]`-style host selectors.                                                                       |
+| `setRole()` on menu items                                                             | No replacement. `swc-menu-item` is always `role="menuitem"`; use `swc-menu-item-radio` for `role="menuitemradio"`. Checkbox rows arrive as a dedicated component.      |
+| `mobile-view` / `mobile-back-label` (mobile drilldown tray)                           | No replacement. Not currently planned.                                                                                                                                 |
+| `selects` / `value` / `selectedItems` / `selectOrToggleItem()` (menu-level selection) | For single selection, use `<swc-menu-item-radio checked>` and listen for `change`. Multi-select checkbox rows and parent aggregate selection arrive in later releases. |
+| `selected` on menu items                                                              | Renamed to `checked` on `<swc-menu-item-radio>`.                                                                                                                       |
+| `value` property on menu items                                                        | No replacement. This is the property, not the `value` slot, which is renamed to `secondary`. Track the chosen item from the menu's `click` event.                      |
+| Link items (`href`, `target`, `download`, `rel`, `referrerpolicy` on menu items)      | Not yet available. Navigate from the menu's `click` event, and do not slot an anchor element, which is an invalid child of ARIA role `menuitem`.                       |
+| `--mod-menu-*` custom properties                                                      | No replacement. `<swc-menu>` exposes one public property, `--swc-menu-item-padding-inline` (see [Styling](#styling)).                                                  |
+| `active` / `focused` on menu items                                                    | No replacement. The menu tracks focus with a roving tabindex.                                                                                                          |
+| `no-wrap` on menu items                                                               | No replacement. Long items wrap within the menu's maximum width.                                                                                                       |
+| `has-submenu` / `open` / `submenu` slot on menu items                                 | Not yet available. Submenus have not shipped.                                                                                                                          |
+| `sp-menu-item-added` event                                                            | No replacement. `swc-menu` discovers its items itself.                                                                                                                 |
+| `--mod-menu-item-*` custom properties                                                 | `--swc-menu-item-*`, but only in part. Spectrum 1 exposed 45 of these hooks and Spectrum 2 exposes 19, so some have no replacement (see [Styling](#styling)).          |
+| `size` attribute and `--mod-divider-*` on `sp-menu-divider`                           | No replacement. Thickness, color, and block spacing come from Spectrum 2 tokens; inline inset follows `--swc-menu-item-padding-inline` on `swc-menu`.                  |
+| Dividers placed inside menu groups                                                    | Place `<swc-menu-separator>` as a direct child of `<swc-menu>` (see [step 5](#5-replace-dividers-with-separators)).                                                    |
 
 ## Update your code
 
@@ -199,12 +202,37 @@ menu.addEventListener('swc-close', () => {
 });
 ```
 
+### 7. Migrate single-selection menus to `<swc-menu-item-radio>`
+
+Replace `<sp-menu selects="single">` and `<sp-menu-item selected>` with `<swc-menu>` and `<swc-menu-item-radio checked>`. Each radio item enforces mutual exclusion among its direct `<swc-menu-item-radio>` siblings and dispatches a bubbling, composed, non-cancelable `change` event when user interaction checks it.
+
+```html
+<!-- Before -->
+<sp-menu selects="single">
+  <sp-menu-item selected>Name</sp-menu-item>
+  <sp-menu-item>Date</sp-menu-item>
+  <sp-menu-item disabled>Size</sp-menu-item>
+</sp-menu>
+
+<!-- After -->
+<swc-button id="sort-trigger">Sort by</swc-button>
+<swc-menu for="sort-trigger">
+  <swc-menu-item-radio checked>
+    <span slot="label">Name</span>
+  </swc-menu-item-radio>
+  <swc-menu-item-radio><span slot="label">Date</span></swc-menu-item-radio>
+  <swc-menu-item-radio disabled>
+    <span slot="label">Size</span>
+  </swc-menu-item-radio>
+</swc-menu>
+```
+
 ## Accessibility
 
 - The menu's accessible name comes from the trigger you author, not a `label` property. See [step 2](#2-author-and-reference-a-trigger).
 - `<swc-menu>` does not carry `role="menu"` on its host element; it is set on the shadow-internal surface instead.
 - An item is named from its `label` slot and described from its `description` and `secondary` slots, in that order. See [step 4](#4-move-item-content-into-the-named-slots).
-- Remove any `role` attribute you set on a menu item. An item is always `role="menuitem"`, set each time it connects, so an authored value is overwritten.
+- Remove any `role` attribute you set on a menu item. `swc-menu-item` is always `role="menuitem"` and `swc-menu-item-radio` is always `role="menuitemradio"`, set each time it connects, so an authored value is overwritten.
 - `disabled` on an item maps to `aria-disabled="true"`, not the native attribute. Disabled items stay focusable and keep their place in arrow-key navigation, so do not rely on them being skipped.
 - Give a slotted `visual` no accessible name of its own. The label already names the row, so an icon with its own label is announced twice.
 - Do not slot buttons, links, or other focusable elements into an item. They break the roving tabindex the menu uses.
@@ -265,12 +293,13 @@ Menu items expose 19 public properties, covering part of the `--mod-menu-item-*`
 ## Checklist
 
 - [ ] Update imports
-- [ ] Rename all `<sp-menu>` to `<swc-menu>` and `<sp-menu-item>` to `<swc-menu-item>`
+- [ ] Rename all `<sp-menu>` to `<swc-menu>` and `<sp-menu-item>` to `<swc-menu-item>` (or `<swc-menu-item-radio>` in single-selection menus)
 - [ ] Author a button as the trigger and reference it via `for` or `triggerElement`
 - [ ] Move the accessible name from `label` to the trigger element
 - [ ] Move each item's text into a `label` slot, and rename `icon` slots to `visual` and `value` slots to `secondary`
 - [ ] Rename `<sp-menu-divider>` to `<swc-menu-separator>`, drop its `size`, and move it out of any menu group
 - [ ] Replace `close` event listeners with `swc-close`
-- [ ] Remove `active`, `focused`, `selected`, `value`, `no-wrap`, `has-submenu`, `open`, and `submenu` usage on items, and any `sp-menu-item-added` listeners
+- [ ] For `<sp-menu selects="single">`, drop `selects="single"`, replace `<sp-menu-item>` with `<swc-menu-item-radio>`, and rename `selected` to `checked`
+- [ ] Remove `active`, `focused`, `value`, `no-wrap`, `has-submenu`, `open`, and `submenu` usage on items (and `selected` on non-radio items), plus any `sp-menu-item-added` listeners
 - [ ] Remove any `--mod-menu-*` and `--mod-divider-*` overrides, and replace `--mod-menu-item-*` with `--swc-menu-item-*` where an equivalent exists
-- [ ] Hold off migrating menus that use selection, link items, or the mobile drilldown tray; none of these have shipped in Spectrum 2 yet
+- [ ] Hold off migrating menus that use multi-selection (`selects="multiple"` or `selects="inherit"`), link items, or the mobile drilldown tray; none of these have shipped in Spectrum 2 yet

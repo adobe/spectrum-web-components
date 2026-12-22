@@ -1,0 +1,81 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+/* Styles for the checkmark indicator inside `swc-menu-item-radio`, layered
+ * on top of `menu-item.css` which owns the row chrome, `.swc-MenuItem-selection`
+ * grid placement and alignment, and row states. */
+
+.swc-MenuItemRadio-indicator {
+  --_swc-menu-item-selection-size: var(--swc-menu-item-radio-size, token("ui-icon-medium"));
+
+  inline-size: var(--_swc-menu-item-selection-size);
+  block-size: var(--_swc-menu-item-selection-size);
+  color: var(--swc-menu-item-radio-checkmark-color-default, token("accent-content-color-default"));
+}
+
+.swc-MenuItemRadio-checkmark {
+  --swc-icon-color: currentcolor;
+
+  display: flex;
+}
+
+/* ── Sizes ───────────────────────────────────────── */
+
+:host([size="s"]) {
+  --swc-menu-item-radio-size: token("ui-icon-small");
+}
+
+:host([size="l"]) {
+  --swc-menu-item-radio-size: token("ui-icon-large");
+}
+
+:host([size="xl"]) {
+  --swc-menu-item-radio-size: token("ui-icon-extra-large");
+}
+
+/* ── States ──────────────────────────────────────── */
+
+:host([disabled]) .swc-MenuItemRadio-indicator {
+  color: var(--swc-menu-item-radio-checkmark-color-disabled, token("disabled-content-color"));
+}
+
+:host(:hover[pointer-focus]:where(:not([disabled]))) .swc-MenuItemRadio-indicator {
+  color: var(--swc-menu-item-radio-checkmark-color-hover, token("accent-content-color-hover"));
+}
+
+:host(:focus-visible:not([disabled]):where(:not([pointer-focus]))) .swc-MenuItemRadio-indicator {
+  color: var(--swc-menu-item-radio-checkmark-color-focus, token("accent-content-color-key-focus"));
+}
+
+:host(:active:not([disabled])) .swc-MenuItemRadio-indicator {
+  color: var(--swc-menu-item-radio-checkmark-color-down, token("accent-content-color-down"));
+}
+
+@media (forced-colors: active) {
+  .swc-MenuItemRadio-indicator {
+    color: Highlight;
+    forced-color-adjust: none;
+  }
+
+  :host([disabled]) .swc-MenuItemRadio-indicator {
+    color: GrayText;
+  }
+
+  :host(:focus-visible:not([disabled]):where(:not([pointer-focus]))) .swc-MenuItemRadio-indicator,
+  :host(:active:not([disabled])) .swc-MenuItemRadio-indicator {
+    color: Highlight;
+  }
+
+  :host([pointer-focus]:hover:not([disabled])) .swc-MenuItemRadio-indicator {
+    color: HighlightText;
+  }
+}
