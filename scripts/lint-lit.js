@@ -156,7 +156,13 @@ async function analyze(globs) {
 
   let program;
   const context = new DefaultLitAnalyzerContext({ getProgram: () => program });
-  context.updateConfig(makeConfig(readLitAnalyzerConfigFromTsConfig() ?? {}));
+  const config = readLitAnalyzerConfigFromTsConfig();
+  if (!config) {
+    throw new Error(
+      'gen2/tsconfig.json has no "ts-lit-plugin" entry, so there are no rules to run.'
+    );
+  }
+  context.updateConfig(makeConfig(config));
   const analyzer = new LitAnalyzer(context);
   const findings = [];
   const files = new Set();

@@ -438,7 +438,7 @@ export function hasApiContent(tagName: string | undefined): boolean {
   if (!cem || !tagName) {
     return true;
   }
-  const component = findComponent(manifest, tagName);
+  const component = findComponent(cem, tagName);
   if (!component) {
     return true;
   }
