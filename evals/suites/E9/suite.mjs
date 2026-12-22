@@ -64,7 +64,8 @@ export function testQualityProblems(source) {
     const end = blocks[i + 1]?.index ?? source.length;
     const body = source.slice(start, end);
     if (
-      !/\bexpect\(|\bassert\b|toMatchAriaSnapshot|\.rejects|\.resolves/.test(
+      // `expect(value)` without a matcher asserts nothing.
+      !/\bexpect\b[\s\S]*?\.\s*to(?!String\b|LocaleString\b|LowerCase\b|UpperCase\b|Fixed\b|JSON\b)[A-Z]\w*\(|\bassert(?:\.\w+)?\(/.test(
         body
       )
     ) {

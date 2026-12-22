@@ -25,7 +25,7 @@
  * - with `--with build`: `yarn validate:docs-claims` against the built manifest
  */
 
-import { check, command, prose } from '../../lib/graders.mjs';
+import { check, command, prose, touches } from '../../lib/graders.mjs';
 import { backticked, stripCode } from '../../lib/markdown.mjs';
 import { extractApi } from '../../lib/ts-api.mjs';
 
@@ -164,6 +164,8 @@ export default {
   setup: 'mirror',
   cases: buildCases,
   graders: (kase) => [
+    // The other graders read a missing page as an empty one and pass.
+    touches('page-written', kase.page),
     command('docs-pages', () => ['scripts/validate-docs-pages.js', []], {
       node: true,
     }),

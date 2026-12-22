@@ -19,12 +19,22 @@ import { modelFamily } from '../lib/adapters.mjs';
 import { bracketClassSelectors, setNeverRead } from '../lib/css.mjs';
 import { assertCrossFamily, parseJudge, parseVerdict } from '../lib/judge.mjs';
 import { f1, headings, inOrder } from '../lib/markdown.mjs';
-import { agentFailureOf, allPassed, selectCases } from '../lib/runner.mjs';
-import { formatMarkdownSummary, hasRunFailures } from '../lib/summary.mjs';
+import {
+  agentFailureOf,
+  allPassed,
+  caseErrorOf,
+  selectCases,
+} from '../lib/runner.mjs';
+import {
+  formatFailureDetails,
+  formatMarkdownSummary,
+  hasRunFailures,
+} from '../lib/summary.mjs';
 import {
   parseClaude,
   parseCopilot,
   patchPaths,
+  shellWrites,
   skillReadBeforeEdit,
   skillsLoaded,
 } from '../lib/transcript.mjs';
@@ -37,7 +47,7 @@ import {
 } from '../lib/ts-api.mjs';
 import { mirrorTarget, REPO_ROOT } from '../lib/workspace.mjs';
 import { extractDecisions } from '../suites/E2/suite.mjs';
-import { unbackedClaims } from '../suites/E5/suite.mjs';
+import e5, { unbackedClaims } from '../suites/E5/suite.mjs';
 import {
   canaryFor,
   checkInstructionList,
@@ -131,6 +141,31 @@ describe('transcripts', () => {
     assert.deepEqual(skillsLoaded(t.events), ['stories-format']);
     assert.equal(skillReadBeforeEdit(t.events, 'stories-format'), false);
     assert.equal(t.usage.costUsd, 0.12);
+  });
+
+  it('counts a shell command that writes files as an edit', () => {
+    for (const command of [
+      'cat > a.css <<EOF',
+      'echo x >> "$FILE"',
+      "sed -i '' 's/a/b/' a.css",
+      'sed -E -i.bak s/a/b/ a.css',
+      'printf x | tee a.css',
+    ]) {
+      assert.equal(shellWrites(command), true, command);
+    }
+    for (const command of [
+      'yarn lint 2>&1 | tail -5',
+      'ls missing 2>/dev/null',
+      'yarn build > /tmp/log.txt',
+      "rg 'a => b' src",
+      'sed -n 1,20p a.css',
+    ]) {
+      assert.equal(shellWrites(command), false, command);
+    }
+    const load = { kind: 'skill', skill: 's' };
+    const write = { kind: 'shell', writes: true };
+    assert.equal(skillReadBeforeEdit([write, load], 's'), false);
+    assert.equal(skillReadBeforeEdit([load, write], 's'), true);
   });
 
   it('lists the files in an apply_patch payload', () => {
@@ -356,6 +391,27 @@ describe('graders', () => {
       testQualityProblems("await step('renders', () => { el.render(); });"),
       ['no assertion in "renders"']
     );
+    assert.deepEqual(
+      testQualityProblems("it('a', () => { expect('x'); el.toString(); });"),
+      ['no assertion in "a"']
+    );
+    assert.deepEqual(
+      testQualityProblems(
+        "it('a', async () => { await expect(el, 'why').not.toBeNull(); });"
+      ),
+      []
+    );
+  });
+
+  it('fails a docs run that writes no page', async () => {
+    const [kase] = e5.cases();
+    const written = e5.graders(kase).find((g) => g.id === 'page-written');
+    const changed = (status) => ({
+      changed: () => [{ path: kase.page, status }],
+    });
+    assert.equal((await written.run({ changed: () => [] })).pass, false);
+    assert.equal((await written.run(changed('D'))).pass, false);
+    assert.equal((await written.run(changed('A'))).pass, true);
   });
 });
 
@@ -429,6 +485,14 @@ describe('runner and judge', () => {
       agentFailure: 'exited with code 1',
       infraError: true,
     });
+  });
+
+  it('reports a judge that could not run as a case error, not a pass', () => {
+    assert.equal(caseErrorOf({ pass: true, judge: { pass: true } }), undefined);
+    assert.equal(
+      caseErrorOf({ pass: true, judge: { error: 'no JSON' } }),
+      'the judge failed: no JSON'
+    );
   });
 
   it('skips cases that opt out of agent runs, and filters by ID', () => {
@@ -510,5 +574,19 @@ describe('runner and judge', () => {
     assert.match(md, /Failures detected/);
     assert.match(md, /\| `E7` \| 1\/2 \| 0 \| 50% \| — \|/);
     assert.match(md, /`E7\/fail-case`.*agent\/lesson-check: missed rule/);
+  });
+
+  it('names a timeout or a failing judge as the reason', () => {
+    const reasons = (agent) =>
+      formatFailureDetails({
+        variants: { agent: { variant: 'agent', ...agent } },
+      });
+    assert.deepEqual(reasons({ graders: [], agentFailure: 'timed out' }), [
+      'agent: the agent timed out',
+    ]);
+    assert.deepEqual(
+      reasons({ graders: [], judge: { pass: false, rationale: 'off topic' } }),
+      ['agent/judge: off topic']
+    );
   });
 });

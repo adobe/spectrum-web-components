@@ -71,7 +71,7 @@ const CASES = [
       {
         find: "  public variant: 'neutral' | 'accent' = 'neutral';\n}",
         replace:
-          "  public variant: 'neutral' | 'accent' = 'neutral';\n\n  /** @internal */\n  protected slotPresence = new SlotPresenceController(this, '[slot=\"icon\"]');\n\n  /** Whether an icon is slotted. */\n  public get hasIcon(): boolean {\n    return this.slotPresence.hasContent;\n  }\n}",
+          "  public variant: 'neutral' | 'accent' = 'neutral';\n\n  /** @internal */\n  protected slotPresence = new SlotPresenceController(this, '[slot=\"icon\"]');\n\n  /** Whether an icon is slotted. */\n  public get hasIcon(): boolean {\n    return this.slotPresence.isPresent;\n  }\n}",
       },
     ],
     bad: [

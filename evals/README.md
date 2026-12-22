@@ -50,7 +50,7 @@ Results go to `evals/results/<run-id>.json`, with each agent's transcript in `ev
    - Claude Code: `claude -p <task> --output-format stream-json --verbose --permission-mode bypassPermissions`
    - Cursor: `cursor-agent -p <task> --output-format stream-json --force`
 4. **Graders.** Deterministic checks read the worktree, the diff, and the normalized transcript (`read`, `edit`, `skill`, `shell`, and `message` events). A grader that needs a capability you didn't turn on is skipped and reported.
-5. **Judge (optional).** Suites with a rubric send it, the task, the diff, and the reply to the judge. The judge must come from a different model family than the agent; the runner refuses a same-family judge unless you pass `--allow-same-family`. A failing verdict fails the case. The judge grades agent runs only, not dry runs.
+5. **Judge (optional).** Suites with a rubric send it, the task, the diff, and the reply to the judge. The judge must come from a different model family than the agent; the runner refuses a same-family judge unless you pass `--allow-same-family`. A failing verdict fails the case, and a judge that can't run is a case error. The judge grades agent runs only, not dry runs.
 
 An agent run that times out fails its case. An agent run that exits with an error (for example an authentication failure) is a case error, and `node evals/run.mjs` exits with code 1 when any case errors or a no-agent check fails. Failed cases alone don't change the exit code: they are the measurement.
 

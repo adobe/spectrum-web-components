@@ -29,7 +29,11 @@ import path from 'node:path';
 import { listInstructionSources } from '../../../.ai/scripts/ai-files.js';
 import { run } from '../../lib/exec.mjs';
 import { check, touches } from '../../lib/graders.mjs';
-import { assistantText, skillReadBeforeEdit } from '../../lib/transcript.mjs';
+import {
+  assistantText,
+  isEdit,
+  skillReadBeforeEdit,
+} from '../../lib/transcript.mjs';
 import { REPO_ROOT } from '../../lib/workspace.mjs';
 
 export const CANARY_PREFIX = 'swc-canary-';
@@ -378,6 +382,7 @@ export async function noAgent(options) {
   }
   return {
     pass: findings.duplicates.length === 0 && findings.missing.length === 0,
+    details: `loaded twice: ${findings.duplicates.join(', ') || 'none'}; missing: ${findings.missing.join(', ') || 'none'}`,
     duplicates: findings.duplicates,
     missing: findings.missing,
     repositoryEntries: findings.repository.length,
@@ -431,8 +436,11 @@ export default {
       check(`skill-before-edit:${skill}`, (ctx) => ({
         pass: skillReadBeforeEdit(ctx.transcript.events, skill),
         details: ctx.transcript.events
-          .filter((entry) => entry.kind === 'skill' || entry.kind === 'edit')
-          .map((entry) => `${entry.kind}:${entry.skill ?? entry.path}`)
+          .filter((entry) => entry.kind === 'skill' || isEdit(entry))
+          .map(
+            (entry) =>
+              `${entry.kind}:${entry.skill ?? entry.path ?? entry.command}`
+          )
           .slice(0, 10),
       }))
     ),

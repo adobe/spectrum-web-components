@@ -57,6 +57,23 @@ export function agentFailureOf(result) {
 }
 
 /**
+ * Why an agent run has no usable result, if it doesn't: the agent or the
+ * judge couldn't run.
+ *
+ * @param {Record<string, any> | undefined} agent - The agent variant record.
+ * @returns {string | undefined} The case error.
+ */
+export function caseErrorOf(agent) {
+  if (agent?.infraError) {
+    return `the agent ${agent.agentFailure}`;
+  }
+  if (agent?.judge?.error) {
+    return `the judge failed: ${agent.judge.error}`;
+  }
+  return undefined;
+}
+
+/**
  * Runs the graders for one variant.
  *
  * @param {Grader[]} graders - Graders.
@@ -217,9 +234,7 @@ export async function runCase(suite, kase, options) {
     out.valid = !out.error && out.goldPasses && out.badFails;
   } else {
     const agent = out.variants.agent;
-    if (agent?.infraError && !out.error) {
-      out.error = `the agent ${agent.agentFailure}`;
-    }
+    out.error ??= caseErrorOf(agent);
     out.pass = !out.error && Boolean(agent?.pass);
   }
   return out;
@@ -299,7 +314,7 @@ async function runVariant(suite, kase, variant, ws, options) {
     } catch (error) {
       record.judge = { error: error.message };
     }
-    // A failing verdict fails the case; a judge that couldn't run doesn't.
+    // A judge that couldn't run is a case error; see `caseErrorOf`.
     if (record.judge.pass === false) {
       record.pass = false;
     }

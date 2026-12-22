@@ -124,7 +124,7 @@ jobs:
 
       - name: Install the Copilot CLI
         if: env.COPILOT_GITHUB_TOKEN != ''
-        run: npm install --global @github/copilot
+        run: npm install --global @github/copilot@1.0.119
 
       - name: Run the evals
         id: eval
@@ -151,7 +151,9 @@ jobs:
           retention-days: 30
 
       - name: Open or update tracking issue on scheduled failure
-        if: always() && github.event_name == 'schedule' && env.COPILOT_GITHUB_TOKEN != ''
+        # Only when the evals finished: a canceled run or a failed setup step says
+        # nothing about the rules.
+        if: ${{ !cancelled() && github.event_name == 'schedule' && (steps.eval.outcome == 'success' || steps.eval.outcome == 'failure') }}
         env:
           GH_TOKEN: ${{ github.token }}
           EVAL_OUTCOME: ${{ steps.eval.outcome }}

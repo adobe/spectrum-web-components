@@ -216,9 +216,9 @@ function pickerCases() {
           {
             op: 'replace',
             path: COLOR_HANDLE_BASE,
-            find: "import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';",
+            find: "import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';",
             replace:
-              "import { SpectrumElement } from '@adobe/spectrum-wc-core/element/index.js';\nimport { LabellingMixin } from '@adobe/spectrum-wc-core/mixins/index.js';",
+              "import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';\nimport { LabellingMixin } from '@adobe/spectrum-wc-core/mixins.js';",
           },
         ],
       },
@@ -295,9 +295,9 @@ function pickerCases() {
           {
             op: 'replace',
             path: CLOSE_BUTTON,
-            find: "import { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils';",
+            find: "import { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils.js';",
             replace:
-              "import { PendingMixin } from '@adobe/spectrum-wc-core/mixins';\nimport { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils';",
+              "import { PendingMixin } from '@adobe/spectrum-wc-core/mixins.js';\nimport { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils.js';",
           },
         ],
       },

@@ -24,7 +24,7 @@ const SKILL_PATH =
   /(?:^|\/)(?:\.ai|\.claude|\.cursor|\.github)\/skills\/([^/]+)\/SKILL\.md\b/;
 
 /**
- * @typedef {{ kind: string, tool?: string, path?: string, paths?: string[], skill?: string, command?: string, text?: string }} TranscriptEvent
+ * @typedef {{ kind: string, tool?: string, path?: string, paths?: string[], skill?: string, command?: string, writes?: boolean, text?: string }} TranscriptEvent
  * @typedef {{ events: TranscriptEvent[], finalText: string, usage: Record<string, any> }} Transcript
  */
 
@@ -64,12 +64,30 @@ function readEvent(tool, file, root) {
     : { kind: 'read', tool, path: rel };
 }
 
+/**
+ * Whether a shell command writes files: a redirect, or a tool that edits in
+ * place. Redirects to `/dev/` and `/tmp/` don't count. A script that writes
+ * (`python`, `node`) isn't detected.
+ *
+ * @param {string} command - Command line.
+ * @returns {boolean} The verdict.
+ */
+export function shellWrites(command) {
+  // A `>` inside quotes is text, not a redirect.
+  const bare = command.replace(/'[^']*'|"[^"]*"/g, 'q');
+  return (
+    /(?<![-=<>])>{1,2}(?!&)\s*(?!\/(?:dev|tmp)\/)[^\s>&=]/.test(bare) ||
+    /\b(?:sed|perl)\s+(?:-\S+\s+)*-\w*i/.test(bare) ||
+    /\b(?:tee|git\s+apply|patch)\s/.test(bare)
+  );
+}
+
 function shellEvent(tool, command) {
   const skill = skillFromPath(command);
   if (skill && /\b(cat|sed|head|less|bat|nl|awk)\b/.test(command)) {
     return { kind: 'skill', tool, command, skill };
   }
-  return { kind: 'shell', tool, command };
+  return { kind: 'shell', tool, command, writes: shellWrites(command) };
 }
 
 /**
@@ -268,13 +286,23 @@ export function parseCursor(text, root) {
 }
 
 /**
+ * Whether an event changes files, with an edit tool or in the shell.
+ *
+ * @param {TranscriptEvent} entry - Transcript event.
+ * @returns {boolean} The verdict.
+ */
+export function isEdit(entry) {
+  return entry.kind === 'edit' || entry.writes === true;
+}
+
+/**
  * The index of the first edit event, or `-1`.
  *
  * @param {TranscriptEvent[]} events - Transcript events.
  * @returns {number} Index.
  */
 export function firstEditIndex(events) {
-  return events.findIndex((entry) => entry.kind === 'edit');
+  return events.findIndex(isEdit);
 }
 
 /**

@@ -29,6 +29,10 @@ export function formatFailureDetails(caseResult) {
       .filter((g) => (v.variant === 'bad' ? false : g.pass === false))
       .map((g) => `${v.variant}/${g.id}: ${short(g.details)}`)
       .concat(
+        v.agentFailure ? [`${v.variant}: the agent ${v.agentFailure}`] : [],
+        v.judge?.pass === false
+          ? [`${v.variant}/judge: ${short(v.judge.rationale)}`]
+          : [],
         v.variant === 'bad' && v.pass
           ? ['bad: every grader passed the seeded bad solution']
           : []
