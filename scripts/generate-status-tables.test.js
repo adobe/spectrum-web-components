@@ -128,4 +128,20 @@ describe('used-by table', () => {
       meter: null,
     });
   });
+  test('follows a base class chain through a unit that is also a direct user', () => {
+    const chain = {
+      ...sources,
+      'gen2/packages/swc/components/chip/Chip.ts':
+        "import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers.js';",
+      'gen2/packages/core/components/chip/Chip.base.ts':
+        "import { BadgeBase } from '../badge/Badge.base.js';\nexport class ChipBase extends BadgeBase {}",
+      'gen2/packages/core/components/pill/Pill.base.ts':
+        "import { ChipBase } from '../chip/Chip.base.js';\nexport class PillBase extends ChipBase {}",
+    };
+    const row = usedBy(Object.keys(chain), (f) => chain[f]).find(
+      (r) => r.resource.id === 'slot-presence-controller'
+    );
+    assert.equal(row.users.get('chip'), null);
+    assert.equal(row.users.get('pill'), 'ChipBase');
+  });
 });

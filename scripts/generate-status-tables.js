@@ -343,14 +343,17 @@ export function usedBy(files, read) {
   };
   // A unit that extends another unit's base class uses what that base uses.
   const withSubclasses = (users, inherited) => {
-    const queue = [...inherited.keys()];
-    while (queue.length) {
-      const parent = queue.shift();
+    // A Set keeps growing while `for…of` reads it, so this follows whole chains, also
+    // through a unit that is already a direct user.
+    const reached = new Set(inherited.keys());
+    for (const parent of reached) {
       for (const [child, list] of bases) {
         const link = list.find((b) => b.unit === parent);
-        if (link && !users.has(child)) {
-          users.set(child, link.base);
-          queue.push(child);
+        if (link) {
+          reached.add(child);
+          if (!users.has(child)) {
+            users.set(child, link.base);
+          }
         }
       }
     }
