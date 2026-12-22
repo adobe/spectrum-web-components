@@ -190,6 +190,7 @@ Intentionally omitted. If open/close motion is added, treat reduced motion like 
 
 ### Keyboard and focus
 
+- Opening from the trigger: when the menu is closed, Down Arrow opens it and focuses the first enabled item, and Up Arrow opens it and focuses the last enabled item. If every item is disabled, focus lands on the item at that edge. If the menu is empty, focus stays on the trigger. Both keys prevent page scroll. This is the optional part of the [menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
 - In-menu navigation: arrow keys, Home, and End via `FocusgroupNavigationController` ([PR #6129](https://github.com/adobe/spectrum-web-components/pull/6129)), not `aria-activedescendant` for this pattern on gen2. The controller does not require slotted items, groups, or dividers to live in the same shadow tree as the co-located trigger and internal `role="menu"`. Optional [printable character navigation](#printable-character-navigation-optional-not-typeahead) is separate from combobox typeahead.
 - The focus-group / `FocusgroupNavigationController` wiring on the `role="menu"` list owner should collect `swc-menu-item` roving targets as direct children and as children of each direct `swc-menu-group` (items in the default slot under a group are included that way). An illustrative query for that row set (with `this` being the list surface the controller runs against—e.g. the open menu or slotted row host; verify in gen2 source) is:
 
@@ -223,7 +224,7 @@ The same optional printable character behavior should apply to the **submenu** `
 
 ### Keyboard testing
 
-Follow the gen2 Storybook [Keyboard testing](../../../../gen2/packages/swc/.storybook/guides/accessibility-guides/keyboard_testing.mdx) guide whenever you verify `swc-menu` with a real trigger or test harness (`swc-action-menu` or submenu parent). Cover open and close from the trigger per the [menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), in-list movement (arrow keys, Home, End) via `FocusgroupNavigationController`, and—if implemented—[printable character navigation](#printable-character-navigation-optional-not-typeahead) (not combobox typeahead), plus Escape with focus return and submenu keyboard behavior where in scope. Automated and Playwright expectations should match the same behaviors (see [Recommendations: Keyboard and focus](#keyboard-and-focus)).
+Follow the gen2 Storybook [Keyboard testing](../../../../gen2/packages/swc/.storybook/guides/accessibility-guides/keyboard_testing.mdx) guide whenever you verify `swc-menu` with a real trigger or test harness (`swc-action-menu` or submenu parent). Cover open and close from the trigger, including Down Arrow and Up Arrow, per the [menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/), in-list movement (arrow keys, Home, End) via `FocusgroupNavigationController`, and—if implemented—[printable character navigation](#printable-character-navigation-optional-not-typeahead) (not combobox typeahead), plus Escape with focus return and submenu keyboard behavior where in scope. Automated and Playwright expectations should match the same behaviors (see [Recommendations: Keyboard and focus](#keyboard-and-focus)).
 
 ### Playwright-only or host-only accessibility gates
 

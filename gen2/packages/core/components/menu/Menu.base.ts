@@ -183,6 +183,9 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   // why that needs dedicated gesture tracking, not just a naive toggle).
   private readonly _pressGuard = new TriggerPressController(this);
 
+  // Set by an Up Arrow open, so `_show()` starts on the last row.
+  private _openOnLastItem = false;
+
   // The element PlacementController positions. Null in the base class; the
   // SWC rendering layer overrides this once the shadow surface exists.
   protected get surfaceElement(): HTMLElement | null {
@@ -530,8 +533,38 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
         this.open = !this.open;
       },
     });
-    this._trigger = trigger;
+    if (trigger !== this._trigger) {
+      this._trigger?.removeEventListener('keydown', this.handleTriggerKeyDown);
+      trigger?.addEventListener('keydown', this.handleTriggerKeyDown);
+      this._trigger = trigger;
+    }
   }
+
+  // APG menu button: Down Arrow opens on the first row, Up Arrow on the last.
+  private readonly handleTriggerKeyDown = (event: KeyboardEvent): void => {
+    if (
+      this.open ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')
+    ) {
+      return;
+    }
+    // A disabled or pending trigger can keep focus while refusing clicks.
+    if (
+      [this._trigger, this._interactiveElement].some(
+        (element) => element?.getAttribute('aria-disabled') === 'true'
+      )
+    ) {
+      return;
+    }
+    event.preventDefault();
+    this._openOnLastItem = event.key === 'ArrowUp';
+    this.open = true;
+  };
 
   private startPlacement(): void {
     const surface = this.surfaceElement;
@@ -630,6 +663,8 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   // Enters the top layer; the rest of the open side effects only run once
   // that actually succeeds.
   private _show(): void {
+    const openOnLastItem = this._openOnLastItem;
+    this._openOnLastItem = false;
     const surface = this.surfaceElement;
     if (!surface) {
       return;
@@ -659,15 +694,19 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     if (this._hasCompletedFirstUpdate && this._trigger) {
       // Forces the first enabled row active rather than trusting the
       // controller's own memory-preferring refresh(); every normal open lands
-      // there, matching React Spectrum. A menu of only disabled rows falls back
-      // to the first, so the keyboard still has somewhere to start.
+      // there, matching React Spectrum. An Up Arrow open searches from the end
+      // instead. A menu of only disabled rows falls back to the row at that
+      // edge, so the keyboard still has somewhere to start.
       this.focusNavigation.refresh();
       const rows = this.getMenuItems();
-      const firstItem = rows.find((row) => !isRowDisabled(row)) ?? rows[0];
+      if (openOnLastItem) {
+        rows.reverse();
+      }
+      const startItem = rows.find((row) => !isRowDisabled(row)) ?? rows[0];
       const active =
-        (firstItem &&
-          this.focusNavigation.setActiveItem(firstItem) &&
-          firstItem) ||
+        (startItem &&
+          this.focusNavigation.setActiveItem(startItem) &&
+          startItem) ||
         this.focusNavigation.getActiveItem();
       if (active) {
         // Deferred past the click handler, which would otherwise refocus the
@@ -680,6 +719,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   // Only asks the surface to leave the top layer; the close side effects
   // run from `_onBeforeToggle` so teardown lives in one place.
   private _hide(): void {
+    this._openOnLastItem = false;
     const surface = this.surfaceElement;
     if (surface?.matches(':popover-open')) {
       try {
@@ -788,6 +828,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     // fires `swc-after-close` from a detached node.
     this._cancelAfterTransition?.();
     this.clearTriggerAria();
+    this._trigger?.removeEventListener('keydown', this.handleTriggerKeyDown);
     this._trigger = null;
     unregisterDismissible(this);
     document.removeEventListener('keydown', this.handleKeyDown, {

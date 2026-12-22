@@ -1309,6 +1309,177 @@ export const TriggerBecomesUnresolvedTest: Story = {
 };
 
 // ──────────────────────────────────────────────────────────────
+// TEST: Opening with the arrow keys
+// ──────────────────────────────────────────────────────────────
+
+const pressOnTrigger = (
+  trigger: HTMLElement,
+  key: string,
+  init: KeyboardEventInit = {}
+): KeyboardEvent => {
+  const event = new KeyboardEvent('keydown', {
+    key,
+    bubbles: true,
+    composed: true,
+    cancelable: true,
+    ...init,
+  });
+  trigger.dispatchEvent(event);
+  return event;
+};
+
+export const ArrowKeysOpenTest: Story = {
+  ...OpenAndClose,
+  play: async ({ canvasElement, step }) => {
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const trigger = canvasElement.querySelector(
+      '#open-close-trigger'
+    ) as HTMLElement;
+    const items = getItems(canvasElement);
+
+    const opensOn = async (key: string, expected: HTMLElement) => {
+      trigger.focus();
+      const event = pressOnTrigger(trigger, key);
+      expect(event.defaultPrevented, `${key} does not scroll the page`).toBe(
+        true
+      );
+      await waitFor(() => expect(isMenuOpen(menu)).toBe(true));
+      await waitFor(() => expect(document.activeElement).toBe(expected));
+    };
+    const close = async () => {
+      menu.open = false;
+      await waitFor(() => expect(isMenuOpen(menu)).toBe(false));
+      expect(document.activeElement, 'focus returns to the trigger').toBe(
+        trigger
+      );
+    };
+
+    await step('Down Arrow opens on the first item', async () => {
+      await opensOn('ArrowDown', items[0]);
+      await close();
+    });
+
+    await step('Up Arrow opens on the last item', async () => {
+      await opensOn('ArrowUp', items[items.length - 1]);
+      await close();
+    });
+
+    await step('a later click opens on the first item again', async () => {
+      await userEvent.click(trigger);
+      await waitFor(() => expect(document.activeElement).toBe(items[0]));
+      await close();
+    });
+
+    await step(
+      'an Up Arrow open that is cancelled does not carry over',
+      async () => {
+        pressOnTrigger(trigger, 'ArrowUp');
+        menu.open = false;
+        await menu.updateComplete;
+        await userEvent.click(trigger);
+        await waitFor(() => expect(document.activeElement).toBe(items[0]));
+        await close();
+      }
+    );
+  },
+};
+
+export const ArrowKeysSkipDisabledItemsTest: Story = {
+  render: () => html`
+    <button id="arrow-disabled-trigger">Edit</button>
+    <swc-menu for="arrow-disabled-trigger">
+      <swc-menu-item disabled><span slot="label">Cut</span></swc-menu-item>
+      <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
+      <swc-menu-item><span slot="label">Paste</span></swc-menu-item>
+      <swc-menu-item disabled><span slot="label">Delete</span></swc-menu-item>
+    </swc-menu>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const trigger = canvasElement.querySelector(
+      '#arrow-disabled-trigger'
+    ) as HTMLElement;
+    const items = getItems(canvasElement);
+
+    for (const [key, index] of [
+      ['ArrowDown', 1],
+      ['ArrowUp', 2],
+    ] as const) {
+      await step(`${key} lands on the nearest enabled item`, async () => {
+        trigger.focus();
+        pressOnTrigger(trigger, key);
+        await waitFor(() => expect(document.activeElement).toBe(items[index]));
+        menu.open = false;
+        await waitFor(() => expect(isMenuOpen(menu)).toBe(false));
+      });
+    }
+  },
+};
+
+export const ArrowKeysIgnoredTest: Story = {
+  render: () => html`
+    <button id="arrow-ignored-trigger">Edit</button>
+    <button id="arrow-ignored-other">Other</button>
+    <swc-menu for="arrow-ignored-trigger">${defaultItems}</swc-menu>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const trigger = canvasElement.querySelector(
+      '#arrow-ignored-trigger'
+    ) as HTMLElement;
+    const other = canvasElement.querySelector(
+      '#arrow-ignored-other'
+    ) as HTMLElement;
+
+    const staysClosed = async (event: KeyboardEvent) => {
+      await menu.updateComplete;
+      expect(menu.open).toBe(false);
+      expect(event.defaultPrevented, 'the key keeps its default action').toBe(
+        false
+      );
+    };
+
+    await step('ignores modified arrow keys', async () => {
+      for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+        await staysClosed(
+          pressOnTrigger(trigger, 'ArrowDown', { [modifier]: true })
+        );
+      }
+    });
+
+    await step('ignores an aria-disabled trigger', async () => {
+      trigger.setAttribute('aria-disabled', 'true');
+      await staysClosed(pressOnTrigger(trigger, 'ArrowDown'));
+      trigger.removeAttribute('aria-disabled');
+    });
+
+    await step('leaves a key the app already handled alone', async () => {
+      const claim = (event: Event) => event.preventDefault();
+      trigger.addEventListener('keydown', claim, { capture: true });
+      pressOnTrigger(trigger, 'ArrowDown');
+      await menu.updateComplete;
+      expect(menu.open).toBe(false);
+      trigger.removeEventListener('keydown', claim, { capture: true });
+    });
+
+    await step('follows the trigger when it changes', async () => {
+      menu.for = 'arrow-ignored-other';
+      await menu.updateComplete;
+      await staysClosed(pressOnTrigger(trigger, 'ArrowDown'));
+      pressOnTrigger(other, 'ArrowDown');
+      await waitFor(() => expect(isMenuOpen(menu)).toBe(true));
+      menu.open = false;
+      await waitFor(() => expect(isMenuOpen(menu)).toBe(false));
+    });
+
+    await step('stops listening once removed', async () => {
+      menu.remove();
+      await staysClosed(pressOnTrigger(other, 'ArrowDown'));
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
 // TEST: Opening with no rows
 // ──────────────────────────────────────────────────────────────
 
@@ -1332,6 +1503,20 @@ export const OpensWithNoItemsTest: Story = {
 
       menu.open = false;
       await menu.updateComplete;
+    });
+
+    await step('arrow keys keep focus on the trigger', async () => {
+      const trigger = canvasElement.querySelector(
+        '#empty-menu-trigger'
+      ) as HTMLElement;
+      for (const key of ['ArrowDown', 'ArrowUp']) {
+        trigger.focus();
+        pressOnTrigger(trigger, key);
+        await waitFor(() => expect(isMenuOpen(menu)).toBe(true));
+        expect(document.activeElement).toBe(trigger);
+        menu.open = false;
+        await waitFor(() => expect(isMenuOpen(menu)).toBe(false));
+      }
     });
   },
 };
