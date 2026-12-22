@@ -24,7 +24,8 @@ import { Toast } from '../Toast.js';
 import { ToastRegion } from '../ToastRegion.js';
 
 export default {
-  title: 'Toast region/Scoped registry tests',
+  title: 'Toast/Toast region/Scoped registry tests',
+  id: 'components-toast-region-scoped-registry-tests',
   tags: ['!autodocs', 'dev'],
   render: () => html`
     <div></div>

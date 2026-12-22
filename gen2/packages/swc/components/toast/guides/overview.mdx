@@ -1,0 +1,58 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import * as ToastFamilyStories from '../stories/toast-family.stories';
+
+<Meta of={ToastFamilyStories} name="Overview" />
+
+{/* page-type: explanation */}
+
+# Toast overview
+
+Use the toast family to display brief notifications from a shared queue.
+
+<Canvas
+  of={ToastFamilyStories.Notification}
+  story={{ inline: false, height: '260px' }}
+/>
+
+Each **Add toast** click displays a toast with a random variant and matching message.
+
+## How the pieces fit together
+
+Your application adds a message to `ToastQueue`. One `<swc-toast-region>` displays the queued notifications, creating a `<swc-toast>` for each message.
+
+| Piece                | Responsibility                                                                      |
+| -------------------- | ----------------------------------------------------------------------------------- |
+| `ToastQueue`         | Holds message text and notification options, including actions and dismissal timing |
+| `<swc-toast-region>` | Manages placement, stacking, the expanded list, auto-dismiss, and focus             |
+| `<swc-toast>`        | Displays a message, a variant icon, an optional action, and a close button          |
+
+Keep one region connected in your application page. Add notifications through the queue rather than inserting toast elements into the region.
+
+The individual toast examples isolate the surface for inspection.
+
+**Standalone toast use is not a supported application configuration.**
+
+## The notification experience
+
+The collapsed region shows the newest notification in front. When several notifications are queued, stack previews and **Show all** provide access to the remaining messages.
+
+**Show all** opens an expanded modal list. Users can dismiss individual notifications, clear the list, or collapse it back to the stack.
+
+## Usage guidance
+
+Pass each toast notification's message text as the first argument to `ToastQueue.add()`. Use its options argument for the variant, optional action, and timeout. Set its screen position on the region.
+
+To translate the region's controls, provide labels for **Show all**, **Collapse**, and **Clear all** in your application's language.
+
+Use the [region behaviors](../?path=/docs/components-toast-region--docs#behaviors) to choose dismissal and action behavior. Its [accessibility guidance](../?path=/docs/components-toast-region--docs#accessibility) explains timing, keyboard interaction, focus, and announcements.
+
+## Choose your path
+
+| Your goal                                               | Start with                                                               |
+| ------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Connect the components in an application                | [Build a toast](../?path=/docs/components-toast-build-a-toast--docs)     |
+| Try notifications with region and queue controls        | [Playground](../?path=/story/components-toast-family--playground)        |
+| Configure the queue, stacking, expansion, or region API | [Toast region](../?path=/docs/components-toast-region--docs)             |
+| Inspect one toast's content, controls, or element API   | [Toast](../?path=/docs/components-toast--docs)                           |
+| Upgrade existing Spectrum 1 toast usage                 | [Migration guide](../?path=/docs/components-toast-migration-guide--docs) |

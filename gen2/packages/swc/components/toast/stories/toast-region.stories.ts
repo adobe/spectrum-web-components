@@ -9,10 +9,11 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { html } from 'lit';
+import { html, type TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { createRef, ref } from 'lit/directives/ref.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { fn } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 
 import type { ButtonVariant } from '@adobe/spectrum-wc-core/components/button/Button.types.js';
 import {
@@ -22,6 +23,7 @@ import {
 import { ToastQueue } from '@adobe/spectrum-wc-core/components/toast/ToastQueue.js';
 import {
   TOAST_REGION_PLACEMENTS,
+  type ToastQueueItem,
   type ToastQueueOptions,
   type ToastRegionPlacement,
 } from '@adobe/spectrum-wc-core/components/toast/ToastRegion.types.js';
@@ -30,13 +32,14 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/toast/swc-toast.js';
 import '@adobe/spectrum-wc/components/toast/swc-toast-region.js';
 
-import { uniqueId } from '../../../utils/id.js';
+import type { Button } from '../../button/Button.js';
+import * as ToastStories from './toast.stories.js';
 
 // ────────────────
 //    METADATA
 // ────────────────
 
-type ToastRegionArgs = ToastQueueOptions & {
+export type ToastRegionArgs = ToastQueueOptions & {
   message: string;
   placement: ToastRegionPlacement;
   'show-all-label'?: string;
@@ -64,14 +67,17 @@ const queueOptions = {
 
 /**
  * The toast region shows temporary notifications from a shared queue. Add
- * toasts with `ToastQueue.add()`; the region renders the front toast while
- * collapsed or every toast in a modal list while expanded. It owns placement,
- * auto-dismiss timing, and focus return.
+ * toasts with `ToastQueue.add()`; the region shows the newest toast with a
+ * decorative stack, or every toast in an expanded modal list. It owns
+ * placement, auto-dismiss timing, and focus return.
  */
 const meta: Meta<ToastRegionArgs> = {
-  title: 'Toast region',
+  title: 'Toast/Toast region',
+  // Keep existing test fixtures and bookmarked story URLs stable.
+  id: 'components-toast-region',
   component: 'swc-toast-region',
   tags: ['migrated'],
+  excludeStories: ['renderNotificationExample', 'variantMessages'],
   args: {
     placement: 'bottom',
     message: 'File saved',
@@ -104,7 +110,7 @@ const meta: Meta<ToastRegionArgs> = {
     iconLabel: {
       control: 'text',
       description:
-        'An accessible label for the variant icon. Leave empty to use the default label for the variant.',
+        'An accessible label for the variant icon. Leave empty in this demo to use the default label. In the queue API, an empty string makes the icon decorative.',
       table: queueOptions,
     },
     timeout: {
@@ -132,30 +138,21 @@ const meta: Meta<ToastRegionArgs> = {
     layout: 'padded',
     flexLayout: 'row-wrap',
     docs: {
-      subtitle:
-        'Queued notifications in a collapsed stack or an expanded modal list.',
+      subtitle: 'Queued notifications in a collapsed stack or expanded list.',
       // position: fixed needs its own viewport, so render docs canvases in iframes.
       story: { inline: false, height: '260px' },
     },
-    // swc-toast is a second element of this component; surface its API table
-    // alongside swc-toast-region's on the docs page.
-    additionalApiTables: ['swc-toast'],
+    design: {
+      type: 'figma',
+      url: 'https://www.figma.com/design/xHBWBBIe2eo5vwoCeNrC4Q/S2---Web?node-id=9908-3216&m=dev',
+    },
   },
   beforeEach: () => {
     ToastQueue.clear();
     return () => ToastQueue.clear();
   },
-  render: (args) => {
-    const addOne = (): void => {
-      addToast(args, nextMessageSuffix());
-    };
-    const clear = (): void => ToastQueue.clear();
-    return html`
-      <swc-button variant="secondary" @click=${addOne}>Add toast</swc-button>
-      <swc-button variant="secondary" @click=${clear}>Clear</swc-button>
-      ${renderRegion(args)}
-    `;
-  },
+  render: (args) =>
+    renderNotificationExample(args, () => addToast(args, nextMessageSuffix())),
 };
 
 export default meta;
@@ -180,12 +177,20 @@ const variantLabels = {
   negative: 'Negative',
 } as const satisfies Record<ToastVariant, string>;
 
-const variantMessages = {
+export const variantMessages = {
   neutral: 'Draft moved to archive',
   info: 'A new version is available',
   positive: 'File saved',
   negative: 'File could not be saved',
 } as const satisfies Record<ToastVariant, string>;
+
+export const renderNotificationExample = (
+  args: ToastRegionArgs,
+  onAdd: () => void
+): TemplateResult => html`
+  <swc-button variant="secondary" @click=${onAdd}>Add toast</swc-button>
+  ${renderRegion(args)}
+`;
 
 // Numbers every message after the first so queued toasts are distinguishable.
 const nextMessageSuffix = (): string =>
@@ -215,49 +220,17 @@ const addToast = (args: ToastRegionArgs, suffix = ''): string =>
     iconLabel: args.iconLabel || undefined,
     timeout: args.timeout,
     actionLabel: args.actionLabel,
-    onAction: args.onAction,
+    onAction: args.actionLabel ? args.onAction : undefined,
     shouldCloseOnAction: args.shouldCloseOnAction,
     onClose: args.onClose,
   });
-
-type StaticToastOptions = {
-  message: string;
-  variant?: ToastVariant;
-  iconLabel?: string;
-  actionLabel?: string;
-  open?: boolean;
-};
-
-// Static toast for side-by-side docs without the region's fixed positioning.
-const staticToast = ({
-  message,
-  variant,
-  iconLabel,
-  actionLabel,
-  open = true,
-}: StaticToastOptions) => html`
-  <swc-toast
-    ?open=${open}
-    variant=${ifDefined(variant)}
-    icon-label=${ifDefined(iconLabel || undefined)}
-    action-label=${ifDefined(actionLabel || undefined)}
-  >
-    <span id=${uniqueId('toast-message')}>${message}</span>
-  </swc-toast>
-`;
-
-const staticStackParameters = {
-  layout: 'padded',
-  flexLayout: 'column-stretch',
-  docs: { story: { inline: true } },
-};
 
 // ────────────────────
 //    PLAYGROUND STORY
 // ────────────────────
 
 export const Playground: Story<ToastRegionArgs> = {
-  tags: ['dev'],
+  tags: ['!dev'],
   render: (args) => {
     const clear = (): void => ToastQueue.clear();
     const addOne = (): void => {
@@ -338,8 +311,13 @@ export const Playground: Story<ToastRegionArgs> = {
 
 export const Overview: Story<ToastRegionArgs> = {
   tags: ['overview'],
-  play: ({ args }) => {
+  play: async ({ args, canvasElement }) => {
     addToast(args);
+    await expect(
+      [...canvasElement.querySelectorAll('swc-button')].map((button) =>
+        button.textContent?.trim()
+      )
+    ).not.toContain('Clear');
   },
 };
 
@@ -409,6 +387,18 @@ export const BottomEnd: Story<ToastRegionArgs> = {
   play: ({ args }) => addStack(args, 3),
   tags: ['options'],
 };
+TopEnd.storyName = 'Top end';
+BottomEnd.storyName = 'Bottom end';
+
+// ──────────────────
+//    STATES STORIES
+// ──────────────────
+
+export const States: Story<ToastRegionArgs> = {
+  ...Overview,
+  play: ({ args }) => addStack(args, 3),
+  tags: ['states'],
+};
 
 // ──────────────────
 //    BEHAVIORS STORIES
@@ -418,11 +408,13 @@ export const AutoDismiss: Story<ToastRegionArgs> = {
   args: { timeout: 6000 },
   tags: ['behaviors'],
 };
+AutoDismiss.storyName = 'Auto-dismiss';
 
 export const Action: Story<ToastRegionArgs> = {
   args: { actionLabel: 'Undo' },
   tags: ['behaviors'],
 };
+Action.storyName = 'Actions';
 
 export const ExpandedView: Story<ToastRegionArgs> = {
   ...Overview,
@@ -430,6 +422,144 @@ export const ExpandedView: Story<ToastRegionArgs> = {
   parameters: { docs: { story: { inline: false, height: '480px' } } },
   tags: ['behaviors'],
 };
+ExpandedView.storyName = 'Expanded view';
+
+export const Motion: Story<ToastRegionArgs> = {
+  ...ExpandedView,
+};
+
+export const RestoringToasts: Story<ToastRegionArgs> = {
+  args: { onAction: fn(), onClose: fn() },
+  render: (args) => {
+    let saved: ToastQueueItem[] = [];
+    const restoreButton = createRef<Button>();
+    const status = createRef<HTMLElement>();
+    const onAction = args.onAction ?? fn();
+    const onClose = args.onClose ?? fn();
+    const updateRestore = (): void => {
+      const ready = saved.length > 0 && ToastQueue.entries.length === 0;
+      restoreButton.value!.disabled = !ready;
+      if (ready) {
+        status.value!.textContent = `${saved.length} notifications saved. Ready to restore.`;
+      }
+    };
+    const add = (): void => {
+      ToastQueue.addAll([
+        {
+          message: 'Report archived',
+          variant: 'neutral',
+          actionLabel: 'Undo',
+          onAction,
+          onClose,
+        },
+        { message: 'File saved', variant: 'positive', onClose },
+        { message: 'A new version is available', variant: 'info', onClose },
+      ]);
+    };
+    const saveAndClear = (): void => {
+      saved = ToastQueue.entries.map(
+        ({
+          message,
+          variant,
+          iconLabel,
+          closeLabel,
+          timeout,
+          actionLabel,
+          shouldCloseOnAction,
+        }) => ({
+          message,
+          variant,
+          iconLabel,
+          closeLabel,
+          timeout,
+          actionLabel,
+          shouldCloseOnAction,
+        })
+      );
+      ToastQueue.clear();
+      restoreButton.value!.disabled = true;
+      status.value!.textContent = `${saved.length} notifications saved. Wait for the queue to clear, then restore.`;
+      updateRestore();
+    };
+    const restore = (): void => {
+      ToastQueue.addAll(
+        saved.map((toast) => ({
+          ...toast,
+          onAction: toast.actionLabel ? onAction : undefined,
+          onClose,
+        }))
+      );
+      saved = [];
+      restoreButton.value!.disabled = true;
+      status.value!.textContent =
+        'Notifications restored in their saved order. Undo and close callbacks are reattached.';
+    };
+    return html`
+      <swc-button variant="secondary" @click=${add}>
+        Add sample notifications
+      </swc-button>
+      <swc-button variant="secondary" @click=${saveAndClear}>
+        Save and clear
+      </swc-button>
+      <swc-button
+        ${ref(restoreButton)}
+        variant="secondary"
+        disabled
+        @click=${restore}
+      >
+        Restore notifications
+      </swc-button>
+      <p ${ref(status)} role="status">No notifications saved.</p>
+      <swc-toast-region
+        .placement=${args.placement}
+        @swc-after-close=${updateRestore}
+      ></swc-toast-region>
+    `;
+  },
+  play: async ({ canvasElement, args }) => {
+    const [add, save, restore] =
+      canvasElement.querySelectorAll<Button>('swc-button');
+    await userEvent.click(add);
+    const messages = ToastQueue.entries.map(({ message }) => message);
+    const keys = ToastQueue.entries.map(({ key }) => key);
+    await waitFor(() => {
+      expect(
+        canvasElement
+          .querySelector('swc-toast-region')
+          ?.shadowRoot?.querySelector('swc-toast')?.textContent
+      ).toBe(messages[0]);
+    });
+    await userEvent.click(save);
+    await waitFor(() => expect(restore.disabled).toBe(false));
+    expect(ToastQueue.entries).toHaveLength(0);
+    expect(args.onClose).not.toHaveBeenCalled();
+    await userEvent.click(restore);
+    expect(ToastQueue.entries.map(({ message }) => message)).toEqual(messages);
+    expect(ToastQueue.entries.map(({ key }) => key)).not.toEqual(keys);
+    const region = canvasElement.querySelector('swc-toast-region')!;
+    await waitFor(() =>
+      expect(region.shadowRoot?.querySelector('swc-toast')?.textContent).toBe(
+        messages[0]
+      )
+    );
+    const toast = region.shadowRoot!.querySelector('swc-toast')!;
+    await waitFor(() =>
+      expect(toast.shadowRoot?.querySelector('swc-button')).not.toBeNull()
+    );
+    const actionButton = toast.shadowRoot!.querySelector('swc-button')!;
+    await waitFor(() =>
+      expect(actionButton.shadowRoot?.querySelector('button')).not.toBeNull()
+    );
+    await userEvent.click(actionButton.shadowRoot!.querySelector('button')!);
+    expect(args.onAction).toHaveBeenCalledOnce();
+    expect(region.shadowRoot!.querySelector('dialog')).toBeNull();
+    ToastQueue.close(ToastQueue.entries[1].key);
+    expect(args.onClose).toHaveBeenCalledOnce();
+  },
+  parameters: { docs: { story: { inline: false, height: '480px' } } },
+  tags: ['behaviors'],
+};
+RestoringToasts.storyName = 'Restoring toasts';
 
 // ──────────────────────────
 //    ACCESSIBILITY STORY
@@ -437,6 +567,14 @@ export const ExpandedView: Story<ToastRegionArgs> = {
 
 export const Accessibility: Story<ToastRegionArgs> = {
   ...Overview,
+  args: {
+    message: 'File could not be saved',
+    variant: 'negative',
+    iconLabel: 'Error',
+    actionLabel: 'Retry saving',
+    onAction: fn(),
+  },
+  play: ({ args }) => addStack(args, 3),
   tags: ['a11y'],
 };
 
@@ -481,20 +619,17 @@ export const ToastPlayground: Story<ToastPlaygroundArgs> = {
     timeout: hiddenControl,
     shouldCloseOnAction: hiddenControl,
   },
-  render: (args) =>
-    staticToast({
-      message: args.message,
-      variant: args.variant,
-      iconLabel: args.iconLabel,
-      actionLabel: args.actionLabel,
-      open: args.open,
-    }),
+  render: (args, context) =>
+    ToastStories.default.render!(
+      { ...args, iconLabel: args.iconLabel || undefined },
+      context
+    ),
   parameters: {
     layout: 'padded',
     flexLayout: 'column-center',
     docs: { story: { inline: true } },
   },
-  tags: ['dev'],
+  tags: ['!dev'],
 };
 
 export const ToastAnatomy: Story<ToastPlaygroundArgs> = {
@@ -505,64 +640,26 @@ export const ToastAnatomy: Story<ToastPlaygroundArgs> = {
     message: 'File archived',
     actionLabel: 'Undo',
   },
-  tags: ['anatomy'],
+  tags: ['!dev'],
 };
 
 export const ToastVariants: Story<ToastRegionArgs> = {
-  argTypes: hiddenRegionLabelControls,
-  render: () => html`
-    ${TOAST_VARIANTS.map((variant) =>
-      staticToast({ message: variantMessages[variant], variant })
-    )}
-  `,
-  parameters: staticStackParameters,
-  tags: ['options'],
+  ...ToastStories.Variants,
+  tags: ['!dev'],
 };
+ToastVariants.storyName = 'Variants';
 
 export const ToastAction: Story<ToastRegionArgs> = {
-  argTypes: hiddenRegionLabelControls,
-  render: () => html`
-    ${staticToast({
-      message: 'Your changes have been saved.',
-      variant: 'positive',
-      actionLabel: 'Undo',
-    })}
-    ${staticToast({
-      message: 'Your changes have been saved.',
-      variant: 'neutral',
-      actionLabel: 'Undo',
-    })}
-  `,
-  parameters: staticStackParameters,
-  tags: ['options'],
+  ...ToastStories.Actions,
+  tags: ['!dev'],
 };
+ToastAction.storyName = 'Actions';
 
 export const ToastTextWrapping: Story<ToastRegionArgs> = {
-  argTypes: hiddenRegionLabelControls,
-  render: () => html`
-    ${staticToast({
-      message:
-        'Your changes to the project have been saved and shared with everyone who has access to it.',
-      actionLabel: 'Undo',
-    })}
-    ${staticToast({
-      message: 'Supercalifragilisticexpialidocious'.repeat(4),
-    })}
-    ${staticToast({
-      message:
-        'The updated report is ready to review and has been shared with your team, including the latest changes to the project.',
-      variant: 'positive',
-      actionLabel: 'Undo',
-    })}
-    ${staticToast({
-      message:
-        'The updated report is ready to review and has been shared with your team, including the latest changes to the project.',
-      variant: 'info',
-    })}
-  `,
-  parameters: staticStackParameters,
-  tags: ['behaviors'],
+  ...ToastStories.TextWrapping,
+  tags: ['!dev'],
 };
+ToastTextWrapping.storyName = 'Text wrapping';
 
 // ──────────────────
 //    TEST FIXTURES

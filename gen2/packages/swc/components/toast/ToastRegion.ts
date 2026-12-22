@@ -130,6 +130,13 @@ const nextFrame = (): Promise<void> =>
  *
  * @element swc-toast-region
  * @since 2.0.0
+ *
+ * @example
+ * ```html
+ * <swc-toast-region placement="bottom-end"></swc-toast-region>
+ * ```
+ *
+ * Add notifications through the shared `ToastQueue` export, not as children.
  */
 export class ToastRegion extends ToastRegionBase {
   public static override readonly tagName = 'swc-toast-region';

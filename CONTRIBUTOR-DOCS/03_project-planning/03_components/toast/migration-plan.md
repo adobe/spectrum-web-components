@@ -450,7 +450,7 @@ Planned rendering shape:
 #### Visual model and regressions
 
 - [x] Verify i18n size modifiers (`:lang(ja)`, `:lang(ko)`, `:lang(zh)`) if present in S2 source
-- [ ] Add `@cssprop` JSDoc tag for every exposed `--swc-*` property; revisit after the container is built
+- [x] Verify `@cssprop` JSDoc for every exposed `--swc-*` property: `--swc-toast-focus-indicator-color` is documented on `Toast`, including its default token and expanded-list override. See the documentation validation note for the plan discrepancy
 - [x] Pass stylelint (property order, `no-descending-specificity`, token validation)
 - [x] Set `overflow-wrap: anywhere` on the message content wrapper so long unbroken words wrap within the toast bounds
 - [x] The open transition starts transparent for at least the two frames before the message renders (Q11), so the empty live region is never painted. Do not reserve height: it comes from the slot. Manually verified by the implementer.
@@ -523,18 +523,30 @@ Checklist items for the full migration; Q9 settles naming. The initial container
 
 #### General
 
-- [x] JSDoc on all current public props and slots; no public CSS custom properties are exposed
+- [x] JSDoc on all current public props and slots; verify the exposed focus-indicator property as described in the documentation validation note
 - [x] Storybook stories for each variant, with/without action; icon-label overrides are available through Playground controls
 - [x] Storybook story demonstrating text wrapping with a long message
-- [ ] Storybook story demonstrating the container: multiple queued toasts, the peek stack, expand/collapse, and clear-all
-- [ ] Container focus docs: cover the full set of focus rules in one pass. Adding a toast (`add()` or `addAll()`) while focus is inside the region moves keyboard focus to the new front toast, and a pointer user returns to the element focused before the region. Before the collapsed stack work, focus dropped to the page instead. `toast-region.mdx` has a short note on this, to expand in the docs pass
-- [ ] Restore demo for the container docs: a story with buttons that add several toasts, save `ToastQueue.entries` (data only), clear the queue, and restore it with `ToastQueue.addAll()`, reattaching `onAction` and `onClose`. A canvas cannot reload the page, so the buttons stand in for the reload, and the story shows the restored stack coming back in the same order. It backs the "Restoring toasts" section in `toast-region.mdx`
+- [x] Storybook story demonstrating the container: multiple queued toasts, the peek stack, expand/collapse, and clear-all
+- [x] Container focus docs: `toast-region.mdx` covers collapsed replacement for both `add()` and `addAll()`, keyboard/pointer branching, expanded additions preserving focus, nearest-neighbor focus on dismissal, collapse-to-region, and focus restoration after the last exit
+- [x] Restore demo for the container docs: buttons add several toasts, save `ToastQueue.entries` (data only), wait for the queue to clear, and restore with `ToastQueue.addAll()`. Its play function verifies saved order, new keys, reattached `onAction`/`onClose`, and no close callback from `clear()`. The buttons stand in for a page reload
 
 #### Breaking changes
 
-- [ ] Consumer migration guide includes the WCAG 2.2.1 timing guidance verbatim: "Auto-dismissing content must be visible long enough for users to read and interact with it. The minimum is 6 seconds; add 1 second per 120 words beyond the first 120. The timer must pause on focus and hover."
-- [ ] Consumer migration guide states that auto-dismiss runs only for the collapsed front toast, and that no toast auto-dismisses in the expanded view (Q12)
-- [ ] Document the `error`/`warning` → `negative` variant consolidation in the consumer migration guide
+- [x] Consumer migration guide includes the WCAG 2.2.1 timing guidance verbatim: "Auto-dismissing content must be visible long enough for users to read and interact with it. The minimum is 6 seconds; add 1 second per 120 words beyond the first 120. The timer must pause on focus and hover."
+- [x] Consumer migration guide states that auto-dismiss runs only for the collapsed front toast, and that no toast auto-dismisses in the expanded view (Q12)
+- [x] Document the `error`/`warning` → `negative` variant consolidation in the consumer migration guide
+
+Documentation organization follows the refined Option 3 from the engineering discussion, confirmed during this documentation pass: the whole family lives under Components → Toast rather than Patterns. The top-level [Toast overview](../../../../gen2/packages/swc/components/toast/guides/overview.mdx) is labeled Overview, explains the concept, and maps readers to the lower-level references. It includes a compact notification example that reuses the region renderer, starts with one toast, and offers Add toast without a redundant Clear button. The audience line is omitted by user direction; the standalone-use constraint is emphasized and the localization wording names the region controls. [Build a toast](../../../../gen2/packages/swc/components/toast/guides/build-a-toast.mdx) introduces the region-and-queue setup, and a family Playground exposes the complete experience. [The consumer migration guide](../../../../gen2/packages/swc/components/toast/migration-guide.mdx) is a family-level sibling of these pages, not nested under the individual element. [Toast region](../../../../gen2/packages/swc/components/toast/toast-region.mdx) documents region behavior and API with notification and stack examples, while [Toast](../../../../gen2/packages/swc/components/toast/toast.mdx) is the individual element reference with its own Playground. The family Playground reuses the region demo; the former region Playground URL remains available as a hidden compatibility entry rather than a second visible Playground. Runtime family directories and the unsupported standalone-use decision (Q15) are unchanged. Existing element, region, migration-guide, and story IDs remain stable; the newly added family page uses `components-toast-family--overview` after its user-requested label change.
+
+Documentation validation note: the production Storybook build, gen2 type-check, documentation structure checks, scoped ESLint, formatting, and 30 documentation-story tests pass for the refined layout. Browser checks cover all five docs pages and 21 internal Storybook links, including the linked region section anchors. The compact Overview visual shows one toast on load and supports Add toast, Show all, and native Clear all without an extra reset button. Earlier checks passed the gen2 build and covered the family Playground's expand/collapse/clear flow, desktop motion, and mobile RTL reduced motion. Test and VRT story metadata is grouped under the same family with IDs preserved; component test assertions and runtime behavior are unchanged. Sidebar ordering now prioritizes only `components-toast-family--overview` within Components → Toast: Overview, Playground, Migration guide, Build a toast, Toast, and Toast region. The production index comparison confirms that all other 544 entries retain their order. Phase 7 is not finalized: existing toast test failures are being repaired on another branch and were not fixed or rerun here; the manual default-icon-label announcement checks in Q11 remain open. The current implementation exposes `--swc-toast-focus-indicator-color`, unlike the earlier "no properties" statement in P1 and the CSS custom properties subsection of [Public API](#public-api). Earlier two-layer-only descriptions also predate the transparent third motion layer already recorded in Styling. These discrepancies are flagged for review, not treated as newly approved design changes.
+
+Overview interaction update: Add toast now chooses random, semantically matched message/variant pairs without repeating the current front variant. Its top-centered trigger and fixed initial notification are unchanged. The play function closes its added notification to leave a deterministic final visual.
+
+The family Playground explicitly enables the shared wrapping flex layout at the story level to restore spacing between button rows. This does not change the compact Overview or other stories; its play function verifies a visible gap between rows.
+
+The consumer migration guide names the Show all button explicitly. Its Accessibility section is limited to migration highlights: required region-and-queue usage, the verbatim timing guidance, collapsed-only auto-dismiss, actionable notifications, and localized labels. It links to the region's Accessibility and Auto-dismiss sections for details; the modal-dialog placement caveat lives in the region reference. The focus-indicator custom property remains unchanged: it was introduced for the region's expanded-list contrast requirement, a nested-component styling relationship supported by the CSS style guide.
+
+Build a toast now connects only the region in step 2 and adds a notification after an application save operation succeeds in step 3. Dedicated notification triggers remain in the interactive Playground, not in the recommended application setup.
 
 ### Review
 
