@@ -101,7 +101,7 @@ For value-bearing fields, the role element **defaults to the shadow DOM**, not t
 - **The radio group container uses a rendered wrapper, not the host.** The group has no native HTML element to render, but placing `role="radiogroup"` on the host through `ElementInternals` broke item positioning or group labeling in a cross-browser and assistive technology test matrix (VoiceOver with Chrome and Safari, NVDA, and JAWS with Chrome and Firefox). A rendered element in the shadow root that carries the role was the most compatible. The host sets no role. A `div` cannot use `<label for>`, so the group's name and description associate with the wrapper through element reflection (`ariaLabelledByElements` and `ariaDescribedByElements`) via `LabellingMixin` and `FieldDescriptionMixin`, and the component wires the slotted visible label to the wrapper. The checked enabled radio, or the first enabled radio, is the focus target and validation anchor. The wrapper keeps `tabindex="-1"` as the fallback when no radio is enabled ([§3.6](#36-validation-timing-and-submit-behavior)). This is the same shadow-DOM-default rule as value-bearing fields, applied to a container role.
 - **Individual radio items put the role on the host, as reflected attributes.** `swc-radio` reflects `role="radio"`, `aria-checked`, `aria-disabled`, and `aria-posinset` / `aria-setsize` onto the host, with no native input and no `ElementInternals` of its own. A native `<input type="radio">` per item was tried and dropped: each item has its own shadow root, so the browser treats every input as an isolated radio group of one, and position and size never announce correctly. The group owns form value and validity for the whole set, not each item.
 - **A note on the PoC's `my-radio.js`.** The [form-strategy proof-of-concept](https://github.com/nikkimk/web-component-form-strategy-demos)'s [`my-radio.js`](https://github.com/nikkimk/web-component-form-strategy-demos/blob/main/my-radio.js) also puts `role="radio"` on the host with no inner native input. This RFC's radio item decision rests on the migration finding above, not on the PoC, whose demo components exist to show which responsibilities can be pulled out into reusable controllers (sibling discovery, mutual exclusion, roving tabindex, name propagation, coordinated reset, see [§6](#6-open-questions) and the [naming table](#4-naming-table)). Rely on the PoC for its controller-composition findings (for example, `FocusgroupNavigationController`'s `source` field distinguishing keyboard-driven moves from Tab-entry, used directly in [`radio-group-controller.js`](https://github.com/nikkimk/web-component-form-strategy-demos/blob/main/radio-group-controller.js)); do not treat its components' own internal ARIA choices as validated guidance.
-- **Consequence:** because a value-bearing field's host has no role, an axe-core scan of the host alone reports a false positive; this is expected and handled by the axe policy in [§3.4](#34-axe-core-policy).
+- **Consequence:** a value-bearing field's host has no role, so automated scans must read the inner control's name. axe-core 4.12.1 and earlier can report a false positive here; see the axe policy in [§3.4](#34-axe-core-policy).
 
 #### Why not put the value-bearing role on the host?
 
@@ -124,15 +124,15 @@ When both sources exist, the shadow-internal label appears first in the merged e
 
 ### 3.4 axe-core policy
 
-Browsers currently lack a standardized path for axe-core to read ARIA relationships set via `ElementInternals` (for example `ariaLabelledByElements`, `ariaDescribedByElements`), so form-field stories produce known false positives and blind spots.
+axe-core calculates names and roles from the DOM instead of reading the browser's accessibility tree, so form-field stories can produce false positives and blind spots. Since 4.13.0, axe-core reads ARIA relationships set via `ElementInternals` and element reflection (for example `ariaLabelledByElements`).
 
 **Known false positives** (valid patterns axe flags as violations):
 
-- **`label`**: "Form element does not have a label" on the host, because axe inspects the roleless host without following the shadow root to the inner control's cross-root label wiring.
+- **`label`** (axe-core 4.12.1 and earlier only): "Form element does not have a label" on a field named through `accessible-labelledby`. Fixed in 4.13.0, so treat it as a real failure from that version on.
 - **`aria-required-children`**: fires on a combobox-style component with slotted options because axe does not traverse the light-DOM slot to find the `role="option"` children.
 - **`duplicate-id-aria`**: fires on shadow DOM IDs, which cannot actually conflict across instances because they are shadow-scoped.
 
-**Known blind spots** (real issues axe misses): a misconfigured `accessible-labelledby` that silently yields a missing label, and stale element references after a target is removed. Screen reader testing is authoritative for these; axe is supplementary.
+**Known blind spots** (real issues axe misses): a broken `accessible-describedby`, a radio group with no resolved name, and stale element references after a target is removed. Screen reader testing is authoritative for these; axe is supplementary.
 
 **Policy:**
 

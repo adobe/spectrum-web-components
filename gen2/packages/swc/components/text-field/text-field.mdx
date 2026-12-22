@@ -179,7 +179,7 @@ Setting `value` in code, resetting the form, and restoring a saved value do not 
 - **Keyboard focus**: one input tab stop. Clicking plain description or error text moves browser focus to an internal message container, not the input, without showing an outline. <kbd>Shift</kbd> + <kbd>Tab</kbd> returns to the input with its keyboard ring; links retain their own focus indicators.
 - **Dev-mode warnings**: a field with no visible label, no `accessible-label`, and no `accessible-labelledby` triggers a console warning, and so does a field that sets both `accessible-labelledby` and `accessible-label`.
 
-> **Known axe-core false positive.** A field named only via `accessible-labelledby` fails automated axe-core scans with a "Form element does not have a label" (`label` rule) violation, even though the name resolves correctly in real browsers and assistive technology. axe-core inspects DOM attributes and has no standardized way to read `ariaLabelledByElements`, the ARIA element-reflection API in use.
+> **False positive in older axe-core versions.** In axe-core 4.12.1 and earlier, a field named only through `accessible-labelledby` fails the `label` rule even when its name is correct. Version 4.13.0 fixes this. See [ElementInternals and axe-core](/docs/guides-accessibility-elementinternals-and-axe-core--docs).
 
 ### Best practices
 
