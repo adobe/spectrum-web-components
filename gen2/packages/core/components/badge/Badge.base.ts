@@ -32,6 +32,7 @@ import {
  * Badges are typically used to indicate status, categories, or provide supplementary information.
  *
  * @attribute {ElementSize} size - The size of the badge.
+ * @attribute {string} accessible-label - Accessible name for an icon-only badge.
  *
  * @slot - Text label of the badge.
  * @slot icon - Optional icon that appears to the left of the label
@@ -126,6 +127,15 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
   @property({ type: Boolean, reflect: true })
   public outline: boolean = false;
 
+  /**
+   * Accessible name for an icon-only badge.
+   *
+   * Ignored when the badge has visible text, or when `aria-label` or
+   * `aria-labelledby` is set on the element.
+   */
+  @property({ type: String, attribute: 'accessible-label' })
+  public accessibleLabel: string = '';
+
   // ──────────────────────
   //     CONTROLLERS
   // ──────────────────────
@@ -168,6 +178,94 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
    */
   protected get slotHasContent(): boolean {
     return this.slotText.hasContent;
+  }
+
+  /** @internal */
+  public static override get observedAttributes(): string[] {
+    return [
+      ...super.observedAttributes,
+      'role',
+      'aria-label',
+      'aria-labelledby',
+    ];
+  }
+
+  /** Whether the badge, not the consumer, set the current `role`. */
+  private _ownsRole = false;
+
+  /** Whether the badge, not the consumer, set the current `aria-label`. */
+  private _ownsLabel = false;
+
+  private _isApplyingSemantics = false;
+
+  /** @internal */
+  public override attributeChangedCallback(
+    name: string,
+    oldValue: string | null,
+    newValue: string | null
+  ): void {
+    super.attributeChangedCallback(name, oldValue, newValue);
+    if (this._isApplyingSemantics) {
+      return;
+    }
+    // This also runs when a consumer writes the value the badge already set,
+    // so the attribute becomes theirs from then on.
+    if (name === 'role') {
+      this._ownsRole = false;
+      this.requestUpdate();
+    } else if (name === 'aria-label') {
+      this._ownsLabel = false;
+      this.requestUpdate();
+    } else if (name === 'aria-labelledby') {
+      this.requestUpdate();
+    }
+  }
+
+  /**
+   * Exposes an icon-only badge as an image named by `accessibleLabel`. Only
+   * attributes the badge set itself are changed or removed, so a consumer's
+   * `role` and `aria-label` always win.
+   */
+  private updateHostSemantics(): void {
+    const isIconOnly = this.hasIcon && !this.slotHasContent;
+    const label =
+      isIconOnly && !this.getAttribute('aria-labelledby')?.trim()
+        ? this.accessibleLabel?.trim()
+        : '';
+
+    this._isApplyingSemantics = true;
+    this._ownsRole = this.applyAttribute(
+      'role',
+      isIconOnly ? 'img' : '',
+      this._ownsRole
+    );
+    this._ownsLabel = this.applyAttribute('aria-label', label, this._ownsLabel);
+    this._isApplyingSemantics = false;
+  }
+
+  /** Returns whether the badge owns the attribute afterward. */
+  private applyAttribute(
+    name: string,
+    value: string | undefined,
+    isOwned: boolean
+  ): boolean {
+    const current = this.getAttribute(name);
+    if (current !== null && !isOwned) {
+      return false;
+    }
+    if (!value) {
+      this.removeAttribute(name);
+      return false;
+    }
+    if (current !== value) {
+      this.setAttribute(name, value);
+    }
+    return true;
+  }
+
+  protected override updated(changedProperties: PropertyValues): void {
+    super.updated(changedProperties);
+    this.updateHostSemantics();
   }
 
   protected override update(changedProperties: PropertyValues): void {

@@ -16,7 +16,7 @@ import {
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import { Badge } from '@adobe/spectrum-wc/components/badge.js';
 import {
@@ -336,6 +336,199 @@ export const NonSemanticVariantsTest: Story = {
 // ──────────────────────────────────────────────────────────────
 // TEST: Accessibility
 // ──────────────────────────────────────────────────────────────
+
+const iconOnlyBadge = (attributes: Record<string, string>) => {
+  const badge = document.createElement('swc-badge') as Badge;
+  for (const [name, value] of Object.entries(attributes)) {
+    badge.setAttribute(name, value);
+  }
+  badge.innerHTML = '<svg slot="icon" aria-hidden="true"></svg>';
+  return badge;
+};
+
+export const IconOnlySemanticsTest: Story = {
+  render: () => html`
+    <span id="badge-name">Consumer label</span>
+    <div></div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const container = canvasElement.querySelector(
+      '#badge-name + div'
+    ) as HTMLElement;
+    const add = async (attributes: Record<string, string>) => {
+      const badge = iconOnlyBadge(attributes);
+      container.replaceChildren(badge);
+      await badge.updateComplete;
+      return badge;
+    };
+    const semantics = (badge: Badge) => [
+      badge.getAttribute('role'),
+      badge.getAttribute('aria-label'),
+    ];
+
+    await step('names an icon-only badge from accessible-label', async () => {
+      const badge = await add({ 'accessible-label': 'Approved' });
+      expect(semantics(badge)).toEqual(['img', 'Approved']);
+
+      badge.accessibleLabel = 'Rejected';
+      await badge.updateComplete;
+      expect(semantics(badge), 'follows label changes').toEqual([
+        'img',
+        'Rejected',
+      ]);
+
+      badge.accessibleLabel = '';
+      await badge.updateComplete;
+      expect(semantics(badge), 'removes a cleared label').toEqual([
+        'img',
+        null,
+      ]);
+    });
+
+    await step('adds role="img" but no name without a label', async () => {
+      expect(semantics(await add({}))).toEqual(['img', null]);
+    });
+
+    await step('keeps consumer role and aria-label', async () => {
+      const badge = await add({
+        role: 'status',
+        'aria-label': 'Consumer label',
+        'accessible-label': 'Approved',
+      });
+      expect(semantics(badge)).toEqual(['status', 'Consumer label']);
+
+      badge.append('Approved');
+      await waitFor(() =>
+        expect(
+          badge.shadowRoot?.querySelector('.swc-Badge--no-label')
+        ).toBeNull()
+      );
+      expect(semantics(badge), 'with visible text').toEqual([
+        'status',
+        'Consumer label',
+      ]);
+    });
+
+    await step('keeps a role and aria-label set after render', async () => {
+      const badge = await add({ 'accessible-label': 'Approved' });
+      badge.setAttribute('role', 'status');
+      badge.setAttribute('aria-label', 'Consumer label');
+      badge.accessibleLabel = 'Rejected';
+      await badge.updateComplete;
+      expect(semantics(badge)).toEqual(['status', 'Consumer label']);
+    });
+
+    await step(
+      'keeps a consumer value equal to the automatic one',
+      async () => {
+        const badge = await add({ 'accessible-label': 'Approved' });
+        badge.setAttribute('role', 'img');
+        badge.setAttribute('aria-label', 'Approved');
+        badge.accessibleLabel = 'Rejected';
+        await badge.updateComplete;
+        expect(semantics(badge)).toEqual(['img', 'Approved']);
+
+        badge.querySelector('svg')?.remove();
+        await waitFor(() =>
+          expect(
+            badge.shadowRoot?.querySelector('slot[name="icon"]')
+          ).toBeNull()
+        );
+        expect(semantics(badge), 'after the icon is removed').toEqual([
+          'img',
+          'Approved',
+        ]);
+      }
+    );
+
+    await step('falls back when consumer attributes are removed', async () => {
+      const badge = await add({
+        role: 'status',
+        'aria-label': 'Consumer label',
+        'accessible-label': 'Approved',
+      });
+      badge.removeAttribute('role');
+      badge.removeAttribute('aria-label');
+      await badge.updateComplete;
+      expect(semantics(badge)).toEqual(['img', 'Approved']);
+    });
+
+    await step('treats a blank label as no label', async () => {
+      const badge = await add({ 'accessible-label': '  ' });
+      expect(semantics(badge)).toEqual(['img', null]);
+      badge.removeAttribute('accessible-label');
+      await badge.updateComplete;
+      expect(semantics(badge)).toEqual(['img', null]);
+    });
+
+    await step('follows aria-labelledby when it changes', async () => {
+      const badge = await add({ 'accessible-label': 'Approved' });
+      badge.setAttribute('aria-labelledby', 'badge-name');
+      await badge.updateComplete;
+      expect(semantics(badge)).toEqual(['img', null]);
+      badge.setAttribute('aria-labelledby', '');
+      await badge.updateComplete;
+      expect(semantics(badge), 'empty value').toEqual(['img', 'Approved']);
+    });
+
+    await step('does not add aria-label next to aria-labelledby', async () => {
+      const badge = await add({
+        'aria-labelledby': 'badge-name',
+        'accessible-label': 'Approved',
+      });
+      expect(semantics(badge)).toEqual(['img', null]);
+    });
+  },
+};
+
+export const ContentChangeSemanticsTest: Story = {
+  render: () => html`
+    <swc-badge variant="positive" accessible-label="Approved">
+      <svg slot="icon" aria-hidden="true"></svg>
+      Approved
+    </swc-badge>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const badge = await getComponent<Badge>(canvasElement, 'swc-badge');
+    const label = [...badge.childNodes].find(
+      (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()
+    ) as Text;
+
+    await step('leaves a badge with visible text alone', async () => {
+      expect(badge.hasAttribute('role')).toBe(false);
+      expect(badge.hasAttribute('aria-label')).toBe(false);
+    });
+
+    await step('adds semantics when the text is removed', async () => {
+      label.remove();
+      await waitFor(() => expect(badge.getAttribute('role')).toBe('img'));
+      expect(badge.getAttribute('aria-label')).toBe('Approved');
+    });
+
+    await step('removes them when the text returns', async () => {
+      badge.append(label);
+      await waitFor(() => expect(badge.hasAttribute('role')).toBe(false));
+      expect(badge.hasAttribute('aria-label')).toBe(false);
+    });
+
+    await step('keeps an explicit role when the text is removed', async () => {
+      badge.setAttribute('role', 'status');
+      label.remove();
+      await waitFor(() =>
+        expect(badge.getAttribute('aria-label')).toBe('Approved')
+      );
+      expect(badge.getAttribute('role')).toBe('status');
+      badge.removeAttribute('role');
+      await waitFor(() => expect(badge.getAttribute('role')).toBe('img'));
+    });
+
+    await step('removes semantics when the icon is removed', async () => {
+      badge.querySelector('svg')?.remove();
+      await waitFor(() => expect(badge.hasAttribute('role')).toBe(false));
+      expect(badge.hasAttribute('aria-label')).toBe(false);
+    });
+  },
+};
 
 export const NotFocusableTest: Story = {
   ...Overview,

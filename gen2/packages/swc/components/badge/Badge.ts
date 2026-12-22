@@ -42,6 +42,11 @@ import styles from './badge.css';
  *   Verified
  * </swc-badge>
  *
+ * @example
+ * <swc-badge variant="positive" accessible-label="Approved">
+ *   <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
+ * </swc-badge>
+ *
  * @cssprop --swc-badge-height - Minimum block size of the badge.
  * @cssprop --swc-badge-corner-radius - Corner radius of the badge.
  * @cssprop --swc-badge-gap - Gap between the icon and label.
