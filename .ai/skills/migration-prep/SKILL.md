@@ -78,6 +78,8 @@ Use these sources to build a full-enough feature/functionality inventory first, 
 - `Additive` for deferred or out-of-scope work that is not required for the baseline migration
 - open questions / blockers where scope still needs a decision
 
+Record every public API rename, removal, or change to defaults or accepted values from 1st-gen to gen2 as a numbered `B#` entry with its consumer migration path, and obtain team review before finalizing the plan.
+
 During discovery, explicitly check whether the component should:
 
 - extend from another gen2 component or shared base that is already planned or in progress

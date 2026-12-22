@@ -322,7 +322,7 @@ Planned rendering shape:
 
 - [ ] 1st-gen API surface documented
 - [ ] Dependencies identified
-- [ ] Breaking changes documented
+- [ ] Breaking changes and consumer migration paths documented
 - [ ] gen2 API decisions drafted
 - [ ] Plan reviewed by at least one other engineer
 
@@ -399,6 +399,8 @@ Retain this section for any components with visual rendering, modifying as neede
 - [ ] Storybook stories for...
 
 #### Breaking changes
+
+- [ ] Document shipped public API renames, removals, and changes to defaults or accepted values, with consumer migration paths, in `migration-guide.mdx`
 
 ### Review
 
