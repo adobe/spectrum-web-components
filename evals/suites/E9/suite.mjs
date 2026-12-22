@@ -68,8 +68,9 @@ export function testQualityProblems(source) {
       !/\bexpect\b[\s\S]*?\.\s*to(?!String\b|LocaleString\b|LowerCase\b|UpperCase\b|Fixed\b|JSON\b)[A-Z]\w*\(|\bassert(?:\.\w+)?\(/.test(
         body
       ) &&
-      // Chai style: `expect(value).to.equal(1)`. `.to.be` alone asserts nothing.
-      !/\bexpect\b[\s\S]*?\.\s*to\.(?:(?:be|have|not|deep)\.)*(?!(?:be|have|not|deep)\b)\w+/.test(
+      // Chai style: `expect(value).to.equal(1)`, or a property such as
+      // `.to.be.true`. `.to.be` or an uncalled `.to.equal` asserts nothing.
+      !/\bexpect\b[\s\S]*?\.\s*to\.(?:(?:be|have|been|not|deep)\.)*(?:\w+\(|(?:true|false|null|undefined|NaN|ok|exist|empty|called|calledOnce)\b)/.test(
         body
       )
     ) {

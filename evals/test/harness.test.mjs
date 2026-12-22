@@ -434,6 +434,10 @@ describe('graders', () => {
       testQualityProblems("it('a', () => { expect(x).to.be; });"),
       ['no assertion in "a"']
     );
+    assert.deepEqual(
+      testQualityProblems("it('a', () => { expect(x).to.equal; });"),
+      ['no assertion in "a"']
+    );
   });
 
   it('fails a docs run that writes no page', async () => {
