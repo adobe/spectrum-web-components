@@ -237,6 +237,79 @@ export const DefaultsAndSemanticsTest: Story = {
     );
 
     await step(
+      'multiple initially checked siblings deterministically leave the last checked item active across upgrade and insertion order',
+      async () => {
+        const upgradeMenu = document.createElement('swc-menu');
+        const template = document.createElement('template');
+        template.innerHTML = `
+          <swc-menu-item-radio checked><span slot="label">Alpha</span></swc-menu-item-radio>
+          <swc-menu-item-radio checked><span slot="label">Beta</span></swc-menu-item-radio>
+        `;
+        upgradeMenu.append(template.content.cloneNode(true));
+        canvasElement.append(upgradeMenu);
+
+        const upgraded = Array.from(
+          upgradeMenu.querySelectorAll<MenuItemRadio>('swc-menu-item-radio')
+        );
+        await Promise.all(upgraded.map((item) => item.updateComplete));
+
+        expect(
+          upgraded[0].checked,
+          'first upgraded checked item unchecked'
+        ).toBe(false);
+        expect(
+          upgraded[0].getAttribute('aria-checked'),
+          'first upgraded aria-checked'
+        ).toBe('false');
+        expect(upgraded[1].checked, 'last upgraded checked item wins').toBe(
+          true
+        );
+        expect(
+          upgraded[1].getAttribute('aria-checked'),
+          'last upgraded aria-checked'
+        ).toBe('true');
+
+        upgradeMenu.remove();
+
+        const sequentialMenu = document.createElement('swc-menu');
+        canvasElement.append(sequentialMenu);
+
+        const first = document.createElement(
+          'swc-menu-item-radio'
+        ) as MenuItemRadio;
+        first.setAttribute('checked', '');
+        const firstLabel = document.createElement('span');
+        firstLabel.slot = 'label';
+        firstLabel.textContent = 'Alpha';
+        first.append(firstLabel);
+        sequentialMenu.append(first);
+
+        const second = document.createElement(
+          'swc-menu-item-radio'
+        ) as MenuItemRadio;
+        second.setAttribute('checked', '');
+        const secondLabel = document.createElement('span');
+        secondLabel.slot = 'label';
+        secondLabel.textContent = 'Beta';
+        second.append(secondLabel);
+        sequentialMenu.append(second);
+
+        await Promise.all([first.updateComplete, second.updateComplete]);
+
+        expect(
+          first.checked,
+          'first sequentially inserted checked item unchecked'
+        ).toBe(false);
+        expect(
+          second.checked,
+          'last sequentially inserted checked item wins'
+        ).toBe(true);
+
+        sequentialMenu.remove();
+      }
+    );
+
+    await step(
       'moving an already-rendered checked item into another menu reconciles mutual exclusion',
       async () => {
         const menu = await getComponent<Menu>(canvasElement, 'swc-menu');

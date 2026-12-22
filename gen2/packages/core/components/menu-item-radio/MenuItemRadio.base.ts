@@ -62,11 +62,6 @@ export abstract class MenuItemRadioBase extends MenuItemSelectableBase {
       const radioSibling = child as HTMLElement & { checked?: boolean };
       if (radioSibling.checked) {
         radioSibling.checked = false;
-      } else if (
-        typeof radioSibling.checked !== 'boolean' &&
-        child.hasAttribute('checked')
-      ) {
-        child.removeAttribute('checked');
       }
     }
   }

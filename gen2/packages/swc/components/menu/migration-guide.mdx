@@ -72,7 +72,7 @@ import '@adobe/spectrum-wc/components/menu-separator/swc-menu-separator.js';
 | `ignore` property                                                                     | No replacement.                                                                                                                                                        |
 | `getNeighboringFocusableElement()` method                                             | No public replacement; arrow-key navigation is handled internally.                                                                                                     |
 | `role="menu"` on the host element                                                     | Moved to the shadow-internal surface. Do not select `sp-menu[role="menu"]`-style host selectors.                                                                       |
-| `setRole()` on menu items                                                             | No replacement. A row is always `role="menuitem"`; checkbox and radio rows arrive as dedicated components.                                                             |
+| `setRole()` on menu items                                                             | No replacement. `swc-menu-item` is always `role="menuitem"`; use `swc-menu-item-radio` for `role="menuitemradio"`. Checkbox rows arrive as a dedicated component.      |
 | `mobile-view` / `mobile-back-label` (mobile drilldown tray)                           | No replacement. Not currently planned.                                                                                                                                 |
 | `selects` / `value` / `selectedItems` / `selectOrToggleItem()` (menu-level selection) | For single selection, use `<swc-menu-item-radio checked>` and listen for `change`. Multi-select checkbox rows and parent aggregate selection arrive in later releases. |
 | `selected` on menu items                                                              | Renamed to `checked` on `<swc-menu-item-radio>`.                                                                                                                       |
@@ -232,7 +232,7 @@ Replace `<sp-menu selects="single">` and `<sp-menu-item selected>` with `<swc-me
 - The menu's accessible name comes from the trigger you author, not a `label` property. See [step 2](#2-author-and-reference-a-trigger).
 - `<swc-menu>` does not carry `role="menu"` on its host element; it is set on the shadow-internal surface instead.
 - An item is named from its `label` slot and described from its `description` and `secondary` slots, in that order. See [step 4](#4-move-item-content-into-the-named-slots).
-- Remove any `role` attribute you set on a menu item. An item is always `role="menuitem"`, set each time it connects, so an authored value is overwritten.
+- Remove any `role` attribute you set on a menu item. `swc-menu-item` is always `role="menuitem"` and `swc-menu-item-radio` is always `role="menuitemradio"`, set each time it connects, so an authored value is overwritten.
 - `disabled` on an item maps to `aria-disabled="true"`, not the native attribute. Disabled items stay focusable and keep their place in arrow-key navigation, so do not rely on them being skipped.
 - Give a slotted `visual` no accessible name of its own. The label already names the row, so an icon with its own label is announced twice.
 - Do not slot buttons, links, or other focusable elements into an item. They break the roving tabindex the menu uses.

@@ -15,7 +15,7 @@ A `<swc-menu>` consists of:
 
 - An externally-referenced **trigger**, set via the `for` or `triggerElement` property. `swc-menu` does not render a trigger of its own.
 - A shadow-internal surface carrying `role="menu"`, anchored to the trigger.
-- **Default slot**: the menu's items, as [`swc-menu-item`](?path=/docs/components-menu-menu-item--docs) elements, optionally separated by `swc-menu-separator`.
+- **Default slot**: the menu's items, as [`swc-menu-item`](?path=/docs/components-menu-menu-item--docs) or [`swc-menu-item-radio`](?path=/docs/components-menu-menu-item-radio--docs) elements, optionally separated by `swc-menu-separator`.
 
 <Canvas of={MenuStories.Anatomy} />
 
@@ -41,7 +41,7 @@ The menu also sets `--swc-menu-item-padding-inline` per size on its host. Rows a
 
 ## States
 
-`open` is the single source of truth for visibility: the menu is either open or closed. Clicking the trigger, clicking an item, pressing <kbd>Escape</kbd>, or clicking outside all reconcile back to `open`. There are no disabled or selected states.
+`open` is the single source of truth for visibility: the menu is either open or closed. Clicking the trigger, clicking an item, pressing <kbd>Escape</kbd>, or clicking outside all reconcile back to `open`. There are no disabled or selected states on the menu itself; single-selection state lives on individual `swc-menu-item-radio` rows.
 
 Because `<swc-menu>` uses `popover="auto"`, opening it dismisses any other open auto popover in the document, including other menus, popovers, and pickers.
 
@@ -64,7 +64,7 @@ Any button can be the trigger: a native `<button>`, `swc-button`, or `swc-action
 
 ### Open and close
 
-Clicking the trigger opens the menu and moves focus to the first enabled item, or to the first item when every item is disabled. Clicking an item, pressing <kbd>Enter</kbd> or <kbd>Space</kbd> on an item, pressing <kbd>Escape</kbd>, or clicking outside the menu closes it; closing returns focus to the trigger if focus was still inside the menu.
+Clicking the trigger opens the menu and moves focus to the first checked enabled radio item if present, otherwise to the first enabled item (or to the first item when every item is disabled). Clicking an item, pressing <kbd>Enter</kbd> on an item, pressing <kbd>Space</kbd> on an action item (`swc-menu-item`), pressing <kbd>Escape</kbd>, or clicking outside the menu closes it; pressing <kbd>Space</kbd> on a `swc-menu-item-radio` selects it and keeps the menu open. Closing returns focus to the trigger if focus was still inside the menu.
 
 The menu is a native `popover="auto"` element: it renders in the browser's top layer, so it is never clipped by an ancestor's `overflow`, and Escape/outside-click light-dismiss come from the platform rather than a hand-rolled listener.
 
@@ -106,9 +106,10 @@ When no CSS transition is active (for example when `prefers-reduced-motion` remo
   Disabled items are skipped while searching, so one never blocks a later item
   answering to the same prefix, and a prefix only a disabled item answers to
   leaves focus where it is. Arrow keys still reach disabled items.
-- <kbd>Enter</kbd> / <kbd>Space</kbd>: activate the focused item and close the
-  menu. `swc-menu-item` turns both keys into a click, so keyboard and pointer
-  activation reach the same handler.
+- <kbd>Enter</kbd> / <kbd>Space</kbd>: activate the focused item. On
+  `swc-menu-item`, both keys trigger a click and close the menu; on
+  `swc-menu-item-radio`, <kbd>Enter</kbd> selects the item and closes the menu
+  while <kbd>Space</kbd> selects it and keeps the menu open.
 - <kbd>Escape</kbd>: closes the menu and returns focus to the trigger.
 
 ### Best practices
@@ -122,7 +123,7 @@ When no CSS transition is active (for example when `prefers-reduced-motion` remo
 
 The following features are planned for future releases:
 
-- **Selection**: single- and multi-select items, as dedicated checkbox and radio items carrying `aria-checked` and the correct ARIA role of either `menuitemcheckbox` or `menuitemradio`. Until then, track the chosen item from the menu's `click` event but do not try to visually represent the element as selectable.
+- **Multi-selection**: multi-select checkbox items (`role="menuitemcheckbox"`) and parent aggregate selection. Single-selection radio items are available via [`swc-menu-item-radio`](?path=/docs/components-menu-menu-item-radio--docs).
 - **Sections and dividers**: items grouped under a heading, with a divider drawn between groups.
 - **Submenus**: a nested menu opened from an item, with its own trigger and keyboard path.
 - **Link items**: an item that navigates, rendering a real anchor. Until then, navigate from the menu's `click` event and do not slot an anchor element which is an invalid child of ARIA role `menuitem`.

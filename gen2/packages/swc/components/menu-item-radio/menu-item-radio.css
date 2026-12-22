@@ -70,6 +70,11 @@
     color: GrayText;
   }
 
+  :host(:focus-visible:not([disabled]):where(:not([pointer-focus]))) .swc-MenuItemRadio-indicator,
+  :host(:active:not([disabled])) .swc-MenuItemRadio-indicator {
+    color: Highlight;
+  }
+
   :host([pointer-focus]:hover:not([disabled])) .swc-MenuItemRadio-indicator {
     color: HighlightText;
   }
