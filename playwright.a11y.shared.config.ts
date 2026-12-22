@@ -55,6 +55,8 @@ export const gen2A11yProject: PlaywrightTestProject = {
     // Grouped patterns, such as AI Toolkit.
     '**/packages/swc/patterns/*/*/test/**/*.a11y.spec.ts',
     '**/packages/icons/test/**/*.a11y.spec.ts',
+    // Docs page blocks, such as API tables.
+    '**/packages/swc/.storybook/blocks/test/**/*.a11y.spec.ts',
   ],
   use: {
     ...devices['Desktop Chrome'],
