@@ -15,7 +15,7 @@ Lessons for the gen2 docs site in `gen2/packages/swc/.storybook/`. Group by cate
 ## Project structure
 
 - **Markdown elements map through `docsMdxComponents`**: `blocks/DocsElements.tsx` sets `parameters.docs.components` in `preview.ts`, and its styles live in `assets/docs-elements.css`. Only markdown output goes through the map, so story previews keep their own styles.
-- **The default theme lives in four places**: `globalTypes.theme.defaultValue` and `initialGlobals.theme` in `preview.ts`, the `getThemeFromUrl() ??` fallback in `manager.tsx`, and the first-paint script in `manager-head.html`. Change all four together.
+- **The default theme lives in three places**: `initialGlobals.theme` in `preview.ts`, the `getThemeFromUrl() ??` fallback in `manager.tsx`, and the first-paint script in `manager-head.html`. Change all three together.
 - **`preview-head.html` holds docs-wide overrides**: Its inline `<style>` sets `!important` heading sizes, h2 and h3 spacing, and table striping. Read it before adding docs CSS, and move a rule into `docs-elements.css` instead of fighting it.
 
 ---
