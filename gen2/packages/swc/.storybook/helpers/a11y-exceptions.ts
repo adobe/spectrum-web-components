@@ -17,15 +17,20 @@ type A11yRule = { id: string; enabled?: boolean; selector?: string };
 type A11yParameters = {
   config?: { rules?: readonly A11yRule[] };
   context?: { exclude?: unknown };
+  disable?: boolean;
+  manual?: boolean;
+  options?: { rules?: Record<string, { enabled?: boolean }> };
   reasons?: Record<string, string>;
+  test?: string;
 };
 
 /**
  * Lists the axe exceptions in a story's `parameters.a11y` that have no
- * reason. A rule in `config.rules` that is turned off or limited to a
- * selector needs `reasons['<rule-id>']`, and `context.exclude` needs
- * `reasons.exclude`. An exception without a reason can't be reviewed or
- * removed later.
+ * reason. A rule that is turned off (`config.rules` or `options.rules`) or
+ * limited to a selector needs `reasons['<rule-id>']`, `context.exclude` needs
+ * `reasons.exclude`, and turning axe off for the story (`disable`, `manual`,
+ * or `test: 'off'`) needs `reasons.disable`. An exception without a reason
+ * can't be reviewed or removed later.
  */
 export function a11yExceptionsWithoutReason(
   a11y: A11yParameters | undefined
@@ -36,8 +41,16 @@ export function a11yExceptionsWithoutReason(
   const exceptions = (a11y.config?.rules ?? [])
     .filter((rule) => rule.enabled === false || rule.selector !== undefined)
     .map((rule) => rule.id);
+  for (const [id, rule] of Object.entries(a11y.options?.rules ?? {})) {
+    if (rule.enabled === false) {
+      exceptions.push(id);
+    }
+  }
   if (a11y.context?.exclude) {
     exceptions.push('exclude');
+  }
+  if (a11y.disable || a11y.manual || a11y.test === 'off') {
+    exceptions.push('disable');
   }
   return [...new Set(exceptions)].filter((key) => !a11y.reasons?.[key]?.trim());
 }
@@ -49,7 +62,7 @@ export function a11yReasonsBeforeEach(context: StoryContext): void {
   );
   if (missing.length) {
     throw new Error(
-      `${context.id} skips axe checks without a reason: ${missing.join(', ')}. Add parameters.a11y.reasons['<rule-id>'], or reasons.exclude for context.exclude, that says why the check doesn't apply.`
+      `${context.id} skips axe checks without a reason: ${missing.join(', ')}. Add parameters.a11y.reasons['<rule-id>'], reasons.exclude for context.exclude, or reasons.disable for a story without axe, that says why the check doesn't apply.`
     );
   }
 }

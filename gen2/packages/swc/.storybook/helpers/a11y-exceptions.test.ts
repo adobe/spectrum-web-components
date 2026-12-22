@@ -59,5 +59,23 @@ export const ReasonsRequiredTest: Story = {
         })
       ).toEqual([]);
     });
+
+    await step('options.rules and turning axe off need a reason', async () => {
+      expect(
+        a11yExceptionsWithoutReason({
+          options: {
+            rules: { region: { enabled: true }, label: { enabled: false } },
+          },
+        })
+      ).toEqual(['label']);
+      for (const off of [
+        { disable: true },
+        { manual: true },
+        { test: 'off' },
+      ]) {
+        expect(a11yExceptionsWithoutReason(off)).toEqual(['disable']);
+      }
+      expect(a11yExceptionsWithoutReason({ test: 'todo' })).toEqual([]);
+    });
   },
 };
