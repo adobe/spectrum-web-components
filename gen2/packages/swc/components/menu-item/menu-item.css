@@ -53,6 +53,21 @@
   transition-property: transform;
 }
 
+.swc-MenuItem-selection {
+  display: flex;
+  grid-area: selection;
+  align-items: center;
+  align-self: start;
+  justify-content: center;
+  margin-block-start: calc((1lh - var(--_swc-menu-item-selection-size, 1lh)) / 2);
+  margin-inline-end: var(--_swc-menu-item-gap);
+}
+
+:where(.swc-MenuItem:has(.swc-MenuItem-content--hasThumbnail)) .swc-MenuItem-selection {
+  align-self: center;
+  margin-block-start: 0;
+}
+
 .swc-MenuItem-content {
   --_swc-menu-content-primary-row: "visual label secondary";
   --_swc-menu-content-secondary-row: ". description description";
@@ -128,6 +143,10 @@
 }
 
 /* ── States ──────────────────────────────────────── */
+
+:host([hidden]) {
+  display: none;
+}
 
 /* The pointer gets the colour fade back; the keyboard does not, so a row it
  * moves to is painted on the frame the key lands. */

@@ -10,7 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { html } from 'lit';
+import { html, render } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
@@ -18,12 +18,15 @@ import { expect, userEvent, waitFor } from 'storybook/test';
 import { Menu } from '@adobe/spectrum-wc/components/menu.js';
 import { MenuItem } from '@adobe/spectrum-wc/components/menu-item.js';
 import { MENU_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
+import { blockClickWhenDisabled } from '@adobe/spectrum-wc-core/components/menu-item/MenuItem.base.js';
 import { MENU_ITEM_VALID_SIZES } from '@adobe/spectrum-wc-core/components/menu-item/MenuItem.types.js';
+import { MenuItemSelectableBase } from '@adobe/spectrum-wc-core/components/menu-item/MenuItemSelectable.base.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
 import '@adobe/spectrum-wc/components/menu-item/swc-menu-item.js';
 
+import { renderMenuItemContent } from '../menu-item-template.js';
 import meta from '../stories/menu-item.stories.js';
 
 // This file defines dev-only test stories that reuse the main story metadata.
@@ -580,6 +583,259 @@ export const ItemTypeaheadDisabledSkipTest: Story = {
 
       expect(document.activeElement, 'focus reaches Duplicate').toBe(rows[2]);
     });
+  },
+};
+
+export const ItemTypeaheadRevealedRowTest: Story = {
+  render: () =>
+    rowsInMenu(
+      html`
+        <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
+        <swc-menu-item hidden><span slot="label">Paste</span></swc-menu-item>
+      `,
+      'typeahead-revealed-trigger'
+    ),
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector(
+      '#typeahead-revealed-trigger'
+    ) as HTMLElement;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+
+    await userEvent.click(trigger);
+    await waitFor(() => expect(menu.open, 'menu opens').toBe(true));
+    const rows = getRows(canvasElement);
+    await waitFor(() =>
+      expect(document.activeElement, 'focus starts on Cut').toBe(rows[0])
+    );
+
+    await step('the first letter reaches a row revealed while open', () => {
+      rows[1].hidden = false;
+      rows[0].dispatchEvent(keyEvent('keydown', 'p'));
+
+      expect(document.activeElement, 'focus lands on Paste').toBe(rows[1]);
+    });
+  },
+};
+
+export const ItemTypeaheadScrollsMatchIntoViewTest: Story = {
+  render: () =>
+    rowsInMenu(
+      html`
+        ${Array.from(
+          { length: 60 },
+          (_, index) => html`
+            <swc-menu-item>
+              <span slot="label">Row ${index}</span>
+            </swc-menu-item>
+          `
+        )}
+        <swc-menu-item><span slot="label">Zoom</span></swc-menu-item>
+      `,
+      'typeahead-scroll-trigger'
+    ),
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector(
+      '#typeahead-scroll-trigger'
+    ) as HTMLElement;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const surface = menu.shadowRoot!.querySelector<HTMLElement>('[popover]')!;
+
+    await userEvent.click(trigger);
+    const rows = getRows(canvasElement);
+    await waitFor(() =>
+      expect(document.activeElement, 'focus starts on the first row').toBe(
+        rows[0]
+      )
+    );
+    await waitFor(() =>
+      expect(
+        surface.scrollHeight,
+        'the menu is long enough to scroll'
+      ).toBeGreaterThan(surface.clientHeight)
+    );
+
+    await step('typing scrolls the matched row into view', () => {
+      const match = rows[rows.length - 1];
+      rows[0].dispatchEvent(keyEvent('keydown', 'z'));
+
+      expect(document.activeElement, 'focus lands on Zoom').toBe(match);
+      expect(
+        match.getBoundingClientRect().bottom,
+        'the matched row is inside the visible part of the menu'
+      ).toBeLessThanOrEqual(surface.getBoundingClientRect().bottom + 1);
+    });
+  },
+};
+
+export const FocusedRowHiddenTest: Story = {
+  render: () =>
+    rowsInMenu(
+      html`
+        <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
+        <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
+        <swc-menu-item disabled><span slot="label">Paste</span></swc-menu-item>
+        <swc-menu-item><span slot="label">Delete</span></swc-menu-item>
+      `,
+      'focused-row-hidden-trigger'
+    ),
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector(
+      '#focused-row-hidden-trigger'
+    ) as HTMLElement;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const rows = getRows(canvasElement);
+    const [cut, copy, , del] = rows;
+
+    await userEvent.click(trigger);
+    await waitFor(() =>
+      expect(document.activeElement, 'focus starts on Cut').toBe(cut)
+    );
+    cut.dispatchEvent(keyEvent('keydown', 'ArrowDown'));
+    expect(document.activeElement, 'ArrowDown reaches Copy').toBe(copy);
+
+    await step('hiding another row leaves focus alone', async () => {
+      cut.hidden = true;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(document.activeElement, 'focus stays on Copy').toBe(copy);
+      cut.hidden = false;
+    });
+
+    await step('focus moves to the next enabled row', async () => {
+      copy.hidden = true;
+      await waitFor(() =>
+        expect(document.activeElement, 'focus moves to Delete').toBe(del)
+      );
+      expect(menu.open, 'the menu stays open').toBe(true);
+    });
+
+    await step('focus moves back when no later row is left', async () => {
+      del.hidden = true;
+      await waitFor(() =>
+        expect(document.activeElement, 'focus moves to Cut').toBe(cut)
+      );
+    });
+
+    await step('focus moved by the app is not taken back', async () => {
+      const outside = document.createElement('button');
+      outside.textContent = 'Outside';
+      canvasElement.append(outside);
+      del.hidden = false;
+      cut.hidden = true;
+      outside.focus();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(document.activeElement, 'focus stays on the outside button').toBe(
+        outside
+      );
+      outside.remove();
+      del.focus();
+      expect(document.activeElement, 'focus is back on Delete').toBe(del);
+    });
+
+    await step(
+      'the menu closes and focus returns to the trigger when every row is hidden',
+      async () => {
+        rows.forEach((row) => {
+          row.hidden = true;
+        });
+        await waitFor(() => expect(menu.open, 'the menu closes').toBe(false));
+        await waitFor(() =>
+          expect(document.activeElement, 'focus returns to the trigger').toBe(
+            trigger
+          )
+        );
+      }
+    );
+  },
+};
+
+export const FocusedRowRemovedTest: Story = {
+  render: () =>
+    rowsInMenu(
+      html`
+        <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
+        <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
+        <swc-menu-item disabled><span slot="label">Paste</span></swc-menu-item>
+        <swc-menu-item><span slot="label">Delete</span></swc-menu-item>
+        <swc-menu-item><span slot="label">Rename</span></swc-menu-item>
+      `,
+      'focused-row-removed-trigger'
+    ),
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector(
+      '#focused-row-removed-trigger'
+    ) as HTMLElement;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const [cut, copy, paste, del, rename] = getRows(canvasElement);
+
+    await userEvent.click(trigger);
+    await waitFor(() =>
+      expect(document.activeElement, 'focus starts on Cut').toBe(cut)
+    );
+    cut.dispatchEvent(keyEvent('keydown', 'ArrowDown'));
+    expect(document.activeElement, 'ArrowDown reaches Copy').toBe(copy);
+
+    await step('a moved row keeps focus', async () => {
+      menu.prepend(copy);
+      await waitFor(() =>
+        expect(document.activeElement, 'focus stays on Copy').toBe(copy)
+      );
+      cut.after(copy);
+      await waitFor(() =>
+        expect(document.activeElement, 'focus stays on Copy').toBe(copy)
+      );
+    });
+
+    await step(
+      'focus moves to the next enabled row, even when earlier rows go too',
+      async () => {
+        const added = document.createElement('swc-menu-item') as MenuItem;
+        added.append(labelSpan('New'));
+        menu.prepend(added);
+        cut.remove();
+        copy.remove();
+        await waitFor(() =>
+          expect(document.activeElement, 'focus moves to Delete').toBe(del)
+        );
+        expect(menu.open, 'the menu stays open').toBe(true);
+        del.dispatchEvent(keyEvent('keydown', 'ArrowDown'));
+        expect(document.activeElement, 'arrow keys still work').toBe(rename);
+      }
+    );
+
+    await step('focus moves back when no later row is left', async () => {
+      rename.remove();
+      await waitFor(() =>
+        expect(document.activeElement, 'focus moves to Delete').toBe(del)
+      );
+    });
+
+    await step(
+      'focus moves to a new row when every row is replaced',
+      async () => {
+        const replacement = document.createElement('swc-menu-item') as MenuItem;
+        replacement.append(labelSpan('Replacement'));
+        menu.replaceChildren(replacement);
+        await waitFor(() =>
+          expect(document.activeElement, 'focus moves to Replacement').toBe(
+            replacement
+          )
+        );
+        expect(paste.isConnected, 'the old rows are gone').toBe(false);
+      }
+    );
+
+    await step(
+      'the menu closes and focus returns to the trigger when no row is left',
+      async () => {
+        menu.replaceChildren();
+        await waitFor(() => expect(menu.open, 'the menu closes').toBe(false));
+        await waitFor(() =>
+          expect(document.activeElement, 'focus returns to the trigger').toBe(
+            trigger
+          )
+        );
+      }
+    );
   },
 };
 
@@ -1489,6 +1745,136 @@ export const ItemRestingFillTest: Story = {
           'focused row is opaque'
         ).toBeGreaterThan(0)
       );
+    });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Shared selectable base and template helpers
+// ──────────────────────────────────────────────────────────────
+
+const TEST_SELECTABLE_TAG = 'test-swc-menu-item-selectable';
+
+class TestSelectableMenuItem extends MenuItemSelectableBase {
+  public allowToggle = true;
+
+  protected override get itemRole(): string {
+    return 'menuitemcheckbox';
+  }
+
+  protected override toggle(): boolean {
+    if (!this.allowToggle) {
+      return false;
+    }
+    this.checked = !this.checked;
+    return true;
+  }
+
+  protected override render() {
+    return renderMenuItemContent({
+      hasThumbnail: false,
+      hasDescription: false,
+      onTextSlotChange: this.handleTextSlotChange,
+    });
+  }
+}
+
+if (!customElements.get(TEST_SELECTABLE_TAG)) {
+  customElements.define(TEST_SELECTABLE_TAG, TestSelectableMenuItem);
+}
+
+export const SharedSelectableBaseAndTemplateTest: Story = {
+  parameters: {
+    // reason: exercises MenuItemSelectableBase and renderMenuItemContent in isolation without a menu parent.
+    a11y: { test: 'todo' },
+  },
+  render: () => html`
+    <div></div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const host = canvasElement.querySelector('div') as HTMLElement;
+
+    await step(
+      'MenuItemSelectableBase syncs aria-checked and dispatches non-cancelable change',
+      async () => {
+        const item = document.createElement(
+          TEST_SELECTABLE_TAG
+        ) as TestSelectableMenuItem;
+        item.append(labelSpan('Word wrap'));
+        host.append(item);
+        await item.updateComplete;
+
+        expect(item.getAttribute('role')).toBe('menuitemcheckbox');
+        expect(item.getAttribute('aria-checked')).toBe('false');
+
+        const events: Event[] = [];
+        item.addEventListener('change', (event) => events.push(event));
+
+        item.click();
+        expect(item.checked, 'click toggles checked').toBe(true);
+        expect(item.getAttribute('aria-checked')).toBe('true');
+        expect(events.length).toBe(1);
+        expect(events[0].bubbles).toBe(true);
+        expect(events[0].composed).toBe(true);
+        expect(events[0].cancelable).toBe(false);
+
+        item.allowToggle = false;
+        item.click();
+        expect(
+          events.length,
+          'no change event when toggle() returns false'
+        ).toBe(1);
+
+        item.allowToggle = true;
+        item.disabled = true;
+        await item.updateComplete;
+        item.click();
+        expect(item.checked, 'disabled click does not toggle').toBe(true);
+        expect(events.length).toBe(1);
+
+        item.remove();
+      }
+    );
+
+    await step(
+      'renderMenuItemContent renders layout classes and slot order',
+      () => {
+        const container = document.createElement('div');
+        render(
+          renderMenuItemContent({
+            hasThumbnail: true,
+            hasDescription: true,
+            onTextSlotChange: () => {},
+          }),
+          container
+        );
+        const content = container.querySelector('.swc-MenuItem-content');
+        expect(
+          content?.classList.contains('swc-MenuItem-content--hasThumbnail')
+        ).toBe(true);
+        expect(
+          content?.classList.contains('swc-MenuItem-content--hasDescription')
+        ).toBe(true);
+        const slotNames = Array.from(container.querySelectorAll('slot')).map(
+          (slot) => slot.name
+        );
+        expect(slotNames).toEqual([
+          'visual',
+          'label',
+          'description',
+          'secondary',
+        ]);
+      }
+    );
+
+    await step('blockClickWhenDisabled blocks only when disabled', () => {
+      const enabledEvent = new MouseEvent('click', { cancelable: true });
+      expect(blockClickWhenDisabled(enabledEvent, false)).toBe(false);
+      expect(enabledEvent.defaultPrevented).toBe(false);
+
+      const disabledEvent = new MouseEvent('click', { cancelable: true });
+      expect(blockClickWhenDisabled(disabledEvent, true)).toBe(true);
+      expect(disabledEvent.defaultPrevented).toBe(true);
     });
   },
 };
