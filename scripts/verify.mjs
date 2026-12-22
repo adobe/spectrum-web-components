@@ -527,6 +527,27 @@ function changedFiles(sha) {
   ].sort();
 }
 
+/**
+ * Files that only this clone ignores, through `.git/info/exclude`. Prettier
+ * reads `.gitignore` but not that file.
+ */
+export function locallyExcluded(cwd = ROOT) {
+  const lines = (args) =>
+    execFileSync('git', args, { cwd, encoding: 'utf8' })
+      .split('\n')
+      .filter(Boolean);
+  const [excludeFile] = lines(['rev-parse', '--git-path', 'info/exclude']);
+  if (!existsSync(path.resolve(cwd, excludeFile))) {
+    return [];
+  }
+  return lines([
+    'ls-files',
+    '--others',
+    '--ignored',
+    `--exclude-from=${excludeFile}`,
+  ]);
+}
+
 const exists = (file) => existsSync(path.join(ROOT, file));
 
 /** Runs a command and resolves with its exit code and output. Never rejects. */
@@ -670,7 +691,13 @@ function runners({ changed, classification }) {
     async prettier() {
       // The whole repository except gen1, which `lint:prettier` still covers.
       const targets =
-        changed && !c.wholePrettier ? c.prettier : ['.', '!1st-gen/**'];
+        changed && !c.wholePrettier
+          ? c.prettier
+          : [
+              '.',
+              '!1st-gen/**',
+              ...locallyExcluded().map((file) => `!${file}`),
+            ];
       const command = [
         BIN('prettier'),
         '--check',

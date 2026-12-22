@@ -11,6 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import {
   mkdirSync,
   mkdtempSync,
@@ -26,6 +27,7 @@ import { describe, test } from 'node:test';
 import { newestCemSource } from '../gen2/packages/swc/.storybook/scripts/ensure-cem.mjs';
 import {
   classifyFiles,
+  locallyExcluded,
   parseArgs,
   parseEslint,
   parsePrettier,
@@ -265,6 +267,26 @@ describe('verify: output parsers', () => {
       const result = wholeRepoLint({ code, all: [], strict: [], stderr: 'x' });
       assert.equal(result.ok, false, `exit ${code}`);
       assert.match(result.output, /x/);
+    }
+  });
+
+  test('lists the files that only this clone ignores', () => {
+    // Git sets these in hooks; they would point the test at this repository.
+    delete process.env.GIT_DIR;
+    delete process.env.GIT_WORK_TREE;
+    delete process.env.GIT_INDEX_FILE;
+    const dir = mkdtempSync(path.join(tmpdir(), 'verify-'));
+    try {
+      execFileSync('git', ['init', '--quiet'], { cwd: dir });
+      mkdirSync(path.join(dir, '.git/info'), { recursive: true });
+      writeFileSync(path.join(dir, '.git/info/exclude'), '/local.json\n');
+      writeFileSync(path.join(dir, 'local.json'), '{}');
+      writeFileSync(path.join(dir, 'new.json'), '{}');
+      assert.deepEqual(locallyExcluded(dir), ['local.json']);
+      rmSync(path.join(dir, '.git/info/exclude'));
+      assert.deepEqual(locallyExcluded(dir), []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 
