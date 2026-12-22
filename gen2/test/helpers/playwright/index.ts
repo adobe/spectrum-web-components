@@ -12,4 +12,21 @@
 
 export { expect, test } from './fixtures.js';
 export { gotoStory } from './goto-story.js';
+export {
+  type ContractCase,
+  type ContractStep,
+  describeKeyboardContract,
+  type KeyboardContract,
+  mirrorKey,
+  runContractCase,
+  type StateExpectation,
+} from './keyboard-contract.js';
+export {
+  type Dir,
+  FIXTURE_ID,
+  focusedId,
+  mountFixture,
+  readProperties,
+  settleFixture,
+} from './mount-fixture.js';
 export { waitForCustomElement } from './wait-for-custom-element.js';

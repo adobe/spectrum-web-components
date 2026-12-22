@@ -8,8 +8,8 @@
     "tests": 88
   },
   "@adobe/spectrum-wc:storybook": {
-    "files": 168,
-    "tests": 1516
+    "files": 171,
+    "tests": 1522
   },
   "@adobe/swc-tokens": {
     "files": 3,

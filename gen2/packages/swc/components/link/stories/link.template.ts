@@ -159,10 +159,11 @@ function renderAnchor({
         index === 0 && text !== LINK_LIST_ITEMS[0].label ? text : item.label,
     }));
 
+    // The row gap keeps stacked links 24px apart (WCAG 2.5.8 target size).
     return html`
       <ul
         class="swc-Typography--links"
-        style="list-style: none; padding: 0; margin: 0;"
+        style="list-style: none; padding: 0; margin: 0; display: grid; row-gap: var(--swc-spacing-200);"
       >
         ${items.map(
           (item) => html`

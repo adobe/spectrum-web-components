@@ -895,6 +895,15 @@ export const InteractiveTargetFilteringTest: Story = {
  * fails if the elevation regresses.
  */
 export const ElevatedNestedTargetTest: Story = {
+  parameters: {
+    a11y: {
+      config: { rules: [{ id: 'target-size', enabled: false }] },
+      reasons: {
+        'target-size':
+          "The title link's stretched pseudo-element makes the whole card its target, which axe-core can't measure, and the nested link is consumer content in the description.",
+      },
+    },
+  },
   render: () => html`
     <swc-card title-as-link>
       <a slot="title" href="https://example.com/profile">Jane Doe</a>
