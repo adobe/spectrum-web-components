@@ -79,7 +79,7 @@ function addLangListener(listener: LangChangeListener): () => void {
  *
  * This controller:
  * - Gets initial language from `<html lang>`, then `navigator.language`, then `'en-US'`
- * - Optionally subscribes to a provider (e.g. 1st-gen `<sp-theme>`) via the
+ * - Optionally subscribes to a provider (e.g. the gen1 `sp-theme` element) via the
  *   `sp-language-context` event; if something up the tree handles it and calls the
  *   callback, that becomes the source of truth for live updates
  * - Observes `<html lang>` attribute changes via a shared singleton observer so that
@@ -141,6 +141,7 @@ export class LanguageResolutionController implements ReactiveController {
       Intl.DateTimeFormat.supportedLocalesOf([raw]);
       return raw;
     } catch {
+      // `supportedLocalesOf()` throws a RangeError for an invalid tag.
       return 'en-US';
     }
   }
@@ -184,6 +185,7 @@ export class LanguageResolutionController implements ReactiveController {
   private resolveLanguage(): void {
     this.language = this.getDocumentLanguage();
     const queryThemeEvent = new CustomEvent<ProvideLang>(
+      // eslint-disable-next-line swc/no-legacy-spectrum-names -- the event gen1 sp-theme answers, so gen2 components follow a gen1 theme's language
       'sp-language-context',
       {
         bubbles: true,

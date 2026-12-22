@@ -19,6 +19,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 .swc-Divider {
   --_swc-divider-thickness: var(--swc-divider-thickness, token("bar-thickness-extra-small"));
 

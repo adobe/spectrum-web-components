@@ -195,7 +195,7 @@ warnIf(
 
 Different validation concerns belong in different lifecycle methods. Choose based on when the validation is relevant and what information is available.
 
-The examples below show the underlying `window.__swc.warn` shape each helper in [Reusable validation helpers](#reusable-validation-helpers) is built on. New validation code should call `validateEnum()` or `warnIf()` rather than writing `window.__swc.warn()` directly, but the lifecycle-hook guidance (which method to override, and why) still applies regardless of which call you make inside it.
+The examples below show the underlying `window.__swc.warn` shape each helper in [Reusable validation helpers](#reusable-validation-helpers) is built on. gen2 source must call `validateEnum()` or `warnIf()` instead of `window.__swc.warn()` (ESLint `swc/no-direct-dev-warning` reports direct calls outside `core/element` and `dev-validation.ts`), but the lifecycle-hook guidance (which method to override, and why) still applies regardless of which call you make inside it.
 
 ### update(): Pre-render validation
 

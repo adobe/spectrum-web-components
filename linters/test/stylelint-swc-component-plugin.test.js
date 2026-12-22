@@ -578,3 +578,84 @@ test('swc/reduced-motion matches nested rules and nested reduced-motion blocks',
     1
   );
 });
+
+test('swc/host-hidden', async () => {
+  const rule = 'swc/host-hidden';
+  for (const code of [
+    ':host { color: red; }',
+    ':host { display: none; }',
+    ':host { display: block; } * { box-sizing: border-box; } :host([hidden]) { display: none; }',
+    ':host([hidden]) { display: none; } :host { display: flex; }',
+    '.swc-Badge { display: flex; }',
+    ':host(:not([hidden])) { display: block; }',
+    ':host([open][quiet]) { display: flex; } :host([hidden]) { display: none !important; }',
+    ':host([quiet]) { display: flex; } :host([hidden]) { display: none; }',
+  ]) {
+    assert.deepEqual(await lint(code, rule), [], code);
+  }
+  for (const code of [
+    ':host { display: inline-flex; }',
+    ':host, :host([size="s"]) { display: block; }',
+    '@media (min-width: 1px) { :host { display: grid; } }',
+    ':host { display: block; } :host([hidden]) { color: red; }',
+    ':host([hidden]) { display: none; } :host([quiet]) { display: flex; }',
+    ':host([open][quiet]) { display: flex; } :host([hidden]) { display: none; }',
+    ':host { display: block !important; } :host([hidden]) { display: none; }',
+    ':host { display: block; } @media (forced-colors: active) { :host([hidden]) { display: none; } }',
+    ':host([hidden]) { display: none; } :host([hidden][open]) { display: block; }',
+  ]) {
+    assert.equal(await count(code, rule), 1, code);
+  }
+});
+
+test('swc/host-hidden fixes by adding the hidden rule after the * rule', async () => {
+  const rule = 'swc/host-hidden';
+  const output = await fixed(
+    ':host {\n  display: block;\n}\n\n* {\n  box-sizing: border-box;\n}\n\n.swc-A {\n  color: red;\n}\n',
+    rule
+  );
+  assert.equal(
+    output,
+    ':host {\n  display: block;\n}\n\n* {\n  box-sizing: border-box;\n}\n\n:host([hidden]) {\n  display: none;\n}\n\n.swc-A {\n  color: red;\n}\n'
+  );
+  assert.deepEqual(await lint(output, rule), []);
+  assert.deepEqual(await lint(output, 'swc/component-rule-order'), []);
+});
+
+test('swc/host-hidden fix follows a later :host display rule and uses !important when one outranks it', async () => {
+  const rule = 'swc/host-hidden';
+  const later = await fixed(
+    ':host {\n  display: block;\n}\n\n* {\n  box-sizing: border-box;\n}\n\n:host([quiet]) {\n  display: flex;\n}\n',
+    rule
+  );
+  assert.match(
+    later,
+    /:host\(\[quiet\]\) \{\n {2}display: flex;\n\}\n\n:host\(\[hidden\]\) \{\n {2}display: none;\n\}/
+  );
+  assert.deepEqual(await lint(later, rule), []);
+
+  const outranked = await fixed(
+    ':host([open][quiet]) {\n  display: flex;\n}\n',
+    rule
+  );
+  assert.match(outranked, /display: none !important;/);
+  assert.deepEqual(await lint(outranked, rule), []);
+});
+
+test('swc/no-invalid-attribute-selector', async () => {
+  const rule = 'swc/no-invalid-attribute-selector';
+  assert.deepEqual(
+    await lint(
+      '.swc-A:not(.swc-A--x) { color: red; } :host([size="s"]) { color: red; }',
+      rule
+    ),
+    []
+  );
+  assert.equal(
+    await count(
+      '.swc-A:not([.swc-A--x]) { color: red; } .swc-A:has([#id]) { color: red; }',
+      rule
+    ),
+    2
+  );
+});

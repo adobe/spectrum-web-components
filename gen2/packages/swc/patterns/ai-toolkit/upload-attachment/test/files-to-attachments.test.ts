@@ -23,7 +23,7 @@ import {
 export default {
   title: 'AI Toolkit/Upload attachment/Helper tests',
   // Storybook's render type doesn't accept `nothing`.
-  // eslint-disable-next-line lit/prefer-nothing
+  // eslint-disable-next-line lit/prefer-nothing -- see the comment above
   render: () => html``,
   parameters: {
     docs: { disable: true, page: null },

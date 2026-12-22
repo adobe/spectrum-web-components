@@ -32,6 +32,16 @@ import styles from './conversation-thread.css';
  * @slot - Conversation turns, typically `<swc-conversation-turn>` elements.
  *
  * @since 2.0.0-beta.3
+ *
+ * @example
+ * <swc-conversation-thread>
+ *   <swc-conversation-turn type="user">
+ *     <swc-user-message>Summarize this report.</swc-user-message>
+ *   </swc-conversation-turn>
+ *   <swc-conversation-turn type="system">
+ *     <swc-system-message><p>Here is a summary.</p></swc-system-message>
+ *   </swc-conversation-turn>
+ * </swc-conversation-thread>
  */
 export class ConversationThread extends SpectrumElement {
   public static override readonly tagName = 'swc-conversation-thread';

@@ -17,6 +17,10 @@
   block-size: fit-content;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 .swc-Accordion {
   --_swc-accordion-corner-radius: token("corner-radius-medium-size-medium");
 }

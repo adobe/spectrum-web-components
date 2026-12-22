@@ -35,6 +35,11 @@ import styles from './conversation-turn.css';
  * @slot - Turn body (message stack or bubble)
  *
  * @since 2.0.0-beta.3
+ *
+ * @example
+ * <swc-conversation-turn type="user">
+ *   <swc-user-message>Summarize this report.</swc-user-message>
+ * </swc-conversation-turn>
  */
 export class ConversationTurn extends SpectrumElement {
   public static override readonly tagName = 'swc-conversation-turn';

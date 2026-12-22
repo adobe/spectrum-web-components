@@ -38,6 +38,7 @@
 - [Disabling rules](#disabling-rules)
     - [ESLint](#eslint)
     - [Stylelint](#stylelint)
+    - [Suppressions baseline](#suppressions-baseline)
     - [When to disable rules](#when-to-disable-rules)
 - [Performance tips](#performance-tips)
 - [Version policy](#version-policy)
@@ -85,6 +86,24 @@ Pre-commit hooks via `lint-staged` run linting and formatting on staged files au
 | `eslint-plugin-storybook`          | Storybook best practices        |
 
 The local `@spectrum-web-components/eslint-plugin` also provides `swc/no-duplicate-cssprop`. This rule warns when a CSS custom property, CSS part, slot, or CSS state appears more than once within a JSDoc block or across leading JSDoc blocks on the same class. It recognizes the aliases `@cssprop`/`@cssproperty`, `@csspart`/`@part`, and `@cssstate`/`@cssState`, as well as named and default `@slot` tags. Each category has its own namespace, and different classes can document the same name independently. Duplicate tags produce duplicate rows in the Custom Elements Manifest and Storybook API tables. Keep one tag per entry and merge any useful description details manually; the rule does not autofix conflicting descriptions. Warnings appear in the IDE through the ESLint extension and in `yarn lint:eslint` output.
+
+The plugin also enforces gen2 architecture, conventions, and test quality. Every rule is an error:
+
+| Rule | What it reports |
+| --- | --- |
+| `swc/no-restricted-relative-imports` | Relative imports across package boundaries (swc into core, gen2 into gen1) |
+| `swc/no-legacy-spectrum-names` | `sp-*` elements and `--spectrum-*`/`--mod-*` properties in gen2 source, strings, and JSDoc |
+| `swc/no-direct-dev-warning` | `window.__swc.warn` and `window.__swc.DEBUG` in gen2 source; use `warnIf()`, `validateEnum()`, or `isDebug()` |
+| `swc/require-element-example` | A concrete swc element without an `@example` in its class JSDoc |
+| `swc/no-story-jsdoc` | JSDoc on an individual story (the meta keeps its JSDoc) |
+| `swc/no-external-resources` | Stories and tests that load images, fonts, or scripts from external hosts |
+| `swc/play-requires-assertion`, `swc/no-early-return-in-play`, `swc/no-conditional-expect-in-play` | Play functions that can pass without asserting (a call to a helper in the same file that asserts counts) |
+| `swc/no-test-sleep` | Real-time sleeps (`setTimeout` promises, `wait(n)`) in gen2 tests |
+| `swc/test-tag-requires-reason` | A `'!test'` tag without a `// test-exempt: <reason>` comment |
+| `swc/chromatic-only-in-vrt` | `parameters.chromatic` outside `*.vrt.ts` files |
+| `swc/require-disable-description` | An `eslint-disable` comment without a `-- <reason>` |
+
+`eslint.config.js` also bans imports that break the dependency direction: core and icons never import swc, core source never imports rendering APIs from `lit` or registers elements (except `core/directives/` and the registration code in `core/element/`), and no gen2 package imports `@spectrum-web-components/*`. These rules apply to gen2 files only.
 
 The rule uses the same `comment-parser` version as the Custom Elements Manifest analyzer to handle type annotations and optional names consistently. Like the analyzer, it ignores any JSDoc block containing `@typedef`.
 
@@ -268,7 +287,7 @@ This is enforced as an error by `stylelint-declaration-strict-value`.
 | `swc/no-slot-styles` | No rule styles a `slot` element |
 | `swc/no-size-suffixed-property` | No size-specific custom property names |
 | `swc/no-focus-outline-removal` | No `outline: none` on `:focus` |
-| `swc/important-only-on-slotted` | `!important` only in `::slotted()` resets |
+| `swc/important-only-on-slotted` | `!important` only in `::slotted()` resets, and for `display: none` in `:host([hidden])` |
 | `swc/reduced-motion` | Every element with movement or a repeating animation is stopped in the reduced-motion block, which uses `transition-duration: 0ms` |
 | `swc/no-condition-after-host` | Conditions go inside `:host()`, not after it |
 | `swc/no-nested-host-pseudo` | No `&:pseudo` nested directly in a `:host()` rule |
@@ -277,10 +296,14 @@ This is enforced as an error by `stylelint-declaration-strict-value`.
 | `swc/size-variant-sets-custom-properties` | `:host([size])` and `:host([variant])` rules set custom properties, not visual properties |
 | `swc/exposed-property-on-host` | A component's own exposed properties are set from `:host()`, not on internal elements, so consumer overrides win |
 | `swc/no-single-use-private-property` | No private property that only passes along one value read once, outside `calc()` |
+| `swc/host-hidden` | A stylesheet whose `:host` sets `display` also has `:host([hidden]) { display: none; }` after the `*` reset, outside any at-rule, and no `:host(...)` rule beats it. Also applies to the icons package |
+| `swc/no-invalid-attribute-selector` | No `[.class]` or `[#id]` attribute selectors, which never match. Also applies to the icons package |
 
-`yarn format:styles` and the pre-commit hook fix three of these automatically: `swc/reduced-motion` replaces `transition: none` with `transition-duration: 0ms`, `swc/compound-class-where` wraps extra classes in `:where()`, and `swc/section-banner` rewrites a malformed banner as a single-line banner. A banner label's case still needs a person, since a fixer can't tell an acronym from an ALL CAPS label. `yarn tokens:fix` updates renamed and deleted tokens for `swc/valid-token`. The other rules need a manual fix; each message says what to change.
+`yarn format:styles` and the pre-commit hook fix four of these automatically: `swc/host-hidden` adds the missing `:host([hidden])` rule, `swc/reduced-motion` replaces `transition: none` with `transition-duration: 0ms`, `swc/compound-class-where` wraps extra classes in `:where()`, and `swc/section-banner` rewrites a malformed banner as a single-line banner. A banner label's case still needs a person, since a fixer can't tell an acronym from an ALL CAPS label. `yarn tokens:fix` updates renamed and deleted tokens for `swc/valid-token`. The other rules need a manual fix; each message says what to change.
 
 The plugin also disallows `cursor: pointer`. When a rule flags a deliberate exception, disable it for those lines with a reason, as described in [Disabling rules](#stylelint).
+
+The gen2 config also requires the `--swc-*` and `--_swc-*` custom property prefix, `swc-` keyframe names, and `.swc-Name`, `.swc-Name-part`, `.swc-Name--modifier`, `is-*`, and `has-*` class names. It reports disable comments without a `-- reason`, disables that aren't needed, and disables for rules that don't apply to the file.
 
 ### Accessibility (lit-a11y)
 
@@ -340,10 +363,14 @@ const x = something();
 }
 ```
 
+### Suppressions baseline
+
+Violations that predate a rule are frozen in `eslint-suppressions.json` at the repository root. ESLint applies it automatically. The file can only shrink: when you fix a suppressed violation, run `npx eslint <paths> --prune-suppressions` and commit the file, because a stale entry fails the lint. Never add entries for new code.
+
 ### When to disable rules
 
 - **Prefer fixing the issue** over disabling the rule
-- **Add a comment** explaining why the rule is disabled
+- **Add a reason** after `--` (`// eslint-disable-next-line rule-name -- why`); ESLint and Stylelint report disables without one, and unused disables
 - **Use the most specific disable** (single line > block > file)
 - **Re-enable rules** as soon as possible
 

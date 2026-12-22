@@ -37,6 +37,11 @@ export default {
     stylelintDeclarationStrictValue,
     ...swcComponentRules,
   ],
+  // Every disable comment needs a reason (`-- reason`), must still be needed,
+  // and must name rules that apply to the file.
+  reportDescriptionlessDisables: true,
+  reportInvalidScopeDisables: true,
+  reportNeedlessDisables: true,
   rules: {
     'custom-property-pattern': [
       '^_?([a-z][a-z0-9]*)(-[a-z0-9]+)*(?:--(sizeM|sizeL|compact))?$',
@@ -68,6 +73,37 @@ export default {
     {
       files: ['gen2/**/*.css'],
       rules: {
+        // gen2 exposes `--swc-*` and keeps private values in `--_swc-*`.
+        // `--mod-*` and `--spectrum-*` are gen1 and Spectrum CSS names.
+        'custom-property-pattern': [
+          '^_?swc-[a-z0-9]+(-[a-z0-9]+)*(--(sizeM|sizeL|compact))?$',
+          {
+            message: (name) =>
+              `"${name}" is invalid. gen2 custom properties must be "--swc-*" (public) or "--_swc-*" (private), lowercase kebab-case, with an optional --sizeM, --sizeL, or --compact suffix. "--mod-*" and "--spectrum-*" are gen1 names.`,
+          },
+        ],
+        'keyframes-name-pattern': [
+          '^swc-[a-z0-9]+(-[a-z0-9]+)*$',
+          {
+            message: (name) =>
+              `"${name}" is invalid. Prefix gen2 keyframes with "swc-" so they can't clash with page styles.`,
+          },
+        ],
+        // `.swc-ComponentName`, `.swc-ComponentName-part`, and
+        // `.swc-ComponentName--modifier`, plus `is-*` and `has-*` state
+        // classes. See CONTRIBUTOR-DOCS/02_style-guide/01_css/01_component-css.md.
+        'selector-class-pattern': [
+          '^(swc-[A-Za-z][A-Za-z0-9]*(-[A-Za-z0-9]+)*(--[A-Za-z0-9]+(-[A-Za-z0-9]+)*)?|(is|has)-[a-z0-9]+(-[a-z0-9]+)*)$',
+          {
+            message: (name) =>
+              `"${name}" is invalid. gen2 classes are ".swc-ComponentName", ".swc-ComponentName-part", ".swc-ComponentName--modifier", or "is-*"/"has-*" state classes.`,
+            resolveNestedSelectors: true,
+          },
+        ],
+        // Unlike the component-only swc/* rules below, these also cover the
+        // icons package.
+        'swc/host-hidden': true,
+        'swc/no-invalid-attribute-selector': true,
         'scale-unlimited/declaration-strict-value': [
           [
             'color',
@@ -149,7 +185,11 @@ export default {
       },
     },
     {
+      // gen1 keeps its previous disable-comment behavior.
       files: ['1st-gen/**/*.css'],
+      reportDescriptionlessDisables: false,
+      reportInvalidScopeDisables: false,
+      reportNeedlessDisables: false,
       rules: {
         'property-no-vendor-prefix': null,
         'no-descending-specificity': null,

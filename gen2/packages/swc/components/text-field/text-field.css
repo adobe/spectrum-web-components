@@ -19,6 +19,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 .swc-TextField-control {
   --_swc-text-field-border-width: token("border-width-200");
   --_swc-text-field-validation-icon-size: var(--swc-text-field-validation-icon-size, token("workflow-icon-medium"));

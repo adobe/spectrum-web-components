@@ -78,7 +78,9 @@ Follow this outline for ordering rulesets within component stylesheets. This wil
     - Unless there is a strong reason not to, this rule should be included in all components. Expand to pseudo-elements if in use.
     - Required if the component or its descendants set  `padding` and/or `border` to avoid the compounding effect against the element's size.
     - This `*` reset does **not** reach `::slotted()` rules: slotted content lives in the consumer's light DOM, outside the shadow tree the universal selector matches. Any `::slotted()` rule that sets `inline-size`, `block-size`, `width`, `height`, `aspect-ratio`, or a `max-*` size cap needs its own explicit `box-sizing: border-box` declaration. See [anti-pattern 13](05_anti-patterns.md#13-missing-box-sizing-on-sized-slotted-rules).
-4. component styles
+4. `:host([hidden]) { display: none; }`
+    - Required when `:host` sets `display`, because an author `display` beats the user agent's `[hidden]` rule. `swc/host-hidden` checks it and adds it with `--fix`.
+5. component styles
     - base class: `.swc-ComponentName`
     - subcomponents: `.swc-ComponentName-sub-component`
     - t-shirt sizes: `:host([size="s"])`
@@ -668,7 +670,7 @@ Occasionally, specificity bumping *is* necessary, but carefully evaluate the ord
 
 _Enforced by [`swc/important-only-on-slotted`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
 
-Don't use `!important` to win specificity battles. The one accepted use is resetting slotted elements that the component styles itself, such as a heading slot.
+Don't use `!important` to win specificity battles. The main accepted use is resetting slotted elements that the component styles itself, such as a heading slot. The other is `display: none !important` in `:host([hidden])`, when a more specific `:host(...)` rule sets `display`.
 
 Styles from the light DOM beat `::slotted()` for normal declarations, so a consumer's global `h2 { margin: … }` overrides the component's reset. For `!important` declarations the order flips and the shadow root wins:
 

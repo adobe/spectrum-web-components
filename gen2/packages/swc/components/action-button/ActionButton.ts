@@ -77,7 +77,7 @@ import styles from './action-button.css';
  *
  * @example
  * <swc-action-button quiet>
- *   <sp-icon-edit slot="icon"></sp-icon-edit>
+ *   <swc-icon-edit slot="icon"></swc-icon-edit>
  *   Edit
  * </swc-action-button>
  */

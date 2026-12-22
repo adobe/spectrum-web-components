@@ -26,6 +26,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 .swc-RadioGroup {
   --swc-form-field-row-gap: var(--swc-radio-group-row-gap, token("group-gap-medium-spacious"));
   --swc-form-field-side-label-gap: var(--swc-radio-group-side-label-gap, token("group-gap-medium-spacious"));

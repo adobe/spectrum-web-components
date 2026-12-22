@@ -21,6 +21,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 :host(:focus-visible) {
   outline: none;
 }

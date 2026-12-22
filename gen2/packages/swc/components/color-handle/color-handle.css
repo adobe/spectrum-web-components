@@ -42,6 +42,10 @@
   box-sizing: border-box;
 }
 
+:host([hidden]) {
+  display: none;
+}
+
 /* Invisible hit area so the handle is easy to grab on the parent track. */
 :host::after {
   position: absolute;
