@@ -1413,6 +1413,20 @@ export const ArrowKeysSkipDisabledItemsTest: Story = {
         await waitFor(() => expect(isMenuOpen(menu)).toBe(false));
       });
     }
+
+    await step('uses the outer item when every item is disabled', async () => {
+      items.forEach((item) => item.setAttribute('disabled', ''));
+      for (const [key, item] of [
+        ['ArrowDown', items[0]],
+        ['ArrowUp', items[items.length - 1]],
+      ] as const) {
+        trigger.focus();
+        pressOnTrigger(trigger, key);
+        await waitFor(() => expect(document.activeElement).toBe(item));
+        menu.open = false;
+        await waitFor(() => expect(isMenuOpen(menu)).toBe(false));
+      }
+    });
   },
 };
 
@@ -1453,6 +1467,21 @@ export const ArrowKeysIgnoredTest: Story = {
       trigger.removeAttribute('aria-disabled');
     });
 
+    await step('ignores a trigger whose inner button is disabled', async () => {
+      const button = document.createElement('swc-button');
+      button.textContent = 'Edit';
+      button.setAttribute('pending', '');
+      menu.before(button);
+      await (button as HTMLElement & { updateComplete: Promise<boolean> })
+        .updateComplete;
+      menu.triggerElement = button;
+      await menu.updateComplete;
+      await staysClosed(pressOnTrigger(button, 'ArrowDown'));
+      menu.triggerElement = null;
+      await menu.updateComplete;
+      button.remove();
+    });
+
     await step('leaves a key the app already handled alone', async () => {
       const claim = (event: Event) => event.preventDefault();
       trigger.addEventListener('keydown', claim, { capture: true });
@@ -1475,6 +1504,16 @@ export const ArrowKeysIgnoredTest: Story = {
     await step('stops listening once removed', async () => {
       menu.remove();
       await staysClosed(pressOnTrigger(other, 'ArrowDown'));
+    });
+
+    await step('listens again once added back', async () => {
+      canvasElement.append(menu);
+      await menu.updateComplete;
+      expect(other.getAttribute('aria-haspopup')).toBe('menu');
+      pressOnTrigger(other, 'ArrowDown');
+      await waitFor(() => expect(isMenuOpen(menu)).toBe(true));
+      menu.open = false;
+      await waitFor(() => expect(isMenuOpen(menu)).toBe(false));
     });
   },
 };

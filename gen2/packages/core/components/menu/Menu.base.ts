@@ -456,6 +456,12 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     super.connectedCallback();
     this.addEventListener('click', this.handleItemActivate);
     this.addEventListener('pointermove', this.handleItemPointerMove);
+    // Disconnecting unwires the trigger, so a menu that is moved or added back
+    // has to resolve it again.
+    if (this.hasUpdated) {
+      this.requestUpdate('for');
+      this.requestUpdate('triggerElement');
+    }
   }
 
   // Clears aria-controls/expanded/haspopup from a previously-wired trigger.
