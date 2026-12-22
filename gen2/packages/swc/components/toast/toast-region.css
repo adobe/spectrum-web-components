@@ -141,7 +141,7 @@
 
 /* Every listed toast takes the width of the widest one. Focus rings are white for contrast against the scrim. */
 .swc-ToastRegion-row {
-  --swc-toast-focus-indicator-color: token("static-white-focus-indicator-color");
+  --_swc-toast-focus-indicator-color: token("static-white-focus-indicator-color");
 
   display: grid;
   flex-shrink: 0;

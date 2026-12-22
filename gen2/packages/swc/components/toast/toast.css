@@ -181,7 +181,7 @@
 }
 
 :host(:focus-visible) .swc-Toast {
-  outline: token("focus-indicator-thickness") solid var(--swc-toast-focus-indicator-color, token("focus-indicator-color"));
+  outline: token("focus-indicator-thickness") solid var(--_swc-toast-focus-indicator-color, token("focus-indicator-color"));
   outline-offset: token("focus-ring-gap");
 }
 
