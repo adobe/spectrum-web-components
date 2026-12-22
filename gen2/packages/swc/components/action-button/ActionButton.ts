@@ -32,6 +32,7 @@ import styles from './action-button.css';
  * A compact action button for toolbars, action groups, and icon-first chrome.
  *
  * @element swc-action-button
+ * @status experimental
  * @since 2.0.0-beta.1
  *
  * @slot - Visible button label.
