@@ -53,9 +53,10 @@
     "tests": ["core/utils/test/unit/numeric.test.ts"]
   },
   "trigger-press": {
-    "break": 72,
+    "break": 80,
     "mutate": [
-      "core/controllers/trigger-press-controller/src/trigger-press-controller.ts"
+      "core/controllers/trigger-press-controller/src/trigger-press-controller.ts",
+      "core/controllers/trigger-press-controller/src/trigger-press.machine.ts"
     ],
     "tests": ["core/controllers/trigger-press-controller/test/unit/*.test.ts"]
   }

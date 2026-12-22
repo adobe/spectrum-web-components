@@ -132,6 +132,7 @@ test/*
 
 # vitest browser test screenshots
 **/__screenshots__/
+**/.vitest-attachments/
 
 # gen2 build artifacts
 gen2/test/helpers/dist/
