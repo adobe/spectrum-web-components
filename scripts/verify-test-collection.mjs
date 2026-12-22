@@ -133,8 +133,38 @@ export function compare(baseline, current) {
   return { errors, notes };
 }
 
+/**
+ * Runs a command that prints a JSON file list and returns the list.
+ *
+ * The list counts even when the exit code isn't 0: Rolldown, which Vite loads,
+ * can abort in a worker thread while Node shuts down, after Vitest printed
+ * everything. A list that is too short still fails the check against the files
+ * on disk.
+ */
+export async function readFileList(command, args, options) {
+  let failure;
+  const { stdout } = await promisify(execFile)(command, args, options).catch(
+    (error) => (failure = error)
+  );
+  // Storybook can log warnings to stdout first, some with ANSI color codes
+  // such as `\u001b[34m`, so the list starts at the first line that opens a
+  // JSON array.
+  const start = (stdout ?? '').search(/^\[\s*[{\]]/m);
+  try {
+    if (start !== -1) {
+      return JSON.parse(stdout.slice(start));
+    }
+  } catch (error) {
+    failure ??= error;
+  }
+  throw (
+    failure ??
+    new Error(`No JSON file list in the output of vitest list:\n${stdout}`)
+  );
+}
+
 async function vitestFiles(directory) {
-  const { stdout } = await promisify(execFile)(
+  const files = await readFileList(
     'yarn',
     ['vitest', 'list', '--filesOnly', '--json'],
     {
@@ -146,16 +176,7 @@ async function vitestFiles(directory) {
   const name = JSON.parse(
     readFileSync(path.join(ROOT, directory, 'package.json'), 'utf8')
   ).name;
-  // Storybook can log warnings to stdout first, some with ANSI color codes
-  // such as `\u001b[34m`, so the list starts at the first line that opens a
-  // JSON array.
-  const start = stdout.search(/^\[\s*[{\]]/m);
-  if (start === -1) {
-    throw new Error(
-      `No JSON file list in the output of vitest list:\n${stdout}`
-    );
-  }
-  return JSON.parse(stdout.slice(start)).map((entry) => ({
+  return files.map((entry) => ({
     file: path.relative(ROOT, entry.file),
     // Browser projects are named `<project> (<browser>)`.
     project: entry.projectName

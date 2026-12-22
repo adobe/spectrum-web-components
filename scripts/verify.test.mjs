@@ -43,6 +43,7 @@ import {
   compare,
   countTests,
   nodeTestGlobs,
+  readFileList,
 } from './verify-test-collection.mjs';
 
 const planFor = (files, options = {}) =>
@@ -380,6 +381,22 @@ describe('ensure-cem', () => {
 });
 
 describe('verify-test-collection', () => {
+  test('uses a complete file list from a process that crashes on exit', async () => {
+    const run = (script) => readFileList(process.execPath, ['-e', script]);
+    const print = `require('node:fs').writeSync(1, '[{"file":"a.test.ts"}]\\n');`;
+    assert.deepEqual(await run(`${print} process.abort();`), [
+      { file: 'a.test.ts' },
+    ]);
+    await assert.rejects(
+      run(`require('node:fs').writeSync(1, '[{"file":'); process.exit(1);`),
+      /Command failed/
+    );
+    await assert.rejects(
+      run(`console.error('bad config'); process.exit(1);`),
+      /bad config/
+    );
+  });
+
   test('counts story exports in Storybook files and calls elsewhere', () => {
     const story = `import type { Meta } from '@storybook/web-components';
 export default meta;
