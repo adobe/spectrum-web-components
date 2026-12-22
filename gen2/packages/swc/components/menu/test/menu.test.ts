@@ -1656,7 +1656,7 @@ export const CheckedFirstFocusAndScrollTest: Story = {
           (_, index) => html`
             <swc-menu-item
               ?hidden=${index === 1}
-              aria-checked=${index === 1 || index === 35 ? 'true' : 'false'}
+              aria-checked=${[1, 2, 35].includes(index) ? 'true' : 'false'}
             >
               <span slot="label">Option ${index}</span>
             </swc-menu-item>
@@ -1672,9 +1672,15 @@ export const CheckedFirstFocusAndScrollTest: Story = {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
     const surface = menu.shadowRoot?.querySelector('.swc-Menu') as HTMLElement;
     const rows = getItems(canvasElement);
+    // Rows set their own role on connect, so the selectable ones get it here.
+    rows.forEach((row, index) => {
+      if (index !== 2) {
+        row.setAttribute('role', 'menuitemradio');
+      }
+    });
 
     await step(
-      'skips hidden checked row, focuses visible checked row, and scrolls it into the constrained surface',
+      'skips hidden and non-selectable checked rows, focuses visible checked row, and scrolls it into the constrained surface',
       async () => {
         await userEvent.click(trigger);
         await waitFor(() => expect(isMenuOpen(menu)).toBe(true));
@@ -1684,7 +1690,7 @@ export const CheckedFirstFocusAndScrollTest: Story = {
         await waitFor(() =>
           expect(
             document.activeElement,
-            'focus skips hidden checked row 1 and lands on visible checked row 35'
+            'focus skips hidden row 1 and plain row 2 and lands on checked row 35'
           ).toBe(rows[35])
         );
         expect(
@@ -1713,6 +1719,74 @@ export const CheckedFirstFocusAndScrollTest: Story = {
         await menu.updateComplete;
       }
     );
+  },
+};
+
+export const FocusMovedBeforePlacementScrollTest: Story = {
+  render: () => html`
+    <swc-button id="late-placement-trigger">Options</swc-button>
+    <swc-menu for="late-placement-trigger">
+      ${Array.from(
+        { length: 60 },
+        (_, index) => html`
+          <swc-menu-item><span slot="label">Row ${index}</span></swc-menu-item>
+        `
+      )}
+    </swc-menu>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const surface = menu.shadowRoot!.querySelector<HTMLElement>('.swc-Menu')!;
+    const rows = getItems(canvasElement);
+    const last = rows[rows.length - 1];
+
+    // Placement waits for fonts, so holding them back delays the first one.
+    let finishPlacement = (): void => {};
+    const fontsReady = new Promise<void>((resolve) => {
+      finishPlacement = resolve;
+    });
+    Object.defineProperty(document.fonts, 'ready', {
+      configurable: true,
+      get: () => fontsReady,
+    });
+
+    try {
+      await step(
+        'first placement scrolls to the row focused since opening',
+        async () => {
+          menu.open = true;
+          await waitFor(() =>
+            expect(document.activeElement, 'focus starts on Row 0').toBe(
+              rows[0]
+            )
+          );
+          rows[0].dispatchEvent(keyEvent('keydown', 'End'));
+          expect(document.activeElement, 'End reaches the last row').toBe(last);
+          expect(
+            menu.hasAttribute('actual-placement'),
+            'placement has not finished yet'
+          ).toBe(false);
+
+          finishPlacement();
+          await waitFor(() =>
+            expect(menu.hasAttribute('actual-placement')).toBe(true)
+          );
+          expect(
+            surface.scrollHeight,
+            'the menu is long enough to scroll'
+          ).toBeGreaterThan(surface.clientHeight);
+          expect(
+            last.getBoundingClientRect().bottom,
+            'the last row is inside the visible part of the menu'
+          ).toBeLessThanOrEqual(surface.getBoundingClientRect().bottom + 1);
+        }
+      );
+    } finally {
+      finishPlacement();
+      Reflect.deleteProperty(document.fonts, 'ready');
+      menu.open = false;
+      await menu.updateComplete;
+    }
   },
 };
 

@@ -748,6 +748,97 @@ export const FocusedRowHiddenTest: Story = {
   },
 };
 
+export const FocusedRowRemovedTest: Story = {
+  render: () =>
+    rowsInMenu(
+      html`
+        <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
+        <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
+        <swc-menu-item disabled><span slot="label">Paste</span></swc-menu-item>
+        <swc-menu-item><span slot="label">Delete</span></swc-menu-item>
+        <swc-menu-item><span slot="label">Rename</span></swc-menu-item>
+      `,
+      'focused-row-removed-trigger'
+    ),
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector(
+      '#focused-row-removed-trigger'
+    ) as HTMLElement;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const [cut, copy, paste, del, rename] = getRows(canvasElement);
+
+    await userEvent.click(trigger);
+    await waitFor(() =>
+      expect(document.activeElement, 'focus starts on Cut').toBe(cut)
+    );
+    cut.dispatchEvent(keyEvent('keydown', 'ArrowDown'));
+    expect(document.activeElement, 'ArrowDown reaches Copy').toBe(copy);
+
+    await step('a moved row keeps focus', async () => {
+      menu.prepend(copy);
+      await waitFor(() =>
+        expect(document.activeElement, 'focus stays on Copy').toBe(copy)
+      );
+      cut.after(copy);
+      await waitFor(() =>
+        expect(document.activeElement, 'focus stays on Copy').toBe(copy)
+      );
+    });
+
+    await step(
+      'focus moves to the next enabled row, even when earlier rows go too',
+      async () => {
+        const added = document.createElement('swc-menu-item') as MenuItem;
+        added.append(labelSpan('New'));
+        menu.prepend(added);
+        cut.remove();
+        copy.remove();
+        await waitFor(() =>
+          expect(document.activeElement, 'focus moves to Delete').toBe(del)
+        );
+        expect(menu.open, 'the menu stays open').toBe(true);
+        del.dispatchEvent(keyEvent('keydown', 'ArrowDown'));
+        expect(document.activeElement, 'arrow keys still work').toBe(rename);
+      }
+    );
+
+    await step('focus moves back when no later row is left', async () => {
+      rename.remove();
+      await waitFor(() =>
+        expect(document.activeElement, 'focus moves to Delete').toBe(del)
+      );
+    });
+
+    await step(
+      'focus moves to a new row when every row is replaced',
+      async () => {
+        const replacement = document.createElement('swc-menu-item') as MenuItem;
+        replacement.append(labelSpan('Replacement'));
+        menu.replaceChildren(replacement);
+        await waitFor(() =>
+          expect(document.activeElement, 'focus moves to Replacement').toBe(
+            replacement
+          )
+        );
+        expect(paste.isConnected, 'the old rows are gone').toBe(false);
+      }
+    );
+
+    await step(
+      'the menu closes and focus returns to the trigger when no row is left',
+      async () => {
+        menu.replaceChildren();
+        await waitFor(() => expect(menu.open, 'the menu closes').toBe(false));
+        await waitFor(() =>
+          expect(document.activeElement, 'focus returns to the trigger').toBe(
+            trigger
+          )
+        );
+      }
+    );
+  },
+};
+
 export const ItemTypeaheadDisabledOnlyMatchTest: Story = {
   render: () =>
     rowsInMenu(

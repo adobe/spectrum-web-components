@@ -613,16 +613,21 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this.open = false;
   };
 
-  // The last row focused while the menu is open. Hiding the focused row drops
-  // focus to the body, sometimes before the observer below runs, so
+  // The last row focused while the menu is open. Hiding or removing the focused
+  // row drops focus to the body, sometimes before the observer below runs, so
   // `document.activeElement` alone can't say which row lost it.
   private _focusedRow: HTMLElement | null = null;
 
-  private _rowVisibilityObserver?: MutationObserver;
+  // Row order while `_focusedRow` was last known to be in the menu. A removed
+  // row has no position left in the document to find its neighbors from.
+  private _rowOrder: readonly HTMLElement[] = [];
+
+  private _rowObserver?: MutationObserver;
 
   private readonly handleFocusIn = (event: FocusEvent): void => {
     if (this.open) {
       this._focusedRow = this.menuItemFromEvent(event) ?? this._focusedRow;
+      this._rowOrder = this.getMenuItems();
     }
   };
 
@@ -658,44 +663,40 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
 
   // Hiding a row fires no slotchange. Watching the subtree also covers rows
   // added while the menu is open.
-  private observeRowVisibility(): void {
-    this._rowVisibilityObserver ??= new MutationObserver(
-      this.handleRowVisibilityChange
-    );
-    this._rowVisibilityObserver.observe(this, {
+  private observeRows(): void {
+    this._rowObserver ??= new MutationObserver(this.handleRowsChange);
+    this._rowObserver.observe(this, {
       subtree: true,
+      childList: true,
       attributes: true,
       attributeFilter: ['hidden', 'inert', 'style', 'class'],
     });
   }
 
-  private stopObservingRowVisibility(): void {
-    this._rowVisibilityObserver?.disconnect();
+  private stopObservingRows(): void {
+    this._rowObserver?.disconnect();
     this._focusedRow = null;
+    this._rowOrder = [];
   }
 
-  // Moves focus off a row that was hidden while focused: to the nearest enabled
-  // row after it, then before it, then to a disabled row. With no row left, the
-  // menu closes and focus returns to the trigger.
-  private readonly handleRowVisibilityChange = (): void => {
-    const hiddenRow = this._focusedRow;
-    if (
-      !this.open ||
-      !hiddenRow ||
-      (getActiveElement() !== hiddenRow && !this.isFocusLost())
-    ) {
-      return;
-    }
-    this.focusNavigation.refresh();
-    if (this.focusNavigation.setActiveItem(hiddenRow)) {
-      return;
+  // The rows after `lostRow`, nearest first, then the rows before it.
+  private rowsNearestTo(lostRow: HTMLElement): HTMLElement[] {
+    const rows = this.getMenuItems();
+    const lostHost = this.hostForItem(lostRow);
+    if (!this.contains(lostHost)) {
+      const index = this._rowOrder.indexOf(lostRow);
+      const neighbors = [
+        ...this._rowOrder.slice(index + 1),
+        ...this._rowOrder.slice(0, Math.max(index, 0)).reverse(),
+      ].filter((row) => rows.includes(row));
+      // When every row was replaced, no neighbor is left, so start at the top.
+      return neighbors.length > 0 ? neighbors : rows;
     }
     const before: HTMLElement[] = [];
     const after: HTMLElement[] = [];
-    const hiddenHost = this.hostForItem(hiddenRow);
-    for (const row of this.getMenuItems()) {
+    for (const row of rows) {
       const follows =
-        hiddenHost.compareDocumentPosition(this.hostForItem(row)) &
+        lostHost.compareDocumentPosition(this.hostForItem(row)) &
         Node.DOCUMENT_POSITION_FOLLOWING;
       if (follows) {
         after.push(row);
@@ -703,7 +704,31 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
         before.unshift(row);
       }
     }
-    const rows = [...after, ...before];
+    return [...after, ...before];
+  }
+
+  // Moves focus off a row that was hidden or removed while focused: to the
+  // nearest enabled row after it, then before it, then to a disabled row. With
+  // no row left, the menu closes and focus returns to the trigger.
+  private readonly handleRowsChange = (): void => {
+    const focusedRow = this._focusedRow;
+    if (
+      !this.open ||
+      !focusedRow ||
+      (getActiveElement() !== focusedRow && !this.isFocusLost())
+    ) {
+      return;
+    }
+    this.focusNavigation.refresh();
+    if (this.focusNavigation.setActiveItem(focusedRow)) {
+      this._rowOrder = this.getMenuItems();
+      // Moving a row, as a keyed re-render does, blurs it.
+      if (this.isFocusLost()) {
+        this.focusRowInSurface(focusedRow);
+      }
+      return;
+    }
+    const rows = this.rowsNearestTo(focusedRow);
     const next =
       this.pickActiveRow((row) => !isRowDisabled(row), rows) ??
       this.pickActiveRow(() => true, rows);
@@ -820,7 +845,8 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       onPlacementChange: (resolvedPlacement) => {
         this.setAttribute('actual-placement', physicalSide(resolvedPlacement));
         if (this._pendingInitialScrollRow) {
-          const row = this._pendingInitialScrollRow;
+          // Focus may have moved since opening, because placement is async.
+          const row = this._focusedRow ?? this._pendingInitialScrollRow;
           this._pendingInitialScrollRow = null;
           this.scrollRowIntoSurface(row);
         }
@@ -955,7 +981,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       capture: true,
     });
     this.startPlacement();
-    this.observeRowVisibility();
+    this.observeRows();
     // Without a trigger the surface never gets `actual-placement` and stays
     // invisible (menu.css gates opacity on it); don't focus into that.
     if (this._hasCompletedFirstUpdate && this._trigger) {
@@ -969,7 +995,9 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       const active =
         this.pickActiveRow(
           (row) =>
-            !isRowDisabled(row) && row.getAttribute('aria-checked') === 'true',
+            !isRowDisabled(row) &&
+            selectionKindForRow(row) !== 'menuitem' &&
+            row.getAttribute('aria-checked') === 'true',
           rows
         ) ??
         this.pickActiveRow((row) => !isRowDisabled(row), rows) ??
@@ -1040,7 +1068,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     // Rows outlive the menu being closed, so a flag left on one would suppress
     // the ring on the next open.
     this.clearPointerFocus();
-    this.stopObservingRowVisibility();
+    this.stopObservingRows();
     this.clearTypeahead();
     this.clearActivationInput();
     this._pendingInitialScrollRow = null;
@@ -1109,7 +1137,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     });
     this.removeEventListener('click', this.handleItemActivate);
     this.removeEventListener('focusin', this.handleFocusIn);
-    this.stopObservingRowVisibility();
+    this.stopObservingRows();
     this.removeEventListener('pointermove', this.handleItemPointerMove);
     this.releaseActivationKeyNow();
     this.clearTypeahead();
