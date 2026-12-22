@@ -211,7 +211,7 @@ The default is `undefined`, not `valid`. Remove `field-status` or assign `undefi
 - **`accessible-labelledby` id resolution:** ids are resolved against the field's root node (document or shadow root) once per render. Unresolved ids trigger a dev-mode warning.
 - **Description and error:** rename the slots. See [step 3](#3-rename-the-help-text-slots). Always pair `field-status="invalid"` with slotted `error-text` so the invalid state is not conveyed by color or icon alone.
 - **`autocomplete`:** set it for fields collecting recognized personal-data types so browsers and assistive technology can identify the field's purpose. See [`autocomplete` HTML attribute (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/autocomplete).
-- **Known axe-core false positive:** a field named only via `accessible-labelledby` fails the axe `label` rule ("Form element does not have a label"), even though the name resolves correctly in browsers and AT. Scope the rule if you run axe against pages containing these fields.
+- **False positive in older axe-core versions:** in axe-core 4.12.1 and earlier, a field named only through `accessible-labelledby` fails the `label` rule even when its name is correct. Version 4.13.0 fixes this. See [ElementInternals and axe-core](/docs/guides-accessibility-elementinternals-and-axe-core--docs).
 
 ## Styling
 

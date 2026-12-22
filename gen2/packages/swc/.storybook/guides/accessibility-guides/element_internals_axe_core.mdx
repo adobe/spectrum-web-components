@@ -13,7 +13,9 @@ Tell a real accessibility failure from an axe-core false positive on Spectrum We
 
 ## Why axe-core and assistive technology disagree
 
-Spectrum Web Components form fields join forms and expose their accessible name, help text, and error text through [`ElementInternals`](https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals), not a nested light DOM `<input>`. Browsers build the accessibility tree from what a component does at runtime. That includes `ElementInternals` ARIA properties (`internals.role`, `internals.ariaLabel`), reflected element-reference properties (`ariaLabelledByElements`, `ariaDescribedByElements`), and the resulting computed name and description.
+Spectrum Web Components form fields join forms through [`ElementInternals`](https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals). Many set their name, help text, and error text on a control inside the shadow root, using element-reference properties such as `ariaLabelledByElements`.
+
+Browsers build the accessibility tree from what a component does at runtime. That includes `ElementInternals` ARIA properties (`internals.role`, `internals.ariaLabel`), reflected element-reference properties (`ariaLabelledByElements`, `ariaDescribedByElements`), and the resulting computed name and description.
 
 Assistive technology reads that computed tree, so a correctly wired field is announced correctly wherever its label lives in the DOM. axe-core doesn't read the browser's tree. It inspects the DOM and works out names and roles with its own code.
 
@@ -33,7 +35,7 @@ These upstream issues affect how axe-core reads `ElementInternals`:
 | Issue                                                                                                                                                                 | Status in December 2026            | What it means for you                                                                                         |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | [#4943: `label` should check `ariaLabelledByElements`](https://github.com/dequelabs/axe-core/issues/4943)                                                             | Fixed                              | The false `label` violation is gone in 4.13.0.                                                                |
-| [#5151: `getResolvedRefs`](https://github.com/dequelabs/axe-core/pull/5151)                                                                                           | Partly resolved                    | axe-core can follow a reference from a field to its label. The reverse lookup is still open, in the next row. |
+| [#5151: `getResolvedRefs`](https://github.com/dequelabs/axe-core/pull/5151)                                                                                           | Merged, follow-up open             | axe-core can follow a reference from a field to its label. The reverse lookup is still open, in the next row. |
 | [#5210](https://github.com/dequelabs/axe-core/issues/5210) and [#5222](https://github.com/dequelabs/axe-core/issues/5222): `getAccessibleRefs` and `ElementInternals` | Open                               | axe-core can't look up which elements point to a given label through `ElementInternals`.                      |
 | [#5162: role conflict resolution](https://github.com/dequelabs/axe-core/issues/5162)                                                                                  | Open, and also waiting on browsers | A host with both `role="none"` and an internals role can resolve differently in axe-core and in browsers.     |
 
