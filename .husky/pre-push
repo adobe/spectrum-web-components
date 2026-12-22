@@ -21,16 +21,12 @@ else
   echo "⚠ Skipped the ai:sync check: .ai/ sources or generated files have uncommitted changes." >&2
 fi
 
-# Comprehensive gen2 check before pushing: lint (ESLint, Stylelint,
-# Prettier, AI tooling), TypeScript (`tsc -b`), and Lit-template analysis.
-#
-# This is the catch-all net. Unlike the per-file lint-staged globs on
-# pre-commit, it runs the real lint commands over the whole gen2 tree, so
-# it covers every file type and any new directory without curated patterns —
-# nothing slips through. Slower, but push is infrequent and results are
-# cached, so re-runs are fast.
-#
-# Non-blocking while the existing backlog is cleared — the report prints but
-# the push proceeds. Once `yarn check:gen2` is green, drop the `|| true`
-# below to gate pushes.
-yarn check:gen2 || true
+# Gate the push with the same checks CI runs on the changed files: ESLint
+# (gen1 excluded, warnings fail), Stylelint, Prettier, the gen2 type-check,
+# and `yarn validate`. Tests are left to `yarn verify:changed` and CI because
+# they take minutes. This blocks: fix the reported problems, or run
+# `yarn verify:changed` to see the same report with tests.
+node scripts/verify.mjs --changed --skip cem,tests || {
+  echo "✖ Push blocked by the checks above. Reproduce with: yarn verify:changed" >&2
+  exit 1
+}

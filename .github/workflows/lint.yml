@@ -1,6 +1,17 @@
 name: Lint
 #
-# This workflow lints the library and reports back suggested fixes
+# Lints with the same command contributors and agents run locally:
+# `node scripts/verify.mjs` (`yarn verify:changed` / `yarn verify`).
+#
+# - Pull requests: ESLint, Stylelint, and Prettier on every changed file
+#   (whole files, not only changed lines), outside gen1 (`1st-gen/`). Any
+#   error or warning fails. A change to an ESLint, Stylelint, linter plugin,
+#   or tsconfig file lints the whole repo (gen1 excluded).
+#   Problems print in the log, as inline annotations, and in the job summary.
+# - Pushes to main: the whole repo (gen1 excluded), failing on errors.
+#
+# Reproduce locally with `yarn verify:changed` (add `--json` for a
+# machine-readable report).
 #
 
 on:
@@ -20,7 +31,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
 
 concurrency:
   group: '${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
@@ -31,59 +41,18 @@ defaults:
     shell: bash
 
 jobs:
-  # -------------------------------------------------------------
-  # Returns all changed pull request files.
-  # --------------------------------------------------------------
-  changed_files:
-    runs-on: ubuntu-26.04
-    name: Capture changed-files
-    outputs:
-      styles_added_files: ${{ steps.changed-files.outputs.styles_added_files }}
-      styles_modified_files: ${{ steps.changed-files.outputs.styles_modified_files }}
-      eslint_added_files: ${{ steps.changed-files.outputs.eslint_added_files }}
-      eslint_modified_files: ${{ steps.changed-files.outputs.eslint_modified_files }}
-      prettier_added_files: ${{ steps.changed-files.outputs.prettier_added_files }}
-      prettier_modified_files: ${{ steps.changed-files.outputs.prettier_modified_files }}
-    permissions:
-      pull-requests: read
-
-    steps:
-      - name: Check out code
-        uses: actions/checkout@v7
-
-      - name: Get changed files
-        id: changed-files
-        uses: step-security/changed-files@v47
-        with:
-          files_yaml: |
-            styles:
-              - '*.css'
-              - '**/*.css'
-              - '!1st-gen/**'
-            eslint:
-              - '*.{js,json,ts,tsx}'
-              - '**/*.{js,json,ts,tsx}'
-              - '!*.d.ts'
-              - '!**/*.d.ts'
-              - '!1st-gen/**'
-            prettier:
-              - '*.{js,json,ts,tsx,css,md,mdx,yaml,yml,html}'
-              - '**/*.{js,json,ts,tsx,css,md,mdx,yaml,yml,html}'
-              - '!*.d.ts'
-              - '!**/*.d.ts'
-              - '!1st-gen/**'
-
-  # --- Lint pre-compiled assets for consistency --- #
   lint:
     name: Lint
     runs-on: ubuntu-26.04
-    needs: [changed_files]
-    # Push runs also lint the whole repo, which adds about a minute.
     timeout-minutes: 10
     steps:
-      # install but don't build - we're linting pre-compiled assets
+      # Depth 2 is enough to diff: on a pull request, HEAD is the merge commit
+      # and HEAD^1 is the base branch; on a push, HEAD^1 is the previous commit.
       - name: Check out code
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
 
       - name: Setup Job and Install Dependencies
         uses: ./.github/actions/setup-job
@@ -97,52 +66,25 @@ jobs:
       - name: Test custom lint rules
         run: yarn test:linters
 
-      # Reviewdog's github-pr-review reporter only works on pull requests. On
-      # push it exits without reading stdin, so the linter crashes with EPIPE.
-      - name: Lint styles
-        if: ${{ github.event_name == 'pull_request' && (needs.changed_files.outputs.styles_added_files != '' || needs.changed_files.outputs.styles_modified_files != '') }}
-        uses: reviewdog/action-stylelint@v1.33.0
-        with:
-          fail_level: warning
-          filter_mode: diff_context
-          level: warning
-          reporter: github-pr-review
-          stylelint_input: '${{ needs.changed_files.outputs.styles_added_files }} ${{ needs.changed_files.outputs.styles_modified_files }} --allow-empty-input'
+      - name: Lint changed files (yarn verify:changed)
+        if: ${{ github.event_name == 'pull_request' }}
+        run: node scripts/verify.mjs --changed --base HEAD^1 --only eslint,stylelint,prettier
 
-      - name: ESLint
-        if: ${{ github.event_name == 'pull_request' && (needs.changed_files.outputs.eslint_added_files != '' || needs.changed_files.outputs.eslint_modified_files != '') }}
-        uses: reviewdog/action-eslint@v1.36.1
-        with:
-          fail_level: warning
-          level: warning
-          reporter: github-pr-review
-          filter_mode: diff_context
-          # Changed files can include ones the ESLint config ignores (for example
-          # `*.config.js`); passing them explicitly makes ESLint 9 warn, which
-          # fails this step at `fail_level: warning`.
-          eslint_flags: '--no-warn-ignored ${{ needs.changed_files.outputs.eslint_added_files }} ${{ needs.changed_files.outputs.eslint_modified_files }}'
-
-      # Post-merge smoke test: lint the repo on main, skipping 1st-gen to match
-      # the pull request scope. Fails on errors only; existing warnings are
-      # reported but don't fail the run.
-      - name: ESLint (whole repo)
+      # Post-merge smoke test: lint the repo on main, skipping gen1. Fails
+      # on errors; existing warnings are reported but don't fail the run.
+      - name: Lint the repo (yarn verify)
         if: ${{ github.event_name == 'push' }}
-        run: yarn lint:eslint --ignore-pattern '1st-gen/**'
+        run: node scripts/verify.mjs --only eslint,stylelint,prettier
 
-      - name: Stylelint (whole repo)
-        if: ${{ github.event_name == 'push' }}
-        run: yarn lint:styles
+      # Runs every `validate:*` script (for example the test collection check).
+      - name: Validate (yarn validate)
+        if: ${{ !cancelled() }}
+        run: yarn validate
 
-      - name: Prettier
-        if: ${{ needs.changed_files.outputs.prettier_added_files != '' || needs.changed_files.outputs.prettier_modified_files != '' }}
-        run: |
-          FILES="${{ needs.changed_files.outputs.prettier_added_files }} ${{ needs.changed_files.outputs.prettier_modified_files }}"
-          # Drop symbolic links (Prettier rejects them by name, for example
-          # .claude/rules/*.md), trim whitespace, and skip if nothing remains
-          FILES=$(for f in $FILES; do [ -L "$f" ] || echo "$f"; done | xargs)
-          if [ -n "$FILES" ]; then
-            yarn prettier --check $FILES
-          fi
+      - name: Check Yarn constraints
+        if: ${{ !cancelled() }}
+        run: yarn constraints
 
       - name: Validate AI tooling
+        if: ${{ !cancelled() }}
         run: yarn lint:ai

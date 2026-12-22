@@ -12,11 +12,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-env:
-  AZCOPY_AUTO_LOGIN_TYPE: SPN
-  AZCOPY_SPA_APPLICATION_ID: ${{ secrets.AZURE_CLIENT_ID }}
-  AZCOPY_SPA_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
-  AZCOPY_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+# AZCOPY_* credentials are set only on the steps that upload or delete blobs,
+# not on the workflow or job, so install, build, and test steps (which run PR
+# code and dependency install scripts) never see them. Same pattern as
+# publish-gen2-docs.yml.
 
 jobs:
   build_and_deploy_job:
@@ -129,6 +128,10 @@ jobs:
       - name: Deploy all previews to Azure Blob Storage in parallel
         env:
           PR_HASH: ${{ steps.pr_hash.outputs.hash }}
+          AZCOPY_AUTO_LOGIN_TYPE: SPN
+          AZCOPY_SPA_APPLICATION_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZCOPY_SPA_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZCOPY_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         run: |
           set -euo pipefail
 
@@ -283,6 +286,10 @@ jobs:
       - name: Clean up PR deployment
         env:
           PR_HASH: ${{ steps.pr_hash.outputs.hash }}
+          AZCOPY_AUTO_LOGIN_TYPE: SPN
+          AZCOPY_SPA_APPLICATION_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZCOPY_SPA_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZCOPY_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
         run: |
           echo "Cleaning up deployment: ${PR_HASH}/"
           azcopy remove "https://swcpreviews.blob.core.windows.net/\$web/${PR_HASH}/" \

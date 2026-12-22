@@ -14,10 +14,10 @@ jobs:
         browser: [firefox, chrome]
     name: Compare performance to latest release on ${{ matrix.browser }}
 
-    # The job will only run if the pull request is from the same repository.
-    # Benchmarks can't run on PRs from forked repos due to comment posting restrictions without a GitHub token.
-    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    # Runs on manual dispatch only. The old `pull_request.head.repo` condition
+    # was always false on `workflow_dispatch`, so this job never ran.
     runs-on: ubuntu-26.04
+    timeout-minutes: 60
     steps:
       - name: Checkout main
         uses: actions/checkout@v7
@@ -69,6 +69,7 @@ jobs:
     # Benchmarks can't run on PRs from forked repos due to comment posting restrictions without a GitHub token.
     if: ${{ github.event.pull_request == null || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     steps:
       - name: Checkout main
         uses: actions/checkout@v7
@@ -95,4 +96,10 @@ jobs:
             const { buildTachometerComment } = await import('${{ github.workspace }}/.github/scripts/build-tachometer-comment.js');
             const { commentOrUpdate } = await import('${{ github.workspace }}/.github/scripts/comment-or-update.js');
             const body = buildTachometerComment();
-            commentOrUpdate(github, context, '## Tachometer results', body);
+            // A manual dispatch has no pull request to comment on, so the
+            // results go to the job summary.
+            if (context.issue.number) {
+              await commentOrUpdate(github, context, '## Tachometer results', body);
+            } else {
+              await core.summary.addRaw(body).write();
+            }

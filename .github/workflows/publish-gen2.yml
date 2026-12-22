@@ -28,6 +28,7 @@ concurrency:
 jobs:
   check-changesets:
     runs-on: ubuntu-26.04
+    timeout-minutes: 10
     # Only feeds version-pr/publish (the main-only release path), so gate it to main. The
     # snapshot job does not need it - it synthesizes its own changeset - so a feature-branch
     # dispatch skips straight to snapshot without running this.
@@ -120,6 +121,7 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       github.ref != 'refs/heads/main'
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     environment: npm-publish
     permissions:
       contents: read # snapshot never writes back - no commit, tag, or PR
@@ -246,6 +248,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       needs.check-changesets.outputs.has_changesets == 'true'
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     permissions:
       contents: write # commits the Version PR branch
       pull-requests: write # opens/updates the Version PR
@@ -304,6 +307,7 @@ jobs:
       github.ref == 'refs/heads/main' &&
       needs.check-changesets.outputs.needs_publish == 'true'
     runs-on: ubuntu-26.04
+    timeout-minutes: 30
     environment: npm-publish
     permissions:
       contents: write # pushes the release git tag

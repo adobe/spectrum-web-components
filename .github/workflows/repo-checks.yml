@@ -1,0 +1,104 @@
+name: Repo checks
+#
+# Checks that no other workflow covers:
+#
+# - Verify script tests: `yarn test:verify`. CircleCI `test-gen2-tools` runs
+#   the gen2 tool suites, but CircleCI skips changes that touch only
+#   `scripts/` or `.github/`, so these run here. All tool suites locally:
+#   `yarn test:tools`.
+# - Generated files: runs every generator whose output is committed and fails
+#   if the output differs from the commit. Locally: `yarn verify:generated`.
+# - Unused code and duplication: Knip (unused files, exports, and
+#   dependencies in the gen2 packages) and jscpd (copy-paste in gen2 core and
+#   swc source). Locally: `yarn lint:knip` and `yarn lint:duplication`.
+#
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - auto_merge_enabled
+
+permissions:
+  contents: read
+
+concurrency:
+  group: '${{ github.workflow }} @ ${{ github.event.pull_request.head.label || github.head_ref || github.ref }}'
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  verify-tests:
+    name: Verify script tests
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Job and Install Dependencies
+        uses: ./.github/actions/setup-job
+        with:
+          skip-build: 'true'
+          cache-node-modules: 'true'
+
+      - name: Run the verify script tests (yarn test:verify)
+        run: yarn test:verify
+
+  generated-files:
+    name: Generated files
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Job and Install Dependencies
+        uses: ./.github/actions/setup-job
+        with:
+          skip-build: 'true'
+          cache-node-modules: 'true'
+
+      - name: Regenerate and compare (yarn verify:generated)
+        run: yarn verify:generated
+
+  static-analysis:
+    name: Unused code and duplication
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup Job and Install Dependencies
+        uses: ./.github/actions/setup-job
+        with:
+          skip-build: 'true'
+          cache-node-modules: 'true'
+
+      - name: Knip (yarn lint:knip)
+        run: yarn lint:knip
+
+      # The threshold in .jscpd.json is the duplication level when the check
+      # was added. Lower it when you remove duplication; never raise it.
+      - name: jscpd (yarn lint:duplication)
+        if: ${{ !cancelled() }}
+        run: yarn lint:duplication

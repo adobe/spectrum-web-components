@@ -7,7 +7,9 @@ name: Type Check
 # Diagnostics are annotated inline via a GitHub problem matcher (no
 # third-party actions). The check fails on any type error anywhere in
 # gen2/packages/** (whole-repo gate), so the backlog must be green on main.
-# Triage locally with the same `yarn type-check`.
+# Triage locally with the same `yarn type-check` (or `yarn verify:changed`).
+# It also runs on pushes to main, so a semantic conflict between two pull
+# requests that each passed shows up right after the merge.
 #
 # Lit-template semantics (unknown tag/attribute, binding types) are a dev-time
 # concern handled in the editor; ESLint (eslint-plugin-lit / -lit-a11y / -wc)
@@ -15,6 +17,10 @@ name: Type Check
 #
 
 on:
+  push:
+    branches:
+      - main
+
   pull_request:
     branches:
       - main
@@ -44,6 +50,8 @@ jobs:
     steps:
       - name: Check out code
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Setup Job and Install Dependencies
         uses: ./.github/actions/setup-job
