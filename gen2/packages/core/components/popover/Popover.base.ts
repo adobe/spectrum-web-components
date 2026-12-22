@@ -275,6 +275,9 @@ export abstract class PopoverBase extends SpectrumElement {
   /** Cause of the in-progress close, read when dispatching `swc-close`. */
   private _closeSource: PopoverCloseSource | null = null;
 
+  /** Set when a modal dialog is shown, cleared when its close is reported. */
+  private _modalClosePending = false;
+
   /** Suppresses the open/close effect when `open` is synced from a native event. */
   private _syncingOpen = false;
 
@@ -578,6 +581,7 @@ export abstract class PopoverBase extends SpectrumElement {
       this._removeEscapeListener();
       this._hideObserver?.disconnect();
       this._scrollLock.lock();
+      this._modalClosePending = true;
       registerDismissible(this);
       // `<dialog>` modal-mode has no native open event, so dispatch here (unless
       // this is a re-show of an already-open popover).
@@ -659,6 +663,7 @@ export abstract class PopoverBase extends SpectrumElement {
     unregisterDismissible(this);
     this._removeEscapeListener();
     this._hideObserver?.disconnect();
+    this._modalClosePending = false;
     this._scrollLock.unlock();
     // `aria-expanded` is written by `updated()` on every `open` change, so it is
     // not set here. Positioning is frozen at close start (autoUpdate stopped in
@@ -750,11 +755,11 @@ export abstract class PopoverBase extends SpectrumElement {
 
   // Modal mode: `close` fires for Escape, backdrop-click, and programmatic close.
   protected _onClose = (): void => {
-    // Ignore a late `close` event: the surface is showing again, or `_hide()`
-    // already reported this close.
+    // Ignore a late `close` event: `_hide()` already reported this close, or the
+    // surface is showing again.
     if (
-      this.internalElement?.matches(':modal, :popover-open') ||
-      (!this.open && !this._closeSource)
+      !this._modalClosePending ||
+      this.internalElement?.matches(':modal, :popover-open')
     ) {
       return;
     }

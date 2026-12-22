@@ -942,6 +942,41 @@ export const ModalReopenBeforeNativeCloseEventTest: Story = {
   },
 };
 
+export const ModalNativeCloseThenOpenFalseTest: Story = {
+  render: () => html`
+    <swc-popover modal accessible-label="Settings">Modal content</swc-popover>
+  `,
+  play: async ({ canvasElement }) => {
+    const popover = await getComponent<Popover>(canvasElement, 'swc-popover');
+    const dialog = popover.shadowRoot?.querySelector(
+      '.swc-Popover'
+    ) as HTMLDialogElement;
+    let closes = 0;
+    popover.addEventListener('swc-close', () => closes++);
+
+    popover.open = true;
+    await popover.updateComplete;
+    expect(document.documentElement.style.overflow, 'scroll is locked').toBe(
+      'hidden'
+    );
+
+    // The dialog closes natively, and `open` is set before its `close` event.
+    const closed = new Promise((resolve) =>
+      dialog.addEventListener('close', resolve, { once: true })
+    );
+    dialog.close();
+    popover.open = false;
+    await popover.updateComplete;
+    await closed;
+
+    expect(closes, 'the close is reported once').toBe(1);
+    expect(
+      document.documentElement.style.overflow,
+      'scroll is unlocked'
+    ).not.toBe('hidden');
+  },
+};
+
 export const ModalScrollLockTest: Story = {
   render: () => html`
     <swc-popover modal accessible-label="Settings">Modal content</swc-popover>
@@ -1490,6 +1525,10 @@ export const ModalOpenedOverPopoverTest: Story = {
     popover.open = true;
     await popover.updateComplete;
     expect(surface.matches(':popover-open'), 'popover is showing').toBe(true);
+    // Let the popover settle, so the hide is not caught by the first observation.
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve))
+    );
 
     modal.open = true;
     await modal.updateComplete;
