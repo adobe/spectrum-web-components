@@ -16,9 +16,6 @@
     "action-button": {
       "core": "gen2/packages/core/components/action-button",
       "elements": ["swc-action-button"],
-      "exceptions": {
-        "core:swc-action-button": "Extends ButtonBase from core/components/button with PendingMixin; core/components/action-button holds only its types."
-      },
       "genre": "component",
       "kind": "full",
       "path": "gen2/packages/swc/components/action-button"

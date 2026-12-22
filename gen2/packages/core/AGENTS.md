@@ -10,11 +10,11 @@ Core is internal, not public API. `@adobe/spectrum-wc` and `@adobe/spectrum-wc-i
 core/
 ├── element.ts     # Barrel for element/ (imported as `@adobe/spectrum-wc-core/element.js`)
 ├── element/       # SpectrumElement, defineElement, scoped registry helpers, version tracking
-├── mixins/        # DisabledMixin, FieldDescriptionMixin, LabellingMixin, LinearProgressMixin, PendingMixin, SizedMixin
+├── mixins/        # FieldDescriptionMixin, LabellingMixin, LinearProgressMixin, PendingMixin, SizedMixin
 ├── controllers/   # One folder and sibling barrel per controller (FieldAssociationController, PlacementController, SlotPresenceController, …), plus language-resolution.ts
-├── utils/         # Pure helpers: dev validation (validateEnum, warnIf), getLabelFromSlot, focus and dismissal helpers, …
+├── utils/         # Pure helpers: dev validation (validateEnum, warnIf), docsUrl, uniqueId, constructorOf, getLabelFromSlot, focus and dismissal helpers, …
 ├── directives/    # Shared render helpers: pending-spinner, render-field-description, render-label
-├── types/         # Shared types, such as FieldStatus
+├── types/         # Shared types, such as FieldStatus and the form-field label values
 ├── tools/         # Build-time helpers, not built or published (icons/: shared icon generator helpers)
 └── components/    # One folder per component, no barrel
     └── badge/

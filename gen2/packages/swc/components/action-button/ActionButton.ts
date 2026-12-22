@@ -15,15 +15,13 @@ import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
+import { ActionButtonBase } from '@adobe/spectrum-wc-core/components/action-button/ActionButton.base.js';
 import {
   ACTION_BUTTON_STATIC_COLORS,
-  ACTION_BUTTON_VALID_SIZES,
-  type ActionButtonSize,
   type ActionButtonStaticColor,
 } from '@adobe/spectrum-wc-core/components/action-button/ActionButton.types.js';
-import { ButtonBase } from '@adobe/spectrum-wc-core/components/button/Button.base.js';
 import { PendingMixin } from '@adobe/spectrum-wc-core/mixins.js';
-import { validateEnum } from '@adobe/spectrum-wc-core/utils.js';
+import { docsUrl, validateEnum } from '@adobe/spectrum-wc-core/utils.js';
 
 import pendingSpinnerStyles from '../../stylesheets/_lit-styles/pending-spinner.css';
 import styles from './action-button.css';
@@ -81,24 +79,12 @@ import styles from './action-button.css';
  *   Edit
  * </swc-action-button>
  */
-export class ActionButton extends PendingMixin(ButtonBase) {
+export class ActionButton extends PendingMixin(ActionButtonBase) {
   public static override readonly tagName = 'swc-action-button';
 
   // ────────────────────
   //     API OVERRIDES
   // ────────────────────
-
-  /** @internal */
-  static override readonly VALID_SIZES: readonly ActionButtonSize[] =
-    ACTION_BUTTON_VALID_SIZES;
-
-  /**
-   * The `m` size is the default and most frequently used option. Use the other sizes sparingly; they should be used to create a hierarchy of importance within the page.
-   *
-   * @default m
-   */
-  // @ts-expect-error TS2416: intentional widening of the inherited `size` type and matches runtime behavior.
-  declare public size: ActionButtonSize;
 
   // aria-haspopup, aria-expanded, and aria-disabled are observed without
   // @property to avoid conflicting with ARIAMixin types and appearing in the CEM.
@@ -204,10 +190,9 @@ export class ActionButton extends PendingMixin(ButtonBase) {
       this.staticColor !== undefined
     ) {
       validateEnum(this, {
-        prop: 'static-color',
-        value: this.staticColor,
+        property: 'staticColor',
         valid: ACTION_BUTTON_STATIC_COLORS,
-        url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-action-button--docs',
+        url: docsUrl('components-action-button'),
       });
     }
     super.update(changedProperties);

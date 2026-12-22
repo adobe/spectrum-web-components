@@ -66,7 +66,7 @@ export const OverviewTest: Story = {
       ) as HTMLElement;
       expect(fill).toBeTruthy();
       expect(
-        fill.style.getPropertyValue('--swc-color-loupe-picked-color')
+        fill.style.getPropertyValue('--_swc-color-loupe-picked-color')
       ).toContain('0, 128, 255');
     });
 
@@ -171,7 +171,7 @@ export const ColorPropertyTest: Story = {
         '.swc-ColorLoupe-colorFill'
       ) as HTMLElement;
       expect(
-        fill.style.getPropertyValue('--swc-color-loupe-picked-color')
+        fill.style.getPropertyValue('--_swc-color-loupe-picked-color')
       ).toContain('0, 255, 0');
     });
   },

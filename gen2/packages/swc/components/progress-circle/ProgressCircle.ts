@@ -11,15 +11,10 @@
  */
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
-import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
 import { ProgressCircleBase } from '@adobe/spectrum-wc-core/components/progress-circle/ProgressCircle.base.js';
-import {
-  PROGRESS_CIRCLE_STATIC_COLORS,
-  type ProgressCircleStaticColor,
-} from '@adobe/spectrum-wc-core/components/progress-circle/ProgressCircle.types.js';
 import { capitalize } from '@adobe/spectrum-wc-core/utils.js';
 
 import styles from './progress-circle.css';
@@ -46,25 +41,6 @@ import styles from './progress-circle.css';
  */
 export class ProgressCircle extends ProgressCircleBase {
   public static override readonly tagName = 'swc-progress-circle';
-
-  // ────────────────────
-  //     API OVERRIDES
-  // ────────────────────
-
-  /**
-   * @internal
-   */
-  static override readonly STATIC_COLORS = PROGRESS_CIRCLE_STATIC_COLORS;
-
-  /**
-   * Static color variant for use on different backgrounds.
-   *
-   * When set to 'white', the component uses white styling for images with a dark tinted background.
-   *
-   * When set to 'black', the component uses black styling for images with a light tinted background.
-   */
-  @property({ reflect: true, attribute: 'static-color' })
-  public override staticColor?: ProgressCircleStaticColor;
 
   // ──────────────────────────────
   //     RENDERING & STYLING

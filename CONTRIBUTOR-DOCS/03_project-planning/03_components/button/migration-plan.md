@@ -344,7 +344,7 @@ Planned rendering shape:
 - The component stylesheet and [`global-button.css`](../../../../gen2/packages/swc/stylesheets/global/global-button.css) should share source/imports if possible so button-styled global elements stay visually in sync with the component
 - The current contents of [`global-button.css`](../../../../gen2/packages/swc/stylesheets/global/global-button.css) are temporary POC scaffolding, not a locked design contract; they may be fully replaced during the Button migration as long as the resulting global-element API stays aligned with the component
 - New focus primitives from [PR #6129](https://github.com/adobe/spectrum-web-components/pull/6129) are informative for disabled/focus behavior, but are not currently planned as direct Button dependencies
-- `DisabledMixin` may be evaluated during implementation for true `disabled` state only; it does not replace Button's custom `pending` behavior, which must remain focusable
+- `DisabledMixin` was evaluated and later removed from core (no consumers); Button keeps its own `disabled` handling, separate from its custom `pending` behavior, which must remain focusable
 
 ### Shared semantics reuse
 

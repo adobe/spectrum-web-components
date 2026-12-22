@@ -65,7 +65,7 @@ import '@adobe/spectrum-wc/components/tooltip/swc-tooltip.js';
 | `variant="info"`                        | Renamed to `variant="informative"`.                                                                                                                                    |
 | `self-managed` attribute                | Removed. Automatic trigger wiring is the default. Add `for="[id]"` to the tooltip pointing to the trigger's `id`.                                                      |
 | `delayed` boolean attribute             | Replaced by `delay` (number, in ms). Warm-up is now always active; set `delay="0"` to restore immediate-hover behavior. See [behavioral changes](#behavioral-changes). |
-| `tip-padding` attribute                 | No replacement. Was already `@deprecated` in Spectrum 1 and is not exposed in Spectrum 2.                                                                              |
+| `tipPadding` property                   | No replacement. Was already `@deprecated` in Spectrum 1 and is not exposed in Spectrum 2.                                                                              |
 | `sp-opened` / `sp-closed` events        | Replace with `swc-open` and `swc-close`. The timing also changes; see [step 4](#4-update-event-listeners).                                                             |
 | `--mod-tooltip-*` CSS custom properties | No `--mod-*` pass-through in Spectrum 2. See [Styling](#styling).                                                                                                      |
 
@@ -267,7 +267,7 @@ Spectrum 1 `--mod-tooltip-*` CSS custom properties are **not** supported in Spec
 - [ ] Remove `self-managed` from all tooltips; add `id` to the trigger and `for="[id]"` to the tooltip
 - [ ] Confirm no tooltip is nested inside its trigger element
 - [ ] Remove `delayed` attribute; add `delay="0"` if you relied on immediate hover behavior
-- [ ] Remove `tip-padding` attribute (no replacement)
+- [ ] Remove the `tipPadding` property (no replacement)
 - [ ] Update `:not([variant])` CSS selectors and `getAttribute('variant') === null` checks to `[variant="neutral"]`
 - [ ] Add `manual` only to tooltips that require permanently consumer-controlled visibility
 - [ ] Remove all `--mod-tooltip-*` CSS overrides

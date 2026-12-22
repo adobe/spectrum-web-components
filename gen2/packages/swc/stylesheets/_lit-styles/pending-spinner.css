@@ -14,11 +14,11 @@
 
 @keyframes swc-pending-spinner-rotate {
   0% {
-    transform: rotate(var(--swc-pending-spinner-rotate-start, -90deg));
+    transform: rotate(var(--_swc-pending-spinner-rotate-start, -90deg));
   }
 
   100% {
-    transform: rotate(var(--swc-pending-spinner-rotate-end, 270deg));
+    transform: rotate(var(--_swc-pending-spinner-rotate-end, 270deg));
   }
 }
 
@@ -29,7 +29,7 @@
   }
 
   30% {
-    stroke-dashoffset: var(--swc-pending-spinner-dashoffset-30, 20px);
+    stroke-dashoffset: var(--_swc-pending-spinner-dashoffset-30, 20px);
   }
 }
 
@@ -93,9 +93,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swc-PendingSpinner--active .swc-PendingSpinner-fill {
-    --swc-pending-spinner-dashoffset-30: 0;
-    --swc-pending-spinner-rotate-start: 0deg;
-    --swc-pending-spinner-rotate-end: 360deg;
+    --_swc-pending-spinner-dashoffset-30: 0;
+    --_swc-pending-spinner-rotate-start: 0deg;
+    --_swc-pending-spinner-rotate-end: 360deg;
 
     animation-duration: 15s;
     animation-timing-function: linear, linear;

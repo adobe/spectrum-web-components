@@ -11,16 +11,9 @@
  */
 
 import { CSSResultArray, html, TemplateResult } from 'lit';
-import { property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
 import { StatusLightBase } from '@adobe/spectrum-wc-core/components/status-light/StatusLight.base.js';
-import {
-  STATUS_LIGHT_VARIANTS,
-  STATUS_LIGHT_VARIANTS_COLOR,
-  STATUS_LIGHT_VARIANTS_SEMANTIC,
-  type StatusLightVariant,
-} from '@adobe/spectrum-wc-core/components/status-light/StatusLight.types.js';
 
 import styles from './status-light.css';
 
@@ -30,8 +23,6 @@ import styles from './status-light.css';
  * @element swc-status-light
  * @status experimental
  * @since 2.0.0-beta.1
- *
- * @property {string} variant - Semantic or non-semantic color variant for the status dot.
  *
  * @example
  * <swc-status-light>Archived</swc-status-light>
@@ -51,31 +42,6 @@ import styles from './status-light.css';
  */
 export class StatusLight extends StatusLightBase {
   public static override readonly tagName = 'swc-status-light';
-
-  // ────────────────────
-  //     API OVERRIDES
-  // ────────────────────
-
-  /**
-   * @internal
-   */
-  static override readonly VARIANTS_COLOR = STATUS_LIGHT_VARIANTS_COLOR;
-
-  /**
-   * @internal
-   */
-  static override readonly VARIANTS_SEMANTIC = STATUS_LIGHT_VARIANTS_SEMANTIC;
-
-  /**
-   * @internal
-   */
-  static override readonly VARIANTS = STATUS_LIGHT_VARIANTS;
-
-  /**
-   * Changes the color of the status dot. The variant list includes both semantic and non-semantic options.
-   */
-  @property({ type: String, reflect: true })
-  public override variant: StatusLightVariant = 'neutral';
 
   // ──────────────────────────────
   //     RENDERING & STYLING

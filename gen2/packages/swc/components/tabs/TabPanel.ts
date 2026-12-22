@@ -35,6 +35,9 @@ import styles from './tab-panel.css';
 export class TabPanel extends TabPanelBase {
   public static override readonly tagName = 'swc-tab-panel';
 
+  /** @internal */
+  static override readonly docsSlug = 'components-tabs';
+
   // ─────────────────────────────
   //     RENDERING & STYLING
   // ─────────────────────────────

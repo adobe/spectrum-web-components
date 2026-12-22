@@ -46,12 +46,12 @@ import '@adobe/spectrum-wc/components/infield-button/swc-infield-button.js';
 
 ### Removed in Spectrum 2
 
-| Removed                                               | Replacement                                                                                              |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `block` attribute (`"start"` / `"end"`)               | None. Remove the attribute; the parent field container manages corner radius and layout.                 |
-| `inline` attribute (`"start"` / `"end"`)              | None. Remove the attribute; the parent field container manages inline group layout.                      |
-| `href`, `target`, `download`, `rel`, `referrerpolicy` | Use `<a>` or `<swc-button href="…">` for navigation in a field context.                                  |
-| All `--mod-infield-button-*` custom properties        | `--swc-infield-button-*` equivalents; not every property has a 1:1 replacement; see [Styling](#styling). |
+| Removed                                               | Replacement                                                                                                |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `block` attribute (`"start"` / `"end"`)               | None. Remove the attribute; the parent field container manages corner radius and layout.                   |
+| `inline` attribute (`"start"` / `"end"`)              | None. Remove the attribute; the parent field container manages inline group layout.                        |
+| `href`, `target`, `download`, `rel`, `referrerpolicy` | Use a native `<a>` element, styled with global button styles if needed, for navigation in a field context. |
+| All `--mod-infield-button-*` custom properties        | `--swc-infield-button-*` equivalents; not every property has a 1:1 replacement — see [Styling](#styling).  |
 
 ## Update your code
 

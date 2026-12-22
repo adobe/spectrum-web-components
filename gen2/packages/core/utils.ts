@@ -12,7 +12,8 @@
 
 export { physicalSide } from './utils/actual-placement.js';
 export { capitalize } from './utils/capitalize.js';
-export { componentDocsHref } from './utils/docs-href.js';
+export { componentDocsHref, docsUrl } from './utils/docs-href.js';
+export { constructorOf } from './utils/constructor-of.js';
 export { deepContains } from './utils/deep-contains.js';
 export {
   isDebug,
@@ -49,3 +50,4 @@ export {
   maxTransitionDurationMs,
   runAfterTransition,
 } from './utils/transition.js';
+export { uniqueId } from './utils/unique-id.js';
