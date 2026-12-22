@@ -886,6 +886,62 @@ export const ModalLifecycleTest: Story = {
   },
 };
 
+export const ModalReopenBeforeNativeCloseEventTest: Story = {
+  render: () => html`
+    <swc-popover modal accessible-label="Settings">Modal content</swc-popover>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const popover = await getComponent<Popover>(canvasElement, 'swc-popover');
+    await popover.updateComplete;
+    const dialog = popover.shadowRoot?.querySelector(
+      '.swc-Popover'
+    ) as HTMLDialogElement;
+    const events: string[] = [];
+    for (const type of ['swc-open', 'swc-close', 'swc-after-close']) {
+      popover.addEventListener(type, () => events.push(type));
+    }
+    const nativeClose = () =>
+      new Promise((resolve) =>
+        dialog.addEventListener('close', resolve, { once: true })
+      );
+
+    await step(
+      'a reopen before the native close event stays open',
+      async () => {
+        popover.open = true;
+        await popover.updateComplete;
+        const closed = nativeClose();
+        popover.open = false;
+        await popover.updateComplete;
+        popover.open = true;
+        await popover.updateComplete;
+        await closed;
+        expect(dialog.open, 'dialog is showing').toBe(true);
+        expect(popover.open, 'open matches the dialog').toBe(true);
+        expect(events, 'each open and close is reported once').toEqual([
+          'swc-open',
+          'swc-close',
+          'swc-open',
+        ]);
+      }
+    );
+
+    await step('a later close still closes and reports once', async () => {
+      const closed = nativeClose();
+      popover.open = false;
+      await closed;
+      expect(dialog.open, 'dialog is closed').toBe(false);
+      expect(popover.open, 'open matches the dialog').toBe(false);
+      await waitFor(() =>
+        expect(events.slice(3), 'the close is reported once').toEqual([
+          'swc-close',
+          'swc-after-close',
+        ])
+      );
+    });
+  },
+};
+
 export const ModalScrollLockTest: Story = {
   render: () => html`
     <swc-popover modal accessible-label="Settings">Modal content</swc-popover>
@@ -1410,6 +1466,42 @@ export const SequentialPopoversTest: Story = {
     await userEvent.click(triggerB);
     await waitFor(() => expect(a.open, 'A light-dismissed by B').toBe(false));
     expect(b.open, 'B is open').toBe(true);
+  },
+};
+
+export const ModalOpenedOverPopoverTest: Story = {
+  render: () => html`
+    <swc-popover id="under-modal" accessible-label="Info">Content</swc-popover>
+    <swc-popover id="over-popover" modal accessible-label="Settings">
+      Modal content
+    </swc-popover>
+  `,
+  play: async ({ canvasElement }) => {
+    const popover = await getComponent<Popover>(canvasElement, '#under-modal');
+    const modal = await getComponent<Popover>(canvasElement, '#over-popover');
+    const surface = popover.shadowRoot?.querySelector(
+      '.swc-Popover'
+    ) as HTMLElement;
+    const sources: string[] = [];
+    popover.addEventListener('swc-close', (event) =>
+      sources.push((event as CustomEvent<{ source: string }>).detail.source)
+    );
+
+    popover.open = true;
+    await popover.updateComplete;
+    expect(surface.matches(':popover-open'), 'popover is showing').toBe(true);
+
+    modal.open = true;
+    await modal.updateComplete;
+    expect(surface.matches(':popover-open'), 'browser hid the popover').toBe(
+      false
+    );
+    // WebKit fires no `beforetoggle` or `toggle` event for this hide.
+    await waitFor(() =>
+      expect(popover.open, 'open matches the hidden surface').toBe(false)
+    );
+    expect(sources, 'the close is reported once').toEqual(['outside']);
+    expect(modal.open, 'modal stays open').toBe(true);
   },
 };
 

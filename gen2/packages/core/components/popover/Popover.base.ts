@@ -288,6 +288,9 @@ export abstract class PopoverBase extends SpectrumElement {
   /** Document Escape listener (default mode) used to label the close source. */
   private _escapeListener?: (event: KeyboardEvent) => void;
 
+  /** Detects a default-mode surface that the browser hid without an event. */
+  private _hideObserver?: ResizeObserver;
+
   /** Tears down the in-flight `_afterTransition` wiring (listener + fallback timer). */
   private _cancelAfterTransition?: () => void;
 
@@ -316,6 +319,7 @@ export abstract class PopoverBase extends SpectrumElement {
     this._cancelAfterTransition?.();
     unregisterDismissible(this);
     this._removeEscapeListener();
+    this._hideObserver?.disconnect();
     this._scrollLock.unlock();
     this._clearTriggerAria();
     this._interactiveElement = null;
@@ -572,6 +576,7 @@ export abstract class PopoverBase extends SpectrumElement {
       // Modal mode uses the native `<dialog>` Escape (`cancel`); drop any
       // default-mode document listener left over from a prior mode.
       this._removeEscapeListener();
+      this._hideObserver?.disconnect();
       this._scrollLock.lock();
       registerDismissible(this);
       // `<dialog>` modal-mode has no native open event, so dispatch here (unless
@@ -601,6 +606,7 @@ export abstract class PopoverBase extends SpectrumElement {
       this._scrollLock.unlock();
       registerDismissible(this);
       this._addEscapeListener();
+      this._observeNativeHide(element);
       // Move focus into the dialog surface so assistive technology lands inside
       // it (modal mode does this natively via `showModal()`). Deferred to the
       // first placement compute so focus lands once the surface is anchored on
@@ -636,6 +642,9 @@ export abstract class PopoverBase extends SpectrumElement {
         this._closeSource ??= 'programmatic';
         dialog.close();
       }
+      // Report the close now, as default mode does: the native `close` event is
+      // async, so it can arrive after a reopen.
+      this._onClose();
     } else if (element.matches(':popover-open')) {
       this._closeSource ??= 'programmatic';
       try {
@@ -649,6 +658,7 @@ export abstract class PopoverBase extends SpectrumElement {
   private _closeTeardown(): void {
     unregisterDismissible(this);
     this._removeEscapeListener();
+    this._hideObserver?.disconnect();
     this._scrollLock.unlock();
     // `aria-expanded` is written by `updated()` on every `open` change, so it is
     // not set here. Positioning is frozen at close start (autoUpdate stopped in
@@ -711,6 +721,21 @@ export abstract class PopoverBase extends SpectrumElement {
     }
   };
 
+  // WebKit hides an open popover without a `beforetoggle` or `toggle` event when
+  // a modal dialog opens. The surface still loses its box, so watch its size and
+  // run the close that the missing event would have run.
+  private _observeNativeHide(surface: HTMLElement): void {
+    this._hideObserver?.disconnect();
+    this._hideObserver = new ResizeObserver(() => {
+      if (!surface.matches(':popover-open')) {
+        this._onBeforeToggle(
+          new ToggleEvent('beforetoggle', { newState: 'closed' })
+        );
+      }
+    });
+    this._hideObserver.observe(surface);
+  }
+
   // Modal mode: Escape routes through the native `cancel` event. Honor the
   // dismissible stack so Escape dismisses the topmost layer first: if something
   // opened on top of this dialog, cancel the close and let that layer handle the
@@ -725,6 +750,14 @@ export abstract class PopoverBase extends SpectrumElement {
 
   // Modal mode: `close` fires for Escape, backdrop-click, and programmatic close.
   protected _onClose = (): void => {
+    // Ignore a late `close` event: the surface is showing again, or `_hide()`
+    // already reported this close.
+    if (
+      this.internalElement?.matches(':modal, :popover-open') ||
+      (!this.open && !this._closeSource)
+    ) {
+      return;
+    }
     const source = this._closeSource ?? 'programmatic';
     this._syncOpen(false);
     this._dispatchClose(source);
