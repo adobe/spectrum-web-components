@@ -150,6 +150,7 @@ describe('transcripts', () => {
       "sed -i '' 's/a/b/' a.css",
       'sed -E -i.bak s/a/b/ a.css',
       'printf x | tee a.css',
+      'git apply fix.patch',
     ]) {
       assert.equal(shellWrites(command), true, command);
     }
@@ -159,6 +160,9 @@ describe('transcripts', () => {
       'yarn build > /tmp/log.txt',
       "rg 'a => b' src",
       'sed -n 1,20p a.css',
+      'git apply --check fix.patch',
+      'git apply --stat fix.patch',
+      "node - <<'EOF'\nconsole.log(2 > 1);\nEOF",
     ]) {
       assert.equal(shellWrites(command), false, command);
     }
@@ -166,6 +170,24 @@ describe('transcripts', () => {
     const write = { kind: 'shell', writes: true };
     assert.equal(skillReadBeforeEdit([write, load], 's'), false);
     assert.equal(skillReadBeforeEdit([load, write], 's'), true);
+  });
+
+  it('keeps the order of a write and a skill read in one command', () => {
+    const passes = (command) =>
+      skillReadBeforeEdit(
+        parseCopilot(
+          JSON.stringify({
+            type: 'assistant.message',
+            data: { toolRequests: [{ name: 'bash', arguments: { command } }] },
+          }),
+          ROOT
+        ).events,
+        'branch-naming'
+      );
+    const read = `cat "${ROOT}/.ai/skills/branch-naming/SKILL.md"`;
+    assert.equal(passes(`echo x > a.css && ${read}`), false);
+    assert.equal(passes(`${read} && echo x > a.css`), true);
+    assert.equal(passes(read), true);
   });
 
   it('lists the files in an apply_patch payload', () => {
@@ -400,6 +422,16 @@ describe('graders', () => {
         "it('a', async () => { await expect(el, 'why').not.toBeNull(); });"
       ),
       []
+    );
+    assert.deepEqual(
+      testQualityProblems(
+        "it('a', () => { expect(x).to.equal(1); }); it('b', () => { expect(x).to.be.true; });"
+      ),
+      []
+    );
+    assert.deepEqual(
+      testQualityProblems("it('a', () => { expect(x).to.be; });"),
+      ['no assertion in "a"']
     );
   });
 

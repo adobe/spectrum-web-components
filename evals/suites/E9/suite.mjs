@@ -67,6 +67,10 @@ export function testQualityProblems(source) {
       // `expect(value)` without a matcher asserts nothing.
       !/\bexpect\b[\s\S]*?\.\s*to(?!String\b|LocaleString\b|LowerCase\b|UpperCase\b|Fixed\b|JSON\b)[A-Z]\w*\(|\bassert(?:\.\w+)?\(/.test(
         body
+      ) &&
+      // Chai style: `expect(value).to.equal(1)`. `.to.be` alone asserts nothing.
+      !/\bexpect\b[\s\S]*?\.\s*to\.(?:(?:be|have|not|deep)\.)*(?!(?:be|have|not|deep)\b)\w+/.test(
+        body
       )
     ) {
       problems.push(`no assertion in "${match[2]}"`);

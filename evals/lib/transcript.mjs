@@ -73,21 +73,36 @@ function readEvent(tool, file, root) {
  * @returns {boolean} The verdict.
  */
 export function shellWrites(command) {
-  // A `>` inside quotes is text, not a redirect.
-  const bare = command.replace(/'[^']*'|"[^"]*"/g, 'q');
+  // A `>` inside a heredoc body or quotes is text, not a redirect.
+  const bare = command
+    .replace(/<<-?\s*(['"]?)(\w+)\1(.*)\n[\s\S]*?^\s*\2$/gm, ' $3')
+    .replace(/'[^']*'|"[^"]*"/g, 'q');
   return (
     /(?<![-=<>])>{1,2}(?!&)\s*(?!\/(?:dev|tmp)\/)[^\s>&=]/.test(bare) ||
     /\b(?:sed|perl)\s+(?:-\S+\s+)*-\w*i/.test(bare) ||
-    /\b(?:tee|git\s+apply|patch)\s/.test(bare)
+    /\b(?:tee|git\s+apply|patch)\s(?!.*--(?:check|stat|numstat|summary|dry-run)\b)/.test(
+      bare
+    )
   );
 }
 
-function shellEvent(tool, command) {
-  const skill = skillFromPath(command);
-  if (skill && /\b(cat|sed|head|less|bat|nl|awk)\b/.test(command)) {
-    return { kind: 'skill', tool, command, skill };
+/**
+ * The events in one shell command. A command that reads a skill can also write
+ * files before or after the read, so the order stays visible.
+ */
+function shellEvents(tool, command) {
+  const match = SKILL_PATH.exec(command);
+  if (!match || !/\b(cat|sed|head|less|bat|nl|awk)\b/.test(command)) {
+    return [{ kind: 'shell', tool, command, writes: shellWrites(command) }];
   }
-  return { kind: 'shell', tool, command, writes: shellWrites(command) };
+  const write = (part) =>
+    shellWrites(part) ? [{ kind: 'shell', tool, command, writes: true }] : [];
+  const end = match.index + match[0].length;
+  return [
+    ...write(command.slice(0, match.index)),
+    { kind: 'skill', tool, command, skill: match[1] },
+    ...write(command.slice(end).replace(/^['"]/, '')),
+  ];
 }
 
 /**
@@ -137,7 +152,9 @@ export function parseCopilot(text, root) {
         finalText = data.content;
       }
       for (const request of data.toolRequests ?? []) {
-        events.push(copilotTool(request.name, request.arguments, root));
+        events.push(
+          ...[copilotTool(request.name, request.arguments, root)].flat()
+        );
       }
     } else if (line.type === 'result') {
       Object.assign(usage, line.usage ?? {}, { exitCode: line.exitCode });
@@ -166,7 +183,7 @@ function copilotTool(name, args, root) {
       return { kind: 'edit', tool: name, path: relativize(a.path, root) };
     case 'bash':
     case 'shell':
-      return shellEvent(name, a.command ?? '');
+      return shellEvents(name, a.command ?? '');
     case 'skill':
       return { kind: 'skill', tool: name, skill: a.skill ?? a.name };
     case 'grep':
@@ -196,7 +213,9 @@ export function parseClaude(text, root) {
           events.push({ kind: 'message', text: block.text });
           finalText = block.text;
         } else if (block.type === 'tool_use') {
-          events.push(claudeTool(block.name, block.input ?? {}, root));
+          events.push(
+            ...[claudeTool(block.name, block.input ?? {}, root)].flat()
+          );
         }
       }
     } else if (line.type === 'result') {
@@ -228,7 +247,7 @@ function claudeTool(name, input, root) {
         path: relativize(input.file_path ?? input.notebook_path, root),
       };
     case 'Bash':
-      return shellEvent(name, input.command ?? '');
+      return shellEvents(name, input.command ?? '');
     case 'Skill':
       return { kind: 'skill', tool: name, skill: input.skill ?? input.command };
     case 'Grep':
@@ -271,7 +290,7 @@ export function parseCursor(text, root) {
           path: relativize(args.path, root),
         });
       } else if (/^shell/.test(key)) {
-        events.push(shellEvent(key, args.command ?? ''));
+        events.push(...shellEvents(key, args.command ?? ''));
       } else {
         events.push({ kind: 'other', tool: key });
       }
