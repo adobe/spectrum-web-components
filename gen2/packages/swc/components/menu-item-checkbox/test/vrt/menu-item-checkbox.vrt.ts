@@ -138,6 +138,7 @@ const STATE_ROWS: readonly CheckboxRowOptions[] = [
   { label: 'Default unchecked' },
   { label: 'Hover unchecked', forceState: 'hover' },
   { label: 'Focus unchecked', forceState: 'focus-visible' },
+  { label: 'Pressed unchecked', forceState: 'active' },
   { label: 'Disabled unchecked', disabled: true },
   { label: 'Default checked', checked: true },
   { label: 'Hover checked', checked: true, forceState: 'hover' },

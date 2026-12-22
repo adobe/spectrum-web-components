@@ -69,7 +69,7 @@ The `<swc-menu-item-checkbox>` element implements the following accessibility fe
 ### Best practices
 
 - Always slot a `label`. A row without one warns in development.
-- Do not mix `<swc-menu-item-checkbox>` and `<swc-menu-item>` as direct siblings inside `<swc-menu>`; use separate `<swc-menu-section>` containers when combining selection kinds.
-- Use `<swc-checkbox>` (not `<swc-menu-item-checkbox>`) when form participation or a standalone checkbox outside a menu is needed.
+- Do not mix `<swc-menu-item-checkbox>` and `<swc-menu-item>` in the same `<swc-menu>`. Use a separate menu for each kind; mixing them warns in development.
+- Do not use `<swc-menu-item-checkbox>` outside a menu or to submit a form value. Use a form checkbox instead.
 
 <DocsFooter />

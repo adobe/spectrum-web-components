@@ -177,7 +177,7 @@ Proceed now. Both prerequisites (`swc-menu` and `swc-menu-item`) are already mig
 
 ### User confirmation needed
 
-- Confirm **Q1** (co-locate in `components/menu/` vs standalone `components/menu-item-checkbox/` directory).
+- Confirm **Q1** (co-locate in `components/menu/` vs standalone `components/menu-item-checkbox/` directory). Resolved: standalone directory.
 - Confirm **Q2** (`change` event name and non-cancelable behavior).
 - Confirm **Q3** (whether `value` ships now or stays deferred with parent `swc-menu` aggregate selection).
 - Confirm **Q4** (pointer/touch click keeps the menu open).
@@ -316,12 +316,12 @@ Authoritative source: [Menu item checkbox component accessibility specification]
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) and the shipped `swc-menu-item` co-location pattern (subject to Q1).
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) and the shipped `swc-menu-item` layout, with the component in its own directory (Q1).
 
 | Layer | Path | Contains |
 | ----- | ---- | -------- |
-| **Core** | `gen2/packages/core/components/menu/` | `MenuItemCheckbox.base.ts` (extends `MenuItemBase`), `MenuItemCheckbox.types.ts` (if needed, or reuses `MenuItem.types.ts`), updates to `MenuItem.base.ts` (subclassable role + activation hook), `Menu.types.ts` (`MENU_ALLOWED_CHILDREN`), `Menu.base.ts` (row discovery, size propagation, keep-open on Space/checkbox activation), and `index.ts`. |
-| **SWC** | `gen2/packages/swc/components/menu/` | `MenuItemCheckbox.ts`, `swc-menu-item-checkbox.ts`, `menu-item-checkbox.css` (paired with `menu-item.css`), updates to `Menu.ts` (`dependencies`), `index.ts`, plus stories, tests, a11y specs, VRTs, and docs in `menu.mdx` / `migration-guide.mdx`. |
+| **Core** | `gen2/packages/core/components/menu-item-checkbox/` | `MenuItemCheckbox.base.ts` (extends `MenuItemSelectableBase` from `components/menu-item/`). Also updates `components/menu/Menu.types.ts` (`MENU_ITEM_TAGS`, `MENU_ALLOWED_CHILDREN`). Row discovery, size propagation, and keep-open behavior live in `components/menu/Menu.base.ts`. |
+| **SWC** | `gen2/packages/swc/components/menu-item-checkbox/` | `MenuItemCheckbox.ts`, `swc-menu-item-checkbox.ts`, `menu-item-checkbox.css` (paired with `menu-item.css`), `menu-item-checkbox.mdx`, stories, tests, a11y specs, and VRTs. Also updates `components/menu/Menu.ts` (`dependencies`), `menu.mdx`, and `migration-guide.mdx`. |
 
 Planned rendering shape:
 
@@ -342,9 +342,9 @@ Planned rendering shape:
 
 ### Setup
 
-- [x] Add `MenuItemCheckbox.base.ts` in `gen2/packages/core/components/menu/` (co-located per Q1)
-- [x] Add `MenuItemCheckbox.ts`, `swc-menu-item-checkbox.ts`, and `menu-item-checkbox.css` in `gen2/packages/swc/components/menu/`
-- [x] Wire exports in `core/components/menu/index.ts`, `swc/components/menu/index.ts`, and package entry points
+- [x] Add `MenuItemCheckbox.base.ts` in `gen2/packages/core/components/menu-item-checkbox/` (per Q1)
+- [x] Add `MenuItemCheckbox.ts`, `swc-menu-item-checkbox.ts`, and `menu-item-checkbox.css` in `gen2/packages/swc/components/menu-item-checkbox/`
+- [x] Wire exports through the package entry point (`gen2/packages/swc/components/menu-item-checkbox.ts`)
 - [x] Check out `spectrum-css` at `spectrum-two` branch as sibling directory (verified at `/Users/ruben/spectrum-css`)
 
 ### API
@@ -410,7 +410,7 @@ Planned rendering shape:
 #### General
 
 - [x] JSDoc on all public props, slots, events, and CSS custom properties
-- [x] Storybook story (`CheckboxSelection`) in `menu.stories.ts` and documentation section in `menu.mdx` demonstrating independently checkable settings and explaining how `swc-menu-item-checkbox` differs from a form checkbox
+- [x] Storybook story (`Selection`) in `menu-item-checkbox.stories.ts` and documentation section in `menu-item-checkbox.mdx` demonstrating independently checkable settings and explaining how `swc-menu-item-checkbox` differs from a form checkbox
 
 #### Breaking changes
 
@@ -455,7 +455,7 @@ During drafting, this section tracks active blockers and open questions. As each
 | --- | -------- | ------------------- |
 | B1 | Dedicated `<swc-menu-item-checkbox>` with fixed `role="menuitemcheckbox"` | Carried forward from `menu/migration-plan.md` and `menu-item-checkbox/component-accessibility-specification.md`; eliminates runtime role-swapping and removes the need for a parent `selectionMode` attribute. |
 | B8 | Disabled rows map to `aria-disabled="true"` without `DisabledMixin` | Carried forward from `menu-item/migration-plan.md` Q20; `DisabledMixin` conflicts with `FocusgroupNavigationController` roving tabindex. |
-| Q1 | Co-locate `MenuItemCheckbox` inside `components/menu/` alongside `MenuItem` | Matches `menu-item/migration-plan.md` precedent; extends `MenuItemBase` and reuses `menu-item.css`. |
+| Q1 | Put `MenuItemCheckbox` in its own `components/menu-item-checkbox/` directory | Each menu family component has its own directory, like `menu-item` and `menu-separator`. It still extends the shared `menu-item` base and reuses `menu-item.css`. |
 | Q2 | Dispatch non-cancelable `change` (`Event`, `bubbles: true, composed: true`) on user toggle | Matches `swc-checkbox` and `swc-radio` gen2 conventions. Note for Menu Phase C (A1): if `swc-menu` later adds an aggregate selection event, it must use a distinct event name (e.g. `swc-selection-change`) or intercept/re-dispatch so listeners on `<swc-menu>` do not receive two `change` events per toggle. |
 | Q3 | Defer `value` property and parent aggregate selection to Menu Phase C | Keeps MVP API minimal; additive when parent aggregate selection lands. |
 | Q4 | Pointer/touch click toggles `checked` without closing the menu | Matches React Spectrum S2 `selectionMode="multiple"` and allows toggling multiple settings in one visit (`Enter` still toggles and closes; `Space` toggles and stays open). |

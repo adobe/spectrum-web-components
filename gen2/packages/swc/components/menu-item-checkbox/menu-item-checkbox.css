@@ -121,6 +121,20 @@
     border-color: GrayText;
   }
 
+  /* These match the specificity of the focus and pressed rules above, which
+   * would otherwise keep their token colors here. */
+  :host(:focus-visible:not([disabled])) .swc-MenuItemCheckbox-box,
+  :host(:active:not([disabled])) .swc-MenuItemCheckbox-box {
+    border-color: ButtonText;
+  }
+
+  :host([checked]:focus-visible:not([disabled])) .swc-MenuItemCheckbox-box,
+  :host([checked]:active:not([disabled])) .swc-MenuItemCheckbox-box {
+    color: HighlightText;
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
   :host([pointer-focus]:hover:not([disabled])) .swc-MenuItemCheckbox-box {
     border-color: HighlightText;
   }

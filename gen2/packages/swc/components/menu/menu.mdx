@@ -15,7 +15,7 @@ A `<swc-menu>` consists of:
 
 - An externally-referenced **trigger**, set via the `for` or `triggerElement` property. `swc-menu` does not render a trigger of its own.
 - A shadow-internal surface carrying `role="menu"`, anchored to the trigger.
-- **Default slot**: the menu's items, as [`swc-menu-item`](?path=/docs/components-menu-menu-item--docs) elements, optionally separated by `swc-menu-separator`.
+- **Default slot**: the menu's items, as [`swc-menu-item`](?path=/docs/components-menu-menu-item--docs) or [`swc-menu-item-checkbox`](?path=/docs/components-menu-menu-item-checkbox--docs) elements, optionally separated by `swc-menu-separator`.
 
 <Canvas of={MenuStories.Anatomy} />
 
@@ -33,7 +33,7 @@ The menu's `PlacementController` handles pixel positioning automatically. When t
 
 ### Sizes
 
-`size` accepts `s`, `m`, `l`, and `xl` (default `m`). Set it on `swc-menu`, which propagates its own size onto every `swc-menu-item` it slots. A `size` set on an item directly is not rejected: it holds until the next propagation, which runs when the menu's size changes or when its slotted items change. Set the size on the menu rather than per item.
+`size` accepts `s`, `m`, `l`, and `xl` (default `m`). Set it on `swc-menu`, which propagates its own size onto every item it slots. A `size` set on an item directly is not rejected: it holds until the next propagation, which runs when the menu's size changes or when its slotted items change. Set the size on the menu rather than per item.
 
 The menu also sets `--swc-menu-item-padding-inline` per size on its host. Rows and `swc-menu-separator` elements inherit it, so the separator inset follows the row padding. Override it on `swc-menu` to change both.
 
@@ -41,7 +41,7 @@ The menu also sets `--swc-menu-item-padding-inline` per size on its host. Rows a
 
 ## States
 
-`open` is the single source of truth for visibility: the menu is either open or closed. Clicking the trigger, clicking an item, pressing <kbd>Escape</kbd>, or clicking outside all reconcile back to `open`. There are no disabled or selected states.
+`open` is the single source of truth for visibility: the menu is either open or closed. Clicking the trigger, clicking an item, pressing <kbd>Escape</kbd>, or clicking outside all reconcile back to `open`. The menu itself has no disabled or selected state; checkbox items carry their own `checked` state.
 
 Because `<swc-menu>` uses `popover="auto"`, opening it dismisses any other open auto popover in the document, including other menus, popovers, and pickers.
 
@@ -64,7 +64,7 @@ Any button can be the trigger: a native `<button>`, `swc-button`, or `swc-action
 
 ### Open and close
 
-Clicking the trigger opens the menu and moves focus to the first enabled item, or to the first item when every item is disabled. Clicking an item, pressing <kbd>Enter</kbd> or <kbd>Space</kbd> on an item, pressing <kbd>Escape</kbd>, or clicking outside the menu closes it; closing returns focus to the trigger if focus was still inside the menu.
+Clicking the trigger opens the menu and moves focus to the first enabled checked item, then to the first enabled item when none is checked, or to the first item when every item is disabled. Clicking an item, pressing <kbd>Enter</kbd> or <kbd>Space</kbd> on an item, pressing <kbd>Escape</kbd>, or clicking outside the menu closes it; closing returns focus to the trigger if focus was still inside the menu. Checkbox items are the exception: clicking one or pressing <kbd>Space</kbd> toggles it and keeps the menu open, and <kbd>Enter</kbd> toggles it and closes the menu.
 
 The menu is a native `popover="auto"` element: it renders in the browser's top layer, so it is never clipped by an ancestor's `overflow`, and Escape/outside-click light-dismiss come from the platform rather than a hand-rolled listener.
 
@@ -108,7 +108,8 @@ When no CSS transition is active (for example when `prefers-reduced-motion` remo
   leaves focus where it is. Arrow keys still reach disabled items.
 - <kbd>Enter</kbd> / <kbd>Space</kbd>: activate the focused item and close the
   menu. `swc-menu-item` turns both keys into a click, so keyboard and pointer
-  activation reach the same handler.
+  activation reach the same handler. On a checkbox item, <kbd>Space</kbd>
+  toggles it and keeps the menu open.
 - <kbd>Escape</kbd>: closes the menu and returns focus to the trigger.
 
 ### Best practices
@@ -122,7 +123,7 @@ When no CSS transition is active (for example when `prefers-reduced-motion` remo
 
 The following features are planned for future releases:
 
-- **Selection**: single- and multi-select items, as dedicated checkbox and radio items carrying `aria-checked` and the correct ARIA role of either `menuitemcheckbox` or `menuitemradio`. Until then, track the chosen item from the menu's `click` event but do not try to visually represent the element as selectable.
+- **Single selection**: radio items carrying `aria-checked` and the `menuitemradio` role. Until then, track the chosen item from the menu's `click` event but do not try to visually represent the element as selectable.
 - **Sections and dividers**: items grouped under a heading, with a divider drawn between groups.
 - **Submenus**: a nested menu opened from an item, with its own trigger and keyboard path.
 - **Link items**: an item that navigates, rendering a real anchor. Until then, navigate from the menu's `click` event and do not slot an anchor element which is an invalid child of ARIA role `menuitem`.
