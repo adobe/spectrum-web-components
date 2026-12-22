@@ -56,7 +56,7 @@ export const MENU_SECTION_SLOTCHANGE_EVENT = 'swc-menu-section-slotchange';
  *
  * @slot label - Optional heading text for the section; provides its accessible name.
  * @slot description - Optional supporting text below the heading; provides its accessible description.
- * @slot - Menu item rows belonging to this section (`swc-menu-item` or `swc-menu-item-checkbox`).
+ * @slot - Menu item rows belonging to this section (`swc-menu-item`).
  */
 export abstract class MenuSectionBase extends SizedMixin(SpectrumElement, {
   validSizes: MENU_VALID_SIZES,

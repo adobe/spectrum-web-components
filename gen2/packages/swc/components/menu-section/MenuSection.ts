@@ -42,7 +42,7 @@ import styles from './menu-section.css';
  *
  * @slot label - Optional heading text for the section; provides its accessible name.
  * @slot description - Optional supporting text below the heading; provides its accessible description.
- * @slot - Menu item rows belonging to this section (`swc-menu-item` or `swc-menu-item-checkbox`).
+ * @slot - Menu item rows belonging to this section (`swc-menu-item`).
  *
  * @cssprop --swc-menu-section-header-min-block-size - Minimum height of the section header region.
  * @cssprop --swc-menu-section-header-padding-block - Block padding of the section header region.

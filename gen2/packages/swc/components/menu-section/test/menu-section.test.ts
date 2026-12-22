@@ -630,12 +630,20 @@ export const MixedSectionsAndValidationTest: Story = {
             </swc-menu-section>
           `;
           await getComponent<MenuSection>(host, 'swc-menu-section');
-          await waitFor(() =>
+          await waitFor(() => {
             expect(
-              warnCalls.length,
-              'nesting a section or separator inside a section should emit dev warnings'
-            ).toBeGreaterThan(0)
-          );
+              warnCalls.some((call) =>
+                String(call[1]).includes('received a <swc-menu-section>')
+              ),
+              'nesting a section inside a section should emit a slot warning'
+            ).toBe(true);
+            expect(
+              warnCalls.some((call) =>
+                String(call[1]).includes('received a <swc-menu-separator>')
+              ),
+              'placing a separator inside a section should emit a slot warning'
+            ).toBe(true);
+          });
         });
       }
     );
@@ -660,5 +668,211 @@ export const MixedSectionsAndValidationTest: Story = {
     });
 
     host.innerHTML = '';
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Focus repair edge cases
+// ──────────────────────────────────────────────────────────────
+
+const createLateFocusRow = (labelText: string): MenuItem => {
+  const row = document.createElement('swc-menu-item') as MenuItem;
+  const label = document.createElement('span');
+  label.slot = 'label';
+  label.textContent = labelText;
+  row.append(label);
+
+  let ready = false;
+  let resolveReady!: () => void;
+  const readyPromise = new Promise<void>((resolve) => {
+    resolveReady = () => {
+      ready = true;
+      resolve();
+    };
+  });
+  Object.defineProperty(row, 'focusElement', {
+    configurable: true,
+    get: () => (ready ? row : null),
+  });
+  Object.defineProperty(row, 'updateComplete', {
+    configurable: true,
+    get: () => readyPromise,
+  });
+  queueMicrotask(resolveReady);
+  return row;
+};
+
+export const FocusRepairEdgeCasesTest: Story = {
+  render: () => html`
+    <swc-button id="sec-repair-trigger">Actions</swc-button>
+    <button id="sec-repair-outside" type="button">Outside</button>
+    <swc-menu for="sec-repair-trigger">
+      <swc-menu-section aria-label="Section A">
+        <swc-menu-item hidden>
+          <span slot="label">Hidden A1</span>
+        </swc-menu-item>
+        <swc-menu-item>
+          <span slot="label">Visible A1</span>
+        </swc-menu-item>
+        <swc-menu-item>
+          <span slot="label">Visible A2</span>
+        </swc-menu-item>
+        <swc-menu-item hidden>
+          <span slot="label">Hidden A2</span>
+        </swc-menu-item>
+      </swc-menu-section>
+      <swc-menu-section aria-label="Section B">
+        <swc-menu-item>
+          <span slot="label">Row B1</span>
+        </swc-menu-item>
+        <swc-menu-item>
+          <span slot="label">Row B2</span>
+        </swc-menu-item>
+      </swc-menu-section>
+    </swc-menu>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const trigger = await getComponent<HTMLElement>(
+      canvasElement,
+      '#sec-repair-trigger'
+    );
+    const outsideBtn = canvasElement.querySelector<HTMLButtonElement>(
+      '#sec-repair-outside'
+    )!;
+    const sections = await getComponents<MenuSection>(
+      canvasElement,
+      'swc-menu-section'
+    );
+    const items = await getComponents<MenuItem>(canvasElement, 'swc-menu-item');
+    const [, visibleA1, visibleA2, , rowB1, rowB2] = items;
+
+    await userEvent.click(trigger);
+    await waitFor(() =>
+      expect(menu.open, 'clicking trigger should open menu').toBe(true)
+    );
+    await waitFor(() =>
+      expect(
+        document.activeElement,
+        'opening should skip hidden first row and focus Visible A1'
+      ).toBe(visibleA1)
+    );
+
+    await step(
+      'hiding a focused row inside a section moves focus to the nearest enabled row',
+      async () => {
+        pressFromActiveRow('ArrowDown');
+        pressFromActiveRow('ArrowDown');
+        expect(
+          document.activeElement,
+          'ArrowDown twice should focus Row B1 in Section B'
+        ).toBe(rowB1);
+
+        rowB1.hidden = true;
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            'hiding Row B1 should move focus to the next row Row B2 in the section'
+          ).toBe(rowB2)
+        );
+      }
+    );
+
+    await step(
+      'hiding focused section skips individually hidden row and focuses nearest visible row',
+      async () => {
+        sections[1].hidden = true;
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            'hiding Section B should skip Hidden A2 and focus nearest visible row Visible A2'
+          ).toBe(visibleA2)
+        );
+
+        pressFromActiveRow('ArrowUp');
+        expect(
+          document.activeElement,
+          'ArrowUp should continue working after section-hide focus repair'
+        ).toBe(visibleA1);
+
+        pressFromActiveRow('ArrowDown');
+        expect(
+          document.activeElement,
+          'ArrowDown should return to Visible A2'
+        ).toBe(visibleA2);
+      }
+    );
+
+    await step(
+      'moving the currently focused row with menu.append restores DOM focus',
+      async () => {
+        menu.append(visibleA2);
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            're-appending the focused row should restore focus instead of dropping to body'
+          ).toBe(visibleA2)
+        );
+
+        pressFromActiveRow('ArrowDown');
+        expect(
+          document.activeElement,
+          'ArrowDown should still navigate after moving the focused row'
+        ).toBe(visibleA1);
+      }
+    );
+
+    await step(
+      'removing a row or hiding its section does not pull focus back from outside the menu',
+      async () => {
+        outsideBtn.focus();
+        expect(
+          document.activeElement,
+          'external button should receive focus'
+        ).toBe(outsideBtn);
+
+        visibleA1.remove();
+        sections[0].hidden = true;
+        await menu.updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(
+          document.activeElement,
+          'focus should remain on the external button'
+        ).toBe(outsideBtn);
+      }
+    );
+
+    await step(
+      'replacing children with rows whose focusElement renders asynchronously keeps menu open and focuses first row',
+      async () => {
+        visibleA2.focus();
+        expect(
+          document.activeElement,
+          'menu row should regain focus before replaceChildren'
+        ).toBe(visibleA2);
+
+        const late1 = createLateFocusRow('Late 1');
+        const late2 = createLateFocusRow('Late 2');
+        menu.replaceChildren(late1, late2);
+
+        await waitFor(() =>
+          expect(
+            document.activeElement,
+            'focus should move to the first newly rendered row'
+          ).toBe(late1)
+        );
+        expect(
+          menu.open,
+          'menu should remain open while newly slotted rows finish rendering'
+        ).toBe(true);
+
+        pressFromActiveRow('ArrowDown');
+        expect(
+          document.activeElement,
+          'ArrowDown should move focus to the second newly rendered row'
+        ).toBe(late2);
+      }
+    );
   },
 };
