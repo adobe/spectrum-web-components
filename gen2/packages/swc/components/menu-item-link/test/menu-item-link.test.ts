@@ -1028,3 +1028,94 @@ export const ProgrammaticClickForwardingTest: Story = {
     );
   },
 };
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Hiding a focused link row moves focus to nearest row
+// ──────────────────────────────────────────────────────────────
+
+export const HidingFocusedLinkMovesFocusTest: Story = {
+  render: () => html`
+    <swc-button id="link-hide-focus-trigger">Help</swc-button>
+    <swc-menu for="link-hide-focus-trigger">
+      <swc-menu-item-link id="hide-alpha" href="#alpha">
+        <span slot="label">Alpha</span>
+      </swc-menu-item-link>
+      <swc-menu-item-link id="hide-bravo" href="#bravo">
+        <span slot="label">Bravo</span>
+      </swc-menu-item-link>
+      <swc-menu-item-link id="hide-charlie" href="#charlie">
+        <span slot="label">Charlie</span>
+      </swc-menu-item-link>
+    </swc-menu>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector<HTMLElement>(
+      '#link-hide-focus-trigger'
+    )!;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const [alpha, bravo, charlie] = await getComponents<MenuItemLink>(
+      canvasElement,
+      'swc-menu-item-link'
+    );
+
+    await userEvent.click(trigger);
+    await waitFor(() =>
+      expect(menu.open, 'clicking trigger opens menu').toBe(true)
+    );
+    await waitFor(() =>
+      expect(getActiveElement(), 'initial focus lands on Alpha anchor').toBe(
+        alpha.focusElement
+      )
+    );
+
+    pressFromActiveElement('ArrowDown');
+    expect(getActiveElement(), 'ArrowDown focuses Bravo anchor').toBe(
+      bravo.focusElement
+    );
+
+    await step(
+      'hiding the focused link host moves focus to the next visible link anchor',
+      async () => {
+        bravo.hidden = true;
+        await waitFor(() =>
+          expect(
+            getActiveElement(),
+            'hiding Bravo moves focus to Charlie anchor'
+          ).toBe(charlie.focusElement)
+        );
+      }
+    );
+
+    await step(
+      'hiding the last visible link host moves focus to the previous visible link anchor',
+      async () => {
+        charlie.hidden = true;
+        await waitFor(() =>
+          expect(
+            getActiveElement(),
+            'hiding Charlie moves focus back to Alpha anchor'
+          ).toBe(alpha.focusElement)
+        );
+      }
+    );
+
+    await step(
+      'hiding the final remaining link host closes the menu and returns focus to the trigger',
+      async () => {
+        alpha.hidden = true;
+        await waitFor(() =>
+          expect(
+            menu.open,
+            'hiding the last visible link closes the menu'
+          ).toBe(false)
+        );
+        await waitFor(() =>
+          expect(
+            trigger.matches(':focus-within'),
+            'closing after hiding all links restores focus to the trigger'
+          ).toBe(true)
+        );
+      }
+    );
+  },
+};
