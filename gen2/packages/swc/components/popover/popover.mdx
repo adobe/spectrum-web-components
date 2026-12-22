@@ -115,10 +115,10 @@ The popover does not make slotted content focusable, so a region that scrolls ne
 
 #### Keyboard navigation
 
-- <kbd>Tab</kbd> / <kbd>Shift+Tab</kbd>: moves focus through the popover's
-  focusable content. In modal mode focus is trapped inside; in the default mode
-  focus can move out to the page and the popover stays open (it dismisses only
-  on <kbd>Escape</kbd> or an outside click).
+- <kbd>Tab</kbd> / <kbd>Shift</kbd> + <kbd>Tab</kbd>: moves focus through the
+  popover's focusable content. In modal mode focus is trapped inside; in the
+  default mode focus can move out to the page and the popover stays open (it
+  dismisses only on <kbd>Escape</kbd> or an outside click).
 - <kbd>Enter</kbd> / <kbd>Space</kbd>: activates the trigger to toggle the
   popover open and closed.
 - <kbd>Escape</kbd>: closes the popover (handled natively by `popover="auto"` in the default mode and by `<dialog>` in modal mode); focus then returns to the trigger.

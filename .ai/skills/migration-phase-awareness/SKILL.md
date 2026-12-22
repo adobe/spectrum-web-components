@@ -28,7 +28,7 @@ Before ending a response that declares a migration phase complete:
 2. **Migration plan:** read `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-plan.md` and verify that the work matches what the plan specifies for this phase. If the plan is missing, note that as a risk. Call out drift explicitly; follow the [migration plan contract](../migration-prep/references/migration-plan-contract.md).
 3. **Plan checklist:** mark completed items for this phase `[x]`, fill in resolved "to be determined" values, and leave incomplete items unchecked with a note. Changing a plan decision is different: do it only after the user confirms.
 4. **Conformance:** from Phase 3 on, run the `conformance` skill on the files changed in this phase, or record in the checkpoint why it is deferred.
-5. **Status table:** in Phase 8, update `CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/01_status.md` to reflect the completed phases.
+5. **Status table:** in Phase 8, run `yarn validate:status --write`. The status table is generated from the filesystem; don't edit it by hand.
 
 Do not silently skip incomplete items. If something cannot be completed, say so and record it in the checkpoint.
 

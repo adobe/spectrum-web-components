@@ -137,8 +137,9 @@ jobs:
         if: ${{ needs.changed_files.outputs.prettier_added_files != '' || needs.changed_files.outputs.prettier_modified_files != '' }}
         run: |
           FILES="${{ needs.changed_files.outputs.prettier_added_files }} ${{ needs.changed_files.outputs.prettier_modified_files }}"
-          # Trim whitespace and skip if only whitespace remains
-          FILES=$(echo "$FILES" | xargs)
+          # Drop symbolic links (Prettier rejects them by name, for example
+          # .claude/rules/*.md), trim whitespace, and skip if nothing remains
+          FILES=$(for f in $FILES; do [ -L "$f" ] || echo "$f"; done | xargs)
           if [ -n "$FILES" ]; then
             yarn prettier --check $FILES
           fi

@@ -412,7 +412,7 @@ Planned rendering shape:
 ### Review
 
 - [ ] `yarn lint:gen2` passes (ESLint, Stylelint, Prettier)
-- [ ] Status table in workstream doc updated
+- [ ] Status table regenerated with `yarn validate:status --write`
 - [ ] PR created with description referencing Epic SWC-2137 and SWC-2295
 - [ ] Peer engineer sign-off
 

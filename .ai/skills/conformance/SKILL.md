@@ -78,9 +78,9 @@ If `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-pla
 
 ## Part 4: Shared resources
 
-[`16_gen2-shared-resources.md`](../../../CONTRIBUTOR-DOCS/01_contributor-guides/16_gen2-shared-resources.md) lists the shared controllers, mixins, utilities, and directives, and who uses each one. Nothing fails when it goes stale.
+[`16_gen2-shared-resources.md`](../../../CONTRIBUTOR-DOCS/01_contributor-guides/16_gen2-shared-resources.md) lists the shared controllers, mixins, utilities, and directives, and who uses each one. The "Used by" table is generated from imports, and `yarn validate:status` fails when it's out of date.
 
-If the changed files add a consumer of a shared resource (a new mixin in `extends`, a new controller field, a new import from `@adobe/spectrum-wc-core` or `swc/utils`), add the component to the resource's "Used by" entry. If they add a new shared resource, add a row. Update the doc in the same commit. If the change touches no shared resource, report `not applicable`.
+If the changed files add or remove a consumer of a shared resource, or add a new one, run `yarn validate:status --write` and commit the result. Don't edit the generated table by hand. For a new shared resource, also add a row to the hand-written table that says what it does. If the change touches no shared resource, report `not applicable`.
 
 ## Guideline gaps
 

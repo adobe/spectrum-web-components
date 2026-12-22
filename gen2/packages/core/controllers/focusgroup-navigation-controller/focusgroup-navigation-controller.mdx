@@ -251,8 +251,8 @@ Collapses a composite widget to a single Tab stop by managing `tabindex="0"` on 
   grid modes
 - <kbd>Home</kbd>: jump to first item (row-major order for grid)
 - <kbd>End</kbd>: jump to last item (row-major order for grid)
-- <kbd>Ctrl+Home</kbd>: first cell of first row (grid only)
-- <kbd>Ctrl+End</kbd>: last cell of last row (grid only)
+- <kbd>Ctrl</kbd> + <kbd>Home</kbd>: first cell of first row (grid only)
+- <kbd>Ctrl</kbd> + <kbd>End</kbd>: last cell of last row (grid only)
 - <kbd>Page Up</kbd> / <kbd>Page Down</kbd>: move `pageStep` items or rows
 
 #### Disabled item handling
@@ -308,9 +308,9 @@ host.addEventListener(focusgroupNavigationActiveChange, (event) => {
 | `wrap`               | `boolean`                                              | `false`    | Wrap at ends.                                                                                                                             |
 | `memory`             | `boolean`                                              | `true`     | Remember last focused for re-entry via <kbd>Tab</kbd>.                                                                                    |
 | `skipDisabled`       | `boolean`                                              | `false`    | Skip `disabled` / `aria-disabled="true"` items.                                                                                           |
-| `pageStep`           | `number`                                               | —          | Non-zero: <kbd>Page Up</kbd> / <kbd>Page Down</kbd> move this many items (linear) or rows (`grid`). `0` / omitted / non-finite: disabled. |
-| `onActiveItemChange` | `(el) => void`                                         | —          | Callback when active item changes.                                                                                                        |
-| `getTypeaheadLabel`  | `(el) => string`                                       | —          | Text typeahead matches against, replacing the `aria-label` / `aria-labelledby` / `textContent` chain. Empty string falls back to it.      |
+| `pageStep`           | `number`                                               | None       | Non-zero: <kbd>Page Up</kbd> / <kbd>Page Down</kbd> move this many items (linear) or rows (`grid`). `0` / omitted / non-finite: disabled. |
+| `onActiveItemChange` | `(el) => void`                                         | None       | Callback when active item changes.                                                                                                        |
+| `getTypeaheadLabel`  | `(el) => string`                                       | None       | Text typeahead matches against, replacing the `aria-label` / `aria-labelledby` / `textContent` chain. Empty string falls back to it.      |
 
 ## Appendix
 

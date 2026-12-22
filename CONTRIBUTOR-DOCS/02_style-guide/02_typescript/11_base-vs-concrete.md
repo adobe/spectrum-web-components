@@ -173,7 +173,7 @@ export abstract class BadgeBase extends SizedMixin(...) {
 // ❌ Bad: subtle is part of Badge's API; a "move it later" @todo is not needed
 export class Badge extends BadgeBase {
   /**
-   * @todo Move to the base class once 1st-gen is removed.
+   * @todo Move this to the base class later.
    */
   @property({ type: Boolean, reflect: true })
   public subtle: boolean = false;

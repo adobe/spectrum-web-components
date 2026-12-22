@@ -29,6 +29,16 @@
  * Also: unique names, no hand-authored files in generated folders, and a warning for
  * tool-specific wording (Claude, Cursor, .mdc) in tool-agnostic sources.
  *
+ * Lessons and rules:
+ *   - a list item marked `<!-- enforcedBy: <check> -->` names a check that exists: a tracked
+ *     path (optionally `path#text` that the file contains), `yarn <script>`,
+ *     `eslint:<rule>`, or `stylelint:<rule>` (error). `sync.js` drops these items from the
+ *     generated copies.
+ *   - a rule that points to `.ai/skills/<name>/SKILL.md` names a skill that exists (error)
+ *   - a rule whose body excludes a file name (for example "excluding any
+ *     `migration-guide.mdx`") while its `paths` match that file is reported (warning)
+ *   - gen2 MDX and stories files that no rule covers are reported (warning)
+ *
  * Only git-tracked files are checked (staged new files count), so untracked or ignored
  * local files, such as tool caches and handoff notes, never fail the run.
  *
@@ -54,6 +64,7 @@ import {
   REJECTED_INSTRUCTION_KEYS,
   REJECTED_SKILL_KEYS,
   rel,
+  ROOT,
   SKILL_KEYS,
   trackedFiles,
   trackedFilesOnDisk,
@@ -271,7 +282,11 @@ function validateUniqueness(sources, skills, errors) {
 
   // Generated folders hold only generated files. Untracked local files, such as tool
   // caches, are skipped because they never reach the repository.
-  for (const dir of ['.github/instructions', '.cursor/rules']) {
+  for (const dir of [
+    '.github/instructions',
+    '.cursor/rules',
+    '.claude/rules',
+  ]) {
     const inDir = (f) => path.posix.dirname(f) === dir;
     for (const file of trackedFilesOnDisk(inDir)) {
       let text = '';
@@ -313,6 +328,167 @@ function validateToolWording(files, warnings) {
   }
 }
 
+const ENFORCED_BY = /<!--\s*enforcedBy:\s*(.+?)\s*-->/;
+
+/**
+ * Check one `enforcedBy` reference. `repo` has `files` (Set of tracked paths), `scripts`
+ * (Set of script names), and `read(rel)`. Returns an error message or `null`.
+ */
+export function checkEnforcedByRef(ref, repo) {
+  const yarn = ref.match(/^yarn\s+(\S+)$/);
+  if (yarn) {
+    return repo.scripts.has(yarn[1])
+      ? null
+      : `script '${yarn[1]}' doesn't exist`;
+  }
+  const lint = ref.match(/^(eslint|stylelint):(\S+)$/);
+  if (lint) {
+    const config =
+      lint[1] === 'eslint' ? 'eslint.config.js' : 'stylelint.config.js';
+    const haystack = [...repo.files]
+      .filter(
+        (f) =>
+          f === config || (f.startsWith('linters/') && /\.[cm]?js$/.test(f))
+      )
+      .map((f) => repo.read(f) ?? '')
+      .join('\n');
+    return haystack.includes(lint[2])
+      ? null
+      : `${lint[1]} rule '${lint[2]}' isn't configured in ${config} or linters/`;
+  }
+  const [file, needle] = ref.split('#');
+  if (!repo.files.has(file)) {
+    return `'${file}' isn't a tracked file`;
+  }
+  if (needle && !(repo.read(file) ?? '').includes(needle)) {
+    return `'${file}' doesn't contain '${needle}'`;
+  }
+  return null;
+}
+
+/** Every `enforcedBy` marker in a body. Returns `[{ line, refs }]`. */
+export function enforcedByMarkers(body) {
+  const markers = [];
+  body.split('\n').forEach((text, index) => {
+    const m = text.match(ENFORCED_BY);
+    if (m) {
+      markers.push({
+        line: index + 1,
+        listItem: /^\s*[-*+]\s/.test(text),
+        refs: m[1]
+          .split(',')
+          .map((r) => r.trim())
+          .filter(Boolean),
+      });
+    }
+  });
+  return markers;
+}
+
+function validateEnforcedBy(sources, errors) {
+  const files = new Set(trackedFiles());
+  const scripts = new Set();
+  for (const manifest of trackedFiles().filter((f) =>
+    f.endsWith('package.json')
+  )) {
+    try {
+      const data = JSON.parse(readFileSync(path.join(ROOT, manifest), 'utf8'));
+      Object.keys(data.scripts ?? {}).forEach((name) => scripts.add(name));
+    } catch {
+      // Unreadable manifests are reported by other tools.
+    }
+  }
+  const read = (rel) => {
+    try {
+      return readFileSync(path.join(ROOT, rel), 'utf8');
+    } catch {
+      return null;
+    }
+  };
+  const repo = { files, scripts, read };
+  for (const source of sources) {
+    const offset =
+      source.source.split('\n').length - source.body.split('\n').length;
+    for (const marker of enforcedByMarkers(source.body)) {
+      const where = `${source.rel}:${marker.line + offset}`;
+      if (!marker.listItem) {
+        errors.push(
+          `${where}: \`enforcedBy\` belongs at the end of a list item's first line`
+        );
+      }
+      if (!marker.refs.length) {
+        errors.push(`${where}: \`enforcedBy\` needs a check`);
+      }
+      for (const ref of marker.refs) {
+        const problem = checkEnforcedByRef(ref, repo);
+        if (problem) {
+          errors.push(`${where}: \`enforcedBy: ${ref}\`: ${problem}`);
+        }
+      }
+    }
+  }
+}
+
+/** Skill pointers (`skills/<name>/SKILL.md`) in rule bodies must name an existing skill. */
+function validateSkillPointers(sources, skills, errors) {
+  const names = new Set(skills.map((s) => s.dirName));
+  for (const source of sources.filter((s) => s.kind === 'rule')) {
+    for (const m of source.body.matchAll(/skills\/([a-z0-9-]+)\/SKILL\.md/g)) {
+      if (!names.has(m[1])) {
+        errors.push(
+          `${source.rel}: points to .ai/skills/${m[1]}/SKILL.md, which doesn't exist`
+        );
+      }
+    }
+  }
+}
+
+/**
+ * Over-match: a rule that says it excludes `<file name>` while its `paths` match such a file.
+ * Coverage: gen2 MDX and stories files that no genre-specific `paths` glob matches.
+ */
+export function globCoverage(sources, files) {
+  const warnings = [];
+  for (const source of sources) {
+    const matched = files.filter((f) =>
+      source.data.paths.some((glob) => matchesGlob(f, glob))
+    );
+    for (const m of source.body.matchAll(
+      /\b(?:excluding|except|doesn't apply to|does not apply to)\s+(?:any\s+|the\s+)?`([\w.-]+\.[a-z]+)`/gi
+    )) {
+      const name = m[1];
+      const hits = matched.filter(
+        (f) => path.posix.basename(f) === name || matchesGlob(f, `**/${name}`)
+      );
+      if (hits.length) {
+        warnings.push(
+          `${source.rel}: \`paths\` match ${hits.length} \`${name}\` file(s), which the body excludes (for example ${hits[0]}); narrow the globs`
+        );
+      }
+    }
+  }
+  const genre = files.filter(
+    (f) =>
+      f.startsWith('gen2/packages/') &&
+      (f.endsWith('.mdx') || f.endsWith('.stories.ts'))
+  );
+  // Repository-wide globs (`**`, `**/*.mdx`) carry general guidance, not genre guidance.
+  const uncovered = genre.filter(
+    (f) =>
+      !sources.some((s) =>
+        s.data.paths.some(
+          (glob) => !glob.startsWith('**') && matchesGlob(f, glob)
+        )
+      )
+  );
+  if (uncovered.length) {
+    warnings.push(
+      `${uncovered.length} gen2 MDX or stories file(s) match no rule, for example ${uncovered.slice(0, 3).join(', ')}`
+    );
+  }
+  return warnings;
+}
+
 export function validateFrontmatter() {
   const errors = [...assertGlobSemantics()];
   const warnings = [];
@@ -327,6 +503,13 @@ export function validateFrontmatter() {
     skills,
     errors
   );
+
+  const valid = sources.filter(
+    (s) => s.data && !s.error && Array.isArray(s.data.paths)
+  );
+  validateEnforcedBy(valid, errors);
+  validateSkillPointers(valid, skills, errors);
+  warnings.push(...globCoverage(valid, trackedFiles()));
 
   const agents = trackedFilesOnDisk(
     (f) => path.posix.basename(f) === 'AGENTS.md'

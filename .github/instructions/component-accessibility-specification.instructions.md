@@ -1,6 +1,8 @@
 ---
 description: Points to the component-accessibility-specification skill when a component accessibility specification document is being written or edited.
 applyTo: CONTRIBUTOR-DOCS/**/component-accessibility-specification.md
+paths:
+  - CONTRIBUTOR-DOCS/**/component-accessibility-specification.md
 excludeAgent: code-review
 ---
 

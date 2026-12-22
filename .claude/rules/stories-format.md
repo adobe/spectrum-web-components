@@ -1,0 +1,1 @@
+../../.github/instructions/stories-format.instructions.md

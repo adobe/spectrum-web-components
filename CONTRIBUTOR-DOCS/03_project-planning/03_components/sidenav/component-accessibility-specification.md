@@ -44,7 +44,7 @@ This doc describes how **`swc-sidenav`**, **`swc-sidenav-item`**, and **`swc-sid
 
 ### Also read
 
-[Side navigation migration roadmap](./rendering-and-styling-migration-analysis.md) for layout, CSS, and DOM migration (placeholder until expanded).
+The side navigation migration roadmap (`rendering-and-styling-migration-analysis.md` in this folder, not written yet) will cover layout, CSS, and DOM migration.
 
 ### What side navigation is
 
@@ -354,4 +354,4 @@ Items hidden by a collapsed parent must be **excluded** from `getItems()`. Re-ev
 - [Spectrum 2 side navigation design (Figma)](https://www.figma.com/design/Mngz9H7WZLbrCvGQf3GnsY/S2---Web--Desktop-scale-?node-id=21993-665&p=f&m=dev)
 - [Spectrum 2 side navigation documentation](https://s2.spectrum.corp.adobe.com/page/side-navigation/)
 - [SWC Focusgroup navigation controller (PR #6129)](https://github.com/adobe/spectrum-web-components/pull/6129)
-- [Side navigation migration roadmap](./rendering-and-styling-migration-analysis.md)
+- Side navigation migration roadmap (not written yet)

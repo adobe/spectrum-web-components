@@ -34,7 +34,7 @@ Migration guides follow the scannable guides standard in [`guides-authoring`](..
 | 7. Troubleshoot as symptoms | Optional `## Troubleshooting` table for observable behavior changes                                |
 | 8. End with one next step   | `## Next step` links back to the journey page                                                      |
 
-Rules 1 (page-type comment) and 3 (`You should see` checks) don't apply. Mechanics such as sentence case, no em dashes, and `<kbd>` follow `.ai/rules/text-formatting.md`. Never hard-wrap prose.
+Rules 1 (page-type comment) and 3 (`You should see` checks) don't apply. Run `yarn lint:prose` for the mechanical writing rules (em dashes, `<kbd>` chords, hard wraps); `.ai/rules/text-formatting.md` covers the rest, such as sentence case.
 
 ## Output
 
@@ -94,7 +94,7 @@ Never invent upgrade paths. If a mapping is uncertain, leave it out and ask the 
 
 - Write for application developers upgrading their code, not for maintainers.
 - Spectrum 2 supersedes Spectrum 1. Verify every property name against the Spectrum 2 source, and do not carry `--mod-*` names into Spectrum 2 columns.
-- No em dashes and no Jira ticket references. See `.ai/rules/text-formatting.md`.
+- No em dashes and no Jira IDs: this is consumer-facing prose. See `.ai/rules/text-formatting.md`.
 - MDX: wrap bare tag names in backticks in prose, keep HTML and JS inside fenced code blocks, and do not leave loose `{` or `}` outside code.
 
 ## Full instructions
