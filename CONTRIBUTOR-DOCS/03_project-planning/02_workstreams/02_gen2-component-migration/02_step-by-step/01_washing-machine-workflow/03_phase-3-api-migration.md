@@ -50,15 +50,16 @@ Follow the [TypeScript style guide](../../../../../02_style-guide/02_typescript/
 
 **Static `readonly` arrays (`VARIANTS`, `VARIANTS_COLOR`, `VALID_SIZES`, `FIXED_VALUES`, etc.)**
 
-- Declare option lists in `Component.types.ts` as const arrays. The base class initializes typed `static readonly` fields from them (for example `static readonly VARIANTS: readonly BadgeVariant[] = BADGE_VARIANTS`). Validation reads `(this.constructor as typeof Base).VARIANTS` at runtime, so a subclass that narrows the set still validates against its own values.
-- Use them for: **runtime validation** (e.g. in `update()` or setters: check value is in the list), **Storybook** `argTypes` `options`, and **tests** (assert against the same source of truth).
+- Declare option lists in `Component.types.ts` as const arrays. The base class initializes typed `static readonly` fields from them (for example `static readonly VARIANTS: readonly BadgeVariant[] = BADGE_VARIANTS`). Validation reads `constructorOf(this, Base).VARIANTS` at runtime, so a subclass that narrows the set still validates against its own values. Pass it to `validateEnum(this, { property: 'variant', valid, url: docsUrl('<docs-id>') })`; TypeScript checks that `valid` holds values of that property's type.
+- Use them for: **runtime validation** (e.g. in `update()` or setters—check value is in the list), **Storybook** `argTypes` `options`, and **tests** (assert against the same source of truth).
 - See `gen2/packages/core/components/badge/Badge.base.ts` and `gen2/packages/swc/components/badge/Badge.ts`.
 
-> **When to skip class statics:** If the concrete class is a leaf that is not intended to be subclassed with different valid values, adding `static readonly VARIANTS = BUTTON_VARIANTS` to the class would simply re-point a module-level constant. In that case, referencing the module constant directly in debug/validation code is simpler, and avoids the `(this.constructor as typeof Base).VARIANTS` cast entirely. See `swc-button` (`Button.ts`) as an example: its `update()` references `BUTTON_VARIANTS` and `BUTTON_FILL_STYLES` directly rather than hoisting them as statics.
+> **When to skip class statics:** If the concrete class is a leaf that is not intended to be subclassed with different valid values, adding `static readonly VARIANTS = BUTTON_VARIANTS` to the class would simply re-point a module-level constant. In that case, referencing the module constant directly in debug/validation code is simpler, and avoids the `constructorOf(this, Base).VARIANTS` lookup entirely. See `swc-button` (`Button.ts`) as an example: its `update()` references `BUTTON_VARIANTS` and `BUTTON_FILL_STYLES` directly rather than hoisting them as statics.
 
-**`window.__swc.warn()` (debug-only)**
+**Dev-mode warnings (debug-only)**
 
-- When `window.__swc?.DEBUG` is enabled, warn on invalid API combinations (for example `outline` with a non-semantic variant) so developers catch mistakes without affecting production. See `Badge.base.ts` (`update()` with `validateEnum` and `warnIf`).
+- Warn on invalid API combinations (for example `outline` with a non-semantic variant) so developers catch mistakes without affecting production. See `Badge.base.ts` (`update()` with `validateEnum` and `warnIf`). gen2 source never calls `window.__swc.warn()` directly; ESLint reports it.
+- Build the docs link with `docsUrl('<storybook-docs-id>')` or `componentDocsHref(this)`, never a literal URL. Declare `static readonly docsSlug` when the element's docs page isn't `components-<tag without swc->`. `yarn validate:docs-urls` checks both.
 
 **Dev-warning validation categories (use the shared helpers)**
 
@@ -151,10 +152,14 @@ Adopt the shared [`FieldAssociationController`](../../../../../../gen2/packages/
 - [ ] Types are in core and used by SWC.
 - [ ] Internal helpers are marked `@internal`.
 - [ ] Static `readonly` arrays match types; used for validation, Storybook, and tests where applicable.
-- [ ] Invalid prop combinations emit `window.__swc.warn()` when debug is on (where the component has combination rules).
+- [ ] Invalid prop combinations warn through `warnIf()` in dev mode (where the component has combination rules).
 - [ ] Every applicable dev-warning category is covered: enum values, required properties, conditionally required properties, mutually exclusive/no-effect combinations, required slots, allowed children.
 - [ ] Dev-warning checks use the shared helpers (`validateEnum`, `warnIf`, `validateRequiredSlot`, `validateAllowedChildren`) rather than hand-rolled `includes()` + `warn()` code.
 - [ ] **Form fields:** the field adopts `FieldAssociationController` for form participation (value with `null` exclusion, `defaultValue` reset, and the disabled cascade) rather than hand-wiring `ElementInternals`; `static formAssociated = true`, `attachInternals()`, and `setValidity()` stay on the element; the controller receives `getStatus: () => this.fieldStatus` and `host: this`, and effective disabled is `fieldAssoc.disabled`; validity is written by a private `syncValidity()` per the forms strategy; and property, slot, and event names match the forms strategy naming table.
+
+- [ ] `yarn api:update` ran, `gen2/packages/swc/api/swc.api.json` is committed, and a changeset describes the API. `yarn validate:api-report` passes.
+- [ ] `yarn report:plan-api <component> --strict` shows no difference between the plan's API table and the element.
+- [ ] `yarn validate:gen1-parity` passes: each changed default is intended, and each gen1 `@deprecated` member warns.
 
 ## Common problems and solutions
 

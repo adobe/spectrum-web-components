@@ -153,7 +153,10 @@ export const TOOL_SUITES = [
   },
   {
     name: 'cem-plugins',
-    paths: [/^gen2\/packages\/swc\/cem\.config/],
+    paths: [
+      /^gen2\/packages\/swc\/cem\.config/,
+      /^gen2\/packages\/swc\/scripts\//,
+    ],
     command: ['yarn', 'workspace', '@adobe/spectrum-wc', 'test:cem'],
   },
   {
@@ -600,7 +603,7 @@ function display(command) {
 }
 
 /** Builds the runner for each check. Each runner resolves with a result. */
-function runners({ changed, classification }) {
+function runners({ changed, classification, base }) {
   const c = classification;
   const lintAll = !changed || c.wholeLint;
 
@@ -727,7 +730,12 @@ function runners({ changed, classification }) {
       };
     },
 
-    validate: () => simple(['yarn', 'validate']),
+    // The API report check compares with the same base as the other checks.
+    validate: () =>
+      simple(
+        ['yarn', 'validate'],
+        base ? { env: { API_REPORT_BASE: base.sha } } : undefined
+      ),
     ai: () => simple(['yarn', 'lint:ai']),
     knip: () => simple(['yarn', 'lint:knip']),
     duplication: () => simple(['yarn', 'lint:duplication']),
@@ -853,8 +861,8 @@ function crashed(command, code, stdout, stderr) {
   };
 }
 
-async function simple(command) {
-  const { code, stdout, stderr } = await run(command);
+async function simple(command, options) {
+  const { code, stdout, stderr } = await run(command, options);
   return {
     command,
     ok: code === 0,
@@ -944,7 +952,7 @@ async function main() {
   }
   const classification = classifyFiles(files, exists);
   const plan = planChecks(options, classification);
-  const checks = runners({ changed: options.changed, classification });
+  const checks = runners({ changed: options.changed, classification, base });
 
   log(
     `${
