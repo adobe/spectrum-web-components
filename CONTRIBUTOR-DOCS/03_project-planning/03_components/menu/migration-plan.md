@@ -641,6 +641,7 @@ Planned rendering shape:
 
 - [ ] Disabled `swc-menu-item` rows expose `aria-disabled="true"` and do not run their action on Enter/Space, while remaining in the roving set. `swc-menu` already keeps disabled rows in the roving set (`skipDisabled: false`, below) — the `aria-disabled`/no-action half is `swc-menu-item`'s own ticket, not yet scheduled, so this can't be verified end-to-end until then.
 - [x] Open/close and initial/return focus satisfy the [menu button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/) — opening moves focus to the first enabled row (`FocusgroupNavigationController.refresh()` + `getActiveItem()`, deferred with `queueMicrotask`); Escape and any other close path return focus to the resolved trigger when focus was inside the menu (a11y migration ticket). The surface is also genuinely hidden when closed now ([Q24](#blockers-and-open-questions)), so this is exercisable end-to-end, not just wired.
+- [x] On a closed menu's trigger, <kbd>ArrowDown</kbd> opens on the first enabled item and <kbd>ArrowUp</kbd> on the last. If every item is disabled, focus lands on the item at that edge. An empty menu leaves focus on the trigger. Modified arrow keys, `aria-disabled` triggers, and keys the app already handled are ignored.
 - [x] In-menu navigation (arrow keys, Home, End) uses `FocusgroupNavigationController` configured `direction: 'vertical'`, `wrap: true` (decided — override the controller's `false` default), `skipDisabled: false` (controller default, matches [B7](#must-ship)); not `aria-activedescendant` — see [Behavioral semantics](#behavioral-semantics) (a11y migration ticket). Exercised in Storybook today via placeholder `<swc-menu-item role="menuitem">` tags, since `swc-menu-item` itself doesn't exist yet.
 - [ ] Printable character navigation is consistent between top-level and submenu lists ([A7](#deferred-to-later-phases)) — shipped for the top-level menu; the submenu list waits on submenus
 - [ ] 1st-gen defects in [Open gen1 issues](#open-gen1-issues) and the [a11y analysis's Jira table](./component-accessibility-specification.md#related-1st-gen-accessibility-jira) are retested or explicitly superseded — every listed defect involves links, submenus, or items, none of which exist in `swc-menu`'s Phase A surface yet, so none can be reproduced or retested until those ship
@@ -656,6 +657,7 @@ Planned rendering shape:
 #### Behavior
 
 - [x] Open/close from trigger (press); `MenuTrigger`-equivalent `trigger` modes not adopted this pass
+- [x] <kbd>ArrowDown</kbd> / <kbd>ArrowUp</kbd> on the closed trigger, including disabled items, an empty menu, and a changed or removed trigger
 - [x] Arrow key / Home / End movement via `FocusgroupNavigationController` (`direction: 'vertical'`, `wrap: true`); wrap-around at first/last item covered explicitly, not just linear movement
 - [x] Escape closes and returns focus to the trigger
 - [ ] Disabled item is focusable but not activatable — blocked on `swc-menu-item` shipping

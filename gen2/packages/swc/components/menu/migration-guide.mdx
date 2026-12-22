@@ -205,6 +205,8 @@ menu.addEventListener('swc-close', () => {
 - `<swc-menu>` does not carry `role="menu"` on its host element; it is set on the shadow-internal surface instead.
 - An item is named from its `label` slot and described from its `description` and `secondary` slots, in that order. See [step 4](#4-move-item-content-into-the-named-slots).
 - Remove any `role` attribute you set on a menu item. An item is always `role="menuitem"`, set each time it connects, so an authored value is overwritten.
+- <kbd>Arrow Down</kbd> and <kbd>Arrow Up</kbd> on the closed trigger open the
+  menu on the first or last enabled item.
 - `disabled` on an item maps to `aria-disabled="true"`, not the native attribute. Disabled items stay focusable and keep their place in arrow-key navigation, so do not rely on them being skipped.
 - Give a slotted `visual` no accessible name of its own. The label already names the row, so an icon with its own label is announced twice.
 - Do not slot buttons, links, or other focusable elements into an item. They break the roving tabindex the menu uses.

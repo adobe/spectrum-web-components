@@ -97,6 +97,28 @@ test.describe('Menu - native dismissal', () => {
     await expect(trigger).toBeFocused();
   });
 
+  for (const [key, label] of [
+    ['ArrowDown', 'Cut'],
+    ['ArrowUp', 'Paste'],
+  ] as const) {
+    test(`${key} on the trigger opens the menu on "${label}"`, async ({
+      page,
+    }) => {
+      await gotoStory(page, 'components-menu--open-and-close', 'swc-button');
+      const menu = page.locator('swc-menu');
+      const trigger = page.getByRole('button', { name: 'Edit' });
+
+      await trigger.focus();
+      await page.keyboard.press(key);
+      await expect(menu).toHaveJSProperty('open', true);
+      await expect(page.getByRole('menuitem', { name: label })).toBeFocused();
+
+      await page.keyboard.press('Escape');
+      await expect(menu).toHaveJSProperty('open', false);
+      await expect(trigger).toBeFocused();
+    });
+  }
+
   // Activating a row closes the menu and restores focus to the trigger. If
   // that happened on keydown, the rest of the same physical press (the
   // repeats, then the keyup) would land on the trigger, which activates and
