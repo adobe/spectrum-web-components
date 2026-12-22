@@ -38,7 +38,7 @@ This guide explains the TypeScript modifier keywords used in gen2 components. Ea
 **Example from Badge.base.ts:**
 
 ```ts
-// ✅ Good — VARIANTS is the same for all Badge instances
+// ✅ Good: VARIANTS is the same for all Badge instances
 static readonly VARIANTS_COLOR: readonly string[];
 ```
 
@@ -52,7 +52,7 @@ public static override get styles(): CSSResultArray {
 ```
 
 ```ts
-// ❌ Bad — variant values do not belong on each instance
+// ❌ Bad: variant values do not belong on each instance
 readonly VARIANTS_COLOR: readonly string[];
 ```
 
@@ -67,12 +67,12 @@ readonly VARIANTS_COLOR: readonly string[];
 **Example from Badge.base.ts:**
 
 ```ts
-// ✅ Good — this array should never be reassigned
+// ✅ Good, this array should never be reassigned
 static readonly VARIANTS: readonly string[];
 ```
 
 ```ts
-// ❌ Bad — missing readonly allows accidental reassignment
+// ❌ Bad: missing readonly allows accidental reassignment
 static VARIANTS: readonly string[];
 ```
 

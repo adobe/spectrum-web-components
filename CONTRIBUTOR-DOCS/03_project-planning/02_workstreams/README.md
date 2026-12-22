@@ -49,4 +49,4 @@ For more on how Workstreams (this section) and [Components](../03_components/REA
 
 - **[Component Improvements](./04_component-improvements/README.md)** - Ongoing enhancements including bug fixes, feature additions, API improvements, and refactoring.
 
-- **[1st-gen Spectrum 2 Enhancements](./05_1st-gen-spectrum-2-enhancements/README.md)** - Ongoing refinement of the `spectrum-two` theme for 1st-gen customers.
+- **gen1 Spectrum 2 Enhancements**: ongoing refinement of the `spectrum-two` theme for gen1 customers.

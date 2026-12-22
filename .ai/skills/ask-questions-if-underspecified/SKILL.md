@@ -1,6 +1,6 @@
 ---
 name: ask-questions-if-underspecified
-description: Clarify requirements before implementing. Use when serious doubts arise.
+description: Ask the minimum set of clarifying questions before you implement. Use when a request has more than one plausible interpretation, or its objective, scope, done criteria, or constraints are unclear after a quick read of the code. Not for requests a short discovery read can answer.
 ---
 
 # Ask Questions If Underspecified

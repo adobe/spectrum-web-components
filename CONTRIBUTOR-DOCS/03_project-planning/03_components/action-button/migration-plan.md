@@ -355,7 +355,7 @@ Cross-root `aria-labelledby` / `aria-describedby` and form-associated `submit` /
 
 > The 1st-gen component is a **reference only** — gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
 
 | Layer | Path | Contains |
 |---|---|---|
@@ -462,7 +462,7 @@ What `swc-action-button` adds on top of `ButtonBase`:
 - [x] Register `{ component: 'action-button' }` in the `vite-global-elements-css` plugin config (see `gen2/packages/tools/vite-global-elements-css/README.md`) to auto-generate `stylesheets/global/global-action-button.css` from the component CSS
 - [x] Add `swc-action-button` examples to the global elements docs page (alongside `swc-button`), showing native `<a>` and `<button>` usage with the generated stylesheet
 - [x] Verify RTL support (icon / label ordering)
-- [x] Pass `yarn lint:css` (property order, `no-descending-specificity`, token validation)
+- [x] Pass `yarn lint:styles` (property order, `no-descending-specificity`, token validation)
 
 ### Accessibility
 
@@ -655,7 +655,7 @@ Manual verification steps for each breaking change. Run against the component's 
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [Action button component accessibility specification](./component-accessibility-specification.md)
 - [Action button rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md)
 - [Button migration plan](../button/migration-plan.md)

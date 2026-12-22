@@ -553,7 +553,7 @@ See the [Menu component accessibility specification](./component-accessibility-s
 
 > **Separately, `.swc-Menu` uses `popover="auto"`** for native top-layer rendering and light-dismiss ([Q25](#blockers-and-open-questions)). Not a reversal of the above: Q3 only ruled out wrapping `<swc-popover>` as a component; the native `popover` attribute on `swc-menu`'s own surface is unrelated.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core/SWC split.
 
 | Layer | Path | Contains |
 | --- | --- | --- |
@@ -764,7 +764,7 @@ Ruben's original concern: carrying the `label` property forward unchanged as "ac
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md) — the Popover row reads blank despite Popover having shipped ([PR #6356](https://github.com/adobe/spectrum-web-components/pull/6356)); this appears to be a stale-table bug independent of Menu (see [Review](#review))
 - [Menu component accessibility specification](./component-accessibility-specification.md)
 - [Menu migration roadmap (rendering and styling)](./rendering-and-styling-migration-analysis.md)
@@ -793,7 +793,7 @@ Ruben's original concern: carrying the `label` property forward unchanged as "ac
 - [React Spectrum Menu — Content](https://react-spectrum.adobe.com/Menu#content) and [Slots](https://react-spectrum.adobe.com/Menu#slots) — basic `MenuItem` anatomy (icon/image, label, description, keyboard shortcut); source for the Phase A content-scope cross-check above
 - [`FocusgroupNavigationController` docs](../../../../gen2/packages/core/controllers/focusgroup-navigation-controller/focusgroup-navigation-controller.mdx) — roving-tabindex mechanics, options (`direction`, `wrap`, `memory`, `skipDisabled`, `pageStep`), and the `focusFirstItemByTextPrefix`/`setActiveItem` API; source for the concrete Phase A keyboard-navigation config in [Behavioral semantics](#behavioral-semantics)
 - [Spectrum CSS — `spectrum-two` branch](https://github.com/adobe/spectrum-css/tree/spectrum-two) — S2 styling source of truth; **not yet reviewed against a sibling checkout for this plan** — component-specific path to confirm once available (see [Setup](#setup)); this is a known gap given spectrum-css is Source Priority #3 for both API and visual decisions
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - [WAI-ARIA APG: Menu button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/)
 - [spectrum-web-components PR #6129 — Focusgroup navigation controller](https://github.com/adobe/spectrum-web-components/pull/6129) (merged 2026-04-16; already shipped)
 - [spectrum-web-components PR #6356 — gen2 Popover migration](https://github.com/adobe/spectrum-web-components/pull/6356) (merged 2026-07-14)

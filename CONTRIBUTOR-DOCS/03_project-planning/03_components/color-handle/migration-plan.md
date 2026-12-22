@@ -296,7 +296,7 @@ Initial expectation for Color Handle is a small reviewed set (likely none at lau
 
 > The 1st-gen component is a **reference only**; gen2 is built independently. Neither generation imports from the other.
 
-Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration) as the concrete pattern for the core/SWC split, and the already-migrated `color-loupe` as the closest sibling example.
+Follow the [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration) as the concrete pattern for the core/SWC split, and the already-migrated `color-loupe` as the closest sibling example.
 
 | Layer    | Path                                              | Contains |
 | -------- | ------------------------------------------------- | -------- |
@@ -450,7 +450,7 @@ During drafting, this section tracks active blockers and open questions. In the 
 
 ## References
 
-- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md)
+- [Washing machine workflow](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md)
 - [gen2 migration status table](../../02_workstreams/02_gen2-component-migration/01_status.md)
 - [Component accessibility specification](./component-accessibility-specification.md): present; includes the full adaptive dual-border algorithm (RSP-2021, SDS-16402).
 - [Rendering and styling migration analysis](./rendering-and-styling-migration-analysis.md): present but currently a stub ("full analysis in progress"); expand before Phase 5.
@@ -464,7 +464,7 @@ During drafting, this section tracks active blockers and open questions. In the 
 - [React Spectrum S2 ColorHandle](https://react-spectrum.adobe.com/): confirm whether a distinct ColorHandle primitive page exists; it is typically internal to ColorArea/ColorSlider/ColorWheel.
 - [Spectrum CSS `colorhandle` on `spectrum-two`](https://github.com/adobe/spectrum-css/blob/spectrum-two/components/colorhandle/index.css): S2 styling source of truth (sibling checkout at `../spectrum-css`, not `/dist`).
 - Figma: **`S2 / Web (Desktop scale)`**, Color Handle (Published; updated Jun 4 2025, Miruna S.). Properties: `State` (Default/Disabled), `Show handle fill` (default True), `Show color loupe` (default False). Note: outer border not included in handle size.
-- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#reference-badge-migration)
+- [Badge migration reference](../../02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/README.md#reference-badge-migration)
 - SWC-2295: adaptive white-first border contrast for WCAG 1.4.11 (drives B6/B4).
 - SWC-1134: prior color-handle non-text-contrast exception, **superseded** by SWC-2295.
 - Epic: SWC-2137 - Color Handle epic

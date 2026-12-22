@@ -15,7 +15,7 @@
 - [@property()](#property)
 - [@query()](#query)
 - [@queryAssignedNodes()](#queryassignednodes)
-- [Decorators not yet used in gen2](#decorators-not-yet-used-in-gen2)
+- [Other decorators](#other-decorators)
     - [@state()](#state)
     - [@queryAll()](#queryall)
     - [@queryAsync()](#queryasync)
@@ -33,16 +33,18 @@ For more on Lit decorators, see the [Lit decorators documentation](https://lit.d
 
 ## Usage summary
 
-| Decorator | Used in gen2 | Files | Purpose |
-|-----------|-----------------|-------|---------|
-| `@property()` | Yes | 11 | Reactive properties that trigger re-renders |
-| `@query()` | Yes | 1 | Query a shadow root element |
-| `@queryAssignedNodes()` | Yes | 1 | Query nodes assigned to a slot |
-| `@state()` | No | 0 | Internal reactive state |
-| `@queryAll()` | No | 0 | Query all matching shadow root elements |
-| `@queryAsync()` | No | 0 | Query with updateComplete promise |
-| `@queryAssignedElements()` | No | 0 | Query elements assigned to a slot |
-| `@eventOptions()` | No | 0 | Event listener options |
+| Decorator | Used in gen2 | Purpose |
+|-----------|--------------|---------|
+| `@property()` | Yes | Reactive properties that trigger re-renders |
+| `@state()` | Yes | Internal reactive state |
+| `@query()` | Yes | Query a shadow root element |
+| `@queryAll()` | Yes | Query all matching shadow root elements |
+| `@queryAssignedNodes()` | Yes | Query nodes assigned to a slot |
+| `@queryAssignedElements()` | Yes | Query elements assigned to a slot |
+| `@queryAsync()` | No | Query with updateComplete promise |
+| `@eventOptions()` | No | Event listener options |
+
+Run `rg "@<decorator>\(" gen2/packages` for current usage; this table doesn't track counts.
 
 ## @property()
 
@@ -175,21 +177,17 @@ import { property, queryAssignedNodes } from 'lit/decorators.js';
 | `slot` | `string` | `''` (default slot) | Which slot to query |
 | `flatten` | `boolean` | `false` | Whether to flatten nested slots |
 
-**Example from ObserveSlotText mixin:**
+**Example from ResponseStatus.ts:**
 
 ```ts
-@queryAssignedNodes({
-  slot: slotName,
-  flatten: true,
-})
-private [assignedNodesList]!: NodeListOf<HTMLElement>;
+@queryAssignedNodes({ slot: 'label', flatten: true })
 ```
 
 This queries the nodes assigned to the specified slot and flattens nested slots. Use this when you need to observe or react to slotted content.
 
-## Decorators not yet used in gen2
+## Other decorators
 
-The following Lit decorators are available but not currently used in gen2 components. They are documented here so contributors know they exist.
+The following Lit decorators are less common in gen2. `@queryAsync()` and `@eventOptions()` aren't used yet.
 
 ### @state()
 
@@ -230,11 +228,13 @@ private dialog!: Promise<HTMLDialogElement>;
 
 Like `@queryAssignedNodes()`, but only returns **elements** (not text nodes). Also supports a `selector` option to filter by CSS selector.
 
+**Example from ButtonGroup.base.ts:**
+
 ```ts
 import { queryAssignedElements } from 'lit/decorators.js';
 
-@queryAssignedElements({ slot: 'icon' })
-private icons!: Array<HTMLElement>;
+@queryAssignedElements({ flatten: true })
+private buttons!: ButtonBase[];
 ```
 
 ### @eventOptions()

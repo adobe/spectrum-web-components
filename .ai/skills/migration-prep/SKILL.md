@@ -5,7 +5,7 @@ description: Phase 1 of 1st-gen to gen2 component migration. Use to understand t
 
 # Migration prep (Phase 1)
 
-[Phase 1](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/README.md) of the 1st-gen → gen2 component migration. The goal is to thoroughly understand the component and produce a written migration plan—covering API surface, breaking changes, file layout, and naming decisions—before any code is moved or refactored.
+Phase 1 of the gen1 → gen2 component migration. The goal is to thoroughly understand the component and produce a written migration plan (covering API surface, breaking changes, file layout, and naming decisions) before any code is moved or refactored.
 
 ## Mindset
 
@@ -55,7 +55,7 @@ Prompt the user to ensure they have checked out `spectrum-css` at `spectrum-two`
 
 Review these sources before filling out the plan:
 
-- The Phase 1 workflow guidance in **[Phase 1: Preparation](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#phase-1-preparation)**
+- The Phase 1 workflow guidance in **[Phase 1: Preparation](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/01_phase-1-preparation.md)**
 - The gen2 migration status table in `CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/01_status.md`
 - The component's rendering and styling analysis doc in `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/`
 - The component accessibility specification in `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/`, if available
@@ -91,7 +91,7 @@ Use the status table, existing component analyses, and source relationships to m
 
 Do not jump straight to in-scope work without first inventorying what exists today or is expected in gen2.
 
-Treat the component accessibility specification as a separate-workstream input. If it is missing, do not create it as part of `migration-prep`. Instead, ask the user to provide the existing analysis, or proceed only with clearly provisional accessibility-dependent notes if the user explicitly wants that.
+The component accessibility specification is a separate document with its own review. It comes before the plan. If it is missing, it is written first with the `component-accessibility-specification` skill, as a separate step (a separate agent or session), and then planning continues. Don't write accessibility analysis inline in the plan. Proceed without the specification only if the user explicitly asks for a provisional plan, and mark every accessibility-dependent item as provisional.
 
 ### Generating a table of open gen1 issues
 
@@ -141,7 +141,7 @@ If a critical input is missing:
 - Offer a concrete fallback the user can provide immediately
 - Continue only with clearly labeled provisional scaffolding, not with a review-ready recommendation
 
-Do not resolve a missing component accessibility specification by running the component-accessibility-specification skill from within this skill. That analysis belongs to a separate workstream and review path.
+A missing accessibility specification is written first, as a separate step, with the `component-accessibility-specification` skill. Don't fold it into this skill's output.
 
 ## Critical missing-input handling
 
@@ -209,26 +209,29 @@ If you want to proceed provisionally instead, tell me that explicitly and I’ll
 For component accessibility specifications specifically:
 
 - ask the user to provide the existing component accessibility specification if it exists
-- otherwise ask whether they want to pause until that separate workstream is completed, or proceed with accessibility-dependent recommendations explicitly marked as provisional
+- otherwise recommend writing it first with the `component-accessibility-specification` skill as a separate step, then resuming this plan; proceed provisionally only if the user explicitly chooses that
 
-Do not generate that analysis inside `migration-prep`.
+Don't write the specification inside the migration plan.
 
 ## Source priority
 
-If there are inconsistencies, use category-specific source priority and make explicit in the plan where the recommendation comes from if it introduces a rename, deprecation, or breaking change.
+This is the single source-priority order for migration planning and review. Other skills and agents refer to it. If sources disagree, use the order for the category, and record in the plan which source a rename, deprecation, or breaking change comes from.
 
 For API naming, behavior, and migration ergonomics:
 
-1. React implementation
-2. Figma visual spec
-3. `spectrum-css` at `spectrum-two` branch component CSS and the render found in `[component]/stories/template`
-4. 1st-gen implementation
+1. Repository conventions and family consistency: existing gen2 components in the same family, the [forms strategy naming table](../../../CONTRIBUTOR-DOCS/03_project-planning/05_strategies/forms-strategy-rfc.md#4-naming-table) for form fields, and the TypeScript style guide
+2. React Spectrum implementation
+3. Figma visual spec
+4. `spectrum-css` at the `spectrum-two` branch: component CSS and the render in `[component]/stories/template`
+5. gen1 implementation
+
+For accessibility semantics (roles, names, keyboard, focus): the component accessibility specification, which applies the APG and WCAG, wins over every other source.
 
 For visual decisions and supported presentation modes:
 
 1. Figma visual spec
-2. React implementation
-3. `spectrum-css` at `spectrum-two` branch component CSS and the render found in `[component]/stories/template`
+2. React Spectrum implementation
+3. `spectrum-css` at the `spectrum-two` branch: component CSS and the render in `[component]/stories/template`
 4. 1st-gen implementation
 
 If a required source is missing, call that out in the plan and add it to blockers or prerequisites. Links to most sources are available in "References" in the plan template.
@@ -352,7 +355,7 @@ Example resume hooks:
 
 ## Workflow
 
-1. Follow **[Phase 1: Preparation](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow.md#phase-1-preparation)** in the washing machine workflow doc.
+1. Follow **[Phase 1: Preparation](../../../CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/02_step-by-step/01_washing-machine-workflow/01_phase-1-preparation.md)** in the washing machine workflow doc.
 2. Gather the required inputs listed above before drafting.
 3. Copy [assets/migration-prep-template.md](assets/migration-prep-template.md) to the component's `migration-plan.md`.
 4. Resolve the component's actual repo naming before finalizing links and paths. Prefer existing repo paths over the user's phrasing.

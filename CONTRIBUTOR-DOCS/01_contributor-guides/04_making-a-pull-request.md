@@ -182,6 +182,15 @@ As a PR author, you can use these labels to communicate the status of your pull 
 - `Status: Addressing feedback`: PR owner is addressing review comments. 
 - `Component: [Name]`: PR affects this component
 
+#### Visual regression labels
+
+Chromatic visual regression tests don't run on a pull request until it has one of these labels:
+
+- `run_vrt`: run Chromatic. Add it to every gen2 PR that can change how something looks: component CSS, `render()` templates, tokens, stories, or VRT stories.
+- `skip_vrt`: mark the Chromatic checks as passed without building. Use it only for PRs with no visual change, such as docs-only or tooling-only PRs. If a PR has both labels, `run_vrt` wins.
+
+Without either label the Chromatic job doesn't run, so the PR gets no visual review. See [Visual regression testing](../02_style-guide/04_testing/04_visual-regresssion-testing.md#chromatic-labels).
+
 For a complete list of labels and their meanings, including reviewer-specific labels, see [Participating in PR reviews](05_participating-in-pr-reviews.md#labels-and-their-meanings).
 
 ---

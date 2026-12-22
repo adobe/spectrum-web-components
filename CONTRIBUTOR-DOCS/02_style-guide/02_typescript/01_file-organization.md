@@ -131,7 +131,9 @@ import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils.js';
 
 // Group 4: Relative imports
 import {
+  BADGE_VALID_SIZES,
   BADGE_VARIANTS_SEMANTIC,
+  type BadgeSize,
   type BadgeVariant,
   FIXED_VALUES,
   type FixedValues,
@@ -239,7 +241,7 @@ The SWC barrel, `swc/components/badge.ts`, re-exports the concrete class. It doe
 export * from './badge/Badge.js';
 ```
 
-For more on type file patterns (naming, structure, S1/S2 split), see [Component types](08_component-types.md).
+For more on type file patterns (naming, structure, derived types), see [Component types](08_component-types.md).
 
 ## Element registration
 

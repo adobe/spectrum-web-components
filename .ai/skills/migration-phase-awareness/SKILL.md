@@ -22,13 +22,13 @@ Apply any time:
 
 ## Before declaring a phase complete
 
-Before ending a response that declares a migration phase complete, verify against two sources and perform two updates:
+Before ending a response that declares a migration phase complete:
 
-1. **Phase skill quality gate** — every checklist item in the active skill's quality gate section
-2. **Migration plan** — read `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-plan.md` and verify that the work done in this phase matches what the plan specifies for it. If the plan is missing, note that as a risk. If the implementation drifted from the plan, call it out explicitly — do not silently accept drift.
-3. **Migration plan checklist** — update the plan's checklist for the current phase: mark every completed item `[x]`, fill in any "to be determined" values that were resolved, and leave incomplete items unchecked with a note. The checklist is the per-component record that this phase was done and what was produced — keep it current.
-4. **Consistency pass** — the checks described in `.ai/skills/consistency-pass/SKILL.md` have been run on files changed in this phase, or are explicitly deferred and noted in the checkpoint
-5. **Status table** — update `CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/01_status.md` to reflect the completed phase for this component
+1. **Quality gate:** every item in the quality gate on the phase page linked from the active phase skill.
+2. **Migration plan:** read `CONTRIBUTOR-DOCS/03_project-planning/03_components/[component]/migration-plan.md` and verify that the work matches what the plan specifies for this phase. If the plan is missing, note that as a risk. Call out drift explicitly; follow the [migration plan contract](../migration-prep/references/migration-plan-contract.md).
+3. **Plan checklist:** mark completed items for this phase `[x]`, fill in resolved "to be determined" values, and leave incomplete items unchecked with a note. Changing a plan decision is different: do it only after the user confirms.
+4. **Conformance:** from Phase 3 on, run the `conformance` skill on the files changed in this phase, or record in the checkpoint why it is deferred.
+5. **Status table:** in Phase 8, update `CONTRIBUTOR-DOCS/03_project-planning/02_workstreams/02_gen2-component-migration/01_status.md` to reflect the completed phases.
 
 Do not silently skip incomplete items. If something cannot be completed, say so and record it in the checkpoint.
 
@@ -42,7 +42,7 @@ When you complete a migration phase, end your response with a Migration Checkpoi
 Phase completed: [N] — [Phase Name]
 Next phase: [N+1] — [Phase Name] (invoke `migration-[skill]`)
 Plan checklist: [updated | not updated — reason]
-Consistency pass: [done | not yet run | deferred — reason]
+Conformance: [done | not yet run | deferred: reason]
 Phase blockers: [items from this phase that are incomplete or at risk; "none" if clean — do not include future-phase concerns]
 ---
 ```
@@ -61,16 +61,15 @@ Use the name of the skill that was active when the drift occurred. This gives th
 
 ## The phase sequence for reference
 
-| Phase | Skill                   |
-| ----- | ----------------------- |
-| 1     | migration-prep          |
-| 2     | migration-setup         |
-| 3     | migration-api           |
-| 4     | migration-a11y          |
-| 5     | migration-styling       |
-| 6     | migration-testing       |
-| —     | migration-conformance   |
-| 7     | migration-documentation |
-| 8     | migration-review        |
+| Phase | Skill                               |
+| ----- | ----------------------------------- |
+| 1     | migration-prep                      |
+| 2     | migration-setup                     |
+| 3     | migration-api                       |
+| 4     | migration-a11y                      |
+| 5     | migration-styling                   |
+| 6     | migration-testing, then conformance |
+| 7     | migration-documentation             |
+| 8     | migration-review                    |
 
-The conformance sub-task runs after Phase 6 and before Phase 7. It is not optional — if it was skipped, note it in the checkpoint.
+The conformance pass is the last step of Phase 6, before Phase 7 starts. It is not optional; if it was skipped, note it in the checkpoint.

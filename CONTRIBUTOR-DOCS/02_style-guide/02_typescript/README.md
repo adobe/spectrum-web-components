@@ -56,7 +56,7 @@ The guides are written for both human contributors and AI agents. They use simpl
 - **[Property patterns](05_property-patterns.md)** — Property ordering, reactive property decorators, and when to use custom getters/setters vs Lit defaults.
 - **[Method patterns](06_method-patterns.md)** — Method ordering, lifecycle method names, event handler naming, ARIA role assignment, and the `override` keyword.
 - **[JSDoc standards](07_jsdoc-standards.md)** — When JSDoc is required, what to include, and how to use tags like `@internal`, `@attribute`, `@slot`, `@element`, and `@example`.
-- **[Component types](08_component-types.md)** — Patterns for `*.types.ts` files: constant arrays, type derivation, S1/S2 split, naming, and removal strategy.
+- **[Component types](08_component-types.md)**: Patterns for `*.types.ts` files: constant arrays, type derivation, and naming.
 - **[Rendering patterns](09_rendering-patterns.md)** — Helper functions, inline SVG, size transformations, and classMap patterns.
 - **[Naming conventions](10_naming-conventions.md)** — Rules for class names, property names, method names, type names, constant names, CSS class names, and file names.
 - **[Base class vs concrete class](11_base-vs-concrete.md)** — What belongs in core (base) vs SWC (concrete) and how to decide.

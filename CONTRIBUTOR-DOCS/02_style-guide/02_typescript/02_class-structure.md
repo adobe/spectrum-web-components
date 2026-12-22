@@ -16,6 +16,7 @@
 - [Base class (core)](#base-class-core)
     - [Section: API TO OVERRIDE](#section-api-to-override)
     - [Section: SHARED API](#section-shared-api)
+    - [Section: CONTROLLERS](#section-controllers)
     - [Section: IMPLEMENTATION](#section-implementation)
 - [Concrete class (SWC)](#concrete-class-swc)
     - [Section: API OVERRIDES](#section-api-overrides)
@@ -32,7 +33,7 @@ This guide explains how to organize a component class in gen2. Every component h
 
 ## Overview
 
-The base class holds behavior and API. The concrete class holds styles, rendering, and anything specific to the visual layer. This separation keeps logic testable and reusable independently of rendering.
+The base class holds behavior and the public API. The concrete class holds styles and rendering. This separation keeps logic testable and reusable independently of rendering.
 
 > **Reference implementation:** [Badge.base.ts](../../../gen2/packages/core/components/badge/Badge.base.ts) (base) and [Badge.ts](../../../gen2/packages/swc/components/badge/Badge.ts) (concrete).
 
@@ -41,28 +42,29 @@ The base class holds behavior and API. The concrete class holds styles, renderin
 | Class | Package | Location | Purpose |
 |-------|---------|----------|---------|
 | Base (abstract) | core | `core/components/<name>/Component.base.ts` | Behavior, validation, and API |
-| Concrete | swc | `swc/components/<name>/Component.ts` | Styles, rendering, and gen2 API |
+| Concrete | swc | `swc/components/<name>/Component.ts` | Styles and rendering |
 
 The base class is `abstract`. You cannot create an instance of it directly. The concrete class extends the base and provides everything needed to render the component.
 
 ## Base class (core)
 
-The base class is organized into up to three sections:
+The base class holds the component's whole public API, including properties that are new in Spectrum 2. Core is gen2-only, so there is no 1st-gen or Spectrum 1 value set to keep out of it. The base class is organized into up to four sections:
 
 ```text
-API TO OVERRIDE    → Properties and statics that subclasses must set
-SHARED API         → Properties and constants used by all concrete classes
+API TO OVERRIDE    → Statics and properties that a subclass sets or narrows
+SHARED API         → Public properties and constants
+CONTROLLERS        → Reactive controllers the base attaches
 IMPLEMENTATION     → Lifecycle methods, validation, and internal logic
 ```
 
 ### Section: API TO OVERRIDE
 
-This section holds properties and static members that each concrete class **must** override. The base class declares them but does not set their final values — concrete classes provide the actual values.
+This section holds static members and properties that each concrete class sets or narrows. The base class declares them; the concrete class provides the values.
 
 **What goes here:**
 
-- Static readonly arrays that vary by generation (e.g. `VARIANTS`, `VARIANTS_COLOR`, `STATIC_COLORS`)
-- Properties whose valid values differ between S1 and S2 (e.g. `variant`)
+- Static readonly arrays of valid values (for example `VARIANTS`, `VARIANTS_COLOR`, `STATIC_COLORS`)
+- Properties whose type a subclass may narrow (for example `variant`)
 
 **Example from Badge.base.ts:**
 
@@ -81,8 +83,11 @@ static readonly VARIANTS_COLOR: readonly string[];
  */
 static readonly VARIANTS: readonly string[];
 
+/**
+ * The variant of the badge.
+ */
 @property({ type: String, reflect: true })
-public variant: BadgeVariant = 'informative';
+public variant: BadgeVariant = 'neutral';
 ```
 
 **Example from Asset.base.ts:**
@@ -100,13 +105,13 @@ static readonly VARIANTS: readonly AssetVariant[] = ASSET_VARIANTS;
 
 ### Section: SHARED API
 
-This section holds properties, constants, and getters that are the **same** across all generations. They do not need to be overridden.
+This section holds the public properties, constants, and getters that no subclass needs to change.
 
 **What goes here:**
 
-- Static constants that are the same in S1 and S2 (e.g. `FIXED_VALUES`, `VARIANTS_SEMANTIC`)
-- Properties that are shared and not generation-specific (e.g. `fixed`, `indeterminate`, `label`, `progress`)
-- Getters with backing fields (e.g. the `fixed` getter/setter with `_fixed`)
+- Static constants (for example `FIXED_VALUES`, `VARIANTS_SEMANTIC`)
+- Public properties, including properties that are new in Spectrum 2 (for example `fixed`, `subtle`, `outline`, `indeterminate`, `label`, `progress`)
+- Getters with backing fields
 
 **Example from Badge.base.ts:**
 
@@ -123,18 +128,26 @@ static readonly FIXED_VALUES: readonly string[] = FIXED_VALUES;
 /**
  * @internal
  */
-static readonly VARIANTS_SEMANTIC: readonly string[] = BADGE_VARIANTS_SEMANTIC;
+static readonly VARIANTS_SEMANTIC: readonly string[] =
+  BADGE_VARIANTS_SEMANTIC;
 
-@property({ reflect: true })
-public get fixed(): FixedValues | undefined {
-  return this._fixed;
-}
+/**
+ * The fixed position of the badge.
+ */
+@property({ type: String, reflect: true })
+public fixed?: FixedValues;
 
-public set fixed(fixed: FixedValues | undefined) {
-  // ...custom setter logic...
-}
+/**
+ * Whether the badge is subtle.
+ */
+@property({ type: Boolean, reflect: true })
+public subtle: boolean = false;
 
-private _fixed?: FixedValues;
+/**
+ * Whether the badge is outlined. Can only be used with semantic variants.
+ */
+@property({ type: Boolean, reflect: true })
+public outline: boolean = false;
 ```
 
 **Example from ProgressCircle.base.ts:**
@@ -154,15 +167,37 @@ public label = '';
 public progress = 0;
 ```
 
+### Section: CONTROLLERS
+
+This section holds the reactive controllers the base class attaches, as `protected` instance fields.
+
+**Example from Badge.base.ts:**
+
+```ts
+// ──────────────────────
+//     CONTROLLERS
+// ──────────────────────
+
+/**
+ * @internal
+ */
+protected slotPresence = new SlotPresenceController(this, '[slot="icon"]');
+
+/**
+ * @internal
+ */
+protected slotText = new SlotTextController(this);
+```
+
 ### Section: IMPLEMENTATION
 
 This section holds lifecycle methods, validation logic, internal getters, and private helpers. Nothing in this section is part of the public API.
 
 **What goes here:**
 
-- Protected getters used by rendering (e.g. `hasIcon`)
-- Lifecycle overrides (e.g. `update`, `firstUpdated`, `updated`)
-- Validation logic (e.g. checking `variant` against `VARIANTS`)
+- Protected getters used by rendering (for example `hasIcon`)
+- Lifecycle overrides (for example `update`, `firstUpdated`, `updated`)
+- Validation logic (for example checking `variant` against `VARIANTS`)
 - Private helper methods
 - `@query` decorated properties
 
@@ -177,17 +212,23 @@ This section holds lifecycle methods, validation logic, internal getters, and pr
  * @internal Used for rendering gap when the badge has an icon.
  */
 protected get hasIcon(): boolean {
-  return this.slotContentIsPresent;
+  return this.slotPresence.isPresent;
 }
 
 protected override update(changedProperties: PropertyValues): void {
-  // variant validation via validateEnum, before super.update so it runs before render
+  const constructor = this.constructor as typeof BadgeBase;
   validateEnum(this, {
     prop: 'variant',
     value: this.variant,
-    valid: BadgeBase.VARIANTS,
+    valid: constructor.VARIANTS,
     url: '…',
   });
+  warnIf(
+    this,
+    this.outline && !constructor.VARIANTS_SEMANTIC.includes(this.variant),
+    `<${this.localName}> element only supports the outline styling if the variant is a semantic color variant.`,
+    '…'
+  );
   super.update(changedProperties);
 }
 ```
@@ -197,8 +238,8 @@ protected override update(changedProperties: PropertyValues): void {
 The concrete class is organized into up to three sections:
 
 ```text
-API OVERRIDES         → Values for properties declared in the base
-API ADDITIONS         → New properties only in this generation (optional)
+API OVERRIDES         → Values for statics or properties declared in the base
+API ADDITIONS         → Visual properties only this class has, when its base is shared
 RENDERING & STYLING   → Styles and the render method
 ```
 
@@ -206,7 +247,7 @@ The static `tagName` comes first, above the first section separator, followed by
 
 ### Section: API OVERRIDES
 
-This section sets the values that the base class declared in `API TO OVERRIDE`. It uses the `override` keyword.
+This section sets or narrows the values that the base class declared in `API TO OVERRIDE`. It uses the `override` keyword.
 
 **What goes here:**
 
@@ -238,18 +279,16 @@ static override readonly VARIANTS = BADGE_VARIANTS;
 static override readonly VALID_SIZES = BADGE_VALID_SIZES;
 
 @property({ type: String, reflect: true })
-public override variant: BadgeVariant = 'informative';
+public override variant: BadgeVariant = 'neutral';
 ```
 
 ### Section: API ADDITIONS
 
-This section holds properties that exist **only** in this generation. They are not declared in the base class. Use this section when gen2 introduces new features that 1st-gen does not have.
+This section holds visual properties that only this concrete class has, when other components extend the same base class. For example, `ButtonBase` is shared by Button, Close Button, and other button-like components, so `Button` adds `variant`, `fill-style`, and `static-color` here instead of putting them on the shared base.
 
-**What goes here:**
+Being new in Spectrum 2 is not a reason to put a property here. If the base class belongs to this component only, put the property in the base class. Don't add a `@todo` to move a property to the base class "once gen1 is removed"; core doesn't depend on gen1.
 
-- New properties specific to S2 (e.g. `subtle`, `outline`)
-
-**Example from Badge.ts:**
+**Example from Button.ts:**
 
 ```ts
 // ───────────────────
@@ -257,25 +296,13 @@ This section holds properties that exist **only** in this generation. They are n
 // ───────────────────
 
 /**
- * Whether the badge is subtle.
- *
- * @todo This can be moved to the base class once we are no longer maintaining 1st-gen.
+ * The visual variant of the button.
  */
-@property({ type: Boolean, reflect: true })
-public subtle: boolean = false;
-
-/**
- * Whether the badge is outlined.
- *
- * Can only be used with semantic variants.
- *
- * @todo This can be moved to the base class once we are no longer maintaining 1st-gen.
- */
-@property({ type: Boolean, reflect: true })
-public outline: boolean = false;
+@property({ type: String, reflect: true })
+public variant: ButtonVariant = 'primary';
 ```
 
-Not every component has this section. If there are no generation-specific additions, omit it. For example, Status Light and Progress Circle do not have an `API ADDITIONS` section.
+Most concrete classes don't have this section. Badge, Status Light, and Progress Circle don't.
 
 ### Section: RENDERING and STYLING
 
@@ -345,6 +372,7 @@ Rules:
 |---------|-------------------|
 | `API TO OVERRIDE` | 25 |
 | `SHARED API` | 18 |
+| `CONTROLLERS` | 22 |
 | `IMPLEMENTATION` | 22 |
 | `API OVERRIDES` | 20 |
 | `API ADDITIONS` | 19 |
@@ -384,12 +412,12 @@ Rules:
 //     API TO OVERRIDE
 // ─────────────────────────
 
-// ❌ Bad — uses dashes instead of box-drawing characters
+// ❌ Bad: uses dashes instead of box-drawing characters
 // -------------------------
 //     API TO OVERRIDE
 // -------------------------
 
-// ❌ Bad — uses a different comment style
+// ❌ Bad: uses a different comment style
 /* ======================== */
 /*     API TO OVERRIDE      */
 /* ======================== */
@@ -401,11 +429,12 @@ Not every component needs all sections. Omit a section if it would be empty.
 
 | Section | When to include |
 |---------|----------------|
-| `API TO OVERRIDE` | The base has properties that differ between S1 and S2 |
-| `SHARED API` | The base has shared properties beyond what mixins provide |
+| `API TO OVERRIDE` | The base has statics or properties that a subclass sets or narrows |
+| `SHARED API` | The base has public properties beyond what mixins provide |
+| `CONTROLLERS` | The base attaches reactive controllers |
 | `IMPLEMENTATION` | The base has lifecycle methods, validation, or helpers |
-| `API OVERRIDES` | The concrete class overrides anything from the base |
-| `API ADDITIONS` | The concrete class adds generation-specific properties |
+| `API OVERRIDES` | The concrete class sets or narrows something from the base |
+| `API ADDITIONS` | The concrete class adds visual properties on top of a shared base |
 | `RENDERING & STYLING` | Always (every concrete class renders) |
 
 For example, the Divider base class is simple enough that it does not use section separators. The Asset concrete class only has `RENDERING & STYLING` because it has no API overrides or additions.
