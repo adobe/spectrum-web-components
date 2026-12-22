@@ -1,0 +1,92 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+:host {
+  display: block;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:host([hidden]) {
+  display: none;
+}
+
+.swc-MenuSection-header {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: var(--swc-menu-section-header-min-block-size, token("base-height-medium"));
+  padding-block: var(--swc-menu-section-header-padding-block, token("base-padding-vertical-medium"));
+  padding-inline: var(--swc-menu-section-header-padding-inline, var(--swc-menu-item-padding-inline, token("base-padding-horizontal-medium")));
+  user-select: none;
+}
+
+.swc-MenuSection-header[hidden],
+.swc-MenuSection-label[hidden],
+.swc-MenuSection-description[hidden] {
+  display: none;
+}
+
+.swc-MenuSection-label {
+  font-size: var(--swc-menu-section-label-font-size, token("font-size-100"));
+  font-weight: var(--swc-menu-section-label-font-weight, token("bold-font-weight"));
+  line-height: var(--swc-menu-section-label-line-height, token("line-height-font-size-100"));
+  color: var(--swc-menu-section-label-color, token("neutral-content-color-default"));
+  overflow-wrap: break-word;
+}
+
+.swc-MenuSection-description {
+  margin-block-start: var(--swc-menu-section-text-gap, token("text-gap-medium"));
+  font-size: var(--swc-menu-section-description-font-size, token("font-size-75"));
+  line-height: var(--swc-menu-section-description-line-height, token("line-height-font-size-75"));
+  color: var(--swc-menu-section-description-color, token("neutral-subdued-content-color-default"));
+  overflow-wrap: break-word;
+}
+
+/* When only a description is slotted without a label, avoid leading top gap. */
+.swc-MenuSection-label[hidden] + .swc-MenuSection-description {
+  margin-block-start: 0;
+}
+
+/* ── Sizes ───────────────────────────────────────── */
+
+:host([size="s"]) {
+  --swc-menu-section-header-min-block-size: token("base-height-small");
+  --swc-menu-section-header-padding-block: token("base-padding-vertical-small");
+  --swc-menu-section-label-font-size: token("font-size-75");
+  --swc-menu-section-label-line-height: token("line-height-font-size-75");
+  --swc-menu-section-description-font-size: token("font-size-50");
+  --swc-menu-section-description-line-height: token("line-height-font-size-50");
+  --swc-menu-section-text-gap: token("text-gap-small");
+}
+
+:host([size="l"]) {
+  --swc-menu-section-header-min-block-size: token("base-height-large");
+  --swc-menu-section-header-padding-block: token("base-padding-vertical-large");
+  --swc-menu-section-label-font-size: token("font-size-200");
+  --swc-menu-section-label-line-height: token("line-height-font-size-200");
+  --swc-menu-section-description-font-size: token("font-size-100");
+  --swc-menu-section-description-line-height: token("line-height-font-size-100");
+  --swc-menu-section-text-gap: token("text-gap-large");
+}
+
+:host([size="xl"]) {
+  --swc-menu-section-header-min-block-size: token("base-height-extra-large");
+  --swc-menu-section-header-padding-block: token("base-padding-vertical-extra-large");
+  --swc-menu-section-label-font-size: token("font-size-300");
+  --swc-menu-section-label-line-height: token("line-height-font-size-300");
+  --swc-menu-section-description-font-size: token("font-size-200");
+  --swc-menu-section-description-line-height: token("line-height-font-size-200");
+  --swc-menu-section-text-gap: token("text-gap-extra-large");
+}

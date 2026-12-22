@@ -37,10 +37,12 @@ import {
 } from '@adobe/spectrum-wc-core/utils.js';
 
 import { isMenuActivationKey } from '../menu-item/MenuItem.base.js';
+import { MENU_SECTION_SLOTCHANGE_EVENT } from '../menu-section/MenuSection.base.js';
 import {
   MENU_ALLOWED_CHILDREN,
   MENU_ITEM_TAGS,
   MENU_PLACEMENTS,
+  MENU_SECTION_TAG,
   MENU_VALID_SIZES,
   type MenuActivationInput,
   type MenuPlacement,
@@ -139,10 +141,24 @@ export const shouldCloseOnActivate = (
   return true;
 };
 
-const MENU_ITEM_SELECTOR = MENU_ITEM_TAGS.join(', ');
-const MENU_ITEM_SCOPE_SELECTOR = MENU_ITEM_TAGS.map(
+const MENU_SIZE_TARGET_SELECTOR = [...MENU_ITEM_TAGS, MENU_SECTION_TAG].join(
+  ', '
+);
+const MENU_DIRECT_ITEM_SCOPE_SELECTOR = MENU_ITEM_TAGS.map(
   (tag) => `:scope > ${tag}`
 ).join(', ');
+const MENU_ITEM_SCOPE_SELECTOR = MENU_ITEM_TAGS.flatMap((tag) => [
+  `:scope > ${tag}`,
+  `:scope > ${MENU_SECTION_TAG} > ${tag}`,
+]).join(', ');
+
+const isSectionHidden = (section: HTMLElement): boolean => {
+  if (section.hidden || section.inert) {
+    return true;
+  }
+  const style = getComputedStyle(section);
+  return style.display === 'none' || style.visibility === 'hidden';
+};
 
 // Checks host-level visibility for delegating rows: a shadow-internal
 // `focusElement` (such as `<a role="menuitem">`) keeps `display: block` even
@@ -184,8 +200,7 @@ const isTypeaheadKey = (event: KeyboardEvent): boolean =>
  * The shadow-internal surface is a native `popover="auto"` element, so
  * Escape and outside clicks close it via the platform's own light-dismiss.
  *
- * @slot - `swc-menu-item` and `swc-menu-separator` elements. `swc-menu-group`
- *   joins in a later migration phase.
+ * @slot - `swc-menu-item`, `swc-menu-section`, and `swc-menu-separator` elements.
  *
  * @fires swc-open - Dispatched when the menu begins opening.
  * @fires swc-after-open - Dispatched after the open transition completes.
@@ -312,7 +327,7 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     {
       attribute: 'size',
       getValue: () => this.resolvedSize,
-      selector: MENU_ITEM_SELECTOR,
+      selector: MENU_SIZE_TARGET_SELECTOR,
     }
   );
 
@@ -327,19 +342,33 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     return typeof labelText === 'string' ? labelText : '';
   }
 
-  // Direct menu row children only this phase; `swc-menu-group` joins once it
-  // exists (Phase B). Rows that delegate semantic focus to a shadow-internal
-  // element expose it via `focusElement` (and must place `role`,
-  // `aria-disabled`, and `aria-checked` on that target) so roving tabindex and
-  // DOM focus land on the real `menuitem`. Un-upgraded custom elements and
-  // delegating rows whose host is hidden/inert or whose `focusElement` has not
-  // rendered yet are omitted so roving tabindex never stamps `tabindex` onto a
-  // non-menuitem host or an unreachable target.
+  // Direct menu rows and rows inside visible direct `swc-menu-section`
+  // children, returned in document order. Hidden sections are filtered once
+  // per section per call before mapping to delegated `focusElement` targets.
   private getMenuItems(): HTMLElement[] {
+    const hiddenSections = new Map<HTMLElement, boolean>();
     const items: HTMLElement[] = [];
     for (const row of this.querySelectorAll<HTMLElement>(
       MENU_ITEM_SCOPE_SELECTOR
     )) {
+      const parent = row.parentElement;
+      if (parent?.localName === MENU_SECTION_TAG) {
+        let sectionHidden = hiddenSections.get(parent);
+        if (sectionHidden === undefined) {
+          sectionHidden = isSectionHidden(parent);
+          hiddenSections.set(parent, sectionHidden);
+        }
+        if (sectionHidden) {
+          if ('focusElement' in row) {
+            const target = (row as { focusElement?: HTMLElement | null })
+              .focusElement;
+            if (target && target.tabIndex === 0) {
+              target.setAttribute('tabindex', '-1');
+            }
+          }
+          continue;
+        }
+      }
       if (row.localName.includes('-') && !row.matches(':defined')) {
         continue;
       }
@@ -460,8 +489,8 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this._typeaheadTimer = setTimeout(() => {
       this._typeaheadPrefix = '';
     }, TYPEAHEAD_TIMEOUT_MS);
-    // Hiding or revealing a row fires no slotchange, so the cached rows can be
-    // stale by now.
+    // Hiding or revealing a row or section fires no slotchange, so the cached
+    // rows can be stale by now.
     this.focusNavigation.refresh();
     // Disabled rows are skipped during the search, not after it, so one never
     // blocks a later row answering to the same prefix. React Spectrum resolves
@@ -613,16 +642,34 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this.open = false;
   };
 
-  // The last row focused while the menu is open. Hiding the focused row drops
-  // focus to the body, sometimes before the observer below runs, so
-  // `document.activeElement` alone can't say which row lost it.
+  // The last row focused while the menu is open. Hiding, removing, or moving
+  // the focused row drops focus to the body, sometimes before the observer or
+  // slotchange handler runs, so `document.activeElement` alone can't say which
+  // row lost it.
   private _focusedRow: HTMLElement | null = null;
+
+  // Monotonic token invalidating any deferred focus repair awaiting newly
+  // slotted rows that have not finished their first render yet.
+  private _focusRepairGeneration = 0;
 
   private _rowVisibilityObserver?: MutationObserver;
 
   private readonly handleFocusIn = (event: FocusEvent): void => {
-    if (this.open) {
-      this._focusedRow = this.menuItemFromEvent(event) ?? this._focusedRow;
+    if (!this.open) {
+      return;
+    }
+    const item = this.menuItemFromEvent(event);
+    if (item) {
+      this._focusedRow = item;
+      ++this._focusRepairGeneration;
+    }
+  };
+
+  private readonly handleFocusOut = (event: FocusEvent): void => {
+    const next = event.relatedTarget;
+    if (next instanceof Node && !deepContains(this, next)) {
+      this._focusedRow = null;
+      ++this._focusRepairGeneration;
     }
   };
 
@@ -656,8 +703,97 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this.scrollRowIntoSurface(row);
   }
 
-  // Hiding a row fires no slotchange. Watching the subtree also covers rows
-  // added while the menu is open.
+  // Visible candidate rows that are not yet in `getMenuItems()` because they
+  // have not upgraded or their delegated `focusElement` has not rendered yet.
+  private getPendingRows(): HTMLElement[] {
+    const pending: HTMLElement[] = [];
+    for (const row of this.querySelectorAll<HTMLElement>(
+      MENU_ITEM_SCOPE_SELECTOR
+    )) {
+      const parent = row.parentElement;
+      if (parent?.localName === MENU_SECTION_TAG && isSectionHidden(parent)) {
+        continue;
+      }
+      if (isRowHostHidden(row)) {
+        continue;
+      }
+      const undefinedCustomElement =
+        row.localName.includes('-') && !row.matches(':defined');
+      const unrenderedDelegatingRow =
+        'focusElement' in row &&
+        !(row as { focusElement?: HTMLElement | null }).focusElement;
+      if (undefinedCustomElement || unrenderedDelegatingRow) {
+        pending.push(row);
+      }
+    }
+    return pending;
+  }
+
+  private repairFocusOrClose(
+    rows: readonly HTMLElement[],
+    options: {
+      preferred?: HTMLElement | null;
+      lostRow?: HTMLElement | null;
+    } = {}
+  ): void {
+    const { preferred = null, lostRow = null } = options;
+    const nextRow =
+      (preferred && this.focusNavigation.setActiveItem(preferred)
+        ? preferred
+        : null) ??
+      this.pickActiveRow((row) => !isRowDisabled(row), rows) ??
+      this.pickActiveRow(() => true, rows) ??
+      this.focusNavigation.getActiveItem();
+    if (nextRow) {
+      this.focusRowInSurface(nextRow);
+      return;
+    }
+    const pending = this.getPendingRows();
+    if (pending.length > 0) {
+      const generation = ++this._focusRepairGeneration;
+      const waits = pending.map((row) => {
+        const updateComplete = (row as { updateComplete?: unknown })
+          .updateComplete;
+        if (
+          updateComplete &&
+          typeof (updateComplete as PromiseLike<unknown>).then === 'function'
+        ) {
+          return updateComplete as PromiseLike<unknown>;
+        }
+        return Promise.resolve();
+      });
+      void Promise.allSettled(waits).then(() => {
+        if (
+          generation !== this._focusRepairGeneration ||
+          !this.open ||
+          !this.isConnected ||
+          (!this.isFocusLost() && getActiveElement() !== lostRow)
+        ) {
+          return;
+        }
+        this.focusNavigation.refresh();
+        const currentRows = this.getMenuItems();
+        const resolvedRow =
+          this.pickActiveRow((row) => !isRowDisabled(row), currentRows) ??
+          this.pickActiveRow(() => true, currentRows) ??
+          this.focusNavigation.getActiveItem();
+        if (resolvedRow) {
+          this.focusRowInSurface(resolvedRow);
+        } else {
+          this._hide();
+          this._interactiveElement?.focus({ preventScroll: true });
+        }
+      });
+      return;
+    }
+    // No eligible rows remain; close and return focus to the trigger so focus
+    // is not stranded on document.body.
+    this._hide();
+    this._interactiveElement?.focus({ preventScroll: true });
+  }
+
+  // Hiding a row or section fires no slotchange. Watching the subtree also
+  // covers rows and sections added while the menu is open.
   private observeRowVisibility(): void {
     this._rowVisibilityObserver ??= new MutationObserver(
       this.handleRowVisibilityChange
@@ -672,11 +808,12 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
   private stopObservingRowVisibility(): void {
     this._rowVisibilityObserver?.disconnect();
     this._focusedRow = null;
+    ++this._focusRepairGeneration;
   }
 
-  // Moves focus off a row that was hidden while focused: to the nearest enabled
-  // row after it, then before it, then to a disabled row. With no row left, the
-  // menu closes and focus returns to the trigger.
+  // Moves focus off a row (or section) that was hidden while focused: to the
+  // nearest enabled row after it, then before it, then to a disabled row. With
+  // no row left, the menu closes and focus returns to the trigger.
   private readonly handleRowVisibilityChange = (): void => {
     const hiddenRow = this._focusedRow;
     if (
@@ -703,16 +840,25 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
         before.unshift(row);
       }
     }
-    const rows = [...after, ...before];
-    const next =
-      this.pickActiveRow((row) => !isRowDisabled(row), rows) ??
-      this.pickActiveRow(() => true, rows);
-    if (next) {
-      this.focusRowInSurface(next);
+    this._focusedRow = null;
+    this.repairFocusOrClose([...after, ...before], { lostRow: hiddenRow });
+  };
+
+  private refreshNavigationAndRepairFocus(): void {
+    const trackedRow = this._focusedRow;
+    const needsFocusRepair =
+      this.open && trackedRow !== null && this.isFocusLost();
+    this.focusNavigation.refresh();
+    if (!needsFocusRepair) {
       return;
     }
-    this._hide();
-    this._interactiveElement?.focus({ preventScroll: true });
+    this._focusedRow = null;
+    this.repairFocusOrClose(this.getMenuItems(), { preferred: trackedRow });
+  }
+
+  private readonly handleSectionSlotChange = (event: Event): void => {
+    event.stopPropagation();
+    this.refreshNavigationAndRepairFocus();
   };
 
   // Wired once for the connected lifetime; the handlers no-op when closed.
@@ -720,7 +866,12 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     super.connectedCallback();
     this.addEventListener('click', this.handleItemActivate);
     this.addEventListener('focusin', this.handleFocusIn);
+    this.addEventListener('focusout', this.handleFocusOut);
     this.addEventListener('pointermove', this.handleItemPointerMove);
+    this.addEventListener(
+      MENU_SECTION_SLOTCHANGE_EVENT,
+      this.handleSectionSlotChange
+    );
   }
 
   // Clears aria-controls/expanded/haspopup from a previously-wired trigger.
@@ -904,10 +1055,12 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     );
     warnIfMixedSelection(
       this,
-      Array.from(this.querySelectorAll<HTMLElement>(MENU_ITEM_SCOPE_SELECTOR)),
+      Array.from(
+        this.querySelectorAll<HTMLElement>(MENU_DIRECT_ITEM_SCOPE_SELECTOR)
+      ),
       DOCS_URL
     );
-    this.focusNavigation.refresh();
+    this.refreshNavigationAndRepairFocus();
     this._sizePropagation.propagate();
   }
 
@@ -1109,8 +1262,13 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     });
     this.removeEventListener('click', this.handleItemActivate);
     this.removeEventListener('focusin', this.handleFocusIn);
+    this.removeEventListener('focusout', this.handleFocusOut);
     this.stopObservingRowVisibility();
     this.removeEventListener('pointermove', this.handleItemPointerMove);
+    this.removeEventListener(
+      MENU_SECTION_SLOTCHANGE_EVENT,
+      this.handleSectionSlotChange
+    );
     this.releaseActivationKeyNow();
     this.clearTypeahead();
     this.clearActivationInput();
