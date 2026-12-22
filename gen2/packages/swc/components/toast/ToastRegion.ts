@@ -1160,7 +1160,7 @@ export class ToastRegion extends ToastRegionBase {
   private morphFront(
     toast: Toast,
     from: FrontBoxes,
-    { clip = false }: { clip?: boolean } = {}
+    { clip = false, whole = false }: { clip?: boolean; whole?: boolean } = {}
   ): Animation[] {
     const root = toast.shadowRoot;
     const surface = root?.querySelector<HTMLElement>('.swc-Toast');
@@ -1170,13 +1170,37 @@ export class ToastRegion extends ToastRegionBase {
     }
     const options = { duration: this.moveDuration, easing: MOVE_EASING };
     const start = from.surface;
+    // With `whole`, the surface moves with one transform, by its inline-start edge, and carries its
+    // background and parts together. Only a change in size is left to the background and the
+    // parts. The background's insets animate on the main thread and a part's transform on the
+    // compositor, so a part that moved on its own could drift inside its background.
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const shift: [number, number] = whole
+      ? [
+          rtl ? start.right - to.right : start.left - to.left,
+          start.top - to.top,
+        ]
+      : [0, 0];
     const inset = [
-      start.top - to.top,
-      to.right - start.right,
-      to.bottom - start.bottom,
-      start.left - to.left,
+      start.top - (to.top + shift[1]),
+      to.right + shift[0] - start.right,
+      to.bottom + shift[1] - start.bottom,
+      start.left - (to.left + shift[0]),
     ];
+    // Measured before the surface moves, which would move the parts' boxes with it.
+    const parts = this.morphParts(toast, from, shift);
     const animations: Animation[] = [];
+    if (Math.abs(shift[0]) >= 0.5 || Math.abs(shift[1]) >= 0.5) {
+      animations.push(
+        surface.animate(
+          [
+            { transform: `translate(${shift[0]}px, ${shift[1]}px)` },
+            { transform: 'none' },
+          ],
+          options
+        )
+      );
+    }
     // A background that stays as it is does not animate; only the parts can move.
     if (inset.some((value) => Math.abs(value) >= 0.5)) {
       animations.push(
@@ -1209,12 +1233,19 @@ export class ToastRegion extends ToastRegionBase {
         )
       );
     }
-    animations.push(...this.morphParts(toast, from));
+    animations.push(...parts);
     return animations;
   }
 
-  /** Moves each of the front toast's parts from its box in `from` to where it is now. */
-  private morphParts(toast: Toast, from: FrontBoxes): Animation[] {
+  /**
+   * Moves each of the front toast's parts from its box in `from` to where it is now, less the
+   * `shift` that moves the whole surface.
+   */
+  private morphParts(
+    toast: Toast,
+    from: FrontBoxes,
+    shift: [number, number] = [0, 0]
+  ): Animation[] {
     const root = toast.shadowRoot;
     if (!root) {
       return [];
@@ -1229,8 +1260,9 @@ export class ToastRegion extends ToastRegionBase {
         continue;
       }
       // By the inline-start edge, where a part's content starts; its box can be wider in one layout.
-      const dx = rtl ? rect.right - now.right : rect.left - now.left;
-      const dy = rect.top - now.top;
+      const dx =
+        (rtl ? rect.right - now.right : rect.left - now.left) - shift[0];
+      const dy = rect.top - now.top - shift[1];
       if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
         continue;
       }
@@ -1620,11 +1652,13 @@ export class ToastRegion extends ToastRegionBase {
       return;
     }
     if (kind === 'promote' && layer) {
-      this.morphFront(
-        toast,
-        { surface: layer, parts: new Map() },
-        { clip: true }
-      );
+      // The whole toast grows out of its layer, content and all, as RSP S2's snapshot does: the
+      // reverse of how a toast that `recede()`s shrinks into its layer.
+      this.zoomBetween(toast, layer, toast.getBoundingClientRect(), {
+        zIndex: 1,
+        fill: 'none',
+        crop: false,
+      });
       this.fadeContent(toast, [0, 1]);
     } else {
       this.slideIn(toast);
@@ -1964,6 +1998,16 @@ export class ToastRegion extends ToastRegionBase {
     if (this.prefersReducedMotion()) {
       return [];
     }
+    // A toast's background can start wider than the list it now sits in. The
+    // list shows its overflow before any move starts: scrollbars that take up
+    // space would otherwise shift what the later moves measure.
+    const list = this.region?.querySelector<HTMLElement>(
+      '.swc-ToastRegion-list'
+    );
+    const overflow = list?.animate(
+      [{ overflow: 'visible' }, { overflow: 'visible' }],
+      { duration: this.moveDuration }
+    );
     const animations: Animation[] = [];
     for (const [toast, from] of before.toasts) {
       if (
@@ -1973,7 +2017,7 @@ export class ToastRegion extends ToastRegionBase {
       ) {
         continue;
       }
-      animations.push(...this.morphFront(toast, from));
+      animations.push(...this.morphFront(toast, from, { whole: true }));
     }
     const controls = this.controls;
     const was = before.controls;
@@ -1993,16 +2037,12 @@ export class ToastRegion extends ToastRegionBase {
         );
       }
     }
-    const list = this.region?.querySelector<HTMLElement>(
-      '.swc-ToastRegion-list'
-    );
-    if (list && animations.length > 0) {
-      // A toast's background can start wider than the list it now sits in.
-      animations.push(
-        list.animate([{ overflow: 'visible' }, { overflow: 'visible' }], {
-          duration: this.moveDuration,
-        })
-      );
+    if (overflow) {
+      if (animations.length > 0) {
+        animations.push(overflow);
+      } else {
+        overflow.cancel();
+      }
     }
     if (hold) {
       for (const animation of animations) {

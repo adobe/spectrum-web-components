@@ -3189,11 +3189,12 @@ export const CloseSlideTest: Story = {
       );
 
       await step(
-        'the toast promoted from the stack grows out of its layer, without fading in',
+        'the toast promoted from the stack grows out of its layer with its content, without fading in',
         async () => {
           await addQueue(container, ['Newer', 'Older']);
           const newer = await getFront(container);
           await settle(newer, getRegion(container));
+          const layer = getLayers(container)[0].getBoundingClientRect();
           closeButtonOf(newer).click();
           const older = await waitFor(() => {
             const toast = renderedToasts(container).find((candidate) =>
@@ -3203,8 +3204,30 @@ export const CloseSlideTest: Story = {
             return toast!;
           });
           await waitFor(() =>
-            expect(resizesBackground(older), 'grows from its layer').toBe(true)
+            expect(zooms(older), 'grows from its layer').toBe(true)
           );
+          // At its first frame, the whole toast, content and all, covers its layer, as RSP S2's
+          // snapshot does; it does not wait in its final place while its background grows.
+          const motion = older
+            .getAnimations({ subtree: true })
+            .map((animation) => [animation, animation.currentTime] as const);
+          for (const [animation] of motion) {
+            animation.currentTime = 0;
+          }
+          const start = older
+            .shadowRoot!.querySelector('.swc-Toast')!
+            .getBoundingClientRect();
+          for (const [animation, time] of motion) {
+            animation.currentTime = time;
+          }
+          expect(
+            [start.left, start.top, start.width].map(
+              (value, i) =>
+                // `+ 0` turns -0 into 0 for the deep comparison.
+                Math.round(value - [layer.left, layer.top, layer.width][i]) + 0
+            ),
+            'promoted toast starts at its layer'
+          ).toEqual([0, 0, 0]);
           expect(
             getComputedStyle(older.shadowRoot!.querySelector('.swc-Toast')!)
               .opacity,
@@ -3237,15 +3260,123 @@ export const CloseSlideTest: Story = {
             Math.abs(middle.getBoundingClientRect().top - before.top),
             'closed toast stays in place'
           ).toBeLessThan(2);
-          // The farther toast's background and parts move into the gap; the nearer one stays.
+          // The farther toast moves into the gap; the nearer one stays.
           expect(
-            resizesBackground(last) || movesPart(last, '.swc-Toast-close'),
+            movesPart(last, '.swc-Toast') ||
+              resizesBackground(last) ||
+              movesPart(last, '.swc-Toast-close'),
             'farther toast moves into place'
           ).toBe(true);
           expect(
-            resizesBackground(first) || movesPart(first, '.swc-Toast-close'),
+            movesPart(first, '.swc-Toast') ||
+              resizesBackground(first) ||
+              movesPart(first, '.swc-Toast-close'),
             'nearer toast stays'
           ).toBe(false);
+        }
+      );
+
+      await step(
+        'a toast that moves in the expanded list carries its message with its background, so the text cannot drift from it',
+        async () => {
+          ToastQueue.clear();
+          await waitForExpanded(container, false);
+          // The wide toast in the middle sets the list's width, so the others also change width when it closes.
+          const front = await addQueue(container, [
+            'Draft moved to archive',
+            'A much wider notification than the other two',
+            'File saved',
+          ]);
+          await settle(front);
+          showAllOf(front)!.click();
+          await waitForExpanded(container, true);
+          await settle(...renderedToasts(container));
+          const [, middle, last] = renderedToasts(container);
+          closeButtonOf(middle).click();
+          await waitFor(() =>
+            expect(
+              movesPart(last, '.swc-Toast'),
+              'toast moves as one unit'
+            ).toBe(true)
+          );
+          // The background resizes on the main thread, but a part's own transform runs on the
+          // compositor; when the main thread is busy, a message that moved on its own would
+          // slide inside its background.
+          expect(
+            movesPart(last, '.swc-Toast-body'),
+            'message moves on its own'
+          ).toBe(false);
+        }
+      );
+
+      await step(
+        'with scrollbars that take up space, the toasts and the controls start moving from where they were',
+        async () => {
+          ToastQueue.clear();
+          await waitForExpanded(container, false);
+          // Like a desktop browser set to always show scrollbars. WebKit draws these; headless Chromium hides every scrollbar.
+          const scrollbars = new CSSStyleSheet();
+          scrollbars.replaceSync(
+            '.swc-ToastRegion-list::-webkit-scrollbar { width: 15px; height: 15px; }'
+          );
+          const root = container.shadowRoot!;
+          root.adoptedStyleSheets = [...root.adoptedStyleSheets, scrollbars];
+          try {
+            const front = await addQueue(container, [
+              'Draft moved to archive',
+              'File saved',
+              'A much longer notification than the other two',
+            ]);
+            await settle(front);
+            showAllOf(front)!.click();
+            await waitForExpanded(container, true);
+            await settle(...renderedToasts(container));
+            const toasts = renderedToasts(container);
+            const farthest = toasts[toasts.length - 1];
+            const surfaces = toasts
+              .slice(0, -1)
+              .map((toast) => toast.shadowRoot!.querySelector('.swc-Toast')!);
+            const controls = getDialog(container)!.querySelector(
+              '.swc-ToastRegion-controls'
+            )!;
+            const before = surfaces.map((surface) =>
+              surface.getBoundingClientRect()
+            );
+            const controlsBefore = controls.getBoundingClientRect();
+            // Closing the longest toast changes the list's size, so the first move can overflow it.
+            closeButtonOf(farthest).click();
+            // The moves start with the update, and stay at their first frame until the next one.
+            for (
+              let i = 0;
+              i < 10 && farthest.style.position !== 'absolute';
+              i++
+            ) {
+              await container.updateComplete;
+            }
+            expect(
+              farthest.style.position,
+              'closed toast out of the list'
+            ).toBe('absolute');
+            surfaces.forEach((surface, i) => {
+              const now = surface.getBoundingClientRect();
+              expect(
+                [now.left - before[i].left, now.top - before[i].top],
+                'toast starts where it was'
+              ).toEqual([0, 0].map(() => expect.closeTo(0, 0)));
+            });
+            const controlsNow = controls.getBoundingClientRect();
+            expect(
+              [
+                controlsNow.left - controlsBefore.left,
+                controlsNow.top - controlsBefore.top,
+              ],
+              'controls start where they were'
+            ).toEqual([0, 0].map(() => expect.closeTo(0, 0)));
+          } finally {
+            root.adoptedStyleSheets = root.adoptedStyleSheets.filter(
+              (sheet) => sheet !== scrollbars
+            );
+          }
         }
       );
     } finally {
@@ -3280,10 +3411,10 @@ export const ListChangeTest: Story = {
             return toast!;
           });
           await waitFor(() => expect(slidesIn(added), 'slides in').toBe(true));
-          // The list stretches to the widest toast, so the others change width as they move.
-          expect(resizesBackground(front), 'the old front toast resizes').toBe(
-            true
-          );
+          expect(
+            movesPart(front, '.swc-Toast'),
+            'the old front toast moves as one unit'
+          ).toBe(true);
         }
       );
     } finally {
@@ -3402,7 +3533,7 @@ export const CloseFrontMotionTest: Story = {
             );
             if (
               promoted &&
-              resizesBackground(promoted) &&
+              zooms(promoted) &&
               !promoted.shadowRoot!.querySelector('.swc-Toast-text')
             ) {
               grewBeforeMessage = true;
@@ -3419,9 +3550,7 @@ export const CloseFrontMotionTest: Story = {
             expect(toast, 'promoted toast').toBeDefined();
             return toast!;
           });
-          await waitFor(() =>
-            expect(resizesBackground(promoted), 'grows').toBe(true)
-          );
+          await waitFor(() => expect(zooms(promoted), 'grows').toBe(true));
           // The layers that stay move from where they were.
           expect(
             getLayers(container).some((layer) =>
