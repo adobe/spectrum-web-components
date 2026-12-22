@@ -40,6 +40,10 @@ const gen2 = elementApis({
       attributes: [{ name: 'size' }, { name: 'disabled' }],
       slots: [{ name: 'label' }, { name: 'visual' }, { name: 'secondary' }],
     }),
+    element('components/button/Button.ts', 'swc-button', {}),
+    element('components/button-group/ButtonGroup.ts', 'swc-button-group', {
+      attributes: [{ name: 'align' }],
+    }),
   ],
 });
 
@@ -195,6 +199,17 @@ describe('check-docs-claims', () => {
     assert.deepEqual(
       claims('Wrap it in `swc-menu`.\n\nSet the `placement` attribute.', item),
       ['placement member']
+    );
+  });
+
+  test('a group is not a child of the element it groups', () => {
+    const text = 'Set the `align` attribute.';
+    assert.deepEqual(claims(text, 'components/button/button.mdx'), [
+      'align member',
+    ]);
+    assert.deepEqual(
+      claims(text, 'components/button-group/button-group.mdx'),
+      []
     );
   });
 

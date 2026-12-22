@@ -493,9 +493,14 @@ export function checkDocsPage({
     .map(([tagName]) => tagName);
   const familyOf = (apis, prefix) =>
     [...apis].flatMap(([tagName, api]) =>
-      ownTags.some((own) =>
-        `${tagName}-`.startsWith(`${own.replace(/^swc-/, prefix)}-`)
-      )
+      ownTags.some((own) => {
+        const parent = own.replace(/^swc-/, prefix);
+        // `swc-button-group` holds buttons; it isn't a child of `swc-button`.
+        return (
+          tagName === parent ||
+          (tagName.startsWith(`${parent}-`) && tagName !== `${parent}-group`)
+        );
+      })
         ? [api]
         : []
     );
