@@ -232,10 +232,8 @@ export const PropagateUpdatesPreviousValueGuard: Story = {
       'demo-slot-propagation-default'
     );
     const button = host.querySelector('button')!;
-    const slot = resolveDefaultSlot(host);
-    if (!slot) {
-      return;
-    }
+    // `resolveDefaultSlot` asserts that the slot exists.
+    const slot = resolveDefaultSlot(host)!;
 
     await step('initial value is propagated', async () => {
       expect(button.getAttribute('size'), 'initial size').toBe('m');

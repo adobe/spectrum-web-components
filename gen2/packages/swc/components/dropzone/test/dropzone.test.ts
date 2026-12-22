@@ -16,6 +16,7 @@ import {
   fixture,
   getComponent,
   getComponents,
+  waitForEvent,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
 import { expect } from 'storybook/test';
@@ -57,6 +58,20 @@ const makeDragEvent = (type: string, dt?: DataTransfer): DragEvent =>
     composed: true,
     dataTransfer: dt ?? null,
   });
+
+/**
+ * Starts a fresh drag leave and resolves when its debounced
+ * `swc-dropzone-dragleave` fires. A cancelled timer that still ran would have
+ * fired first, so a caller that counts leave events proves the cancel without
+ * a fixed wait.
+ */
+const settleFreshDragLeave = async (dropzone: Dropzone): Promise<void> => {
+  dropzone.dispatchEvent(makeDragEvent('dragover', new DataTransfer()));
+  await dropzone.updateComplete;
+  const settled = waitForEvent(dropzone, SWC_DROPZONE_DRAGLEAVE_EVENT);
+  dropzone.dispatchEvent(makeDragEvent('dragleave'));
+  await settled;
+};
 
 const statusText = (dropzone: Dropzone): string =>
   dropzone.renderRoot.querySelector('[role="status"]')?.textContent ?? '';
@@ -459,59 +474,51 @@ export const DragLeaveTest: Story = {
       dropzone.dispatchEvent(makeDragEvent('dragover', new DataTransfer()));
       await dropzone.updateComplete;
 
-      let spuriousLeave = false;
-      dropzone.addEventListener(
-        SWC_DROPZONE_DRAGLEAVE_EVENT,
-        () => {
-          spuriousLeave = true;
-        },
-        { once: true }
-      );
+      let leaveEvents = 0;
+      const countLeave = (): void => {
+        leaveEvents += 1;
+      };
+      dropzone.addEventListener(SWC_DROPZONE_DRAGLEAVE_EVENT, countLeave);
 
       dropzone.dispatchEvent(makeDragEvent('dragleave'));
       // Re-enter immediately: this must clear the timer.
       dropzone.dispatchEvent(makeDragEvent('dragover', new DataTransfer()));
       await dropzone.updateComplete;
 
-      // Negative assertion: must wait past the debounce window to confirm the timer was cancelled.
-      await new Promise<void>((r) => setTimeout(r, 150));
-      expect(
-        spuriousLeave,
-        'swc-dropzone-dragleave not fired after timer cancellation'
-      ).toBe(false);
       expect(
         dropzone.dragged,
         'dragged stays true because dragover cancelled the dragleave timer'
       ).toBe(true);
 
-      dropzone.dragged = false;
-      await dropzone.updateComplete;
+      await settleFreshDragLeave(dropzone);
+      dropzone.removeEventListener(SWC_DROPZONE_DRAGLEAVE_EVENT, countLeave);
+      expect(
+        leaveEvents,
+        'only the fresh drag leave fired swc-dropzone-dragleave'
+      ).toBe(1);
     });
 
     await step('drop cancels the pending dragleave timer', async () => {
       dropzone.dispatchEvent(makeDragEvent('dragover', new DataTransfer()));
       await dropzone.updateComplete;
 
-      let spuriousLeave = false;
-      dropzone.addEventListener(
-        SWC_DROPZONE_DRAGLEAVE_EVENT,
-        () => {
-          spuriousLeave = true;
-        },
-        { once: true }
-      );
+      let leaveEvents = 0;
+      const countLeave = (): void => {
+        leaveEvents += 1;
+      };
+      dropzone.addEventListener(SWC_DROPZONE_DRAGLEAVE_EVENT, countLeave);
 
       dropzone.dispatchEvent(makeDragEvent('dragleave'));
       // Drop immediately: this must clear the pending debounce timer.
       dropzone.dispatchEvent(makeDragEvent('drop'));
       await dropzone.updateComplete;
 
-      // Negative assertion: must wait past the debounce window to confirm the timer was cancelled.
-      await new Promise<void>((r) => setTimeout(r, 150));
+      await settleFreshDragLeave(dropzone);
+      dropzone.removeEventListener(SWC_DROPZONE_DRAGLEAVE_EVENT, countLeave);
       expect(
-        spuriousLeave,
-        'swc-dropzone-dragleave not fired after drop cancelled the timer'
-      ).toBe(false);
+        leaveEvents,
+        'only the fresh drag leave fired swc-dropzone-dragleave'
+      ).toBe(1);
     });
   },
 };
@@ -931,24 +938,22 @@ export const DisconnectDuringDragLeaveTest: Story = {
         await dropzone.updateComplete;
         expect(dropzone.dragged, 'precondition: dragged is true').toBe(true);
 
-        let leaveFired = false;
+        let leaveEvents = 0;
         dropzone.addEventListener(SWC_DROPZONE_DRAGLEAVE_EVENT, () => {
-          leaveFired = true;
+          leaveEvents += 1;
         });
 
         dropzone.dispatchEvent(makeDragEvent('dragleave'));
         const parent = dropzone.parentElement!;
         parent.removeChild(dropzone);
 
-        // Negative assertion: must wait past the debounce window.
-        await new Promise<void>((r) => setTimeout(r, 150));
-        expect(
-          leaveFired,
-          'swc-dropzone-dragleave not fired after element disconnected'
-        ).toBe(false);
-
         parent.appendChild(dropzone);
         await dropzone.updateComplete;
+        await settleFreshDragLeave(dropzone);
+        expect(
+          leaveEvents,
+          'only the drag leave after reconnecting fired swc-dropzone-dragleave'
+        ).toBe(1);
       }
     );
   },

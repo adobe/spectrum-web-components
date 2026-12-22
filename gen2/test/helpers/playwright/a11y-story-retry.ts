@@ -44,8 +44,9 @@ export async function waitForStoryReadyWithRetries(
       }
 
       // Storybook can trigger a quick iframe reload while optimizing deps.
-      await page.waitForLoadState('domcontentloaded');
-      await page.waitForTimeout(200 * (attempt + 1));
+      // Wait for that reload to finish loading; another reload throws again
+      // and takes the next attempt.
+      await page.waitForLoadState('load');
     }
   }
 

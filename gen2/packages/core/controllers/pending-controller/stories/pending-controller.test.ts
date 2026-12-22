@@ -17,8 +17,10 @@
  * ### Timing
  *
  * The `demo-pending-host` element uses a 250 ms controller delay (shortened from
- * the 1000 ms production default) so tests are responsive without multi-second
- * waits. All `wait()` calls include a buffer beyond the configured delay.
+ * the 1000 ms production default). The test waits for the rendered result, not
+ * for a fixed time. Timer edge cases (pending cleared before the delay,
+ * disconnect mid-delay) are covered with fake timers by the Node model test in
+ * `test/unit/pending-controller.test.ts`.
  *
  * ### Focus-retention contract
  *
@@ -31,21 +33,12 @@
 
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { ensureDocumentHasFocus } from '@swc-test-helpers/dom';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import './demo-hosts.js';
 
 import type { DemoPendingHost } from './demo-hosts.js';
 import pendingMeta, { FocusRetained } from './pending-controller.stories.js';
-
-// ─────────────────────────
-//     HELPERS
-// ─────────────────────────
-
-/** Waits `ms` milliseconds for async timers to settle. */
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 // ─────────────────────────
 //     META
@@ -74,7 +67,7 @@ export default {
  * 1. Focus the internal button (simulating mouse-click focus).
  * 2. Verify focus is on the button before any pending state.
  * 3. Set `pending = true` — immediately applies `aria-disabled` and `aria-label`.
- * 4. Wait for the controller's 250 ms delay (plus a buffer).
+ * 4. Wait until the controller's 250 ms delay applies `pendingActive`.
  * 5. Verify `pendingActive` visual is active (spinner present, CSS class applied).
  * 6. Verify focus is still on the same button element after the re-render.
  */
@@ -105,17 +98,22 @@ export const FocusRetainedTest: Story = {
     await step(
       'mouse-focus-style interaction: button receives focus',
       async () => {
-        ensureDocumentHasFocus(canvasElement);
         // Dispatch pointerdown before focus to mirror the sequence a real
         // mouse click produces (pointer-click focus, not keyboard focus).
         internalButton.dispatchEvent(
           new PointerEvent('pointerdown', { bubbles: true, composed: true })
         );
-        internalButton.focus();
-        expect(
-          shadowRoot.activeElement,
-          'internal button is the active element in the shadow root'
-        ).toBe(internalButton);
+        // Test files run in parallel pages, and in Firefox another page can
+        // take window focus between activating this document and focusing the
+        // button. Retry until both hold.
+        await waitFor(() => {
+          ensureDocumentHasFocus(canvasElement);
+          internalButton.focus();
+          expect(
+            shadowRoot.activeElement,
+            'internal button is the active element in the shadow root'
+          ).toBe(internalButton);
+        });
       }
     );
 
@@ -143,9 +141,16 @@ export const FocusRetainedTest: Story = {
     await step(
       'after the controller delay, pendingActive re-renders the button; focus is preserved',
       async () => {
-        // The demo host uses delay=250 ms. Wait 350 ms to include a buffer.
-        await wait(350);
-        await host.updateComplete;
+        expect(
+          internalButton.classList.contains('is-pendingActive'),
+          'pendingActive is not applied before the delay elapses'
+        ).toBe(false);
+        await waitFor(() =>
+          expect(
+            internalButton.classList.contains('is-pendingActive'),
+            'pendingActive CSS class is applied after the controller delay'
+          ).toBe(true)
+        );
 
         const spinner = shadowRoot.querySelector('.swc-PendingSpinner');
         expect(
@@ -167,9 +172,6 @@ export const FocusRetainedTest: Story = {
       'clearing pending removes the busy visual; focus is preserved',
       async () => {
         host.pending = false;
-        await host.updateComplete;
-        // Allow the deactivation re-render to settle.
-        await wait(50);
         await host.updateComplete;
 
         expect(

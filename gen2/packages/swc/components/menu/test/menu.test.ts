@@ -13,6 +13,7 @@
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
+  finishTransitions,
   getComponent,
   waitForEvent,
   withWarningSpy,
@@ -212,6 +213,13 @@ export const LifecycleEventsTest: Story = {
   ...OpenAndClose,
   play: async ({ canvasElement, step }) => {
     const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const surface = menu.shadowRoot!.querySelector('.swc-Menu')!;
+    // The after-events wait on the surface's transition. Finish it rather
+    // than wait it out, so a slow machine can't miss the event timeout.
+    const settle = async (): Promise<void> => {
+      await menu.updateComplete;
+      finishTransitions(surface);
+    };
 
     await step('fires swc-open and swc-after-open when opened', async () => {
       // swc-after-open waits on the transition, so it can land either side
@@ -221,6 +229,7 @@ export const LifecycleEventsTest: Story = {
 
       menu.open = true;
       await openPromise;
+      await settle();
       await afterOpenPromise;
     });
 
@@ -230,6 +239,7 @@ export const LifecycleEventsTest: Story = {
 
       menu.open = false;
       await closePromise;
+      await settle();
       await afterClosePromise;
     });
 
@@ -1036,29 +1046,39 @@ export const CloseDuringEntranceKeepsPositionTest: Story = {
     await step(
       'a surface closed mid-entrance keeps its position until it fades out',
       async () => {
+        // Slow the fade so a loaded machine still renders several frames
+        // of it; the behavior under test doesn't depend on the duration.
+        surface.style.transitionDuration = '600ms';
         menu.open = true;
         // Close mid-entrance, once the fade-in is visibly under way.
-        for (
-          let frame = 0;
-          frame < 60 && parseFloat(getComputedStyle(surface).opacity) < 0.3;
-          frame++
-        ) {
-          await nextFrame();
-        }
+        await waitFor(() =>
+          expect(parseFloat(getComputedStyle(surface).opacity)).toBeGreaterThan(
+            0.3
+          )
+        );
         menu.open = false;
-        for (let frame = 0; frame < 60; frame++) {
+        const frames: { opacity: number; translate: string }[] = [];
+        for (let frame = 0; frame < 240; frame++) {
           await nextFrame();
           const opacity = parseFloat(getComputedStyle(surface).opacity);
-          if (opacity > 0) {
-            expect(
-              surface.style.translate,
-              `a visible surface (opacity ${opacity}) keeps its position`
-            ).not.toBe('');
-          } else if (surface.style.translate === '') {
+          frames.push({ opacity, translate: surface.style.translate });
+          if (opacity === 0 && surface.style.translate === '') {
             break;
           }
         }
+        const visibleFrames = frames.filter(({ opacity }) => opacity > 0);
+        // Without the CSS `overlay` property (Firefox, WebKit), the surface
+        // leaves the top layer at once, so only Chromium renders a fade-out.
+        expect(
+          visibleFrames.length > 0,
+          'the surface fades out after the close where CSS overlay is supported'
+        ).toBe(CSS.supports('overlay', 'auto'));
+        expect(
+          visibleFrames.filter(({ translate }) => translate === ''),
+          'every visible frame keeps its position'
+        ).toEqual([]);
         expect(surface.style.translate, 'cleared once faded out').toBe('');
+        surface.style.removeProperty('transition-duration');
       }
     );
   },

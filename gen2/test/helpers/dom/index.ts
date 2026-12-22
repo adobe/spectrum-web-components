@@ -11,11 +11,13 @@
  */
 
 export { ensureDocumentHasFocus } from './ensure-document-has-focus.js';
+export { finishTransitions } from './finish-transitions.js';
 export { fixture } from './fixture.js';
 export { getComponent } from './get-component.js';
 export { getComponents } from './get-components.js';
 export { getSwcTestGlobals } from './get-swc-test-globals.js';
 export { setupSwcWarningSpy } from './setup-swc-warning-spy.js';
+export { skipTestIf } from './skip-test-if.js';
 export { takeStoryProblems } from './take-story-problems.js';
 export { waitForEvent } from './wait-for-event.js';
 export { withWarningSpy } from './with-warning-spy.js';

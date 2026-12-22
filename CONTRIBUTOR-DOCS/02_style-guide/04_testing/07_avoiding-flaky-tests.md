@@ -13,6 +13,9 @@
 
 - [Wait for components to be ready](#wait-for-components-to-be-ready)
 - [Avoid fixed timeouts](#avoid-fixed-timeouts)
+- [Test timers with fake timers or events](#test-timers-with-fake-timers-or-events)
+- [Don't skip silently](#dont-skip-silently)
+- [Track flaky tests](#track-flaky-tests)
 - [Handle race conditions](#handle-race-conditions)
 - [Use deterministic content](#use-deterministic-content)
 - [Isolate test state](#isolate-test-state)
@@ -37,7 +40,7 @@ const badge = canvasElement.querySelector('swc-badge') as Badge;
 
 ## Avoid fixed timeouts
 
-Do not use `setTimeout` or `sleep` to wait for things to happen. Use deterministic waits:
+Do not use `setTimeout` or `sleep` to wait for things to happen. ESLint (`swc/no-test-sleep`) reports real-time waits in gen2 tests. Use deterministic waits:
 
 ```typescript
 // Good: wait for a specific condition
@@ -46,6 +49,30 @@ await badge.updateComplete;
 // Bad: arbitrary delay
 await new Promise((r) => setTimeout(r, 500));
 ```
+
+## Test timers with fake timers or events
+
+Elapsed time that is part of the behavior (hover delays, the pending delay, the drag-leave debounce, typeahead, transition fallbacks) belongs in the Node `core-unit` project, which drives the real controller with Vitest fake timers. Advance to the boundary and assert on both sides:
+
+```typescript
+vi.useFakeTimers();
+host.pending = true;
+vi.advanceTimersByTime(delay - 1);
+expect(host.pendingActive).toBe(false);
+vi.advanceTimersByTime(1);
+expect(host.pendingActive).toBe(true);
+vi.useRealTimers();
+```
+
+In browser play tests, wait for the result rather than for a duration: `waitFor(() => expect(...))` for a state, `waitForEvent()` from `@swc-test-helpers/dom` for an event. To show that a timer was cancelled, start a fresh one and count events once it fires: a cancelled timer that still ran fires first. Wait for CSS transitions with `finishTransitions(element)` rather than their duration.
+
+## Don't skip silently
+
+A play function that returns early when a feature is missing reports "passed" with nothing checked. Call `skipTestIf(condition, reason)` from `@swc-test-helpers/dom`; Vitest then reports the test as skipped with the reason. Don't wrap an `expect` in an `if`: assert the expected value for each case.
+
+## Track flaky tests
+
+`yarn report:flakes <folder>` reads JUnit files (Vitest writes `test-results/junit.xml` in `gen2/packages/swc` when `CI` is set) from repeated runs and lists tests that both passed and failed, with their failure rate. `--budget <rate>` exits non-zero above that rate. Fix the cause (shared state, unsettled layout, focus, timers); don't add retries.
 
 ## Handle race conditions
 

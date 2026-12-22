@@ -12,7 +12,11 @@
 
 import { html, nothing, render } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
-import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
+import {
+  getComponent,
+  skipTestIf,
+  withWarningSpy,
+} from '@swc-test-helpers/dom';
 import { expect, userEvent, waitFor } from 'storybook/test';
 
 import { getActiveElement } from '@adobe/spectrum-wc-core/utils.js';
@@ -678,13 +682,23 @@ export const AttachmentScrollPaginationTest: Story = {
       // has-scroll-next sets the chevron scroll-padding and the fallback end
       // fade; where supported, a scroll-driven animation runs the fades.
       expect(scrollEl?.classList.contains('has-scroll-next')).toBe(true);
-      if (CSS.supports('animation-timeline: scroll()')) {
-        const viewport = el.shadowRoot!.querySelector<HTMLElement>(
-          '.swc-PromptField-attachments-viewport'
-        )!;
-        expect(viewport.getAnimations().length).toBeGreaterThan(0);
-        expect(scrollEl!.getAnimations().length).toBeGreaterThan(0);
-      }
+      // The fade animations are declared inside
+      // `@supports (animation-timeline: scroll())`, so they exist exactly
+      // where scroll-driven animations are supported. Other animations and
+      // transitions run on the document timeline and don't count.
+      const scrollDriven = CSS.supports('animation-timeline: scroll()');
+      const viewport = el.shadowRoot!.querySelector<HTMLElement>(
+        '.swc-PromptField-attachments-viewport'
+      )!;
+      const hasScrollDrivenAnimation = (element: Element): boolean =>
+        element
+          .getAnimations()
+          .some(
+            ({ timeline }) =>
+              timeline !== null && !(timeline instanceof DocumentTimeline)
+          );
+      expect(hasScrollDrivenAnimation(viewport)).toBe(scrollDriven);
+      expect(hasScrollDrivenAnimation(scrollEl!)).toBe(scrollDriven);
     });
 
     await step(
@@ -728,9 +742,9 @@ export const AttachmentScrollPaginationTest: Story = {
         nextButton!.focus();
         await el.updateComplete;
         expect(nextButton!.classList.contains('is-focus-visible')).toBe(true);
-        if (CSS.supports('animation-timeline: scroll()')) {
-          expect(getComputedStyle(nextButton!).animationName).toBe('none');
-        }
+        // Scroll-driven browsers turn the chevron animation off on focus;
+        // other browsers never declare one.
+        expect(getComputedStyle(nextButton!).animationName).toBe('none');
         nextButton!.blur();
         await el.updateComplete;
         expect(nextButton!.classList.contains('is-focus-visible')).toBe(false);
@@ -815,11 +829,12 @@ export const AttachmentScrollPaginationTest: Story = {
             getComputedStyle(nextButtonAtEnd!).visibility === 'hidden',
           'the hidden Next chevron is out of the tab order'
         ).toBe(true);
-        if (CSS.supports('animation-timeline: scroll()')) {
-          // Scroll-driven chevrons are never disabled, so they never show a
-          // disabled state while the strip is still moving.
-          expect(nextButtonAtEnd?.getAttribute('aria-disabled')).toBe('false');
-        }
+        // Scroll-driven chevrons are never disabled, so they never show a
+        // disabled state while the strip is still moving. Other browsers
+        // disable the chevron at its end.
+        expect(nextButtonAtEnd?.getAttribute('aria-disabled')).toBe(
+          String(!CSS.supports('animation-timeline: scroll()'))
+        );
       }
     );
   },
@@ -1471,9 +1486,10 @@ export const AttachmentChevronPagingFocusTest: Story = {
     const isWebKit =
       navigator.userAgent.includes('Safari') &&
       !navigator.userAgent.includes('Chrome');
-    if (navigator.userAgent.includes('Firefox') || isWebKit) {
-      return;
-    }
+    skipTestIf(
+      navigator.userAgent.includes('Firefox') || isWebKit,
+      'chevron paging focus is unreliable in Firefox and WebKit (SWC-2528)'
+    );
 
     renderMultiAttachmentPromptField(canvasElement);
 
@@ -1670,6 +1686,7 @@ export const AttachmentChevronPagingTabStopTest: Story = {
       attachments.find((tile) => looksWhole(el, tile));
     const scrollDriven = CSS.supports('animation-timeline: scroll()');
     const page = async (side: 'prev' | 'next'): Promise<void> => {
+      const stopsInsideFade: string[] = [];
       for (
         let count = 0;
         count < 10 && !isChevronHidden(chevron(side));
@@ -1678,13 +1695,16 @@ export const AttachmentChevronPagingTabStopTest: Story = {
         chevron(side).click();
         await waitForScrollSettled(scrollEl);
         await el.updateComplete;
-        if (scrollDriven) {
-          expect(
-            restsInsideEdgeFade(el),
-            `page ${count + 1} stopped inside an edge fade at ${scrollEl.scrollLeft}px`
-          ).toBe(false);
+        if (restsInsideEdgeFade(el)) {
+          stopsInsideFade.push(`page ${count + 1} at ${scrollEl.scrollLeft}px`);
         }
       }
+      // Only scroll-driven chevrons skip past the edge fades; elsewhere the
+      // fades are a static fallback and a page can end inside one.
+      expect(
+        scrollDriven ? stopsInsideFade : [],
+        'pages that stopped inside an edge fade'
+      ).toEqual([]);
       expect(
         isChevronHidden(chevron(side)),
         describeChevron(chevron(side))

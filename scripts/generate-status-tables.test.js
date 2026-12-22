@@ -21,6 +21,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
+  listResources,
   phaseCells,
   renderStatus,
   replaceBlock,
@@ -89,6 +90,18 @@ describe('status table', () => {
       'a\n<!-- swc:status:start -->\n\nnew\n\n<!-- swc:status:end -->\nb'
     );
     assert.match(replaceBlock('a', 'status', 'new').error, /expected one/);
+  });
+});
+
+describe('shared resources', () => {
+  test('leave out barrels and Vitest setup files', () => {
+    const ids = listResources([
+      'gen2/packages/core/utils/index.ts',
+      'gen2/packages/core/utils/progress-range.ts',
+      'gen2/packages/swc/utils/test-setup.ts',
+      'gen2/packages/swc/utils/fast-check-global-setup.ts',
+    ]).map(({ module }) => module);
+    assert.deepEqual(ids, ['gen2/packages/core/utils/progress-range']);
   });
 });
 

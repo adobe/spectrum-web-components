@@ -340,8 +340,7 @@ export const Pending: Story = {
       </div>
     `;
   },
-  // test-exempt: docs-only states grid; pending behavior is covered by test/button.test.ts
-  tags: ['states', '!test'],
+  tags: ['states'],
 };
 
 // ──────────────────────────────

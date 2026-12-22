@@ -1,0 +1,16 @@
+{
+  // Type-checks the Node `core-unit` tests (`test/unit/`), which the core
+  // build project excludes with every other test file.
+  "compilerOptions": {
+    "incremental": true,
+    "noEmit": true,
+    "paths": {
+      "@swc-test-helpers/dom": ["../../test/helpers/dom/index.ts"],
+      "@swc-test-helpers/unit": ["../../test/helpers/unit/index.ts"]
+    },
+    "rootDir": "../..",
+    "tsBuildInfoFile": "../../../node_modules/.cache/tsc/core-unit.tsbuildinfo"
+  },
+  "extends": "../../tsconfig.json",
+  "include": ["**/test/unit/*.ts", "../../test/helpers/unit/*.ts", "**/*.d.ts"]
+}

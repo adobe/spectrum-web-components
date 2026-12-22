@@ -58,16 +58,19 @@ export const PlaygroundTest: Story = {
       'swc-thumbnail'
     );
 
-    await step('renders and registers as a swc-thumbnail element', async () => {
-      expect(thumbnail, 'swc-thumbnail element').toBeTruthy();
-      expect(thumbnail, 'swc-thumbnail class instance').toBeInstanceOf(
-        Thumbnail
-      );
+    await step('registers the element class', async () => {
+      expect(customElements.get('swc-thumbnail')).toBe(Thumbnail);
     });
 
-    await step('renders the slotted image', async () => {
-      const image = thumbnail.querySelector('img');
-      expect(image, 'slotted image').toBeTruthy();
+    await step('assigns the image to the default slot', async () => {
+      const slot =
+        thumbnail.shadowRoot!.querySelector<HTMLSlotElement>(
+          'slot:not([name])'
+        );
+      expect(
+        slot?.assignedElements().map((el) => el.getAttribute('alt')),
+        'the slotted image'
+      ).toEqual(['Preview']);
     });
   },
 };
