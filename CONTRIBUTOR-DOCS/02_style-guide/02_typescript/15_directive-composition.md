@@ -246,7 +246,7 @@ style=${styleMap({
 
 ## Custom directives
 
-gen2 has three render helpers in `core/directives/`, the only place in core that may import `html` or return templates:
+gen2 has three render helpers in `core/directives/`, the only place in core that may render component templates (`core/element/scoped-registry.ts` also imports `html`, to wrap it for scoped registries):
 
 | Helper | Folder | What it renders | Used by |
 | --- | --- | --- | --- |

@@ -8,6 +8,65 @@ description: >-
 
 This skill holds the full procedure. The always-apply constraints are in `.ai/rules/stories-documentation.md`, which loads automatically for matching files.
 
+## File template
+
+The per-unit MDX file sits at the unit's root. Leave out sections that don't apply.
+
+```mdx
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks'; // components
+// or '../../../.storybook/blocks' for patterns
+// or '../../../swc/.storybook/blocks' for controllers
+
+import * as Stories from './stories/<unit>.stories';
+
+<Meta of={Stories} />
+
+<DocsHeader />
+
+## Anatomy
+
+...prose...
+
+<Canvas of={Stories.Anatomy} />
+
+## Options
+
+### Sizes
+
+...prose...
+
+<Canvas of={Stories.Sizes} />
+
+## States
+
+...prose (one story whose name matches the heading, so no `### States`)...
+
+<Canvas of={Stories.States} />
+
+## Behaviors
+
+### Text wrapping
+
+...prose...
+
+<Canvas of={Stories.TextWrapping} />
+
+## Accessibility
+
+...prose with `### Features` and `### Best practices` subheadings...
+
+<Canvas of={Stories.Accessibility} />
+
+## Upcoming features
+
+...prose only, no Canvas...
+
+<DocsFooter />
+```
+
+Controllers have no Anatomy section, add `## Usage`, and write their own `## API` before `<DocsFooter />`.
+
 ## Documentation structure
 
 Organize MDX into these sections (skip sections that don't apply):
