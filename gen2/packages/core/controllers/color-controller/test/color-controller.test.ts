@@ -64,6 +64,28 @@ export const ValidatesColorStrings: Story = {
     expect(colorController.validateColorString('invalidColor').isValid).toBe(
       false
     );
+    for (const spaced of [
+      ' rgb(255, 0, 0)',
+      'hsl(120, 100%, 50%) ',
+      ' hsv(120, 100%, 100%) ',
+      '\nhsva(120, 100%, 100%, 0.5)\n',
+    ]) {
+      expect(
+        colorController.validateColorString(spaced).isValid,
+        `accepts ${JSON.stringify(spaced)}`
+      ).toBe(true);
+    }
+    for (const padded of [
+      'xrgb(1, 2, 3)',
+      'rgb(1, 2, 3) x',
+      'hsl(1, 2%, 3%);',
+      'hsva(1, 2%, 3%, 0.5)x',
+    ]) {
+      expect(
+        colorController.validateColorString(padded).isValid,
+        `rejects "${padded}"`
+      ).toBe(false);
+    }
 
     const percentage =
       colorController.validateColorString('rgb(50%, 25%, 75%)');
@@ -80,6 +102,7 @@ export const ValidatesColorStrings: Story = {
 };
 
 export const SetsColor: Story = {
+  parameters: { expectedWarnings: ['SWC-COLOR-INVALID'] },
   render: noRender,
   play: async () => {
     const colorController = createController();
@@ -88,6 +111,13 @@ export const SetsColor: Story = {
     colorController.color = 'invalidColor';
     expect(colorController.color.toString()).toBe(
       new Color('hsv', [0, 100, 100], 1).toString()
+    );
+
+    // colorjs.io can't parse `hsv()`, so the controller's own patterns must
+    // accept surrounding whitespace.
+    colorController.color = ' hsv(120, 100%, 100%) ';
+    expect(colorController.color.toString()).toBe(
+      new Color('hsv', [120, 100, 100], 1).toString()
     );
 
     // A bare hex (no `#`) is parsed by prefixing `#`.
@@ -176,6 +206,7 @@ export const ColorValueStringRoundTrips: Story = {
 };
 
 export const ColorValueObjects: Story = {
+  parameters: { expectedWarnings: ['SWC-COLOR-INVALID'] },
   render: noRender,
   play: async () => {
     const colorController = createController();

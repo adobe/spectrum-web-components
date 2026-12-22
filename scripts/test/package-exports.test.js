@@ -102,6 +102,24 @@ describe('checkPackage', () => {
     assert.match(problems[1], /"development": "\.\/dist\/utils\.dev\.js"/);
   });
 
+  it('accepts a development build listed before `default`', () => {
+    const { import: target, ...rest } = coreExports()['./components/*.js'];
+    assert.deepEqual(
+      problemsFor({ './components/*.js': { ...rest, default: target } }),
+      []
+    );
+    assert.match(
+      problemsFor({
+        './components/*.js': {
+          ...rest,
+          development: undefined,
+          default: target,
+        },
+      })[0],
+      /before `default`/
+    );
+  });
+
   it('reports missing lifecycle scripts', () => {
     const problems = problemsFor(coreExports(), {});
     assert.ok(problems.some((problem) => /scripts\.prepack/.test(problem)));

@@ -33,10 +33,13 @@ const pkg = {
 };
 const badge = [
   'dist/components/badge.js',
+  'dist/components/badge.dev.js',
   'dist/components/badge.d.ts',
   'dist/components/badge/swc-badge.js',
+  'dist/components/badge/swc-badge.dev.js',
   'dist/components/badge/swc-badge.d.ts',
   'dist/components/badge/Badge.js',
+  'dist/components/badge/Badge.dev.js',
   'dist/components/badge/Badge.d.ts',
 ];
 const isBadge = (problem) => /\/components\/badge(\.|\/)/.test(problem);

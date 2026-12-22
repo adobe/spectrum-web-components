@@ -251,6 +251,12 @@ export const ItemAriaTextWiringTest: Story = {
   parameters: {
     // reason: renders swc-menu-item without a menu parent to test it alone, so axe's `aria-required-parent` fails by design.
     a11y: { test: 'todo' },
+    invariants: {
+      disable: {
+        'INV-IDREF':
+          'Tests that an app aria-describedby ID passes through as is.',
+      },
+    },
   },
   render: () => html`
     <swc-menu-item>

@@ -214,6 +214,7 @@ export const MissingAccessibleNameWarningTest: Story = {
     <swc-asset><img src="./images/avatar-preview.png" /></swc-asset>
   `,
   parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'],
     // reason: an img with no alt, accessible-label, or decorative, so axe's `image-alt` fails by design.
     a11y: { test: 'todo' },
   },
@@ -237,6 +238,7 @@ export const MissingAccessibleNameWarningTest: Story = {
 };
 
 export const EmptyNonDecorativeAssetWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-asset></swc-asset>
   `,
@@ -1088,6 +1090,7 @@ export const AspectRatioWidthHeightCombinationWarningTest: Story = {
 };
 
 export const MultipleChildrenWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-SLOT-CONTENT-INVALID'] },
   render: () => html`
     <swc-asset>
       <img src="./images/avatar-preview.png" alt="First" />
@@ -1113,6 +1116,7 @@ export const MultipleChildrenWarningTest: Story = {
 };
 
 export const UnsupportedChildTypeWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-SLOT-CHILD-NOT-ALLOWED'] },
   render: () => html`
     <swc-asset><span>Not an image</span></swc-asset>
   `,

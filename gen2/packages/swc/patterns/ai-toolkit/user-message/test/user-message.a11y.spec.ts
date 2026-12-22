@@ -10,8 +10,7 @@
  * governing permissions and limitations under the License.
  */
 
-import { expect, test } from '@playwright/test';
-import { gotoStory } from '@swc-test-helpers/playwright';
+import { expect, gotoStory, test } from '@swc-test-helpers/playwright';
 
 test.describe('UserMessage - ARIA Snapshots', () => {
   test('exposes message copy without an attachment tab stop', async ({
@@ -48,7 +47,6 @@ test.describe('UserMessage - ARIA Snapshots', () => {
             { length: 6 },
             (_, index) => `
             <swc-upload-attachment slot="thumbnail" type="card">
-              <swc-thumbnail slot="thumbnail" decorative></swc-thumbnail>
               <span slot="title">Campaign reference ${index + 1}.pdf</span>
               <span slot="subtitle">1.2 MB</span>
             </swc-upload-attachment>

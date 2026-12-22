@@ -332,17 +332,19 @@ export abstract class PopoverBase extends SpectrumElement {
     // Validate against the static so subclasses that narrow the placement set
     // (the proxy pattern) get their own valid values checked at runtime.
     const constructor = constructorOf(this, PopoverBase);
-    validateEnum(this, {
-      property: 'placement',
-      valid: constructor.VALID_PLACEMENTS,
-      url: docsUrl('components-popover'),
-    });
-    if (this.size !== undefined) {
+    if (process.env.NODE_ENV !== 'production') {
       validateEnum(this, {
-        property: 'size',
-        valid: constructor.VALID_SIZES,
+        property: 'placement',
+        valid: constructor.VALID_PLACEMENTS,
         url: docsUrl('components-popover'),
       });
+      if (this.size !== undefined) {
+        validateEnum(this, {
+          property: 'size',
+          valid: constructor.VALID_SIZES,
+          url: docsUrl('components-popover'),
+        });
+      }
     }
     super.update(changedProperties);
   }
@@ -410,13 +412,15 @@ export abstract class PopoverBase extends SpectrumElement {
         this.triggerElement instanceof HTMLElement ? this.triggerElement : null,
     });
 
-    warnIf(
-      this,
-      !trigger && Boolean(this.for),
-      `<${this.localName}> for="${this.for}" did not resolve to an element in the current tree root. Check that the referenced id exists in the same document tree root.`,
-      docsUrl('components-popover'),
-      { level: 'high' }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      warnIf(
+        this,
+        !trigger && Boolean(this.for),
+        `<${this.localName}> for="${this.for}" did not resolve to an element in the current tree root. Check that the referenced id exists in the same document tree root.`,
+        docsUrl('components-popover'),
+        { level: 'high', code: 'SWC-IDREF-UNRESOLVED', subject: 'for' }
+      );
+    }
 
     if (
       this._interactiveElement &&
@@ -536,14 +540,16 @@ export abstract class PopoverBase extends SpectrumElement {
     if (!element) {
       return;
     }
-    // The surface is a dialog in both modes, so it must have an accessible name.
-    warnIf(
-      this,
-      !this.accessibleLabel.trim(),
-      `<${this.localName}> must have an "accessible-label" attribute to name the dialog for assistive technology.`,
-      docsUrl('components-popover'),
-      { issues: ['accessible-label'] }
-    );
+    if (process.env.NODE_ENV !== 'production') {
+      // The surface is a dialog in both modes, so it must have an accessible name.
+      warnIf(
+        this,
+        !this.accessibleLabel.trim(),
+        `<${this.localName}> must have an "accessible-label" attribute to name the dialog for assistive technology.`,
+        docsUrl('components-popover'),
+        { issues: ['accessible-label'], code: 'SWC-ACCESSIBLE-NAME-MISSING' }
+      );
+    }
     // Enter the top layer first; only register listeners, the dismissible stack,
     // and positioning once the native show actually succeeds, so a failed
     // `showPopover()`/`showModal()` does not leave the component wired up for a
@@ -561,11 +567,20 @@ export abstract class PopoverBase extends SpectrumElement {
         try {
           dialog.showModal();
           shown = true;
-        } catch {
+        } catch (error) {
           // `showModal()` throws when the dialog is disconnected or already open
           // as a non-modal popover; skip the open side effects below. `open`
           // stays true (known bug F6, see the agent-reliability audit).
           shown = false;
+          if (process.env.NODE_ENV !== 'production') {
+            warnIf(
+              this,
+              true,
+              `<${this.localName}> could not open its dialog: showModal() threw "${String(error)}". The popover is not shown, but "open" stays true.`,
+              docsUrl('components-popover'),
+              { level: 'high', code: 'SWC-SHOW-FAILED', subject: 'showModal' }
+            );
+          }
         }
         window.scrollTo(scrollX, scrollY);
       }
@@ -591,12 +606,21 @@ export abstract class PopoverBase extends SpectrumElement {
         try {
           element.showPopover();
           shown = true;
-        } catch {
+        } catch (error) {
           // `showPopover()` throws when the element is disconnected or already
           // open as a modal; skip the open side effects below. `open` stays
           // true (known bug F6, see the agent-reliability audit).
           this._suppressOpenEvent = false;
           shown = false;
+          if (process.env.NODE_ENV !== 'production') {
+            warnIf(
+              this,
+              true,
+              `<${this.localName}> could not open: showPopover() threw "${String(error)}". The popover is not shown, but "open" stays true.`,
+              docsUrl('components-popover'),
+              { level: 'high', code: 'SWC-SHOW-FAILED', subject: 'showPopover' }
+            );
+          }
         }
       }
       if (!shown) {

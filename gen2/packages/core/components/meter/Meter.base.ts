@@ -75,13 +75,15 @@ export abstract class MeterBase extends LinearProgressMixin(
   // ──────────────────────
 
   protected override update(changes: PropertyValues): void {
-    // An unknown variant is kept as set; it matches no variant selector in
-    // the stylesheet, so the fill renders the default (informative) color.
-    validateEnum(this, {
-      property: 'variant',
-      valid: constructorOf(this, MeterBase).VARIANTS,
-      url: docsUrl('components-meter'),
-    });
+    if (process.env.NODE_ENV !== 'production') {
+      // An unknown variant is kept as set; it matches no variant selector in
+      // the stylesheet, so the fill renders the default (informative) color.
+      validateEnum(this, {
+        property: 'variant',
+        valid: constructorOf(this, MeterBase).VARIANTS,
+        url: docsUrl('components-meter'),
+      });
+    }
     super.update(changes);
   }
 }

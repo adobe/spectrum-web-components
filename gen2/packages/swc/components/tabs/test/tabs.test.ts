@@ -107,6 +107,7 @@ export const OverviewTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const DirectionPropertyTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <swc-tabs selected="1" accessible-label="Direction test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -1561,6 +1562,8 @@ export const MissingLabelWarningTest: Story = {
 };
 
 export const InvalidDirectionWarningTest: Story = {
+  // The invalid value stays set after the spy, so a later update warns again.
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <swc-tabs selected="1" accessible-label="Warning test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -1586,6 +1589,8 @@ export const InvalidDirectionWarningTest: Story = {
 };
 
 export const InvalidDensityAndActivationTest: Story = {
+  // The invalid values stay set after the spy, so a later update warns again.
+  parameters: { expectedWarnings: ['SWC-ENUM-INVALID'] },
   render: () => html`
     <swc-tabs selected="1" accessible-label="Fallback test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -2261,6 +2266,14 @@ export const RemovedPanelTabControlsTest: Story = {
 };
 
 export const UnmatchedTabControlsTest: Story = {
+  parameters: {
+    invariants: {
+      disable: {
+        'INV-IDREF':
+          'Tests that app ARIA ID references are kept as is, even when nothing matches them.',
+      },
+    },
+  },
   render: () => html`
     <swc-tabs selected="1" accessible-label="Unmatched tab test">
       <swc-tab tab-id="1">Tab 1</swc-tab>
@@ -2384,6 +2397,12 @@ export const ReplacedTabsAndPanelsConsumerAriaTest: Story = {
   parameters: {
     // reason: removes the panel the tab's consumer aria-controls points at, so axe's `aria-valid-attr-value` fails by design.
     a11y: { test: 'todo' },
+    invariants: {
+      disable: {
+        'INV-IDREF':
+          'Tests that app ARIA ID references are kept as is, even when nothing matches them.',
+      },
+    },
   },
   render: () => html`
     <swc-tabs selected="1" accessible-label="Replaced tabs and panels test">
@@ -2426,6 +2445,14 @@ export const ReplacedTabsAndPanelsConsumerAriaTest: Story = {
 };
 
 export const ConsumerChangedAriaTest: Story = {
+  parameters: {
+    invariants: {
+      disable: {
+        'INV-IDREF':
+          'Tests that app ARIA ID references are kept as is, even when nothing matches them.',
+      },
+    },
+  },
   render: () => html`
     <swc-tabs selected="1" accessible-label="Consumer changed ARIA test">
       <h2 id="external-heading">External heading</h2>

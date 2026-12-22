@@ -16,9 +16,20 @@ export { componentDocsHref, docsUrl } from './utils/docs-href.js';
 export { constructorOf } from './utils/constructor-of.js';
 export { deepContains } from './utils/deep-contains.js';
 export {
+  collectInvariantViolations,
+  formatInvariantViolations,
+  installInvariantMonitor,
+  type InvariantCode,
+  type InvariantMonitor,
+  type InvariantViolation,
+} from './utils/dev-invariants.js';
+export {
+  type DevWarningOptions,
   isDebug,
+  type SWCWarningCode,
   validateAllowedChildren,
   validateEnum,
+  validateFinite,
   validateRequiredSlot,
   warnIf,
 } from './utils/dev-validation.js';

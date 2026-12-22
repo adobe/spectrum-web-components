@@ -34,6 +34,8 @@ export default {
   parameters: {
     ...meta.parameters,
     docs: { disable: true, page: null },
+    // Most fixtures leave out "accessible-label" to keep the markup short.
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'],
   },
   tags: ['!autodocs', 'dev'],
 } as Meta;
@@ -769,6 +771,9 @@ export const TipOrientationGateTest: Story = {
 };
 
 export const UnresolvedTriggerWhileOpenTest: Story = {
+  parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING', 'SWC-IDREF-UNRESOLVED'],
+  },
   render: () => html`
     <button id="resolved-trigger">Trigger</button>
     <swc-popover for="resolved-trigger" placement="bottom">Content</swc-popover>
@@ -811,6 +816,14 @@ export const UnresolvedTriggerWhileOpenTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const ModalLifecycleTest: Story = {
+  parameters: {
+    invariants: {
+      disable: {
+        'INV-FOCUS':
+          'Opens a modal with no trigger while <body> has focus, so focus returns to <body>.',
+      },
+    },
+  },
   render: () => html`
     <swc-popover modal accessible-label="Settings">Modal content</swc-popover>
   `,
@@ -887,6 +900,14 @@ export const ModalLifecycleTest: Story = {
 };
 
 export const ModalScrollLockTest: Story = {
+  parameters: {
+    invariants: {
+      disable: {
+        'INV-FOCUS':
+          'Opens a modal with no trigger while <body> has focus, so focus returns to <body>.',
+      },
+    },
+  },
   render: () => html`
     <swc-popover modal accessible-label="Settings">Modal content</swc-popover>
   `,
@@ -1490,8 +1511,14 @@ export const FailedShowTest: Story = {
         throw new Error('show failed');
       };
       try {
-        popover.open = true;
-        await popover.updateComplete;
+        await withWarningSpy(async (warnCalls) => {
+          popover.open = true;
+          await popover.updateComplete;
+          expect(
+            warnCalls.map((call) => (call[3] as { code?: string })?.code),
+            'warns that the show failed'
+          ).toContain('SWC-SHOW-FAILED');
+        });
         // Show failed: the element never entered the top layer and positioning
         // was not started (no actual-placement), so nothing is left half-wired.
         expect(surface.matches(':popover-open'), 'not shown').toBe(false);
@@ -1509,6 +1536,9 @@ export const FailedShowTest: Story = {
 };
 
 export const FailedShowModalTest: Story = {
+  parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING', 'SWC-SHOW-FAILED'],
+  },
   render: () => html`
     <swc-popover modal accessible-label="Settings">Content</swc-popover>
   `,

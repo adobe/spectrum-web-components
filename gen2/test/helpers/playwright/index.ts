@@ -10,5 +10,6 @@
  * governing permissions and limitations under the License.
  */
 
+export { expect, test } from './fixtures.js';
 export { gotoStory } from './goto-story.js';
 export { waitForCustomElement } from './wait-for-custom-element.js';

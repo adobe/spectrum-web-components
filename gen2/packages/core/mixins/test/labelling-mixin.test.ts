@@ -220,6 +220,9 @@ export const NoControlLabelTest: Story = {
 // ──────────────────────────────────────────────────────────────
 
 export const DetachedHostTest: Story = {
+  parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING', 'SWC-IDREF-UNRESOLVED'],
+  },
   render: () => html`
     <span></span>
   `,

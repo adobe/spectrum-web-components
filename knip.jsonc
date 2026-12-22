@@ -32,12 +32,7 @@
       "entry": ["cem.config.js"],
       // `@adobe/swc-tokens` is resolved through a Vite alias at build time.
       // The icons docs page runs in the swc Storybook.
-      // The a11y specs run from the root Playwright config.
-      "ignoreDependencies": [
-        "@adobe/swc-tokens",
-        "@playwright/test",
-        "@storybook/addon-docs",
-      ],
+      "ignoreDependencies": ["@adobe/swc-tokens", "@storybook/addon-docs"],
     },
     "gen2/packages/swc": {
       // Checks that root `validate:*` scripts run; `gen1-cem.config.js` is

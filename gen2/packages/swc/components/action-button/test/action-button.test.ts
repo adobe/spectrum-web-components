@@ -616,6 +616,7 @@ export const PendingBehaviorTest: Story = {
 };
 
 export const DynamicLabelBehaviorTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'] },
   render: () => html`
     <swc-action-button>
       <swc-icon-edit slot="icon"></swc-icon-edit>
@@ -784,6 +785,7 @@ export const IconOnlyMissingLabelWarningTest: Story = {
     </swc-action-button>
   `,
   parameters: {
+    expectedWarnings: ['SWC-ACCESSIBLE-NAME-MISSING'],
     // reason: an icon-only button with no accessible-label, so axe's `button-name` fails by design.
     a11y: { test: 'todo' },
   },
@@ -816,6 +818,7 @@ export const IconOnlyMissingLabelWarningTest: Story = {
 };
 
 export const PendingAndDisabledWarningTest: Story = {
+  parameters: { expectedWarnings: ['SWC-ATTRIBUTE-CONFLICT'] },
   render: () => html`
     <swc-action-button pending disabled>Format</swc-action-button>
   `,
