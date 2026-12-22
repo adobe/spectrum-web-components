@@ -373,7 +373,7 @@ Adopt the shared [`FieldAssociationController`](../../../../../2nd-gen/packages/
 <details>
 <summary>**Stop and ask:** Breaking API changes</summary>
 
-If the gen2 API renames or omits any 1st-gen public API, verify that the difference and consumer migration path match an approved numbered breaking-change entry in the migration plan. If it is missing or differs, update the plan and align with the team before proceeding.
+If the gen2 API renames or omits any 1st-gen public API, or changes its defaults or accepted values, verify that the difference and consumer migration path match an approved numbered breaking-change entry in the migration plan. If it is missing or differs, update the plan and align with the team before proceeding.
 </details>
 
 ### Quality gate

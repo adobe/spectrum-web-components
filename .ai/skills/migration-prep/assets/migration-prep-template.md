@@ -400,6 +400,8 @@ Retain this section for any components with visual rendering, modifying as neede
 
 #### Breaking changes
 
+- [ ] Document shipped public API renames, removals, and changes to defaults or accepted values, with consumer migration paths, in `migration-guide.mdx`
+
 ### Review
 
 <!-- These should be stable across components -->
