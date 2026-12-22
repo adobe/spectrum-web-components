@@ -44,9 +44,9 @@ export default {
     },
     schema: [],
     messages: {
-      warn: 'Use `warnIf()`, `validateEnum()`, or another helper from `@adobe/spectrum-wc-core/utils/dev-validation.js` instead of calling `window.__swc.warn` directly.',
+      warn: 'Use `warnIf()`, `validateEnum()`, or another helper from `@adobe/spectrum-wc-core/utils.js` instead of calling `window.__swc.warn` directly.',
       debug:
-        'Use `isDebug()` from `@adobe/spectrum-wc-core/utils/dev-validation.js` instead of reading `window.__swc.DEBUG`. It also returns false in production builds.',
+        'Use `isDebug()` from `@adobe/spectrum-wc-core/utils.js` instead of reading `window.__swc.DEBUG`. It also returns false in production builds.',
     },
   },
   create(context) {

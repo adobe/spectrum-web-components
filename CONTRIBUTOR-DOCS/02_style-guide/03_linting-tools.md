@@ -287,7 +287,7 @@ This is enforced as an error by `stylelint-declaration-strict-value`.
 | `swc/no-slot-styles` | No rule styles a `slot` element |
 | `swc/no-size-suffixed-property` | No size-specific custom property names |
 | `swc/no-focus-outline-removal` | No `outline: none` on `:focus` |
-| `swc/important-only-on-slotted` | `!important` only in `::slotted()` resets |
+| `swc/important-only-on-slotted` | `!important` only in `::slotted()` resets, and for `display: none` in `:host([hidden])` |
 | `swc/reduced-motion` | Every element with movement or a repeating animation is stopped in the reduced-motion block, which uses `transition-duration: 0ms` |
 | `swc/no-condition-after-host` | Conditions go inside `:host()`, not after it |
 | `swc/no-nested-host-pseudo` | No `&:pseudo` nested directly in a `:host()` rule |

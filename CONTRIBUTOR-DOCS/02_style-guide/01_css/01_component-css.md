@@ -670,7 +670,7 @@ Occasionally, specificity bumping *is* necessary, but carefully evaluate the ord
 
 _Enforced by [`swc/important-only-on-slotted`](../03_linting-tools.md#stylelint-rules-for-gen2-css)._
 
-Don't use `!important` to win specificity battles. The one accepted use is resetting slotted elements that the component styles itself, such as a heading slot.
+Don't use `!important` to win specificity battles. The main accepted use is resetting slotted elements that the component styles itself, such as a heading slot. The other is `display: none !important` in `:host([hidden])`, when a more specific `:host(...)` rule sets `display`.
 
 Styles from the light DOM beat `::slotted()` for normal declarations, so a consumer's global `h2 { margin: … }` overrides the component's reset. For `!important` declarations the order flips and the shadow root wins:
 

@@ -602,6 +602,7 @@ test('swc/host-hidden', async () => {
     ':host([open][quiet]) { display: flex; } :host([hidden]) { display: none; }',
     ':host { display: block !important; } :host([hidden]) { display: none; }',
     ':host { display: block; } @media (forced-colors: active) { :host([hidden]) { display: none; } }',
+    ':host([hidden]) { display: none; } :host([hidden][open]) { display: block; }',
   ]) {
     assert.equal(await count(code, rule), 1, code);
   }

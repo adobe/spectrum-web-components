@@ -127,7 +127,13 @@ const cases = [
     'swc imports core through a relative path',
     "import { X } from '../../../../core/components/example/Example.types.js';\nexport { X };",
     SWC_TEST,
-    'no-restricted-imports',
+    'swc/no-restricted-relative-imports',
+  ],
+  [
+    'swc imports core through a relative path that starts in its own directory',
+    "import { X } from './../../../core/components/example/Example.types.js';\nexport { X };",
+    SWC,
+    'swc/no-restricted-relative-imports',
   ],
   [
     'swc component imports a registration file',
@@ -297,7 +303,7 @@ const allowed = [
     'the swc ui-icons generator uses core build tools',
     "import { cleanSvg } from '../../../../core/tools/icons/svg.mjs';\nexport { cleanSvg };",
     'gen2/packages/swc/components/ui-icons/scripts/generate.mjs',
-    'no-restricted-imports',
+    'swc/no-restricted-relative-imports',
   ],
   [
     'VRT files set chromatic parameters',

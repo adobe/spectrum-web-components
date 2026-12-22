@@ -193,15 +193,6 @@ const coreUpwardImports = [
   },
 ];
 
-/** swc reaches core through the package exports, not a relative path. */
-const relativeCoreImport = {
-  // `core/tools/` holds build-time helpers that aren't published, so the
-  // swc ui-icons generator scripts import them by path.
-  regex: '^(\\.\\./)+core/(?!tools/)',
-  message:
-    'Import core through `@adobe/spectrum-wc-core/...`. A relative path bypasses the package exports and breaks in consumers.',
-};
-
 /** Global `swc-*.js` registration files from component modules. */
 const swcRegistrationImports = [
   {
@@ -630,9 +621,21 @@ export default defineConfig([
   {
     files: ['gen2/packages/swc/**/*.{ts,tsx,js,mjs,cjs}'],
     rules: {
-      'no-restricted-imports': [
+      'swc/no-restricted-relative-imports': [
         'error',
-        { patterns: [noGen1Packages, relativeCoreImport] },
+        {
+          zones: [
+            { from: '1st-gen', message: 'gen2 must not import gen1.' },
+            {
+              from: 'gen2/packages/core',
+              // Build-time helpers that aren't published, so the swc ui-icons
+              // generator scripts import them by path.
+              except: ['gen2/packages/core/tools'],
+              message:
+                'Import core through `@adobe/spectrum-wc-core/...`. A relative path bypasses the package exports and breaks in consumers.',
+            },
+          ],
+        },
       ],
     },
   },
@@ -652,11 +655,7 @@ export default defineConfig([
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            noGen1Packages,
-            relativeCoreImport,
-            ...swcRegistrationImports,
-          ],
+          patterns: [noGen1Packages, ...swcRegistrationImports],
         },
       ],
     },

@@ -264,6 +264,7 @@ tester.run('no-early-return-in-play', rules['no-early-return-in-play'], {
   valid: [
     'export const A = { play: async () => { expect(1).toBe(1); if (x) { return; } expect(2).toBe(2); } };',
     'export const A = { play: async () => { const f = () => { return 1; }; expect(f()).toBe(1); } };',
+    'export const A = { play: async () => { return waitFor(() => expect(1).toBe(1)); } };',
   ],
   invalid: [
     {

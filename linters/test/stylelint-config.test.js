@@ -113,6 +113,17 @@ for (const [name, css, rule] of [
   });
 }
 
+test('the swc/host-hidden fix passes every other gen2 rule', async () => {
+  const { code } = await stylelint.lint({
+    code: `${HEADER}\n:host([open][quiet]) {\n  display: flex;\n}\n`,
+    codeFilename: resolve(repoRoot, GEN2_FILE),
+    cwd: repoRoot,
+    fix: true,
+  });
+  assert.match(code, /display: none !important/);
+  assert.deepEqual(await rulesFor(code.slice(HEADER.length + 1)), []);
+});
+
 test('gen1 keeps its --spectrum-* and --mod-* names', async () => {
   const rules = await rulesFor(
     '.spectrum-Example {\n  --mod-example-size: 1px;\n\n  inline-size: var(--spectrum-example-size);\n}\n',

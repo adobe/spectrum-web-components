@@ -627,7 +627,7 @@ const importantOnlyOnSlotted = defineRule(
   'swc/important-only-on-slotted',
   {
     rejected: (prop) =>
-      `"${prop}" uses !important outside a ::slotted() rule. !important is only for resetting slotted content that light DOM styles would otherwise override.`,
+      `"${prop}" uses !important outside a ::slotted() rule. !important is only for resetting slotted content that light DOM styles would otherwise override, and for "display: none" in ":host([hidden])".`,
   },
   `${DOCS_URL}/01_component-css.md#important-on-slotted-content`,
   (root, report) => {
@@ -636,7 +636,11 @@ const importantOnlyOnSlotted = defineRule(
         decl.important &&
         !(
           decl.parent?.type === 'rule' &&
-          /::slotted\(/.test(decl.parent.selector)
+          (/::slotted\(/.test(decl.parent.selector) ||
+            // swc/host-hidden asks for this when a stronger rule sets display.
+            (decl.parent.selectors.every(isHiddenSelector) &&
+              isDisplayDecl(decl) &&
+              isDisplayNone(decl)))
         ) &&
         !hasAncestorSelector(decl, /::slotted\(/)
       ) {
@@ -1364,7 +1368,8 @@ const hostHidden = createPlugin(hostHiddenName, (primary) => (root, result) => {
   const displays = [];
   root.walkRules((rule) => {
     const hostSelectors = resolvedSelectors(rule).filter(
-      (selector) => isOnHost(selector) && !/\[hidden\]/.test(selector)
+      (selector) =>
+        isOnHost(selector) && !/:not\(\s*\[hidden\]\s*\)/.test(selector)
     );
     if (hostSelectors.length === 0) {
       return;

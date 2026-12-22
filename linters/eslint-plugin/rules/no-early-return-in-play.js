@@ -44,7 +44,7 @@ export default {
         if (
           child.type === 'ReturnStatement' &&
           enclosingFunction(child) === node &&
-          (!first || child.range[0] < first.range[0])
+          (!first || child.range[1] <= first.range[0])
         ) {
           context.report({ node: child, messageId: 'early' });
         }
