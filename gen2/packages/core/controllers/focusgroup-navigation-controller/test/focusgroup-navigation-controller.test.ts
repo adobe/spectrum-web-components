@@ -22,6 +22,7 @@ import {
 import '../stories/demo-hosts.js';
 
 import type {
+  DemoFocusgroupDelegatingItems,
   DemoFocusgroupDisabledHost,
   DemoFocusgroupDynamic,
   DemoFocusgroupEventTracker,
@@ -1259,6 +1260,74 @@ export const SkipDisabledFalseFirstItemDisabled: Story = {
       keydown(buttons[1], 'ArrowUp');
       expect(buttons[0].tabIndex).toBe(0);
     });
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// skipDisabled: false with disabled items that delegate focus
+// ──────────────────────────────────────────────────────────────
+
+export const SkipDisabledFalseDelegatingItems: Story = {
+  render: () => html`
+    <demo-focusgroup-delegating-items>
+      <demo-focusgroup-delegating-item>One</demo-focusgroup-delegating-item>
+      <demo-focusgroup-delegating-item disabled>
+        Two
+      </demo-focusgroup-delegating-item>
+      <demo-focusgroup-delegating-item>Three</demo-focusgroup-delegating-item>
+      <demo-focusgroup-delegating-item disabled focusable-when-disabled>
+        Four
+      </demo-focusgroup-delegating-item>
+      <demo-focusgroup-delegating-item disabled nested>
+        Five
+      </demo-focusgroup-delegating-item>
+      <demo-focusgroup-delegating-item disabled nested-closed>
+        Six
+      </demo-focusgroup-delegating-item>
+    </demo-focusgroup-delegating-items>
+  `,
+  play: async ({ canvasElement, step }) => {
+    await getComponent<DemoFocusgroupDelegatingItems>(
+      canvasElement,
+      'demo-focusgroup-delegating-items'
+    );
+    const items = Array.from(
+      canvasElement.querySelectorAll<
+        HTMLElement & { updateComplete: Promise<boolean> }
+      >('demo-focusgroup-delegating-item')
+    );
+    await Promise.all(items.map((item) => item.updateComplete));
+    // Let the nested items inside items Five and Six render.
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    await step(
+      'arrow keys step over a disabled item that cannot take focus',
+      async () => {
+        items[0].focus();
+        keydown(items[0], 'ArrowRight');
+        expect(document.activeElement, 'focus skips item Two').toBe(items[2]);
+      }
+    );
+
+    await step(
+      'arrow keys still reach a disabled item that can take focus',
+      async () => {
+        keydown(items[2], 'ArrowRight');
+        expect(document.activeElement, 'focus lands on item Four').toBe(
+          items[3]
+        );
+        keydown(items[3], 'ArrowRight');
+        expect(
+          document.activeElement,
+          'focus lands on item Five through a nested shadow root'
+        ).toBe(items[4]);
+        keydown(items[4], 'ArrowRight');
+        expect(
+          document.activeElement,
+          'focus lands on item Six through a closed shadow root'
+        ).toBe(items[5]);
+      }
+    );
   },
 };
 
