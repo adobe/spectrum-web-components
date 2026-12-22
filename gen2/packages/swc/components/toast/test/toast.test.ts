@@ -23,7 +23,7 @@ import {
   SWC_TOAST_ACTION_EVENT,
   TOAST_VARIANTS,
   type ToastVariant,
-} from '@adobe/spectrum-wc-core/components/toast-container/Toast.types.js';
+} from '@adobe/spectrum-wc-core/components/toast/Toast.types.js';
 import { Icon_AlertTriangle } from '@adobe/spectrum-wc-icons/AlertTriangle.js';
 import { Icon_CheckmarkCircle } from '@adobe/spectrum-wc-icons/CheckmarkCircle.js';
 import { Icon_InfoCircle } from '@adobe/spectrum-wc-icons/InfoCircle.js';
@@ -32,11 +32,10 @@ import '../swc-toast.js';
 
 import { Toast } from '../Toast.js';
 
-// These tests cover standalone Toast only; queue and container behavior is tested in toast-container.
-// TODO(SWC-2654): add expanded-view tests: Show all, scrim, Escape, Collapse, Clear all, focus management.
+// These tests cover standalone Toast only; queue and region behavior is tested in toast-region.
 
 export default {
-  title: 'Toast container/Tests/Toast',
+  title: 'Toast region/Tests/Toast',
   component: 'swc-toast',
   parameters: {
     docs: { disable: true, page: null },
@@ -135,6 +134,8 @@ export const OverviewTest: Story = {
   },
 };
 
+// Chrome and Edge with VoiceOver speak a labeled image's label twice inside a live region, so the
+// status label is text and the icon stays decorative.
 export const VariantIconTest: Story = {
   render: () => html`
     <swc-toast open>Update available</swc-toast>
@@ -143,6 +144,18 @@ export const VariantIconTest: Story = {
     const toast = await getComponent<Toast>(canvasElement, 'swc-toast');
     const icon = (): Element | null =>
       toast.shadowRoot?.querySelector('.swc-Toast-icon') ?? null;
+    const statusLabel = (): Element | null =>
+      toast.shadowRoot?.querySelector('.swc-Toast-statusLabel') ?? null;
+    const expectDecorativeIcon = (label: string): void => {
+      expect(
+        icon()?.hasAttribute('accessible-label'),
+        `${label} icon accessible-label presence`
+      ).toBe(false);
+      expect(
+        icon()?.getAttribute('aria-hidden'),
+        `${label} icon aria-hidden`
+      ).toBe('true');
+    };
 
     await step('each variant renders its icon', async () => {
       const expectedIcons: Record<ToastVariant, (() => string) | null> = {
@@ -177,7 +190,7 @@ export const VariantIconTest: Story = {
     });
 
     await step(
-      'labels each semantic variant icon by default without reflecting icon-label',
+      'labels each semantic variant with status text by default without reflecting icon-label',
       async () => {
         const expectedLabels: Record<string, string> = {
           info: 'Information',
@@ -190,9 +203,14 @@ export const VariantIconTest: Story = {
           await toast.updateComplete;
 
           expect(
-            icon()?.getAttribute('accessible-label'),
-            `default icon label for ${variant}`
+            statusLabel()?.textContent?.trim(),
+            `default status label for ${variant}`
           ).toBe(label);
+          expect(
+            statusLabel()?.closest('.swc-Toast-body'),
+            `status label for ${variant} is in the live region`
+          ).not.toBeNull();
+          expectDecorativeIcon(variant);
           expect(
             toast.hasAttribute('icon-label'),
             `icon-label attribute for ${variant}`
@@ -207,19 +225,18 @@ export const VariantIconTest: Story = {
       await toast.updateComplete;
 
       expect(
-        icon()?.getAttribute('accessible-label'),
-        'overridden icon label'
+        statusLabel()?.textContent?.trim(),
+        'overridden status label'
       ).toBe('Nouvelle version');
+      expectDecorativeIcon('overridden');
     });
 
-    await step('an empty icon-label renders a decorative icon', async () => {
+    await step('an empty icon-label removes the status label', async () => {
       toast.iconLabel = '';
       await toast.updateComplete;
 
-      expect(
-        icon()?.hasAttribute('accessible-label'),
-        'icon accessible-label presence'
-      ).toBe(false);
+      expect(statusLabel(), 'status label').toBeNull();
+      expectDecorativeIcon('empty');
     });
 
     await step('removing icon-label restores the default label', async () => {
@@ -227,22 +244,26 @@ export const VariantIconTest: Story = {
       await toast.updateComplete;
 
       expect(
-        icon()?.getAttribute('accessible-label'),
-        'restored default icon label'
+        statusLabel()?.textContent?.trim(),
+        'restored default status label'
       ).toBe('Information');
     });
 
-    await step('neutral ignores icon-label and renders no icon', async () => {
-      toast.variant = 'neutral';
-      toast.iconLabel = 'Ignored';
-      await toast.updateComplete;
+    await step(
+      'neutral ignores icon-label and renders no icon or status label',
+      async () => {
+        toast.variant = 'neutral';
+        toast.iconLabel = 'Ignored';
+        await toast.updateComplete;
 
-      expect(icon(), 'neutral icon').toBeNull();
-    });
+        expect(icon(), 'neutral icon').toBeNull();
+        expect(statusLabel(), 'neutral status label').toBeNull();
+      }
+    );
   },
 };
 
-// Focusing the host reads its name, not the live region, so the icon's own label leads the name too.
+// Focusing the host reads its name, not the live region, so the status label leads the name too.
 export const VariantNameTest: Story = {
   render: () => html`
     <swc-toast open variant="info">
@@ -253,13 +274,15 @@ export const VariantNameTest: Story = {
     const toast = await getComponent<Toast>(canvasElement, 'swc-toast');
     const icon = (): Element | null =>
       toast.shadowRoot?.querySelector('.swc-Toast-icon') ?? null;
+    const statusLabel = (): Element | null =>
+      toast.shadowRoot?.querySelector('.swc-Toast-statusLabel') ?? null;
     const message = (): Element | null =>
       toast.querySelector('#variant-name-message');
     // The host names itself through ElementInternals, so read it back from there.
     const nameParts = (): readonly Element[] | null =>
       toast['internals'].ariaLabelledByElements;
-    // Where the engine keeps the icon it leads the name through ElementInternals. Elsewhere the host
-    // names itself with an aria-label made of the icon label followed by the message text.
+    // Where the engine keeps the status label it leads the name through ElementInternals. Elsewhere the
+    // host names itself with an aria-label made of the status label followed by the message text.
     const expectLabeledName = (label: string, iconLabel: string): void => {
       expect(
         toast.hasAttribute('aria-labelledby'),
@@ -267,7 +290,7 @@ export const VariantNameTest: Story = {
       ).toBe(false);
       if (engineKeepsShadowNameParts()) {
         expect(nameParts()?.length, `${label} count`).toBe(2);
-        expect(nameParts()?.[0], `${label} first`).toBe(icon());
+        expect(nameParts()?.[0], `${label} first`).toBe(statusLabel());
         expect(nameParts()?.[1], `${label} second`).toBe(message());
         expect(
           toast.hasAttribute('aria-label'),
@@ -293,7 +316,7 @@ export const VariantNameTest: Story = {
     };
 
     await step(
-      'names the host from the icon, then the message, with no extra DOM',
+      'names the host from the status label, then the message, with no extra light DOM',
       async () => {
         await toast.updateComplete;
 
@@ -326,7 +349,7 @@ export const VariantNameTest: Story = {
       await toast.updateComplete;
 
       expectLabeledName('name', 'Nouvelle version');
-      expect(icon()?.getAttribute('accessible-label'), 'icon label').toBe(
+      expect(statusLabel()?.textContent?.trim(), 'status label').toBe(
         'Nouvelle version'
       );
     });
@@ -961,12 +984,16 @@ export const ReconnectTest: Story = {
       expect(toast.getAttribute('variant'), 'host variant').toBe('positive');
       expect(toast.getAttribute('role'), 'host role').toBe('alertdialog');
       expect(
-        toast['internals'].ariaLabelledByElements?.map(
-          (part: Element) => part.id || part.localName
+        toast['internals'].ariaLabelledByElements?.map((part: Element) =>
+          part.classList.contains('swc-Toast-statusLabel')
+            ? 'status label'
+            : part.id
         ),
         'host name parts'
       ).toEqual(
-        engineKeepsShadowNameParts() ? ['swc-icon', 'toast-message'] : undefined
+        engineKeepsShadowNameParts()
+          ? ['status label', 'toast-message']
+          : undefined
       );
       expect(
         toast.hasAttribute('aria-labelledby'),

@@ -9,12 +9,13 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { ToastContainer } from './ToastContainer.js';
-
-declare global {
-  interface HTMLElementTagNameMap {
-    'swc-toast-container': ToastContainer;
-  }
-}
-
-ToastContainer.define();
+export * from './Toast.js';
+export * from './ToastRegion.js';
+export { ToastQueue } from '@adobe/spectrum-wc-core/components/toast/ToastQueue.js';
+export {
+  TOAST_REGION_PLACEMENTS,
+  type ToastRegionPlacement,
+  type ToastQueueEntry,
+  type ToastQueueItem,
+  type ToastQueueOptions,
+} from '@adobe/spectrum-wc-core/components/toast/ToastRegion.types.js';

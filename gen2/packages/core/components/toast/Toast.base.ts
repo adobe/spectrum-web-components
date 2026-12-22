@@ -40,10 +40,10 @@ export abstract class ToastBase extends SpectrumElement {
   protected abstract get internalElement(): HTMLElement | null;
 
   /**
-   * The rendered variant icon, or `null` when there is none. Its label is read
-   * as the start of the host's accessible name.
+   * The rendered status label text for the variant icon, or `null` when there
+   * is none. It is read as the start of the host's accessible name.
    */
-  protected abstract get variantIcon(): Element | null;
+  protected abstract get statusLabelElement(): Element | null;
 
   // ──────────────────
   //     SHARED API
@@ -79,8 +79,9 @@ export abstract class ToastBase extends SpectrumElement {
    *
    * When omitted, the icon is labeled with the variant's default English
    * label. Set a different label to override it, for example to localize it,
-   * or set an empty label to make the icon decorative when the message
-   * already states the status. Ignored for the `neutral` variant, which has no icon.
+   * or set an empty label to omit it when the message already states the
+   * status. The label is announced as text before the message; the icon itself
+   * is decorative. Ignored for the `neutral` variant, which has no icon.
    */
   @property({ type: String, attribute: 'icon-label' })
   public iconLabel?: string;
@@ -100,6 +101,43 @@ export abstract class ToastBase extends SpectrumElement {
    */
   @property({ type: String, attribute: 'action-label' })
   public actionLabel?: string;
+
+  /**
+   * @internal
+   *
+   * The label for the Show all control. When set, Toast renders the control,
+   * which dispatches `swc-toast-expand`. The region sets it on the front
+   * toast while two or more toasts are queued, from its own `show-all-label`.
+   */
+  @property({ attribute: false })
+  public showAllLabel?: string;
+
+  /**
+   * @internal
+   *
+   * Where the Show all chevron points: toward the side where the expanded
+   * list opens. The region sets it from its placement.
+   */
+  @property({ attribute: false })
+  public showAllDirection: 'up' | 'down' = 'up';
+
+  /**
+   * @internal
+   *
+   * Whether the message is announced when the toast opens. The region
+   * turns this off for toasts it shows only in the expanded list, because each
+   * one was announced when it came to the front. Set it before the toast connects.
+   */
+  public announces = true;
+
+  /**
+   * @internal
+   *
+   * Whether the toast is a cell in the expanded list's grid. A cell that no
+   * longer announces hides its icon and message, which its name already reads.
+   */
+  @property({ attribute: false })
+  public gridCell = false;
 
   // ──────────────────────
   //     IMPLEMENTATION
@@ -155,8 +193,7 @@ export abstract class ToastBase extends SpectrumElement {
 
   public override connectedCallback(): void {
     super.connectedCallback();
-    this.setAttribute('role', 'alertdialog');
-    this.setAttribute('aria-modal', 'false');
+    this.applyRole();
     // Text changes count too, because the aria-label fallback copies the message text.
     this._contentObserver.observe(this, {
       childList: true,
@@ -217,7 +254,7 @@ export abstract class ToastBase extends SpectrumElement {
   protected override willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
     if (this.open && changedProperties.get('open') === false) {
-      this._contentRevealed = false;
+      this._contentRevealed = !this.announces;
       this.dispatchEvent(
         new CustomEvent('swc-open', {
           bubbles: true,
@@ -248,10 +285,16 @@ export abstract class ToastBase extends SpectrumElement {
       prop: 'variant',
       value: this.variant,
       valid: TOAST_VARIANTS,
-      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-toast-container--docs',
+      url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-toast-region--docs',
     });
+    if (changedProperties.has('gridCell')) {
+      this.applyRole();
+    }
     if (!this.hasUpdated || changedProperties.has('open')) {
-      this.setAttribute('tabindex', '0');
+      // Keep the expanded region's roving tabindex.
+      if (!this.hasAttribute('tabindex')) {
+        this.setAttribute('tabindex', '0');
+      }
       if (this.open) {
         this.removeAttribute('aria-hidden');
       } else {
@@ -277,7 +320,9 @@ export abstract class ToastBase extends SpectrumElement {
         this._closeEventDispatched = false;
         return;
       }
-      this.scheduleContentReveal();
+      if (this.announces) {
+        this.scheduleContentReveal();
+      }
       this.dispatchAfterTransition(() => {
         this.dispatchEvent(
           new CustomEvent('swc-after-open', {
@@ -305,14 +350,24 @@ export abstract class ToastBase extends SpectrumElement {
     );
   }
 
+  private applyRole(): void {
+    if (this.gridCell) {
+      this.setAttribute('role', 'gridcell');
+      this.removeAttribute('aria-modal');
+    } else {
+      this.setAttribute('role', 'alertdialog');
+      this.setAttribute('aria-modal', 'false');
+    }
+  }
+
   /**
-   * The icon label lives in the live region, which is read when the toast
+   * The status label lives in the live region, which is read when the toast
    * appears. Focusing the host reads its name instead, so the name starts with
-   * the icon's own label, followed by the message. `aria-labelledby` cannot
-   * reference the shadow icon, so `ElementInternals` does it. Where the engine
-   * cannot (WebKit drops the icon, and older browsers lack the API), the host
-   * gets an `aria-label` made of the icon label and the message text. With no
-   * labeled icon, the name is the message alone, through `aria-labelledby`.
+   * the status label, followed by the message. `aria-labelledby` cannot
+   * reference the shadow label, so `ElementInternals` does it. Where the engine
+   * cannot (WebKit drops the label, and older browsers lack the API), the host
+   * gets an `aria-label` made of the status label and the message text. With no
+   * status label, the name is the message alone, through `aria-labelledby`.
    */
   private updateAccessibleName(): void {
     const messageNodes = [...this.childNodes].filter((node) => {
@@ -333,20 +388,20 @@ export abstract class ToastBase extends SpectrumElement {
         ? messageNodes[0]
         : undefined;
     const iconLabel = this.variantIconLabel;
-    const icon = iconLabel ? this.variantIcon : null;
+    const statusLabel = iconLabel ? this.statusLabelElement : null;
     const supportsElementNames = 'ariaLabelledByElements' in this.internals;
 
     if (
       message &&
-      icon &&
+      statusLabel &&
       supportsElementNames &&
       keepsShadowNameParts !== false
     ) {
-      this.internals.ariaLabelledByElements = [icon, message];
+      this.internals.ariaLabelledByElements = [statusLabel, message];
       // WebKit silently drops a target in the host's own shadow tree. Trust the relationship only
-      // when the icon was kept, or removing the attribute below would leave the host without a name.
+      // when the status label was kept, or removing the attribute below would leave the host without a name.
       keepsShadowNameParts =
-        this.internals.ariaLabelledByElements?.[0] === icon;
+        this.internals.ariaLabelledByElements?.[0] === statusLabel;
       if (keepsShadowNameParts) {
         // A host `aria-labelledby` attribute overrides `ElementInternals`, so only one of them is set.
         this.removeAttribute('aria-labelledby');
