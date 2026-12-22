@@ -23,7 +23,6 @@ import {
 } from '../menu-item/menu-item-template.js';
 import { UiIcon } from '../ui-icons/UiIcon.js';
 
-import visuallyHiddenStyles from '../../stylesheets/_lit-styles/visually-hidden.css';
 import itemStyles from '../menu-item/menu-item.css';
 import linkStyles from './menu-item-link.css';
 
@@ -86,7 +85,7 @@ export class MenuItemLink extends MenuItemLinkBase {
   public static override readonly dependencies = [UiIcon];
 
   public static override get styles(): CSSResultArray {
-    return [visuallyHiddenStyles, itemStyles, linkStyles];
+    return [itemStyles, linkStyles];
   }
 
   private readonly slotPresence = new SlotPresenceController(this, [
@@ -142,7 +141,7 @@ export class MenuItemLink extends MenuItemLinkBase {
       </a>
       ${this.target === '_blank'
         ? html`
-            <span class="swc-VisuallyHidden swc-MenuItemLink-newTabHint">
+            <span class="swc-MenuItemLink-newTabHint" hidden>
               Opens in a new tab
             </span>
           `

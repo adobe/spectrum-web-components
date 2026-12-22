@@ -183,7 +183,7 @@ Proceed now in dedicated `gen2/packages/core/components/menu-item-link/` and `ge
 
 | # | What changes | 1st-gen behavior | gen2 behavior | Consumer migration path |
 | --- | --- | --- | --- | --- |
-| **B1** | Separate link-item element (`menu/migration-plan.md` Q17/B2) | `<sp-menu-item href="...">` renders a dual-mode command/link item via `LikeAnchor`. | Dedicated `<swc-menu-item-link href="...">` element co-located in `components/menu/`. `<swc-menu-item>` never carries `href`. | Replace `<sp-menu-item href="...">` with `<swc-menu-item-link href="...">` and import `@adobe/spectrum-wc/components/menu/swc-menu-item-link.js`. |
+| **B1** | Separate link-item element (`menu/migration-plan.md` Q17/B2) | `<sp-menu-item href="...">` renders a dual-mode command/link item via `LikeAnchor`. | Dedicated `<swc-menu-item-link href="...">` element in `components/menu-item-link/`. `<swc-menu-item>` never carries `href`. | Replace `<sp-menu-item href="...">` with `<swc-menu-item-link href="...">` and import `@adobe/spectrum-wc/components/menu-item-link/swc-menu-item-link.js`. |
 | **B2** | Named slots (`menu-item/migration-plan.md` B22–B23) | Default slot for label, `icon` slot, `value` slot. | Required `label` slot, optional `visual`, `description`, and `secondary` slots (identical to `swc-menu-item`). | Wrap label text in `<span slot="label">`, rename `icon` to `visual` and `value` to `secondary`. |
 | **B3** | Link `change` event removed (`menu/migration-plan.md` B2, SWC-923) | `<sp-menu>` dispatched a non-cancelable `change` event on `href` activation alongside a proxy `anchor.click()`. | No `change` event; single native anchor activation (`click` bubbles natively). | Listen to `click` on the link or menu for SPA routing; call `event.preventDefault()` to intercept navigation without triggering a replay. |
 | **B4** | `LikeAnchor` `label` property removed | `label` attribute wrote `aria-label` to the hidden anchor. | Accessible name comes from the required `label` slot (via `ariaLabelledByElements` on the internal `<a>`). | Move visible text into `slot="label"`. |
@@ -193,7 +193,7 @@ Proceed now in dedicated `gen2/packages/core/components/menu-item-link/` and `ge
 
 | # | What changes | 1st-gen behavior | gen2 behavior | Consumer migration path |
 | --- | --- | --- | --- | --- |
-| **B6** | CSS custom properties | 45 `--mod-menu-item-*` custom properties. | Inherits the 19 `--swc-menu-item-*` properties from `menu-item.css` plus `--swc-menu-item-link-out-icon-color` if needed; no `--mod-*` properties. | Replace `--mod-menu-item-*` overrides with `--swc-menu-item-*` equivalents. |
+| **B6** | CSS custom properties | 45 `--mod-menu-item-*` custom properties. | Inherits the 19 `--swc-menu-item-*` properties from `menu-item.css` plus the 5 state-specific `--swc-menu-item-link-out-icon-color-{default,hover,focus,down,disabled}` properties; no `--mod-*` properties. | Replace `--mod-menu-item-*` overrides with `--swc-menu-item-*` equivalents. |
 
 #### Accessibility and behavior
 
@@ -264,7 +264,7 @@ Internal property (not public API):
 
 #### CSS custom properties (gen2)
 
-No `--mod-*` properties are exposed. `swc-menu-item-link` layers `menu-item-link.css` on top of `menu-item.css`, so all 19 `--swc-menu-item-*` custom properties apply directly to link rows. Each exposed property is documented with `@cssprop` on `MenuItemLink` (and any link-specific token such as `--swc-menu-item-link-out-icon-color` if added).
+No `--mod-*` properties are exposed. `swc-menu-item-link` layers `menu-item-link.css` on top of `menu-item.css`, so all 19 `--swc-menu-item-*` custom properties apply directly to link rows, alongside 5 state-specific external-link icon color properties (`--swc-menu-item-link-out-icon-color-default`, `--swc-menu-item-link-out-icon-color-hover`, `--swc-menu-item-link-out-icon-color-focus`, `--swc-menu-item-link-out-icon-color-down`, and `--swc-menu-item-link-out-icon-color-disabled`). Each exposed property is documented with `@cssprop` on `MenuItemLink`.
 
 ### Behavioral semantics
 
@@ -315,8 +315,8 @@ Planned rendering shape:
 
 ### Setup
 
-- [x] Add `MenuItemLink.base.ts` in `gen2/packages/core/components/menu/` and re-export from `index.ts`
-- [x] Add `MenuItemLink.ts`, `swc-menu-item-link.ts`, and `menu-item-link.css` in `gen2/packages/swc/components/menu/` and re-export from `index.ts`
+- [x] Add `MenuItemLink.base.ts` in `gen2/packages/core/components/menu-item-link/`
+- [x] Add `MenuItemLink.ts`, `swc-menu-item-link.ts`, and `menu-item-link.css` in `gen2/packages/swc/components/menu-item-link/` and barrel `gen2/packages/swc/components/menu-item-link.ts`
 - [x] Update `Menu.types.ts`, `Menu.base.ts`, and `Menu.ts` for `swc-menu-item-link` discovery, sizing, and activation
 - [x] Confirm build passes before feature implementation
 
@@ -358,14 +358,14 @@ Planned rendering shape:
 
 ### Testing
 
-- [x] Unit tests in `gen2/packages/swc/components/menu/test/menu-item-link.test.ts` (API, attributes, slot naming/description, disabled inertness, `current`, `link-out` icon & `hide-link-out-icon`, `Space`/`Enter`/click single activation, `swc-menu` roving tabindex & typeahead & size propagation)
-- [x] Playwright a11y tests in `gen2/packages/swc/components/menu/test/menu-item-link.a11y.spec.ts` (`toMatchAriaSnapshot`, trusted keyboard `ArrowDown`/`ArrowUp`/`Home`/`End`/`Enter`/`Space`/`Escape`/`Tab`, focus on internal `<a>`, axe scan, shadow-root composition)
-- [x] VRT coverage in `gen2/packages/swc/components/menu/test/vrt/menu-item-link.vrt.ts` and `menu-item-link-custom-properties.vrt.ts` (sizes, icons/thumbnails, descriptions, `target="_blank"` `link-out`, `current`, `disabled`, hover/focus-visible, forced colors)
+- [x] Unit tests in `gen2/packages/swc/components/menu-item-link/test/menu-item-link.test.ts` (API, attributes, slot naming/description, disabled inertness, `current`, `link-out` icon & `hide-link-out-icon`, `Space`/`Enter`/click single activation, `swc-menu` roving tabindex & typeahead & size propagation)
+- [x] Playwright a11y tests in `gen2/packages/swc/components/menu-item-link/test/menu-item-link.a11y.spec.ts` (`toMatchAriaSnapshot`, trusted keyboard `ArrowDown`/`ArrowUp`/`Home`/`End`/`Enter`/`Space`/`Escape`/`Tab`, focus on internal `<a>`, axe scan, shadow-root composition)
+- [x] VRT coverage in `gen2/packages/swc/components/menu-item-link/test/vrt/menu-item-link.vrt.ts` and `menu-item-link-custom-properties.vrt.ts` (sizes, icons/thumbnails, descriptions, `target="_blank"` `link-out`, `current`, `disabled`, hover/focus-visible, forced colors)
 
 ### Documentation
 
 - [x] JSDoc on all public properties, slots, and CSS custom properties
-- [x] Storybook stories in `gen2/packages/swc/components/menu/stories/menu.stories.ts`
+- [x] Storybook stories in `gen2/packages/swc/components/menu-item-link/stories/menu-item-link.stories.ts` and docs in `gen2/packages/swc/components/menu-item-link/menu-item-link.mdx`
 - [x] Update `gen2/packages/swc/components/menu/menu.mdx` with link items documentation
 - [x] Update `gen2/packages/swc/components/menu/migration-guide.mdx` to document `<swc-menu-item-link>` migration from `<sp-menu-item href>`
 
@@ -383,15 +383,15 @@ Planned rendering shape:
 
 | ID | Question | Blocking? | Owner | Status |
 | --- | --- | --- | --- | --- |
-| Q1 | Should `swc-menu-item-link` automatically render `<swc-ui-icon icon="link-out" aria-hidden="true">` in the trailing `decorator` area when `target="_blank"`, with a `hideLinkOutIcon` (`hide-link-out-icon`) boolean opt-out (matching React Spectrum S2)? **Recommendation:** Yes. | Yes (visual API) | Engineering / Design | Open |
+| Q1 | Should `swc-menu-item-link` automatically render `<swc-ui-icon icon="link-out" aria-hidden="true">` in the trailing `decorator` area when `target="_blank"`, with a `hideLinkOutIcon` (`hide-link-out-icon`) boolean opt-out (matching React Spectrum S2)? **Recommendation:** Yes. | Yes (visual API) | Engineering / Design | Resolved |
 
 ### Architecture and behavior
 
 | ID | Question | Blocking? | Owner | Status |
 | --- | --- | --- | --- | --- |
-| Q2 | Should `swc-menu-item-link` expose a boolean `current` property (`current` attribute) that sets `aria-current="page"` on the internal `<a>` (per `component-accessibility-specification.md`)? **Recommendation:** Yes. | Yes (public API) | Engineering | Open |
-| Q3 | Should the native anchor attribute surface include `href`, `target`, `rel`, `download`, `referrerPolicy` (`referrerpolicy`), `hreflang`, and `ping`, omitting `href` from `<a>` while `disabled` is true? **Recommendation:** Yes. | Yes (public API) | Engineering | Open |
-| Q4 | Should `MenuItemLinkBase` extend `SizedMixin(SpectrumElement)` directly (sibling of `MenuItemBase`, with `delegatesFocus: true` and `focusElement` getter) rather than subclassing `MenuItemBase`, since `role="menuitem"`, `aria-disabled`, naming, and focus all live on the internal `<a>` instead of the host? **Recommendation:** Yes. | Yes (architecture) | Engineering | Open |
+| Q2 | Should `swc-menu-item-link` expose a boolean `current` property (`current` attribute) that sets `aria-current="page"` on the internal `<a>` (per `component-accessibility-specification.md`)? **Recommendation:** Yes. | Yes (public API) | Engineering | Resolved |
+| Q3 | Should the native anchor attribute surface include `href`, `target`, `rel`, `download`, `referrerPolicy` (`referrerpolicy`), `hreflang`, and `ping`, omitting `href` from `<a>` while `disabled` is true? **Recommendation:** Yes. | Yes (public API) | Engineering | Resolved |
+| Q4 | Should `MenuItemLinkBase` extend `SizedMixin(SpectrumElement)` directly (sibling of `MenuItemBase`, with `delegatesFocus: true` and `focusElement` getter) rather than subclassing `MenuItemBase`, since `role="menuitem"`, `aria-disabled`, naming, and focus all live on the internal `<a>` instead of the host? **Recommendation:** Yes. | Yes (architecture) | Engineering | Resolved |
 
 ### Scope and prerequisites
 
@@ -407,6 +407,10 @@ Planned rendering shape:
 | --- | --- |
 | Q17 / B2 (from `menu/migration-plan.md`) | `swc-menu-item-link` is a separate navigation component; `swc-menu-item` never carries `href` or renders an anchor. |
 | Q19 (from `menu/migration-plan.md`) | `role="menuitem"` and actual DOM focus live on the real `<a>` element, with no competing host role, no extra host tab stop, and no host-to-anchor proxy click. |
+| Q1 | Automatically render `<swc-ui-icon icon="link-out">` inside a decorative `aria-hidden="true"` wrapper in the `decorator` grid area when `target="_blank"`, with `hideLinkOutIcon` (`hide-link-out-icon`) to opt out (matches React Spectrum S2). |
+| Q2 | Expose boolean `current` (`current` attribute) that maps to `aria-current="page"` on the internal `<a>` (never `aria-checked`/`aria-selected`). |
+| Q3 | Forward `href`, `target`, `rel`, `download`, `referrerPolicy` (`referrerpolicy`), `hreflang`, and `ping` to the internal `<a>`, omitting `href` while `disabled` is true so disabled rows cannot navigate via any input or browser link affordance. |
+| Q4 | Implement `MenuItemLinkBase` as a sibling of `MenuItemBase` extending `SizedMixin(SpectrumElement)` with `delegatesFocus: true` and `focusElement`, rather than subclassing `MenuItemBase`, because `role="menuitem"`, `aria-disabled`, naming, and focus live on the internal `<a>`. |
 
 ---
 
@@ -420,6 +424,6 @@ Planned rendering shape:
 - [1st-gen `MenuItem.ts`](../../../../1st-gen/packages/menu/src/MenuItem.ts)
 - [1st-gen `like-anchor.ts`](../../../../1st-gen/tools/shared/src/like-anchor.ts)
 - [gen2 `Menu.base.ts`](../../../../gen2/packages/core/components/menu/Menu.base.ts)
-- [gen2 `MenuItem.base.ts`](../../../../gen2/packages/core/components/menu/MenuItem.base.ts)
-- [gen2 `menu-item.css`](../../../../gen2/packages/swc/components/menu/menu-item.css)
+- [gen2 `MenuItem.base.ts`](../../../../gen2/packages/core/components/menu-item/MenuItem.base.ts)
+- [gen2 `menu-item.css`](../../../../gen2/packages/swc/components/menu-item/menu-item.css)
 - [gen2 `LinkOut.ts` UI icon](../../../../gen2/packages/swc/components/ui-icons/icon-set/LinkOut.ts)

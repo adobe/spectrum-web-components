@@ -23,6 +23,7 @@ import { gotoStory } from '@swc-test-helpers/playwright';
 
 test.describe('MenuItemLink - ARIA snapshots', () => {
   test('open: exposes one menuitem per anchor with current and disabled states', async ({
+    browserName,
     page,
   }) => {
     const root = await gotoStory(
@@ -61,6 +62,37 @@ test.describe('MenuItemLink - ARIA snapshots', () => {
       root.getByRole('link'),
       'link rows should expose menuitem rather than a separate link role'
     ).toHaveCount(0);
+
+    // Verify in Chromium's real AX tree that the hidden new-tab hint computes
+    // as Spectrum's accessible description without exposing loose StaticText
+    // directly under role="menu".
+    if (browserName === 'chromium') {
+      const cdp = await page.context().newCDPSession(page);
+      const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+      const byId = new Map(nodes.map((node) => [node.nodeId, node]));
+      const menuNode = nodes.find((node) => node.role?.value === 'menu');
+      expect(menuNode, 'AX tree should contain a menu node').toBeDefined();
+
+      const directMenuChildren = (menuNode?.childIds ?? [])
+        .map((id) => byId.get(id))
+        .filter((node): node is NonNullable<typeof node> => Boolean(node));
+      const looseTextChildren = directMenuChildren.filter(
+        (node) => node.role?.value === 'StaticText'
+      );
+      expect(
+        looseTextChildren,
+        'role="menu" should have no loose StaticText children from the new-tab hint'
+      ).toHaveLength(0);
+
+      const spectrumNode = nodes.find(
+        (node) =>
+          node.role?.value === 'menuitem' && node.name?.value === 'Spectrum'
+      );
+      expect(
+        spectrumNode?.description?.value,
+        'Spectrum anchor should compute "Opens in a new tab" from the hidden hint span'
+      ).toBe('Opens in a new tab');
+    }
   });
 });
 

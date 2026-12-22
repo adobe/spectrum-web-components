@@ -590,6 +590,12 @@ export const ActivationAndMenuIntegrationTest: Story = {
           docsLink.focusElement
         );
 
+        const enterRepeat = pressFromActiveElement('Enter', { repeat: true });
+        expect(
+          enterRepeat.defaultPrevented,
+          'repeated Enter prevents native default activation'
+        ).toBe(true);
+
         const enterDown = pressFromActiveElement('Enter');
         expect(
           enterDown.defaultPrevented,
@@ -832,6 +838,173 @@ export const LinkOutIconColorIsolationTest: Story = {
           getComputedStyle(path).fill,
           'disabled link-out icon fill follows --swc-menu-item-link-out-icon-color-disabled'
         ).toBe('rgb(128, 128, 128)');
+      }
+    );
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Consumer color overrides preserved on keyboard focus
+// ──────────────────────────────────────────────────────────────
+
+export const ConsumerColorOverridesOnFocusTest: Story = {
+  render: () => html`
+    <swc-button id="link-focus-color-trigger">Help</swc-button>
+    <swc-menu for="link-focus-color-trigger">
+      <swc-menu-item-link
+        style="
+          --swc-menu-item-label-color: rgb(10, 20, 30);
+          --swc-menu-item-description-color: rgb(40, 50, 60);
+          --swc-menu-item-secondary-color: rgb(70, 80, 90);
+        "
+        href="#docs"
+      >
+        <span slot="label">Documentation</span>
+        <span slot="description">API reference</span>
+        <span slot="secondary">v2</span>
+      </swc-menu-item-link>
+    </swc-menu>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector<HTMLElement>(
+      '#link-focus-color-trigger'
+    )!;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const item = await getComponent<MenuItemLink>(
+      canvasElement,
+      'swc-menu-item-link'
+    );
+    const anchor = item.focusElement!;
+    const description = item.querySelector('[slot="description"]')!;
+    const secondary = item.querySelector('[slot="secondary"]')!;
+
+    await step('consumer color overrides apply at rest', () => {
+      expect(
+        getComputedStyle(anchor).color,
+        'label color uses consumer override at rest'
+      ).toBe('rgb(10, 20, 30)');
+      expect(
+        getComputedStyle(description).color,
+        'description color uses consumer override at rest'
+      ).toBe('rgb(40, 50, 60)');
+      expect(
+        getComputedStyle(secondary).color,
+        'secondary color uses consumer override at rest'
+      ).toBe('rgb(70, 80, 90)');
+    });
+
+    await step(
+      'consumer color overrides are preserved when keyboard-focused',
+      async () => {
+        trigger.focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() =>
+          expect(menu.open, 'Enter on trigger opens menu').toBe(true)
+        );
+        await waitFor(() =>
+          expect(getActiveElement(), 'opening menu focuses link anchor').toBe(
+            anchor
+          )
+        );
+        expect(
+          anchor.matches(':focus-visible'),
+          'anchor matches :focus-visible after keyboard open'
+        ).toBe(true);
+        expect(
+          getComputedStyle(anchor).color,
+          'label color preserves consumer override on keyboard focus'
+        ).toBe('rgb(10, 20, 30)');
+        expect(
+          getComputedStyle(description).color,
+          'description color preserves consumer override on keyboard focus'
+        ).toBe('rgb(40, 50, 60)');
+        expect(
+          getComputedStyle(secondary).color,
+          'secondary color preserves consumer override on keyboard focus'
+        ).toBe('rgb(70, 80, 90)');
+      }
+    );
+  },
+};
+
+// ──────────────────────────────────────────────────────────────
+// TEST: Programmatic host click() forwarding
+// ──────────────────────────────────────────────────────────────
+
+export const ProgrammaticClickForwardingTest: Story = {
+  render: () => html`
+    <swc-button id="link-host-click-trigger">Help</swc-button>
+    <swc-menu for="link-host-click-trigger">
+      <swc-menu-item-link id="enabled-host-click" href="#enabled">
+        <span slot="label">Enabled link</span>
+      </swc-menu-item-link>
+      <swc-menu-item-link id="disabled-host-click" href="#disabled" disabled>
+        <span slot="label">Disabled link</span>
+      </swc-menu-item-link>
+    </swc-menu>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector<HTMLElement>(
+      '#link-host-click-trigger'
+    )!;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const [enabledLink, disabledLink] = await getComponents<MenuItemLink>(
+      canvasElement,
+      'swc-menu-item-link'
+    );
+
+    let enabledClicks = 0;
+    let enabledOrigin: EventTarget | undefined;
+    let disabledClicks = 0;
+
+    enabledLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      enabledClicks += 1;
+      enabledOrigin = event.composedPath()[0];
+    });
+    disabledLink.addEventListener('click', (event) => {
+      event.preventDefault();
+      disabledClicks += 1;
+    });
+
+    await step(
+      'disabledLink.click() does not activate or close the menu',
+      async () => {
+        await userEvent.click(trigger);
+        await waitFor(() =>
+          expect(menu.open, 'clicking trigger opens menu').toBe(true)
+        );
+
+        disabledLink.click();
+        expect(
+          disabledClicks,
+          'programmatic click on disabled link fires no click event'
+        ).toBe(0);
+        expect(
+          menu.open,
+          'programmatic click on disabled link keeps menu open'
+        ).toBe(true);
+      }
+    );
+
+    await step(
+      'enabledLink.click() forwards to the internal anchor once and closes the menu',
+      async () => {
+        enabledLink.click();
+        expect(
+          enabledClicks,
+          'programmatic click on enabled link activates anchor once'
+        ).toBe(1);
+        expect(
+          enabledOrigin,
+          'forwarded click originates on the internal anchor'
+        ).toBe(enabledLink.focusElement);
+        await waitFor(() =>
+          expect(
+            menu.open,
+            'programmatic click on enabled link closes the menu'
+          ).toBe(false)
+        );
       }
     );
   },

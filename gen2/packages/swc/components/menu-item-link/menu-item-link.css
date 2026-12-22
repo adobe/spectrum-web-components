@@ -20,13 +20,20 @@
 }
 
 /* Focus lands on the internal `<a>`, not `:host`, so key keyboard-focus colors
- * and the inset focus ring off `.swc-MenuItem:focus-visible`. */
+ * and the inset focus ring off `.swc-MenuItem:focus-visible`. Read the public
+ * `--swc-menu-item-*-color` hooks as fallbacks rather than redeclaring them on
+ * `.swc-MenuItem`, so consumer overrides set on the host still win on focus. */
 :host(:not([disabled], [pointer-focus])) .swc-MenuItem:focus-visible {
-  --swc-menu-item-label-color: token("neutral-content-color-key-focus");
-  --swc-menu-item-description-color: token("neutral-subdued-content-color-key-focus");
-  --swc-menu-item-secondary-color: token("neutral-subdued-content-color-key-focus");
-
+  color: var(--swc-menu-item-label-color, token("neutral-content-color-key-focus"));
   background-color: var(--swc-menu-item-background-color-focus, token("menu-item-background-color-keyboard-focus"));
+
+  ::slotted([slot="description"]) {
+    color: var(--swc-menu-item-description-color, token("neutral-subdued-content-color-key-focus"));
+  }
+
+  ::slotted([slot="secondary"]) {
+    color: var(--swc-menu-item-secondary-color, token("neutral-subdued-content-color-key-focus"));
+  }
 }
 
 :host(:not([pointer-focus])) .swc-MenuItem:focus-visible {

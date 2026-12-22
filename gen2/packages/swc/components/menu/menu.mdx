@@ -15,7 +15,7 @@ A `<swc-menu>` consists of:
 
 - An externally-referenced **trigger**, set via the `for` or `triggerElement` property. `swc-menu` does not render a trigger of its own.
 - A shadow-internal surface carrying `role="menu"`, anchored to the trigger.
-- **Default slot**: the menu's items, as [`swc-menu-item`](?path=/docs/components-menu-menu-item--docs) elements, optionally separated by `swc-menu-separator`.
+- **Default slot**: the menu's items, as [`swc-menu-item`](?path=/docs/components-menu-menu-item--docs) and [`swc-menu-item-link`](?path=/docs/components-menu-menu-item-link--docs) elements, optionally separated by `swc-menu-separator`.
 
 <Canvas of={MenuStories.Anatomy} />
 
@@ -33,7 +33,7 @@ The menu's `PlacementController` handles pixel positioning automatically. When t
 
 ### Sizes
 
-`size` accepts `s`, `m`, `l`, and `xl` (default `m`). Set it on `swc-menu`, which propagates its own size onto every `swc-menu-item` it slots. A `size` set on an item directly is not rejected: it holds until the next propagation, which runs when the menu's size changes or when its slotted items change. Set the size on the menu rather than per item.
+`size` accepts `s`, `m`, `l`, and `xl` (default `m`). Set it on `swc-menu`, which propagates its own size onto every menu item (`swc-menu-item` and `swc-menu-item-link`) it slots. A `size` set on an item directly is not rejected: it holds until the next propagation, which runs when the menu's size changes or when its slotted items change. Set the size on the menu rather than per item.
 
 The menu also sets `--swc-menu-item-padding-inline` per size on its host. Rows and `swc-menu-separator` elements inherit it, so the separator inset follows the row padding. Override it on `swc-menu` to change both.
 
@@ -108,7 +108,8 @@ When no CSS transition is active (for example when `prefers-reduced-motion` remo
   leaves focus where it is. Arrow keys still reach disabled items.
 - <kbd>Enter</kbd> / <kbd>Space</kbd>: activate the focused item and close the
   menu. `swc-menu-item` turns both keys into a click, so keyboard and pointer
-  activation reach the same handler.
+  activation reach the same handler; `swc-menu-item-link` follows the anchor on
+  <kbd>Enter</kbd> and activates it on <kbd>Space</kbd>.
 - <kbd>Escape</kbd>: closes the menu and returns focus to the trigger.
 
 ### Best practices

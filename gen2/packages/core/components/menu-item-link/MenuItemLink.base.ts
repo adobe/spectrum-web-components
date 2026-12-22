@@ -214,7 +214,20 @@ export abstract class MenuItemLinkBase extends SizedMixin(SpectrumElement, {
     super.disconnectedCallback();
   }
 
+  /**
+   * Forwards programmatic `click()` calls on the host to the internal anchor
+   * while respecting `disabled`.
+   */
+  public override click(): void {
+    if (this.disabled) {
+      return;
+    }
+    this.anchorElement?.click();
+  }
+
   // Native Enter activates the `<a href>` directly without a synthetic click.
+  // Repeat Enter is prevented so holding Enter on the menu trigger cannot
+  // immediately navigate to the first focused link (for example in WebKit).
   // Space follows the APG navigation menu button example: prevent page scroll
   // and activate the enabled anchor once.
   private readonly handleKeyDown = (event: KeyboardEvent): void => {
@@ -229,7 +242,7 @@ export abstract class MenuItemLinkBase extends SizedMixin(SpectrumElement, {
       this.anchorElement?.click();
       return;
     }
-    if (event.key === 'Enter' && this.disabled) {
+    if (event.key === 'Enter' && (event.repeat || this.disabled)) {
       event.preventDefault();
     }
   };
