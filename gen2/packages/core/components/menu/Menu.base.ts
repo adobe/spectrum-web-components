@@ -457,10 +457,9 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this.addEventListener('click', this.handleItemActivate);
     this.addEventListener('pointermove', this.handleItemPointerMove);
     // Disconnecting unwires the trigger, so a menu that is moved or added back
-    // has to resolve it again.
+    // has to resolve it again. `open` also shows a menu opened while detached.
     if (this.hasUpdated) {
-      this.requestUpdate('for');
-      this.requestUpdate('triggerElement');
+      this.requestUpdate('open');
     }
   }
 
@@ -793,10 +792,12 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
       });
     }
 
+    // An update can land after removal; wiring then would outlive the menu.
     if (
-      changedProperties.has('for') ||
-      changedProperties.has('triggerElement') ||
-      changedProperties.has('open')
+      this.isConnected &&
+      (changedProperties.has('for') ||
+        changedProperties.has('triggerElement') ||
+        changedProperties.has('open'))
     ) {
       this.wireTrigger();
     }
@@ -829,7 +830,16 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
 
   public override disconnectedCallback(): void {
     super.disconnectedCallback();
+    // Removal hides a native popover without a `beforetoggle`, so `open` has
+    // to follow here. Before the first render, `open` is still the initial
+    // state and has to survive a move.
+    if (this.hasUpdated) {
+      this.open = false;
+    }
     this.placementController.stop();
+    this.placementController.clearStyles();
+    this.removeAttribute('actual-placement');
+    this.clearPointerFocus();
     // Else a menu removed mid-transition leaves a timer that outlives it and
     // fires `swc-after-close` from a detached node.
     this._cancelAfterTransition?.();

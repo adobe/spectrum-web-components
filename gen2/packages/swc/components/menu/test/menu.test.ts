@@ -1384,6 +1384,71 @@ export const ArrowKeysOpenTest: Story = {
   },
 };
 
+export const RemovedAndMovedTest: Story = {
+  ...OpenAndClose,
+  play: async ({ canvasElement, step }) => {
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const trigger = canvasElement.querySelector(
+      '#open-close-trigger'
+    ) as HTMLElement;
+    const items = getItems(canvasElement);
+    const parent = menu.parentElement as HTMLElement;
+
+    const opensFromTrigger = async () => {
+      trigger.focus();
+      pressOnTrigger(trigger, 'ArrowUp');
+      await waitFor(() => expect(isMenuOpen(menu)).toBe(true));
+      await waitFor(() =>
+        expect(document.activeElement).toBe(items[items.length - 1])
+      );
+    };
+
+    await step('an open menu that is moved closes and can reopen', async () => {
+      await opensFromTrigger();
+      const container = document.createElement('div');
+      parent.append(container);
+      container.append(menu);
+      await menu.updateComplete;
+
+      expect(menu.open, 'open matches the hidden surface').toBe(false);
+      expect(isMenuOpen(menu)).toBe(false);
+      expect(menu.hasAttribute('actual-placement')).toBe(false);
+
+      await opensFromTrigger();
+      menu.open = false;
+      await waitFor(() => expect(isMenuOpen(menu)).toBe(false));
+    });
+
+    await step('a menu opened while removed shows once added', async () => {
+      menu.remove();
+      menu.open = true;
+      await menu.updateComplete;
+      parent.append(menu);
+      await waitFor(() => expect(isMenuOpen(menu)).toBe(true));
+      menu.open = false;
+      await waitFor(() => expect(isMenuOpen(menu)).toBe(false));
+    });
+
+    await step(
+      'an update that lands after removal leaves the trigger alone',
+      async () => {
+        menu.triggerElement = trigger;
+        await menu.updateComplete;
+        menu.remove();
+        parent.append(menu);
+        menu.remove();
+        await menu.updateComplete;
+
+        const event = pressOnTrigger(trigger, 'ArrowUp');
+        expect(event.defaultPrevented).toBe(false);
+        expect(menu.open).toBe(false);
+        parent.append(menu);
+        await menu.updateComplete;
+      }
+    );
+  },
+};
+
 export const ArrowKeysSkipDisabledItemsTest: Story = {
   render: () => html`
     <button id="arrow-disabled-trigger">Edit</button>
