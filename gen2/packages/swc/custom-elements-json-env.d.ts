@@ -19,6 +19,7 @@ declare module '*/dist/custom-elements.json' {
       path: string;
       declarations: Array<{
         name: string;
+        attributes?: Array<{ name: string; type?: { text?: string } }>;
         cssProperties?: Array<{ name: string }>;
         [key: string]: unknown;
       }>;

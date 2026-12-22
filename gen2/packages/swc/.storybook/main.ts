@@ -16,7 +16,7 @@ import remarkGfm from 'remark-gfm';
 import { readCsf } from 'storybook/internal/csf-tools';
 import type { Indexer } from 'storybook/internal/types';
 import { fileURLToPath } from 'url';
-import { mergeConfig, type PluginOption } from 'vite';
+import { type HmrContext, mergeConfig, type PluginOption } from 'vite';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -307,7 +307,7 @@ const config: StorybookConfig = {
       plugins: [
         {
           name: 'css-hmr',
-          handleHotUpdate({ file, modules, server }) {
+          handleHotUpdate({ file, modules, server }: HmrContext) {
             if (!file.endsWith('.css') || file.includes('tokens')) {
               return;
             }
@@ -356,11 +356,10 @@ const config: StorybookConfig = {
   },
   typescript: {
     check: true,
-    reactDocgen: false,
   },
   storySorts: [
     {
-      method: 'alphabetical-by-kind',
+      method: 'alphabetical',
       includeNames: true,
       order: [
         'Learn about SWC',

@@ -824,7 +824,7 @@ export const LoadStateCachedImageTimingGuaranteeTest: Story = {
           );
         });
 
-        const asset = document.createElement('swc-asset') as Asset;
+        const asset = document.createElement('swc-asset');
         asset.appendChild(preloaded);
 
         let loadCount = 0;

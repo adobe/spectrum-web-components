@@ -94,7 +94,7 @@ interface RowOptions {
   description?: string;
   secondary?: string;
   disabled?: boolean;
-  forceState?: ForcedPseudoState;
+  forceState?: ForcedPseudoState | undefined;
   lang?: string;
 }
 
@@ -185,7 +185,7 @@ const menuColumn = (
   id: string,
   label: string,
   rows: unknown,
-  size: string = 'm'
+  size: Menu['size'] = 'm'
 ) => html`
   <div style="inline-size: ${COLUMN_WIDTH}px;">
     <swc-button id=${id}>${label}</swc-button>

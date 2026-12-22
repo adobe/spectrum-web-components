@@ -310,7 +310,7 @@ export const FormatOptions: Story = {
       size=${args.size}
       value="42"
       max-value="100"
-      .formatOptions=${{ style: 'currency', currency: 'USD' }}
+      .formatOptions=${{ style: 'currency', currency: 'USD' } as const}
     >
       <span slot="label">Amount due</span>
     </swc-meter>

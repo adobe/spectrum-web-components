@@ -409,7 +409,7 @@ export const ActionsSizeChangeTest: Story = {
     await step(
       'updates slotted action element when size property changes',
       async () => {
-        const first = elements[0]!;
+        const first = elements[0];
         const button = first.querySelector('[slot="actions"]');
 
         for (const size of IllustratedMessage.VALID_SIZES) {

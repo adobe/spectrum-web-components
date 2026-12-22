@@ -74,6 +74,7 @@ const DEFAULT_LOADER_ICON: PixelLoaderIconName = 'aiLogo';
 const DOCS_URL = docsUrl('patterns-ai-toolkit-prompt-field');
 
 const PROMPT_FIELD_SIZES = ['s', 'm'] as const;
+type PromptFieldSize = (typeof PROMPT_FIELD_SIZES)[number];
 
 export const PROMPT_FIELD_VARIANTS = [
   'subtle',
@@ -239,11 +240,11 @@ export class PromptField extends SizedMixin(SpectrumElement, {
 
   /** Minimum visible textarea rows before growth; unset relies on the natural single-line height. */
   @property({ type: Number, attribute: 'min-rows' })
-  public minRows?: number;
+  public minRows?: number | undefined;
 
   /** Maximum visible textarea rows before internal scrolling; unset relies on max-block-size alone. */
   @property({ type: Number, attribute: 'max-rows' })
-  public maxRows?: number;
+  public maxRows?: number | undefined;
 
   @queryAssignedElements({ slot: 'attachment', flatten: true })
   private _assignedAttachmentElements!: HTMLElement[];
@@ -321,13 +322,15 @@ export class PromptField extends SizedMixin(SpectrumElement, {
     }
   );
 
-  private _pendingAttachmentDismiss?: {
-    attachment: HTMLElement;
-    index: number;
-  };
+  private _pendingAttachmentDismiss?:
+    | {
+        attachment: HTMLElement;
+        index: number;
+      }
+    | undefined;
 
   // Attachment tiles present at drop time; diffed on the next slotchange to find the new one(s) to focus.
-  private _pendingAttachmentDropFocus?: HTMLElement[];
+  private _pendingAttachmentDropFocus?: HTMLElement[] | undefined;
 
   // Attachment tiles at the last slotchange; diffed to find added tiles.
   private _knownAttachments: HTMLElement[] = [];
@@ -521,7 +524,7 @@ export class PromptField extends SizedMixin(SpectrumElement, {
     // navigation. For 2+ tiles, `refresh()` above already owns every tile's
     // tabindex.
     const attachments = this._assignedAttachmentElements ?? [];
-    if (attachments.length === 1) {
+    if (attachments.length === 1 && attachments[0]) {
       attachments[0].tabIndex = 0;
     }
     const dismissedAttachment = this._pendingAttachmentDismiss;
@@ -611,14 +614,14 @@ export class PromptField extends SizedMixin(SpectrumElement, {
 
   private _restoreAttachmentFocusAfterDismiss(index: number): void {
     const attachments = this._assignedAttachmentElements ?? [];
-    if (attachments.length === 0) {
+    const target = attachments[Math.min(index, attachments.length - 1)];
+    if (!target) {
       this.shadowRoot
         ?.querySelector<HTMLTextAreaElement>('.swc-PromptField-textarea')
         ?.focus();
       return;
     }
 
-    const target = attachments[Math.min(index, attachments.length - 1)];
     if (attachments.length === 1) {
       target.tabIndex = 0;
       target.focus();
@@ -1538,7 +1541,7 @@ export class PromptField extends SizedMixin(SpectrumElement, {
           'swc-PromptField-send': !generating,
           'swc-PromptField-stop': generating,
         })}
-        size=${this.resolvedSize}
+        size=${this.resolvedSize as PromptFieldSize}
         ?disabled=${this.disabled && !generating}
         aria-disabled=${ifDefined(
           !generating && !this.disabled && !this._isPopulated
@@ -1638,7 +1641,7 @@ export class PromptField extends SizedMixin(SpectrumElement, {
                     <swc-action-button
                       quiet
                       class="swc-PromptField-upload"
-                      size=${this.resolvedSize}
+                      size=${this.resolvedSize as PromptFieldSize}
                       accessible-label=${this.uploadAccessibleLabel}
                       ?disabled=${this.disabled}
                       @click=${this._handleUploadClick}

@@ -114,7 +114,7 @@ export const MissingAccessibleNameTest: Story = {
       withWarningSpy(async (warnCalls) => {
         const host = document.createElement('demo-labelling-host');
         document.body.append(host);
-        await (host as DemoLabellingHost).updateComplete;
+        await host.updateComplete;
         const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
         expect(messages.some((m) => m.includes('accessible name'))).toBe(true);
         host.remove();
@@ -126,7 +126,7 @@ export const MissingAccessibleNameTest: Story = {
         const host = document.createElement('demo-labelling-host');
         host.setAttribute('accessible-label', 'Named');
         document.body.append(host);
-        await (host as DemoLabellingHost).updateComplete;
+        await host.updateComplete;
         const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
         expect(messages.some((m) => m.includes('accessible name'))).toBe(false);
         host.remove();
@@ -227,9 +227,7 @@ export const DetachedHostTest: Story = {
     await step(
       'resolving accessible-labelledby after the host is removed does not throw',
       async () => {
-        const host = document.createElement(
-          'demo-labelling-host'
-        ) as DemoLabellingHost;
+        const host = document.createElement('demo-labelling-host');
         host.setAttribute('accessible-labelledby', 'labelling-mixin-detached');
         document.body.append(host);
         await host.updateComplete;
@@ -293,7 +291,7 @@ export const UnresolvedLabelledbyTest: Story = {
           const host = document.createElement('demo-labelling-host');
           host.setAttribute('accessible-labelledby', 'does-not-exist');
           document.body.append(host);
-          await (host as DemoLabellingHost).updateComplete;
+          await host.updateComplete;
           const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
           expect(
             messages.some(
@@ -311,7 +309,7 @@ export const UnresolvedLabelledbyTest: Story = {
         const host = document.createElement('demo-labelling-host');
         host.setAttribute('accessible-labelledby', 'label-conflict-external');
         document.body.append(host);
-        await (host as DemoLabellingHost).updateComplete;
+        await host.updateComplete;
         const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
         expect(messages.some((m) => m.includes(UNRESOLVED_PHRASE))).toBe(false);
         external.remove();
@@ -330,7 +328,7 @@ export const UnresolvedLabelledbyTest: Story = {
             'label-conflict-external missing-one'
           );
           document.body.append(host);
-          await (host as DemoLabellingHost).updateComplete;
+          await host.updateComplete;
           const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
           const unresolvedMsg = messages.find((m) =>
             m.includes(UNRESOLVED_PHRASE)
@@ -359,7 +357,7 @@ export const LabelConflictTest: Story = {
           host.setAttribute('accessible-label', 'Different text');
           host.setAttribute('accessible-labelledby', 'label-conflict-external');
           document.body.append(host);
-          await (host as DemoLabellingHost).updateComplete;
+          await host.updateComplete;
           const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
           expect(
             messages.some(
@@ -381,7 +379,7 @@ export const LabelConflictTest: Story = {
           host.setAttribute('accessible-labelledby', 'label-conflict-external');
           appendSlottedLabel(host);
           document.body.append(host);
-          await (host as DemoLabellingHost).updateComplete;
+          await host.updateComplete;
           const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
           expect(
             messages.some(
@@ -401,7 +399,7 @@ export const LabelConflictTest: Story = {
           host.setAttribute('accessible-label', 'Query products');
           appendSlottedLabel(host, 'Query');
           document.body.append(host);
-          await (host as DemoLabellingHost).updateComplete;
+          await host.updateComplete;
           const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
           expect(messages.some((m) => m.includes(CONFLICT_PHRASE))).toBe(false);
           host.remove();
@@ -417,7 +415,7 @@ export const LabelConflictTest: Story = {
           host.setAttribute('accessible-labelledby', 'label-conflict-external');
           appendSlottedLabel(host);
           document.body.append(host);
-          await (host as DemoLabellingHost).updateComplete;
+          await host.updateComplete;
           const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
           expect(messages.some((m) => m.includes(CONFLICT_PHRASE))).toBe(false);
           external.remove();
@@ -430,7 +428,7 @@ export const LabelConflictTest: Story = {
         const host = document.createElement('demo-labelling-host');
         host.setAttribute('accessible-label', 'Named');
         document.body.append(host);
-        await (host as DemoLabellingHost).updateComplete;
+        await host.updateComplete;
         const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
         expect(messages.some((m) => m.includes(CONFLICT_PHRASE))).toBe(false);
         host.remove();
@@ -442,7 +440,7 @@ export const LabelConflictTest: Story = {
         const host = document.createElement('demo-labelling-host');
         appendSlottedLabel(host);
         document.body.append(host);
-        await (host as DemoLabellingHost).updateComplete;
+        await host.updateComplete;
         const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
         expect(messages.some((m) => m.includes(CONFLICT_PHRASE))).toBe(false);
         host.remove();
@@ -457,7 +455,7 @@ export const LabelConflictTest: Story = {
           const host = document.createElement('demo-labelling-host');
           host.setAttribute('accessible-labelledby', 'label-conflict-external');
           document.body.append(host);
-          await (host as DemoLabellingHost).updateComplete;
+          await host.updateComplete;
           const messages = warnCalls.map((c) => String(c?.[1] ?? ''));
           expect(messages.some((m) => m.includes(CONFLICT_PHRASE))).toBe(false);
           external.remove();

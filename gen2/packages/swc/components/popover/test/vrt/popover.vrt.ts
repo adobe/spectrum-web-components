@@ -61,8 +61,9 @@ const renderPopoverPermutation = (
     <swc-button id=${id}>${label}</swc-button>
     <swc-popover
       accessible-label="Autosave"
-      placement=${(permutation.placement as string | undefined) ?? nothing}
-      size=${(permutation.size as string | undefined) ?? nothing}
+      placement=${(permutation.placement as Popover['placement'] | undefined) ??
+      nothing}
+      size=${(permutation.size as Popover['size']) ?? nothing}
       ?hide-arrow=${Boolean(permutation['hide-arrow'])}
       ?modal=${Boolean(permutation.modal)}
       for=${id}

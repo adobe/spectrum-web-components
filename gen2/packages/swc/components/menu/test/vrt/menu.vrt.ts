@@ -13,7 +13,10 @@
 import { html } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
-import { MENU_PLACEMENTS } from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
+import {
+  MENU_PLACEMENTS,
+  type MenuPlacement,
+} from '@adobe/spectrum-wc-core/components/menu/Menu.types.js';
 
 import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/menu/swc-menu.js';
@@ -51,7 +54,7 @@ const DEFAULT_ROWS = html`
 // identifiable in a Chromatic diff.
 
 const renderMenu = (
-  placement: string,
+  placement: MenuPlacement,
   id: string,
   rows: unknown = DEFAULT_ROWS
 ) => html`

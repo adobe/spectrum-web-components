@@ -200,7 +200,7 @@ HeadingLevels.storyName = 'Heading levels';
 
 export const Actions: Story = {
   render: () => html`
-    ${['s', 'm', 'l'].map(
+    ${(['s', 'm', 'l'] as const).map(
       (size) => html`
         <swc-illustrated-message size=${size}>
           ${unsafeHTML(cloudSvg('aria-hidden="true"'))}

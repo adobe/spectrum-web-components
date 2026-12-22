@@ -55,7 +55,7 @@ const makeDragEvent = (type: string, dt?: DataTransfer): DragEvent =>
     cancelable: true,
     bubbles: true,
     composed: true,
-    dataTransfer: dt,
+    dataTransfer: dt ?? null,
   });
 
 const statusText = (dropzone: Dropzone): string =>
@@ -831,6 +831,7 @@ export const DropEffectTest: Story = {
       'hands the browser the default effect for an invalid drop-effect',
       async () => {
         const fresh = await fixture<Dropzone>(html`
+          <!-- @ts-ignore: Intentionally invalid value tests the fallback and warning. -->
           <swc-dropzone aria-label="Upload files" drop-effect="invalid-effect">
             <swc-button variant="accent">Browse files</swc-button>
           </swc-dropzone>

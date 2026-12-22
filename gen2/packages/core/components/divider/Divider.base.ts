@@ -70,7 +70,7 @@ export abstract class DividerBase extends SizedMixin(SpectrumElement, {
    * The static color variant to use for the divider.
    */
   @property({ type: String, reflect: true, attribute: 'static-color' })
-  public staticColor?: DividerStaticColor;
+  public staticColor?: DividerStaticColor | undefined;
 
   // ──────────────────────
   //     IMPLEMENTATION

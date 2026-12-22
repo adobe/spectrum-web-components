@@ -18,6 +18,7 @@ import '@adobe/spectrum-wc/components/button/swc-button.js';
 import '@adobe/spectrum-wc/components/close-button/swc-close-button.js';
 
 import { renderFromArgs } from '../../../../.storybook/helpers/index.js';
+import type { ThreadAlertVariant } from '../ThreadAlert.js';
 
 // ────────────────
 //    METADATA
@@ -180,7 +181,7 @@ export const SemanticVariants: Story = {
   render: () => html`
     ${Object.entries(statusMessages).map(
       ([variant, message]) => html`
-        <swc-thread-alert variant=${variant}>
+        <swc-thread-alert variant=${variant as ThreadAlertVariant}>
           <span>${message}</span>
           ${actionButton} ${dismissButton}
         </swc-thread-alert>

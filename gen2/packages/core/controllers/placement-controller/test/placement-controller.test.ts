@@ -701,7 +701,9 @@ export const OnPlacementChangeFiresWithComputedPlacement: Story = {
       async () => {
         await waitFor(() => {
           expect(host.placementChanges.length).toBeGreaterThan(0);
-          expect(host.placementChanges.at(-1)).toBe('bottom');
+          expect(host.placementChanges[host.placementChanges.length - 1]).toBe(
+            'bottom'
+          );
         });
       }
     );
@@ -726,7 +728,9 @@ export const OnPlacementChangeFiresWithComputedPlacement: Story = {
         host.triggerPosition = 'bottom-center';
         host.tallFloating = true;
         await waitFor(() => {
-          expect(host.placementChanges.at(-1)).toBe('top');
+          expect(host.placementChanges[host.placementChanges.length - 1]).toBe(
+            'top'
+          );
         });
       }
     );

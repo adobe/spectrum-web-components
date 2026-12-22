@@ -20,7 +20,6 @@ import type {
   CustomElement,
   Declaration,
   Event as CemEvent,
-  Package,
   Slot,
 } from 'custom-elements-manifest/schema';
 import React from 'react';
@@ -39,8 +38,18 @@ type MemberWithReflects = ClassField & {
   parsedType?: { text: string };
 };
 
+/**
+ * The part of the manifest that `findComponent` reads. The imported JSON is
+ * typed from the built file when it exists and from
+ * `custom-elements-json-env.d.ts` when it doesn't (a fresh checkout or CI),
+ * and both satisfy this shape.
+ */
+type ManifestModules = {
+  modules: ReadonlyArray<{ declarations?: ReadonlyArray<object> }>;
+};
+
 function findComponent(
-  cem: Package,
+  cem: ManifestModules,
   tagName: string
 ): (Declaration & CustomElement) | undefined {
   for (const mod of cem.modules) {
@@ -471,12 +480,11 @@ export function ApiTable({
     ? {}
     : (resolvedOf.preparedMeta?.argTypes ?? meta?.argTypes ?? {});
 
-  const cem = manifest as Package;
   if (!tagName) {
     return <p className="swc-Body swc-Body--sizeM">No API data available.</p>;
   }
 
-  const component = findComponent(cem, tagName);
+  const component = findComponent(manifest, tagName);
   if (!component) {
     return (
       <p className="swc-Body swc-Body--sizeM">

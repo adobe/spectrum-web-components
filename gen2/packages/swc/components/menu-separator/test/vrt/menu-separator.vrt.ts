@@ -62,7 +62,7 @@ const separatorForcedColorsVrtParameters = {
   chromatic: forcedColorsVrtParameters.chromatic,
 };
 
-const renderMenu = (id: string, size = 'm', style = '') => html`
+const renderMenu = (id: string, size: Menu['size'] = 'm', style = '') => html`
   <swc-button id=${id}>Edit</swc-button>
   <swc-menu for=${id} size=${size} style=${style} placement="bottom-start">
     <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
@@ -86,7 +86,12 @@ const ROW_GAP = 320;
 const SIZES_BLOCK_HEIGHT = 800;
 const PADDING_OVERRIDE = '--swc-menu-item-padding-inline: 48px;';
 
-const column = (id: string, label: string, size: string, style = '') => html`
+const column = (
+  id: string,
+  label: string,
+  size: Menu['size'],
+  style = ''
+) => html`
   <div style="inline-size: ${COLUMN_WIDTH}px;">
     <div class="swc-Detail swc-Detail--sizeS">${label}</div>
     ${renderMenu(id, size, style)}

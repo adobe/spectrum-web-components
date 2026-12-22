@@ -193,7 +193,7 @@ export const Variants: Story = {
 
 export const Outline: Story = {
   render: (args) => html`
-    ${['primary', 'secondary'].map(
+    ${(['primary', 'secondary'] as const).map(
       (variant) => html`
         <swc-button
           variant=${variant}

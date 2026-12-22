@@ -15,6 +15,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 
 import { Divider } from '@adobe/spectrum-wc/components/divider.js';
+import { DIVIDER_VALID_SIZES } from '@adobe/spectrum-wc-core/components/divider/Divider.types.js';
 
 import '@adobe/spectrum-wc/components/divider/swc-divider.js';
 
@@ -215,13 +216,13 @@ const STATIC_COLORS_HORIZONTAL_COPY = {
   bodyAfter: 'Adjust your layout and theme settings.',
 } as const;
 
-const STATIC_COLORS_HORIZONTAL_SIZES = Divider.VALID_SIZES;
+const STATIC_COLORS_HORIZONTAL_SIZES = DIVIDER_VALID_SIZES;
 
-const STATIC_COLORS_VERTICAL_SAMPLES = Divider.VALID_SIZES;
+const STATIC_COLORS_VERTICAL_SAMPLES = DIVIDER_VALID_SIZES;
 
 export const StaticColors: Story = {
   render: () => html`
-    ${['white', 'black'].map(
+    ${Divider.STATIC_COLORS.map(
       (color) => html`
         <div
           style=${styleMap({

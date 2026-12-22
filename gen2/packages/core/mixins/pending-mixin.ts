@@ -26,7 +26,7 @@ type Constructor<T = Record<string, unknown>> =
 /** The API {@link PendingMixin} adds to its host. */
 export interface PendingInterface {
   pending: boolean;
-  pendingLabel?: string;
+  pendingLabel?: string | undefined;
   readonly pendingActive: boolean;
   getPendingAccessibleName(): string;
   renderPendingState(): PendingSpinnerResult;
@@ -63,7 +63,9 @@ export interface PendingInterface {
  * ```
  */
 export function PendingMixin<
-  T extends Constructor<ReactiveElement & { accessibleLabel?: string }>,
+  T extends Constructor<
+    ReactiveElement & { accessibleLabel?: string | undefined }
+  >,
 >(constructor: T): T & Constructor<PendingInterface> {
   abstract class PendingElement
     extends constructor
@@ -82,7 +84,7 @@ export function PendingMixin<
      * a busy suffix (e.g. "Save, busy").
      */
     @property({ type: String, attribute: 'pending-label' })
-    public pendingLabel?: string;
+    public pendingLabel?: string | undefined;
 
     private _pendingController = new PendingController(this, {
       resolveAccessibleName: () =>

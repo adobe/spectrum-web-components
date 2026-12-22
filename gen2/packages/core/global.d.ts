@@ -28,6 +28,16 @@ type BrandedSWCWarningID =
   | `${ElementLocalName}:${WarningType}:${WarningLevel}`
   | `${ElementLocalName}:${WarningType}:${WarningLevel}:${string}`;
 
+declare namespace NodeJS {
+  interface ProcessEnv {
+    /**
+     * Bundlers replace `process.env.NODE_ENV` by its dotted name to strip
+     * dev-only code, so read it with dot access, never `env['NODE_ENV']`.
+     */
+    NODE_ENV?: string;
+  }
+}
+
 /**
  * ARIA element-reflection properties (IDRef-free associations). Not yet in the
  * TypeScript DOM lib.

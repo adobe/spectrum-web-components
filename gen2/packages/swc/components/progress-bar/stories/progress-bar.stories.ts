@@ -313,7 +313,7 @@ export const FormatOptions: Story = {
       size=${args.size}
       value="42"
       max-value="100"
-      .formatOptions=${{ style: 'decimal', maximumFractionDigits: 0 }}
+      .formatOptions=${{ style: 'decimal', maximumFractionDigits: 0 } as const}
     >
       <span slot="label">Amount processed</span>
     </swc-progress-bar>

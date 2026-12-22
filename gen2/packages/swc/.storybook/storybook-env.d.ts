@@ -45,5 +45,7 @@ declare global {
     currentKitId?: string;
     FontsLoading?: boolean;
     Typekit?: { load: (config: Record<string, unknown>) => void };
+    // Storybook sets it from the `customElementsManifest` option in `main.ts`.
+    __STORYBOOK_CUSTOM_ELEMENTS_MANIFEST__?: import('custom-elements-manifest/schema').Package;
   }
 }

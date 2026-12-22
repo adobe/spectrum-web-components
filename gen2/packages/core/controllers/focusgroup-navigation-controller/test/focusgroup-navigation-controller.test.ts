@@ -243,7 +243,7 @@ export const VerticalMenuArrowNavigation: Story = {
           'Cut (unavailable)'
         );
 
-        root.querySelectorAll<HTMLButtonElement>('button')[3]!.focus();
+        root.querySelectorAll<HTMLButtonElement>('button')[3].focus();
         expect(shadowActiveButton(host)?.textContent?.trim()).toBe(
           'Select all'
         );
@@ -293,7 +293,7 @@ export const SkipDisabledMenuArrowNavigation: Story = {
         buttonByLabel('New').focus();
         const visited: string[] = [];
         for (let i = 0; i < 5; i++) {
-          visited.push(shadowActiveButton(host)!.textContent!.trim());
+          visited.push(shadowActiveButton(host)!.textContent.trim());
           keydown(shadowActiveButton(host)!, 'ArrowDown');
         }
         expect(visited).toEqual(['New', 'Open', 'Print', 'Help', 'New']);

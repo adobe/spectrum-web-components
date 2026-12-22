@@ -1233,6 +1233,7 @@ export const LabelConflictTest: Story = {
               accessible-label="Different text"
               accessible-labelledby="text-field-label-conflict-external"
             >
+              <!-- @ts-ignore: An unslotted reference target keeps the label in the field's tree scope. -->
               <p id="text-field-label-conflict-external">External label</p>
             </swc-text-field>
           `);
@@ -1277,6 +1278,7 @@ export const LabelConflictTest: Story = {
             <swc-text-field
               accessible-labelledby="text-field-label-conflict-external-2"
             >
+              <!-- @ts-ignore: An unslotted reference target keeps the label in the field's tree scope. -->
               <p id="text-field-label-conflict-external-2">External label</p>
               <span slot="label">Visible label</span>
             </swc-text-field>

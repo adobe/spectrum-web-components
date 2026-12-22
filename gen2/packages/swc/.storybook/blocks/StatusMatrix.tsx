@@ -11,15 +11,20 @@
  */
 /// <reference types="vite/client" />
 
-import { AnchorMdx } from '@storybook/addon-docs/blocks';
+import { AnchorMdx as StorybookAnchorMdx } from '@storybook/addon-docs/blocks';
 import type {
   CustomElementDeclaration,
   Package,
 } from 'custom-elements-manifest/schema';
-import React from 'react';
+import React, { type ComponentType, type PropsWithChildren } from 'react';
 import { toId } from 'storybook/internal/csf';
 
 import customElements from '../../dist/custom-elements.json' with { type: 'json' };
+
+// `AnchorMdx` treats `target` as optional, but its props type requires one.
+const AnchorMdx = StorybookAnchorMdx as ComponentType<
+  PropsWithChildren<{ href: string; target?: string }>
+>;
 
 // Raw sources are parsed at build time so the page doesn't have to load
 // every component's stories module just to read its meta.

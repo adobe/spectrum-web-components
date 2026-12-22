@@ -76,7 +76,7 @@ const sharedStyles = css`
 
 /** CSS-renderable hex (with optional alpha) for the swatch background. */
 function toSwatchColor(controller: ColorController): string {
-  return (controller.color.to('srgb') as typeof controller.color).toString({
+  return controller.color.to('srgb').toString({
     format: 'hex',
   });
 }
