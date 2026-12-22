@@ -1,0 +1,72 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../.storybook/blocks';
+
+import * as MenuItemLinkStories from './stories/menu-item-link.stories';
+
+<Meta of={MenuItemLinkStories} />
+
+<DocsHeader />
+
+## Anatomy
+
+A menu item link consists of:
+
+- **Label**: the row's text, slotted into the required `label` slot. It supplies the accessible name.
+- **Visual**: an optional leading icon or `swc-thumbnail`, slotted into `visual`.
+- **Description**: optional supporting text below the label, slotted into `description`.
+- **Secondary**: optional trailing text, slotted into `secondary`.
+- **External-link indicator**: when `target="_blank"`, a decorative `link-out` icon renders automatically at the trailing edge unless `hide-link-out-icon` is set.
+
+<Canvas of={MenuItemLinkStories.Anatomy} />
+
+## Options
+
+### Sizes
+
+`size` accepts `s`, `m`, `l`, and `xl` (default `m`). Set it on the owning `swc-menu`, which propagates its own resolved size onto every `swc-menu-item-link` it slots.
+
+<Canvas of={MenuItemLinkStories.Sizes} />
+
+### Content
+
+`<swc-menu-item-link>` supports standard anchor attributes (`href`, `target`, `rel`, `download`, `referrerpolicy`, `hreflang`, and `ping`) alongside the four named content slots (`label`, `visual`, `description`, and `secondary`).
+
+When `target="_blank"` is set, a decorative external-link icon renders automatically and an accessible `"Opens in a new tab"` description is wired onto the anchor whenever no custom `description` slot is provided (even if `hide-link-out-icon` hides the visual icon).
+
+<Canvas of={MenuItemLinkStories.Content} />
+
+## States
+
+A menu item link supports `current` (`aria-current="page"` on the internal anchor) and `disabled` (`aria-disabled="true"` with `href` omitted so pointer clicks, middle-clicks, <kbd>Enter</kbd>, <kbd>Space</kbd>, and context-menu link actions cannot navigate while the row remains discoverable by arrow keys).
+
+<Canvas of={MenuItemLinkStories.States} />
+
+## Accessibility
+
+### Features
+
+The `<swc-menu-item-link>` element implements the [WAI-ARIA APG navigation menu button example](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/examples/menu-button-links/):
+
+#### ARIA implementation
+
+1. **ARIA role**: exposes a single `menuitem` role on the underlying link, with `aria-disabled="true"` when disabled and `aria-current="page"` when `current` is set.
+2. **Accessible name and description**: taken from the `label` slot and described by the `description` slot (or `"Opens in a new tab"` for `target="_blank"` when no `description` is slotted), followed by `secondary`.
+3. **Decorative indicator**: the trailing `link-out` icon is hidden from assistive technology to prevent duplicate announcements.
+
+#### Keyboard
+
+1. <kbd>Enter</kbd> follows the enabled anchor once through native browser link
+   activation.
+2. <kbd>Space</kbd> prevents page scrolling and activates the focused enabled
+   anchor once.
+3. Arrow keys, <kbd>Home</kbd>, <kbd>End</kbd>, and printable-character typeahead move focus directly onto the anchor; <kbd>Escape</kbd> dismisses the menu back to the trigger.
+
+<Canvas of={MenuItemLinkStories.Accessibility} />
+
+### Best practices
+
+- Always slot a `label`. A row without one warns in development.
+- Use `<swc-menu-item>` for commands or submenu triggers; use `<swc-menu-item-link>` for navigation destinations.
+- Never nest another `<a>` or interactive control inside a menu item link.
+
+<DocsFooter />

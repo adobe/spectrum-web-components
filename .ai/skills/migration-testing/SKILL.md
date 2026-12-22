@@ -62,3 +62,9 @@ Reuse the existing DOM helpers and keep form operations and assertions visible a
 ## Native dismissal and trusted input
 
 `storybook/test`'s `userEvent` dispatches synthetic events (`isTrusted === false`), which browser-native `popover`/`<dialog>` light-dismiss (Escape, outside/backdrop click) ignores, so a synthetic Escape does not dismiss a native overlay. Test that native path in the Playwright accessibility spec (`test/<component>.a11y.spec.ts`), which drives real, trusted input, not in a play function. Play-function files (`test/<component>.test.ts`) are indexed as dev Storybook stories, and importing `vitest/browser` there throws outside the Vitest runner, breaking the dev server. Component-authored JavaScript handlers (click-to-toggle, focus, keydown backstops) work with the synthetic `storybook/test` `userEvent` and stay in play functions. See [Native dismissal and trusted input](../../../CONTRIBUTOR-DOCS/02_style-guide/04_testing/02_storybook-testing.md#native-dismissal-and-trusted-input) for the full pattern.
+
+Test-authoring conventions from review:
+
+- Add a descriptive failure message to every `expect(actual, '...')` call in both `*.test.ts` and Playwright `*.a11y.spec.ts` files.
+- Keep `// ─── Test helpers ───` and `// TEST: ...` section separators in `*.test.ts` files so large suites stay scannable.
+- For navigation or link components, cover both router-canceled activation and uncanceled native navigation/downloads in Playwright, verify disabled `auxclick` (middle-click) suppression, and test shadow-root composition when a parent menu or composite lives inside another shadow root.

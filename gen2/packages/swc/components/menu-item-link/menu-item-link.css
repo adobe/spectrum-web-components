@@ -1,0 +1,92 @@
+/**
+ * Copyright 2026 Adobe. All rights reserved.
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+/* Layered on top of `../menu-item/menu-item.css`, which owns row chrome, size
+ * tokens, hover/active/disabled treatments, and slot layout. This sheet resets
+ * native anchor styling, wires keyboard focus on the internal `<a>`, and
+ * positions the optional trailing `link-out` indicator. */
+
+.swc-MenuItem {
+  text-decoration: none;
+}
+
+/* Focus lands on the internal `<a>`, not `:host`, so key keyboard-focus colors
+ * and the inset focus ring off `.swc-MenuItem:focus-visible`. Read the public
+ * `--swc-menu-item-*-color` hooks as fallbacks rather than redeclaring them on
+ * `.swc-MenuItem`, so consumer overrides set on the host still win on focus. */
+:host(:not([disabled], [pointer-focus])) .swc-MenuItem:focus-visible {
+  color: var(--swc-menu-item-label-color, token("neutral-content-color-key-focus"));
+  background-color: var(--swc-menu-item-background-color-focus, token("menu-item-background-color-keyboard-focus"));
+
+  ::slotted([slot="description"]) {
+    color: var(--swc-menu-item-description-color, token("neutral-subdued-content-color-key-focus"));
+  }
+
+  ::slotted([slot="secondary"]) {
+    color: var(--swc-menu-item-secondary-color, token("neutral-subdued-content-color-key-focus"));
+  }
+}
+
+:host(:not([pointer-focus])) .swc-MenuItem:focus-visible {
+  outline: token("focus-indicator-thickness") solid token("focus-indicator-color");
+  outline-offset: calc(token("focus-ring-gap") * -1);
+}
+
+:host([pointer-focus]) .swc-MenuItem:focus-visible {
+  outline: none;
+}
+
+/* ── External link indicator ─────────────────────── */
+
+.swc-MenuItemLink-decorator {
+  --swc-icon-color: currentcolor;
+
+  display: inline-flex;
+  grid-area: decorator;
+  align-items: center;
+  align-self: start;
+  block-size: 1lh;
+  margin-inline-start: var(--_swc-menu-item-gap);
+  color: var(--swc-menu-item-link-out-icon-color-default, var(--swc-menu-item-secondary-color, token("neutral-subdued-content-color-default")));
+}
+
+:host([disabled]) .swc-MenuItemLink-decorator {
+  color: var(--swc-menu-item-link-out-icon-color-disabled, token("disabled-content-color"));
+}
+
+:host(:hover:where([pointer-focus]:not([disabled]))) .swc-MenuItemLink-decorator {
+  color: var(--swc-menu-item-link-out-icon-color-hover, var(--swc-menu-item-secondary-color, token("neutral-subdued-content-color-hover")));
+}
+
+:host(:where(:not([disabled], [pointer-focus]))) .swc-MenuItem:focus-visible .swc-MenuItemLink-decorator {
+  color: var(--swc-menu-item-link-out-icon-color-focus, var(--swc-menu-item-secondary-color, token("neutral-subdued-content-color-key-focus")));
+}
+
+/* stylelint-disable-next-line no-descending-specificity */
+:host(:active:where(:not([disabled]))) .swc-MenuItemLink-decorator {
+  color: var(--swc-menu-item-link-out-icon-color-down, var(--swc-menu-item-secondary-color, token("neutral-subdued-content-color-down")));
+}
+
+@media (forced-colors: active) {
+  :host(:not([pointer-focus])) .swc-MenuItem:focus-visible {
+    outline-color: Highlight;
+  }
+
+  :host([disabled]) .swc-MenuItemLink-decorator {
+    color: GrayText;
+  }
+
+  :host([pointer-focus]:hover:not([disabled])) .swc-MenuItemLink-decorator {
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}
