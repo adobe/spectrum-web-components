@@ -270,6 +270,9 @@ export function usedBy(files, read) {
     }
   }
   const direct = new Map(resources.map((r) => [r, new Set()]));
+  // The subset of `direct` that a unit's core base class uses. Only these reach its
+  // subclasses; what a concrete swc class adds (such as `PendingMixin` in `Button`) doesn't.
+  const inCore = new Map(resources.map((r) => [r, new Set()]));
   const via = new Map(resources.map((r) => [r, new Set()]));
   // unit → [{ unit, base }]: the units whose `*Base` class it imports, so it inherits what
   // they use.
@@ -311,20 +314,24 @@ export function usedBy(files, read) {
         }
         if (who.type === 'unit') {
           direct.get(target).add(who.name);
+          if (f.startsWith('gen2/packages/core/')) {
+            inCore.get(target).add(who.name);
+          }
         } else {
           via.get(target).add(who.resource);
         }
       }
     }
   }
-  const usersOf = (resource, seen = new Set()) => {
-    const users = new Map([...direct.get(resource)].map((u) => [u, null]));
+  const usersOf = (resource, units = direct, seen = new Set()) => {
+    const users = new Map([...units.get(resource)].map((u) => [u, null]));
     for (const through of via.get(resource)) {
       if (seen.has(through)) {
         continue;
       }
       for (const [unit, path] of usersOf(
         through,
+        units,
         new Set([...seen, resource])
       )) {
         if (!users.has(unit)) {
@@ -335,8 +342,8 @@ export function usedBy(files, read) {
     return users;
   };
   // A unit that extends another unit's base class uses what that base uses.
-  const withSubclasses = (users) => {
-    const queue = [...users.keys()];
+  const withSubclasses = (users, inherited) => {
+    const queue = [...inherited.keys()];
     while (queue.length) {
       const parent = queue.shift();
       for (const [child, list] of bases) {
@@ -351,7 +358,7 @@ export function usedBy(files, read) {
   };
   return resources.map((resource) => ({
     resource,
-    users: withSubclasses(usersOf(resource)),
+    users: withSubclasses(usersOf(resource), usersOf(resource, inCore)),
   }));
 }
 

@@ -104,6 +104,9 @@ describe('used-by table', () => {
       "import { LinearProgressMixin } from '@adobe/spectrum-wc-core/mixins.js';",
     'gen2/packages/core/components/badge/Badge.base.ts':
       "import {\n  SlotPresenceController,\n} from '@adobe/spectrum-wc-core/controllers.js';",
+    // Only the concrete class uses the mixin, so units that extend BadgeBase don't.
+    'gen2/packages/swc/components/badge/Badge.ts':
+      "import { LinearProgressMixin } from '@adobe/spectrum-wc-core/mixins.js';",
     'gen2/packages/swc/components/chip/Chip.ts':
       "import { BadgeBase } from '@adobe/spectrum-wc-core/components/badge/Badge.base.js';\nexport class Chip extends BadgeBase {}",
     'gen2/packages/swc/components/tag/Tag.ts':
@@ -120,6 +123,9 @@ describe('used-by table', () => {
       chip: 'BadgeBase',
       meter: 'linear-progress-mixin',
     });
-    assert.deepEqual(users('linear-progress-mixin'), { meter: null });
+    assert.deepEqual(users('linear-progress-mixin'), {
+      badge: null,
+      meter: null,
+    });
   });
 });
