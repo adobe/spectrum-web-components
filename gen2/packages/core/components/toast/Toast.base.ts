@@ -126,7 +126,8 @@ export abstract class ToastBase extends SpectrumElement {
    *
    * Whether the message is announced when the toast opens. The region
    * turns this off for toasts it shows only in the expanded list, because each
-   * one was announced when it came to the front. Set it before the toast connects.
+   * one was announced when it came to the front. Such a toast also opens
+   * without its enter transition. Set it before the toast connects.
    */
   public announces = true;
 
@@ -290,6 +291,12 @@ export abstract class ToastBase extends SpectrumElement {
     if (changedProperties.has('gridCell')) {
       this.applyRole();
     }
+    // Keeps the host rendered for its exit transition, which `display: none` would cut off.
+    if (this.open) {
+      this.internals.states.delete('closing');
+    } else if (changedProperties.get('open') === true) {
+      this.internals.states.add('closing');
+    }
     if (!this.hasUpdated || changedProperties.has('open')) {
       // Keep the expanded region's roving tabindex.
       if (!this.hasAttribute('tabindex')) {
@@ -322,8 +329,14 @@ export abstract class ToastBase extends SpectrumElement {
       }
       if (this.announces) {
         this.scheduleContentReveal();
+      } else {
+        // A toast that does not announce is joining a list it was already part of, so it
+        // appears without its enter transition.
+        this.internals.states.add('shown');
       }
       this.dispatchAfterTransition(() => {
+        // Once the enter transition is done, moving the toast to a new parent must not play it again.
+        this.internals.states.add('shown');
         this.dispatchEvent(
           new CustomEvent('swc-after-open', {
             bubbles: true,
@@ -337,8 +350,10 @@ export abstract class ToastBase extends SpectrumElement {
     this._cancelContentReveal?.();
     this._contentRevealed = true;
     this._closeEventDispatched = false;
+    this.internals.states.delete('shown');
     this.dispatchAfterTransition(
       () => {
+        this.internals.states.delete('closing');
         this.dispatchEvent(
           new CustomEvent('swc-after-close', {
             bubbles: true,
