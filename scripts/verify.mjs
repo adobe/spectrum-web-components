@@ -87,10 +87,12 @@ const LINT_CONFIG_FILES = [
   /^eslint-suppressions\.json$/,
   /^stylelint\.config\.js$/,
   /^\.stylelintignore$/,
-  /^\.prettierignore$/,
   /^linters\//,
   /(^|\/)tsconfig[^/]*\.json$/,
 ];
+
+// The same for Prettier, which only depends on its own config.
+const PRETTIER_CONFIG_FILES = [/^\.prettierrc\.yaml$/, /^\.prettierignore$/];
 
 // Files that every gen2 test depends on. A change here runs the whole suite.
 const TEST_INFRA_FILES = [
@@ -163,6 +165,7 @@ export const TOOL_SUITES = [
     name: 'verify-scripts',
     paths: [
       /^scripts\/verify/,
+      /^gen2\/packages\/swc\/\.storybook\/scripts\/ensure-cem\.mjs$/,
       /^\.github\/renovate\.json$/,
       /^\.circleci\/continue_config\.yml$/,
     ],
@@ -260,6 +263,9 @@ export function classifyFiles(files, isPresent = () => true) {
     wholeLint: files.some((file) =>
       LINT_CONFIG_FILES.some((pattern) => pattern.test(file))
     ),
+    wholePrettier: files.some((file) =>
+      PRETTIER_CONFIG_FILES.some((pattern) => pattern.test(file))
+    ),
     ai: files.some(
       (file) =>
         /^(\.ai|\.github\/instructions|\.cursor\/rules)\//.test(file) ||
@@ -317,7 +323,11 @@ export function planChecks({ changed, only, skip }, classification) {
       c.wholeLint || c.stylelint.length > 0,
       'no changed CSS outside gen1'
     ),
-    plan('prettier', c.prettier.length > 0, 'no changed files to format'),
+    plan(
+      'prettier',
+      c.wholePrettier || c.prettier.length > 0,
+      'no changed files to format'
+    ),
     plan('typecheck', c.typecheck, 'no changed gen2 or TypeScript config'),
     plan('validate', true),
     plan('ai', c.ai, 'no changed AI instructions or contributor docs'),
@@ -651,17 +661,16 @@ function runners({ changed, classification }) {
       if (all === undefined) {
         return crashed(command, code, stdout, stderr);
       }
-      return lintAll
-        ? {
-            command,
-            ...wholeRepoLint({ code, all, strict: c.stylelint, stderr }),
-          }
-        : { command, ok: code === 0, diagnostics: all };
+      return {
+        command,
+        ...wholeRepoLint({ code, all, strict: c.stylelint, stderr }),
+      };
     },
 
     async prettier() {
       // The whole repository except gen1, which `lint:prettier` still covers.
-      const targets = changed ? c.prettier : ['.', '!1st-gen/**'];
+      const targets =
+        changed && !c.wholePrettier ? c.prettier : ['.', '!1st-gen/**'];
       const command = [
         BIN('prettier'),
         '--check',
@@ -737,7 +746,7 @@ function runners({ changed, classification }) {
       const command = [
         'yarn',
         'vitest',
-        ...(whole ? [] : ['related']),
+        ...(whole ? [] : ['related', '--passWithNoTests']),
         '--run',
         '--project',
         'storybook',
@@ -757,15 +766,15 @@ function runners({ changed, classification }) {
       return {
         command,
         diagnostics,
-        ...vitestOutcome({ code, whole, diagnostics, stdout, stderr }),
+        ...vitestOutcome({ code, stdout, stderr }),
       };
     },
   };
 }
 
 /**
- * Result of a whole-repo ESLint or Stylelint run: it fails on errors anywhere
- * and on warnings in `strict` (changed) files; other warnings are reported but
+ * Result of an ESLint or Stylelint run: it fails on errors anywhere and on
+ * warnings in `strict` (changed) files; other warnings are reported but
  * don't fail. Warnings alone exit 0, so any other exit code (errors, a crash,
  * a missing binary, a killed process) fails, even when the output parsed as
  * empty.
@@ -787,19 +796,16 @@ export function wholeRepoLint({ code, all, strict, stderr = '' }) {
   };
 }
 
-/**
- * Outcome of a Vitest run. Related-test mode may find no test files; the whole
- * suite may not, and a failure always wins.
- */
-export function vitestOutcome({ code, whole, diagnostics, stdout, stderr }) {
-  const noTests =
-    !whole &&
-    !diagnostics.length &&
-    /No test files found/.test(`${stdout}${stderr}`);
+/** Outcome of a Vitest run. Only the exit code decides whether it passed. */
+export function vitestOutcome({ code, stdout, stderr }) {
+  const ok = code === 0;
   return {
-    ok: code === 0 || noTests,
-    note: noTests ? 'no related tests' : undefined,
-    output: code === 0 || noTests ? '' : `${stdout}\n${stderr}`,
+    ok,
+    note:
+      ok && /No test files found/.test(`${stdout}${stderr}`)
+        ? 'no related tests'
+        : undefined,
+    output: ok ? '' : `${stdout}\n${stderr}`,
   };
 }
 

@@ -11,9 +11,19 @@
  */
 
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { describe, test } from 'node:test';
 
+import { newestCemSource } from '../gen2/packages/swc/.storybook/scripts/ensure-cem.mjs';
 import {
   classifyFiles,
   parseArgs,
@@ -73,6 +83,16 @@ describe('verify: file selection', () => {
       assert.equal(classifyFiles([file]).wholeLint, true, file);
     }
     assert.equal(classifyFiles(['gen2/README.md']).wholeLint, false);
+  });
+
+  test('formats the whole repo when a Prettier config changes', () => {
+    for (const file of ['.prettierrc.yaml', '.prettierignore']) {
+      const c = classifyFiles([file]);
+      assert.equal(c.wholePrettier, true, file);
+      assert.equal(c.wholeLint, false, file);
+      assert.equal(planFor([file]).prettier, true, file);
+    }
+    assert.equal(classifyFiles(['gen2/README.md']).wholePrettier, false);
   });
 
   test('runs related tests for gen2 source and nothing for docs', () => {
@@ -248,20 +268,16 @@ describe('verify: output parsers', () => {
     }
   });
 
-  test('allows no test files only in related-test mode', () => {
-    const empty = { code: 1, diagnostics: [], stderr: '' };
+  test('passes a Vitest run only on exit code 0', () => {
     const stdout = 'No test files found, exiting with code 1';
-    assert.equal(vitestOutcome({ ...empty, whole: false, stdout }).ok, true);
-    assert.equal(vitestOutcome({ ...empty, whole: true, stdout }).ok, false);
-    assert.equal(
-      vitestOutcome({
-        ...empty,
-        whole: false,
-        stdout,
-        diagnostics: [{ message: 'failed' }],
-      }).ok,
-      false
-    );
+    assert.deepEqual(vitestOutcome({ code: 0, stdout, stderr: '' }), {
+      ok: true,
+      note: 'no related tests',
+      output: '',
+    });
+    const failed = vitestOutcome({ code: 1, stdout, stderr: 'boom' });
+    assert.equal(failed.ok, false);
+    assert.match(failed.output, /boom/);
   });
 
   test('reports failed Vitest tests and files that failed to load', () => {
@@ -296,6 +312,30 @@ describe('verify: output parsers', () => {
         'Failed to fetch dynamically imported module',
       ]
     );
+  });
+});
+
+describe('ensure-cem', () => {
+  test('sees a deleted source as a change', () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'cem-'));
+    try {
+      const directory = path.join(root, 'badge');
+      const config = path.join(root, 'cem.config.js');
+      mkdirSync(directory);
+      writeFileSync(config, '');
+      writeFileSync(path.join(directory, 'a.ts'), '');
+      writeFileSync(path.join(directory, 'b.ts'), '');
+      const old = new Date(1000);
+      for (const file of ['a.ts', 'b.ts', '.']) {
+        utimesSync(path.join(directory, file), old, old);
+      }
+      utimesSync(config, old, old);
+      assert.equal(newestCemSource([directory], [config]), 1000);
+      rmSync(path.join(directory, 'b.ts'));
+      assert.ok(newestCemSource([directory], [config]) > 1000);
+    } finally {
+      rmSync(root, { recursive: true });
+    }
   });
 });
 

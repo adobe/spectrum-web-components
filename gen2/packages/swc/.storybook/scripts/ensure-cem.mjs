@@ -30,13 +30,21 @@ const CEM = path.join(SWC, 'dist/custom-elements.json');
 const SOURCE_DIRS = ['components', 'patterns', '../core'];
 const SKIP_DIRS = new Set(['node_modules', 'dist', 'test', 'stories']);
 
-/** @returns {number} Newest mtime of the files the CEM is generated from. */
-export function newestCemSource() {
-  let newest = Math.max(
-    statSync(path.join(SWC, 'cem.config.js')).mtimeMs,
-    statSync(path.join(SWC, 'tsconfig.cem.json')).mtimeMs
-  );
+/**
+ * Finds the newest change to the CEM's sources. Directories count too: deleting
+ * or renaming a source only changes the mtime of its directory.
+ *
+ * @returns {number} Newest mtime of the files the CEM is generated from.
+ */
+export function newestCemSource(
+  directories = SOURCE_DIRS.map((directory) => path.join(SWC, directory)),
+  files = ['cem.config.js', 'tsconfig.cem.json'].map((file) =>
+    path.join(SWC, file)
+  )
+) {
+  let newest = Math.max(...files.map((file) => statSync(file).mtimeMs));
   const walk = (directory) => {
+    newest = Math.max(newest, statSync(directory).mtimeMs);
     for (const entry of readdirSync(directory, { withFileTypes: true })) {
       if (SKIP_DIRS.has(entry.name)) {
         continue;
@@ -49,9 +57,7 @@ export function newestCemSource() {
       }
     }
   };
-  for (const directory of SOURCE_DIRS) {
-    walk(path.join(SWC, directory));
-  }
+  directories.forEach(walk);
   return newest;
 }
 
