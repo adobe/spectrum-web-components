@@ -617,6 +617,137 @@ export const ItemTypeaheadRevealedRowTest: Story = {
   },
 };
 
+export const ItemTypeaheadScrollsMatchIntoViewTest: Story = {
+  render: () =>
+    rowsInMenu(
+      html`
+        ${Array.from(
+          { length: 60 },
+          (_, index) => html`
+            <swc-menu-item>
+              <span slot="label">Row ${index}</span>
+            </swc-menu-item>
+          `
+        )}
+        <swc-menu-item><span slot="label">Zoom</span></swc-menu-item>
+      `,
+      'typeahead-scroll-trigger'
+    ),
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector(
+      '#typeahead-scroll-trigger'
+    ) as HTMLElement;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const surface = menu.shadowRoot!.querySelector<HTMLElement>('[popover]')!;
+
+    await userEvent.click(trigger);
+    const rows = getRows(canvasElement);
+    await waitFor(() =>
+      expect(document.activeElement, 'focus starts on the first row').toBe(
+        rows[0]
+      )
+    );
+    await waitFor(() =>
+      expect(
+        surface.scrollHeight,
+        'the menu is long enough to scroll'
+      ).toBeGreaterThan(surface.clientHeight)
+    );
+
+    await step('typing scrolls the matched row into view', () => {
+      const match = rows[rows.length - 1];
+      rows[0].dispatchEvent(keyEvent('keydown', 'z'));
+
+      expect(document.activeElement, 'focus lands on Zoom').toBe(match);
+      expect(
+        match.getBoundingClientRect().bottom,
+        'the matched row is inside the visible part of the menu'
+      ).toBeLessThanOrEqual(surface.getBoundingClientRect().bottom + 1);
+    });
+  },
+};
+
+export const FocusedRowHiddenTest: Story = {
+  render: () =>
+    rowsInMenu(
+      html`
+        <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
+        <swc-menu-item><span slot="label">Copy</span></swc-menu-item>
+        <swc-menu-item disabled><span slot="label">Paste</span></swc-menu-item>
+        <swc-menu-item><span slot="label">Delete</span></swc-menu-item>
+      `,
+      'focused-row-hidden-trigger'
+    ),
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector(
+      '#focused-row-hidden-trigger'
+    ) as HTMLElement;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+    const rows = getRows(canvasElement);
+    const [cut, copy, , del] = rows;
+
+    await userEvent.click(trigger);
+    await waitFor(() =>
+      expect(document.activeElement, 'focus starts on Cut').toBe(cut)
+    );
+    cut.dispatchEvent(keyEvent('keydown', 'ArrowDown'));
+    expect(document.activeElement, 'ArrowDown reaches Copy').toBe(copy);
+
+    await step('hiding another row leaves focus alone', async () => {
+      cut.hidden = true;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(document.activeElement, 'focus stays on Copy').toBe(copy);
+      cut.hidden = false;
+    });
+
+    await step('focus moves to the next enabled row', async () => {
+      copy.hidden = true;
+      await waitFor(() =>
+        expect(document.activeElement, 'focus moves to Delete').toBe(del)
+      );
+      expect(menu.open, 'the menu stays open').toBe(true);
+    });
+
+    await step('focus moves back when no later row is left', async () => {
+      del.hidden = true;
+      await waitFor(() =>
+        expect(document.activeElement, 'focus moves to Cut').toBe(cut)
+      );
+    });
+
+    await step('focus moved by the app is not taken back', async () => {
+      const outside = document.createElement('button');
+      outside.textContent = 'Outside';
+      canvasElement.append(outside);
+      del.hidden = false;
+      cut.hidden = true;
+      outside.focus();
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(document.activeElement, 'focus stays on the outside button').toBe(
+        outside
+      );
+      outside.remove();
+      del.focus();
+      expect(document.activeElement, 'focus is back on Delete').toBe(del);
+    });
+
+    await step(
+      'the menu closes and focus returns to the trigger when every row is hidden',
+      async () => {
+        rows.forEach((row) => {
+          row.hidden = true;
+        });
+        await waitFor(() => expect(menu.open, 'the menu closes').toBe(false));
+        await waitFor(() =>
+          expect(document.activeElement, 'focus returns to the trigger').toBe(
+            trigger
+          )
+        );
+      }
+    );
+  },
+};
+
 export const ItemTypeaheadDisabledOnlyMatchTest: Story = {
   render: () =>
     rowsInMenu(
