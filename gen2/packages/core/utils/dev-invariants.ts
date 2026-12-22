@@ -358,9 +358,13 @@ function composedContains(host: Element, node: Node | null): boolean {
 }
 
 /**
- * The element in `host`'s shadow root that enters the top layer.
+ * The element that enters the top layer: `host` itself (tooltip), or an element
+ * in its shadow root (popover).
  */
 function surfaceOf(host: Element): HTMLElement | null {
+  if (host instanceof HTMLElement && host.hasAttribute('popover')) {
+    return host;
+  }
   return (
     host.shadowRoot?.querySelector<HTMLElement>('dialog, [popover]') ?? null
   );

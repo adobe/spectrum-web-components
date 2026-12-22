@@ -256,6 +256,7 @@ export class ColorController {
       isValid: false,
       alpha: 1,
     };
+    color = color.trim();
 
     const rgbaMatch = RGB_REG_EXP_ARRAY.find((regex) =>
       regex.test(color)

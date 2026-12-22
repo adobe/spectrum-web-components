@@ -221,6 +221,24 @@ export const EventInvariantsTest: Story = {
           'INV-FOCUS',
         ]);
       });
+
+      await step('INV-OPEN-NATIVE: the host can be the surface', async () => {
+        const tooltip = Object.assign(
+          document.createElement('swc-invariant-test-tooltip'),
+          { open: true, popover: 'manual' }
+        );
+        canvasElement.append(tooltip);
+        fire(tooltip, 'swc-after-open');
+        await monitor.settled();
+        expect(monitor.takeViolations().map((v) => v.code)).toEqual([
+          'INV-OPEN-NATIVE',
+        ]);
+        tooltip.showPopover();
+        fire(tooltip, 'swc-after-open');
+        await monitor.settled();
+        expect(monitor.takeViolations()).toEqual([]);
+        tooltip.remove();
+      });
     } finally {
       monitor.disconnect();
       // The story checks saw the same events; clear what they recorded.
