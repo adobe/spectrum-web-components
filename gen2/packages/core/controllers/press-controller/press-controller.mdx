@@ -36,6 +36,8 @@ class MyItem extends LitElement {
 }
 ```
 
+Keep both selectors: `:active` covers mouse and touch presses, and `:state(pressed)` covers keyboard presses. The controller doesn't track pointer presses.
+
 ```css
 :host(:active:not([disabled])) .surface,
 :host(:state(pressed):not([disabled])) .surface {
