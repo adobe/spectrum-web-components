@@ -532,21 +532,25 @@ function changedFiles(sha) {
  * reads `.gitignore` but not that file.
  */
 export function locallyExcluded(cwd = ROOT) {
-  const lines = (args) =>
-    execFileSync('git', args, { cwd, encoding: 'utf8' })
-      .split('\n')
-      .filter(Boolean);
-  const [excludeFile] = lines(['rev-parse', '--git-path', 'info/exclude']);
+  const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' });
+  const excludeFile = git('rev-parse', '--git-path', 'info/exclude').trim();
   if (!existsSync(path.resolve(cwd, excludeFile))) {
     return [];
   }
-  return lines([
+  return git(
     'ls-files',
+    '-z',
     '--others',
     '--ignored',
-    `--exclude-from=${excludeFile}`,
-  ]);
+    `--exclude-from=${excludeFile}`
+  )
+    .split('\0')
+    .filter(Boolean);
 }
+
+/** A Prettier pattern that ignores exactly this file, not what its name matches as a glob. */
+export const ignorePattern = (file) =>
+  `!${file.replace(/[\\()[\]{}!*?+@|]/g, '\\$&')}`;
 
 const exists = (file) => existsSync(path.join(ROOT, file));
 
@@ -693,11 +697,7 @@ function runners({ changed, classification }) {
       const targets =
         changed && !c.wholePrettier
           ? c.prettier
-          : [
-              '.',
-              '!1st-gen/**',
-              ...locallyExcluded().map((file) => `!${file}`),
-            ];
+          : ['.', '!1st-gen/**', ...locallyExcluded().map(ignorePattern)];
       const command = [
         BIN('prettier'),
         '--check',

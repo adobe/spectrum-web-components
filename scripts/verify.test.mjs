@@ -11,7 +11,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   mkdirSync,
   mkdtempSync,
@@ -27,6 +27,7 @@ import { describe, test } from 'node:test';
 import { newestCemSource } from '../gen2/packages/swc/.storybook/scripts/ensure-cem.mjs';
 import {
   classifyFiles,
+  ignorePattern,
   locallyExcluded,
   parseArgs,
   parseEslint,
@@ -285,6 +286,23 @@ describe('verify: output parsers', () => {
       assert.deepEqual(locallyExcluded(dir), ['local.json']);
       rmSync(path.join(dir, '.git/info/exclude'));
       assert.deepEqual(locallyExcluded(dir), []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test('ignores a file with glob characters without hiding a similar name', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'verify-'));
+    try {
+      for (const file of ['a[1].json', 'a1.json', '{b}.json']) {
+        writeFileSync(path.join(dir, file), '{"a":1}');
+      }
+      const { stdout } = spawnSync(
+        path.resolve('node_modules/.bin/prettier'),
+        ['-l', '.', ...['a[1].json', '{b}.json'].map(ignorePattern)],
+        { cwd: dir, encoding: 'utf8' }
+      );
+      assert.equal(stdout.trim(), 'a1.json');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
