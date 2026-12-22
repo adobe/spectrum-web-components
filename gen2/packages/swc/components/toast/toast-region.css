@@ -106,12 +106,6 @@
   --_swc-toast-exit-y: 0;
 }
 
-/*
- * The toast's own `display` transition is repeated here, because this rule's
- * `transition` replaces the one the toast sets on its host. Without it, a
- * closing toast would disappear before its exit transition. It lasts as long
- * as the slide out.
- */
 .swc-ToastRegion > :where(swc-toast) {
   position: relative;
   z-index: 1;
@@ -121,9 +115,7 @@
 
   /* No filter at rest, so the toast composites without repainting. `none` still transitions to a drop shadow. */
   filter: none;
-  transition:
-    display token("animation-duration-800") allow-discrete,
-    filter token("animation-duration-800") ease;
+  transition: filter token("animation-duration-800") ease;
 }
 
 /*
@@ -306,11 +298,7 @@
   flex-shrink: 0;
   place-self: stretch;
   filter: none;
-
-  /* Keeps a closing toast rendered for its slide out, as in the stack. */
-  transition:
-    display token("animation-duration-800") allow-discrete,
-    filter token("animation-duration-800") ease;
+  transition: filter token("animation-duration-800") ease;
 }
 
 /* While collapsing, the front toast takes the stack's elevated shadow, so the stack that replaces the view looks the same. */
@@ -383,10 +371,10 @@
     transition: opacity token("animation-duration-800") ease;
   }
 
-  /* Keeps a closing toast rendered for its fade out; nothing else transitions. */
+  /* Nothing on the toast transitions. A closing toast stays rendered for its fade out with its `closing` state. */
   .swc-ToastRegion > :where(swc-toast),
   .swc-ToastRegion-row > :where(swc-toast) {
-    transition: display token("animation-duration-800") allow-discrete;
+    transition-duration: 0ms;
   }
 
   .swc-ToastRegion-list {

@@ -14,7 +14,7 @@ import { expect, fn, waitFor } from '@storybook/test';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import { getComponent, withWarningSpy } from '@swc-test-helpers/dom';
 import { vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { commands, userEvent } from 'vitest/browser';
 
 import type { Popover } from '@adobe/spectrum-wc/components/popover/Popover.js';
 import type { Tooltip } from '@adobe/spectrum-wc/components/tooltip/Tooltip.js';
@@ -39,6 +39,13 @@ import regionStoriesMeta, {
 } from '../stories/toast-region.stories.js';
 import type { Toast } from '../Toast.js';
 import type { ToastRegion } from '../ToastRegion.js';
+
+// Registered in `.storybook/vitest.setup.ts`, which this project's type check does not include.
+declare module 'vitest/browser' {
+  interface BrowserCommands {
+    emulateReducedMotion: (reduce: boolean) => Promise<void>;
+  }
+}
 
 export default {
   title: 'Toast region/Tests/Region',
@@ -3160,11 +3167,16 @@ export const CloseSlideTest: Story = {
       ToastQueue.add('Only notification');
       const toast = await getFront(container);
       await settle(toast);
+      // WebKit can keep the toast stylesheet's reduced-motion result from the previous story's
+      // axe scan. Switching the media feature while this toast is connected refreshes it.
+      const surface = toast.shadowRoot!.querySelector('.swc-Toast')!;
+      await commands.emulateReducedMotion(true);
+      getComputedStyle(surface).transform;
+      await commands.emulateReducedMotion(false);
 
       await step(
         'a closing toast slides out past the anchored edge, as in RSP S2, instead of only fading',
         async () => {
-          const surface = toast.shadowRoot!.querySelector('.swc-Toast')!;
           const rendered = (): boolean =>
             toast.isConnected && getComputedStyle(toast).display !== 'none';
           // Every frame until the toast stops rendering, so a late frame cannot miss the slide.
@@ -4247,6 +4259,11 @@ const controlsOf = (container: ToastRegion): HTMLElement | null =>
       )
     : null;
 
+// The time of the current frame, which animations are sampled at. A sample is read after the
+// frame, so a clock read then can put two frames of motion in one frame's time.
+const frameTime = (): number =>
+  Number(document.timeline.currentTime ?? performance.now());
+
 const sampleControls = (container: ToastRegion): ControlsFrame => {
   const controls = controlsOf(container);
   return {
@@ -4257,7 +4274,7 @@ const sampleControls = (container: ToastRegion): ControlsFrame => {
         )
       : [],
     opacity: controls ? Number(getComputedStyle(controls).opacity) : 0,
-    time: performance.now(),
+    time: frameTime(),
   };
 };
 
@@ -4480,7 +4497,7 @@ const controlsZoomStory = (
             const collapsing = collapseFrames.filter(({ box }) => box);
             // Sampling starts a frame after the click, so its first frame can be one frame in.
             expect(
-              near(collapsing[0].box, restBox, 3),
+              near(collapsing[0].box, restBox, END_STEP),
               `collapse first frame ${fmt(collapsing[0].box)} vs B1 ${fmt(restBox)}`
             ).toBe(true);
             const last = collapsing[collapsing.length - 1];
@@ -5017,7 +5034,7 @@ const recordFrame = (
     });
   }
   return {
-    time: performance.now(),
+    time: frameTime(),
     open: Boolean(getDialog(container)?.open),
     tracks,
   };
@@ -5257,21 +5274,32 @@ const motionViolations = (
         Math.abs(all[all.length - 1].track.box[side] - all[0].track.box[side])
       )
     );
-    const easeStep =
-      travel * easeProgress(1000 / 60 / (moveDuration / rate)) + 1;
+    const frameProgress = easeProgress(1000 / 60 / (moveDuration / rate));
+    const easeStep = travel * frameProgress + 1;
+    // A first step longer than a frame is scaled along that curve, which speeds up from rest, and
+    // not in proportion to its time.
+    const firstStep = (index: number): number => {
+      const time = all[index + 1].frame.time - all[index].frame.time;
+      return time <= 1000 / 60
+        ? steps[index]
+        : (steps[index] * (time * frameProgress)) /
+            (1000 / 60) /
+            easeProgress(time / (moveDuration / rate));
+    };
     if (moving.length > 0) {
       for (const [which, index] of [
         ['first', moving[0]],
         ['last', moving[moving.length - 1]],
       ] as const) {
+        const step = which === 'first' ? firstStep(index) : steps[index];
         if (
           all[index + 1].track.opacity > VISIBLE &&
-          steps[index] > Math.max(END_STEP, which === 'first' ? easeStep : 0)
+          step > Math.max(END_STEP, which === 'first' ? easeStep : 0)
         ) {
           const a = all[index];
           const b = all[index + 1];
           violations.push(
-            `M3 ${id} ${which} step ${steps[index].toFixed(1)}px at frame ${frames.indexOf(b.frame)}: ${fmt(a.track.box)} → ${fmt(b.track.box)}, opacity ${a.track.opacity.toFixed(2)} → ${b.track.opacity.toFixed(2)}`
+            `M3 ${id} ${which} step ${step.toFixed(1)}px at frame ${frames.indexOf(b.frame)}: ${fmt(a.track.box)} → ${fmt(b.track.box)}, opacity ${a.track.opacity.toFixed(2)} → ${b.track.opacity.toFixed(2)}`
           );
         }
       }

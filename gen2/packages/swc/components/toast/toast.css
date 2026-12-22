@@ -15,9 +15,6 @@
   place-self: start;
   max-inline-size: min(token("banner-maximum-width"), 90vw);
   outline: none;
-
-  /* Keeps the host rendered until the exit transition on .swc-Toast finishes. */
-  transition: display token("animation-duration-100") allow-discrete;
 }
 
 * {
@@ -26,6 +23,11 @@
 
 :host(:not([open])) {
   display: none;
+}
+
+/* Rendered until the exit transition on .swc-Toast finishes. Engines without `:state()` drop only this rule. */
+:host(:state(closing)) {
+  display: inline-block;
 }
 
 .swc-Toast {

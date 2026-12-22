@@ -291,6 +291,12 @@ export abstract class ToastBase extends SpectrumElement {
     if (changedProperties.has('gridCell')) {
       this.applyRole();
     }
+    // Keeps the host rendered for its exit transition, which `display: none` would cut off.
+    if (this.open) {
+      this.internals.states.delete('closing');
+    } else if (changedProperties.get('open') === true) {
+      this.internals.states.add('closing');
+    }
     if (!this.hasUpdated || changedProperties.has('open')) {
       // Keep the expanded region's roving tabindex.
       if (!this.hasAttribute('tabindex')) {
@@ -347,6 +353,7 @@ export abstract class ToastBase extends SpectrumElement {
     this.internals.states.delete('shown');
     this.dispatchAfterTransition(
       () => {
+        this.internals.states.delete('closing');
         this.dispatchEvent(
           new CustomEvent('swc-after-close', {
             bubbles: true,

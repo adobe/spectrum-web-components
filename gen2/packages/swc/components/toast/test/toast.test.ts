@@ -1111,8 +1111,8 @@ export const HiddenHostAfterCloseTest: Story = {
     await step(
       'fires swc-after-close without waiting for the fade when the host is already hidden',
       async () => {
-        // Turning off the host's `display` transition hides it at once, as Firefox does.
-        toast.style.transition = 'none';
+        // An author style that hides the host, which the `closing` state cannot override.
+        toast.style.display = 'none';
         const afterClose = waitForEvent(toast, 'swc-after-close');
         const start = performance.now();
 
