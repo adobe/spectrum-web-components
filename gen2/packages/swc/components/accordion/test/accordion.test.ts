@@ -597,6 +597,32 @@ export const LateOpenItemExclusiveTest: Story = {
         expect(item2.open, 'the previously open item closes').toBe(false);
       }
     );
+
+    await step(
+      'an item clicked right after it is added stays open',
+      async () => {
+        // Item 3 is open. Render the new item first, so its click works in the
+        // same synchronous stack as the append.
+        const [, , item3] = await getComponents<AccordionItem>(
+          canvasElement,
+          'swc-accordion-item'
+        );
+        const added = document.createElement(
+          'swc-accordion-item'
+        ) as AccordionItem;
+        added.innerHTML = '<span slot="label">Item 5</span><p>Panel 5</p>';
+        canvasElement.append(added);
+        await added.updateComplete;
+
+        accordion.append(added);
+        getHeader(added).click();
+        await new Promise((r) => requestAnimationFrame(r));
+        await Promise.all([item3.updateComplete, added.updateComplete]);
+
+        expect(added.open, 'the clicked item stays open').toBe(true);
+        expect(item3.open, 'the previously open item closes').toBe(false);
+      }
+    );
   },
 };
 

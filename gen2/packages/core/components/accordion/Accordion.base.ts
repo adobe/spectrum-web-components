@@ -192,6 +192,12 @@ export abstract class AccordionBase extends SizedMixin(SpectrumElement, {
    */
   protected handleItemsSlotChange(): void {
     this.syncAccordionItems();
+    // An added item can also be toggled before this event fires. Wait for the
+    // controller to settle that toggle, then read the final open states.
+    queueMicrotask(() => this.closeAddedOpenItems());
+  }
+
+  private closeAddedOpenItems(): void {
     const items = this.assignedItems();
     const added = items.filter((item) => !this.knownItems.has(item));
     let hasOpen = items.some((item) => this.knownItems.has(item) && item.open);
