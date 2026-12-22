@@ -19,7 +19,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // Pure-logic tests for `@adobe/spectrum-wc-core` that don't need a browser:
 // kernels, reducers, and controllers driven through fake hosts (happy-dom)
-// and a manual clock. They run in Node, about 100x faster than the storybook
+// and fake timers. They run in Node, about 100x faster than the storybook
 // project, so property and model-based tests can try thousands of cases, and
 // StrykerJS can mutate the code they cover (its Vitest runner doesn't support
 // browser mode, so `stryker.config.mjs` uses this config).

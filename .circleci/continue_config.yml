@@ -559,8 +559,8 @@ jobs:
       - report-failure:
           gen: gen2
 
-  # Token, global CSS, icon-generator, and test-helper suites run in Node rather
-  # than the Storybook browser project.
+  # Token, global CSS, icon-generator, test-helper, and core unit suites run in
+  # Node rather than the Storybook browser project.
   test-gen2-tools:
     executor: node
     steps:
@@ -571,7 +571,8 @@ jobs:
             yarn tokens:test &&
               yarn workspace @adobe/vite-global-elements-css test &&
               node --test gen2/packages/icons/scripts/test/generate-workflow-icons.test.mjs &&
-              node --test gen2/test/helpers/test/*.node.test.js
+              node --test gen2/test/helpers/test/*.node.test.js &&
+              yarn workspace @adobe/spectrum-wc test:unit
       - report-failure:
           gen: gen2
 
