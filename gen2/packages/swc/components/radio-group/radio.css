@@ -119,19 +119,6 @@
   color: var(--swc-radio-content-color-hover, token("neutral-content-color-hover"));
 }
 
-:host(:active) .swc-Radio-button {
-  border-color: var(--swc-radio-border-color-down, token("neutral-content-color-down"));
-
-  /* Read-only groups block the press, so it has no depth. */
-  @container swc-radio-group not style(--_swc-radio-group-is-readonly: true) {
-    transform: perspective(token("component-size-minimum-perspective-down")) translateZ(token("component-size-difference-down"));
-  }
-}
-
-:host(:active) .swc-Radio-label {
-  color: var(--swc-radio-content-color-down, token("neutral-content-color-down"));
-}
-
 /* The host is the focus target, so the ring is drawn on the control instead. */
 :host(:focus-visible) {
   outline: none;
@@ -145,6 +132,21 @@
 
 :host(:focus-visible) .swc-Radio-label {
   color: var(--swc-radio-content-color-focus, token("neutral-content-color-key-focus"));
+}
+
+:host(:active) .swc-Radio-button,
+:host(:state(pressed)) .swc-Radio-button {
+  border-color: var(--swc-radio-border-color-down, token("neutral-content-color-down"));
+
+  /* Read-only groups block the press, so it has no depth. */
+  @container swc-radio-group not style(--_swc-radio-group-is-readonly: true) {
+    transform: perspective(token("component-size-minimum-perspective-down")) translateZ(token("component-size-difference-down"));
+  }
+}
+
+:host(:active) .swc-Radio-label,
+:host(:state(pressed)) .swc-Radio-label {
+  color: var(--swc-radio-content-color-down, token("neutral-content-color-down"));
 }
 
 :host([aria-disabled="true"]) .swc-Radio-button {
@@ -173,7 +175,8 @@
     forced-color-adjust: none;
   }
 
-  :host(:active) .swc-Radio-button {
+  :host(:active) .swc-Radio-button,
+  :host(:state(pressed)) .swc-Radio-button {
     border-color: ButtonText;
   }
 

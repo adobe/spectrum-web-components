@@ -1,0 +1,105 @@
+{/* Copyright 2026 Adobe. All rights reserved. This file is licensed to you under the Apache License, Version 2.0 (the "License"); you may not use this file except in compliance with the License. You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0 Unless required by applicable law or agreed to in writing, software distributed under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License. */}
+
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { DocsFooter, DocsHeader } from '../../../swc/.storybook/blocks';
+
+import * as Stories from './stories/press-controller.stories';
+
+<Meta of={Stories} />
+
+<DocsHeader />
+
+## Usage
+
+`PressController` tracks keyboard pressed state on host-focused custom elements and reflects it to `ElementInternals.states` as `'pressed'`, so component CSS can style keyboard presses with `:host(:state(pressed))` alongside native pointer `:host(:active)`.
+
+### Why this controller exists
+
+Browsers only apply `:active` during keyboard activation (`Space` / `Enter`) for native interactive elements (`<button>`, `<input>`, `<a>`), never for host-focused custom elements that use `tabindex` and `keydown` handlers (such as `swc-radio` or `swc-menu-item`). `PressController` bridges that gap for keyboard presses while leaving pointer presses to native `:active`.
+
+### Basic usage
+
+1. Call `this.attachInternals()` on the host element (an element may only call `attachInternals()` once).
+2. Construct `new PressController(this, this.internals, options?)` on the host.
+3. Style `:host(:state(pressed))` alongside `:host(:active)` in the component stylesheet.
+
+```typescript
+import { LitElement } from 'lit';
+import { property } from 'lit/decorators.js';
+import { PressController } from '@adobe/spectrum-wc-core/controllers/press-controller.js';
+
+class MyItem extends LitElement {
+  @property({ type: Boolean, reflect: true }) disabled = false;
+
+  protected readonly internals = this.attachInternals();
+  protected readonly press = new PressController(this, this.internals);
+}
+```
+
+Keep both selectors: `:active` covers mouse and touch presses, and `:state(pressed)` covers keyboard presses. The controller doesn't track pointer presses.
+
+```css
+:host(:active:not([disabled])) .surface,
+:host(:state(pressed):not([disabled])) .surface {
+  transform: scale(0.96);
+}
+```
+
+## States
+
+### Disabled
+
+Presses are suppressed while the host is disabled (checked via `options.isDisabled`, or by default via `host.disabled` and `aria-disabled="true"`). Becoming disabled mid-press clears `:state(pressed)` on the next host update.
+
+<Canvas of={Stories.Disabled} />
+
+## Behaviors
+
+### Default keys
+
+By default, unmodified <kbd>Enter</kbd> and <kbd>Space</kbd> keydowns targeting the host enter `:state(pressed)` and clear on the matching `keyup`, <kbd>Meta</kbd> `keyup` (for macOS Command-chord releases), host `blur`, owning `window` `blur`, or disconnect.
+
+<Canvas of={Stories.DefaultKeys} />
+
+### Custom keys
+
+Pass `keys` to restrict which keys enter `:state(pressed)`—for example, `keys: [' ']` for radio buttons, where <kbd>Space</kbd> selects and <kbd>Enter</kbd> does not.
+
+<Canvas of={Stories.CustomKeys} />
+
+## Accessibility
+
+<Canvas of={Stories.Accessibility} />
+
+### Features
+
+`PressController` only manages the visual `:state(pressed)` custom state. It does not invoke click handlers, call `preventDefault()`, or alter ARIA roles or attributes.
+
+### Best practices
+
+- Place down-state rules (`:active` and `:state(pressed)`) after `:focus-visible` in component CSS so keyboard press colors win over focus colors while the focus outline stays visible.
+- Match `options.keys` to the component's actual keyboard activation keys so `:state(pressed)` never appears for keys that do not activate the control.
+- Pass `options.isDisabled` when disabled state comes from more than `host.disabled` or `aria-disabled="true"` (for example, a group-level `effectiveDisabled` getter).
+
+## API
+
+### Constructor
+
+`new PressController(host, internals, options?)` — registers the controller on `host` and reflects pressed state into `internals.states`.
+
+### Options
+
+| Option       | Type                | Default                                           | Description                                                                                             |
+| ------------ | ------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `keys`       | `readonly string[]` | `['Enter', ' ']`                                  | Keyboard `event.key` values that enter `:state(pressed)`.                                               |
+| `isDisabled` | `() => boolean`     | Checks `host.disabled` and `aria-disabled="true"` | Returns whether the host is currently disabled and must ignore presses.                                 |
+| `onCancel`   | `() => void`        | —                                                 | Called when an active press is cancelled before its matching `keyup` (blur, disconnect, disable, Meta). |
+
+### Members
+
+| Member      | Description                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------- |
+| `pressed`   | Read-only boolean indicating whether the host is currently in the keyboard-pressed state. |
+| `release()` | Clears `:state(pressed)` immediately. Safe to call when not pressed.                      |
+
+<DocsFooter />

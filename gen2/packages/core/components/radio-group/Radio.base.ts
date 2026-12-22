@@ -12,6 +12,7 @@
 import { PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
+import { PressController } from '@adobe/spectrum-wc-core/controllers/press-controller.js';
 import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot-presence-controller.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 import { warnIf } from '@adobe/spectrum-wc-core/utils.js';
@@ -100,6 +101,17 @@ export abstract class RadioBase extends SpectrumElement {
   @property({ type: Number })
   public setSize = 1;
 
+  protected readonly internals = this.attachInternals();
+
+  /** @internal */
+  protected readonly press = new PressController(this, this.internals, {
+    keys: [' '],
+    isDisabled: () => this.effectiveDisabled,
+    onCancel: () => {
+      this.spacePressArmed = false;
+    },
+  });
+
   /**
    * Whether the `description` slot has content. Consumed by `swc-radio`'s
    * `render()` to gate the description container.
@@ -115,6 +127,8 @@ export abstract class RadioBase extends SpectrumElement {
     return this.descriptionPresence.isPresent;
   }
 
+  private spacePressArmed = false;
+
   private readonly handleActivate = (): void => {
     if (this.effectiveDisabled) {
       return;
@@ -123,15 +137,28 @@ export abstract class RadioBase extends SpectrumElement {
   };
 
   // Space scrolls the page on keydown; there is no native input to prevent it.
+  // Arm activation here on unmodified Space so modified shortcuts (even when
+  // the modifier is released before Space) and orphan keyups cannot select.
   private readonly handleKeydown = (event: KeyboardEvent): void => {
-    if (event.key === ' ') {
+    if (
+      event.key === ' ' &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey
+    ) {
       event.preventDefault();
+      const origin = event.composedPath?.()[0] ?? event.target;
+      if (!event.repeat && !this.effectiveDisabled && origin === this) {
+        this.spacePressArmed = true;
+      }
     }
   };
 
   // Activate on keyup, matching native radio behavior.
   private readonly handleKeyup = (event: KeyboardEvent): void => {
-    if (event.key === ' ') {
+    if (event.key === ' ' && this.spacePressArmed) {
+      this.spacePressArmed = false;
       this.handleActivate();
     }
   };
