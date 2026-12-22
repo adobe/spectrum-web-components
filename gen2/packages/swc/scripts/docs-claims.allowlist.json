@@ -80,6 +80,11 @@
     "reason": "Points to a component that the page says is not migrated yet."
   },
   {
+    "claim": "label member",
+    "file": "components/text-field/migration-guide.mdx",
+    "reason": "The gen1 element is sp-textfield, without the second hyphen."
+  },
+  {
     "claim": "<sp-thumbnail selected>",
     "file": "components/thumbnail/migration-guide.mdx",
     "reason": "CSS-only attribute that gen1 sp-thumbnail styles without a declared property, as the guide says."
@@ -108,6 +113,11 @@
     "claim": "manual event",
     "file": "components/tooltip/migration-guide.mdx",
     "reason": "Heading about the \"manual\" trigger mode; \"event\" here is not a claim about an event name."
+  },
+  {
+    "claim": "accessible-label member",
+    "file": "components/tooltip/tooltip.mdx",
+    "reason": "An attribute of the trigger components, not of swc-tooltip."
   },
   {
     "claim": "card slot",

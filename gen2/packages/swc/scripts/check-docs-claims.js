@@ -484,32 +484,24 @@ export function checkDocsPage({
     }
   }
 
-  // Backticked API names in prose belong to the page's own elements and, on a
-  // page that has elements, to the gen2 elements it names, such as
-  // `swc-menu-item` on the menu page.
+  // Backticked API names in prose belong to the page's own elements, to their
+  // children (`swc-menu-item` on the menu page), or to an element that the same
+  // paragraph, list, or table names.
   const pageDir = path.posix.dirname(file);
   const ownTags = [...gen2.entries()]
     .filter(([, api]) => path.posix.dirname(api.module) === pageDir)
     .map(([tagName]) => tagName);
-  const namedTags = ownTags.length
-    ? new Set(text.match(/\bswc-[a-z0-9-]+/g))
-    : new Set();
-  const pageTags = [
-    ...ownTags,
-    ...[...gen2.keys()].filter(
-      (tagName) => namedTags.has(tagName) && !ownTags.includes(tagName)
-    ),
-  ];
+  const familyOf = (apis, prefix) =>
+    [...apis].flatMap(([tagName, api]) =>
+      ownTags.some((own) =>
+        `${tagName}-`.startsWith(`${own.replace(/^swc-/, prefix)}-`)
+      )
+        ? [api]
+        : []
+    );
   const candidates = [
-    ...pageTags.map((tagName) => gen2.get(tagName)),
-    ...(isMigrationGuide
-      ? [
-          ...pageTags.map((tagName) => tagName.replace(/^swc-/, 'sp-')),
-          ...[...text.matchAll(/\bsp-[a-z0-9-]+/g)].map(([tagName]) => tagName),
-        ]
-          .map((tagName) => gen1.get(tagName))
-          .filter(Boolean)
-      : []),
+    ...familyOf(gen2, 'swc-'),
+    ...(isMigrationGuide ? familyOf(gen1, 'sp-') : []),
   ];
 
   for (const match of prose.matchAll(INLINE_CODE)) {
@@ -555,15 +547,18 @@ export function checkDocsPage({
       continue;
     }
     const kind = kindOf(word);
-    // Elements named on the same line, such as "`swc-asset` exposes a
-    // `loadState` property", are candidates too.
-    const lineStart = prose.lastIndexOf('\n', index) + 1;
-    const lineEnd = prose.indexOf('\n', index);
-    const line = prose.slice(lineStart, lineEnd === -1 ? undefined : lineEnd);
-    const lineApis = [...line.matchAll(/\b(?:swc|sp)-[a-z0-9-]+/g)]
+    // Blank lines delimit the block that names other elements, as in
+    // "`swc-asset` exposes a `loadState` property".
+    const blockStart = prose.lastIndexOf('\n\n', index) + 1;
+    const blockEnd = prose.indexOf('\n\n', index);
+    const block = prose.slice(
+      blockStart,
+      blockEnd === -1 ? undefined : blockEnd
+    );
+    const blockApis = [...block.matchAll(/\b(?:swc|sp)-[a-z0-9-]+/g)]
       .map(([tagName]) => apiOf(tagName))
       .filter(Boolean);
-    const known = [...candidates, ...lineApis].some((api) =>
+    const known = [...candidates, ...blockApis].some((api) =>
       kind === 'member'
         ? api.attributes.has(name) ||
           api.properties.has(name) ||
@@ -579,7 +574,7 @@ export function checkDocsPage({
         'unknown-api',
         index,
         `${name} ${kind}`,
-        `\`${name}\` is called a ${word.toLowerCase()} here, but ${pageTags.join(', ') || 'no element'}${isMigrationGuide ? ' (and their gen1 counterparts)' : ''} declares no such ${kind === 'member' ? 'attribute or property' : kind}.`
+        `\`${name}\` is called a ${word.toLowerCase()} here, but ${ownTags.join(', ')}${isMigrationGuide ? ' (or its gen1 counterpart)' : ''} declares no such ${kind === 'member' ? 'attribute or property' : kind}.`
       );
     }
   }

@@ -131,7 +131,8 @@ describe('changeset check', () => {
     assert.match(
       changesetProblem([
         { file: 'gen2/.changeset/bad.md', text: 'No frontmatter.\n' },
-        changeset("'@adobe/spectrum-wc' minor"),
+        // YAML doesn't allow an unquoted `@`, so `changeset version` fails.
+        changeset('@adobe/spectrum-wc: minor'),
       ]),
       /bad\.md, gen2\/\.changeset\/x\.md has malformed frontmatter/
     );

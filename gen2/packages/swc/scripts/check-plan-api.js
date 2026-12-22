@@ -20,8 +20,8 @@
  *   plan doesn't list. The migration-implementer adds no member the plan's
  *   API table doesn't list.
  *
- * Rows whose last column marks them as dropped, deferred, removed, or open
- * don't count as planned. The report doesn't fail by default, because plans
+ * Rows whose status (the last column's bold lead, or its first clause) says
+ * dropped, deferred, removed, internal, or open don't count as planned. The report doesn't fail by default, because plans
  * are written before the code; pass `--strict` to fail on a mismatch, for
  * example in a migration's phase 3 or phase 8 review.
  *
@@ -46,7 +46,15 @@ const PLANS = path.join(
   'CONTRIBUTOR-DOCS/03_project-planning/03_components'
 );
 const NOT_PLANNED =
-  /\b(drop(ped)?|defer(red)?|removed?|open|not (shipped|planned)|phase b|future)\b/i;
+  /\b(drop(ped)?|defer(red)?|remov(ed?|al)|internal|open|not (shipped|planned|included)|phase b|future)\b/i;
+
+/**
+ * The part of a status cell that states the decision. The rest is prose that
+ * can say "open" or "removed" about something else.
+ */
+const statusLead = (cell = '') =>
+  cell.match(/^\*\*(.+?)\*\*/)?.[1] ??
+  cell.replace(/\]\([^)]*\)/g, ']').split(/[.;]\s/)[0];
 
 const cells = (row) =>
   row
@@ -92,7 +100,7 @@ export function plannedProperties(plan) {
     }
     parsed = true;
     const status = row.slice(column + 1).join(' ');
-    if (NOT_PLANNED.test(row.at(-1) ?? '') && !/\bkeep\b/i.test(status)) {
+    if (NOT_PLANNED.test(statusLead(row.at(-1))) && !/\bkeep\b/i.test(status)) {
       continue;
     }
     for (const [, name] of row[column].matchAll(/`([A-Za-z][\w]*)`/g)) {

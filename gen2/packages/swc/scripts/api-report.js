@@ -19,6 +19,7 @@
  *   node scripts/api-report.js --update  Rewrites the report.
  */
 
+import parseChangeset from '@changesets/parse';
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -248,24 +249,13 @@ const SWC_PACKAGE = '@adobe/spectrum-wc';
  *   when the frontmatter is missing or malformed.
  */
 export function changesetReleases(text) {
-  const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
-  if (!match) {
+  try {
+    return new Map(
+      parseChangeset(text).releases.map(({ name, type }) => [name, type])
+    );
+  } catch {
     return undefined;
   }
-  const releases = new Map();
-  for (const line of match[1].split(/\r?\n/)) {
-    if (!line.trim()) {
-      continue;
-    }
-    const entry = line.match(
-      /^\s*(['"]?)(@?[\w./-]+)\1\s*:\s*(patch|minor|major|none)\s*$/
-    );
-    if (!entry) {
-      return undefined;
-    }
-    releases.set(entry[2], entry[3]);
-  }
-  return releases;
 }
 
 /**
@@ -294,8 +284,9 @@ export function changesetProblem(changesets) {
 
 /**
  * When the report differs from the base branch, a gen2 changeset that
- * releases `@adobe/spectrum-wc` must be added too. The base is `API_REPORT_BASE` or `origin/main`; the check is
- * skipped when that ref isn't available, for example in a shallow clone.
+ * releases `@adobe/spectrum-wc` must be added too. The base is
+ * `API_REPORT_BASE` or `origin/main`; the check is skipped when that ref isn't
+ * available, for example in a shallow clone.
  *
  * @returns {string | undefined} The failure message, if any.
  */

@@ -184,14 +184,17 @@ describe('check-docs-claims', () => {
     );
   });
 
-  test('prose names count for the elements the page names', () => {
-    const file = 'components/menu/menu.mdx';
-    assert.deepEqual(claims('Fill the `secondary` slot.', file), [
-      'secondary slot',
-    ]);
+  test('prose names count for the page family and elements named nearby', () => {
+    const menu = 'components/menu/menu.mdx';
+    const item = 'components/menu-item/menu-item.mdx';
+    assert.deepEqual(claims('Fill the `secondary` slot.', menu), []);
     assert.deepEqual(
-      claims('Fill the `secondary` slot of each `swc-menu-item`.', file),
+      claims('Set the `placement` attribute of `swc-menu`.', item),
       []
+    );
+    assert.deepEqual(
+      claims('Wrap it in `swc-menu`.\n\nSet the `placement` attribute.', item),
+      ['placement member']
     );
   });
 

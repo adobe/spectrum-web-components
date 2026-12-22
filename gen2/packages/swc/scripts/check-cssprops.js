@@ -126,40 +126,25 @@ const READ_CALLS = new Set(['getPropertyValue']);
 export function scriptPropertyUsage(source) {
   const reads = new Set();
   const sets = new Set();
-  const scanner = ts.createScanner(
-    ts.ScriptTarget.Latest,
-    true,
-    ts.LanguageVariant.Standard,
-    source
-  );
-  const recent = [];
-  const LITERALS = new Set([
-    ts.SyntaxKind.StringLiteral,
-    ts.SyntaxKind.NoSubstitutionTemplateLiteral,
-    ts.SyntaxKind.TemplateHead,
-    ts.SyntaxKind.TemplateMiddle,
-    ts.SyntaxKind.TemplateTail,
-  ]);
-  for (
-    let kind = scanner.scan();
-    kind !== ts.SyntaxKind.EndOfFileToken;
-    kind = scanner.scan()
-  ) {
-    if (kind === ts.SyntaxKind.CloseBraceToken) {
-      // Continues a template literal after `${...}`.
-      const rescanned = scanner.reScanTemplateToken(false);
-      if (rescanned !== ts.SyntaxKind.CloseBraceToken) {
-        kind = rescanned;
-      }
+  const visit = (node) => {
+    if (
+      ts.isStringLiteralLike(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddleOrTemplateTail(node)
+    ) {
+      noteLiteral(node);
     }
-    if (!LITERALS.has(kind)) {
-      recent.push(scanner.getTokenText());
-      recent.splice(0, recent.length - 3);
-      continue;
-    }
-    const text = scanner.getTokenValue();
-    // `el.style.setProperty('--x', ...)`: the call name is two tokens back.
-    const call = recent.at(-1) === '(' ? recent.at(-2) : undefined;
+    ts.forEachChild(node, visit);
+  };
+  const noteLiteral = (node) => {
+    const { text, parent } = node;
+    // `el.style.setProperty('--x', ...)`
+    const call =
+      ts.isCallExpression(parent) &&
+      parent.arguments[0] === node &&
+      ts.isPropertyAccessExpression(parent.expression)
+        ? parent.expression.name.text
+        : undefined;
     for (const match of text.matchAll(CUSTOM_PROPERTY)) {
       const [name] = match;
       const before = text.slice(0, match.index);
@@ -177,9 +162,8 @@ export function scriptPropertyUsage(source) {
         sets.add(name);
       }
     }
-    recent.push(text);
-    recent.splice(0, recent.length - 3);
-  }
+  };
+  visit(ts.createSourceFile('source.ts', source, ts.ScriptTarget.Latest, true));
   return { reads, sets };
 }
 

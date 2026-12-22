@@ -33,6 +33,20 @@ describe('check-plan-api', () => {
     assert.equal(plannedProperties('## Other\n'), undefined);
   });
 
+  test('reads the decision from the status, not from links or later prose', () => {
+    const statuses = {
+      linked: 'Confirmed; mapping via [Q20](#blockers-and-open-questions)',
+      prose: '**Confirmed.** Has no effect while `open` is set.',
+      dropped: '**Decided: dropped** ([Q16](#q16)).',
+      open: '**Open question** (Q3)',
+    };
+    const rows = Object.entries(statuses).map(
+      ([name, status]) => `| \`${name}\` | ${status} |`
+    );
+    const plan = `## gen2 API decisions\n\n| Property | Status |\n| --- | --- |\n${rows.join('\n')}\n`;
+    assert.deepEqual([...plannedProperties(plan)], ['linked', 'prose']);
+  });
+
   test('reports planned members that are missing and unplanned extras', () => {
     const declaration = {
       members: [

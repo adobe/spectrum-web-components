@@ -208,6 +208,14 @@ const both = '--swc-other';
     assert.deepEqual(rules(input), ['set-never-read']);
   });
 
+  test('scriptPropertyUsage ignores a comment after a closing brace', () => {
+    const { reads, sets } = scriptPropertyUsage(
+      'if (x) { y(); }\n/** Uses --swc-doc-only. */\nconst t = `a ${{ b: 1 }.b} --swc-tail`;'
+    );
+    assert.deepEqual([...reads], ['--swc-tail']);
+    assert.deepEqual([...sets], ['--swc-tail']);
+  });
+
   test('customPropertyUsage ignores comments', () => {
     const { reads, sets } = customPropertyUsage(
       '/* var(--swc-commented) */ .a { --_swc-a: 1px; width: var(--_swc-a); }'
