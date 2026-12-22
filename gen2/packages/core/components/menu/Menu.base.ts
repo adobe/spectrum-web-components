@@ -460,6 +460,9 @@ export abstract class MenuBase extends SizedMixin(SpectrumElement, {
     this._typeaheadTimer = setTimeout(() => {
       this._typeaheadPrefix = '';
     }, TYPEAHEAD_TIMEOUT_MS);
+    // Hiding or revealing a row fires no slotchange, so the cached rows can be
+    // stale by now.
+    this.focusNavigation.refresh();
     // Disabled rows are skipped during the search, not after it, so one never
     // blocks a later row answering to the same prefix. React Spectrum resolves
     // typeahead the same way. Arrow keys still reach disabled rows; they do not

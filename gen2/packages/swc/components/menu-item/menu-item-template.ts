@@ -45,9 +45,6 @@ export interface MenuItemContentOptions {
 export interface MenuItemRowOptions extends MenuItemContentOptions {
   /** Optional leading selection indicator (e.g. checkbox or radio checkmark). */
   renderSelection?: () => TemplateResult | typeof nothing;
-
-  /** Optional trailing decorator (e.g. submenu chevron). */
-  renderDecorator?: () => TemplateResult | typeof nothing;
 }
 
 /**
@@ -77,15 +74,14 @@ export function renderMenuItemContent({
 }
 
 /**
- * Shared `.swc-MenuItem` row wrapper combining optional selection and
- * decorator regions around {@link renderMenuItemContent}.
+ * Shared `.swc-MenuItem` row wrapper combining an optional selection region
+ * with {@link renderMenuItemContent}.
  */
 export function renderMenuItemRow({
   hasThumbnail,
   hasDescription,
   onTextSlotChange,
   renderSelection = () => nothing,
-  renderDecorator = () => nothing,
 }: MenuItemRowOptions): TemplateResult {
   return html`
     <div class="swc-MenuItem">
@@ -95,7 +91,6 @@ export function renderMenuItemRow({
         hasDescription,
         onTextSlotChange,
       })}
-      ${renderDecorator()}
     </div>
   `;
 }

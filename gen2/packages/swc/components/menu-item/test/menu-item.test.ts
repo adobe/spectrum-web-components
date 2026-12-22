@@ -586,6 +586,37 @@ export const ItemTypeaheadDisabledSkipTest: Story = {
   },
 };
 
+export const ItemTypeaheadRevealedRowTest: Story = {
+  render: () =>
+    rowsInMenu(
+      html`
+        <swc-menu-item><span slot="label">Cut</span></swc-menu-item>
+        <swc-menu-item hidden><span slot="label">Paste</span></swc-menu-item>
+      `,
+      'typeahead-revealed-trigger'
+    ),
+  play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector(
+      '#typeahead-revealed-trigger'
+    ) as HTMLElement;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
+
+    await userEvent.click(trigger);
+    await waitFor(() => expect(menu.open, 'menu opens').toBe(true));
+    const rows = getRows(canvasElement);
+    await waitFor(() =>
+      expect(document.activeElement, 'focus starts on Cut').toBe(rows[0])
+    );
+
+    await step('the first letter reaches a row revealed while open', () => {
+      rows[1].hidden = false;
+      rows[0].dispatchEvent(keyEvent('keydown', 'p'));
+
+      expect(document.activeElement, 'focus lands on Paste').toBe(rows[1]);
+    });
+  },
+};
+
 export const ItemTypeaheadDisabledOnlyMatchTest: Story = {
   render: () =>
     rowsInMenu(
