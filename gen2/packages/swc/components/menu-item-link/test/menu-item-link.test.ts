@@ -797,6 +797,9 @@ export const LinkOutIconColorIsolationTest: Story = {
     >
       <swc-button id="link-color-isolation-trigger">Help</swc-button>
       <swc-menu for="link-color-isolation-trigger">
+        <swc-menu-item>
+          <span slot="label">Overview</span>
+        </swc-menu-item>
         <swc-menu-item-link
           style="--swc-icon-color: rgb(255, 0, 0);"
           href="https://example.com"
@@ -809,9 +812,17 @@ export const LinkOutIconColorIsolationTest: Story = {
     </div>
   `,
   play: async ({ canvasElement, step }) => {
+    const trigger = canvasElement.querySelector<HTMLElement>(
+      '#link-color-isolation-trigger'
+    )!;
+    const menu = await getComponent<Menu>(canvasElement, 'swc-menu');
     const item = await getComponent<MenuItemLink>(
       canvasElement,
       'swc-menu-item-link'
+    );
+    await userEvent.click(trigger);
+    await waitFor(() =>
+      expect(menu.open, 'clicking trigger opens menu').toBe(true)
     );
     const uiIcon = item.shadowRoot!.querySelector<
       HTMLElement & { updateComplete: Promise<boolean> }
@@ -878,7 +889,11 @@ export const ConsumerColorOverridesOnFocusTest: Story = {
     const description = item.querySelector('[slot="description"]')!;
     const secondary = item.querySelector('[slot="secondary"]')!;
 
-    await step('consumer color overrides apply at rest', () => {
+    await step('consumer color overrides apply at rest', async () => {
+      await userEvent.click(trigger);
+      await waitFor(() =>
+        expect(menu.open, 'clicking trigger opens menu').toBe(true)
+      );
       expect(
         getComputedStyle(anchor).color,
         'label color uses consumer override at rest'
@@ -896,6 +911,10 @@ export const ConsumerColorOverridesOnFocusTest: Story = {
     await step(
       'consumer color overrides are preserved when keyboard-focused',
       async () => {
+        menu.open = false;
+        await waitFor(() =>
+          expect(menu.open, 'setting open=false closes menu').toBe(false)
+        );
         trigger.focus();
         await userEvent.keyboard('{Enter}');
         await waitFor(() =>
