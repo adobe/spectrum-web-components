@@ -151,6 +151,7 @@ describe('transcripts', () => {
       'sed -E -i.bak s/a/b/ a.css',
       'printf x | tee a.css',
       'git apply fix.patch',
+      'git apply fix.patch && git diff --stat',
     ]) {
       assert.equal(shellWrites(command), true, command);
     }

@@ -80,7 +80,7 @@ export function shellWrites(command) {
   return (
     /(?<![-=<>])>{1,2}(?!&)\s*(?!\/(?:dev|tmp)\/)[^\s>&=]/.test(bare) ||
     /\b(?:sed|perl)\s+(?:-\S+\s+)*-\w*i/.test(bare) ||
-    /\b(?:tee|git\s+apply|patch)\s(?!.*--(?:check|stat|numstat|summary|dry-run)\b)/.test(
+    /\b(?:tee|git\s+apply|patch)\s(?![^;&|\n]*--(?:check|stat|numstat|summary|dry-run)\b)/.test(
       bare
     )
   );
