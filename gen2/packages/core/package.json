@@ -1,7 +1,7 @@
 {
   "name": "@adobe/spectrum-wc-core",
   "version": "2.0.0-beta.8",
-  "description": "Abstract base classes for Spectrum Web Components",
+  "description": "Internal base classes, controllers, and utilities for @adobe/spectrum-wc. Not a public API: import components from @adobe/spectrum-wc instead.",
   "license": "Apache-2.0",
   "author": "Adobe",
   "homepage": "https://spectrum-web-components.adobe.com/",
@@ -16,99 +16,147 @@
   "type": "module",
   "exports": {
     "./components/*.js": {
+      "source": "./components/*.ts",
       "types": "./dist/components/*.d.ts",
+      "development": "./dist/components/*.dev.js",
       "import": "./dist/components/*.js"
     },
     "./controllers.js": {
+      "source": "./controllers.ts",
       "types": "./dist/controllers.d.ts",
+      "development": "./dist/controllers.dev.js",
       "import": "./dist/controllers.js"
     },
     "./controllers/color-controller.js": {
+      "source": "./controllers/color-controller.ts",
       "types": "./dist/controllers/color-controller.d.ts",
+      "development": "./dist/controllers/color-controller.dev.js",
       "import": "./dist/controllers/color-controller.js"
     },
     "./controllers/drag-and-drop-controller.js": {
+      "source": "./controllers/drag-and-drop-controller.ts",
       "types": "./dist/controllers/drag-and-drop-controller.d.ts",
+      "development": "./dist/controllers/drag-and-drop-controller.dev.js",
       "import": "./dist/controllers/drag-and-drop-controller.js"
     },
     "./controllers/field-association-controller.js": {
+      "source": "./controllers/field-association-controller.ts",
       "types": "./dist/controllers/field-association-controller.d.ts",
+      "development": "./dist/controllers/field-association-controller.dev.js",
       "import": "./dist/controllers/field-association-controller.js"
     },
     "./controllers/focusgroup-navigation-controller.js": {
+      "source": "./controllers/focusgroup-navigation-controller.ts",
       "types": "./dist/controllers/focusgroup-navigation-controller.d.ts",
+      "development": "./dist/controllers/focusgroup-navigation-controller.dev.js",
       "import": "./dist/controllers/focusgroup-navigation-controller.js"
     },
     "./controllers/hover-controller.js": {
+      "source": "./controllers/hover-controller.ts",
       "types": "./dist/controllers/hover-controller.d.ts",
+      "development": "./dist/controllers/hover-controller.dev.js",
       "import": "./dist/controllers/hover-controller.js"
     },
     "./controllers/language-resolution.js": {
+      "source": "./controllers/language-resolution.ts",
       "types": "./dist/controllers/language-resolution.d.ts",
+      "development": "./dist/controllers/language-resolution.dev.js",
       "import": "./dist/controllers/language-resolution.js"
     },
     "./controllers/live-selection-controller.js": {
+      "source": "./controllers/live-selection-controller.ts",
       "types": "./dist/controllers/live-selection-controller.d.ts",
+      "development": "./dist/controllers/live-selection-controller.dev.js",
       "import": "./dist/controllers/live-selection-controller.js"
     },
     "./controllers/page-scroll-lock-controller.js": {
+      "source": "./controllers/page-scroll-lock-controller.ts",
       "types": "./dist/controllers/page-scroll-lock-controller.d.ts",
+      "development": "./dist/controllers/page-scroll-lock-controller.dev.js",
       "import": "./dist/controllers/page-scroll-lock-controller.js"
     },
     "./controllers/pending-controller.js": {
+      "source": "./controllers/pending-controller.ts",
       "types": "./dist/controllers/pending-controller.d.ts",
+      "development": "./dist/controllers/pending-controller.dev.js",
       "import": "./dist/controllers/pending-controller.js"
     },
     "./controllers/placement-controller.js": {
+      "source": "./controllers/placement-controller.ts",
       "types": "./dist/controllers/placement-controller.d.ts",
+      "development": "./dist/controllers/placement-controller.dev.js",
       "import": "./dist/controllers/placement-controller.js"
     },
     "./controllers/slot-attribute-propagation-controller.js": {
+      "source": "./controllers/slot-attribute-propagation-controller.ts",
       "types": "./dist/controllers/slot-attribute-propagation-controller.d.ts",
+      "development": "./dist/controllers/slot-attribute-propagation-controller.dev.js",
       "import": "./dist/controllers/slot-attribute-propagation-controller.js"
     },
     "./controllers/slot-presence-controller.js": {
+      "source": "./controllers/slot-presence-controller.ts",
       "types": "./dist/controllers/slot-presence-controller.d.ts",
+      "development": "./dist/controllers/slot-presence-controller.dev.js",
       "import": "./dist/controllers/slot-presence-controller.js"
     },
     "./controllers/slot-text-controller.js": {
+      "source": "./controllers/slot-text-controller.ts",
       "types": "./dist/controllers/slot-text-controller.d.ts",
+      "development": "./dist/controllers/slot-text-controller.dev.js",
       "import": "./dist/controllers/slot-text-controller.js"
     },
     "./controllers/trigger-press-controller.js": {
+      "source": "./controllers/trigger-press-controller.ts",
       "types": "./dist/controllers/trigger-press-controller.d.ts",
+      "development": "./dist/controllers/trigger-press-controller.dev.js",
       "import": "./dist/controllers/trigger-press-controller.js"
     },
     "./directives.js": {
+      "source": "./directives.ts",
       "types": "./dist/directives.d.ts",
+      "development": "./dist/directives.dev.js",
       "import": "./dist/directives.js"
     },
     "./directives/pending-spinner.js": {
+      "source": "./directives/pending-spinner.ts",
       "types": "./dist/directives/pending-spinner.d.ts",
+      "development": "./dist/directives/pending-spinner.dev.js",
       "import": "./dist/directives/pending-spinner.js"
     },
     "./directives/render-field-description.js": {
+      "source": "./directives/render-field-description.ts",
       "types": "./dist/directives/render-field-description.d.ts",
+      "development": "./dist/directives/render-field-description.dev.js",
       "import": "./dist/directives/render-field-description.js"
     },
     "./directives/render-label.js": {
+      "source": "./directives/render-label.ts",
       "types": "./dist/directives/render-label.d.ts",
+      "development": "./dist/directives/render-label.dev.js",
       "import": "./dist/directives/render-label.js"
     },
     "./element.js": {
+      "source": "./element.ts",
       "types": "./dist/element.d.ts",
+      "development": "./dist/element.dev.js",
       "import": "./dist/element.js"
     },
     "./mixins.js": {
+      "source": "./mixins.ts",
       "types": "./dist/mixins.d.ts",
+      "development": "./dist/mixins.dev.js",
       "import": "./dist/mixins.js"
     },
     "./types.js": {
+      "source": "./types.ts",
       "types": "./dist/types.d.ts",
+      "development": "./dist/types.dev.js",
       "import": "./dist/types.js"
     },
     "./utils.js": {
+      "source": "./utils.ts",
       "types": "./dist/utils.d.ts",
+      "development": "./dist/utils.dev.js",
       "import": "./dist/utils.js"
     }
   },
@@ -116,10 +164,12 @@
     "dist/"
   ],
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build --mode development",
     "clean": "rimraf dist",
-    "dev": "vite build --watch",
-    "prepublishOnly": "yarn build"
+    "dev": "vite build --watch --mode development",
+    "postpack": "node ../../../scripts/package-exports.js postpack",
+    "postpublish": "node ../../../scripts/package-exports.js postpublish",
+    "prepack": "node ../../../scripts/package-exports.js prepack"
   },
   "dependencies": {
     "@floating-ui/dom": "1.7.6",

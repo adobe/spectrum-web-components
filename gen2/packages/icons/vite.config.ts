@@ -14,7 +14,7 @@ import autoprefixer from 'autoprefixer';
 import { glob } from 'glob';
 import { resolve } from 'path';
 import postcssPresetEnv from 'postcss-preset-env';
-import { defineConfig } from 'vite';
+import { defaultClientConditions, defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
 import litCss from 'vite-plugin-lit-css';
 
@@ -54,15 +54,6 @@ export default defineConfig({
       ],
       entryRoot: 'src',
       outDir: 'dist',
-      beforeWriteFile: (filePath, content) => {
-        return {
-          filePath,
-          content: content
-            // Type imports of core can become relative (`../../core/...`); point them
-            // back at the package so the published .d.ts resolves. Mirrors swc.
-            .replace(/(\.\.\/)+core\//g, '@adobe/spectrum-wc-core/'),
-        };
-      },
     }),
   ],
   css: {
@@ -75,7 +66,9 @@ export default defineConfig({
     lib: {
       // Every generated function, element, and the two barrels is an entry so each icon
       // is a standalone module (per-icon tree-shaking).
-      entry: glob.sync(resolve(srcRoot, '*.ts')),
+      entry: glob
+        .sync(resolve(srcRoot, '*.ts'))
+        .filter((file) => !file.endsWith('.d.ts')),
       formats: ['es'],
     },
     rollupOptions: {
@@ -101,13 +94,10 @@ export default defineConfig({
     outDir: 'dist',
   },
   resolve: {
-    // Match swc: resolve core and the token tooling to source so a source-based
-    // Storybook (run from swc) can consume this package without a prior build.
+    // Match swc: core resolves through its `exports` map to source (the
+    // `source` condition), and the token tooling resolves to source.
+    conditions: ['source', ...defaultClientConditions],
     alias: [
-      {
-        find: '@adobe/spectrum-wc-core',
-        replacement: resolve(__dirname, '../core'),
-      },
       {
         find: '@adobe/postcss-token',
         replacement: resolve(__dirname, '../tools/postcss-token'),

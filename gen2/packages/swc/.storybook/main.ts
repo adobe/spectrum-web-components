@@ -328,6 +328,8 @@ const config: StorybookConfig = {
           },
         },
       ],
+      // The gen2 packages resolve through their `exports` maps with the
+      // `source` condition, which Storybook picks up from `../vite.config.ts`.
       resolve: {
         alias: [
           {
@@ -343,31 +345,6 @@ const config: StorybookConfig = {
               __dirname,
               '../../../test/helpers/playwright/index.ts'
             ),
-          },
-          {
-            find: '@adobe/spectrum-wc-core',
-            replacement: resolve(__dirname, '../../core'),
-          },
-          // Workflow icons resolve to source so the gallery renders without a prior
-          // build of the icons package.
-          {
-            find: '@adobe/spectrum-wc-icons',
-            replacement: resolve(__dirname, '../../icons/src'),
-          },
-          // Component and pattern imports (e.g.
-          // `@adobe/spectrum-wc/components/badge/swc-badge.js`) resolve to source,
-          // mirroring the published `./components/*.js` and `./patterns/*.js` exports.
-          {
-            find: '@adobe/spectrum-wc/components',
-            replacement: resolve(__dirname, '../components'),
-          },
-          {
-            find: '@adobe/spectrum-wc/patterns',
-            replacement: resolve(__dirname, '../patterns'),
-          },
-          {
-            find: '@adobe/spectrum-wc/registry',
-            replacement: resolve(__dirname, '../registry'),
           },
           {
             find: '@adobe/postcss-token',

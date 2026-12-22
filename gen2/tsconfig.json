@@ -2,6 +2,11 @@
   "compilerOptions": {
     "allowImportingTsExtensions": true,
 
+    // Resolve the gen2 packages through their `exports` maps, to TypeScript
+    // source, so a subpath that isn't exported fails here as it would for
+    // consumers. The `source` condition is removed before packing.
+    "customConditions": ["source"],
+
     // Source-only editor coverage; production packages use their own projects.
     "noEmit": true,
 
@@ -9,11 +14,6 @@
     "noFallthroughCasesInSwitch": true,
     "outDir": "./dist",
     "paths": {
-      "@adobe/spectrum-wc-core/*": ["./packages/core/*"],
-      "@adobe/spectrum-wc-icons/*": ["./packages/icons/src/*"],
-      "@adobe/spectrum-wc/*": ["./packages/swc/components/*"],
-      "@adobe/spectrum-wc/components/*": ["./packages/swc/components/*"],
-      "@adobe/spectrum-wc/patterns/*": ["./packages/swc/patterns/*"],
       "@adobe/vite-global-elements-css": [
         "./packages/tools/vite-global-elements-css"
       ],

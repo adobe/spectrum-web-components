@@ -20,7 +20,7 @@ import { basename, resolve } from 'path';
 import postcss from 'postcss';
 import postcssPresetEnv from 'postcss-preset-env';
 import type { Plugin, PluginOption, UserConfig } from 'vite';
-import { defineConfig } from 'vite';
+import { defaultClientConditions, defineConfig } from 'vite';
 import litCss from 'vite-plugin-lit-css';
 
 const postcssPlugins = [
@@ -96,24 +96,25 @@ export default defineConfig(async ({ command }) => {
     buildOnlyPlugins.push(
       processStylesheets(),
       dts({
-        include: ['**/*.ts'],
+        // Only the published entry folders; not Storybook, tests, or config.
+        include: [
+          'components/**/*.ts',
+          'patterns/**/*.ts',
+          'registry/**/*.ts',
+          'utils/**/*.ts',
+          // Declares the `*.css` modules; not emitted.
+          'vite-env.d.ts',
+        ],
         exclude: [
+          'utils/test-setup.ts',
           '**/*.test.ts',
           '**/*.spec.ts',
           '**/*.stories.ts',
           '**/*.vrt.ts',
+          '**/stories/**',
+          '**/test/**',
         ],
         outDir: 'dist',
-        beforeWriteFile: (filePath, content) => {
-          return {
-            filePath,
-            content: content
-              // @todo: figure out why this is needed (type imports are becoming
-              // relative instead of targeting the @adobe/spectrum-wc-core package)
-              // this fixes it e.g. ../../../core/... or ../core/... -> @adobe/spectrum-wc-core/...
-              .replace(/(\.\.\/)+core\//g, '@adobe/spectrum-wc-core/'),
-          };
-        },
       })
     );
   }
@@ -217,7 +218,11 @@ export default defineConfig(async ({ command }) => {
       outDir: 'dist',
     },
     resolve: {
-      // Needed for Storybook to work
+      // The gen2 packages resolve through their `exports` maps. The `source`
+      // condition points them at TypeScript source, so the library build,
+      // Storybook, and Vitest need no prior build of core or icons, and an
+      // import that isn't exported fails here as it would for consumers.
+      conditions: ['source', ...defaultClientConditions],
       alias: [
         {
           find: /^@swc-test-helpers\/dom$/,
@@ -229,38 +234,6 @@ export default defineConfig(async ({ command }) => {
             __dirname,
             '../../test/helpers/playwright/index.ts'
           ),
-        },
-        {
-          find: '@adobe/spectrum-wc-core',
-          replacement: resolve(__dirname, '../core'),
-        },
-        // Workflow icon imports (e.g. `@adobe/spectrum-wc-icons/swc-icon-checkmark.js`)
-        // resolve to the icons package source, mirroring its published `./*.js`
-        // export (`./dist/*.js`) without requiring a prior build.
-        {
-          find: '@adobe/spectrum-wc-icons',
-          replacement: resolve(__dirname, '../icons/src'),
-        },
-        // Component imports (e.g. `@adobe/spectrum-wc/components/badge/swc-badge.js`)
-        // resolve to the source under `./components`, mirroring the published
-        // `./components/*.js` export.
-        {
-          find: '@adobe/spectrum-wc/components',
-          replacement: resolve(__dirname, 'components'),
-        },
-        // Pattern imports (e.g. `@adobe/spectrum-wc/patterns/ai-toolkit/response-status.js`)
-        // resolve to `./patterns`, mirroring the published `./patterns/*.js` export.
-        // Other `@adobe/spectrum-wc/...` paths have no alias, so they resolve
-        // through the package exports, as they do for consumers.
-        {
-          find: '@adobe/spectrum-wc/patterns',
-          replacement: resolve(__dirname, 'patterns'),
-        },
-        // The scoped registry entry (`@adobe/spectrum-wc/registry`) lives outside
-        // `./components`, mirroring the published `./registry` export.
-        {
-          find: '@adobe/spectrum-wc/registry',
-          replacement: resolve(__dirname, 'registry'),
         },
         {
           find: '@adobe/postcss-token',

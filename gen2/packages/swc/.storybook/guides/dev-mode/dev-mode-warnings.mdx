@@ -34,13 +34,13 @@ Each warning describes the problem and links to the component's docs. The checks
 
 Set options on `window.__swc` before your first SWC import runs. SWC merges them with its defaults when its first module loads.
 
-| Option                    | Default                   | Effect                                                                                |
-| ------------------------- | ------------------------- | ------------------------------------------------------------------------------------- |
-| `DEBUG`                   | `true` outside production | `false` turns off every check and the dev mode notice.                                |
-| `verbose`                 | unset                     | `true` turns off the once-per-problem rule and lists more elements.                   |
-| `ignoreWarningLocalNames` | `{}`                      | Tag names set to `true` are silenced, such as `{ 'swc-badge': true }`.                |
-| `ignoreWarningTypes`      | All `false`               | Types set to `true` are silenced: `default`, `accessibility`, `api`.                  |
-| `ignoreWarningLevels`     | All `false`               | Levels set to `true` are silenced: `default`, `low`, `medium`, `high`, `deprecation`. |
+| Option                    | Default                         | Effect                                                                                |
+| ------------------------- | ------------------------------- | ------------------------------------------------------------------------------------- |
+| `DEBUG`                   | `true` in the development build | `false` turns off every check and the dev mode notice.                                |
+| `verbose`                 | unset                           | `true` turns off the once-per-problem rule and lists more elements.                   |
+| `ignoreWarningLocalNames` | `{}`                            | Tag names set to `true` are silenced, such as `{ 'swc-badge': true }`.                |
+| `ignoreWarningTypes`      | All `false`                     | Types set to `true` are silenced: `default`, `accessibility`, `api`.                  |
+| `ignoreWarningLevels`     | All `false`                     | Levels set to `true` are silenced: `default`, `low`, `medium`, `high`, `deprecation`. |
 
 ```js
 window.__swc = {
@@ -64,25 +64,27 @@ window.__swc = { ...window.__swc, DEBUG: false };
 
 ## Only in development
 
-Dev mode turns on whenever `process.env.NODE_ENV` isn't `'production'`, so `'development'`, `'staging'`, `'test'`, and unset all enable it. Each validation helper also returns early when `process.env.NODE_ENV === 'production'`.
+`@adobe/spectrum-wc-core` ships two builds, and the `development` [export condition](https://nodejs.org/api/packages.html#conditional-exports) picks one when your build tool resolves the package:
 
-SWC ships these checks as-is, so your build must replace `process.env.NODE_ENV` with `'production'` and minify to remove them. Even then, the call sites stay: every component still runs a cheap check that returns at once on each update. See [Known limitations](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/02_style-guide/02_typescript/17_debug-validation.md#known-limitations) for why.
+- **Development build** (`*.dev.js` files): runs the checks and prints the warnings. `DEBUG` defaults to `true`.
+- **Production build** (the default): the checks, the message building, and the console output are removed when the package is built. No file references `process`, so you don't need to configure anything.
 
-| Build setup        | What strips the checks                                                                                                                                                                                |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Webpack or Next.js | `mode: 'production'` sets `process.env.NODE_ENV` through `DefinePlugin` and minifies with Terser, including `node_modules`. Most setups need no change.                                               |
-| Vite (app builds)  | `vite build` replaces `process.env.NODE_ENV` and removes the dead branch during minification, including in dependencies. Most setups need no change.                                                  |
-| esbuild            | Pass `--define:process.env.NODE_ENV='"production"'`. esbuild removes statically false branches during bundling, even without `--minify`.                                                              |
-| Rollup             | Use [`@rollup/plugin-replace`](https://github.com/rollup/plugins/tree/master/packages/replace) for `process.env.NODE_ENV`, plus a minifier such as `@rollup/plugin-terser` to remove the dead branch. |
-| No bundler         | Nothing strips them. Set a `process` shim before the import, such as `window.process = { env: { NODE_ENV: 'production' } }`.                                                                          |
+| Build setup                | Which build loads                                                                                                                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vite                       | The dev server (`vite`) loads the development build. `vite build` loads the production build.                                                                                                        |
+| Webpack or Next.js         | `mode: 'development'` loads the development build. `mode: 'production'` loads the production build.                                                                                                  |
+| esbuild                    | The production build. Pass `--conditions=development` to load the development build.                                                                                                                 |
+| Rollup                     | The production build. Set `exportConditions: ['development']` in [`@rollup/plugin-node-resolve`](https://github.com/rollup/plugins/tree/master/packages/node-resolve) to load the development build. |
+| No bundler (an import map) | The production build. To see warnings, map the `@adobe/spectrum-wc-core` imports to the `*.dev.js` files.                                                                                            |
 
-To check a production build, search its output for `Spectrum Web Components is in dev mode`. A match doesn't break anything, but it means you ship validation code and message strings to users.
+The production build removes the validation logic, not the call sites: every component still calls a helper that returns at once, on each update. Message text that a component passes to a helper can stay in your bundle unless your minifier removes unused arguments. See [Known limitations](https://github.com/adobe/spectrum-web-components/blob/main/CONTRIBUTOR-DOCS/02_style-guide/02_typescript/17_debug-validation.md#known-limitations) for why.
+
+To check which build your app loads, search its output for `Spectrum Web Components is in dev mode`. Only the development build contains it.
 
 ## Troubleshooting
 
-| Symptom                                                                  | Cause                                                                                   | Fix                                                                                |
-| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Your production bundle contains `Spectrum Web Components is in dev mode` | Your build doesn't replace `process.env.NODE_ENV` in `node_modules`, or doesn't minify. | Apply the setting for your bundler in [Only in development](#only-in-development). |
-| `ReferenceError` for `process` in the browser                            | You import SWC without a bundler.                                                       | Set the `process` shim before the import.                                          |
-| `Attempted to redefine <swc-…>` warning, then a browser error            | The page loads more than one copy or version of an SWC package.                         | Install only one version of each package.                                          |
-| One warning appears, but many elements have the problem                  | Warnings are grouped once per problem.                                                  | Set `verbose: true` while you debug.                                               |
+| Symptom                                                                  | Cause                                                           | Fix                                                                                             |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Your production bundle contains `Spectrum Web Components is in dev mode` | Your build resolves packages with the `development` condition.  | Remove the condition from production builds, as in [Only in development](#only-in-development). |
+| `Attempted to redefine <swc-…>` warning, then a browser error            | The page loads more than one copy or version of an SWC package. | Install only one version of each package.                                                       |
+| One warning appears, but many elements have the problem                  | Warnings are grouped once per problem.                          | Set `verbose: true` while you debug.                                                            |

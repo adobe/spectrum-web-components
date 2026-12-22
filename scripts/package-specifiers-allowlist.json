@@ -1,0 +1,7 @@
+[
+  {
+    "file": "CONTRIBUTOR-DOCS/03_project-planning/03_components/opacity-checkerboard/migration-plan.md",
+    "reason": "Historical migration plan. The stylesheets folder is not an export.",
+    "specifier": "@adobe/spectrum-wc/stylesheets"
+  }
+]
