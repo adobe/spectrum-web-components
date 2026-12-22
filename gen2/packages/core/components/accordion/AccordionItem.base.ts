@@ -267,7 +267,16 @@ export abstract class AccordionItemBase extends SpectrumElement {
         url: 'https://spectrum-web-components.adobe.com/?path=/docs/components-accordion--docs',
       });
     }
+    // Rendering makes the closed panel inert, which drops focus to the document
+    // body, so check first. `:focus-within` also matches slotted content.
+    const shouldReturnFocus =
+      changedProperties.has('open') &&
+      !this.open &&
+      this.contentPanel?.matches(':focus-within');
     super.update(changedProperties);
+    if (shouldReturnFocus) {
+      this.focus({ preventScroll: true });
+    }
   }
 
   protected override firstUpdated(changedProperties: PropertyValues): void {
