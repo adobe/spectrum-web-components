@@ -292,15 +292,15 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
     ];
     return [...this.querySelectorAll('[slot="icon"], [slot="icon"] *')].some(
       (element) =>
+        !element.closest('[aria-hidden="true"]') &&
         // `<swc-icon>` doesn't reflect a name set as a property.
-        !!(element as { accessibleLabel?: string }).accessibleLabel?.trim() ||
-        (!element.closest('[aria-hidden="true"]') &&
-          (attributes.some((name) => element.getAttribute(name)?.trim()) ||
-            // Covers an SVG `<title>` and visually hidden text.
-            [...element.childNodes].some(
-              (node) =>
-                node.nodeType === Node.TEXT_NODE && !!node.textContent?.trim()
-            )))
+        (!!(element as { accessibleLabel?: string }).accessibleLabel?.trim() ||
+          attributes.some((name) => element.getAttribute(name)?.trim()) ||
+          // Covers an SVG `<title>` and visually hidden text.
+          [...element.childNodes].some(
+            (node) =>
+              node.nodeType === Node.TEXT_NODE && !!node.textContent?.trim()
+          ))
     );
   }
 

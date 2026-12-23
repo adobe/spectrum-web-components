@@ -694,6 +694,15 @@ export const MissingNameWarningTest: Story = {
             <svg slot="icon" aria-hidden="true"><title>Approved</title></svg>
           </swc-badge>
         `,
+        html`
+          <swc-badge>
+            <span slot="icon" aria-hidden="true">
+              <swc-icon-checkmark
+                accessible-label="Approved"
+              ></swc-icon-checkmark>
+            </span>
+          </swc-badge>
+        `,
       ]) {
         const messages = await warningsFor(content);
         expect(messages).toHaveLength(1);
