@@ -83,11 +83,11 @@ This doc tells you how **`swc-badge`** should work for **accessibility**. It mat
 | Topic | What to do |
 |-------|------------|
 | **One semantic role** | The badge should represent **one** thing: a **static** label. **Do not** set a host `role` that turns it into a **different** kind of control (for example **`role="button"`** or **`role="progressbar"`**). If you need button, link, or other semantics, use [Action Button](../action-button/rendering-and-styling-migration-analysis.md), [Tag](../tag/rendering-and-styling-migration-analysis.md), or a native link—not a role override on **`swc-badge`**. |
-| **Role** | You **do not** need a default `role` on the host. **Do not** force `role="img"` or `role="status"` for normal badges—it can confuse screen readers. |
-| **Name (required)** | Every badge needs a **name** people can hear in a screen reader: text in the **default slot**, and/or **`aria-label`** / **`aria-labelledby`** on the element. |
-| **Icon only** | If there is **no visible text**, set **`aria-label`** on the badge (or give the icon a proper **name**). Otherwise the badge has **no name** (fails WCAG). |
+| **Role** | A badge with visible text **does not** need a `role` on the host. An icon-only badge that has a name sets **`role="img"`** on itself, unless the consumer set a `role`. Without a name it sets no role, because `role="img"` would hide a name on the icon. **Do not** force `role="img"` or `role="status"` for normal badges—it can confuse screen readers. |
+| **Name (required)** | Every badge needs a **name** people can hear in a screen reader: text in the **default slot**, or **`accessible-label`** on an icon-only badge or its icon. A consumer **`aria-label`** or **`aria-labelledby`** takes precedence over **`accessible-label`**. |
+| **Icon only** | If there is **no visible text**, set **`accessible-label`** on the badge. If neither the badge nor its icon has a name, the badge has **no name** (fails WCAG), and dev mode logs a warning. |
 | **Decorative icon** | If the icon repeats the same idea as the text, hide it from assistive tech (**`aria-hidden="true"`** on the icon side). Follow **`swc-icon`** / Storybook docs. |
-| **Icon that carries meaning alone** | The icon needs **`role="img"`** and a short **label**, or the **host** needs **`aria-label`**. |
+| **Icon that carries meaning alone** | Prefer **`accessible-label`** on the **host**. A name on the icon also works while the host has no name. When both have one, the host's name wins, because its **`role="img"`** hides its children from assistive tech. |
 | **`variant`, `size`, `subtle`, `outline`, `fixed`** | These are **visual only**. Do **not** auto-map them to things like `aria-invalid` or live regions. The **words** on the badge carry meaning; color is **extra**. |
 | **Docs** | Do **not** say **`variant`** adds ARIA by itself unless code really does that. Say the badge is **not interactive**. Do **not** list **Tab / Space / Enter** as normal badge keys. For real actions, use [Action Button](../action-button/rendering-and-styling-migration-analysis.md) or [Tag](../tag/rendering-and-styling-migration-analysis.md). |
 
@@ -107,7 +107,7 @@ None
 
 **Icon-only badge** (use only when space is very tight)
 
-- There **must** be a name from **`aria-label`** or a labeled icon. Tests should check that this name **shows up** in snapshots.
+- The badge **must** have a name from **`accessible-label`** (or **`aria-label`** / **`aria-labelledby`**), which also gives the host **`role="img"`**, or from its icon. Tests should check that this name **shows up** in snapshots.
 
 **Where it sits in the page**
 
@@ -136,10 +136,10 @@ None
 
 - [ ] Stories use **real labels** (“Error,” “Engineering,” “on hold”), not **token names** (“celery,” “positive,” “informative”) as the only text.
 - [ ] The badge stays **non-interactive** (no focus, no fake button behavior).
-- [ ] **Icon-only** use is documented; **`aria-label`** (or labeled icon) is required. Storybook **Accessibility** story shows this.
+- [ ] **Icon-only** use is documented; a name on the badge or its icon is required. Storybook **Accessibility** story shows this.
 - [ ] Docs do **not** claim **`variant`** sets ARIA unless code does.
-- [ ] The **accessibility tree** shows label **text** (or **`aria-label`** / icon label) where needed; check snapshots or tools.
-- [ ] **Dev mode** warns when badge has **no** accessible name (optional but recommended).
+- [ ] The **accessibility tree** shows label **text** (or the **`accessible-label`** name) where needed; check snapshots or tools.
+- [ ] **Dev mode** warns when an icon-only badge and its icon have **no** accessible name.
 - [ ] **ARIA snapshot** tests cover main badge stories.
 - [ ] **Unit tests** prove the badge is **not** in the **Tab** order by default.
 - [ ] **aXe** (WCAG 2.x tags) runs on badge stories.

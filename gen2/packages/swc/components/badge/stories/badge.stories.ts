@@ -166,8 +166,7 @@ export const Anatomy: Story = {
       <swc-badge
         variant=${args.variant}
         size=${size}
-        role="img"
-        aria-label="Checkmark"
+        accessible-label="Checkmark"
       >
         <swc-icon-checkmark size=${size} slot="icon"></swc-icon-checkmark>
       </swc-badge>
@@ -220,8 +219,7 @@ export const Sizes: Story = {
           <swc-badge
             variant=${args.variant}
             size=${size}
-            role="img"
-            aria-label=${SIZE_LABELS[size]}
+            accessible-label=${SIZE_LABELS[size]}
           >
             <swc-icon-checkmark size=${size} slot="icon"></swc-icon-checkmark>
           </swc-badge>
@@ -363,13 +361,8 @@ export const Accessibility: Story = {
       Approved
     </swc-badge>
 
-    <!-- Icon-only: role and aria-label provides the accessible name and purpose when no visible text is present -->
-    <swc-badge
-      variant="positive"
-      size=${args.size}
-      role="img"
-      aria-label="Approved"
-    >
+    <!-- Icon-only: accessible-label provides the accessible name when no visible text is present -->
+    <swc-badge variant="positive" size=${args.size} accessible-label="Approved">
       <swc-icon-checkmark size=${args.size} slot="icon"></swc-icon-checkmark>
     </swc-badge>
   `,

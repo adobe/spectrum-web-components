@@ -47,6 +47,7 @@ import '@adobe/spectrum-wc/components/badge/swc-badge.js';
 | `subtle` boolean attribute                                         | Softer background fill; works with all variants                                |
 | `outline` boolean attribute                                        | Transparent background with border; **semantic variants only**                 |
 | Color variants: `pink`, `turquoise`, `brown`, `cinnamon`, `silver` | Non-semantic color options                                                     |
+| `accessible-label` attribute                                       | Names an icon-only badge, which then gets `role="img"` automatically           |
 | Custom properties for new styles                                   | `--swc-badge-outline-background-color`, `--swc-badge-outline-label-icon-color` |
 
 ### Removed in Spectrum 2
@@ -85,7 +86,7 @@ Always set `variant` explicitly — omitting it produces a dev-mode warning and 
 
 ### 3. Fix consumer-facing accessibility gaps
 
-Add both `role="img"` and `aria-label` to icon-only badges so assistive technology can announce a name:
+Add `accessible-label` to icon-only badges so assistive technology can announce a name. The badge then sets `role="img"` for you, and an existing `role` or `aria-label` keeps working:
 
 ```html
 <!-- Before -->
@@ -93,7 +94,7 @@ Add both `role="img"` and `aria-label` to icon-only badges so assistive technolo
   <sp-icon-checkmark-circle slot="icon"></sp-icon-checkmark-circle>
 </sp-badge>
 <!-- After (default size is `s`; use `size="m"` if you need medium) -->
-<swc-badge variant="informative" role="img" aria-label="Approved">
+<swc-badge variant="informative" accessible-label="Approved">
   <sp-icon-checkmark-circle slot="icon"></sp-icon-checkmark-circle>
 </swc-badge>
 ```
@@ -131,7 +132,7 @@ The `outline` attribute can only be used with semantic variants (`accent`, `info
 
 ## Accessibility
 
-- **Icon-only badges** must have both `role="img"` and `aria-label` on the host. See [step 3](#3-fix-consumer-facing-accessibility-gaps).
+- **Icon-only badges** must have an accessible name. Set `accessible-label` on the host. See [step 3](#3-fix-consumer-facing-accessibility-gaps).
 - **Decorative icons** paired with text should use `aria-hidden="true"` so screen readers don't announce duplicate content. See [step 3](#3-fix-consumer-facing-accessibility-gaps).
 - Badges are non-interactive. Refactor any focusable or clickable badges to `<swc-action-button>`, `<swc-tag>`, or a native button.
 
@@ -223,6 +224,6 @@ Replace every `--mod-badge-*` property with its `--swc-badge-*` equivalent:
 - [ ] Rename all `<sp-badge>` to `<swc-badge>`
 - [ ] Add an explicit `variant` to every `<swc-badge>` — use `variant="informative"` if that was the Spectrum 1 default intent
 - [ ] Replace `--mod-badge-*` overrides on semantic variants with `--swc-badge-*`; retoken globally for non-semantic color variants
-- [ ] Add both `role="img"` and `aria-label` to icon-only badges
+- [ ] Add `accessible-label` to icon-only badges
 - [ ] Add `aria-hidden="true"` to decorative icons
 - [ ] Refactor any interactive badges

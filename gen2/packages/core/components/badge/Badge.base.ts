@@ -16,7 +16,11 @@ import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot
 import { SlotTextController } from '@adobe/spectrum-wc-core/controllers/slot-text-controller.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins.js';
-import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils.js';
+import {
+  isDebug,
+  validateEnum,
+  warnIf,
+} from '@adobe/spectrum-wc-core/utils.js';
 
 import {
   BADGE_VALID_SIZES,
@@ -32,6 +36,7 @@ import {
  * Badges are typically used to indicate status, categories, or provide supplementary information.
  *
  * @attribute {ElementSize} size - The size of the badge.
+ * @attribute {string} accessible-label - Accessible name for an icon-only badge.
  *
  * @slot - Text label of the badge.
  * @slot icon - Optional icon that appears to the left of the label
@@ -126,6 +131,15 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
   @property({ type: Boolean, reflect: true })
   public outline: boolean = false;
 
+  /**
+   * Accessible name for an icon-only badge.
+   *
+   * Ignored when the badge has visible text, or when `aria-label` or
+   * `aria-labelledby` is set on the element.
+   */
+  @property({ type: String, attribute: 'accessible-label' })
+  public accessibleLabel: string = '';
+
   // ──────────────────────
   //     CONTROLLERS
   // ──────────────────────
@@ -168,6 +182,151 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
    */
   protected get slotHasContent(): boolean {
     return this.slotText.hasContent;
+  }
+
+  /** @internal */
+  public static override get observedAttributes(): string[] {
+    return [
+      ...super.observedAttributes,
+      'role',
+      'aria-label',
+      'aria-labelledby',
+    ];
+  }
+
+  /** Whether the badge, not the consumer, set the current `role`. */
+  private _ownsRole = false;
+
+  /** Whether the badge, not the consumer, set the current `aria-label`. */
+  private _ownsLabel = false;
+
+  private _isApplyingSemantics = false;
+
+  /** @internal */
+  public override attributeChangedCallback(
+    name: string,
+    oldValue: string | null,
+    newValue: string | null
+  ): void {
+    super.attributeChangedCallback(name, oldValue, newValue);
+    if (this._isApplyingSemantics) {
+      return;
+    }
+    // This also runs when a consumer writes the value the badge already set,
+    // so the attribute becomes theirs from then on.
+    if (name === 'role') {
+      this._ownsRole = false;
+      this.requestUpdate();
+    } else if (name === 'aria-label') {
+      this._ownsLabel = false;
+      this.requestUpdate();
+    } else if (name === 'aria-labelledby') {
+      this.requestUpdate();
+    }
+  }
+
+  /**
+   * Exposes a named icon-only badge as an image. Without a name on the badge,
+   * no role is set, because `role="img"` would hide a name on the icon. Only
+   * attributes the badge set itself are changed or removed, so a consumer's
+   * `role` and `aria-label` always win.
+   */
+  private updateHostSemantics(): void {
+    const { isIconOnly } = this;
+
+    this._isApplyingSemantics = true;
+    // A valid `aria-labelledby` wins over `aria-label` in the browser, so the
+    // label can stay as a fallback for a reference that doesn't resolve.
+    this._ownsLabel = this.applyAttribute(
+      'aria-label',
+      isIconOnly ? this.accessibleLabel?.trim() : '',
+      this._ownsLabel
+    );
+    this._ownsRole = this.applyAttribute(
+      'role',
+      isIconOnly && this.hasHostName() ? 'img' : '',
+      this._ownsRole
+    );
+    this._isApplyingSemantics = false;
+
+    if (isDebug() && isIconOnly) {
+      // `slotchange` can report new text just after this update.
+      queueMicrotask(() => this.warnIfUnnamed());
+    }
+  }
+
+  private get isIconOnly(): boolean {
+    return this.hasIcon && !this.slotHasContent;
+  }
+
+  private hasHostName(): boolean {
+    if (this.getAttribute('aria-label')?.trim()) {
+      return true;
+    }
+    const root = this.getRootNode() as Document | ShadowRoot;
+    const ids = this.getAttribute('aria-labelledby')?.trim().split(/\s+/) ?? [];
+    return ids.some((id) => !!id && !!root.getElementById?.(id));
+  }
+
+  private warnIfUnnamed(): void {
+    warnIf(
+      this,
+      this.isConnected &&
+        this.isIconOnly &&
+        !this.hasHostName() &&
+        !this.iconHasName() &&
+        !this.closest('[aria-hidden="true"]'),
+      `<${this.localName}> requires an accessible name when it only has an icon: set "accessible-label" on <${this.localName}>, or add visible text.`,
+      'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs',
+      { type: 'accessibility', issues: ['accessible-label'] }
+    );
+  }
+
+  private iconHasName(): boolean {
+    const attributes = [
+      'accessible-label',
+      'aria-label',
+      'aria-labelledby',
+      'alt',
+      'title',
+    ];
+    return [...this.querySelectorAll('[slot="icon"], [slot="icon"] *')].some(
+      (element) =>
+        !element.closest('[aria-hidden="true"]') &&
+        // `<swc-icon>` doesn't reflect a name set as a property.
+        (!!(element as { accessibleLabel?: string }).accessibleLabel?.trim() ||
+          attributes.some((name) => element.getAttribute(name)?.trim()) ||
+          // Covers an SVG `<title>` and visually hidden text.
+          [...element.childNodes].some(
+            (node) =>
+              node.nodeType === Node.TEXT_NODE && !!node.textContent?.trim()
+          ))
+    );
+  }
+
+  /** Returns whether the badge owns the attribute afterward. */
+  private applyAttribute(
+    name: string,
+    value: string | undefined,
+    isOwned: boolean
+  ): boolean {
+    const current = this.getAttribute(name);
+    if (current !== null && !isOwned) {
+      return false;
+    }
+    if (!value) {
+      this.removeAttribute(name);
+      return false;
+    }
+    if (current !== value) {
+      this.setAttribute(name, value);
+    }
+    return true;
+  }
+
+  protected override updated(changedProperties: PropertyValues): void {
+    super.updated(changedProperties);
+    this.updateHostSemantics();
   }
 
   protected override update(changedProperties: PropertyValues): void {
