@@ -436,7 +436,7 @@ Initial expectation for Checkbox is a small reviewed set. Candidates: control si
 The [component accessibility specification](./component-accessibility-specification.md) is authoritative, except where Q7, Q13, and B18 override it; the [Accessibility checklist](#accessibility) turns it into implementation items. Two points shape the design beyond that checklist:
 
 - **Item-level state when standalone.** `field-status`, `required`, and form value all live on each checkbox, because a single checkbox is a complete control. Inside a group, the invalid state moves to the group (B18).
-- **Expected axe false positive.** axe reports `label` on the roleless host. Exclude it per story with a `// reason:` comment that links the upstream axe-core issue, following forms RFC §3.4.
+- **No axe exclusion for `label`.** The false positive on the roleless host is fixed in axe-core 4.13.0, so treat a `label` failure as real, following forms RFC §3.4.
 
 ---
 
@@ -624,7 +624,7 @@ Keyboard (Playwright):
 Accessibility (`checkbox.a11y.spec.ts` plus Storybook axe):
 
 - [ ] ARIA snapshots for unchecked, checked, mixed, disabled, read-only, required, invalid, and no-visible-label stories, plus each size (`s`/`m`/`l`/`xl`) and default/emphasized to confirm neither changes role, name, or state (accessibility analysis)
-- [ ] axe passes on all stories, with the documented host `label` false-positive exclusion only
+- [ ] axe passes on all stories, with no `label` exclusion
 - [ ] Manual screen reader pass (VoiceOver, NVDA, plus Firefox): `mixed` announced; read-only announced as read-only; error text announced
 
 #### Visual regression

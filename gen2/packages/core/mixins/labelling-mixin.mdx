@@ -81,7 +81,7 @@ Open the browser console: each example below triggers a distinct labelling warni
 - **Native click-to-focus**: a slotted visible label always renders as a real `<label for>`, so clicking the label focuses the field natively, even when a programmatic name is announced.
 - **Dev-mode warnings**: a console warning fires for a field with no accessible-name source; for a field named only by its `placeholder`; for a host that receives `aria-label` or `aria-labelledby` (which do not name the field); for an `accessible-labelledby` that references an `id` matching no element in the field's root; and for a field that sets both `accessible-labelledby` and `accessible-label`.
 
-> **Known axe-core false positive.** A field named only via a resolved `accessible-labelledby` fails automated axe-core scans with a "Form element does not have a label" (`label` rule) violation, even though the name resolves correctly in real browsers and assistive technology. axe-core inspects DOM attributes and has no standardized way to read `ariaLabelledByElements`, the ARIA element-reflection API this mixin uses. Exclude the specific host from the `label` rule with a written `// reason:` comment rather than disabling the rule globally, and verify the name with manual AT testing instead.
+> **False positive in older axe-core versions.** In axe-core 4.12.1 and earlier, a field named only through `accessible-labelledby` fails the `label` rule even when its name is correct. Version 4.13.0 fixes this. See [ElementInternals and axe-core](/docs/guides-accessibility-elementinternals-and-axe-core--docs).
 
 ### Best practices
 

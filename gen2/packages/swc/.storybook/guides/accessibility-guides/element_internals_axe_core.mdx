@@ -13,41 +13,78 @@ Tell a real accessibility failure from an axe-core false positive on Spectrum We
 
 ## Why axe-core and assistive technology disagree
 
-Spectrum Web Components form fields join forms and expose their accessible name, help text, and error text through [`ElementInternals`](https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals), not a nested light DOM `<input>`. Browsers build the accessibility tree from what a component does at runtime. That includes `ElementInternals` ARIA properties (`internals.role`, `internals.ariaLabel`), reflected element-reference properties (`ariaLabelledByElements`, `ariaDescribedByElements`), and the resulting computed name and description.
+Spectrum Web Components form fields join forms through [`ElementInternals`](https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals). Many set their name, help text, and error text on a control inside the shadow root, using element-reference properties such as `ariaLabelledByElements`.
 
-Assistive technology reads that computed tree, so a correctly wired field is announced correctly wherever its role or label association lives in the DOM. axe-core is a static analyzer that inspects DOM structure and attributes, not the fully computed accessibility tree. It has historically been unable to follow relationships set through `ElementInternals`, or through element-reference properties that point across a shadow boundary.
+Browsers build the accessibility tree from what a component does at runtime. That includes `ElementInternals` ARIA properties (`internals.role`, `internals.ariaLabel`), reflected element-reference properties (`ariaLabelledByElements`, `ariaDescribedByElements`), and the resulting computed name and description.
 
-As a result, a component can work fully with real assistive technology and still fail an axe-core rule. It can also pass silently when axe-core can't see the relationship.
+Assistive technology reads that computed tree, so a correctly wired field is announced correctly wherever its label lives in the DOM. axe-core doesn't read the browser's tree. It inspects the DOM and works out names and roles with its own code.
+
+The two can disagree when axe-core doesn't read a property that the browser does. Before version 4.13.0, that caused false `label` violations on these fields. The larger risk now is the opposite: a scan that passes when something is wrong.
 
 ## What axe-core supports today
 
-Newer axe-core versions read ARIA values set through `ElementInternals`, such as `internals.role` and `internals.ariaLabel`, across most checks: `aria`, `label`, `navigation`, `forms`, and `tables`. They also add [`getResolvedRefs`](https://github.com/dequelabs/axe-core/pull/5151), which resolves raw IDREF attributes to virtual nodes.
+Support depends on your axe-core version. Version 4.13.0 turned on `ElementInternals` support by default and added it to most checks, including `label`.
 
-A static analyzer needs that foundation to follow cross-root element-reference properties. Those properties come from the [WICG Accessibility Object Model's ARIA reflection work](https://wicg.github.io/aom/aria-reflection-explainer.html), part of the ARIA 1.2 spec. The `label` check reading `ariaLabelledByElements` isn't part of it yet.
+| Your version      | A field named with a valid `accessible-labelledby`                                                   |
+| ----------------- | ---------------------------------------------------------------------------------------------------- |
+| 4.12.1 or earlier | False `label` violation: "Form element does not have a label." Upgrade instead of adding exclusions. |
+| 4.13.0 or later   | Passes. Treat a `label` violation as a real failure.                                                 |
 
-Cross-root IDREF resolution, such as a light DOM `aria-describedby` that points into another component's shadow root, depends on the same reflection work. It may keep trailing same-root `ElementInternals` support, so check the linked issues rather than this page for its current state.
+These upstream issues affect how axe-core reads `ElementInternals`:
 
-> ⚠️ **Important:** Check your installed axe-core version's [changelog](https://github.com/dequelabs/axe-core/blob/develop/CHANGELOG.md) before you rely on this support, and do not treat any version as a guarantee. Related issues open at the time of writing: [`label` should check `ariaLabelledByElements` as well](https://github.com/dequelabs/axe-core/issues/4943), [update `getAccessibleRefs`](https://github.com/dequelabs/axe-core/issues/5210), [its ElementInternals support](https://github.com/dequelabs/axe-core/issues/5222), and [role conflict resolution](https://github.com/dequelabs/axe-core/issues/5162). Deque's [`elementInternals`-labeled issues](https://github.com/dequelabs/axe-core/issues?q=is%3Aissue+label%3AelementInternals) are the best source for current status.
+| Issue                                                                                                                                                                 | Status in December 2026            | What it means for you                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| [#4943: `label` should check `ariaLabelledByElements`](https://github.com/dequelabs/axe-core/issues/4943)                                                             | Fixed                              | The false `label` violation is gone in 4.13.0.                                                                |
+| [#5151: `getResolvedRefs`](https://github.com/dequelabs/axe-core/pull/5151)                                                                                           | Merged, follow-up open             | axe-core can follow a reference from a field to its label. The reverse lookup is still open, in the next row. |
+| [#5210](https://github.com/dequelabs/axe-core/issues/5210) and [#5222](https://github.com/dequelabs/axe-core/issues/5222): `getAccessibleRefs` and `ElementInternals` | Open                               | axe-core can't look up which elements point to a given label through `ElementInternals`.                      |
+| [#5162: role conflict resolution](https://github.com/dequelabs/axe-core/issues/5162)                                                                                  | Open, and also waiting on browsers | A host with both `role="none"` and an internals role can resolve differently in axe-core and in browsers.     |
 
-## Known false positives and blind spots
+For later changes, check the [changelog](https://github.com/dequelabs/axe-core/blob/develop/CHANGELOG.md) and Deque's [`elementInternals`-labeled issues](https://github.com/dequelabs/axe-core/issues?q=is%3Aissue+label%3AelementInternals).
 
-Spectrum form fields set their labelling relationship through `ElementInternals` on an inner shadow control. axe-core results for these fields depend on your axe-core version.
+## What a scan catches and misses
 
-| What you see                                                                              | Cause                                                                                                                                       | What to trust                                                                                                                      |
-| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| "Form element does not have a label" on a roleless host                                   | A known upstream gap, [axe-core#4943](https://github.com/dequelabs/axe-core/issues/4943), open at the time of writing; not a component bug. | The field is labeled and announced by assistive technology. Treat this as a live false positive, not one a version bump has fixed. |
-| No violation, but the field has no label because `accessible-labelledby` is misconfigured | A blind spot: axe-core doesn't flag it.                                                                                                     | Manual and [screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs) are authoritative.                      |
+We scanned correct fields and deliberately broken ones. Results were the same in Chromium 156 and WebKit 27.2, on axe-core 4.13.0, 4.14.0, and 4.14.1.
+
+| Example                                                                                | axe-core result   | Correct result? |
+| -------------------------------------------------------------------------------------- | ----------------- | --------------- |
+| Text field with a valid label from any source                                          | No violation      | Yes             |
+| Text field with no label                                                               | `label` violation | Yes             |
+| Text field whose `accessible-labelledby` points to a missing `id` or an empty element  | `label` violation | Yes             |
+| Text field whose `accessible-describedby` points to a missing `id` or an empty element | No violation      | No, blind spot  |
+| Radio group whose `accessible-labelledby` points to a missing `id`                     | No violation      | No, blind spot  |
+| Custom element with `internals.role = 'textbox'` and no name                           | No violation      | No, blind spot  |
+
+A scan also can't tell whether a reference points to the right element. A field labeled by the wrong text passes.
+
+> ⚠️ **Important:** We did not test Firefox or a screen reader for this table. Do not read "no violation" as proof that a field is announced correctly.
+
+## What each test tells you
+
+| Method                                                                                 | What it verifies                                                    | What it can't tell you                                                                                                     |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| axe-core scan                                                                          | Known rule failures, using axe-core's own name and role calculation | Whether a name or description is the right one, and the blind spots above                                                  |
+| Playwright `toHaveAccessibleName`, `toHaveAccessibleDescription`, and `ariaSnapshot()` | Names and descriptions that Playwright calculates from the DOM      | Values set through element-reference properties or `ElementInternals`. Playwright 1.64.1 returns an empty string for them. |
+| Browser accessibility tree, in developer tools                                         | The role, name, and description that the browser calculates         | How a screen reader announces them                                                                                         |
+| [Screen reader testing](/docs/guides-accessibility-screen-reader-testing--docs)        | What a person hears                                                 | Results in other browser and screen reader pairs                                                                           |
+
+An empty name from Playwright isn't proof of a bug on these fields. In Chromium, the accessibility tree had the correct name and description for every valid example we tested.
 
 ## What a safe exclusion looks like
 
-When you believe an axe-core violation on these components is a false positive, run the full scan and filter out only that known exception. Avoid `context.exclude` for this purpose, because it skips every rule on the element and its descendants. Match both the rule ID and the target selector:
+We know of no false `label` violation on these fields in axe-core 4.13.0 or later. If you can't upgrade yet, run the full scan and filter out only the known exception.
+
+Avoid `context.exclude` for this purpose, because it skips every rule on the element and its descendants. Match both the rule ID and the target. The target is a nested array: the host's selector, then the input inside its shadow root.
 
 ```js
+// False positive in axe-core 4.12.1 and earlier.
+// Remove after upgrading: https://github.com/dequelabs/axe-core/issues/4943
+const knownTarget = JSON.stringify([['#billing-city', '#input']]);
+
 const violations = results.violations.filter(
   (v) =>
     !(
       v.id === 'label' &&
-      v.nodes.every((n) => n.target.join(' ') === 'swc-textfield')
+      v.nodes.every((n) => JSON.stringify(n.target) === knownTarget)
     )
 );
 ```

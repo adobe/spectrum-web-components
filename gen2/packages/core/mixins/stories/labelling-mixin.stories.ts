@@ -119,23 +119,6 @@ export const NameSourcePrecedence: Story = {
     </div>
   `,
   tags: ['behaviors'],
-  parameters: {
-    a11y: {
-      // reason: axe-core cannot read the ARIA element-reflection API
-      // (`ariaLabelledByElements`), which is how `LabellingMixin` resolves
-      // `accessible-labelledby`. It only inspects attributes, so it reports a
-      // false "Form element does not have a label" ("label" rule) violation
-      // on this host even though the name resolves correctly in real
-      // browsers and assistive technology. Remove once axe-core adds
-      // ARIAMixin element-reference support (review quarterly). The host is
-      // excluded from every axe rule, not only `label`: axe-core has no
-      // per-rule exclusion, and a rule `selector` override replaces the
-      // rule's built-in selector.
-      context: {
-        exclude: ['#labelling-mixin-labelledby-host'],
-      },
-    },
-  },
 };
 NameSourcePrecedence.storyName = 'Name source precedence';
 
@@ -174,19 +157,6 @@ export const ConflictingLabelSources: Story = {
     </div>
   `,
   tags: ['behaviors'],
-  parameters: {
-    a11y: {
-      // reason: same axe-core / ariaLabelledByElements limitation as
-      // `NameSourcePrecedence` above. These hosts resolve their accessible
-      // name via `accessible-labelledby`, which axe-core cannot read.
-      context: {
-        exclude: [
-          '#labelling-mixin-conflict-labelledby-host',
-          '#labelling-mixin-conflict-labelledby-slot-host',
-        ],
-      },
-    },
-  },
 };
 ConflictingLabelSources.storyName = 'Conflicting label sources';
 
@@ -269,14 +239,12 @@ export const OtherDevWarnings: Story = {
   tags: ['behaviors'],
   parameters: {
     a11y: {
-      // reason: each example intentionally triggers a `LabellingMixin`
-      // dev-mode warning, so axe-core's "Form element does not have a label"
-      // rule fires by design. The stories exist to surface those warnings;
-      // scope the axe exclusion to just these hosts.
+      // reason: each of these hosts intentionally has no accessible name, so
+      // axe-core's `label` rule fires by design. The placeholder-only example
+      // isn't listed because axe-core accepts a placeholder as a name.
       context: {
         exclude: [
           '#labelling-mixin-warn-missing-name',
-          '#labelling-mixin-warn-placeholder-only',
           '#labelling-mixin-warn-host-aria',
           '#labelling-mixin-warn-unresolved-labelledby',
         ],
