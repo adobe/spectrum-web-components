@@ -154,7 +154,9 @@ Apply `aria-hidden="true"` to the `<swc-icon>` so screen readers only announce t
 When space is limited and no visible label is shown, the badge **must** have an accessible name.
 Set `accessible-label` on the `<swc-badge>` element to describe the badge's meaning.
 
-The badge sets `role="img"` on itself while it has an icon and no visible text. The role does not provide a name: without one, an informative icon-only badge fails [1.1.1 Non-text Content](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html) (A).
+The badge sets `role="img"` on itself while it has an icon, a name, and no visible text. Without a name, an informative icon-only badge fails [1.1.1 Non-text Content](https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html) (A).
+
+If the badge has no name, it sets no role, so an `accessible-label` on the `<swc-icon>` is still announced. Name the badge or the icon, not both: a name on the badge replaces the icon's name. When neither has a name, the badge logs a warning in dev mode.
 
 Attributes you set yourself take precedence:
 
@@ -168,7 +170,7 @@ Any element in the default slot counts as visible text, even when it is empty. T
 
 - Use semantic variants (`positive`, `negative`, `notice`, `informative`, `neutral`, `accent`) when the status has specific meaning
 - Include clear, descriptive labels that explain the status without relying on color alone
-- For icon-only badges, always set `accessible-label` on `swc-badge`
+- For icon-only badges, set `accessible-label` on `swc-badge`
 - Ensure sufficient color contrast between the badge and its background
 - Badges are not interactive elements: for interactive status indicators, consider using buttons, tags, or links instead
 - When using multiple badges together, ensure they are clearly associated with their related content

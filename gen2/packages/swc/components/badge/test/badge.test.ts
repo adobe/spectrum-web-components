@@ -9,14 +9,14 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
-import { html } from 'lit';
+import { html, render, type TemplateResult } from 'lit';
 import type { Meta, StoryObj as Story } from '@storybook/web-components';
 import {
   getComponent,
   getComponents,
   withWarningSpy,
 } from '@swc-test-helpers/dom';
-import { expect, waitFor } from 'storybook/test';
+import { expect, waitFor, within } from 'storybook/test';
 
 import { Badge } from '@adobe/spectrum-wc/components/badge.js';
 import {
@@ -379,14 +379,24 @@ export const IconOnlySemanticsTest: Story = {
 
       badge.accessibleLabel = '';
       await badge.updateComplete;
-      expect(semantics(badge), 'removes a cleared label').toEqual([
-        'img',
+      expect(semantics(badge), 'removes the role with a cleared label').toEqual(
+        [null, null]
+      );
+    });
+
+    await step('adds no role without a name', async () => {
+      expect(semantics(await add({}))).toEqual([null, null]);
+      expect(semantics(await add({ 'aria-labelledby': ' ' }))).toEqual([
+        null,
         null,
       ]);
     });
 
-    await step('adds role="img" but no name without a label', async () => {
-      expect(semantics(await add({}))).toEqual(['img', null]);
+    await step('adds role="img" to a badge named by aria-label', async () => {
+      expect(semantics(await add({ 'aria-label': 'Approved' }))).toEqual([
+        'img',
+        'Approved',
+      ]);
     });
 
     await step('keeps consumer role and aria-label', async () => {
@@ -455,10 +465,10 @@ export const IconOnlySemanticsTest: Story = {
 
     await step('treats a blank label as no label', async () => {
       const badge = await add({ 'accessible-label': '  ' });
-      expect(semantics(badge)).toEqual(['img', null]);
+      expect(semantics(badge)).toEqual([null, null]);
       badge.removeAttribute('accessible-label');
       await badge.updateComplete;
-      expect(semantics(badge)).toEqual(['img', null]);
+      expect(semantics(badge)).toEqual([null, null]);
     });
 
     await step('follows aria-labelledby when it changes', async () => {
@@ -477,6 +487,26 @@ export const IconOnlySemanticsTest: Story = {
         'accessible-label': 'Approved',
       });
       expect(semantics(badge)).toEqual(['img', null]);
+    });
+  },
+};
+
+export const NamedIconSemanticsTest: Story = {
+  render: () => html`
+    <swc-badge variant="positive">
+      <swc-icon-checkmark
+        slot="icon"
+        accessible-label="Approved"
+      ></swc-icon-checkmark>
+    </swc-badge>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const badge = await getComponent<Badge>(canvasElement, 'swc-badge');
+    await step('keeps a name on the icon exposed', async () => {
+      expect(badge.hasAttribute('role')).toBe(false);
+      await expect(
+        within(canvasElement).findByRole('img', { name: 'Approved' })
+      ).resolves.not.toBe(badge);
     });
   },
 };
@@ -620,6 +650,85 @@ export const InvalidFixedWarningTest: Story = {
         expect(warnCalls.length, 'no warnings for valid fixed values').toBe(0);
       })
     );
+  },
+};
+
+export const MissingNameWarningTest: Story = {
+  render: () => html`
+    <div></div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const container = canvasElement.querySelector('div') as HTMLElement;
+    const warningsFor = async (content: TemplateResult) => {
+      let messages: string[] = [];
+      await withWarningSpy(async (warnCalls) => {
+        const fixture = document.createElement('div');
+        container.replaceChildren(fixture);
+        render(content, fixture);
+        await (fixture.querySelector('swc-badge') as Badge).updateComplete;
+        messages = warnCalls.map((call) => String(call[1]));
+      });
+      return messages;
+    };
+
+    await step('warns when neither badge nor icon has a name', async () => {
+      const messages = await warningsFor(html`
+        <swc-badge>
+          <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
+        </swc-badge>
+      `);
+      expect(messages).toHaveLength(1);
+      expect(messages[0]).toContain('accessible-label');
+    });
+
+    await step('does not warn when there is a name', async () => {
+      for (const content of [
+        html`
+          <swc-badge accessible-label="Approved">
+            <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
+          </swc-badge>
+        `,
+        html`
+          <swc-badge>
+            <swc-icon-checkmark
+              slot="icon"
+              accessible-label="Approved"
+            ></swc-icon-checkmark>
+          </swc-badge>
+        `,
+        html`
+          <swc-badge>
+            <swc-icon-checkmark
+              slot="icon"
+              .accessibleLabel=${'Approved'}
+            ></swc-icon-checkmark>
+          </swc-badge>
+        `,
+        html`
+          <swc-badge>
+            <span slot="icon"><img alt="Approved" /></span>
+          </swc-badge>
+        `,
+        html`
+          <swc-badge>
+            <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
+            Approved
+          </swc-badge>
+        `,
+      ]) {
+        expect(await warningsFor(content)).toEqual([]);
+      }
+    });
+
+    await step('does not warn when the badge is hidden', async () => {
+      expect(
+        await warningsFor(html`
+          <swc-badge aria-hidden="true">
+            <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
+          </swc-badge>
+        `)
+      ).toEqual([]);
+    });
   },
 };
 

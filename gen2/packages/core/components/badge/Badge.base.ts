@@ -16,7 +16,11 @@ import { SlotPresenceController } from '@adobe/spectrum-wc-core/controllers/slot
 import { SlotTextController } from '@adobe/spectrum-wc-core/controllers/slot-text-controller.js';
 import { SpectrumElement } from '@adobe/spectrum-wc-core/element.js';
 import { SizedMixin } from '@adobe/spectrum-wc-core/mixins.js';
-import { validateEnum, warnIf } from '@adobe/spectrum-wc-core/utils.js';
+import {
+  isDebug,
+  validateEnum,
+  warnIf,
+} from '@adobe/spectrum-wc-core/utils.js';
 
 import {
   BADGE_VALID_SIZES,
@@ -222,25 +226,49 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
   }
 
   /**
-   * Exposes an icon-only badge as an image named by `accessibleLabel`. Only
+   * Exposes a named icon-only badge as an image. Without a name on the badge,
+   * no role is set, because `role="img"` would hide a name on the icon. Only
    * attributes the badge set itself are changed or removed, so a consumer's
    * `role` and `aria-label` always win.
    */
   private updateHostSemantics(): void {
     const isIconOnly = this.hasIcon && !this.slotHasContent;
+    const isLabelledBy = !!this.getAttribute('aria-labelledby')?.trim();
     const label =
-      isIconOnly && !this.getAttribute('aria-labelledby')?.trim()
-        ? this.accessibleLabel?.trim()
-        : '';
+      isIconOnly && !isLabelledBy ? this.accessibleLabel?.trim() : '';
 
     this._isApplyingSemantics = true;
+    this._ownsLabel = this.applyAttribute('aria-label', label, this._ownsLabel);
+    const hasName = isLabelledBy || !!this.getAttribute('aria-label')?.trim();
     this._ownsRole = this.applyAttribute(
       'role',
-      isIconOnly ? 'img' : '',
+      isIconOnly && hasName ? 'img' : '',
       this._ownsRole
     );
-    this._ownsLabel = this.applyAttribute('aria-label', label, this._ownsLabel);
     this._isApplyingSemantics = false;
+
+    if (isDebug() && isIconOnly && !hasName) {
+      warnIf(
+        this,
+        !this.iconHasName() && !this.closest('[aria-hidden="true"]'),
+        `<${this.localName}> requires an accessible name when it only has an icon: set "accessible-label" on <${this.localName}>, or add visible text.`,
+        'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs'
+      );
+    }
+  }
+
+  private iconHasName(): boolean {
+    const named =
+      '[accessible-label], [aria-label], [aria-labelledby], [alt]:not([alt=""]), [title]';
+    return [...this.querySelectorAll(':scope > [slot="icon"]')].some(
+      (icon) =>
+        icon.matches(named) ||
+        !!icon.querySelector(named) ||
+        // Covers an SVG `<title>` and visually hidden text.
+        !!icon.textContent?.trim() ||
+        // `<swc-icon>` doesn't reflect a name set as a property.
+        !!(icon as { accessibleLabel?: string }).accessibleLabel
+    );
   }
 
   /** Returns whether the badge owns the attribute afterward. */
