@@ -471,22 +471,23 @@ export const IconOnlySemanticsTest: Story = {
       expect(semantics(badge)).toEqual([null, null]);
     });
 
-    await step('follows aria-labelledby when it changes', async () => {
-      const badge = await add({ 'accessible-label': 'Approved' });
-      badge.setAttribute('aria-labelledby', 'badge-name');
-      await badge.updateComplete;
+    await step('adds role="img" for a resolved aria-labelledby', async () => {
+      const badge = await add({ 'aria-labelledby': 'badge-name' });
       expect(semantics(badge)).toEqual(['img', null]);
       badge.setAttribute('aria-labelledby', '');
       await badge.updateComplete;
-      expect(semantics(badge), 'empty value').toEqual(['img', 'Approved']);
+      expect(semantics(badge), 'empty value').toEqual([null, null]);
     });
 
-    await step('does not add aria-label next to aria-labelledby', async () => {
-      const badge = await add({
-        'aria-labelledby': 'badge-name',
-        'accessible-label': 'Approved',
-      });
-      expect(semantics(badge)).toEqual(['img', null]);
+    await step('ignores an aria-labelledby that has no target', async () => {
+      const badge = await add({ 'aria-labelledby': 'missing' });
+      expect(semantics(badge)).toEqual([null, null]);
+      badge.accessibleLabel = 'Approved';
+      await badge.updateComplete;
+      expect(semantics(badge), 'falls back to accessible-label').toEqual([
+        'img',
+        'Approved',
+      ]);
     });
   },
 };
@@ -659,6 +660,7 @@ export const MissingNameWarningTest: Story = {
   `,
   play: async ({ canvasElement, step }) => {
     const container = canvasElement.querySelector('div') as HTMLElement;
+    const nextTask = () => new Promise((resolve) => setTimeout(resolve));
     const warningsFor = async (content: TemplateResult) => {
       let messages: string[] = [];
       await withWarningSpy(async (warnCalls) => {
@@ -666,19 +668,48 @@ export const MissingNameWarningTest: Story = {
         container.replaceChildren(fixture);
         render(content, fixture);
         await (fixture.querySelector('swc-badge') as Badge).updateComplete;
+        await nextTask();
         messages = warnCalls.map((call) => String(call[1]));
       });
       return messages;
     };
 
     await step('warns when neither badge nor icon has a name', async () => {
-      const messages = await warningsFor(html`
-        <swc-badge>
-          <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
-        </swc-badge>
-      `);
-      expect(messages).toHaveLength(1);
-      expect(messages[0]).toContain('accessible-label');
+      for (const content of [
+        html`
+          <swc-badge>
+            <swc-icon-checkmark slot="icon"></swc-icon-checkmark>
+          </swc-badge>
+        `,
+        html`
+          <swc-badge aria-labelledby="missing">
+            <swc-icon-checkmark
+              slot="icon"
+              accessible-label=" "
+            ></swc-icon-checkmark>
+          </swc-badge>
+        `,
+        html`
+          <swc-badge>
+            <svg slot="icon" aria-hidden="true"><title>Approved</title></svg>
+          </swc-badge>
+        `,
+      ]) {
+        const messages = await warningsFor(content);
+        expect(messages).toHaveLength(1);
+        expect(messages[0]).toContain('accessible-label');
+      }
+    });
+
+    await step('does not warn when text is added after connect', async () => {
+      await withWarningSpy(async (warnCalls) => {
+        const badge = document.createElement('swc-badge') as Badge;
+        container.replaceChildren(badge);
+        badge.innerHTML = '<svg slot="icon"></svg>Approved';
+        await badge.updateComplete;
+        await nextTask();
+        expect(warnCalls).toHaveLength(0);
+      });
     });
 
     await step('does not warn when there is a name', async () => {

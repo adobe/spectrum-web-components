@@ -232,42 +232,75 @@ export abstract class BadgeBase extends SizedMixin(SpectrumElement, {
    * `role` and `aria-label` always win.
    */
   private updateHostSemantics(): void {
-    const isIconOnly = this.hasIcon && !this.slotHasContent;
-    const isLabelledBy = !!this.getAttribute('aria-labelledby')?.trim();
-    const label =
-      isIconOnly && !isLabelledBy ? this.accessibleLabel?.trim() : '';
+    const { isIconOnly } = this;
 
     this._isApplyingSemantics = true;
-    this._ownsLabel = this.applyAttribute('aria-label', label, this._ownsLabel);
-    const hasName = isLabelledBy || !!this.getAttribute('aria-label')?.trim();
+    // A valid `aria-labelledby` wins over `aria-label` in the browser, so the
+    // label can stay as a fallback for a reference that doesn't resolve.
+    this._ownsLabel = this.applyAttribute(
+      'aria-label',
+      isIconOnly ? this.accessibleLabel?.trim() : '',
+      this._ownsLabel
+    );
     this._ownsRole = this.applyAttribute(
       'role',
-      isIconOnly && hasName ? 'img' : '',
+      isIconOnly && this.hasHostName() ? 'img' : '',
       this._ownsRole
     );
     this._isApplyingSemantics = false;
 
-    if (isDebug() && isIconOnly && !hasName) {
-      warnIf(
-        this,
-        !this.iconHasName() && !this.closest('[aria-hidden="true"]'),
-        `<${this.localName}> requires an accessible name when it only has an icon: set "accessible-label" on <${this.localName}>, or add visible text.`,
-        'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs'
-      );
+    if (isDebug() && isIconOnly) {
+      // `slotchange` can report new text just after this update.
+      queueMicrotask(() => this.warnIfUnnamed());
     }
   }
 
+  private get isIconOnly(): boolean {
+    return this.hasIcon && !this.slotHasContent;
+  }
+
+  private hasHostName(): boolean {
+    if (this.getAttribute('aria-label')?.trim()) {
+      return true;
+    }
+    const root = this.getRootNode() as Document | ShadowRoot;
+    const ids = this.getAttribute('aria-labelledby')?.trim().split(/\s+/) ?? [];
+    return ids.some((id) => !!id && !!root.getElementById?.(id));
+  }
+
+  private warnIfUnnamed(): void {
+    warnIf(
+      this,
+      this.isConnected &&
+        this.isIconOnly &&
+        !this.hasHostName() &&
+        !this.iconHasName() &&
+        !this.closest('[aria-hidden="true"]'),
+      `<${this.localName}> requires an accessible name when it only has an icon: set "accessible-label" on <${this.localName}>, or add visible text.`,
+      'https://spectrum-web-components.adobe.com/?path=/docs/components-badge--docs',
+      { type: 'accessibility', issues: ['accessible-label'] }
+    );
+  }
+
   private iconHasName(): boolean {
-    const named =
-      '[accessible-label], [aria-label], [aria-labelledby], [alt]:not([alt=""]), [title]';
-    return [...this.querySelectorAll(':scope > [slot="icon"]')].some(
-      (icon) =>
-        icon.matches(named) ||
-        !!icon.querySelector(named) ||
-        // Covers an SVG `<title>` and visually hidden text.
-        !!icon.textContent?.trim() ||
+    const attributes = [
+      'accessible-label',
+      'aria-label',
+      'aria-labelledby',
+      'alt',
+      'title',
+    ];
+    return [...this.querySelectorAll('[slot="icon"], [slot="icon"] *')].some(
+      (element) =>
         // `<swc-icon>` doesn't reflect a name set as a property.
-        !!(icon as { accessibleLabel?: string }).accessibleLabel
+        !!(element as { accessibleLabel?: string }).accessibleLabel?.trim() ||
+        (!element.closest('[aria-hidden="true"]') &&
+          (attributes.some((name) => element.getAttribute(name)?.trim()) ||
+            // Covers an SVG `<title>` and visually hidden text.
+            [...element.childNodes].some(
+              (node) =>
+                node.nodeType === Node.TEXT_NODE && !!node.textContent?.trim()
+            )))
     );
   }
 
