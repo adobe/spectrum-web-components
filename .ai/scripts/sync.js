@@ -157,23 +157,48 @@ function renderCatalog(sources, skills) {
   return lines.join('\n');
 }
 
-const count = (text, needle) => text.split(needle).length - 1;
-
 /**
  * Locate the generated catalog block in README text. Returns `{ start, end }`, where `end`
  * is the index just past the end marker, or `{ error }` unless each marker appears exactly
- * once with the start marker first.
+ * once on its own line outside fenced code, with the start marker first.
  */
 export function findCatalogBlock(text) {
-  const starts = count(text, CATALOG_START);
-  const ends = count(text, CATALOG_END);
-  if (starts !== 1 || ends !== 1) {
+  const starts = [];
+  const ends = [];
+  let fence;
+  // Use offsets from the original text so CRLF and LF files slice identically.
+  for (const match of text.matchAll(/^.*$/gm)) {
+    const line = match[0];
+    const delimiter = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (delimiter) {
+      const [, run, rest] = delimiter;
+      if (fence) {
+        if (run.startsWith(fence) && !rest.trim()) {
+          fence = undefined;
+        }
+      } else if (run[0] !== '`' || !rest.includes('`')) {
+        fence = run;
+      }
+      continue;
+    }
+    if (fence) {
+      continue;
+    }
+    // Four spaces or a tab introduce indented code, not a catalog marker.
+    const marker = line.replace(/^ {0,3}/, '').trimEnd();
+    if (marker === CATALOG_START) {
+      starts.push(match.index + line.indexOf(marker));
+    } else if (marker === CATALOG_END) {
+      ends.push(match.index + line.indexOf(marker));
+    }
+  }
+  if (starts.length !== 1 || ends.length !== 1) {
     return {
-      error: `expected one ${CATALOG_START} and one ${CATALOG_END}, found ${starts} and ${ends}`,
+      error: `expected one ${CATALOG_START} and one ${CATALOG_END}, found ${starts.length} and ${ends.length}`,
     };
   }
-  const start = text.indexOf(CATALOG_START);
-  const end = text.indexOf(CATALOG_END);
+  const [start] = starts;
+  const [end] = ends;
   if (end < start) {
     return { error: `${CATALOG_END} comes before ${CATALOG_START}` };
   }
