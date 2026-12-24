@@ -29,6 +29,16 @@ const START = '<!-- ai:catalog:start -->';
 const END = '<!-- ai:catalog:end -->';
 
 const broken = {
+  'only marker pair is indented code': `    ${START}\n    ${END}\n`,
+  'only marker pair is inside a code fence': [
+    '```html',
+    START,
+    END,
+    '```',
+  ].join('\n'),
+  'only marker pair is inside an unclosed fence': ['~~~', START, END].join(
+    '\n'
+  ),
   'start marker is missing': `# Title\n\n${END}\n`,
   'end marker is missing': `# Title\n\n${START}\n`,
   'both markers are missing': '# Title\n',
@@ -38,6 +48,24 @@ const broken = {
 };
 
 describe('findCatalogBlock', () => {
+  test('ignores markers embedded in descriptions and preserves offsets', () => {
+    const block = [START, `- example: Explains ${START} and ${END}`, END].join(
+      '\r\n'
+    );
+    const text = `before\r\n  ${block}  \r\nafter`;
+    const { start, end } = findCatalogBlock(text);
+    assert.equal(text.slice(start, end), block);
+  });
+
+  test('skips fenced examples until a matching fence closes', () => {
+    const block = `${START}\nreal catalog\n${END}`;
+    const text = ['  ~~~~html', '~~~', '```', START, END, '~~~~~', block].join(
+      '\n'
+    );
+    const { start, end } = findCatalogBlock(text);
+    assert.equal(text.slice(start, end), block);
+  });
+
   test('finds one well-formed block', () => {
     const text = `before\n${START}\nold\n${END}\nafter\n`;
     const block = findCatalogBlock(text);
