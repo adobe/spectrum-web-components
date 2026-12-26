@@ -497,20 +497,8 @@ export class NumberField extends TextfieldBase {
 
   protected override handleInput(event: InputEvent): void {
     if (this.isComposing) {
-      // If user actually types a new character.
-      if (event.data) {
-        // Don't allow non-numeric characters even in composing mode.
-        const partialValue = this.convertValueToNumber(event.data);
-
-        if (Number.isNaN(partialValue)) {
-          this.inputElement.value = this.indeterminate
-            ? indeterminatePlaceholder
-            : this._trackingValue;
-
-          this.isComposing = false;
-        }
-      }
-
+      // Leave the composition to the IME: changing the value here closes it.
+      // The value is validated by the `input` event sent on `compositionend`.
       event.stopPropagation();
       return;
     }
