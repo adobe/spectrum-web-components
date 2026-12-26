@@ -790,6 +790,61 @@ describe('NumberField', () => {
       expect(el.value).to.equal(50123);
       expect(changeSpy.callCount).to.equal(1);
     });
+    it('keeps IME candidates written with non-Arabic numerals while composing', async () => {
+      el.focus();
+      await elementUpdated(el);
+      const input = el.focusElement;
+      const compose = (data: string): void => {
+        input.value = data;
+        input.dispatchEvent(
+          new InputEvent('input', {
+            data,
+            isComposing: true,
+            bubbles: true,
+            composed: true,
+          })
+        );
+      };
+      el.dispatchEvent(new CompositionEvent('compositionstart'));
+      compose('８００');
+      // Highlight a candidate written in kanji numerals.
+      compose('八〇〇');
+      await elementUpdated(el);
+      expect(input.value).to.equal('八〇〇');
+      // The IME stays in control of the arrow keys.
+      el.dispatchEvent(
+        new KeyboardEvent('keydown', { code: 'ArrowDown', bubbles: true })
+      );
+      await elementUpdated(el);
+      expect(el.value).to.equal(50);
+      // Commit a numeric candidate.
+      compose('８００');
+      el.dispatchEvent(new CompositionEvent('compositionend'));
+      await nextFrame();
+      await elementUpdated(el);
+      expect(el.value).to.equal(800);
+      expect(input.value).to.equal('800');
+    });
+    it('rejects a committed IME candidate with non-Arabic numerals', async () => {
+      el.focus();
+      await elementUpdated(el);
+      const input = el.focusElement;
+      el.dispatchEvent(new CompositionEvent('compositionstart'));
+      input.value = '八〇〇';
+      input.dispatchEvent(
+        new InputEvent('input', {
+          data: '八〇〇',
+          isComposing: true,
+          bubbles: true,
+          composed: true,
+        })
+      );
+      el.dispatchEvent(new CompositionEvent('compositionend'));
+      await nextFrame();
+      await elementUpdated(el);
+      expect(input.value).to.equal('50');
+      expect(el.value).to.equal(50);
+    });
     it('via scroll', async () => {
       el.focus();
       await elementUpdated(el);
