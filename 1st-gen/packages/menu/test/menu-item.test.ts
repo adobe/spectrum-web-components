@@ -118,9 +118,9 @@ describe('Menu item', () => {
     expect(item === document.activeElement).to.be.true;
     item.click();
 
-    expect(clickTargetSpy.calledWith(anchorElement)).to.be.true;
+    expect(clickTargetSpy.withArgs(anchorElement).calledOnce).to.be.true;
   });
-  it('allows link click', async () => {
+  it('activates the link once on a pointer click', async () => {
     const clickTargetSpy = spy();
     const el = await fixture<Menu>(html`
       <sp-menu
@@ -150,9 +150,9 @@ describe('Menu item', () => {
     expect(item === document.activeElement).to.be.true;
 
     // tests mouse click events, and by extension VoiceOver CRTL+Option+Space click
-    await mouseClickOn(el);
+    await mouseClickOn(anchorElement);
 
-    expect(clickTargetSpy.calledWith(anchorElement)).to.be.true;
+    expect(clickTargetSpy.withArgs(anchorElement).calledOnce).to.be.true;
   });
   it('value attribute', async () => {
     const el = await fixture<MenuItem>(html`
