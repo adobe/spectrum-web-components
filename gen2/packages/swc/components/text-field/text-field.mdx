@@ -129,6 +129,8 @@ Set `field-status="valid"` to record that your application has validated the val
 
 ## Behaviors
 
+The `autofocus` attribute follows native browser behavior. The component does not force focus after rendering. Use only one autofocus element per document, dialog, or popover ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/autofocus)).
+
 ### Form participation
 
 Give the text field a `name` to include its value when submitting a form. Use `required`, `minlength`, `maxlength`, `pattern`, and `type` to define valid input. Your application controls custom validation and inline error messages. See the [Forms pattern](?path=/docs/patterns-forms--docs) for validation, submission, reset, and a working example.
@@ -174,6 +176,7 @@ Setting `value` in code, resetting the form, and restoring a saved value do not 
 - **Browser-resolved name**: each source is wired independently, and the browser's accessible-name computation picks the one that is announced, in the order `accessible-labelledby` &gt; `accessible-label` &gt; slotted label. A slotted visible label always renders as a real `<label for>`, keeping native click-to-focus.
 - **Combining descriptions**: a slotted `description` and an external `accessible-describedby` reference combine rather than override each other; the in-shadow description comes first.
 - **Visible-message association**: `aria-describedby` references the visible description or error text. `aria-errormessage` is not used because assistive technology support is inconsistent.
+- **Keyboard focus**: one input tab stop. Clicking plain description or error text moves browser focus to an internal message container, not the input, without showing an outline. <kbd>Shift</kbd> + <kbd>Tab</kbd> returns to the input with its keyboard ring; links retain their own focus indicators.
 - **Dev-mode warnings**: a field with no visible label, no `accessible-label`, and no `accessible-labelledby` triggers a console warning, and so does a field that sets both `accessible-labelledby` and `accessible-label`.
 
 > **Known axe-core false positive.** A field named only via `accessible-labelledby` fails automated axe-core scans with a "Form element does not have a label" (`label` rule) violation, even though the name resolves correctly in real browsers and assistive technology. axe-core inspects DOM attributes and has no standardized way to read `ariaLabelledByElements`, the ARIA element-reflection API in use.

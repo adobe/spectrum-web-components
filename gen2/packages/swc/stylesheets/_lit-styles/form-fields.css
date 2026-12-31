@@ -112,6 +112,8 @@
   display: inline-flex;
 }
 
+/* Supporting wrappers receive focus but are not interactive controls.
+   Descendant links retain their focus styles. */
 .swc-FormFieldDescription,
 .swc-FormFieldErrorText {
   grid-area: messages;
@@ -121,6 +123,7 @@
   font-size: var(--swc-form-field-description-font-size, token("font-size-75"));
   font-weight: var(--_swc-form-field-font-weight);
   line-height: var(--_swc-form-field-line-height);
+  outline: none;
 }
 
 .swc-FormFieldDescription {
