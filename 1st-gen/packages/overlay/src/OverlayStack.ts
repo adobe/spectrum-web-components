@@ -1,5 +1,5 @@
 /**
- * Copyright 2026 Adobe. All rights reserved.
+ * Copyright 2027 Adobe. All rights reserved.
  * This file is licensed to you under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License. You may obtain a copy
  * of the License at http://www.apache.org/licenses/LICENSE-2.0
@@ -22,6 +22,12 @@ class OverlayStack {
   private pointerdownPath?: EventTarget[];
 
   private lastOverlay?: Overlay;
+
+  /**
+   * The topmost non-"hint" Overlay at `pointerdown` time. Transient "hint" overlays (e.g. tooltips)
+   * stacked above a modal should not prevent that modal from being light dismissed.
+   */
+  private lastNonHintOverlay?: Overlay;
 
   private root: HTMLElement = document.body;
 
@@ -81,6 +87,20 @@ class OverlayStack {
       }
     });
   };
+
+  /**
+   * Get the topmost Overlay in the stack that is not of type "hint".
+   *
+   * @returns {Overlay | undefined} The topmost non-"hint" Overlay, if any.
+   */
+  private getTopNonHintOverlay(): Overlay | undefined {
+    for (let i = this.stack.length - 1; i >= 0; i--) {
+      if (this.stack[i].type !== 'hint') {
+        return this.stack[i];
+      }
+    }
+    return undefined;
+  }
 
   private closeOverlay(overlay: Overlay): void {
     const overlayIndex = this.stack.indexOf(overlay);
@@ -184,6 +204,7 @@ class OverlayStack {
 
     this.pointerdownPath = pointerPath;
     this.lastOverlay = this.stack[this.stack.length - 1];
+    this.lastNonHintOverlay = this.getTopNonHintOverlay();
   };
 
   /**
@@ -237,6 +258,8 @@ class OverlayStack {
     }
     const lastOverlay = this.lastOverlay;
     this.lastOverlay = undefined;
+    const lastNonHintOverlay = this.lastNonHintOverlay;
+    this.lastNonHintOverlay = undefined;
 
     const lastIndex = this.stack.length - 1;
 
@@ -254,10 +277,16 @@ class OverlayStack {
           el.classList.contains('modal-backdrop')
       );
       if (clickedBackdrop) {
-        const topOverlay = this.stack[this.stack.length - 1];
+        // Ignore "hint" overlays (e.g. tooltips) stacked above the topmost modal.
+        const topOverlay = this.getTopNonHintOverlay();
         // Only modal overlays close on backdrop click.
         // Page overlays are blocking and should not be light-dismissable.
         if (topOverlay?.type === 'modal') {
+          // Close any "hint" overlays above the modal along with it.
+          this.stack
+            .slice(this.stack.indexOf(topOverlay) + 1)
+            .reverse()
+            .forEach((overlay) => this.closeOverlay(overlay));
           this.closeOverlay(topOverlay);
         }
         return;
@@ -280,8 +309,9 @@ class OverlayStack {
         !inStack &&
         !overlay.shouldPreventClose() &&
         overlay.type !== 'manual' &&
-        // Don't close if this overlay is modal and not on top of the overlay stack.
-        !(overlay.type === 'modal' && lastOverlay !== overlay)
+        // Don't close if this overlay is modal and not on top of the overlay stack,
+        // ignoring any "hint" overlays above it.
+        !(overlay.type === 'modal' && lastNonHintOverlay !== overlay)
       );
     }) as Overlay[];
     nonAncestorOverlays.reverse();
