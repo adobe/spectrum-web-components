@@ -1,5 +1,5 @@
 /**
- * Copyright 2026 Adobe. All rights reserved.
+ * Copyright 2027 Adobe. All rights reserved.
  * This file is licensed to you under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License. You may obtain a copy
  * of the License at http://www.apache.org/licenses/LICENSE-2.0
@@ -9,6 +9,7 @@
  * OF ANY KIND, either express or implied. See the License for the specific language
  * governing permissions and limitations under the License.
  */
+
 import {
   aTimeout,
   elementUpdated,
@@ -390,6 +391,131 @@ describe('sp-overlay', () => {
 
         expect(modal1.open).to.be.false;
         expect(modal2.open).to.be.false;
+      });
+    });
+    describe('with a "hint" overlay open on top', function () {
+      // The bottom right corner of the viewport, away from the overlay content.
+      function outsidePoint(): [number, number] {
+        return [window.innerWidth - 5, window.innerHeight - 5];
+      }
+
+      async function openOverlay(overlay: Overlay): Promise<void> {
+        const opened = oneEvent(overlay, 'sp-opened');
+        overlay.open = true;
+        await opened;
+      }
+
+      async function modalWithHintFixture(): Promise<HTMLDivElement> {
+        return styledFixture<HTMLDivElement>(html`
+          <div>
+            <sp-overlay type="modal" class="modal-1">
+              <sp-popover>
+                <p>First Modal Content</p>
+              </sp-popover>
+            </sp-overlay>
+            <sp-overlay type="modal" class="modal-2">
+              <sp-popover>
+                <sp-button id="hint-trigger">Hint trigger</sp-button>
+                <sp-overlay
+                  type="hint"
+                  class="hint"
+                  trigger="hint-trigger@hover"
+                  placement="bottom"
+                >
+                  <sp-tooltip>Hint Content</sp-tooltip>
+                </sp-overlay>
+              </sp-popover>
+            </sp-overlay>
+          </div>
+        `);
+      }
+
+      beforeEach(async function () {
+        const fixture = await modalWithHintFixture();
+        this.modal1 = fixture.querySelector('.modal-1') as Overlay;
+        this.modal2 = fixture.querySelector('.modal-2') as Overlay;
+        this.hint = fixture.querySelector('.hint') as Overlay;
+      });
+
+      afterEach(async function () {
+        // Leave the shared overlay stack empty for the following tests.
+        for (const overlay of [this.hint, this.modal2, this.modal1]) {
+          if (overlay?.open) {
+            const closed = oneEvent(overlay, 'sp-closed');
+            overlay.open = false;
+            await closed;
+          }
+        }
+      });
+
+      it('closes the hint and the modal with a single backdrop click', async function () {
+        await openOverlay(this.modal2);
+        await openOverlay(this.hint);
+        expect(this.modal2.open).to.be.true;
+        expect(this.hint.open).to.be.true;
+
+        const hintClosed = oneEvent(this.hint, 'sp-closed');
+        const modalClosed = oneEvent(this.modal2, 'sp-closed');
+        // A real click outside the modal lands on its `.modal-backdrop`.
+        await sendMouse({
+          type: 'click',
+          position: outsidePoint(),
+        });
+        await nextFrame();
+        await nextFrame();
+
+        expect(this.hint.open).to.be.false;
+        expect(this.modal2.open).to.be.false;
+        await hintClosed;
+        await modalClosed;
+      });
+
+      it('closes the hint and the modal with a single pointer interaction outside', async function () {
+        await openOverlay(this.modal2);
+        await openOverlay(this.hint);
+        expect(this.modal2.open).to.be.true;
+        expect(this.hint.open).to.be.true;
+
+        const hintClosed = oneEvent(this.hint, 'sp-closed');
+        const modalClosed = oneEvent(this.modal2, 'sp-closed');
+        // Pointer interaction outside of the overlays that does not hit a backdrop.
+        document.body.dispatchEvent(
+          new PointerEvent('pointerdown', { bubbles: true, composed: true })
+        );
+        document.body.dispatchEvent(
+          new PointerEvent('pointerup', { bubbles: true, composed: true })
+        );
+        await nextFrame();
+        await nextFrame();
+
+        expect(this.hint.open).to.be.false;
+        expect(this.modal2.open).to.be.false;
+        await hintClosed;
+        await modalClosed;
+      });
+
+      it('closes only the hint and the top modal of stacked modals with a single backdrop click', async function () {
+        await openOverlay(this.modal1);
+        await openOverlay(this.modal2);
+        await openOverlay(this.hint);
+        expect(this.modal1.open).to.be.true;
+        expect(this.modal2.open).to.be.true;
+        expect(this.hint.open).to.be.true;
+
+        const hintClosed = oneEvent(this.hint, 'sp-closed');
+        const modalClosed = oneEvent(this.modal2, 'sp-closed');
+        await sendMouse({
+          type: 'click',
+          position: outsidePoint(),
+        });
+        await nextFrame();
+        await nextFrame();
+
+        expect(this.hint.open).to.be.false;
+        expect(this.modal2.open).to.be.false;
+        expect(this.modal1.open, 'lower modal should remain open').to.be.true;
+        await hintClosed;
+        await modalClosed;
       });
     });
   });
